@@ -1,4 +1,4 @@
-// fluid-design 3.1.1 · GENERATED from fluid.config.json (range mode, frame 1440×900, phone 360) — do not edit. Run `fluid generate`.
+// fluid-design 3.2.0 · GENERATED from fluid.config.json (range mode, frame 1440×900, phone 360) — do not edit. Run `fluid generate`.
 
 export type FluidToken = 'space-section' | 'space-gutter' | 'step-0' | 'step-1' | 'step-2' | 'step-3'
 export type FluidName = FluidToken | 'gutter' | 'screen' | 'k'
