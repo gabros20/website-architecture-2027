@@ -10,3 +10,4 @@ playwright-report/
 .env.*
 .lighthouseci
 tests/bench/sizing/out/
+.vercel/

@@ -1,0 +1,17 @@
+# Upload only what `pnpm build` in code/ needs.
+.env*
+**/.env*
+.agents
+.claude
+.codex
+context
+docs
+code/dist
+code/.astro
+code/.lighthouseci
+code/test-results
+code/playwright-report
+code/tests/shots
+code/tests/bench
+code/tests/e2e
+code/tests/boundary
