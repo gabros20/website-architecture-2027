@@ -13,7 +13,8 @@ export function getStaticPaths() {
   return import.meta.env.DEV || import.meta.env.PUBLIC_PREVIEW === '1' ? [{ params: { name: 'shaders' } }] : [];
 }
 
-const sceneIds = Object.keys(import.meta.glob('/scenes/*/scene.json')).map((p) => p.split('/')[2]);
+const sceneIds = Object.entries(import.meta.glob<{ default: { assets: Record<string, string> } }>('/scenes/*/scene.json', { eager: true }))
+  .filter(([, m]) => m.default.assets.image).map(([p]) => p.split('/')[2]);
 const images: Record<string, { src: string; width: number; height: number }> = {};
 for (const item of content.media.items.filter((i) => i.kind === 'image')) {
   const source = imageSource(item.id);

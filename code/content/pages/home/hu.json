@@ -90,6 +90,13 @@
       "studioLink": true
     },
     {
+      "type": "turntable",
+      "id": "iv",
+      "heading": "Ív fotel",
+      "caption": "Diófa és cinóbervörös gyapjú",
+      "alt": "Alacsony fotel ívelt diófa háttámlával, tizenöt orsóval és vörös gyapjúpárnával."
+    },
+    {
       "type": "gallery",
       "id": "table",
       "heading": "Az asztalon",

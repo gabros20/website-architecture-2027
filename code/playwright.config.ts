@@ -37,7 +37,9 @@ export default defineConfig({
     {
       name: 'shots',
       testDir: 'tests/shots',
-      use: { baseURL: SITE, reducedMotion: 'reduce' },
+      // SwiftShader cannot capture the full 10,296px home in one surface. These
+      // static poster baselines need no GPU. Behaviour tests still run WebGL.
+      use: { baseURL: SITE, reducedMotion: 'reduce', launchOptions: { args: ['--disable-gpu'] } },
       expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
     },
     ...engines,

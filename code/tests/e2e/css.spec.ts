@@ -29,15 +29,15 @@ for (const template of ['home', 'contact']) {
   test(`${template} stays readable without modern CSS enhancements`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(sample(template).path);
-    if (template === 'home') await expect(page.locator('site-pin')).toHaveAttribute('data-ready');
+    if (template === 'home') await expect(page.locator('site-pin:has(picture)')).toHaveAttribute('data-ready');
     await page.evaluate(useBaseStyles);
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('.brand svg')).toHaveCSS('width', '24px');
     await expect(page.locator('.site-header ul')).toHaveCSS('gap', '8px');
     if (template === 'home') {
       await expect(page.locator('.marquee').first()).toHaveCSS('overflow', 'hidden');
-      await expect(page.locator('[data-pin-stage]')).toHaveCSS('position', 'static');
-      await expect(page.locator('[data-pin-stage]')).toHaveCSS('clip-path', 'none');
+      await expect(page.locator('site-pin:has(picture) > [data-pin-stage]')).toHaveCSS('position', 'static');
+      await expect(page.locator('site-pin:has(picture) > [data-pin-stage]')).toHaveCSS('clip-path', 'none');
       await expect(page.locator('.rail .track')).toHaveCSS('overflow-x', 'auto');
       await expect(page.locator('.invite h2')).toHaveCSS('font-size', '34px');
     }

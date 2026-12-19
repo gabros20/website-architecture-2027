@@ -51,3 +51,9 @@ Types: `scenes/contract.d.ts`. Element: `elements/site-scene.js`.
 Blocked scene request, no WebGL 2, JavaScript off, reduced motion on load and while running, off-screen pause,
 ten remounts with one canvas and a constant listener count, back and forth ten times, CSP after activation,
 asset isolation, and `tests/boundary/standalone.html` mounting the scene with no build.
+
+## Scroll-only models
+
+A manifest may also provide `files`, a map of ready-to-serve, same-origin URLs for generated model assets. `Scene.astro` merges them into the resolved assets and a null poster uses the HTML slot. The chair's poster is transparent and uses contain sizing, so its wrapper fades out as the canvas fades in. Reduced motion restores the poster.
+
+A scene inside a pin can subscribe to `site-pin:progress` on its nearest pin during play and unsubscribe on pause. The pin emits after writing `--p` on its stage, from the shared ticker. Read the inline value on resume as well as on change. No second clock is needed.

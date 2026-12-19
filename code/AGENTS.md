@@ -59,7 +59,7 @@ and a label per language. The route map resolves the URL in each language; an un
 `marquee` (`items`, `reverse`: `site-marquee` loops on its own; a view-timeline animation added on top speeds it
 up while the page scrolls past), `statement` (`text`:
 lines darken on a view timeline per word), `scene` (`scene`, `load`, `media`, `caption`: a shader in its own
-section; one plays at a time), `rail` (`heading`, `steps[]` of `media`/`title`/`text`: a sticky stage whose steps
+section; one plays at a time), `turntable` (`heading`, `caption`, `alt`: Ív turns once over a sticky stage), `rail` (`heading`, `steps[]` of `media`/`title`/`text`: a sticky stage whose steps
 travel sideways on a view timeline) and `gallery` (`media[]`: columns drift on a named view timeline). All rest
 under reduced motion. Animate many small boxes, never one very wide one: Safari leaves wide moving layers partly
 unpainted.

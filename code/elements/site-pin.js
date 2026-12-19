@@ -3,7 +3,7 @@
  * <site-pin><div data-pin-stage>…</div></site-pin>
  * Adapted from motion-pin. CSS sticky pins the stage. Its own box is the ruler,
  * never innerHeight, which follows the iOS toolbar. Writes --p on the stage
- * and data-state=before|active|after. No events. Without motion, show the print in flow.
+ * and data-state=before|active|after. Fires site-pin:progress on change for a pinned scene. Without motion, show the print in flow.
  * Dependencies: motion/arrival, motion/reduced and the shared ticker while visible.
  */
 import { arrival } from '../motion/arrival.js';
@@ -19,6 +19,7 @@ export class SitePin extends HTMLElement {
     if (!stage) return;
     await arrival();
     if (signal.aborted) return;
+    const hasScene = !!stage.querySelector('site-scene');
     let top = 0, range = 1, progress = -1, visible = false;
     /** @type {(() => void) | undefined} */
     let off;
@@ -27,6 +28,7 @@ export class SitePin extends HTMLElement {
       if (p === progress) return;
       progress = p;
       stage.style.setProperty('--p', p.toFixed(4));
+      if (hasScene) this.dispatchEvent(new Event('site-pin:progress'));
       this.dataset.state = p <= 0 ? 'before' : p >= 1 ? 'after' : 'active';
     };
     const measure = () => {

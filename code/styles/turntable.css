@@ -1,0 +1,89 @@
+/* Whole degrees turned so far: site-pin writes --p (0–1) on the stage; a registered integer rounds it. */
+@property --turn-deg { syntax: "<integer>"; inherits: true; initial-value: 0; }
+
+@layer components {
+  .turntable {
+    color: var(--color-text);
+    background: var(--color-surface-raised);
+  }
+  .turntable [data-pin-stage] {
+    position: relative;
+    block-size: 100vh;
+    overflow: hidden;
+  }
+  .turntable site-scene {
+    block-size: 100%;
+    inline-size: 100%;
+    aspect-ratio: auto;
+    background: radial-gradient(ellipse at 38% 25%, var(--color-surface), var(--color-surface-raised) 68%, var(--color-border) 165%);
+  }
+  .turntable site-scene::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, 175%);
+    inline-size: 74vmin;
+    block-size: 14vmin;
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--color-text) 26%, transparent), transparent 70%);
+  }
+  .turntable site-pin .site-scene__poster img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  /* A square image must fit the whole stage, even in a short landscape viewport. */
+  .turntable site-scene > div.site-scene__poster {
+    display: block;
+    transition: opacity var(--duration-md) var(--ease-out);
+  }
+  .turntable [data-state="ready"] > .site-scene__poster { opacity: 0; }
+  /* Keep the fallback explanation clear of the title and hide the inactive dial. */
+  .turntable site-scene [data-scene-status] {
+    inset-block: auto var(--space-4);
+    inset-inline-end: var(--space-4);
+    font-size: var(--step--1);
+  }
+  .turntable site-pin:not([data-ready]) .turntable-index,
+  .turntable site-scene[data-state="error"] ~ .turntable-index { display: none; }
+  .turntable-label, .turntable-index {
+    position: absolute;
+    inset-inline-start: var(--space-gutter);
+    inset-block-start: var(--space-8);
+  }
+  .turntable-label h2 { font-size: var(--step-2); }
+  .turntable-label p { margin-block-start: var(--space-2); }
+  .turntable-index {
+    inset: auto var(--space-gutter) var(--space-8) auto;
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+    border-block-end: var(--border-thin) solid var(--color-text);
+    padding-block-end: var(--space-2);
+  }
+  .turntable [data-pin-stage] { --turn-deg: calc(var(--p, 0) * 360); }
+  .turntable-deg::before {
+    counter-reset: turn-deg var(--turn-deg);
+    content: counter(turn-deg);
+  }
+  @supports (height: 1lvh) {
+    .turntable [data-pin-stage] { block-size: 100lvh; }
+    @media screen and (prefers-reduced-motion: no-preference) {
+      .turntable site-pin[data-ready] { block-size: 300lvh; }
+      .turntable site-pin[data-ready] > [data-pin-stage] { clip-path: none; }
+      .turntable site-pin[data-ready]:has(site-scene[data-state="error"]) { block-size: auto; }
+      .turntable site-pin[data-ready] .turntable-index::after {
+        content: "";
+        position: absolute;
+        inset: 100% 0 auto;
+        block-size: var(--border-focus);
+        background: var(--color-mark);
+        transform-origin: left;
+        transform: scaleX(var(--p, 0));
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .turntable [data-state="ready"] > .site-scene__poster { opacity: 1; }
+    .turntable site-scene[data-state="ready"] > .site-scene__canvas { opacity: 0; }
+    .turntable-index { display: none; }
+  }
+}

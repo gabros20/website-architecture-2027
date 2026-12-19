@@ -12,11 +12,11 @@ import '../../elements/site-scene.css';
 interface Props { id: string; load: 'visible' | 'interaction'; media?: string; locale: string; eager?: boolean; light?: boolean; toggle?: boolean }
 const { id, load, media, locale, eager = false, light = false, toggle = true } = Astro.props;
 
-const manifests = import.meta.glob<{ default: { poster: string | null; assets: Record<string, string> } }>('/scenes/*/scene.json', { eager: true });
+const manifests = import.meta.glob<{ default: { poster: string | null; files?: Record<string, string>; assets: Record<string, string> } }>('/scenes/*/scene.json', { eager: true });
 const scene = manifests[`/scenes/${id}/scene.json`]?.default;
 if (!scene) throw new Error(`Unknown scene "${id}"`);
 const assetIds = { ...scene.assets, ...(media ? { image: media } : {}) };
-const assets: Record<string, string> = {};
+const assets: Record<string, string> = { ...scene.files };
 for (const [name, mediaId] of Object.entries(assetIds)) {
   const img = await getImage({ src: imageSource(mediaId).src, width: 1600, format: 'webp', quality: 80 });
   assets[name] = img.src;

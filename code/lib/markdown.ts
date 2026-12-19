@@ -17,6 +17,7 @@ export function pageToMarkdown(page: Page, content: Content, locale: string): st
         out.push('');
         break;
       }
+      case 'turntable': out.push(`## ${s.heading}`, '', s.caption, '', s.alt, ''); break;
       case 'photograph': {
         const image = content.media.items.find((item) => item.id === s.media);
         if (image) out.push(image.alt[locale], '');

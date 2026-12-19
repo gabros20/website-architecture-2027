@@ -5,6 +5,7 @@
  * @type {Record<string, () => Promise<import('./contract').SceneModule>>}
  */
 export const scenes = {
+  'chair-turn': () => import('./chair-turn/index.js'),
   'ink-reveal': () => import('./ink-reveal/index.js'),
   'fluted-glass': () => import('./fluted-glass/index.js'),
   'halftone-print': () => import('./halftone-print/index.js'),

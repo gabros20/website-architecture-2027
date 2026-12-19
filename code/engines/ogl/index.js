@@ -7,15 +7,15 @@ import { Renderer } from 'ogl';
 
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {{ maxDpr: number, signal: AbortSignal, onContextLost?: () => void }} opts
+ * @param {{ maxDpr: number, signal: AbortSignal, model?: boolean, onContextLost?: () => void }} opts
  */
-export function createOglEngine(canvas, { maxDpr, signal, onContextLost }) {
+export function createOglEngine(canvas, { maxDpr, signal, model = false, onContextLost }) {
   const renderer = new Renderer({
     canvas,
     dpr: Math.min(window.devicePixelRatio || 1, maxDpr),
-    alpha: false,
-    antialias: false,
-    depth: false,
+    alpha: model,
+    antialias: model,
+    depth: model,
     webgl: 2,
     powerPreference: 'default',
   });

@@ -73,6 +73,14 @@ export const SceneSection = z.object({
   caption: z.string().max(160).optional(),
 }).strict();
 
+export const TurntableSection = z.object({
+  ...base,
+  type: z.literal('turntable'),
+  heading: z.string().min(1).max(60),
+  caption: z.string().min(1).max(90),
+  alt: z.string().min(1).max(180),
+}).strict();
+
 /** A pinned rail: vertical scroll moves a row of steps sideways (view timeline); a scrollable row without motion. */
 export const RailSection = z.object({
   ...base,
@@ -92,7 +100,7 @@ export const GallerySection = z.object({
 /** Adding a section type = a schema here + a component in src/components/sections + a line in AGENTS.md. */
 export const Section = z.discriminatedUnion('type', [
   HeroSection, TextSection, PhotographSection, FeaturedWorkSection, WorkGridSection, CtaSection, ContactSection,
-  MarqueeSection, StatementSection, SceneSection, RailSection, GallerySection,
+  MarqueeSection, StatementSection, SceneSection, TurntableSection, RailSection, GallerySection,
 ]);
 export type Section = z.infer<typeof Section>;
 export const SECTION_TYPES = Section.options.map((o) => o.shape.type.value);

@@ -1,0 +1,10 @@
+{
+  "name": "chair-bench",
+  "private": true,
+  "type": "module",
+  "scripts": { "bench": "node run.mjs", "report": "node report.mjs" },
+  "devDependencies": {
+    "lighthouse": "13.9.1",
+    "playwright": "1.66.0"
+  }
+}

@@ -76,5 +76,5 @@ and the fixture suite that proves each of those checks fails on broken input.
 
 ## Decision records
 
-`docs/decisions/0001`–`0008`. A new record is required for a new engine, a client dependency over 10 KB brotli,
+`docs/decisions/0001`–`0009`. A new record is required for a new engine, a client dependency over 10 KB brotli,
 any client framework, a change to the Astro boundary, a budget increase, or a hosting change.

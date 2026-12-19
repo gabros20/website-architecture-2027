@@ -1,0 +1,21 @@
+---
+import Turntable from '../../components/sections/Turntable.astro';
+import { content } from '../../lib/site.ts';
+import '../../../styles/index.css';
+import '../../../styles/chair-lab.css';
+
+export function getStaticPaths() {
+  return process.env.CHAIR_BENCH === '1' ? [{ params: { chair: 'chair' } }] : [];
+}
+const section = content.pages.find(p => p.key === 'home')!.locales.en.sections.find(s => s.type === 'turntable')!;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{section.heading}</title>
+  </head>
+  <body><main><Turntable section={section} locale="en" eager /></main></body>
+</html>

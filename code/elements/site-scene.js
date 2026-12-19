@@ -89,13 +89,19 @@ export class SiteScene extends HTMLElement {
         button.disabled = false;
         button.addEventListener('click', () => this.#load(), { signal });
       }
-    } else if (!prefersReducedMotion()) {
+    } else {
       const near = new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting) return;
+        if (!e.isIntersecting || prefersReducedMotion()) return;
         near.disconnect();
         whenIdle(() => this.#load());
       }, { rootMargin: '50% 0px' });
       near.observe(this);
+      onReducedMotionChange((reduced) => {
+        if (!reduced && this.#state === 'idle') {
+          near.unobserve(this);
+          near.observe(this);
+        }
+      }, signal);
       signal.addEventListener('abort', () => near.disconnect());
     }
 
@@ -119,7 +125,7 @@ export class SiteScene extends HTMLElement {
     if (this.#state === 'loading' || this.#state === 'ready' || !this.#life) return;
     // Not while a view transition runs or while the page is prerendered: after the page has arrived.
     await arrival();
-    if (!this.#life) return;
+    if (!this.#life || (this.getAttribute('load') !== 'interaction' && prefersReducedMotion())) return;
     this.#state = 'loading';
     this.dataset.state = 'loading';
     this.#mount = new AbortController();

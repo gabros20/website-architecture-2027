@@ -10,6 +10,7 @@ import Contact from './sections/Contact.astro';
 import Marquee from './sections/Marquee.astro';
 import Statement from './sections/Statement.astro';
 import SceneBlock from './sections/SceneBlock.astro';
+import Turntable from './sections/Turntable.astro';
 import Rail from './sections/Rail.astro';
 import Gallery from './sections/Gallery.astro';
 import type { Section } from '../../schema/page.ts';
@@ -29,6 +30,7 @@ const { sections, locale } = Astro.props;
     case 'marquee': return <Marquee section={s} />;
     case 'statement': return <Statement section={s} />;
     case 'scene': return <SceneBlock section={s} locale={locale} />;
+    case 'turntable': return <Turntable section={s} locale={locale} />;
     case 'rail': return <Rail section={s} locale={locale} />;
     case 'gallery': return <Gallery section={s} locale={locale} />;
   }

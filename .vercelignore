@@ -15,3 +15,5 @@ code/tests/shots
 code/tests/bench
 code/tests/e2e
 code/tests/boundary
+
+bench

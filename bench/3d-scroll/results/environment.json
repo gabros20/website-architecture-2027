@@ -1,0 +1,89 @@
+{
+  "started": "2026-12-19T22:23:51.473Z",
+  "cpu": "Apple M3 Pro",
+  "logicalCores": 11,
+  "ram": 19327352832,
+  "platform": "darwin",
+  "arch": "arm64",
+  "kernel": "27.2.0",
+  "node": "v24.16.0",
+  "args": [
+    "--remote-debugging-port=0",
+    "--use-angle=metal"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "dpr": 1,
+  "osVersion": "27.2.1",
+  "runs": 5,
+  "duration": 5000,
+  "compression": "Brotli q11 for text and GLB, images and WOFF2 as-is",
+  "packages": {
+    "lighthouse": "13.9.1",
+    "playwright": "1.66.0"
+  },
+  "nextPackages": {
+    "@react-three/drei": "10.7.9",
+    "@react-three/fiber": "9.8.2",
+    "gsap": "3.15.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
+  },
+  "starterPackages": {
+    "@astrojs/markdown-satteri": "0.5.0",
+    "@astrojs/mdx": "8.2.0",
+    "@fontsource-variable/fraunces": "5.3.2",
+    "@fontsource-variable/inter": "5.3.2",
+    "astro": "7.5.2",
+    "gsap": "3.15.1",
+    "lenis": "1.3.31",
+    "ogl": "1.0.11",
+    "zod": "^4.6.7"
+  },
+  "browser": "160.0.8195.19",
+  "mobile": {
+    "formFactor": "mobile",
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "throttlingMethod": "simulate",
+    "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36"
+  },
+  "desktop": {
+    "formFactor": "desktop",
+    "screenEmulation": {
+      "mobile": false,
+      "width": 1350,
+      "height": 940,
+      "deviceScaleFactor": 1,
+      "disabled": false
+    },
+    "throttling": {
+      "rttMs": 40,
+      "throughputKbps": 10240,
+      "requestLatencyMs": 0,
+      "downloadThroughputKbps": 0,
+      "uploadThroughputKbps": 0,
+      "cpuSlowdownMultiplier": 1
+    },
+    "throttlingMethod": "simulate",
+    "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36"
+  },
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)"
+}

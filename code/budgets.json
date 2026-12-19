@@ -9,6 +9,7 @@
   },
   "cssOnEveryPage": 10,
   "scenes": {
+    "chair-turn":     { "activated": 25 },
     "ink-reveal":     { "activated": 45 },
     "fluted-glass":   { "activated": 45 },
     "halftone-print": { "activated": 45 },

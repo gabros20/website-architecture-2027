@@ -1,0 +1,9 @@
+{
+  "id": "chair-turn",
+  "engine": "ogl",
+  "assets": {},
+  "files": { "model": "/iv/iv.glb", "atlas": "/iv/walnut.jpg" },
+  "poster": null,
+  "reducedMotion": "poster",
+  "heavy": true
+}

@@ -231,7 +231,7 @@ for (const width of [390, 1440]) {
     test('the studio print pins, opens by its own travel, then releases', async ({ page }) => {
       await page.goto(home);
       await page.evaluate(() => document.fonts.ready);
-      const pin = page.locator('site-pin[data-ready]');
+      const pin = page.locator('site-pin[data-ready]:has(picture)');
       const stage = pin.locator('[data-pin-stage]');
       const travel = await pin.evaluate((el) => el.clientHeight - el.firstElementChild!.clientHeight);
       expect(travel).toBeGreaterThan(0);
@@ -250,8 +250,8 @@ for (const width of [390, 1440]) {
     test('reduced motion keeps the full photo, cards and heading at rest', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(home);
-      await expect(page.locator('[data-pin-stage]')).toHaveCSS('position', 'static');
-      await expect(page.locator('[data-pin-stage]')).toHaveCSS('clip-path', 'none');
+      await expect(page.locator('site-pin:has(picture) > [data-pin-stage]')).toHaveCSS('position', 'static');
+      await expect(page.locator('site-pin:has(picture) > [data-pin-stage]')).toHaveCSS('clip-path', 'none');
       await expect(page.locator('[data-scroll-fx] img').first()).toHaveCSS('animation-name', 'none');
       await expect(page.locator('h1 .word').first()).toHaveCSS('opacity', '1');
       await expect(page.locator('site-reveal[data-pending], site-scene canvas')).toHaveCount(0);
