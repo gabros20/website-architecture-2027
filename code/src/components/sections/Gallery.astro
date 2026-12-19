@@ -38,18 +38,18 @@ const columns = [0, 1, 2].map((c) => section.media.filter((_, i) => i % 3 === c)
     @media (prefers-reduced-motion: no-preference) {
       @container (width >= 40rem) {
         :global(html[data-motion]) .col {
-          animation: dn-drift linear both;
+          animation: site-drift linear both;
           animation-timeline: --gallery;
           animation-range: cover;
         }
       }
       :global(html[data-motion]) .frame :global(img) {
-        animation: dn-settle linear both;
+        animation: site-settle linear both;
         animation-timeline: view();
         animation-range: entry 0% cover 50%;
       }
     }
   }
-  @keyframes dn-drift { from { translate: 0 var(--drift, 0); } to { translate: 0 calc(var(--drift, 0) * -1); } }
-  @keyframes dn-settle { from { scale: 1.14; } to { scale: 1; } }
+  @keyframes site-drift { from { translate: 0 var(--drift, 0); } to { translate: 0 calc(var(--drift, 0) * -1); } }
+  @keyframes site-settle { from { scale: 1.14; } to { scale: 1; } }
 </style>

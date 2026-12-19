@@ -29,7 +29,7 @@ for (const template of ['home', 'contact']) {
   test(`${template} stays readable without modern CSS enhancements`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(sample(template).path);
-    if (template === 'home') await expect(page.locator('dn-pin')).toHaveAttribute('data-ready');
+    if (template === 'home') await expect(page.locator('site-pin')).toHaveAttribute('data-ready');
     await page.evaluate(useBaseStyles);
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('.brand svg')).toHaveCSS('width', '24px');

@@ -102,7 +102,7 @@ const { section, locale } = Astro.props;
       /* The row is n steps, n - 1 gaps and two insets wide: at the end of the travel its last step meets the inset. */
       :global(html[data-motion]) .step {
         --rail-shift: calc(100cqi - (var(--n) * var(--step-w) + (var(--n) - 1) * var(--step-gap) + 2 * var(--inset)));
-        animation: dn-rail var(--rail-ease) both;
+        animation: site-rail var(--rail-ease) both;
         animation-timeline: --rail;
         animation-range: contain var(--rail-dwell) contain calc(100% - var(--rail-dwell));
       }
@@ -118,12 +118,12 @@ const { section, locale } = Astro.props;
         block-size: 100%;
         background: var(--color-text);
         transform-origin: 0 50%;
-        animation: dn-rail-bar var(--rail-ease) both;
+        animation: site-rail-bar var(--rail-ease) both;
         animation-timeline: --rail;
         animation-range: contain var(--rail-dwell) contain calc(100% - var(--rail-dwell));
       }
     }
   }
-  @keyframes dn-rail { to { translate: var(--rail-shift) 0; } }
-  @keyframes dn-rail-bar { from { scale: 0 1; } to { scale: 1 1; } }
+  @keyframes site-rail { to { translate: var(--rail-shift) 0; } }
+  @keyframes site-rail-bar { from { scale: 0 1; } to { scale: 1 1; } }
 </style>

@@ -1,8 +1,8 @@
-# Designatives website: architecture spec
+# Studio website: architecture spec
 
 17 December 2026 · Tamas · Status: proposed, awaiting approval
 
-This spec combines two documents: the CEO recommendation report ([Website architecture for the agentic era: recommendation](https://claude.ai/artifact/YQx9zbF7487ah1HY58oQ4h)) and the build spec ([Designatives website: architecture and build spec](https://claude.ai/artifact/CxZ6R1zssUCV6YcBNnwrWg)). The first two sections give the decision and its reasons; the rest is the specification to build from.
+This spec combines two documents: the CEO recommendation report ([Website architecture for the agentic era: recommendation](https://claude.ai/artifact/YQx9zbF7487ah1HY58oQ4h)) and the build spec ([Studio website: architecture and build spec](https://claude.ai/artifact/CxZ6R1zssUCV6YcBNnwrWg)). The first two sections give the decision and its reasons; the rest is the specification to build from.
 
 **Contents**
 
@@ -27,7 +27,7 @@ This spec combines two documents: the CEO recommendation report ([Website archit
 
 ## Recommendation
 
-Build the new Designatives site as a documented vanilla architecture, with Astro used only as a replaceable build step. Visitors get plain HTML, CSS and JavaScript. Content lives as Markdown and JSON files in git, coding agents edit it directly, and Payload, MongoDB Atlas and the CMS layer go away.
+Build the new client site as a documented vanilla architecture, with Astro used only as a replaceable build step. Visitors get plain HTML, CSS and JavaScript. Content lives as Markdown and JSON files in git, coding agents edit it directly, and Payload, MongoDB Atlas and the CMS layer go away.
 
 - **In the browser:** no framework, no React, no hydration. A page loads its HTML plus only the CSS and scripts it uses.
 - **At build time:** Astro assembles languages, shared layouts, images and fonts into those HTML files. Only one folder depends on it, so it can be swapped out without touching content, design tokens or animation code.
@@ -78,7 +78,7 @@ The site ships plain HTML, CSS and JavaScript built from files in git; agents ar
 
 **Goals**
 
-- Rebuild designatives.com in Hungarian and English with no CMS or database; content is Markdown and JSON in the repository.
+- Rebuild the studio site in Hungarian and English with no CMS or database; content is Markdown and JSON in the repository.
 - Ship zero framework JavaScript. Each page loads only the CSS and scripts it uses.
 - Support high-end motion and 3D (GSAP, Lenis, Three.js, Rive, Spline) behind one swappable engine contract.
 - Make every change an agent-editable file, reviewed as a pull request with a preview link.
@@ -290,7 +290,7 @@ Behaviour is plain JavaScript in light-DOM custom elements, all motion runs on o
 
 **Custom elements**
 
-- One file per element in `elements/`, prefixed `dn-` (`dn-reveal`, `dn-split`, `dn-magnetic`, `dn-marquee`, `dn-video`, `dn-engine`).
+- One file per element in `elements/`, prefixed `site-` (`site-reveal`, `site-split`, `site-magnetic`, `site-marquee`, `site-video`, `site-engine`).
 - Light DOM only, no Shadow DOM: global and component CSS apply, and agents and crawlers see the content.
 - Progressive enhancement: the content is in the HTML; the element only adds behaviour.
 - Configured through attributes (`data-*`), documented in a header comment: attributes, events, dependencies, reduced-motion behaviour.
@@ -330,7 +330,7 @@ interface EngineInstance {
 }
 ```
 
-`<dn-engine engine="rive" src="media:hero-loop" poster="media:hero-poster">` behaves the same for every engine:
+`<site-engine engine="rive" src="media:hero-loop" poster="media:hero-poster">` behaves the same for every engine:
 
 1. The poster image is in the HTML, so the first paint never waits for an engine.
 2. The engine loads when its section is within half a screen of the viewport and the browser is idle, and never while the page is being prerendered.
@@ -354,7 +354,7 @@ Sizes are esbuild-minified bundles plus any WebAssembly file the runtime fetches
 **Page transitions**
 
 - Default: separate pages with cross-document view transitions (`@view-transition { navigation: auto; }`). Since Firefox 162 this works in all major browsers; older browsers simply load the next page normally.
-- Option, decided per concept: if the site needs one continuous 3D scene across pages, use Astro’s `<ClientRouter />` with `transition:persist` on the shared `<dn-engine>` stage. Then elements must re-initialise on `astro:page-load`, focus moves to the new page’s heading, page-scoped engines are disposed on `astro:before-swap`, and analytics records page views manually.
+- Option, decided per concept: if the site needs one continuous 3D scene across pages, use Astro’s `<ClientRouter />` with `transition:persist` on the shared `<site-engine>` stage. Then elements must re-initialise on `astro:page-load`, focus moves to the new page’s heading, page-scoped engines are disposed on `astro:before-swap`, and analytics records page views manually.
 - Speculation rules prefetch likely next pages in Chromium browsers; other browsers ignore them.
 
 ## Performance and accessibility budgets
@@ -540,7 +540,7 @@ Eight decisions are needed; the first three block the skeleton phase.
 | --- | --- | --- | --- |
 | Direction | Vanilla architecture with Astro as a build step; keep Next.js + Payload | Approve the vanilla architecture | Phase 1 |
 | Hosting | Cloudflare; stay on Vercel | Cloudflare: site, media, video and forms in one place, R2 with EU jurisdiction | Phase 1 |
-| Repository | New repository; rebuild inside `dnsite` | New repository; archive `dnsite` after the switch | Phase 1 |
+| Repository | New repository; rebuild inside the current site repository | New repository; archive the current site repository after the switch | Phase 1 |
 | Source language for content | Hungarian; English | Whichever language new content is written in first | Phase 2 |
 | Default language at `/` | `/hu/`; `/en/` | `/hu/` | Phase 2 |
 | Page transition model | Separate pages with view transitions; one continuous 3D scene with client routing | Separate pages, unless the creative concept needs a persistent scene | Phase 3 |

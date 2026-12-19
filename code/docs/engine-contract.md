@@ -1,12 +1,12 @@
 # Scene and engine contract
 
-Types: `scenes/contract.d.ts`. Element: `elements/dn-scene.js`.
+Types: `scenes/contract.d.ts`. Element: `elements/site-scene.js`.
 
 ## Who does what
 
 | | Owns |
 | --- | --- |
-| `dn-scene` (element) | When to load (tier), WebGL 2 check, the canvas, abort on removal, pause off-screen / hidden tab / pagehide, resume from the back-forward cache, one heavy scene at a time, DPR cap (2, or 1.5 under 768 px), resize, reduced-motion changes, poster fallback and retry |
+| `site-scene` (element) | When to load (tier), WebGL 2 check, the canvas, abort on removal, pause off-screen / hidden tab / pagehide, resume from the back-forward cache, one heavy scene at a time, DPR cap (2, or 1.5 under 768 px), resize, reduced-motion changes, poster fallback and retry |
 | Scene (`scenes/<id>/index.js`) | What is drawn: assets, shaders, the frame, the still frame |
 | Engine adapter (`engines/<name>/`) | The vendor library: renderer creation, context loss, disposal of GPU resources |
 

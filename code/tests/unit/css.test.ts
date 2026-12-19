@@ -37,5 +37,5 @@ test('an earlier declaration or unrelated query cannot rescue a deferred value',
     </style>`,
   });
   assert.deepEqual(results.flatMap((r) => r.warnings.map((w) => [w.line, w.rule])),
-    [2, 3, 4].map((line) => [line, 'dn/guard-modern-values']));
+    [2, 3, 4].map((line) => [line, 'site/guard-modern-values']));
 });

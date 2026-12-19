@@ -27,7 +27,7 @@ test('the pinned photograph keeps its subject in a phone-shaped stage', async ({
   const [x, y] = atelier.focal.map((v) => Math.round(v * 100));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(sample('home').path);
-  const img = page.locator(`dn-pin img[data-focus-x="${x}"][data-focus-y="${y}"]`).first();
+  const img = page.locator(`site-pin img[data-focus-x="${x}"][data-focus-y="${y}"]`).first();
   await img.scrollIntoViewIfNeeded();
   await expect(img).toHaveCSS('object-fit', 'cover');
   await expect(img).toHaveCSS('object-position', `${x}% ${y}%`);

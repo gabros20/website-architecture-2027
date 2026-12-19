@@ -30,13 +30,13 @@ test('the case study fetches its scene only after the button is pressed', async 
   await page.goto(sample('case-study').path, { waitUntil: 'networkidle' });
   expect(fetched).toEqual([]);
   await page.getByRole('button', { name: content.strings.hu.sceneStart }).click();
-  await expect(page.locator('dn-scene')).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('site-scene')).toHaveAttribute('data-state', 'ready');
   expect(fetched.some((f) => f.includes('scene:ink-reveal'))).toBe(true);
 });
 
 test('the home page loads its visible-tier scene', async ({ page }) => {
   const fetched = record(page);
   await page.goto(sample('home').path);
-  await expect(page.locator('.hero dn-scene')).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('.hero site-scene')).toHaveAttribute('data-state', 'ready');
   expect(fetched.some((f) => f.includes('scene:fluted-glass'))).toBe(true);
 });

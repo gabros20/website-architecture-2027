@@ -151,14 +151,14 @@ export const cases: Case[] = [
   {
     name: 'engine-in-elements',
     why: 'A rendering engine imported in elements/ → boundary lint error',
-    apply: (d) => write(d, 'elements/dn-leak.js', "import { Renderer } from 'ogl';\nexport const r = Renderer;\n"),
+    apply: (d) => write(d, 'elements/site-leak.js', "import { Renderer } from 'ogl';\nexport const r = Renderer;\n"),
     cmd: 'eslint elements',
-    output: [/elements\/dn-leak\.js/, /Rendering engines are imported only inside engines\/ and scenes\//],
+    output: [/elements\/site-leak\.js/, /Rendering engines are imported only inside engines\/ and scenes\//],
   },
   {
     name: 'attach-shadow',
     why: 'attachShadow() in authored code → lint error',
-    apply: (d) => write(d, 'elements/dn-shadow.js', "export class DnShadow extends HTMLElement { connectedCallback() { this.attachShadow({ mode: 'open' }); } }\n"),
+    apply: (d) => write(d, 'elements/site-shadow.js', "export class SiteShadow extends HTMLElement { connectedCallback() { this.attachShadow({ mode: 'open' }); } }\n"),
     cmd: 'eslint elements',
     output: [/Light DOM only/],
   },
@@ -187,7 +187,7 @@ export const cases: Case[] = [
     name: 'static-scene-import-isolation',
     why: 'Same mistake past the linter → asset-isolation failure on the contact page',
     // a bare `import '…/index.js'` is tree-shaken away (the module has no side effects), so use it as a layout would
-    apply: (d) => replace(d, 'src/layouts/Base.astro', '  </body>', "    <script>import { mount } from '../../scenes/ink-reveal/index.js'; window.dnMount = mount;</script>\n  </body>"),
+    apply: (d) => replace(d, 'src/layouts/Base.astro', '  </body>', "    <script>import { mount } from '../../scenes/ink-reveal/index.js'; window.siteMount = mount;</script>\n  </body>"),
     cmd: `${BUILD} && playwright test --project=site tests/e2e/isolation.spec.ts`,
     env: { SITE_PORT: '4499', KIT_PORT: '4498', FIXTURE: '1' },
     output: [/\/hu\/kapcsolat\/ fetches no scene or engine code/, /scene:ink-reveal/],
@@ -195,7 +195,7 @@ export const cases: Case[] = [
   {
     name: 'static-scene-import-budget',
     why: 'Same mistake → the budget report names the scene code loading before interaction',
-    apply: (d) => replace(d, 'src/layouts/Base.astro', '  </body>', "    <script>import { mount } from '../../scenes/ink-reveal/index.js'; window.dnMount = mount;</script>\n  </body>"),
+    apply: (d) => replace(d, 'src/layouts/Base.astro', '  </body>', "    <script>import { mount } from '../../scenes/ink-reveal/index.js'; window.siteMount = mount;</script>\n  </body>"),
     cmd: `${BUILD} && node scripts/budget.ts`,
     output: [/\/hu\/kapcsolat\/: scene or engine code loads before interaction/],
   },

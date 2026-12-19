@@ -11,7 +11,7 @@ let fallback = null;
 
 /** @returns {Promise<void>} */
 export function arrival() {
-  if (window.dnMotion) return window.dnMotion.arrival;
+  if (window.siteMotion) return window.siteMotion.arrival;
   fallback ??= /** @type {Document & { prerendering?: boolean }} */ (document).prerendering
     ? new Promise((resolve) => document.addEventListener('prerenderingchange', () => resolve(), { once: true }))
     : Promise.resolve();

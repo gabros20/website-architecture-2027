@@ -7,7 +7,7 @@ import { getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { content } from '../../lib/site.ts';
 import { imageSource } from '../../lib/images.ts';
-import '../../../elements/dn-scene.css';
+import '../../../elements/site-scene.css';
 
 export function getStaticPaths() {
   return import.meta.env.DEV || import.meta.env.PUBLIC_PREVIEW === '1' ? [{ params: { name: 'shaders' } }] : [];
@@ -71,7 +71,7 @@ for (const item of content.media.items.filter((i) => i.kind === 'image')) {
 </Base>
 
 <script>
-  import '../../../elements/dn-scene.js';
+  import '../../../elements/site-scene.js';
 
   type Probe = {
     ext: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null | false;
@@ -119,7 +119,7 @@ for (const item of content.media.items.filter((i) => i.kind === 'image')) {
     mark(name, v) { this.marks[name] = v; },
     reset() { this.gpu = []; this.queries = []; this.marks = {}; this.ext = null; },
   };
-  (globalThis as unknown as { __dnSceneProbe: Probe }).__dnSceneProbe = probe;
+  (globalThis as unknown as { __siteSceneProbe: Probe }).__siteSceneProbe = probe;
 
   const images = JSON.parse(document.getElementById('lab-images')!.textContent!) as Record<string, { src: string; width: number; height: number }>;
   const form = document.getElementById('lab-form') as HTMLFormElement;
@@ -201,15 +201,15 @@ for (const item of content.media.items.filter((i) => i.kind === 'image')) {
     probe.reset();
     for (const k of ['pixels', 'texture', 'decode', 'first', 'long', 'frame', 'gpu', 'slow']) out(k, '…');
     const url = await textureUrl(c.image, c.texture);
-    const el = document.createElement('dn-scene');
+    const el = document.createElement('site-scene');
     el.setAttribute('scene', c.scene);
     el.setAttribute('load', 'visible');
     el.dataset.maxDpr = String(c.dpr);
     el.dataset.assets = JSON.stringify({ image: url });
     longTasks = [];
     const ready = new Promise<void>((resolve, reject) => {
-      el.addEventListener('dn-scene:ready', () => resolve(), { once: true });
-      el.addEventListener('dn-scene:error', (e) => reject(new Error((e as CustomEvent).detail?.message)), { once: true });
+      el.addEventListener('site-scene:ready', () => resolve(), { once: true });
+      el.addEventListener('site-scene:error', (e) => reject(new Error((e as CustomEvent).detail?.message)), { once: true });
     });
     stage.append(el);
     await ready;
@@ -307,9 +307,9 @@ for (const item of content.media.items.filter((i) => i.kind === 'image')) {
   .readout dt { font-size: var(--step--1); color: var(--color-text-muted); }
   .readout dd { margin: 0; font-size: var(--step-0); }
   .stage { margin-block: var(--space-8); }
-  .stage[data-frame="hero"] :global(dn-scene) { --scene-ratio: 2.4; }
-  .stage[data-frame="viewport"] :global(dn-scene) { aspect-ratio: auto; block-size: 100svh; }
-  .stage[data-frame="card"] :global(dn-scene) { --scene-ratio: 1.5; inline-size: 50%; margin-inline: auto; }
+  .stage[data-frame="hero"] :global(site-scene) { --scene-ratio: 2.4; }
+  .stage[data-frame="viewport"] :global(site-scene) { aspect-ratio: auto; block-size: 100svh; }
+  .stage[data-frame="card"] :global(site-scene) { --scene-ratio: 1.5; inline-size: 50%; margin-inline: auto; }
   .results { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--step--1); }
   .results th, .results td { text-align: start; padding: var(--space-2); border-block-end: 0.0625rem solid var(--color-border); }
 </style>

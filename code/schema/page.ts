@@ -47,7 +47,7 @@ export const ContactSection = z.object({
   address: z.string().optional(),
 }).strict();
 
-/** A line of words that runs sideways on its own and faster while the page scrolls past (dn-marquee; still under reduced motion). */
+/** A line of words that runs sideways on its own and faster while the page scrolls past (site-marquee; still under reduced motion). */
 export const MarqueeSection = z.object({
   ...base,
   type: z.literal('marquee'),

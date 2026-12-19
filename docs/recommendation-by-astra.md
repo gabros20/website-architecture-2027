@@ -1,6 +1,6 @@
 # The 2027 website stack for humans and AI agents
 
-Designatives · Multilingual studio website · Decision brief · 17 December 2026
+Multilingual studio website · Decision brief · 17 December 2026
 
 > **Use Astro to build the site from shared files. Give visitors plain HTML, CSS and only the JavaScript each page needs.**
 

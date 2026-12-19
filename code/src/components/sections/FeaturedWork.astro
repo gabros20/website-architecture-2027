@@ -4,7 +4,7 @@ import WorkCard from '../WorkCard.astro';
 import { content, includeDrafts, routes, t } from '../../lib/site.ts';
 import { hasRoute, pathFor } from '../../../lib/routes.ts';
 import type { Section } from '../../../schema/page.ts';
-import '../../../elements/dn-reveal.css';
+import '../../../elements/site-reveal.css';
 
 interface Props { section: Extract<Section, { type: 'featured-work' }>; locale: string }
 const { section, locale } = Astro.props;
@@ -14,18 +14,18 @@ const works = (section.works
   .filter((w) => hasRoute(routes, `work:${w.id}`, locale) && (includeDrafts || w.meta.status === 'published'));
 ---
 <section class="page section">
-  <dn-reveal>
+  <site-reveal>
     <div class="heading">
       <h2>{section.heading}</h2>
       <a class="jump" href={pathFor(routes, 'page:work', locale)}>{t(locale, 'allWork')} <span aria-hidden="true">↗</span></a>
     </div>
-  </dn-reveal>
+  </site-reveal>
   <div class="work-grid">
     {works.map((w) => <WorkCard work={w} locale={locale} />)}
   </div>
 </section>
 <script>
-  import '../../../elements/dn-reveal.js';
+  import '../../../elements/site-reveal.js';
 </script>
 <style>
   .heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; margin-block-end: var(--space-8); }

@@ -1,10 +1,10 @@
 // @ts-check
 /**
- * <dn-scene scene="ink-reveal" load="visible|interaction" data-assets='{"image":"/…"}'>
- *   <picture class="dn-scene__poster">…</picture>          poster: always in the HTML, first paint never waits
+ * <site-scene scene="ink-reveal" load="visible|interaction" data-assets='{"image":"/…"}'>
+ *   <picture class="site-scene__poster">…</picture>          poster: always in the HTML, first paint never waits
  *   <button data-scene-start hidden?>Reveal</button>         required for load="interaction"
  *   <p data-scene-status role="status"></p>                  optional live region for errors
- * </dn-scene>
+ * </site-scene>
  *
  * Loads its scene by tier, never before first paint, during a page transition or while prerendering
  * (motion/arrival.js); checks reduced motion and
@@ -12,13 +12,13 @@
  * context loss; pauses off-screen, in hidden tabs and on pagehide; resumes from the back-forward cache
  * without a second instance; at most one heavy scene animates at a time.
  * State for CSS and tests: data-state (loading | ready | error), data-playing while animating.
- * Events: `dn-scene:ready`, `dn-scene:error` (bubbling). Dependencies: motion/arrival.js, scenes/registry.js and
+ * Events: `site-scene:ready`, `site-scene:error` (bubbling). Dependencies: motion/arrival.js, scenes/registry.js and
  * motion/ticker.js (both loaded lazily). Reduced motion: visible-tier scenes keep the poster; interaction-tier scenes render a still.
  */
 import { prefersReducedMotion, onReducedMotionChange } from '../motion/reduced.js';
 import { arrival } from '../motion/arrival.js';
 
-/** @type {Set<DnScene>} */
+/** @type {Set<SiteScene>} */
 const playing = new Set();
 
 function webgl2Supported() {
@@ -53,7 +53,7 @@ function either(a, b) {
   return both.signal;
 }
 
-export class DnScene extends HTMLElement {
+export class SiteScene extends HTMLElement {
   /** @type {AbortController | null} */ #life = null;
   /** @type {AbortController | null} */ #mount = null;
   /** @type {import('../scenes/contract').SceneInstance | null} */ #instance = null;
@@ -138,7 +138,7 @@ export class DnScene extends HTMLElement {
       if (signal.aborted) return;
 
       const canvas = document.createElement('canvas');
-      canvas.className = 'dn-scene__canvas';
+      canvas.className = 'site-scene__canvas';
       canvas.setAttribute('aria-hidden', 'true');
       canvas.addEventListener('webglcontextlost', () => this.#fail(new Error('context lost')), { signal });
       this.append(canvas);
@@ -174,7 +174,7 @@ export class DnScene extends HTMLElement {
       if (button) button.hidden = true;
       if (prefersReducedMotion()) instance.renderStill?.();
       this.#syncPlayback();
-      this.dispatchEvent(new CustomEvent('dn-scene:ready', { bubbles: true }));
+      this.dispatchEvent(new CustomEvent('site-scene:ready', { bubbles: true }));
     } catch (error) {
       if (!signal.aborted || /** @type {Error} */ (error).name !== 'AbortError') this.#fail(/** @type {Error} */ (error));
     }
@@ -220,7 +220,7 @@ export class DnScene extends HTMLElement {
     }
     const status = this.querySelector('[data-scene-status]');
     if (status && error.message === 'unsupported') status.textContent = this.dataset.labelUnsupported ?? '';
-    this.dispatchEvent(new CustomEvent('dn-scene:error', { bubbles: true, detail: { message: error.message } }));
+    this.dispatchEvent(new CustomEvent('site-scene:error', { bubbles: true, detail: { message: error.message } }));
   }
 
   #teardown() {
@@ -239,4 +239,4 @@ export class DnScene extends HTMLElement {
   }
 }
 
-if (!customElements.get('dn-scene')) customElements.define('dn-scene', DnScene);
+if (!customElements.get('site-scene')) customElements.define('site-scene', SiteScene);

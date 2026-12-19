@@ -22,7 +22,7 @@ const LAB_BLOB = process.env.PUBLIC_PREVIEW === '1' ? ' blob:' : '';
  */
 function assetClasses(): Plugin {
   return {
-    name: 'dn:asset-classes',
+    name: 'site:asset-classes',
     apply: 'build',
     generateBundle(_options, bundle) {
       // bundle: OutputBundle (Rolldown); typed through Vite's Plugin
@@ -46,7 +46,7 @@ function assetClasses(): Plugin {
 /** Moves /<locale>/404/index.html to /<locale>/404.html, where static hosts look for the nearest 404 page. */
 function localized404(): AstroIntegration {
   return {
-    name: 'dn:localized-404',
+    name: 'site:localized-404',
     hooks: {
       'astro:build:done': ({ dir }) => {
         for (const locale of site.locales) {
@@ -69,7 +69,7 @@ function cspFirst(): AstroIntegration {
   const META = /<meta http-equiv="content-security-policy" content="[^"]*">/;
   const CHARSET = '<meta charset="utf-8">';
   return {
-    name: 'dn:csp-first',
+    name: 'site:csp-first',
     hooks: {
       'astro:build:done': ({ dir }) => {
         const root = fileURLToPath(dir);
@@ -79,7 +79,7 @@ function cspFirst(): AstroIntegration {
           const html = readFileSync(path, 'utf8');
           const meta = META.exec(html)?.[0];
           if (!meta) continue; // no policy on this page; the CSP test requires one on every route
-          if (!html.includes(CHARSET)) throw new Error(`dn:csp-first: ${file} has a CSP but no ${CHARSET}`);
+          if (!html.includes(CHARSET)) throw new Error(`site:csp-first: ${file} has a CSP but no ${CHARSET}`);
           writeFileSync(path, html.replace(meta, '').replace(CHARSET, CHARSET + meta));
         }
       },

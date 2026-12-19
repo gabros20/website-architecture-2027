@@ -42,13 +42,13 @@ const { section, locale } = Astro.props;
     letter-spacing: -0.044em;
     font-weight: var(--weight-regular);
   }
-  .hero :global(dn-scene) { --scene-ratio: 4 / 5; }
+  .hero :global(site-scene) { --scene-ratio: 4 / 5; }
   @container (width >= 33rem) {
-    .hero :global(dn-scene) { --scene-ratio: 1.8; }
+    .hero :global(site-scene) { --scene-ratio: 1.8; }
   }
   @container (width >= 52rem) {
     .mast { grid-template-columns: minmax(0, 1fr) 24%; column-gap: 5%; }
     .lede { font-size: min(var(--step-1), 2cqi); padding-block-end: 0.15em; }
-    .hero :global(dn-scene) { --scene-ratio: 2.4; }
+    .hero :global(site-scene) { --scene-ratio: 2.4; }
   }
 </style>

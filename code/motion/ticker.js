@@ -2,7 +2,7 @@
 /**
  * The one animation loop, built on gsap.ticker. Lenis and every scene subscribe here;
  * nothing else calls requestAnimationFrame directly.
- * Imported lazily (by dn-scene and choreography), so pages without them never load GSAP.
+ * Imported lazily (by site-scene and choreography), so pages without them never load GSAP.
  */
 import { gsap } from 'gsap';
 

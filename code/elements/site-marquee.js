@@ -1,17 +1,17 @@
 // @ts-check
 /**
- * <dn-marquee [data-reverse] [data-speed="80"]>
+ * <site-marquee [data-reverse] [data-speed="80"]>
  *   <ul data-marquee-row>…</ul> <ul data-marquee-row aria-hidden="true">…same items…</ul>
- * </dn-marquee>
+ * </site-marquee>
  *
  * A line that runs sideways on its own and runs further while the page scrolls past it. Every item moves by
  * itself (small layers: Safari leaves very wide moving layers partly unpainted), by the width of one row, which is
  * measured here and kept current by a ResizeObserver: --marquee-shift (px) and --marquee-duration (data-speed px/s).
- * The scroll boost is CSS (elements/dn-marquee.css): a view-timeline animation added on top of the loop, so no
+ * The scroll boost is CSS (elements/site-marquee.css): a view-timeline animation added on top of the loop, so no
  * script runs while scrolling. The loop runs only while on screen (data-running).
  * Reduced motion or no JavaScript: the first row stands still.
  */
-export class DnMarquee extends HTMLElement {
+export class SiteMarquee extends HTMLElement {
   /** @type {AbortController | null} */ #life = null;
 
   connectedCallback() {
@@ -47,4 +47,4 @@ export class DnMarquee extends HTMLElement {
   }
 }
 
-if (!customElements.get('dn-marquee')) customElements.define('dn-marquee', DnMarquee);
+if (!customElements.get('site-marquee')) customElements.define('site-marquee', SiteMarquee);

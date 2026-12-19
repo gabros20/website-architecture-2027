@@ -1,10 +1,10 @@
 # Our next website is still just .html
 
-A recommendation for the Designatives website, December 2026.
+A recommendation for the client website, December 2026.
 
 ## The recommendation
 
-Rebuild designatives.com as a documented vanilla architecture, with Astro used only as a build step that one folder depends on. Payload, MongoDB Atlas and the CMS layer go away.
+Rebuild the studio site as a documented vanilla architecture, with Astro used only as a build step that one folder depends on. Payload, MongoDB Atlas and the CMS layer go away.
 
 - **In the browser:** no framework, no React, no hydration. Each page loads its own HTML plus only the CSS and scripts it uses.
 - **At build time:** Astro writes those HTML files from shared parts: languages, layouts, images, fonts. Leaving it means rewriting one folder.
@@ -56,7 +56,7 @@ A production site also needs image variants in modern formats, fonts cut down an
 
 ## Which setup for which job: the complexity ladder
 
-Start on the lowest rung that covers the job. Climb one rung only when a named need forces it, and write that need down. Each rung adds capability and a permanent cost: more code for people and agents to read, upgrade and get wrong. The Designatives website sits on rung 2.
+Start on the lowest rung that covers the job. Climb one rung only when a named need forces it, and write that need down. Each rung adds capability and a permanent cost: more code for people and agents to read, upgrade and get wrong. The client website sits on rung 2.
 
 | Rung | Setup | What it adds | Framework JavaScript sent | Climb here when |
 | --- | --- | --- | --- | --- |

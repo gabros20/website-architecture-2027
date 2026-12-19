@@ -53,7 +53,7 @@ void main() {
 export async function mount(host, { canvas, assets, ticker, signal, reducedMotion, maxDpr }) {
   // Use the responsive poster as the texture when it is also the artwork.
   // This avoids fetching a second, larger hero and keeps the hand-off pixel-aligned.
-  const poster = host.querySelector('img.dn-scene__poster');
+  const poster = host.querySelector('img.site-scene__poster');
   const image = poster instanceof HTMLImageElement ? poster : new Image();
   if (!poster) {
     image.crossOrigin = 'anonymous';

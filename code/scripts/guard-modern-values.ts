@@ -3,7 +3,7 @@
 import stylelint from 'stylelint';
 import type { Declaration } from 'postcss';
 
-const ruleName = 'dn/guard-modern-values';
+const ruleName = 'site/guard-modern-values';
 const container = /\dcq(?:[whib]|min|max)\b/i;
 const viewport = /\d[sld]v(?:[whib]|min|max)\b/i;
 const colour = /\boklch\(/i;

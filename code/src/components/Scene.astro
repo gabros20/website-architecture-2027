@@ -1,12 +1,12 @@
 ---
-// <dn-scene> with its poster in the HTML. The scene's code is never imported here: dn-scene loads it lazily
+// <site-scene> with its poster in the HTML. The scene's code is never imported here: site-scene loads it lazily
 // by tier (visible: near the viewport when idle; interaction: after the button press). A scene whose manifest has
 // "poster": null draws its subject itself: its poster is the markup passed in the default slot.
 import { getImage } from 'astro:assets';
 import MediaImage from './MediaImage.astro';
 import { imageSource } from '../lib/images.ts';
 import { t } from '../lib/site.ts';
-import '../../elements/dn-scene.css';
+import '../../elements/site-scene.css';
 
 // toggle={false}: no pause button, for a scene that never moves on its own (it answers the pointer only).
 interface Props { id: string; load: 'visible' | 'interaction'; media?: string; locale: string; eager?: boolean; light?: boolean; toggle?: boolean }
@@ -23,7 +23,7 @@ for (const [name, mediaId] of Object.entries(assetIds)) {
 }
 const poster = media ?? scene.poster;
 ---
-<dn-scene
+<site-scene
   scene={id}
   data-light={light || undefined}
   load={load}
@@ -32,8 +32,8 @@ const poster = media ?? scene.poster;
   data-label-unsupported={t(locale, 'sceneUnavailable')}
 >
   {poster
-    ? <MediaImage id={poster} locale={locale} class="dn-scene__poster" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} sizes={eager ? '(max-width: 36rem) 285vw, (max-width: 55rem) 130vw, 100vw' : '100vw'} />
-    : <div class="dn-scene__poster"><slot /></div>}
+    ? <MediaImage id={poster} locale={locale} class="site-scene__poster" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} sizes={eager ? '(max-width: 36rem) 285vw, (max-width: 55rem) 130vw, 100vw' : '100vw'} />
+    : <div class="site-scene__poster"><slot /></div>}
   {load === 'interaction' && <button type="button" data-scene-start hidden>{t(locale, 'sceneStart')}</button>}
   {toggle && <button type="button" data-scene-toggle hidden aria-label={t(locale, 'pause')} data-pause={t(locale, 'pause')} data-play={t(locale, 'play')}>
     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
@@ -42,8 +42,8 @@ const poster = media ?? scene.poster;
     </svg>
   </button>}
   <p data-scene-status role="status"></p>
-</dn-scene>
+</site-scene>
 
 <script>
-  import '../../elements/dn-scene.js';
+  import '../../elements/site-scene.js';
 </script>

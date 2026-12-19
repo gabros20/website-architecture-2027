@@ -259,7 +259,7 @@ rebuilt as version 3 on this bench, and the starter uses it as its size generato
 
 ## Open questions
 
-1. **designatives.com:** is there a Figma frame, and at what size? That decides `frame` and its F.
+1. **The real site:** is there a Figma frame, and at what size? That decides `frame` and its F.
 2. **Above the frame:** scale (proportions exact, zoom needs the script) or stop type at the frame width (zoom works, lines break differently on big screens)?
 3. ~~**The fluid-design skill:** refactor it in place as a breaking v3, or start a new skill and retire it?~~ Refactored in place as v3 (see Outcome).
 

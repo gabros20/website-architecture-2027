@@ -1,9 +1,9 @@
 ---
-// A line of words that runs sideways on its own and faster while the page scrolls past it (elements/dn-marquee).
+// A line of words that runs sideways on its own and faster while the page scrolls past it (elements/site-marquee).
 // The list repeats until a row is far wider than any screen plus the scroll boost; the second row is the copy the
 // loop needs and is hidden from assistive technology.
 import type { Section } from '../../../schema/page.ts';
-import '../../../elements/dn-marquee.css';
+import '../../../elements/site-marquee.css';
 
 interface Props { section: Extract<Section, { type: 'marquee' }> }
 const { section } = Astro.props;
@@ -11,13 +11,13 @@ const times = Math.ceil(6 / section.items.length);
 const row = Array.from({ length: times }, () => section.items).flat();
 ---
 <section class="marquee">
-  <dn-marquee data-reverse={section.reverse || undefined} data-speed={section.reverse ? 60 : 80}>
+  <site-marquee data-reverse={section.reverse || undefined} data-speed={section.reverse ? 60 : 80}>
     <ul data-marquee-row>{row.map((item, i) => <li aria-hidden={i >= section.items.length ? 'true' : undefined}>{item}</li>)}</ul>
     <ul data-marquee-row aria-hidden="true">{row.map((item) => <li>{item}</li>)}</ul>
-  </dn-marquee>
+  </site-marquee>
 </section>
 <script>
-  import '../../../elements/dn-marquee.js';
+  import '../../../elements/site-marquee.js';
 </script>
 <style>
   .marquee {

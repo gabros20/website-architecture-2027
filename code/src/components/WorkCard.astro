@@ -3,7 +3,7 @@ import MediaImage from './MediaImage.astro';
 import { content, routes, l } from '../lib/site.ts';
 import { pathFor } from '../../lib/routes.ts';
 import type { Work } from '../../lib/content.ts';
-import '../../elements/dn-scroll-fx.css';
+import '../../elements/site-scroll-fx.css';
 
 interface Props { work: Work; locale: string; headingLevel?: 'h2' | 'h3'; eager?: boolean; wide?: boolean }
 const { work, locale, headingLevel: H = 'h3', eager = false, wide = false } = Astro.props;

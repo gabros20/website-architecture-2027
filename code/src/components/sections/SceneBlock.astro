@@ -1,5 +1,5 @@
 ---
-// A shader scene in its own section. Several can share a page: each loads near the viewport, and dn-scene lets
+// A shader scene in its own section. Several can share a page: each loads near the viewport, and site-scene lets
 // only one animate at a time.
 import Scene from '../Scene.astro';
 import type { Section } from '../../../schema/page.ts';
@@ -16,8 +16,8 @@ const { section, locale } = Astro.props;
 <style>
   figure { display: grid; gap: var(--space-4); }
   figcaption { max-inline-size: 48ch; color: var(--color-text-muted); font-size: var(--step--1); }
-  .scene-block :global(dn-scene) { --scene-ratio: 4 / 5; }
+  .scene-block :global(site-scene) { --scene-ratio: 4 / 5; }
   @container (width >= 40rem) {
-    .scene-block :global(dn-scene) { --scene-ratio: 2; }
+    .scene-block :global(site-scene) { --scene-ratio: 2; }
   }
 </style>

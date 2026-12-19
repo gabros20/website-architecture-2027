@@ -1,6 +1,6 @@
 # Website architecture 2027
 
-The plan and a working starter for rebuilding designatives.com as a static, agent-editable site. Content lives as files in git. Astro is only a replaceable build step. Each page sends plain HTML, CSS and JavaScript, with no framework runtime.
+The plan and a working starter for rebuilding a studio website as a static, agent-editable site. Content lives as files in git. Astro is only a replaceable build step. Each page sends plain HTML, CSS and JavaScript, with no framework runtime.
 
 The repository holds two things:
 
@@ -58,7 +58,7 @@ elements/ motion/ scenes/ engines/  ◀──used by──  src/ (the only Astro
 ```
 
 - **Content** is Hungarian first and English second, stored as JSON and MDX in `content/`. Zod schemas check every file.
-- **The runtime kit** is plain CSS and JavaScript: light-DOM custom elements (`dn-*`), one animation ticker, and WebGL scenes named by creative intent, which run on engine adapters (OGL today). It works without Astro.
+- **The runtime kit** is plain CSS and JavaScript: light-DOM custom elements (`site-*`), one animation ticker, and WebGL scenes named by creative intent, which run on engine adapters (OGL today). It works without Astro.
 - **`src/`** is the only folder that knows Astro. Lint enforces that boundary. Leaving Astro means rewriting `src/` and `astro.config.ts`.
 - **Budgets and checks** fail the build: weight per template, translations, accessibility, screenshots. A fixture suite proves that each check fails on broken input.
 

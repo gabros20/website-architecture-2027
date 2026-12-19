@@ -2,35 +2,35 @@
 @layer reset, tokens, base, layout, components, utilities, overrides;
 
 @layer components {
-  dn-scene {
+  site-scene {
     position: relative;
     display: block;
     overflow: var(--frame-overflow, hidden);
     aspect-ratio: var(--scene-ratio, 16 / 10);
     background: var(--color-surface-raised);
   }
-  dn-scene > picture,
-  dn-scene > picture > img,
-  dn-scene > img,
-  dn-scene > .dn-scene__canvas {
+  site-scene > picture,
+  site-scene > picture > img,
+  site-scene > img,
+  site-scene > .site-scene__canvas {
     position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
   }
-  dn-scene > div.dn-scene__poster {
+  site-scene > div.site-scene__poster {
     position: absolute;
     inset: 0;
     display: grid;
     place-items: center;
   }
-  dn-scene > .dn-scene__canvas {
+  site-scene > .site-scene__canvas {
     opacity: 0;
     transition: opacity var(--duration-md) var(--ease-out);
   }
-  dn-scene[data-state="ready"] > .dn-scene__canvas { opacity: 1; }
-  dn-scene [data-scene-start] {
+  site-scene[data-state="ready"] > .site-scene__canvas { opacity: 1; }
+  site-scene [data-scene-start] {
     position: absolute;
     inset-block-end: var(--space-4);
     inset-inline-start: var(--space-4);
@@ -42,8 +42,8 @@
     color: var(--color-on-accent);
     cursor: pointer;
   }
-  dn-scene [data-scene-start][hidden] { display: none; }
-  dn-scene [data-scene-toggle] {
+  site-scene [data-scene-start][hidden] { display: none; }
+  site-scene [data-scene-toggle] {
     position: absolute;
     inset-block-end: var(--space-4);
     inset-inline-end: var(--space-4);
@@ -55,10 +55,10 @@
     cursor: pointer;
     border: 0;
   }
-  dn-scene [data-scene-toggle][data-paused] .pause,
-  dn-scene [data-scene-toggle]:not([data-paused]) .play { display: none; }
-  dn-scene [data-scene-status]:empty { display: none; }
-  dn-scene [data-scene-status] {
+  site-scene [data-scene-toggle][data-paused] .pause,
+  site-scene [data-scene-toggle]:not([data-paused]) .play { display: none; }
+  site-scene [data-scene-status]:empty { display: none; }
+  site-scene [data-scene-status] {
     position: absolute;
     inset-block-start: var(--space-4);
     inset-inline-start: var(--space-4);

@@ -13,7 +13,7 @@ should look and move. Node 24, pnpm 10.
 | `lib/` | Plain TypeScript: content loader, route map, refs, i18n status, checks, typography | `schema/`, Node |
 | `tokens/` | DTCG design tokens → `styles/tokens.css`, `styles/themes.css`, `motion/tokens.js`; the same script writes the focal-point grid `styles/focus.css` (`pnpm tokens`) | – |
 | `styles/` | Layered CSS: reset, tokens, base, layout, components, utilities, overrides | – |
-| `elements/` | Light-DOM custom elements `dn-*` (JS + JSDoc, no build needed) | `motion/`, `gsap` |
+| `elements/` | Light-DOM custom elements `site-*` (JS + JSDoc, no build needed) | `motion/`, `gsap` |
 | `motion/` | The one ticker, reduced-motion switch, Lenis (off by default) | `gsap`, `lenis` |
 | `scenes/` | Scenes by intent; each `scenes/<id>/` has `index.js`, `scene.json`, README | `engines/` |
 | `engines/` | Engine adapters (`ogl` today) | the vendor package |
@@ -56,7 +56,7 @@ and a label per language. The route map resolves the URL in each language; an un
 **Photographs.** Use a `photograph` section with a manifest `media` id, optionally `pinned: true` for the home studio print.
 
 **Motion sections.** Each uses one technique, so a long page can test them together:
-`marquee` (`items`, `reverse`: `dn-marquee` loops on its own; a view-timeline animation added on top speeds it
+`marquee` (`items`, `reverse`: `site-marquee` loops on its own; a view-timeline animation added on top speeds it
 up while the page scrolls past), `statement` (`text`:
 lines darken on a view timeline per word), `scene` (`scene`, `load`, `media`, `caption`: a shader in its own
 section; one plays at a time), `rail` (`heading`, `steps[]` of `media`/`title`/`text`: a sticky stage whose steps

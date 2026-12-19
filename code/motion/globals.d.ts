@@ -1,5 +1,5 @@
 // The page-level motion state that motion/gate.js puts on window. Read it through motion/arrival.js.
-interface DnMotion {
+interface SiteMotion {
   /** Resolves once the page is shown and any view transition has finished. */
   arrival: Promise<void>;
   /** load: fresh visit or reload · site: a link on this site · history: back or forward. */
@@ -11,5 +11,5 @@ interface DnMotion {
 }
 
 interface Window {
-  dnMotion?: DnMotion;
+  siteMotion?: SiteMotion;
 }

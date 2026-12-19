@@ -15,7 +15,7 @@ for (const entry of routes.entries) {
     const start = page.getByRole('button', { name: content.strings[entry.locale].sceneStart });
     if (await start.count()) {
       await start.click();
-      await expect(page.locator('dn-scene')).toHaveAttribute('data-state', 'ready');
+      await expect(page.locator('site-scene')).toHaveAttribute('data-state', 'ready');
     }
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual([]);

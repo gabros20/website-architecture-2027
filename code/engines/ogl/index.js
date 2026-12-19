@@ -39,13 +39,13 @@ export function createOglEngine(canvas, { maxDpr, signal, onContextLost }) {
       renderer.setSize(Math.max(1, width), Math.max(1, height));
     },
     /**
-     * Draws one frame. A lab page can install `globalThis.__dnSceneProbe` to time it on the GPU;
+     * Draws one frame. A lab page can install `globalThis.__siteSceneProbe` to time it on the GPU;
      * production pages never set it, so this is one property read per frame.
      * @param {import('ogl').Mesh} scene
      */
     draw(scene) {
       const probe = /** @type {{ measure?: (gl: WebGL2RenderingContext, fn: () => void) => void } | undefined} */ (
-        /** @type {any} */ (globalThis).__dnSceneProbe);
+        /** @type {any} */ (globalThis).__siteSceneProbe);
       if (probe?.measure) probe.measure(/** @type {WebGL2RenderingContext} */ (gl), () => renderer.render({ scene }));
       else renderer.render({ scene });
     },

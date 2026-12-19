@@ -34,7 +34,7 @@
   ],
   "plugins": ["./scripts/guard-modern-values.ts"],
   "rules": {
-    "dn/guard-modern-values": true,
+    "site/guard-modern-values": true,
     "color-no-hex": true,
     "color-named": "never",
     "function-disallowed-list": [

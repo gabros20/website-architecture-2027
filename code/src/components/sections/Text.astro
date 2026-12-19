@@ -3,7 +3,7 @@ import SplitWords from '../SplitWords.astro';
 import { routes, t } from '../../lib/site.ts';
 import { pathFor } from '../../../lib/routes.ts';
 import type { Section } from '../../../schema/page.ts';
-import '../../../elements/dn-reveal.css';
+import '../../../elements/site-reveal.css';
 
 interface Props { section: Extract<Section, { type: 'text' }>; first?: boolean; locale: string }
 const { section, first = false, locale } = Astro.props;
@@ -17,7 +17,7 @@ const { section, first = false, locale } = Astro.props;
       </div>
     </div>
   ) : (
-    <dn-reveal>
+    <site-reveal>
       <div class="story">
         {section.heading && <h2>{section.heading}</h2>}
         <div class="stack">
@@ -25,11 +25,11 @@ const { section, first = false, locale } = Astro.props;
           {section.studioLink && <a class="jump" href={pathFor(routes, 'page:studio', locale)}>{t(locale, 'studioLink')} <span aria-hidden="true">↗</span></a>}
         </div>
       </div>
-    </dn-reveal>
+    </site-reveal>
   )}
 </section>
 <script>
-  import '../../../elements/dn-reveal.js';
+  import '../../../elements/site-reveal.js';
 </script>
 <style>
   .first { padding-block: calc(var(--space-section) * .68) calc(var(--space-section) * .42); }

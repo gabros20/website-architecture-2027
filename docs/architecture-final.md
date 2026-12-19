@@ -1,8 +1,8 @@
-# Designatives website: architecture spec (final)
+# Studio website: architecture spec (final)
 
 17 December 2026 · Tamas · Status: proposed, awaiting approval; tested by building the starter (see [Appendix D](#appendix-d-what-building-the-starter-changed)) · Supersedes `architecture-by-opus.md` and `architecture-by-astra.md`
 
-This is the spec the starter in `code/` is built from, and then the rebuild of designatives.com. It takes the Opus spec as its base (decision, complexity ladder, measured numbers, repository boundary, engine contract, enforcement) and folds in the parts of the Astra spec that were sharper: shared facts kept apart from translated prose, scenes named by creative intent, a stricter scene lifecycle, loading tiers including click-to-activate, per-template budgets, tests that prove each check fails when it should, build-once-ship-that-artifact, immutable media for rollback, and a vertical slice before migration. [Appendix C](#appendix-c-synthesis-notes) lists every change from the Opus base and the Astra ideas that were not adopted, with reasons. [Appendix D](#appendix-d-what-building-the-starter-changed) lists what building the starter in `code/` corrected, with the measurements from the real templates.
+This is the spec the starter in `code/` is built from, and then the rebuild of a real studio site. It takes the Opus spec as its base (decision, complexity ladder, measured numbers, repository boundary, engine contract, enforcement) and folds in the parts of the Astra spec that were sharper: shared facts kept apart from translated prose, scenes named by creative intent, a stricter scene lifecycle, loading tiers including click-to-activate, per-template budgets, tests that prove each check fails when it should, build-once-ship-that-artifact, immutable media for rollback, and a vertical slice before migration. [Appendix C](#appendix-c-synthesis-notes) lists every change from the Opus base and the Astra ideas that were not adopted, with reasons. [Appendix D](#appendix-d-what-building-the-starter-changed) lists what building the starter in `code/` corrected, with the measurements from the real templates.
 
 **Contents**
 
@@ -32,7 +32,7 @@ This is the spec the starter in `code/` is built from, and then the rebuild of d
 
 ## Recommendation
 
-Build the new Designatives site as a documented vanilla architecture, with Astro used only as a replaceable build step. Visitors get plain HTML, CSS and JavaScript. Content lives as Markdown and JSON files in git, coding agents edit it directly, and Payload, MongoDB Atlas and the CMS layer go away.
+Build the new client site as a documented vanilla architecture, with Astro used only as a replaceable build step. Visitors get plain HTML, CSS and JavaScript. Content lives as Markdown and JSON files in git, coding agents edit it directly, and Payload, MongoDB Atlas and the CMS layer go away.
 
 - **In the browser:** no framework, no React, no hydration. A page loads its HTML plus only the CSS and scripts it uses. Heavy 3D and animation runtimes load per section, never before first paint.
 - **At build time:** Astro assembles languages, shared layouts, images and fonts into those HTML files. Only one folder depends on it, so it can be swapped out without touching content, design tokens, scenes or animation code.
@@ -87,7 +87,7 @@ The site ships plain HTML, CSS and JavaScript built from files in git; agents ar
 
 **Goals**
 
-- Rebuild designatives.com in Hungarian and English with no CMS or database; content is Markdown, MDX and JSON in the repository.
+- Rebuild the studio site in Hungarian and English with no CMS or database; content is Markdown, MDX and JSON in the repository.
 - Ship zero framework JavaScript. Each page loads only the CSS and scripts it uses.
 - Support high-end motion and 3D (GSAP, Lenis, Three.js, OGL, Rive, Spline) behind one swappable scene and engine contract.
 - Make every change an agent-editable file, reviewed as a pull request with a preview link.
@@ -306,7 +306,7 @@ Shared facts are stored once per item; only prose that differs per language is s
 - Images: the build generates AVIF and WebP variants at set widths from the originals; components request images by media id and intended display width. CI caches the generated variants between runs so builds stay fast as the library grows.
 - Video: a streaming service (Cloudflare Stream or Mux) with adaptive bitrate; the manifest stores the stream id and poster image. Videos with speech have captions per language.
 - Scene assets (`.glb`, `.riv`, `.splinecode`, KTX2 textures) live in storage under `scenes/`, compressed (Meshopt or Draco for meshes, KTX2 for textures) and referenced by media id from the scene's `scene.json`.
-- Media is served from its own origin (for example `media.designatives.com`) with correct content types and CORS for scene assets; the content security policy lists that origin. Staging verifies real asset URLs, response types and CORS before release.
+- Media is served from its own origin (for example `media.example.com`) with correct content types and CORS for scene assets; the content security policy lists that origin. Staging verifies real asset URLs, response types and CORS before release.
 
 ## Design system
 
@@ -353,13 +353,13 @@ Behaviour is plain JavaScript in light-DOM custom elements, all motion runs on o
 
 **Custom elements**
 
-- One file per element in `elements/`, prefixed `dn-` (`dn-reveal`, `dn-magnetic`, `dn-marquee`, `dn-video`, `dn-scene`). Entrances when a page appears are not elements: see **Arrival** below.
+- One file per element in `elements/`, prefixed `site-` (`site-reveal`, `site-magnetic`, `site-marquee`, `site-video`, `site-scene`). Entrances when a page appears are not elements: see **Arrival** below.
 - Light DOM only, no Shadow DOM (`attachShadow()` is banned by lint in authored code): global and component CSS apply, and agents and crawlers see the content.
 - Progressive enhancement: the content is in the HTML; the element only adds behaviour.
 - Configured through attributes (`data-*`), documented in a header comment: attributes, events, dependencies, reduced-motion behaviour.
-- Set up in `connectedCallback`, torn down in `disconnectedCallback` (listeners, observers, GSAP contexts, scenes). Required, because client-side routing and the back-forward cache may remove, re-add or restore elements. Teardown is idempotent, and **set-up restores the initial interactive state**, not only the listeners: in the starter, `dn-scene` left its start button disabled after a load, so a removed and re-inserted scene could never start again. The ten-remount test caught it.
+- Set up in `connectedCallback`, torn down in `disconnectedCallback` (listeners, observers, GSAP contexts, scenes). Required, because client-side routing and the back-forward cache may remove, re-add or restore elements. Teardown is idempotent, and **set-up restores the initial interactive state**, not only the listeners: in the starter, `site-scene` left its start button disabled after a load, so a removed and re-inserted scene could never start again. The ten-remount test caught it.
 - State that CSS and tests need is exposed as attributes (`data-state="loading|ready|error"`, `data-playing`, `data-pending`, `data-revealed`), never by reaching into the module.
-- **An element never hides what someone may have seen.** `dn-reveal` decides after the page has arrived (see **Arrival**): on screen or above it, it stays as it is; entirely below the viewport, it hides there (`data-pending`) and reveals once when scrolled to (`data-revealed`). Nothing is hidden before JavaScript runs, so no failsafe is needed. Elements that start playing because the page appeared (reveals, `visible`-tier scenes) await `arrival()` from `motion/arrival.js`, which also covers prerendering: a prerendered page arrives only on activation.
+- **An element never hides what someone may have seen.** `site-reveal` decides after the page has arrived (see **Arrival**): on screen or above it, it stays as it is; entirely below the viewport, it hides there (`data-pending`) and reveals once when scrolled to (`data-revealed`). Nothing is hidden before JavaScript runs, so no failsafe is needed. Elements that start playing because the page appeared (reveals, `visible`-tier scenes) await `arrival()` from `motion/arrival.js`, which also covers prerendering: a prerendered page arrives only on activation.
 - Imported only by the `.astro` component that renders it, so a page loads an element's script only if it uses it. Guideline: under 150 lines per element.
 
 **Motion**
@@ -367,7 +367,7 @@ Behaviour is plain JavaScript in light-DOM custom elements, all motion runs on o
 **Arrival** (how a page appears; research and measurements in `docs/research/motion-orchestration.md`)
 
 - **One thing animates a page's arrival:** the view transition, or the page's entrances after the transition has finished, never both at once. The starter's work-index heading faded up underneath the 250 ms root cross-fade on every link navigation, and a refresh had only the fade-up; that overlap is what read as "it animates twice", though every element animated once.
-- **The decision is made before the first frame**, by `motion/gate.js`: a classic script with no imports, written inline as the first script in `<head>` (right after the CSP; hashed in it, `lib/motion-gate.ts`). It sets on `<html>`: `data-motion` (unless reduced motion), `data-arrival` (`load`, `site` or `history`, from `navigation.activation` with a navigation-timing fallback), `data-arrival-static` when this arrival shows the page at rest, and `data-arrived` once the page is shown and any view transition has finished (`pagereveal` → `viewTransition.finished`; a 3 s timeout after the page is shown so nothing stays held). It exposes the same as `window.dnMotion`, read through `motion/arrival.js`.
+- **The decision is made before the first frame**, by `motion/gate.js`: a classic script with no imports, written inline as the first script in `<head>` (right after the CSP; hashed in it, `lib/motion-gate.ts`). It sets on `<html>`: `data-motion` (unless reduced motion), `data-arrival` (`load`, `site` or `history`, from `navigation.activation` with a navigation-timing fallback), `data-arrival-static` when this arrival shows the page at rest, and `data-arrived` once the page is shown and any view transition has finished (`pagereveal` → `viewTransition.finished`; a 3 s timeout after the page is shown so nothing stays held). It exposes the same as `window.siteMotion`, read through `motion/arrival.js`.
 - **Entrances are CSS, written into the HTML.** Content in the first screen carries `data-enter="rise|fade|scale|words"` and `data-enter-order="0"–"5"` (120 ms steps). Under `html[data-motion]` it is held at its first keyframe from the very first frame (`animation-play-state: paused`, so a transition's snapshot shows it hidden) and runs on `data-arrived` (`styles/motion.css`). Headings that rise word by word are split at build time (`SplitWords.astro`: real spaces between `<span class="word">`s, 45 ms apart), so nothing waits for JavaScript to split them and they read as normal text. If the module scripts fail, the entrances still run; without JavaScript or with reduced motion nothing is hidden.
 - **Two arrival modes**, set in `content/site.json` (`motion.arrival`) and written to `<html data-arrival-mode>`:
   - `leave-enter` (default): on a link within the site, the old page fades out over the new one (`::view-transition-old(root)`, 420 ms), whose entrances are held; they run when the transition has finished.
@@ -379,7 +379,7 @@ Behaviour is plain JavaScript in light-DOM custom elements, all motion runs on o
 **Motion**
 
 - `motion/ticker.js` is the one animation loop, built on `gsap.ticker`. Lenis and engines that accept an external loop subscribe to it; nothing else calls `requestAnimationFrame` directly.
-- CSS first: scroll-driven animations (`animation-timeline: view()`) for scrubbed effects (progress bars, parallax), a CSS animation for entrances (**Arrival**) and a CSS transition for one-shot reveals. A one-shot "appear once" reveal is not what scroll-driven animations do, since they run backwards when the reader scrolls back, so `dn-reveal` is an IntersectionObserver that sets one attribute (0.4 KB with the reduced-motion switch). GSAP for choreography only: timelines, pinning, SplitText (for effects beyond words rising, such as lines or characters), Flip. A page that needs only entrances and reveals ships no GSAP.
+- CSS first: scroll-driven animations (`animation-timeline: view()`) for scrubbed effects (progress bars, parallax), a CSS animation for entrances (**Arrival**) and a CSS transition for one-shot reveals. A one-shot "appear once" reveal is not what scroll-driven animations do, since they run backwards when the reader scrolls back, so `site-reveal` is an IntersectionObserver that sets one attribute (0.4 KB with the reduced-motion switch). GSAP for choreography only: timelines, pinning, SplitText (for effects beyond words rising, such as lines or characters), Flip. A page that needs only entrances and reveals ships no GSAP.
 - Because the one loop is `gsap.ticker`, a page with a scene but no choreography loads GSAP core (about 25 KB) in the scene's tier, not before. Count it in that scene's activated weight on such pages.
 - Lenis is off by default. It is turned on per page only where weighted scrolling is part of the creative concept and real-device testing shows it helps, and only on fine-pointer devices (`syncTouch: false`). It runs with `autoRaf: false`, stepped from the shared ticker in milliseconds, with `lagSmoothing(0)` (see Appendix B). Anchors, keyboard scrolling, focus moves and history restoration must keep working.
 - `motion/reduced.js` exposes the reduced-motion state and updates on change; GSAP setups go through `gsap.matchMedia()`. Reduced motion means no smoothing, no parallax and no autoplaying scenes; content stays fully visible. A change while the page is open stops running motion or switches it to its static equivalent.
@@ -442,7 +442,7 @@ interface SceneInstance {
 }
 ```
 
-`<dn-scene scene="ink-reveal" load="visible" data-assets='{"image":"/_astro/…"}'>`, with the poster `<picture>`, the start button and a `role="status"` line as children in the HTML, behaves the same for every scene:
+`<site-scene scene="ink-reveal" load="visible" data-assets='{"image":"/_astro/…"}'>`, with the poster `<picture>`, the start button and a `role="status"` line as children in the HTML, behaves the same for every scene:
 
 1. The poster image and any meaningful text are in the HTML, so the first paint never waits for a scene. Decorative canvases are `aria-hidden`; an interactive scene provides equivalent content and real DOM controls.
 2. It loads according to its tier (`visible` or `interaction`), checks reduced motion and capabilities (WebGL 2, memory hints) first, and keeps the poster if the browser can't run it.
@@ -481,7 +481,7 @@ Sizes are esbuild-minified bundles plus any WebAssembly file the runtime fetches
 - Default: separate pages with ordinary links and cross-document view transitions (`@view-transition { navigation: auto; }`). Since Firefox 162 this works in all major browsers; older browsers simply load the next page normally. The baseline must work before transitions are added.
 - How a page appears after the transition is part of **Arrival** above.
 - **The opt-in is inline in every page's `<head>`, never in a stylesheet.** The layout writes `<style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>` before any stylesheet (`lib/view-transition.ts`), and its hash is added to the CSP. In the starter, with the opt-in in the bundled stylesheet, 12 header-link navigations ran a transition 0 times in Chrome and 5 times in Playwright's Chromium, at random. Inline, they ran 12 of 12 in both. Pages that transition only sometimes make their entrances look different on every click. A browser test clicks 12 times and requires 12 transitions, and none under reduced motion.
-- Option, decided per concept: if the site needs one continuous 3D scene or audio across pages, use Astro's `<ClientRouter />` with `transition:persist` on the shared `<dn-scene>` stage, in a dedicated layout, never the base layout. Then elements must re-initialise on `astro:page-load`, focus moves to the new page's heading, page-scoped scenes are disposed on `astro:before-swap`, and analytics records page views manually. Listeners use the event names as strings (`'astro:page-load'`); Astro 7 removed the `TRANSITION_*` constants.
+- Option, decided per concept: if the site needs one continuous 3D scene or audio across pages, use Astro's `<ClientRouter />` with `transition:persist` on the shared `<site-scene>` stage, in a dedicated layout, never the base layout. Then elements must re-initialise on `astro:page-load`, focus moves to the new page's heading, page-scoped scenes are disposed on `astro:before-swap`, and analytics records page views manually. Listeners use the event names as strings (`'astro:page-load'`); Astro 7 removed the `TRANSITION_*` constants.
 - **This option costs us Astro's CSP.** Astro's Content Security Policy is not supported together with `<ClientRouter />`. Choosing client routing therefore also means one of two things:
   - a CSP we maintain ourselves, sent as a header from `public/_headers`, with script and style hashes computed by a post-build script over `dist/`, plus a test that fails when a page has an inline script or style the header does not cover;
   - or a weaker policy, recorded in a decision record.
@@ -699,7 +699,7 @@ No `<ClientRouter />` in the base layout and no framework integrations. The MDX 
 
 **Headers and caching**
 
-- **Content Security Policy:** generated by Astro's CSP support (`security.csp`), with script and style hashes including the speculation rules, and the media origin listed. The starter needed no `'unsafe-inline'`: Astro hashed its own inline font CSS, and a browser test listens for `securitypolicyviolation` on every page, including after a scene starts. Astro writes it as a `<meta>` tag per page and applies it only in builds, not in `astro dev`, so CSP checks run in `pnpm test:site` against `dist/`. **The tag must come first in `<head>`.** A policy set in a `<meta>` covers only what follows it, and Astro places its tag after the inline font styles and the speculation rules. A build hook (`dn:csp-first` in `astro.config.ts`) moves it to directly after `<meta charset>`, and a test checks that order on every page. If the client-routing option is chosen, the CSP is our own header instead (see page transitions).
+- **Content Security Policy:** generated by Astro's CSP support (`security.csp`), with script and style hashes including the speculation rules, and the media origin listed. The starter needed no `'unsafe-inline'`: Astro hashed its own inline font CSS, and a browser test listens for `securitypolicyviolation` on every page, including after a scene starts. Astro writes it as a `<meta>` tag per page and applies it only in builds, not in `astro dev`, so CSP checks run in `pnpm test:site` against `dist/`. **The tag must come first in `<head>`.** A policy set in a `<meta>` covers only what follows it, and Astro places its tag after the inline font styles and the speculation rules. A build hook (`site:csp-first` in `astro.config.ts`) moves it to directly after `<meta charset>`, and a test checks that order on every page. If the client-routing option is chosen, the CSP is our own header instead (see page transitions).
 - Other headers: HSTS, `Referrer-Policy` and `Permissions-Policy`.
 - Hashed assets: cached for one year, immutable. HTML: short cache with revalidation; purged on release.
 
@@ -796,13 +796,13 @@ And the behaviour tests that run on every build:
 
 ## The starter (`code/`)
 
-The starter is the system in miniature, built before any Designatives content moves. It uses fictional content (the "Forma" identity project as the sample case study) so it can be shared and reused for other studio sites on rung 2.
+The starter is the system in miniature, built before any real client content moves. It uses fictional content (the "Forma" identity project as the sample case study) so it can be shared and reused for other studio sites on rung 2.
 
 **What it contains**
 
 - Pages in Hungarian and English: home, one case study, the work index (the language switcher's target for opted-out case studies), contact; the root redirect; a 404 per language; `/_specimen` in development and preview builds; Markdown twins, `llms.txt`, sitemaps and `robots.txt`.
 - Content: `site.json`, one case study (`meta.json` + `hu.mdx` + `en.mdx`), three pages, shared nav/footer/CTA, interface strings, a glossary and a media manifest. Sample media comes from `tests/fixtures/media/` through a local storage driver, so the starter builds without cloud credentials; the R2 driver is behind the same `media:push` interface.
-- Kit: DTCG tokens generating CSS and JS, two themes, layered CSS, the arrival gate with build-time split headings and CSS entrances, `dn-reveal` and `dn-scene` elements, the ticker with Lenis available but off, the reduced-motion switch.
+- Kit: DTCG tokens generating CSS and JS, two themes, layered CSS, the arrival gate with build-time split headings and CSS entrances, `site-reveal` and `site-scene` elements, the ticker with Lenis available but off, the reduced-motion switch.
 - One scene (`ink-reveal` on OGL: 13.2 KB activated against 108 KB for a minimal Three.js scene), used twice: `load="visible"` on the home page and `load="interaction"` on the case study.
 - Every check in sections 13 and 14, `pnpm verify`, the GitHub Actions workflow with the build-once artifact, Lighthouse CI and screenshot baselines. Deployment is a pluggable last step until hosting is decided.
 - Docs: `AGENTS.md`, `DESIGN.md`, `docs/ARCHITECTURE.md` (a condensed version of this spec), decision records 0001–0008, `docs/engine-contract.md`, the pull-request template.
@@ -873,7 +873,7 @@ Eleven decisions are needed; the first five are settled before phase 1.
 | --- | --- | --- | --- |
 | Direction | Vanilla architecture with Astro as a build step; keep Next.js + Payload | Approve the vanilla architecture | Phase 1 |
 | Hosting | Cloudflare; stay on Vercel | Cloudflare: site, media, video and forms in one place, R2 with EU jurisdiction | Phase 1 (the starter can defer the deploy step) |
-| Repository | New repository; rebuild inside `dnsite` | New repository; archive `dnsite` after the switch | Phase 1 |
+| Repository | New repository; rebuild inside the current site repository | New repository; archive the current site repository after the switch | Phase 1 |
 | Trailing slashes | Always; never | Match the current production site, checked in the inventory | Phase 1 |
 | Evidence pilot | Starter only; starter plus a hand-written HTML twin | Starter only, unless the CEO asks for editing-effort evidence | Phase 1 |
 | Source language for content | Hungarian; English | Whichever language new content is written in first | Phase 2 |
@@ -1094,7 +1094,7 @@ The starter in `code/` was built from this spec on 17 December 2026 and passes `
 | Work index is a required page; its slug equals `segments.work` | Content (rules) | The language switcher needs a target for opted-out case studies |
 | Quote YAML values containing `: ` | Content (rules), fixtures | A common authoring error that crashed the parser before the lint caught it |
 | No placeholder field until placeholders work under the CSP | Content (media), open questions | Inline `style` attributes are blocked by the hashed CSP |
-| Set-up restores initial state; state exposed as `data-*` | Runtime (elements) | `dn-scene` stayed disabled after a remount |
+| Set-up restores initial state; state exposed as `data-*` | Runtime (elements) | `site-scene` stayed disabled after a remount |
 | One-shot reveals use an IntersectionObserver, not scroll timelines | Runtime (motion) | Scroll-driven animations reverse when scrolling back |
 | GSAP loads in the scene tier on scene pages without choreography | Runtime (motion) | The shared ticker is `gsap.ticker` |
 | Isolation checked by lint, bundle graph and requests; bare side-effect imports are tree-shaken | Runtime (loading tiers), fixtures | Chunk names are not a reliable signal; the obvious fixture proved nothing |
@@ -1104,7 +1104,7 @@ The starter in `code/` was built from this spec on 17 December 2026 and passes `
 | Structure parity compares against the source language | Content (rules) | Comparing pairs named the wrong file |
 | Import maps list subpaths explicitly | System overview (boundary) | Browsers don't read `exports` |
 | Entrance animations start hidden in CSS (scripting on, motion allowed) with a failsafe; elements set `data-ready` (superseded by **Arrival**) | Runtime (elements) | Split headings flashed as plain text, then rose: "the animation plays twice" |
-| `dn-reveal` hidden from the first paint; entrance elements wait for prerender activation (superseded by **Arrival**) | Runtime (elements) | On link navigation the reveal showed, hid and faded up again inside the view transition |
+| `site-reveal` hidden from the first paint; entrance elements wait for prerender activation (superseded by **Arrival**) | Runtime (elements) | On link navigation the reveal showed, hid and faded up again inside the view transition |
 | Split headings use `hyphens: manual` | Runtime (elements) | Words in their own boxes can't hyphenate, so line breaks changed mid-load |
 | Every layered stylesheet repeats the layer-order statement | Design system (CSS) | Bundling drops it; a component stylesheet loaded first became the lowest layer |
 | View-transition opt-in inline in `<head>`, with a test requiring 12 of 12 transitions | Runtime (page transitions) | From the bundled stylesheet, Chrome ran 0 of 12 and Chromium 5 of 12 at random; entrances looked different on every click |

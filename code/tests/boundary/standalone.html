@@ -22,21 +22,21 @@
       }
     </script>
     <link rel="stylesheet" href="/styles/index.css" />
-    <link rel="stylesheet" href="/elements/dn-scene.css" />
-    <link rel="stylesheet" href="/elements/dn-reveal.css" />
-    <script type="module" src="/elements/dn-scene.js"></script>
-    <script type="module" src="/elements/dn-reveal.js"></script>
+    <link rel="stylesheet" href="/elements/site-scene.css" />
+    <link rel="stylesheet" href="/elements/site-reveal.css" />
+    <script type="module" src="/elements/site-scene.js"></script>
+    <script type="module" src="/elements/site-reveal.js"></script>
   </head>
   <body>
     <main class="page stack">
       <h1 class="split" data-enter="words"><span class="word">Standalone</span> <span class="word">kit</span></h1>
       <p data-enter="rise" data-enter-order="3">Entrances and reveals without a build.</p>
-      <dn-reveal><p>Revealed without a build.</p></dn-reveal>
-      <dn-scene scene="ink-reveal" load="interaction" data-assets='{"image":"/tests/fixtures/media/forma-cover.jpg"}' data-label-retry="Try again" data-label-unsupported="Not supported">
+      <site-reveal><p>Revealed without a build.</p></site-reveal>
+      <site-scene scene="ink-reveal" load="interaction" data-assets='{"image":"/tests/fixtures/media/forma-cover.jpg"}' data-label-retry="Try again" data-label-unsupported="Not supported">
         <img src="/tests/fixtures/media/forma-cover.jpg" alt="Wood grain" width="2400" height="1500" />
         <button type="button" data-scene-start hidden>Reveal</button>
         <p data-scene-status role="status"></p>
-      </dn-scene>
+      </site-scene>
     </main>
   </body>
 </html>

@@ -14,13 +14,13 @@
  *   data-arrival         load (fresh visit or reload) | site (a link on this site) | history (back/forward)
  *   data-arrival-static  this arrival shows the page at rest: always for history, and for site in crossfade
  *   data-arrived         the page is shown and any view transition has finished: held entrances start now
- * Exposes window.dnMotion = { arrival, kind, mode, motion } (types: motion/globals.d.ts; read it through
+ * Exposes window.siteMotion = { arrival, kind, mode, motion } (types: motion/globals.d.ts; read it through
  * motion/arrival.js). A prerendered page is shown only on activation, so it arrives then, not before.
  */
 (() => {
-  if (window.dnMotion) return;
+  if (window.siteMotion) return;
   const root = document.documentElement;
-  /** @type {DnMotion['mode']} */
+  /** @type {SiteMotion['mode']} */
   const mode = root.dataset.arrivalMode === 'crossfade' ? 'crossfade' : 'leave-enter';
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** @type {() => void} */
@@ -35,11 +35,11 @@
   const timing = /** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0]);
   const type = activation?.navigationType ?? timing?.type;
   const fromSite = activation ? !!activation.from : document.referrer.startsWith(location.origin + '/');
-  /** @type {DnMotion['kind']} */
+  /** @type {SiteMotion['kind']} */
   let kind = type === 'reload' ? 'load' : type === 'traverse' || type === 'back_forward' ? 'history' : fromSite ? 'site' : 'load';
 
   const api = { arrival, kind, mode, motion };
-  window.dnMotion = api;
+  window.siteMotion = api;
 
   const arrived = () => {
     if (root.hasAttribute('data-arrived')) return;

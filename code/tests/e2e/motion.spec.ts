@@ -1,4 +1,4 @@
-// Arrival motion (motion/gate.js, styles/motion.css, elements/dn-reveal): one thing animates a page's arrival.
+// Arrival motion (motion/gate.js, styles/motion.css, elements/site-reveal): one thing animates a page's arrival.
 // Every test samples every frame and fails if an entrance or reveal is ever visible and then hidden again,
 // or if an entrance moves while a view transition is running.
 import { test, expect, type Page } from '@playwright/test';
@@ -26,7 +26,7 @@ async function watch(page: Page) {
       w.__probe.frames.push({ t: Math.round(performance.now()), vt, arrived: root.hasAttribute('data-arrived'), word: op });
       if (vt && op !== null && op > 0 && !root.hasAttribute('data-arrival-static')) w.__probe.movedDuringTransition++;
       // A flip: something that was seen (visible and on screen) becomes hidden again.
-      for (const el of document.querySelectorAll('[data-enter], [data-enter="words"] > .word, dn-reveal')) {
+      for (const el of document.querySelectorAll('[data-enter], [data-enter="words"] > .word, site-reveal')) {
         const opaque = +getComputedStyle(el).opacity > 0.5;
         const box = el.getBoundingClientRect();
         if (seen.get(el) && !opaque) w.__probe.flips.push(`${el.tagName.toLowerCase()}${el.className ? '.' + el.className : ''} hidden again`);
@@ -88,7 +88,7 @@ test('crossfade mode: a link on this site shows the new page at rest; a fresh lo
   await arrivalMode(page, 'crossfade');
   await page.goto(home);
   const word = page.locator('[data-enter="words"] > .word').first();
-  await expect(word).toHaveCSS('animation-name', 'dn-enter-word');
+  await expect(word).toHaveCSS('animation-name', 'site-enter-word');
   await watch(page);
   await page.locator(`header a[href="${work}"]`).first().click();
   await expect(page).toHaveURL(new RegExp(`${work}$`));
@@ -136,7 +136,7 @@ test('without JavaScript every entrance and reveal is visible', async ({ browser
   const page = await context.newPage();
   for (const path of [home, work, caseStudy]) {
     await page.goto(path);
-    for (const el of await page.locator('[data-enter], [data-enter="words"] > .word, dn-reveal').all()) await expect(el).toHaveCSS('opacity', '1');
+    for (const el of await page.locator('[data-enter], [data-enter="words"] > .word, site-reveal').all()) await expect(el).toHaveCSS('opacity', '1');
   }
   await context.close();
 });
@@ -145,7 +145,7 @@ test('if the module scripts fail, the entrances still run and nothing stays hidd
   await page.route(/\/_astro\/.*\.js$/, (route) => route.abort());
   await page.goto(home);
   await expect(page.locator('[data-enter="words"] > .word').last()).toHaveCSS('opacity', '1');
-  for (const el of await page.locator('dn-reveal').all()) await expect(el).not.toHaveAttribute('data-pending');
+  for (const el of await page.locator('site-reveal').all()) await expect(el).not.toHaveAttribute('data-pending');
 });
 
 test('scroll reveals: hidden only below the viewport, revealed on scroll, never hidden again', async ({ browser }) => {
@@ -154,7 +154,7 @@ test('scroll reveals: hidden only below the viewport, revealed on scroll, never 
   await watch(page);
   await page.goto(home);
   await settle(page);
-  const reveals = page.locator('dn-reveal');
+  const reveals = page.locator('site-reveal');
   expect(await reveals.count()).toBeGreaterThan(0);
   for (const el of await reveals.all()) {
     const below = await el.evaluate((e) => e.getBoundingClientRect().top >= innerHeight);
@@ -202,7 +202,7 @@ for (const width of [390, 1440]) {
     test('one word entrance per arrival, none after history or a live preference change', async ({ page }) => {
       await page.addInitScript(() => {
         document.addEventListener('animationstart', (event) => {
-          if (event.animationName !== 'dn-enter-word') return;
+          if (event.animationName !== 'site-enter-word') return;
           const el = event.target as HTMLElement;
           el.dataset.starts = String(Number(el.dataset.starts ?? 0) + 1);
         });
@@ -231,7 +231,7 @@ for (const width of [390, 1440]) {
     test('the studio print pins, opens by its own travel, then releases', async ({ page }) => {
       await page.goto(home);
       await page.evaluate(() => document.fonts.ready);
-      const pin = page.locator('dn-pin[data-ready]');
+      const pin = page.locator('site-pin[data-ready]');
       const stage = pin.locator('[data-pin-stage]');
       const travel = await pin.evaluate((el) => el.clientHeight - el.firstElementChild!.clientHeight);
       expect(travel).toBeGreaterThan(0);
@@ -254,7 +254,7 @@ for (const width of [390, 1440]) {
       await expect(page.locator('[data-pin-stage]')).toHaveCSS('clip-path', 'none');
       await expect(page.locator('[data-scroll-fx] img').first()).toHaveCSS('animation-name', 'none');
       await expect(page.locator('h1 .word').first()).toHaveCSS('opacity', '1');
-      await expect(page.locator('dn-reveal[data-pending], dn-scene canvas')).toHaveCount(0);
+      await expect(page.locator('site-reveal[data-pending], site-scene canvas')).toHaveCount(0);
     });
 
     test('the process rail travels sideways while pinned, then releases', async ({ page }) => {
@@ -300,7 +300,7 @@ for (const width of [390, 1440]) {
       await word.evaluate((el) => el.scrollIntoView({ block: 'center' }));
       // Its own loop on the document timeline (translate) and a scroll boost on the marquee's view timeline (transform).
       await expect.poll(() => word.evaluate((el) => el.getAnimations().map((a) => `${(a as CSSAnimation).animationName}:${a.timeline?.constructor.name}`).join(' ')))
-        .toBe('dn-marquee-loop:DocumentTimeline dn-marquee-boost:ViewTimeline');
+        .toBe('site-marquee-loop:DocumentTimeline site-marquee-boost:ViewTimeline');
       await expect(word).toHaveCSS('animation-composition', 'replace');
       // It moves without scrolling.
       const x = (await word.boundingBox())!.x;
@@ -326,7 +326,7 @@ test('the print crop follows scroll only in supporting browsers', async ({ page 
   if (!await page.evaluate(() => CSS.supports('animation-timeline: view()'))) {
     return expect(photo).toHaveCSS('animation-name', 'none');
   }
-  await expect(photo).toHaveCSS('animation-name', 'dn-print');
+  await expect(photo).toHaveCSS('animation-name', 'site-print');
   await expect.poll(() => photo.evaluate((img) => parseFloat(getComputedStyle(img).scale))).toBeGreaterThan(1.02);
   await photo.evaluate((img) => img.scrollIntoView({ block: 'start' }));
   await expect(photo).toHaveCSS('scale', '1');

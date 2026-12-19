@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * <dn-pin><div data-pin-stage>…</div></dn-pin>
+ * <site-pin><div data-pin-stage>…</div></site-pin>
  * Adapted from motion-pin. CSS sticky pins the stage. Its own box is the ruler,
  * never innerHeight, which follows the iOS toolbar. Writes --p on the stage
  * and data-state=before|active|after. No events. Without motion, show the print in flow.
@@ -9,7 +9,7 @@
 import { arrival } from '../motion/arrival.js';
 import { onReducedMotionChange, prefersReducedMotion } from '../motion/reduced.js';
 
-export class DnPin extends HTMLElement {
+export class SitePin extends HTMLElement {
   /** @type {AbortController | null} */ #life = null;
 
   async connectedCallback() {
@@ -79,4 +79,4 @@ export class DnPin extends HTMLElement {
   }
 }
 
-if (!customElements.get('dn-pin')) customElements.define('dn-pin', DnPin);
+if (!customElements.get('site-pin')) customElements.define('site-pin', SitePin);

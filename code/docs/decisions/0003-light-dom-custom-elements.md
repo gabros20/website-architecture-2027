@@ -2,7 +2,7 @@
 
 **Context.** Behaviour is small (reveals, split headings, scenes) and must survive a framework change.
 
-**Decision.** Behaviour is custom elements named `dn-*`, light DOM only (no `attachShadow`, lint-enforced),
+**Decision.** Behaviour is custom elements named `site-*`, light DOM only (no `attachShadow`, lint-enforced),
 progressive: the content is in the HTML and readable without JavaScript.
 
 **Consequences.** Global CSS and tokens style them directly; no hydration. Each element documents its

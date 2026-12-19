@@ -29,11 +29,11 @@ const words = splitWords(section.text);
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       :global(html[data-motion]) .w {
-        animation: dn-ink linear both;
+        animation: site-ink linear both;
         animation-timeline: view();
         animation-range: cover 12% cover 42%;
       }
     }
   }
-  @keyframes dn-ink { from { opacity: 0.16; } }
+  @keyframes site-ink { from { opacity: 0.16; } }
 </style>

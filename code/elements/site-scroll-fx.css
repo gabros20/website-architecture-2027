@@ -2,12 +2,12 @@
    Keep the final crop at rest, including browsers without view timelines. */
 @layer reset, tokens, base, layout, components, utilities, overrides;
 @layer components {
-  @keyframes dn-print { from { scale: 1.075; } to { scale: 1; } }
+  @keyframes site-print { from { scale: 1.075; } to { scale: 1; } }
   @supports (animation-timeline: view()) {
     @media screen and (prefers-reduced-motion: no-preference) {
       html[data-motion] [data-scroll-fx="print"] img {
         overflow-anchor: none;
-        animation: dn-print linear both;
+        animation: site-print linear both;
         animation-composition: replace;
         animation-timeline: view(block auto max(0rem, 100% - 100svh));
         animation-range: entry 0% cover 55%;

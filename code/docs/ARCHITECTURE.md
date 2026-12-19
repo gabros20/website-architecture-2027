@@ -41,7 +41,7 @@ elements/ motion/ scenes/ engines/   ◀──used by──  src/ (Astro: pages,
 | Tier | What | When |
 | --- | --- | --- |
 | Shell | HTML, the arrival gate (inline, first in `<head>`), layered CSS with the entrances, fonts (display font preloaded only where the first screen uses it) | Always |
-| Page | Element scripts the page uses (`dn-reveal`, GSAP for choreography) | On pages that use them |
+| Page | Element scripts the page uses (`site-reveal`, GSAP for choreography) | On pages that use them |
 | `visible` | A scene near the viewport | When idle after it nears the viewport, never while prerendering, never with reduced motion |
 | `interaction` | A scene behind a button | After the press |
 

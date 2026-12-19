@@ -112,7 +112,7 @@ async function warmProgram(gl, vs, fs, signal) {
  */
 export async function mountImagePass(host, { canvas, assets, ticker, signal, reducedMotion, maxDpr }, spec) {
   const probe = /** @type {{ mark?: (name: string, ms: number) => void } | undefined} */ (
-    /** @type {any} */ (globalThis).__dnSceneProbe);
+    /** @type {any} */ (globalThis).__siteSceneProbe);
   const t0 = performance.now();
   const aborted = () => { if (signal.aborted) throw new DOMException('aborted', 'AbortError'); };
 
@@ -123,7 +123,7 @@ export async function mountImagePass(host, { canvas, assets, ticker, signal, red
   /** @type {ImageBitmap | HTMLImageElement | null} */
   let source = null;
   if (usesImage) {
-    const poster = host.querySelector('img.dn-scene__poster');
+    const poster = host.querySelector('img.site-scene__poster');
     if (poster instanceof HTMLImageElement && !poster.complete) await poster.decode().catch(() => {});
     aborted();
     const src = poster instanceof HTMLImageElement && poster.currentSrc ? poster.currentSrc : assets.image;
@@ -169,7 +169,7 @@ export async function mountImagePass(host, { canvas, assets, ticker, signal, red
       ...(texture && { uTex: { value: texture } }),
       uRes: { value: [1, 1] },
       uImg: { value: [width, height] },
-      uFocus: { value: objectFocus(host.querySelector('img.dn-scene__poster')) },
+      uFocus: { value: objectFocus(host.querySelector('img.site-scene__poster')) },
       uDpr: { value: 1 },
       uTime: { value: 0 },
       uProgress: { value: 0 },
