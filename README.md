@@ -25,6 +25,7 @@ Then open the address Astro prints. Two extra pages exist only in dev and in pre
 
 - `/_specimen`: every section type with stress content, in every theme.
 - `/lab/shaders`: the shader lab.
+- `/lab/benchmarks/3d-scroll`: the chair section against the same section in Next.js + React Three Fiber (numbers from `bench/3d-scroll`).
 
 To build the preview version and serve it:
 

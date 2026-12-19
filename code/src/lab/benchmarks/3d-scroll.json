@@ -1,0 +1,302 @@
+{
+  "date": "2026-12-19",
+  "n": 5,
+  "labels": [
+    "Astro + OGL",
+    "Next + R3F"
+  ],
+  "lead": "The first model draw took 148 ms with Astro and 802 ms with Next. The complete page transferred 43.9 KiB of JavaScript with OGL and 367.5 KiB with React Three Fiber.",
+  "trade": "Next made 14 requests to Astro’s 16. Both reached first contentful paint at 751 ms on mobile. Mobile LCP was 1,635 ms for Astro and 1,726 ms for Next. The spread between fastest and slowest runs was 374.7 ms for Astro and 0.5 ms for Next. The poster can paint well before the model is ready.",
+  "steady": "Both stacks held a p95 frame interval of 16.7 ms at native speed and at 4× CPU slowdown. We detected no missed 60 Hz refresh slots across 20 scrolls. At 4×, the browser spent 83.7 ms running scripts on Astro and 112.7 ms on Next during the five-second scroll.",
+  "machine": "Apple M3 Pro · 11 logical cores · 18.0 GiB · macOS 27.2.1 arm64 · Chromium 160.0.8195.19 headless · ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version) · Node v24.16.0.",
+  "versions": "Astro 7.5.2 and OGL 1.0.11 versus Next.js 16.5.3, React 19.3.1, Three.js 0.187.0, Fiber 9.8.2 and drei 10.7.9. Both use GSAP 3.15.1.",
+  "bars": {
+    "load": [
+      {
+        "title": "First 3D draw",
+        "unit": "ms",
+        "values": [
+          {
+            "value": 147.75,
+            "text": "148"
+          },
+          {
+            "value": 802.0500000715256,
+            "text": "802"
+          }
+        ]
+      },
+      {
+        "title": "JavaScript transfer",
+        "unit": "KiB",
+        "values": [
+          {
+            "value": 43.94921875,
+            "text": "43.9"
+          },
+          {
+            "value": 367.546875,
+            "text": "367.5"
+          }
+        ]
+      }
+    ],
+    "motion": [
+      {
+        "title": "Script at 4×",
+        "unit": "ms",
+        "values": [
+          {
+            "value": 83.706,
+            "text": "83.7"
+          },
+          {
+            "value": 112.743,
+            "text": "112.7"
+          }
+        ]
+      },
+      {
+        "title": "JS heap at 4×",
+        "unit": "MiB",
+        "values": [
+          {
+            "value": 3.983001708984375,
+            "text": "4.0"
+          },
+          {
+            "value": 8.908348083496094,
+            "text": "8.9"
+          }
+        ]
+      }
+    ]
+  },
+  "loading": {
+    "heads": [
+      "Resource",
+      "Astro + OGL",
+      "Next + R3F"
+    ],
+    "rows": [
+      [
+        "JS",
+        "10 / 43.9 / 131.3",
+        "8 / 367.5 / 1,540.6"
+      ],
+      [
+        "HTML",
+        "1 / 2.7 / 7.2",
+        "1 / 2.0 / 6.6"
+      ],
+      [
+        "CSS",
+        "1 / 3.0 / 16.1",
+        "1 / 3.8 / 20.9"
+      ],
+      [
+        "GLB",
+        "1 / 59.9 / 229.5",
+        "1 / 59.9 / 229.5"
+      ],
+      [
+        "Texture",
+        "1 / 43.6 / 43.4",
+        "1 / 43.6 / 43.4"
+      ],
+      [
+        "Poster",
+        "1 / 67.6 / 67.4",
+        "1 / 67.6 / 67.4"
+      ],
+      [
+        "Font",
+        "1 / 47.4 / 47.2",
+        "1 / 47.4 / 47.2"
+      ],
+      [
+        "Total",
+        "16 / 268.0 / 542.1",
+        "14 / 591.9 / 1,955.6"
+      ]
+    ]
+  },
+  "paint": [
+    {
+      "title": "Mobile",
+      "heads": [
+        "Metric",
+        "Astro + OGL",
+        "Next + R3F"
+      ],
+      "rows": [
+        [
+          "Performance / 100",
+          "100 (99–100)",
+          "100 (100–100)"
+        ],
+        [
+          "LCP · ms",
+          "1,635 (1,576–1,951)",
+          "1,726 (1,726–1,726)"
+        ],
+        [
+          "TBT · ms",
+          "0.0 (0.0–58.0)",
+          "36.5 (14.5–45.0)"
+        ],
+        [
+          "CLS",
+          "0.000 (0.000–0.000)",
+          "0.000 (0.000–0.000)"
+        ],
+        [
+          "Speed Index · ms",
+          "751 (751–906)",
+          "1,191 (1,026–1,223)"
+        ],
+        [
+          "FCP · ms",
+          "751 (751–906)",
+          "751 (751–751)"
+        ]
+      ]
+    },
+    {
+      "title": "Desktop",
+      "heads": [
+        "Metric",
+        "Astro + OGL",
+        "Next + R3F"
+      ],
+      "rows": [
+        [
+          "Performance / 100",
+          "100 (100–100)",
+          "100 (100–100)"
+        ],
+        [
+          "LCP · ms",
+          "381 (380–421)",
+          "401 (401–402)"
+        ],
+        [
+          "TBT · ms",
+          "0.0 (0.0–0.0)",
+          "0.0 (0.0–0.0)"
+        ],
+        [
+          "CLS",
+          "0.000 (0.000–0.000)",
+          "0.000 (0.000–0.000)"
+        ],
+        [
+          "Speed Index · ms",
+          "201 (201–246)",
+          "428 (323–434)"
+        ],
+        [
+          "FCP · ms",
+          "201 (201–246)",
+          "201 (201–202)"
+        ]
+      ]
+    }
+  ],
+  "scroll": {
+    "heads": [
+      "Metric",
+      "Astro · 1×",
+      "Next · 1×",
+      "Astro · 4×",
+      "Next · 4×"
+    ],
+    "rows": [
+      [
+        "p50 · ms",
+        "16.7",
+        "16.7",
+        "16.7",
+        "16.7"
+      ],
+      [
+        "p95 · ms",
+        "16.7",
+        "16.7",
+        "16.7",
+        "16.7"
+      ],
+      [
+        "p99 · ms",
+        "16.8",
+        "16.8",
+        "16.8",
+        "16.8"
+      ],
+      [
+        "Missed slots",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "Frames >50 ms",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "Long tasks",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "Model draws",
+        "300",
+        "300",
+        "300",
+        "300"
+      ],
+      [
+        "Script · ms",
+        "80.2",
+        "93.8",
+        "83.7",
+        "112.7"
+      ],
+      [
+        "Heap · MiB",
+        "4.0",
+        "9.0",
+        "4.0",
+        "8.9"
+      ]
+    ]
+  },
+  "method": [
+    [
+      "Subject",
+      "One English section at the top of an otherwise empty page. The same Inter file, CSS sources, copy, poster, 9,176 triangles, JPEG atlas, GLSL, antialiasing and DPR caps (1.5 below 768 px, 2 elsewhere). Native sticky over two viewport heights drives one revolution. Astro uses site-pin and its shared ticker. Next uses ScrollTrigger with a demand-driven Canvas and useGLTF."
+    ],
+    [
+      "Serving",
+      "Production builds from the same HTTP/1.1 loopback server on separate ports. Brotli quality 11 for text and GLB, images and fonts as stored. Static export removes Next server latency and also excludes streaming and server-side optimisations. Alternating order, cold HTTP caches, one browser process. OS and driver caches can stay warm."
+    ],
+    [
+      "Loading",
+      "Lighthouse 13.9.1 performance presets, 5 runs per stack and preset, simulated throttling. Mobile uses 412 × 823, 150 ms RTT and 4× CPU. Desktop uses 1350 × 940, 40 ms RTT and 1× CPU. Separate native-speed Playwright loads (n = 10 per stack) time navigation to the first submitted model draw, before presentation and fade. CDP transfer includes response headers. Resource Timing decoded bytes exclude headers and retain image and font encoding. Inline CSS and scripts count as HTML. The automatic empty favicon response is excluded."
+    ],
+    [
+      "Runtime",
+      "Playwright 1.66.0, 1280 × 800 at DPR 1. Each load precedes one 5 s linear, rAF-driven 1,600 px scroll, n = 5 per stack and rate. CDP slowdown starts after loading. Per-run nearest-rank rAF percentiles, then medians. Missed slots estimate skipped 60 Hz beats by rounding intervals. Draws count indexed WebGL submissions. Long frames exceed 50 ms. Long tasks come from PerformanceObserver. ScriptDuration is a CDP delta including the driver. Heap is JSHeapUsedSize at the end, without forced collection."
+    ],
+    [
+      "Limits",
+      "This compares two implementations. Both presets use the same desktop GPU. Five observations describe this run and cannot establish how stable either stack is in the field. The fixed mesh reader favours Astro. Dynamic imports and Suspense can delay Next’s first draw, while the shared shader avoids the cost of a default PBR material. An rAF driver can slow with the page. One textured mesh and a full-screen MSAA canvas test first-load cost and scroll scheduling. They do not stress this GPU like complex scenes with multiple passes. Small differences near one 60 Hz refresh are within measurement noise. No real phones, touch latency, field data, CDN, physical network, GPU timings, power or thermal measurements."
+    ]
+  ]
+}

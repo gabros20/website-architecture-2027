@@ -1,0 +1,137 @@
+---
+// /lab/benchmarks/3d-scroll/: the chair-turn section against the same section in Next.js + React Three Fiber.
+// Numbers come from bench/3d-scroll/report.mjs, which writes src/lab/benchmarks/3d-scroll.json beside the
+// standalone report (docs/benchmarks/3d-scroll.html). Built in dev and on preview builds (PUBLIC_PREVIEW=1) only,
+// like /_specimen and the shader lab; never in production output.
+import Base from '../../../layouts/Base.astro';
+import data from '../../../lab/benchmarks/3d-scroll.json' with { type: 'json' };
+
+export function getStaticPaths() {
+  return import.meta.env.DEV || import.meta.env.PUBLIC_PREVIEW === '1' ? [{ params: { name: '3d-scroll' } }] : [];
+}
+
+type Pair = { title: string; unit: string; values: { value: number; text: string }[] };
+type Table = { heads: string[]; rows: string[][] };
+const width = (pair: Pair, value: number) => `${((100 * value) / Math.max(...pair.values.map((v) => v.value), 1)).toFixed(1)}%`;
+const sections: { title: string; notes: string[]; bars?: Pair[]; tables: (Table & { title?: string })[]; after?: string }[] = [
+  {
+    title: 'Cold load',
+    notes: [`Medians of ${2 * data.n} loads per stack. Each pair has its own scale.`, 'Table cells: requests / transferred KiB / decoded KiB.'],
+    bars: data.bars.load,
+    tables: [data.loading],
+  },
+  {
+    title: 'First paint',
+    notes: [`Lighthouse simulated presets. Median (min–max), n = ${data.n} per stack and preset.`, data.trade],
+    tables: data.paint,
+  },
+  {
+    title: 'In motion',
+    notes: [data.steady, `Medians of ${data.n} runs per stack and CPU rate. Frame times are rAF intervals.`],
+    bars: data.bars.motion,
+    tables: [data.scroll],
+  },
+];
+---
+<Base locale="en" title="One chair, two stacks" description="Benchmark of the scroll-driven 3D chair section: Astro + OGL against Next.js + React Three Fiber." noindex>
+  <article class="page section bench">
+    <header>
+      <p class="muted">Benchmark · {data.date}</p>
+      <h1>One chair. Two stacks.</h1>
+      <p class="lead">{data.lead}</p>
+      <p class="muted">The same section, model, texture, shader, type and scroll mapping, built with {data.labels[0]} and with {data.labels[1]}. See it on the <a href="/en/">home page</a>; the method and limits are at the end.</p>
+    </header>
+
+    {sections.map((s, i) => (
+      <section>
+        <div class="rail">
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
+          <h2>{s.title}</h2>
+          {s.notes.map((n) => <p>{n}</p>)}
+        </div>
+        <div class="body">
+          {s.bars && (
+            <div class="charts">
+              {s.bars.map((pair) => (
+                <figure>
+                  <figcaption>{pair.title}</figcaption>
+                  {pair.values.map((v, j) => (
+                    <div class="bar">
+                      <span>{data.labels[j]}</span>
+                      <b>{v.text} {pair.unit}</b>
+                      <svg aria-hidden="true" preserveAspectRatio="none"><rect class={j ? 'other' : 'ours'} width={width(pair, v.value)} height="100%" /></svg>
+                    </div>
+                  ))}
+                </figure>
+              ))}
+            </div>
+          )}
+          {s.tables.map((t) => (
+            <>
+              {t.title && <h3>{t.title}</h3>}
+              <div class="scroll">
+                <table>
+                  <thead><tr>{t.heads.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+                  <tbody>{t.rows.map(([k, ...cells]) => <tr><th scope="row">{k}</th>{cells.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+                </table>
+              </div>
+            </>
+          ))}
+        </div>
+      </section>
+    ))}
+
+    <section>
+      <div class="rail">
+        <span class="num">04</span>
+        <h2>Method</h2>
+        <p>{data.machine}</p>
+        <p>{data.versions}</p>
+      </div>
+      <dl class="body method">
+        {data.method.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+      </dl>
+    </section>
+    <p class="muted">Reproduce from the repository root with <code>pnpm --dir bench/3d-scroll bench</code>. Raw results are in <code>bench/3d-scroll/results/</code>.</p>
+  </article>
+</Base>
+
+<style>
+  .bench { font-variant-numeric: tabular-nums; }
+  .bench header { max-inline-size: var(--measure-text); padding-block-end: var(--space-8); }
+  .bench h1 { font-size: var(--step-3); margin-block: var(--space-2) var(--space-4); }
+  .bench .lead { font-size: var(--step-1); margin-block-end: var(--space-4); }
+  .bench section {
+    display: grid;
+    gap: var(--space-6);
+    border-block-start: var(--border-thin) solid var(--color-text);
+    padding-block: var(--space-4) var(--space-8);
+  }
+  @container (width >= 48rem) {
+    .bench section { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  }
+  .rail p { font-size: var(--step--1); margin-block-start: var(--space-3); max-inline-size: var(--measure-text); }
+  .rail h2 { font-size: var(--step-2); margin-block-start: var(--space-2); }
+  .num { color: var(--color-mark); font-size: var(--step--1); font-weight: 600; }
+  .charts { display: grid; gap: var(--space-6); margin-block-end: var(--space-6); }
+  @container (width >= 40rem) {
+    .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  figcaption { font-size: var(--step-1); font-weight: 600; margin-block-end: var(--space-2); }
+  .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-2); font-size: var(--step--1); margin-block-end: var(--space-3); }
+  .bar svg { grid-column: 1 / -1; inline-size: 100%; block-size: var(--space-3); }
+  .bar .ours { fill: var(--color-mark); }
+  .bar .other { fill: var(--color-text); }
+  .scroll { overflow-x: auto; }
+  h3 { font-size: var(--step-1); margin-block: var(--space-4) var(--space-2); }
+  table { inline-size: 100%; border-collapse: collapse; font-size: var(--step--1); }
+  th, td { text-align: start; padding: var(--space-2) var(--space-2) var(--space-2) 0; border-block-end: var(--border-thin) solid var(--color-border); }
+  thead th { border-block-end-color: var(--color-text); }
+  tbody th { font-weight: 400; }
+  .method { display: grid; gap: var(--space-2) var(--space-6); margin: 0; }
+  @container (width >= 48rem) {
+    .method { grid-template-columns: max-content minmax(0, 1fr); }
+  }
+  .method dt { font-weight: 600; }
+  .method dd { margin: 0 0 var(--space-3); font-size: var(--step--1); max-inline-size: var(--measure-text); }
+</style>

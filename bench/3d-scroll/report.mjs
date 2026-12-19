@@ -149,5 +149,21 @@ ${method.map(([,p])=>p).join('\n\n')}
 `;
 const out = '../../docs/benchmarks/';
 mkdirSync(out, { recursive:true });
+// The same numbers for the starter's preview-only page (/lab/benchmarks/3d-scroll/), which cannot read bench/.
+const pair = (title, s, unit, decimals=0) => ({ title, unit, values: s.map(v => ({ value: v.median, text: fmt(v.median, decimals) })) });
+const summary = {
+  date: env.started.slice(0,10), n, labels, lead, trade, steady, machine, versions,
+  bars: {
+    load: [pair('First 3D draw', first, 'ms'), pair('JavaScript transfer', size('js'), 'KiB', 1)],
+    motion: [pair('Script at 4×', runtime(4,'scriptMs'), 'ms', 1), pair('JS heap at 4×', runtime(4,'heapMiB'), 'MiB', 1)],
+  },
+  loading: { heads: ['Resource', ...labels], rows: loading },
+  paint: presets.map((p,i) => ({ title: ['Mobile','Desktop'][i], heads: ['Metric', ...labels], rows: quality[i] })),
+  scroll: { heads: ['Metric','Astro · 1×','Next · 1×','Astro · 4×','Next · 4×'], rows: scroll[0].map((r,i) => [...r, ...scroll[1][i].slice(1)]) },
+  method,
+};
+const starterData = '../../code/src/lab/benchmarks/';
+mkdirSync(starterData, { recursive: true });
+writeFileSync(starterData + '3d-scroll.json', JSON.stringify(summary, null, 2) + '\n');
 writeFileSync(out + '3d-scroll.md', md);
 writeFileSync(out + '3d-scroll.html', html);
