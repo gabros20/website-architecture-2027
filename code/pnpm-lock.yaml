@@ -61,8 +61,8 @@ importers:
         specifier: 3.2.3
         version: 3.2.3(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript-eslint@8.76.0(eslint@10.17.0)(typescript@6.0.3))
       fluid-design-cli:
-        specifier: file:/private/tmp/claude-501/s/741524031450/scratchpad/pack310/fluid-design-cli-3.1.0.tgz
-        version: file:../../../../../../../private/tmp/claude-501/s/741524031450/scratchpad/pack310/fluid-design-cli-3.1.0.tgz
+        specifier: 3.1.0
+        version: 3.1.0
       fontkit:
         specifier: 3.1.1
         version: 3.1.1
@@ -1554,9 +1554,8 @@ packages:
     resolution: {integrity: sha512-9UbaD6XdAL97+k/n+N7JwX46K/M6Zc6KcFYskrYL8wbBV/Uyk0CTAMY0VT+qiK5PM7AIc9aTWYtq65U7T+aCNQ==}
     engines: {node: '>=8'}
 
-  fluid-design-cli@file:../../../../../../../private/tmp/claude-501/s/741524031450/scratchpad/pack310/fluid-design-cli-3.1.0.tgz:
-    resolution: {integrity: sha512-vSawg200ngOmFJ5gZEY/maxe7TRsyIcrsmmnawgF1FQFxwsKToGNaJZHgm+07VPlLruMxF7gVOukM+oZbAwXAQ==, tarball: file:../../../../../../../private/tmp/claude-501/s/741524031450/scratchpad/pack310/fluid-design-cli-3.1.0.tgz}
-    version: 3.1.0
+  fluid-design-cli@3.1.0:
+    resolution: {integrity: sha512-t4aQtZngeRyN8dZf4UYao4WjfW6YUadD22qXAWzvVfRPPENb41ecMUdpkd4HNqQHGYrhEOitz8Lo11kMExyzsg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -4068,7 +4067,7 @@ snapshots:
 
   flattie@1.1.1: {}
 
-  fluid-design-cli@file:../../../../../../../private/tmp/claude-501/s/741524031450/scratchpad/pack310/fluid-design-cli-3.1.0.tgz: {}
+  fluid-design-cli@3.1.0: {}
 
   fnv1a-64@0.1.2: {}
 
