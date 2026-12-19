@@ -1,0 +1,18 @@
+---
+// A localized 404 per language (/hu/404.html, /en/404.html). The host serves the nearest one with HTTP 404.
+import Base from '../../layouts/Base.astro';
+import { routes, site, t } from '../../lib/site.ts';
+import { pathFor } from '../../../lib/routes.ts';
+
+export function getStaticPaths() {
+  return site.locales.map((locale) => ({ params: { locale } }));
+}
+const { locale } = Astro.params as { locale: string };
+---
+<Base locale={locale} title={t(locale, 'notFoundTitle')} description={`${t(locale, 'notFoundTitle')}. ${t(locale, 'notFoundText')}`} noindex>
+  <section class="page section stack">
+    <h1>{t(locale, 'notFoundTitle')}</h1>
+    <p>{t(locale, 'notFoundText')}</p>
+    <p><a href={pathFor(routes, 'page:home', locale)}>{t(locale, 'backHome')}</a></p>
+  </section>
+</Base>

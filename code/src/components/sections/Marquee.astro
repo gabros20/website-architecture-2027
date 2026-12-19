@@ -1,0 +1,49 @@
+---
+// A line of words that runs sideways on its own and faster while the page scrolls past it (elements/dn-marquee).
+// The list repeats until a row is far wider than any screen plus the scroll boost; the second row is the copy the
+// loop needs and is hidden from assistive technology.
+import type { Section } from '../../../schema/page.ts';
+import '../../../elements/dn-marquee.css';
+
+interface Props { section: Extract<Section, { type: 'marquee' }> }
+const { section } = Astro.props;
+const times = Math.ceil(6 / section.items.length);
+const row = Array.from({ length: times }, () => section.items).flat();
+---
+<section class="marquee">
+  <dn-marquee data-reverse={section.reverse || undefined} data-speed={section.reverse ? 60 : 80}>
+    <ul data-marquee-row>{row.map((item, i) => <li aria-hidden={i >= section.items.length ? 'true' : undefined}>{item}</li>)}</ul>
+    <ul data-marquee-row aria-hidden="true">{row.map((item) => <li>{item}</li>)}</ul>
+  </dn-marquee>
+</section>
+<script>
+  import '../../../elements/dn-marquee.js';
+</script>
+<style>
+  .marquee {
+    overflow: clip;
+    padding-block: var(--space-6);
+    border-block: var(--border-thin) solid var(--color-border);
+    margin-block: var(--space-section) 0;
+  }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li {
+    display: flex;
+    align-items: center;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.055em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  li::after {
+    content: '';
+    inline-size: 0.32em;
+    aspect-ratio: 1;
+    margin-inline: 0.45em;
+    border-radius: 50%;
+    background: var(--color-mark);
+  }
+  [data-reverse] li { color: var(--color-text-muted); }
+</style>

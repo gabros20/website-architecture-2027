@@ -1,0 +1,45 @@
+// Browser tests run against the built output (dist/) served like the host serves it; they never build.
+// Projects: site (behaviour on dist/), boundary (the kit without Astro), shots (visual baselines, reviewed by a person),
+// and firefox-*/webkit-* (cross-engine checks, pnpm test:engines; needs `playwright install firefox webkit`).
+import { defineConfig, devices } from '@playwright/test';
+
+// Ports can be moved (the fixture suite runs copies of the project side by side with a dev server).
+const SITE_PORT = Number(process.env.SITE_PORT ?? 4399);
+const KIT_PORT = Number(process.env.KIT_PORT ?? 4398);
+const SITE = `http://127.0.0.1:${SITE_PORT}`;
+const KIT = `http://127.0.0.1:${KIT_PORT}`;
+const reuse = !process.env.CI && !process.env.FIXTURE;
+
+// Cross-engine checks: the specs named here, on the built site and on the kit, in Firefox and WebKit.
+// The Chromium-only SwiftShader flags are dropped for these engines.
+const ENGINE_SPECS = /(focus)\.spec\.ts$/;
+const engines = ([['firefox', 'Desktop Firefox'], ['webkit', 'Desktop Safari']] as const).flatMap(([name, device]) => [
+  { name: `${name}-site`, testDir: 'tests/e2e', testMatch: ENGINE_SPECS, use: { ...devices[device], launchOptions: {}, baseURL: SITE } },
+  { name: `${name}-kit`, testDir: 'tests/boundary', testMatch: ENGINE_SPECS, use: { ...devices[device], launchOptions: {}, baseURL: KIT } },
+]);
+
+export default defineConfig({
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    ...devices['Desktop Chrome'],
+    // WebGL in headless Chromium runs on SwiftShader
+    launchOptions: { args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'] },
+  },
+  webServer: [
+    { command: `node scripts/serve.ts dist ${SITE_PORT}`, url: `${SITE}/hu/`, reuseExistingServer: reuse },
+    { command: `node scripts/serve.ts . ${KIT_PORT}`, url: `${KIT}/tests/boundary/standalone.html`, reuseExistingServer: reuse },
+  ],
+  projects: [
+    { name: 'site', testDir: 'tests/e2e', use: { baseURL: SITE } },
+    { name: 'boundary', testDir: 'tests/boundary', use: { baseURL: KIT } },
+    {
+      name: 'shots',
+      testDir: 'tests/shots',
+      use: { baseURL: SITE, reducedMotion: 'reduce' },
+      expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
+    },
+    ...engines,
+  ],
+});

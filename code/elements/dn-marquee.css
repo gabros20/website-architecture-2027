@@ -1,0 +1,36 @@
+/* Repeats the layer order from styles/index.css: whichever stylesheet a page loads first fixes the order. */
+@layer reset, tokens, base, layout, components, utilities, overrides;
+@layer components {
+  dn-marquee {
+    /* How far the scroll pushes the row while the marquee crosses the viewport, on top of its own loop. */
+    --marquee-boost: -45vw;
+    display: flex;
+    inline-size: max-content;
+    view-timeline: --dn-marquee block;
+  }
+  /* Each row must be at least the screen plus the boost wide (Marquee.astro repeats the items). Reverse runs both
+     motions backwards, so it covers the same span and needs no offset. */
+  dn-marquee > [data-marquee-row] { display: flex; flex-shrink: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The loop: every item moves left by one row width, paused until on screen; all share one start and duration. */
+    html[data-motion] dn-marquee[data-ready] > [data-marquee-row] > * {
+      animation: dn-marquee-loop var(--marquee-duration, 60s) linear infinite paused;
+    }
+    /* The boost, driven by the marquee's own crossing of the viewport. It animates transform while the loop animates
+       translate: the two apply one after the other, so they add up on each small item without
+       animation-composition: add (an additive scroll animation flickered on iOS 26) and without moving a wide row
+       (Safari leaves wide moving layers partly unpainted). */
+    @supports (animation-timeline: view()) {
+      html[data-motion] dn-marquee[data-ready] > [data-marquee-row] > * {
+        animation: dn-marquee-loop var(--marquee-duration, 60s) linear infinite paused, dn-marquee-boost linear both;
+        animation-timeline: auto, --dn-marquee;
+        animation-range: normal, cover;
+      }
+    }
+    html[data-motion] dn-marquee[data-ready][data-running] > [data-marquee-row] > * { animation-play-state: running; }
+    html[data-motion] dn-marquee[data-reverse] > [data-marquee-row] > * { animation-direction: reverse; }
+  }
+  @keyframes dn-marquee-loop { to { translate: calc(var(--marquee-shift) * -1) 0; } }
+  @keyframes dn-marquee-boost { to { transform: translateX(var(--marquee-boost)); } }
+}

@@ -1,0 +1,23 @@
+{
+  "skipToContent": "Skip to content",
+  "mainNav": "Main navigation",
+  "languageSwitch": "Change language",
+  "home": "Home",
+  "year": "Year",
+  "client": "Client",
+  "services": "Services",
+  "allWork": "All work",
+  "viewCase": "Case study",
+  "sceneStart": "Start the effect",
+  "sceneRetry": "Try again",
+  "sceneUnavailable": "This browser can’t show the animation.",
+  "notFoundTitle": "This page doesn’t exist",
+  "notFoundText": "It may have moved, or there is a typo in the address.",
+  "backHome": "Back to the home page",
+  "email": "Email",
+  "address": "Studio",
+  "videoPoster": "Video poster",
+  "studioLink": "About the studio",
+  "pause": "Pause",
+  "play": "Play"
+}

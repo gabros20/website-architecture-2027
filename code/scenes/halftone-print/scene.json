@@ -1,0 +1,10 @@
+{
+  "id": "halftone-print",
+  "engine": "ogl",
+  "description": "The photograph dissolves into a four-colour halftone print; dots get finer as it rises through the viewport and the pointer is a loupe onto the photograph.",
+  "assets": { "image": "tempo" },
+  "poster": "tempo",
+  "still": true,
+  "interactive": true,
+  "heavy": true
+}

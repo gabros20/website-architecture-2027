@@ -1,0 +1,30 @@
+---
+import { content, routes, l } from '../../lib/site.ts';
+import { pathFor } from '../../../lib/routes.ts';
+import type { Section } from '../../../schema/page.ts';
+import '../../../elements/dn-reveal.css';
+
+interface Props { section: Extract<Section, { type: 'cta' }>; locale: string }
+const { section, locale } = Astro.props;
+const cta = content.ctas.items.find((c) => c.id === section.cta)!;
+---
+<section class="section page">
+  <dn-reveal>
+    <a class="invite" href={pathFor(routes, cta.route, locale)}>
+      <h2>{l(cta.heading, locale)}</h2>
+      <span aria-hidden="true">↗</span>
+    </a>
+    <p>{l(cta.text, locale)} <a href={pathFor(routes, cta.route, locale)}>{l(cta.label, locale)}</a></p>
+  </dn-reveal>
+</section>
+<script>
+  import '../../../elements/dn-reveal.js';
+</script>
+<style>
+  .invite { display: flex; gap: var(--space-4); justify-content: space-between; align-items: center; text-decoration: none; }
+  h2, span { font-size: min(var(--step-3), 10cqi); letter-spacing: -.075em; line-height: 1.08; }
+  span { color: var(--color-mark); }
+  .invite:hover { color: var(--color-accent); }
+  p { margin-block-start: var(--space-6); }
+  p a { white-space: nowrap; }
+</style>

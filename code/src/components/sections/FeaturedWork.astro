@@ -1,0 +1,38 @@
+---
+import '../../../styles/work.css';
+import WorkCard from '../WorkCard.astro';
+import { content, includeDrafts, routes, t } from '../../lib/site.ts';
+import { hasRoute, pathFor } from '../../../lib/routes.ts';
+import type { Section } from '../../../schema/page.ts';
+import '../../../elements/dn-reveal.css';
+
+interface Props { section: Extract<Section, { type: 'featured-work' }>; locale: string }
+const { section, locale } = Astro.props;
+const works = (section.works
+  ? section.works.map((id) => content.works.find((w) => w.id === id)!)
+  : content.works.filter((w) => w.meta.featured).sort((a, b) => a.meta.order - b.meta.order))
+  .filter((w) => hasRoute(routes, `work:${w.id}`, locale) && (includeDrafts || w.meta.status === 'published'));
+---
+<section class="page section">
+  <dn-reveal>
+    <div class="heading">
+      <h2>{section.heading}</h2>
+      <a class="jump" href={pathFor(routes, 'page:work', locale)}>{t(locale, 'allWork')} <span aria-hidden="true">↗</span></a>
+    </div>
+  </dn-reveal>
+  <div class="work-grid">
+    {works.map((w) => <WorkCard work={w} locale={locale} />)}
+  </div>
+</section>
+<script>
+  import '../../../elements/dn-reveal.js';
+</script>
+<style>
+  .heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; margin-block-end: var(--space-8); }
+  /* The next section brings its own top padding; a band or marquee does not, so keep ours before those. */
+  section:has(+ :global(.section)) { padding-block-end: 0; }
+  @container (width < 25rem) {
+    .heading { margin-block-end: var(--space-4); }
+    .jump { font-size: var(--step--1); }
+  }
+</style>

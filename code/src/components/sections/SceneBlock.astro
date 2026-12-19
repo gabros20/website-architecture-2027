@@ -1,0 +1,23 @@
+---
+// A shader scene in its own section. Several can share a page: each loads near the viewport, and dn-scene lets
+// only one animate at a time.
+import Scene from '../Scene.astro';
+import type { Section } from '../../../schema/page.ts';
+
+interface Props { section: Extract<Section, { type: 'scene' }>; locale: string }
+const { section, locale } = Astro.props;
+---
+<section class="page section scene-block">
+  <figure>
+    <Scene id={section.scene} load={section.load} media={section.media} locale={locale} />
+    {section.caption && <figcaption>{section.caption}</figcaption>}
+  </figure>
+</section>
+<style>
+  figure { display: grid; gap: var(--space-4); }
+  figcaption { max-inline-size: 48ch; color: var(--color-text-muted); font-size: var(--step--1); }
+  .scene-block :global(dn-scene) { --scene-ratio: 4 / 5; }
+  @container (width >= 40rem) {
+    .scene-block :global(dn-scene) { --scene-ratio: 2; }
+  }
+</style>

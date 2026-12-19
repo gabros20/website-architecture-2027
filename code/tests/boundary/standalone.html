@@ -1,0 +1,42 @@
+<!doctype html>
+<!--
+  The runtime kit without Astro: tokens, styles, elements, motion, scenes and engines loaded straight from
+  source through an import map, served as static files (node scripts/serve.ts . 4398).
+  Import maps don't apply package "exports", so each bare subpath the kit uses is listed with its .js file.
+  If this page breaks, something in the kit has started to depend on the build.
+-->
+<html lang="en" data-theme="paper">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/motion/gate.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kit boundary test</title>
+    <link rel="icon" href="data:," />
+    <script type="importmap">
+      {
+        "imports": {
+          "gsap": "/node_modules/gsap/index.js",
+          "gsap/SplitText": "/node_modules/gsap/SplitText.js",
+          "ogl": "/node_modules/ogl/src/index.js"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="/styles/index.css" />
+    <link rel="stylesheet" href="/elements/dn-scene.css" />
+    <link rel="stylesheet" href="/elements/dn-reveal.css" />
+    <script type="module" src="/elements/dn-scene.js"></script>
+    <script type="module" src="/elements/dn-reveal.js"></script>
+  </head>
+  <body>
+    <main class="page stack">
+      <h1 class="split" data-enter="words"><span class="word">Standalone</span> <span class="word">kit</span></h1>
+      <p data-enter="rise" data-enter-order="3">Entrances and reveals without a build.</p>
+      <dn-reveal><p>Revealed without a build.</p></dn-reveal>
+      <dn-scene scene="ink-reveal" load="interaction" data-assets='{"image":"/tests/fixtures/media/forma-cover.jpg"}' data-label-retry="Try again" data-label-unsupported="Not supported">
+        <img src="/tests/fixtures/media/forma-cover.jpg" alt="Wood grain" width="2400" height="1500" />
+        <button type="button" data-scene-start hidden>Reveal</button>
+        <p data-scene-status role="status"></p>
+      </dn-scene>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+---
+import { t } from '../../lib/site.ts';
+import SplitWords from '../SplitWords.astro';
+import Mark from '../Mark.astro';
+import type { Section } from '../../../schema/page.ts';
+
+interface Props { section: Extract<Section, { type: 'contact' }>; locale: string }
+const { section, locale } = Astro.props;
+---
+<section class="page section">
+  <div class="contact">
+    <div>
+      <SplitWords text={section.heading} />
+      {section.paragraphs.map((p) => <p data-enter="rise" data-enter-order="2">{p}</p>)}
+      <dl data-enter="fade" data-enter-order="3">
+        <dt>{t(locale, 'email')}</dt>
+        <dd><a href={`mailto:${section.email}`}>{section.email} <span aria-hidden="true">↗</span></a></dd>
+        {section.address && <dt>{t(locale, 'address')}</dt>}
+        {section.address && <dd>{section.address}</dd>}
+      </dl>
+    </div>
+    <Mark />
+  </div>
+</section>
+<style>
+  .contact { display: grid; align-items: center; gap: var(--space-8); min-block-size: 46svh; }
+  .contact :global(svg) { color: var(--color-mark); inline-size: 40%; block-size: auto; justify-self: end; }
+  /* The mark turns while it is hovered and stops where it is when the pointer leaves: one paused CSS animation. */
+  .contact :global(svg) { animation: mark-turn 14s linear infinite paused; }
+  @media (prefers-reduced-motion: no-preference) {
+    .contact :global(svg:hover) { animation-play-state: running; }
+  }
+  @keyframes mark-turn { to { rotate: 1turn; } }
+  .contact :global(h1) { font-size: min(17cqi, var(--step-3)); }
+  p, dd { font-size: var(--step-1); line-height: 1.28; letter-spacing: -.04em; }
+  p { max-inline-size: 34ch; margin-block-start: var(--space-6); }
+  dl { margin-block-start: calc(var(--space-section) / 2); }
+  dt { color: var(--color-text-muted); margin-block-start: var(--space-6); font-size: var(--step--1); }
+  dd { overflow-wrap: anywhere; }
+  @container (width > 45rem) {
+    .contact { grid-template-columns: 3fr 2fr; }
+    .contact :global(svg) { inline-size: 85%; }
+  }
+</style>

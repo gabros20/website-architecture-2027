@@ -1,0 +1,14 @@
+---
+// MDX allow-list: <Video id="media-id" />. The starter renders the poster and a link; the streaming player
+// (Cloudflare Stream or Mux, with captions per language) is wired up when hosting is decided.
+import MediaImage from '../MediaImage.astro';
+import { localeFromPath, t } from '../../lib/site.ts';
+
+interface Props { id: string; caption?: string }
+const { id, caption } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+---
+<figure class="video">
+  <MediaImage id={id} locale={locale} />
+  <figcaption>{caption ?? t(locale, 'videoPoster')}</figcaption>
+</figure>

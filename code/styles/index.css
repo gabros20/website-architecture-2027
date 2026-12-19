@@ -1,0 +1,12 @@
+/* Shell CSS loaded on every page (budget: <= 10 KB brotli with tokens). Layer order is declared once, first. */
+@layer reset, tokens, base, layout, components, utilities, overrides;
+@import url('./reset.css') layer(reset);
+@import url('./tokens.css');
+@import url('./fluid/fluid.css') layer(tokens);
+@import url('./themes.css');
+@import url('./base.css') layer(base);
+@import url('./focus.css') layer(base);
+@import url('./layout.css') layer(layout);
+@import url('./motion.css') layer(components);
+@import url('./utilities.css') layer(utilities);
+@import url('./overrides.css') layer(overrides);

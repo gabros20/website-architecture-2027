@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "id": "start-project",
+      "heading": {
+        "hu": "Dolgozzunk együtt!",
+        "en": "Let’s work together."
+      },
+      "text": {
+        "hu": "Mit tervez? Írja meg nekünk pár mondatban.",
+        "en": "Tell us what you’re planning in a few lines."
+      },
+      "label": {
+        "hu": "Kapcsolat",
+        "en": "Get in touch"
+      },
+      "route": "page:contact"
+    }
+  ]
+}

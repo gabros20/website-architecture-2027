@@ -1,0 +1,27 @@
+/* Repeats the layer order from styles/index.css: whichever stylesheet a page loads first fixes the order. */
+@layer reset, tokens, base, layout, components, utilities, overrides;
+
+@layer components {
+  dn-reveal { display: block; }
+
+  /*
+    Hidden only while data-pending, which the element sets after the page has arrived and only when it is
+    entirely below the viewport, so no one ever sees it hide. Without JavaScript or under reduced motion it is
+    never set.
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    dn-reveal[data-pending] { opacity: 0; translate: 0 var(--space-6); }
+    dn-reveal[data-reveal="fade"][data-pending] { translate: none; }
+    dn-reveal[data-reveal="scale"][data-pending] { translate: none; scale: 0.96; }
+    dn-reveal[data-revealed] {
+      transition:
+        opacity var(--duration-lg) var(--ease-out-expo),
+        translate var(--duration-lg) var(--ease-out-expo),
+        scale var(--duration-lg) var(--ease-out-expo);
+    }
+  }
+
+  @media print {
+    dn-reveal[data-pending] { opacity: 1; translate: none; scale: none; }
+  }
+}

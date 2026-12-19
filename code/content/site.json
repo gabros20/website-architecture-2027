@@ -1,0 +1,41 @@
+{
+  "name": {
+    "hu": "Paperweight",
+    "en": "Paperweight"
+  },
+  "origin": "https://starter.example",
+  "locales": [
+    "hu",
+    "en"
+  ],
+  "defaultLocale": "hu",
+  "sourceLocale": "hu",
+  "localeNames": {
+    "hu": "Magyar",
+    "en": "English"
+  },
+  "trailingSlash": "always",
+  "segments": {
+    "work": {
+      "hu": "munkak",
+      "en": "work"
+    }
+  },
+  "requiredPages": [
+    "home",
+    "work",
+    "contact",
+    "studio"
+  ],
+  "motion": {
+    "arrival": "leave-enter"
+  },
+  "templates": {
+    "page:home": "home",
+    "page:work": "content",
+    "page:contact": "contact",
+    "work": "case-study",
+    "404": "contact",
+    "page:studio": "content"
+  }
+}

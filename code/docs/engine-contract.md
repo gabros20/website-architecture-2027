@@ -1,0 +1,53 @@
+# Scene and engine contract
+
+Types: `scenes/contract.d.ts`. Element: `elements/dn-scene.js`.
+
+## Who does what
+
+| | Owns |
+| --- | --- |
+| `dn-scene` (element) | When to load (tier), WebGL 2 check, the canvas, abort on removal, pause off-screen / hidden tab / pagehide, resume from the back-forward cache, one heavy scene at a time, DPR cap (2, or 1.5 under 768 px), resize, reduced-motion changes, poster fallback and retry |
+| Scene (`scenes/<id>/index.js`) | What is drawn: assets, shaders, the frame, the still frame |
+| Engine adapter (`engines/<name>/`) | The vendor library: renderer creation, context loss, disposal of GPU resources |
+
+## `mount(host, options) → Promise<SceneInstance>`
+
+- `options`: `canvas`, `assets` (resolved URLs by name), `ticker` (the shared GSAP ticker; `add` returns an
+  unsubscribe), `signal` (aborted when the element is removed), `reducedMotion`, `maxDpr`.
+- Check `signal.aborted` after every `await`; if aborted, free what you created and return.
+- Resolve only after the first valid frame is drawn. The element then waits two animation frames, so that frame
+  has been presented, and only then fades the canvas in over the poster: drawn is not shown, and a canvas faded in
+  before the compositor has its frame flashes empty.
+- Spread activation over frames; no single frame may run over 50 ms (a long animation frame on the first screen
+  shows as a flash or a stall). Decode images off the main thread with `createImageBitmap` (from the poster's URL,
+  so it comes from the HTTP cache), compile with `KHR_parallel_shader_compile` where it exists, upload the texture in
+  a frame of its own, and build mipmaps only for a texture drawn smaller than it is. `engines/ogl/image-pass.js`
+  does all of this for image scenes.
+- Crop like the poster: `object-fit: cover` anchored at the poster's focal point. `objectFocus(poster)` in
+  `engines/ogl/index.js` reads it from the poster's computed `object-position` (styles/focus.css), and the image
+  pass hands it to every fragment as `uFocus`; `tests/boundary/focus.spec.ts` compares canvas and poster pixels.
+- Start the scene's own motion after the canvas has faded in, from the state the poster shows, so nothing jumps
+  during the cross-fade.
+- Throw on failure; the element shows the poster and, for `interaction` scenes, a retry button.
+
+## `SceneInstance`
+
+| Method | Rule |
+| --- | --- |
+| `play()` / `pause()` | Subscribe to / unsubscribe from the ticker. Idempotent. Never run a private `requestAnimationFrame` loop. |
+| `resize(w, h, dpr)` | CSS pixels and the capped DPR. |
+| `setReducedMotion(reduced)` | Live change: stop motion and show the still frame, or resume. |
+| `renderStill()` | Optional. One frame that stands for the whole scene. |
+| `dispose()` | Idempotent. Free GPU memory, listeners, workers, timers; lose the context. |
+
+## `scene.json`
+
+`engine`, `assets` (name → media id), `poster` (media id), `reducedMotion` (`still` | `poster`), `weight`
+(`heavy` | `light`). The README records the intent, the activated weight from `pnpm budget`, and the cap set in
+`budgets.json`.
+
+## Tests that hold scenes to this
+
+Blocked scene request, no WebGL 2, JavaScript off, reduced motion on load and while running, off-screen pause,
+ten remounts with one canvas and a constant listener count, back and forth ten times, CSP after activation,
+asset isolation, and `tests/boundary/standalone.html` mounting the scene with no build.

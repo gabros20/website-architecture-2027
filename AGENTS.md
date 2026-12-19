@@ -1,0 +1,40 @@
+<!-- project-context:begin -->
+## Shared project context
+
+This repository uses the `project-context` Agent Skill and `.agents/PROJECT_CONTEXT.jsonl` as append-only shared memory across coding-agent sessions and harnesses. (`.agent` is a symlink to `.agents`: the `ctx` tool always reads its settings from `.agent/project-context.json`.)
+
+- Before meaningful work, use the `project-context` skill. A lifecycle adapter may already have injected a bounded startup packet; do not reread the full log by default.
+- Before modifying a known subsystem/path, retrieve targeted context with `ctx context --scope <scope>` or `ctx context --path <path>`.
+- After a coherent unit of durable work, append a rich observation covering what happened, why, decisions/alternatives, attempts that worked or failed, reusable learnings, verification, and current state.
+- Durable reasoning can require a checkpoint even when Git state is unchanged; use the skill explicitly at a meaningful boundary or choose the `every-turn` checkpoint gate when strict capture is desired.
+- Use `ctx handoff` when work is unfinished or another session needs explicit continuation state.
+- Create reflections periodically so future agents can load durable state plus only the recent tail.
+- Never manually rewrite historical JSONL entries. Corrections are new entries linked by supersession/resolution.
+- Never store secrets, `.env` contents, credentials, full transcripts, or large raw command output in project context.
+- If asked to install/check project-context lifecycle hooks, use the bundled skill installer. “This project/repo/here” means project scope; never silently install global hooks.
+- Use `ctx due --json` when an adapter or agent needs the deterministic checkpoint decision; do not duplicate that policy in host-specific code.
+- An orchestrated run (the `orchestrate` skill) records itself as one entry through `board memory` → `ctx append`; recall it with `ctx context --session <run-id>`.
+<!-- project-context:end -->
+
+## Agent skills in this repo
+
+Installed project-level in `.agents/skills/` (Codex reads it directly; `.claude/skills/` symlinks to it). Versions are pinned in `skills-lock.json`; refresh with `npx skills update -p`. Skills run with full agent permissions, so review a diff before accepting an update.
+
+| Area | Skills | Source |
+| --- | --- | --- |
+| Astro | `astro` | astrolicious/agent-skills `cb4839f`, **updated locally for Astro 7.5** (17 Dec 2026) from the docs MCP, upgrade guides and release posts; changes by release in `references/changes-since-v5.md` |
+| GSAP | `gsap-core`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-plugins`, `gsap-performance`, `gsap-utils` | greensock/gsap-skills (official) |
+| Lenis | `lenis` | darkroomengineering/lenis (official), commit `7a8fa4f`, installed by hand |
+| Three.js | `threejs-fundamentals`, `threejs-shaders` | cloudai-x/threejs-skills (community) |
+| Cloudflare | `cloudflare`, `wrangler`, `workers-best-practices`, `web-perf` | cloudflare/skills (official) |
+| Browser testing | `playwright-cli` | microsoft/playwright-cli (official) |
+| Quality | `accessibility`, `core-web-vitals`, `performance` | addyosmani/web-quality-skills |
+| Build | `vite` | antfu/skills |
+
+`astro` and `lenis` are not in `skills-lock.json`, so `npx skills update` won't overwrite them. `astro` is a local rewrite: refresh it by hand after an Astro minor release, using the docs MCP and the release post. `lenis`: the upstream SKILL.md frontmatter has an unquoted `: ` in its description and the skills CLI rejects it. The copy here is upstream byte-for-byte except that the description is quoted. To update it, re-download `skills/lenis/SKILL.md` from darkroomengineering/lenis and quote the description again.
+
+Where a skill disagrees with `docs/architecture-final.md`, the spec wins (for example: no React, light DOM only, Lenis off by default, `WebGLRenderer` before WebGPU).
+
+## MCP servers in this repo
+
+- `astro-docs` (official Astro Docs MCP, `https://mcp.docs.astro.build/mcp`, tool `search_astro_docs`): configured in `.mcp.json` for Claude Code and in `.codex/config.toml` for Codex. Search it before writing Astro code or config; model knowledge of Astro lags behind.

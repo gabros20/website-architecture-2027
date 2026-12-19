@@ -1,0 +1,39 @@
+---
+// A large statement whose lines darken as they cross the viewport. Each word follows its own view timeline, so
+// the words of one line change together and the next line follows: CSS only, split at build time. Where view
+// timelines are missing, under reduced motion or without JavaScript, the text is simply there.
+import { splitWords } from '../../../lib/split-words.ts';
+import type { Section } from '../../../schema/page.ts';
+
+interface Props { section: Extract<Section, { type: 'statement' }> }
+const { section } = Astro.props;
+const words = splitWords(section.text);
+---
+<section class="statement" data-theme="ink">
+  <div class="page section">
+    {section.eyebrow && <p class="eyebrow">{section.eyebrow}</p>}
+    <p class="text">{words.map((word, i) => <Fragment>{i > 0 && ' '}<span class="w">{word}</span></Fragment>)}</p>
+  </div>
+</section>
+<style>
+  .statement { background: var(--color-surface); color: var(--color-text); }
+  .eyebrow { margin-block-end: var(--space-6); color: var(--color-text-muted); }
+  .text {
+    max-inline-size: 22ch;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-weight: var(--weight-display);
+    line-height: 0.98;
+    letter-spacing: -0.06em;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html[data-motion]) .w {
+        animation: dn-ink linear both;
+        animation-timeline: view();
+        animation-range: cover 12% cover 42%;
+      }
+    }
+  }
+  @keyframes dn-ink { from { opacity: 0.16; } }
+</style>

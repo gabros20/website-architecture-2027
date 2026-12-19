@@ -1,0 +1,28 @@
+---
+import '../../../styles/work.css';
+import WorkCard from '../WorkCard.astro';
+import { content, routes } from '../../lib/site.ts';
+import { hasRoute } from '../../../lib/routes.ts';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+const works = content.works
+  .filter((w) => hasRoute(routes, `work:${w.id}`, locale))
+  .sort((a, b) => a.meta.order - b.meta.order);
+---
+<section class="page section">
+  <div class="work-grid">
+    {works.map((w, index) => <WorkCard eager={index === 0} wide={index === works.length - 1 && index % 2 === 0} work={w} locale={locale} headingLevel="h2" />)}
+  </div>
+</section>
+
+<style>
+  section { padding-block: 0; }
+  @container (width >= 43rem) {
+    .work-grid > :global(article:last-child:nth-child(odd)) {
+      grid-column: 1 / -1;
+      inline-size: 74%;
+      justify-self: center;
+    }
+  }
+</style>

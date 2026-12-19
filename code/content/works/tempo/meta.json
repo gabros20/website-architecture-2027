@@ -1,0 +1,14 @@
+{
+  "year": 2025,
+  "client": "tempo",
+  "services": [
+    "identity",
+    "motion"
+  ],
+  "cover": "tempo",
+  "theme": "ink",
+  "featured": true,
+  "order": 2,
+  "status": "published",
+  "sourceLocale": "hu"
+}

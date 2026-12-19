@@ -1,0 +1,23 @@
+{
+  "skipToContent": "Ugrás a tartalomra",
+  "mainNav": "Fő navigáció",
+  "languageSwitch": "Nyelvváltás",
+  "home": "Kezdőlap",
+  "year": "Év",
+  "client": "Megrendelő",
+  "services": "Szolgáltatások",
+  "allWork": "Összes munka",
+  "viewCase": "Esettanulmány",
+  "sceneStart": "Effekt indítása",
+  "sceneRetry": "Újrapróbálás",
+  "sceneUnavailable": "Ez a böngésző nem tudja megjeleníteni az animációt.",
+  "notFoundTitle": "Ez az oldal nem létezik",
+  "notFoundText": "Lehet, hogy elköltözött, vagy elírás van a címben.",
+  "backHome": "Vissza a kezdőlapra",
+  "email": "E-mail",
+  "address": "Stúdió",
+  "videoPoster": "Videó előnézeti képe",
+  "studioLink": "A stúdióról",
+  "pause": "Szünet",
+  "play": "Lejátszás"
+}

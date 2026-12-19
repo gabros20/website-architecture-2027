@@ -1,0 +1,65 @@
+---
+// Base layout: language, SEO and alternates from the route map; shell CSS; no client router.
+import { Font } from 'astro:assets';
+import '../../styles/index.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site, t, l } from '../lib/site.ts';
+import { absolute } from '../../lib/routes.ts';
+import { speculationRules } from '../../lib/speculation.ts';
+import { viewTransitionCSS } from '../../lib/view-transition.ts';
+import { motionGate } from '../../lib/motion-gate.ts';
+
+interface Props {
+  locale: string;
+  title: string;
+  description: string;
+  /** This page's path and its twins; omitted on pages without alternates (404). */
+  path?: string;
+  alternates?: Record<string, string>;
+  routeKey?: string;
+  routeKind?: 'page' | 'work';
+  theme?: string;
+  noindex?: boolean;
+  /** Preload the masthead font only when the first screen uses it. */
+  preloadDisplay?: boolean;
+}
+const { locale, title, description, path, alternates = {}, routeKey, routeKind = 'page', theme, noindex = false, preloadDisplay = false } = Astro.props;
+const siteName = l(site.name, locale);
+const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
+const canonical = path ? absolute(site.origin, path) : undefined;
+const xDefault = alternates[site.defaultLocale];
+---
+<!doctype html>
+<html lang={locale} data-theme={theme} data-arrival-mode={site.motion.arrival}>
+  <head>
+    <meta charset="utf-8" />
+    {/* first script on the page: decides before the first frame how the page arrives (motion/gate.js) */}
+    <script is:inline set:html={motionGate}></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* inline, before any stylesheet: a linked opt-in skips transitions at random (lib/view-transition.ts) */}
+    <style is:inline set:html={viewTransitionCSS}></style>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {Object.entries(alternates).map(([lang, href]) => <link rel="alternate" hreflang={lang} href={absolute(site.origin, href)} />)}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={absolute(site.origin, xDefault)} />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content={locale} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Font cssVariable="--font-inter" preload={preloadDisplay} />
+    <Font cssVariable="--font-fraunces" />
+    <script is:inline type="speculationrules" set:html={speculationRules} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t(locale, 'skipToContent')}</a>
+    <Header locale={locale} routeKey={routeKey} routeKind={routeKind} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+  </body>
+</html>

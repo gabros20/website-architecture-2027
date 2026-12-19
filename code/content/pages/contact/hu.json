@@ -1,0 +1,19 @@
+{
+  "slug": "kapcsolat",
+  "title": "Kapcsolat",
+  "seo": {
+    "description": "Írjon a Paperweight budapesti stúdiójának, ha arculatot, weboldalt vagy csomagolást tervez."
+  },
+  "sections": [
+    {
+      "id": "contact",
+      "type": "contact",
+      "heading": "Beszéljünk!",
+      "paragraphs": [
+        "Mit szeretne készíteni, és mikorra? Ha van már vázlata vagy leírása, azt is küldje el."
+      ],
+      "email": "hello@paperweight.example",
+      "address": "Budapest, Magyarország"
+    }
+  ]
+}

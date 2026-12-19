@@ -1,0 +1,52 @@
+---
+import SplitWords from '../SplitWords.astro';
+import { routes, t } from '../../lib/site.ts';
+import { pathFor } from '../../../lib/routes.ts';
+import type { Section } from '../../../schema/page.ts';
+import '../../../elements/dn-reveal.css';
+
+interface Props { section: Extract<Section, { type: 'text' }>; first?: boolean; locale: string }
+const { section, first = false, locale } = Astro.props;
+---
+<section class:list={['page section', { first }]}>
+  {first ? (
+    <div class="intro">
+      {section.heading && <SplitWords text={section.heading} />}
+      <div class="stack">
+        {section.paragraphs.map((p, i) => <p data-enter="rise" data-enter-order={Math.min(2 + i, 5)}>{p}</p>)}
+      </div>
+    </div>
+  ) : (
+    <dn-reveal>
+      <div class="story">
+        {section.heading && <h2>{section.heading}</h2>}
+        <div class="stack">
+          {section.paragraphs.map((p) => <p>{p}</p>)}
+          {section.studioLink && <a class="jump" href={pathFor(routes, 'page:studio', locale)}>{t(locale, 'studioLink')} <span aria-hidden="true">↗</span></a>}
+        </div>
+      </div>
+    </dn-reveal>
+  )}
+</section>
+<script>
+  import '../../../elements/dn-reveal.js';
+</script>
+<style>
+  .first { padding-block: calc(var(--space-section) * .68) calc(var(--space-section) * .42); }
+  .intro, .story { display: grid; gap: var(--space-6); }
+  /* A single unhyphenated compound must not set the grid track’s minimum width. */
+  .intro > *, .story > * { min-inline-size: 0; }
+  .intro { align-items: end; }
+  .intro p { font-size: var(--step-1); max-inline-size: 32ch; line-height: 1.23; letter-spacing: -.04em; }
+  .story { border-block-start: var(--border-thin) solid var(--color-border); padding-block-start: var(--space-6); }
+  h2 { font-size: var(--step-0); letter-spacing: -.025em; line-height: 1.4; }
+  h2::before { content: ''; display: inline-block; background: var(--color-mark); inline-size: .64em; aspect-ratio: 1; border-radius: 50%; margin-inline-end: var(--space-2); }
+  .story p { font-family: var(--font-display); font-size: calc(var(--step-2) * .8); line-height: 1.11; letter-spacing: -.045em; }
+  .story .jump { margin-block-start: var(--space-8); }
+  section:has(.story):has(+ :global(.section)) { padding-block-end: 0; }
+  @container (width >= 47rem) {
+    .intro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .intro .stack { padding-block-end: var(--space-2); justify-self: end; }
+    .story { grid-template-columns: 1fr 2fr; }
+  }
+</style>

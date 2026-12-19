@@ -1,0 +1,315 @@
+---
+// /lab/shaders/: a bench for the WebGL scenes. Mounts any scene on any image at any texture width, pixel-ratio cap
+// and frame size, and measures it: decode, first frame (compile + upload), frame interval, GPU time per frame and
+// long tasks while it activates. "Run sweep" measures every combination and leaves the table in window.__labResults.
+// Built in dev and on preview builds (PUBLIC_PREVIEW=1) only, like /_specimen; never in production output.
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { content } from '../../lib/site.ts';
+import { imageSource } from '../../lib/images.ts';
+import '../../../elements/dn-scene.css';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV || import.meta.env.PUBLIC_PREVIEW === '1' ? [{ params: { name: 'shaders' } }] : [];
+}
+
+const sceneIds = Object.keys(import.meta.glob('/scenes/*/scene.json')).map((p) => p.split('/')[2]);
+const images: Record<string, { src: string; width: number; height: number }> = {};
+for (const item of content.media.items.filter((i) => i.kind === 'image')) {
+  const source = imageSource(item.id);
+  // The largest the pipeline serves: the original's own width, as WebP.
+  const img = await getImage({ src: source.src, width: source.width, format: 'webp', quality: 90 });
+  images[item.id] = { src: img.src, width: source.width, height: source.height };
+}
+---
+<Base locale="en" title="Shader lab" description="Development bench for the WebGL scenes: frame time, GPU time and activation cost." noindex>
+  <section class="page section lab">
+    <h1>Shader lab</h1>
+    <p class="muted">Each scene runs on the shared ticker exactly as on a page. Texture widths above the original are upscaled in the browser, so they cost what a real large image costs to upload and sample. GPU time uses <code>EXT_disjoint_timer_query_webgl2</code> where the browser offers it; otherwise each frame waits for the GPU (marked “sync”), which also measures the stall.</p>
+
+    <form class="controls" id="lab-form">
+      <label>Scene <select name="scene">{sceneIds.map((id) => <option selected={id === 'fluted-glass'}>{id}</option>)}</select></label>
+      <label>Image <select name="image">{Object.keys(images).map((id) => <option selected={id === 'fold'}>{id}</option>)}</select></label>
+      <label>Texture width <select name="texture">
+        <option value="0">original</option><option>2560</option><option selected>3840</option><option>5120</option>
+      </select></label>
+      <label>DPR cap <select name="dpr"><option>1</option><option>1.5</option><option selected>2</option><option>3</option></select></label>
+      <label>Frame <select name="frame">
+        <option value="hero" selected>hero (full width, 2.4 : 1)</option>
+        <option value="viewport">full viewport</option>
+        <option value="card">card (half width, 3 : 2)</option>
+      </select></label>
+      <label class="check"><input type="checkbox" name="pointer" checked /> move the pointer</label>
+      <div class="actions">
+        <button type="submit" class="button">Mount</button>
+        <button type="button" class="button" id="lab-sweep">Run sweep</button>
+      </div>
+    </form>
+
+    <dl class="readout" id="lab-readout" aria-live="polite">
+      <div><dt>Device pixels</dt><dd data-k="pixels">–</dd></div>
+      <div><dt>Texture</dt><dd data-k="texture">–</dd></div>
+      <div><dt>Decode</dt><dd data-k="decode">–</dd></div>
+      <div><dt>First frame</dt><dd data-k="first">–</dd></div>
+      <div><dt>Long tasks</dt><dd data-k="long">–</dd></div>
+      <div><dt>Frame interval</dt><dd data-k="frame">–</dd></div>
+      <div><dt>GPU per frame</dt><dd data-k="gpu">–</dd></div>
+      <div><dt>Slow frames</dt><dd data-k="slow">–</dd></div>
+    </dl>
+  </section>
+
+  <div class="stage" id="lab-stage" data-frame="hero"></div>
+
+  <section class="page section">
+    <table class="results" id="lab-results" hidden>
+      <thead><tr><th>Scene</th><th>Texture</th><th>DPR</th><th>Device px</th><th>First frame</th><th>Frame p50</th><th>Frame p95</th><th>GPU p50</th><th>GPU p95</th><th>Slow</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <script is:inline type="application/json" id="lab-images" set:html={JSON.stringify(images)}></script>
+</Base>
+
+<script>
+  import '../../../elements/dn-scene.js';
+
+  type Probe = {
+    ext: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null | false;
+    sync: boolean;
+    queries: WebGLQuery[];
+    gpu: number[];
+    marks: Record<string, number>;
+    measure(gl: WebGL2RenderingContext, fn: () => void): void;
+    mark(name: string, v: number): void;
+    reset(): void;
+  };
+
+  const pixel = new Uint8Array(4);
+  const probe: Probe = {
+    ext: null,
+    sync: false,
+    queries: [],
+    gpu: [],
+    marks: {},
+    measure(gl, fn) {
+      if (this.ext === null) {
+        this.ext = (gl.getExtension('EXT_disjoint_timer_query_webgl2') as Probe['ext']) || false;
+        this.sync = !this.ext;
+      }
+      if (this.ext) {
+        const q = gl.createQuery()!;
+        gl.beginQuery(this.ext.TIME_ELAPSED_EXT, q);
+        fn();
+        gl.endQuery(this.ext.TIME_ELAPSED_EXT);
+        this.queries.push(q);
+        while (this.queries.length) {
+          const first = this.queries[0];
+          if (!gl.getQueryParameter(first, gl.QUERY_RESULT_AVAILABLE)) break;
+          if (!gl.getParameter(this.ext.GPU_DISJOINT_EXT)) this.gpu.push(gl.getQueryParameter(first, gl.QUERY_RESULT) / 1e6);
+          gl.deleteQuery(first);
+          this.queries.shift();
+        }
+      } else {
+        const t = performance.now();
+        fn();
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+        this.gpu.push(performance.now() - t);
+      }
+    },
+    mark(name, v) { this.marks[name] = v; },
+    reset() { this.gpu = []; this.queries = []; this.marks = {}; this.ext = null; },
+  };
+  (globalThis as unknown as { __dnSceneProbe: Probe }).__dnSceneProbe = probe;
+
+  const images = JSON.parse(document.getElementById('lab-images')!.textContent!) as Record<string, { src: string; width: number; height: number }>;
+  const form = document.getElementById('lab-form') as HTMLFormElement;
+  const stage = document.getElementById('lab-stage')!;
+  const out = (k: string, v: string) => { document.querySelector(`#lab-readout [data-k="${k}"]`)!.textContent = v; };
+  const ms = (v: number) => `${v.toFixed(v < 10 ? 2 : 1)} ms`;
+  const pct = (xs: number[], p: number) => {
+    if (!xs.length) return NaN;
+    const s = [...xs].sort((a, b) => a - b);
+    return s[Math.min(s.length - 1, Math.floor(p * s.length))];
+  };
+
+  // Frame intervals from our own rAF: the lab measures, it doesn't animate.
+  let intervals: number[] = [];
+  let last = 0;
+  const loop = (t: number) => {
+    if (last) intervals.push(t - last);
+    if (intervals.length > 240) intervals.shift();
+    last = t;
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+
+  let longTasks: number[] = [];
+  new PerformanceObserver((list) => { for (const e of list.getEntries()) longTasks.push(e.duration); }).observe({ type: 'longtask', buffered: false });
+
+  // Upscale (or downscale) in the browser to the requested texture width; cached per image and width.
+  const textures = new Map<string, Promise<string>>();
+  function textureUrl(id: string, width: number): Promise<string> {
+    const img = images[id];
+    if (!width || width === img.width) return Promise.resolve(img.src);
+    const key = `${id}@${width}`;
+    if (!textures.has(key)) {
+      textures.set(key, (async () => {
+        const el = new Image();
+        el.src = img.src;
+        await el.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = Math.round((width * img.height) / img.width);
+        const ctx = canvas.getContext('2d')!;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(el, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b!), 'image/jpeg', 0.92));
+        return URL.createObjectURL(blob);
+      })());
+    }
+    return textures.get(key)!;
+  }
+
+  let pointerTimer = 0;
+  function movePointer(host: HTMLElement, on: boolean) {
+    cancelAnimationFrame(pointerTimer);
+    if (!on) return;
+    const start = performance.now();
+    const step = (t: number) => {
+      const r = host.getBoundingClientRect();
+      const a = (t - start) / 1400;
+      const x = r.left + r.width * (0.5 + 0.32 * Math.cos(a));
+      const y = r.top + r.height * (0.5 + 0.3 * Math.sin(a * 1.3));
+      host.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse', bubbles: true }));
+      pointerTimer = requestAnimationFrame(step);
+    };
+    pointerTimer = requestAnimationFrame(step);
+  }
+
+  type Config = { scene: string; image: string; texture: number; dpr: number; frame: string; pointer: boolean };
+  const readForm = (): Config => {
+    const f = new FormData(form);
+    return {
+      scene: String(f.get('scene')), image: String(f.get('image')), texture: Number(f.get('texture')),
+      dpr: Number(f.get('dpr')), frame: String(f.get('frame')), pointer: f.get('pointer') === 'on',
+    };
+  };
+
+  async function mountScene(c: Config): Promise<{ el: HTMLElement; first: number }> {
+    stage.replaceChildren();
+    stage.dataset.frame = c.frame;
+    probe.reset();
+    for (const k of ['pixels', 'texture', 'decode', 'first', 'long', 'frame', 'gpu', 'slow']) out(k, '…');
+    const url = await textureUrl(c.image, c.texture);
+    const el = document.createElement('dn-scene');
+    el.setAttribute('scene', c.scene);
+    el.setAttribute('load', 'visible');
+    el.dataset.maxDpr = String(c.dpr);
+    el.dataset.assets = JSON.stringify({ image: url });
+    longTasks = [];
+    const ready = new Promise<void>((resolve, reject) => {
+      el.addEventListener('dn-scene:ready', () => resolve(), { once: true });
+      el.addEventListener('dn-scene:error', (e) => reject(new Error((e as CustomEvent).detail?.message)), { once: true });
+    });
+    stage.append(el);
+    await ready;
+    const canvas = el.querySelector('canvas')!;
+    out('pixels', `${canvas.width} × ${canvas.height} (${(canvas.width * canvas.height / 1e6).toFixed(2)} MP)`);
+    const tex = probe.marks.texture ?? 0;
+    out('texture', `${(tex / 1e6).toFixed(1)} MP`);
+    out('decode', ms(probe.marks.decode ?? NaN));
+    out('first', ms(probe.marks['first-frame'] ?? NaN));
+    out('long', longTasks.length ? `${longTasks.length} · ${ms(longTasks.reduce((a, b) => a + b, 0))}` : 'none');
+    movePointer(el, c.pointer);
+    return { el, first: probe.marks['first-frame'] ?? NaN };
+  }
+
+  function stats() {
+    const refresh = pct(intervals, 0.5);
+    return {
+      frame50: refresh,
+      frame95: pct(intervals, 0.95),
+      gpu50: pct(probe.gpu, 0.5),
+      gpu95: pct(probe.gpu, 0.95),
+      slow: intervals.length ? intervals.filter((i) => i > refresh * 1.5).length / intervals.length : NaN,
+      sync: probe.sync,
+    };
+  }
+
+  setInterval(() => {
+    if (!stage.firstElementChild) return;
+    const s = stats();
+    out('frame', `${ms(s.frame50)} p50 · ${ms(s.frame95)} p95`);
+    out('gpu', Number.isNaN(s.gpu50) ? '–' : `${ms(s.gpu50)} p50 · ${ms(s.gpu95)} p95${s.sync ? ' (sync)' : ''}`);
+    out('slow', `${(s.slow * 100).toFixed(1)} %`);
+  }, 500);
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    mountScene(readForm()).catch((err) => out('first', `error: ${err.message}`));
+  });
+
+  const sleep = (t: number) => new Promise((r) => setTimeout(r, t));
+  async function sweep(): Promise<Record<string, unknown>[]> {
+    const base = readForm();
+    const scenes = [...form.querySelectorAll<HTMLOptionElement>('select[name="scene"] option')].map((o) => o.value);
+    const rows: Record<string, unknown>[] = [];
+    const table = document.getElementById('lab-results') as HTMLTableElement;
+    table.hidden = false;
+    table.tBodies[0].replaceChildren();
+    for (const scene of scenes) for (const texture of [0, 3840, 5120]) for (const dpr of [1, 2]) {
+      console.log(`[lab] ${scene} texture ${texture || 'original'} dpr ${dpr}`);
+      let mounted: { el: HTMLElement; first: number };
+      try {
+        mounted = await mountScene({ ...base, scene, texture, dpr });
+      } catch (err) {
+        const row = { scene, texture: texture || images[base.image].width, dpr, error: (err as Error).message };
+        rows.push(row);
+        const tr = table.tBodies[0].insertRow();
+        tr.insertCell().textContent = scene;
+        tr.insertCell().textContent = String(row.texture);
+        tr.insertCell().textContent = String(dpr);
+        const cell = tr.insertCell();
+        cell.colSpan = 7;
+        cell.textContent = `error: ${row.error}`;
+        continue;
+      }
+      const { el, first } = mounted;
+      await sleep(600);
+      intervals = [];
+      probe.gpu = [];
+      await sleep(3000);
+      const s = stats();
+      const canvas = el.querySelector('canvas')!;
+      const row = { scene, texture: texture || images[base.image].width, dpr, pixels: canvas.width * canvas.height, first, ...s };
+      rows.push(row);
+      const tr = table.tBodies[0].insertRow();
+      for (const v of [scene, String(row.texture), String(dpr), `${(row.pixels / 1e6).toFixed(2)} MP`, ms(first), ms(s.frame50), ms(s.frame95),
+        `${ms(s.gpu50)}${s.sync ? '*' : ''}`, `${ms(s.gpu95)}${s.sync ? '*' : ''}`, `${(s.slow * 100).toFixed(1)} %`]) tr.insertCell().textContent = v;
+    }
+    stage.replaceChildren();
+    (window as unknown as { __labResults: unknown }).__labResults = rows;
+    return rows;
+  }
+  document.getElementById('lab-sweep')!.addEventListener('click', () => { sweep(); });
+  (window as unknown as { __labSweep: typeof sweep }).__labSweep = sweep;
+
+  mountScene(readForm()).catch((err) => out('first', `error: ${err.message}`));
+</script>
+
+<style>
+  .lab h1 { font-size: var(--step-4); }
+  .controls { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: end; margin-block: var(--space-6); }
+  .controls label { display: grid; gap: var(--space-1); font-size: var(--step--1); }
+  .controls .check { display: flex; align-items: center; gap: var(--space-2); }
+  .controls select { font: inherit; padding: var(--space-1) var(--space-2); }
+  .readout { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--space-4); font-variant-numeric: tabular-nums; }
+  .readout dt { font-size: var(--step--1); color: var(--color-text-muted); }
+  .readout dd { margin: 0; font-size: var(--step-0); }
+  .stage { margin-block: var(--space-8); }
+  .stage[data-frame="hero"] :global(dn-scene) { --scene-ratio: 2.4; }
+  .stage[data-frame="viewport"] :global(dn-scene) { aspect-ratio: auto; block-size: 100svh; }
+  .stage[data-frame="card"] :global(dn-scene) { --scene-ratio: 1.5; inline-size: 50%; margin-inline: auto; }
+  .results { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--step--1); }
+  .results th, .results td { text-align: start; padding: var(--space-2); border-block-end: 0.0625rem solid var(--color-border); }
+</style>

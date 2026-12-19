@@ -1,0 +1,12 @@
+# Motion ledger
+
+| Where | Mechanism | At rest |
+| --- | --- | --- |
+| First screen on every main route | Inline arrival gate, native leave transition, CSS `data-enter` and build-time `SplitWords` | No entrance on history traversal, reduced motion or without JS |
+| Section headings, studio notes and contact invitation | `dn-reveal` checks visibility after arrival and fires once | Visible in normal flow |
+| Work covers and case details | CSS `view()` brings a print from 1.075 to 1 inside a clipped frame | Natural crop without timeline support, motion or JS |
+| Home studio photograph | `dn-pin` measures element height minus stage height. Sticky holds a 100lvh frame while CSS opens its inset over 85lvh | Full photo in flow |
+| Home artwork and Forma detail | Existing `dn-scene`, visible and interaction tiers respectively, OGL with the shared ticker and a pause button | Poster on Home, a still on request on Forma |
+
+Native scroll throughout. No choreography or second loop. The pin subscribes only in view.
+Playwright exercises movement and reduced motion at 390 and 1440 CSS pixels in `tests/e2e/motion.spec.ts`.

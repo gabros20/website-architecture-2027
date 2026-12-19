@@ -1,0 +1,49 @@
+---
+// <dn-scene> with its poster in the HTML. The scene's code is never imported here: dn-scene loads it lazily
+// by tier (visible: near the viewport when idle; interaction: after the button press). A scene whose manifest has
+// "poster": null draws its subject itself: its poster is the markup passed in the default slot.
+import { getImage } from 'astro:assets';
+import MediaImage from './MediaImage.astro';
+import { imageSource } from '../lib/images.ts';
+import { t } from '../lib/site.ts';
+import '../../elements/dn-scene.css';
+
+// toggle={false}: no pause button, for a scene that never moves on its own (it answers the pointer only).
+interface Props { id: string; load: 'visible' | 'interaction'; media?: string; locale: string; eager?: boolean; light?: boolean; toggle?: boolean }
+const { id, load, media, locale, eager = false, light = false, toggle = true } = Astro.props;
+
+const manifests = import.meta.glob<{ default: { poster: string | null; assets: Record<string, string> } }>('/scenes/*/scene.json', { eager: true });
+const scene = manifests[`/scenes/${id}/scene.json`]?.default;
+if (!scene) throw new Error(`Unknown scene "${id}"`);
+const assetIds = { ...scene.assets, ...(media ? { image: media } : {}) };
+const assets: Record<string, string> = {};
+for (const [name, mediaId] of Object.entries(assetIds)) {
+  const img = await getImage({ src: imageSource(mediaId).src, width: 1600, format: 'webp', quality: 80 });
+  assets[name] = img.src;
+}
+const poster = media ?? scene.poster;
+---
+<dn-scene
+  scene={id}
+  data-light={light || undefined}
+  load={load}
+  data-assets={JSON.stringify(assets)}
+  data-label-retry={t(locale, 'sceneRetry')}
+  data-label-unsupported={t(locale, 'sceneUnavailable')}
+>
+  {poster
+    ? <MediaImage id={poster} locale={locale} class="dn-scene__poster" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} sizes={eager ? '(max-width: 36rem) 285vw, (max-width: 55rem) 130vw, 100vw' : '100vw'} />
+    : <div class="dn-scene__poster"><slot /></div>}
+  {load === 'interaction' && <button type="button" data-scene-start hidden>{t(locale, 'sceneStart')}</button>}
+  {toggle && <button type="button" data-scene-toggle hidden aria-label={t(locale, 'pause')} data-pause={t(locale, 'pause')} data-play={t(locale, 'play')}>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+      <path class="pause" d="M3 2h3v12H3zm7 0h3v12h-3z" />
+      <path class="play" d="M3 1l11 7-11 7z" />
+    </svg>
+  </button>}
+  <p data-scene-status role="status"></p>
+</dn-scene>
+
+<script>
+  import '../../elements/dn-scene.js';
+</script>

@@ -1,0 +1,26 @@
+{
+  "slug": "munkak",
+  "title": "Munkák",
+  "seo": {
+    "description": "A Paperweight válogatott munkái a bútorok világától a kísérleti zenéig. Arculat, weboldal és csomagolás."
+  },
+  "sections": [
+    {
+      "type": "text",
+      "id": "intro",
+      "heading": "Munkák",
+      "paragraphs": [
+        "Egy bútorműhely, egy zenei fesztivál és egy családi olajmalom."
+      ]
+    },
+    {
+      "id": "grid",
+      "type": "work-grid"
+    },
+    {
+      "type": "cta",
+      "id": "cta",
+      "cta": "start-project"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+---
+import Scene from '../Scene.astro';
+import SplitWords from '../SplitWords.astro';
+import type { Section } from '../../../schema/page.ts';
+
+interface Props { section: Extract<Section, { type: 'hero' }>; locale: string }
+const { section, locale } = Astro.props;
+---
+<section class="hero page section">
+  <div class="mast">
+    <div class="title">
+      {section.eyebrow && <p class="eyebrow" data-enter="fade">{section.eyebrow}</p>}
+      <SplitWords text={section.heading} order={section.eyebrow ? 1 : 0} />
+    </div>
+    {section.lede && <p class="lede" data-enter="rise" data-enter-order="2">{section.lede}</p>}
+  </div>
+  {section.scene && <Scene id={section.scene.id} load={section.scene.load} media={section.scene.media} locale={locale} light eager />}
+</section>
+<style>
+  .hero { padding-block: 0; }
+  .mast {
+    display: grid;
+    align-items: end;
+    gap: var(--space-8);
+    padding-block: calc(var(--space-section) * 0.53) calc(var(--space-section) * 0.47);
+  }
+  .title { min-inline-size: 0; container-type: inline-size; }
+  .title :global(h1) {
+    font-size: calc(100cqi * var(--masthead));
+    letter-spacing: -0.069em;
+    font-weight: var(--weight-masthead);
+    line-height: 0.91;
+    margin-inline-start: -0.058em;
+    overflow-wrap: anywhere;
+  }
+  .lede {
+    max-inline-size: 26ch;
+    font-size: var(--step-1);
+    line-height: 1.16;
+    letter-spacing: -0.044em;
+    font-weight: var(--weight-regular);
+  }
+  .hero :global(dn-scene) { --scene-ratio: 4 / 5; }
+  @container (width >= 33rem) {
+    .hero :global(dn-scene) { --scene-ratio: 1.8; }
+  }
+  @container (width >= 52rem) {
+    .mast { grid-template-columns: minmax(0, 1fr) 24%; column-gap: 5%; }
+    .lede { font-size: min(var(--step-1), 2cqi); padding-block-end: 0.15em; }
+    .hero :global(dn-scene) { --scene-ratio: 2.4; }
+  }
+</style>

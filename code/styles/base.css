@@ -1,0 +1,47 @@
+:root {
+  font-family: var(--font-text);
+  letter-spacing: -0.025em;
+  line-height: 1.55;
+  color: var(--color-text);
+  background: var(--color-surface);
+  accent-color: var(--color-accent);
+  /* No rubber-band bounce past the top and bottom of the page (it also stops pull-to-refresh on phones). Vertical
+     only: overscroll-behavior-x on the root would turn off the swipe back and forward between pages. */
+  overscroll-behavior-y: none;
+}
+
+body { font-size: var(--step-0); background: var(--color-surface); color: var(--color-text); }
+
+h1, h2, h3 {
+  letter-spacing: -0.06em;
+  font-weight: var(--weight-display);
+  line-height: 1.01;
+  text-wrap: balance;
+  font-optical-sizing: auto;
+}
+h1 { font-size: var(--step-3); letter-spacing: -0.075em; }
+h2 { font-size: var(--step-2); }
+h3 { font-size: var(--step-1); }
+p { text-wrap: pretty; max-inline-size: var(--measure-text); }
+
+:lang(hu) :is(h1, h2, h3) { hyphens: auto; }
+
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: var(--border-thin); }
+a:hover { text-decoration-thickness: var(--border-focus); }
+
+:focus-visible {
+  outline: var(--border-focus) solid var(--color-focus);
+  outline-offset: var(--border-focus);
+}
+
+::selection { background: var(--color-accent); color: var(--color-on-accent); }
+
+@media (prefers-contrast: more) {
+  :root { --color-text-muted: var(--color-text); --color-border: var(--color-text); }
+  a { text-decoration-thickness: var(--border-focus); }
+}
+
+/* Focal point: styles/focus.css maps data-focus-x/-y (whole percents, written by MediaImage) to these properties.
+   object-position keeps that point in view when object-fit: cover crops; it does not centre on it. */
+img[data-focus-x] { object-position: var(--focus-x, 50%) var(--focus-y, 50%); }
+

@@ -1,0 +1,135 @@
+{
+  "slug": "",
+  "title": "Identity, web and motion",
+  "seo": {
+    "description": "Paperweight is a static, browser-native website starter: Astro builds plain HTML, CSS carries the motion, and vanilla JavaScript loads only where it earns its place."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "id": "hero",
+      "heading": "Paperweight",
+      "lede": "A static, browser-native starter: HTML first, vanilla JavaScript only where it pays.",
+      "scene": {
+        "id": "fluted-glass",
+        "load": "visible",
+        "media": "fold"
+      }
+    },
+    {
+      "type": "marquee",
+      "id": "stack",
+      "items": [
+        "Static HTML",
+        "CSS motion",
+        "View transitions",
+        "Light DOM",
+        "WebGL scenes",
+        "No framework"
+      ],
+      "reverse": false
+    },
+    {
+      "id": "featured",
+      "type": "featured-work",
+      "heading": "Selected work"
+    },
+    {
+      "type": "statement",
+      "id": "statement",
+      "eyebrow": "How it moves",
+      "text": "Every effect on this page is measured: scroll-driven CSS for what follows the scrollbar, one small element for what pins, and a shader only where a photograph deserves one."
+    },
+    {
+      "type": "scene",
+      "id": "halftone",
+      "scene": "halftone-print",
+      "load": "visible",
+      "media": "paper-stack",
+      "caption": "Halftone print: a WebGL scene that loads as it nears the screen and pauses once it leaves."
+    },
+    {
+      "type": "rail",
+      "id": "process",
+      "heading": "From sketch to screen",
+      "steps": [
+        {
+          "media": "process-sketch",
+          "title": "Sketch",
+          "text": "Letterforms start in pencil, on tracing paper, before anything is drawn on screen."
+        },
+        {
+          "media": "process-proof",
+          "title": "Proof",
+          "text": "Large proofs on the wall show what a shape does at full size."
+        },
+        {
+          "media": "process-swatch",
+          "title": "Colour",
+          "text": "One accent colour, chosen against real paper and real ink."
+        },
+        {
+          "media": "process-riso",
+          "title": "Print",
+          "text": "Short risograph runs test the identity before the big print order."
+        },
+        {
+          "media": "process-screen",
+          "title": "Screen",
+          "text": "The website comes last: static HTML that carries the same rhythm."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "about",
+      "heading": "The studio",
+      "paragraphs": [
+        "We build an identity from a small detail. For a furniture workshop, the grain of a planed board gave us the rhythm of the lettering."
+      ],
+      "studioLink": true
+    },
+    {
+      "type": "gallery",
+      "id": "table",
+      "heading": "On the table",
+      "media": [
+        "type-blocks",
+        "forma-detail",
+        "tools",
+        "soma-label",
+        "tempo-sleeve",
+        "forma-room"
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "develop",
+      "scene": "dither-develop",
+      "load": "visible",
+      "media": "ink-bloom",
+      "caption": "Dither develop: the second scene on this page. Only one scene animates at a time."
+    },
+    {
+      "type": "marquee",
+      "id": "clients",
+      "items": [
+        "Forma Bútorműhely",
+        "Soma Olio",
+        "Tempo Festival"
+      ],
+      "reverse": true
+    },
+    {
+      "type": "photograph",
+      "id": "inside",
+      "media": "atelier",
+      "pinned": true
+    },
+    {
+      "type": "cta",
+      "id": "cta",
+      "cta": "start-project"
+    }
+  ]
+}

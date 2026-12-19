@@ -1,0 +1,11 @@
+{
+  "terms": [
+    { "hu": "arculat", "en": "identity", "note": "Never 'brand identity' in running text." },
+    { "hu": "esettanulmány", "en": "case study" },
+    { "hu": "műhely", "en": "workshop" }
+  ],
+  "tone": {
+    "hu": "Magázó, közvetlen, rövid mondatok. „…” idézőjel, szóközös nagykötőjel (–).",
+    "en": "Plain, direct, British spelling is not required. Curly quotes “…” and an unspaced em dash only in headings; spaced em dash in prose is acceptable."
+  }
+}

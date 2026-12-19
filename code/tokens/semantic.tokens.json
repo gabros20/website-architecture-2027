@@ -1,0 +1,30 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "theme": {
+    "$description": "Semantic colour per theme. The first theme is the default on :root. Pairs listed in scripts/tokens.ts are checked for 4.5:1 contrast.",
+    "paper": {
+      "$type": "color",
+      "surface": { "$value": "{color.paper.50}" },
+      "surface-raised": { "$value": "{color.paper.100}" },
+      "text": { "$value": "{color.ink.900}" },
+      "text-muted": { "$value": "{color.ink.500}" },
+      "border": { "$value": "{color.paper.200}" },
+      "mark": { "$value": "{color.vermilion.600}" },
+      "accent": { "$value": "{color.vermilion.700}" },
+      "on-accent": { "$value": "{color.paper.50}" },
+      "focus": { "$value": "{color.blue.600}" }
+    },
+    "ink": {
+      "$type": "color",
+      "surface": { "$value": "{color.ink.950}" },
+      "surface-raised": { "$value": "{color.ink.900}" },
+      "text": { "$value": "{color.paper.100}" },
+      "text-muted": { "$value": "{color.paper.200}" },
+      "border": { "$value": "{color.ink.700}" },
+      "mark": { "$value": "{color.vermilion.600}" },
+      "accent": { "$value": "{color.vermilion.300}" },
+      "on-accent": { "$value": "{color.ink.950}" },
+      "focus": { "$value": "{color.vermilion.300}" }
+    }
+  }
+}

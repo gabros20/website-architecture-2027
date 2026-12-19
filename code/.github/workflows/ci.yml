@@ -1,0 +1,51 @@
+# Build once, test that build, ship that build. Deployment is a pluggable last job until hosting is decided
+# (decision record 0007). When code/ becomes its own repository this file moves with it to .github/.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CI: "1"
+      RELEASE: ${{ github.base_ref == 'main' || github.ref == 'refs/heads/main' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # check → one build → test:site on that build → fixture suite
+      - run: pnpm verify
+      # Cross-engine checks (focal-point crops, CSS and canvas) on the same build
+      - run: pnpm exec playwright install --with-deps firefox webkit
+      - run: pnpm test:engines
+      - name: Manifest of the tested build
+        run: find dist -type f -print0 | sort -z | xargs -0 sha256sum > dist-manifest.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: "dist\ndist-manifest.txt", retention-days: 90 }
+      - name: Lighthouse CI on the tested build
+        run: pnpm dlx @lhci/cli@0.17.0 autorun
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reports, path: "playwright-report\n.lighthouseci\n.astro/budget-report.json\ntest-results", retention-days: 14 }
+
+  deploy:
+    # Publishes the artifact verify tested; never rebuilds. Fill in once hosting is decided (0007).
+    needs: verify
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: dist }
+      - run: sha256sum -c dist-manifest.txt
+      - run: echo "Deploy dist/ here (e.g. cf deploy for Cloudflare Workers static assets)."

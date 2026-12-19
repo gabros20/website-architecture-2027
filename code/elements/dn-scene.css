@@ -1,0 +1,68 @@
+/* Repeats the layer order from styles/index.css: whichever stylesheet a page loads first fixes the order. */
+@layer reset, tokens, base, layout, components, utilities, overrides;
+
+@layer components {
+  dn-scene {
+    position: relative;
+    display: block;
+    overflow: clip;
+    aspect-ratio: var(--scene-ratio, 16 / 10);
+    background: var(--color-surface-raised);
+  }
+  dn-scene > picture,
+  dn-scene > picture > img,
+  dn-scene > img,
+  dn-scene > .dn-scene__canvas {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  dn-scene > div.dn-scene__poster {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+  dn-scene > .dn-scene__canvas {
+    opacity: 0;
+    transition: opacity var(--duration-md) var(--ease-out);
+  }
+  dn-scene[data-state="ready"] > .dn-scene__canvas { opacity: 1; }
+  dn-scene [data-scene-start] {
+    position: absolute;
+    inset-block-end: var(--space-4);
+    inset-inline-start: var(--space-4);
+    z-index: var(--z-raised);
+    padding: var(--space-2) var(--space-4);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    cursor: pointer;
+  }
+  dn-scene [data-scene-start][hidden] { display: none; }
+  dn-scene [data-scene-toggle] {
+    position: absolute;
+    inset-block-end: var(--space-4);
+    inset-inline-end: var(--space-4);
+    z-index: var(--z-raised);
+    padding: var(--space-3);
+    background: var(--color-surface);
+    color: var(--color-text);
+    border-radius: 50%;
+    cursor: pointer;
+    border: 0;
+  }
+  dn-scene [data-scene-toggle][data-paused] .pause,
+  dn-scene [data-scene-toggle]:not([data-paused]) .play { display: none; }
+  dn-scene [data-scene-status]:empty { display: none; }
+  dn-scene [data-scene-status] {
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline-start: var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-surface);
+  }
+}

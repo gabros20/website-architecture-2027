@@ -1,0 +1,76 @@
+{
+  "$comment": "Design values come from tokens/ (generated into styles/tokens.css and styles/themes.css by scripts/tokens.ts, and the fluid sizes into styles/fluid/ by fluid-design). Authored CSS uses var(--…) only.",
+  "ignoreFiles": [
+    "dist/**",
+    "node_modules/**",
+    ".astro/**",
+    "styles/tokens.css",
+    "styles/themes.css",
+    "styles/focus.css",
+    "styles/fluid/**",
+    "tests/fixtures/cases/**",
+    "tests/bench/sizing/vendor/**",
+    ".fixtures-tmp/**",
+    "playwright-report/**",
+    "test-results/**"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "**/*.astro"
+      ],
+      "customSyntax": "postcss-html"
+    },
+    {
+      "files": [
+        "styles/overrides.css"
+      ],
+      "rules": {
+        "declaration-no-important": null,
+        "unit-disallowed-list": null
+      },
+      "$comment": "The escape-hatch layer: !important and the 1px visually-hidden clip live here only."
+    }
+  ],
+  "rules": {
+    "color-no-hex": true,
+    "color-named": "never",
+    "function-disallowed-list": [
+      "rgb",
+      "rgba",
+      "hsl",
+      "hsla",
+      "oklch",
+      "oklab",
+      "lab",
+      "lch",
+      "hwb"
+    ],
+    "unit-disallowed-list": [
+      [
+        "px"
+      ],
+      {
+        "ignoreMediaFeatureNames": {
+          "px": [
+            "min-resolution",
+            "max-resolution"
+          ]
+        }
+      }
+    ],
+    "declaration-property-value-disallowed-list": {
+      "font-size": [
+        "/^-?[\\d.]+(rem|em|px|pt|vw)?$/"
+      ],
+      "z-index": [
+        "/^-?\\d+$/"
+      ],
+      "/^(margin|padding|gap|row-gap|column-gap|inset)/": [
+        "/(^|\\s)[1-9][\\d.]*(rem|em)\\b/"
+      ]
+    },
+    "declaration-no-important": true,
+    "layer-name-pattern": "^(reset|tokens|base|layout|components|utilities|overrides)$"
+  }
+}

@@ -1,0 +1,7 @@
+@layer reset, tokens, base, layout, components, utilities, overrides;
+@layer components {
+  .work-grid { display: grid; gap: calc(var(--space-section) / 2) var(--space-6); }
+  @container (width >= 43rem) {
+    .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}

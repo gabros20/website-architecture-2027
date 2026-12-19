@@ -1,0 +1,4 @@
+# Project-level MCP servers for Codex (official setup: https://docs.astro.build/en/guides/build-with-ai/#codex-cli)
+[mcp_servers.astro-docs]
+command = "npx"
+args = ["-y", "mcp-remote", "https://mcp.docs.astro.build/mcp"]

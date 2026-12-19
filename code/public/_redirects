@@ -1,0 +1,2 @@
+# Root goes to the default language with a real redirect (not an HTML meta refresh).
+/  /hu/  302

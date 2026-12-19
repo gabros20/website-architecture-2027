@@ -1,0 +1,96 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
+  "color": {
+    "$type": "color",
+    "paper": {
+      "50": { "$value": { "colorSpace": "oklch", "components": [0.978, 0.005, 90] } },
+      "100": { "$value": { "colorSpace": "oklch", "components": [0.939, 0.007, 90] } },
+      "200": { "$value": { "colorSpace": "oklch", "components": [0.8, 0.007, 90] } }
+    },
+    "ink": {
+      "500": { "$value": { "colorSpace": "oklch", "components": [0.465, 0.006, 65] } },
+      "700": { "$value": { "colorSpace": "oklch", "components": [0.375, 0.006, 70] } },
+      "900": { "$value": { "colorSpace": "oklch", "components": [0.205, 0.004, 65] } },
+      "950": { "$value": { "colorSpace": "oklch", "components": [0.16, 0.004, 65] } }
+    },
+    "vermilion": {
+      "300": { "$value": { "colorSpace": "oklch", "components": [0.78, 0.139, 34] } },
+      "600": { "$value": { "colorSpace": "oklch", "components": [0.646, 0.235, 32] } },
+      "700": { "$value": { "colorSpace": "oklch", "components": [0.515, 0.19, 32] } }
+    },
+    "blue": { "600": { "$value": { "colorSpace": "oklch", "components": [0.48, 0.2, 260] } } }
+  },
+  "space": {
+    "$type": "dimension",
+    "1": { "$value": { "value": 0.25, "unit": "rem" } },
+    "2": { "$value": { "value": 0.5, "unit": "rem" } },
+    "3": { "$value": { "value": 0.75, "unit": "rem" } },
+    "4": { "$value": { "value": 1, "unit": "rem" } },
+    "6": { "$value": { "value": 1.5, "unit": "rem" } },
+    "8": { "$value": { "value": 2, "unit": "rem" } },
+    "section": {
+      "$value": { "value": 8, "unit": "rem" },
+      "$extensions": { "fluid": { "phone": { "value": 3, "unit": "rem" } } }
+    },
+    "gutter": {
+      "$value": { "value": 2.5, "unit": "rem" },
+      "$extensions": { "fluid": { "phone": { "value": 1.125, "unit": "rem" } } }
+    }
+  },
+  "step": {
+    "$type": "dimension",
+    "-1": { "$value": { "value": 0.875, "unit": "rem" } },
+    "0": { "$value": { "value": 1.125, "unit": "rem" }, "$extensions": { "fluid": { "phone": { "value": 1, "unit": "rem" } } } },
+    "1": { "$value": { "value": 1.625, "unit": "rem" }, "$extensions": { "fluid": { "phone": { "value": 1.25, "unit": "rem" } } } },
+    "2": { "$value": { "value": 4.25, "unit": "rem" }, "$extensions": { "fluid": { "phone": { "value": 2.125, "unit": "rem" }, "role": "display" } } },
+    "3": { "$value": { "value": 8.25, "unit": "rem" }, "$extensions": { "fluid": { "phone": { "value": 3.25, "unit": "rem" }, "role": "display" } } }
+  },
+  "masthead": { "$type": "number", "$value": 0.181 },
+  "radius": {
+    "$type": "dimension",
+    "sm": { "$value": { "value": 2, "unit": "px" } },
+    "md": { "$value": { "value": 6, "unit": "px" } }
+  },
+  "measure": {
+    "$type": "dimension",
+    "text": { "$value": { "value": 58, "unit": "ch" } },
+    "page": { "$value": { "value": 107, "unit": "rem" } }
+  },
+  "border": {
+    "$type": "dimension",
+    "thin": { "$value": { "value": 1, "unit": "px" } },
+    "focus": { "$value": { "value": 3, "unit": "px" } }
+  },
+  "z": {
+    "$type": "number",
+    "base": { "$value": 0 },
+    "raised": { "$value": 10 },
+    "header": { "$value": 100 },
+    "overlay": { "$value": 1000 }
+  },
+  "font": {
+    "$type": "fontFamily",
+    "text": { "$value": ["var(--font-inter)", "system-ui", "sans-serif"] },
+    "display": { "$value": ["var(--font-fraunces)", "Georgia", "serif"] }
+  },
+  "weight": {
+    "$type": "fontWeight",
+    "regular": { "$value": 400 },
+    "medium": { "$value": 550 },
+    "display": { "$value": 540 },
+    "masthead": { "$value": 610 }
+  },
+  "duration": {
+    "$type": "duration",
+    "sm": { "$value": { "value": 180, "unit": "ms" } },
+    "md": { "$value": { "value": 320, "unit": "ms" } },
+    "lg": { "$value": { "value": 760, "unit": "ms" } },
+    "scene": { "$value": { "value": 2400, "unit": "ms" } }
+  },
+  "ease": {
+    "$type": "cubicBezier",
+    "out-expo": { "$value": [0.16, 1, 0.3, 1], "$extensions": { "gsap": "expo.out" } },
+    "in-out": { "$value": [0.65, 0, 0.35, 1], "$extensions": { "gsap": "power3.inOut" } },
+    "out": { "$value": [0.33, 1, 0.68, 1], "$extensions": { "gsap": "power2.out" } }
+  }
+}

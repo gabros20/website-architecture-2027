@@ -1,0 +1,14 @@
+{
+  "year": 2024,
+  "client": "soma",
+  "services": [
+    "identity",
+    "packaging"
+  ],
+  "cover": "soma",
+  "theme": "paper",
+  "featured": false,
+  "order": 3,
+  "status": "published",
+  "sourceLocale": "hu"
+}

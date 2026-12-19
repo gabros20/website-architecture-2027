@@ -1,0 +1,26 @@
+{
+  "slug": "work",
+  "title": "Work",
+  "seo": {
+    "description": "Selected identities, websites and packaging by Paperweight, from a furniture workshop to a festival of experimental music."
+  },
+  "sections": [
+    {
+      "type": "text",
+      "id": "intro",
+      "heading": "Work",
+      "paragraphs": [
+        "A furniture workshop, a music festival and a family olive mill."
+      ]
+    },
+    {
+      "id": "grid",
+      "type": "work-grid"
+    },
+    {
+      "type": "cta",
+      "id": "cta",
+      "cta": "start-project"
+    }
+  ]
+}

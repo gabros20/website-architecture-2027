@@ -1,0 +1,89 @@
+/* fluid-design 3.1.0 · GENERATED from fluid.config.json (range mode, frame 1440×900, phone 360) — do not edit. Run `fluid generate`.
+   Import once, globally. Components read the tokens (font-size: var(--space-section)); they never
+   restate a size. Inside [data-fluid-fit] the sizes also fit the window height. */
+
+@property --space-section { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --space-gutter { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --step-0 { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --step-1 { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --step-2 { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --step-3 { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --fluid-gutter { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --fluid-k { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+/* 1. Static sizes, the drawn size in rem: what a browser without min() (before 2020) keeps. */
+
+:root {
+  --fluid-build: "3.1.0+ce60f5a5";
+  --fluid-k: 0.0625rem;
+  --fluid-page-max: 90rem;
+  --fluid-screen: 100vh;
+  --space-section: 3rem;
+  --space-gutter: 1.125rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 2.125rem;
+  --step-3: 3.25rem;
+  --fluid-gutter: 1.25rem;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --space-section: 8rem;
+    --space-gutter: 2.5rem;
+    --step-0: 1.125rem;
+    --step-1: 1.625rem;
+    --step-2: 4.25rem;
+    --step-3: 8.25rem;
+    --fluid-gutter: 5rem;
+  }
+}
+
+/* 2. Fluid sizes (range mode), where min()/max() and vw work. */
+
+@supports (width: min(1px, 1vw)) {
+  :root {
+    --space-section: clamp(3rem, 1.3333rem + 7.4074vw, 8rem);
+    --space-gutter: clamp(1.125rem, 0.6667rem + 2.037vw, 2.5rem);
+    --step-0: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem);
+    --step-1: clamp(1.25rem, 1.125rem + 0.5556vw, 1.625rem);
+    --step-2: clamp(2.125rem, 1.4167rem + 3.1481vw, 4.25rem);
+    --step-3: clamp(3.25rem, 1.5833rem + 7.4074vw, 8.25rem);
+    --fluid-gutter: clamp(1.25rem, 5.5556vw, 5rem);
+    --fluid-k: calc(clamp(51.25rem, 277.7778vw, 81.25rem) / 1000);
+  }
+  @media (min-width: 1024px) {
+    :root {
+      --fluid-k: calc(min(69.4444vw, 62.5rem) / 1000);
+      --fluid-screen: min(62.5vw, 56.25rem);
+    }
+  }
+}
+
+/* 3. One screen is the small viewport (it does not move with the iOS toolbar). */
+
+@supports (height: 1svh) {
+  :root {
+    --fluid-screen: 100svh;
+  }
+}
+
+@supports (width: min(1px, 1vw)) and (height: 1svh) {
+  @media (min-width: 1024px) {
+    :root {
+      --fluid-screen: min(62.5vw, 56.25rem);
+    }
+  }
+}
+
+/* 5. The page container. Physical properties and a plain class: nothing here needs a newer browser. */
+
+.fluid-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--fluid-page-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--fluid-gutter);
+  padding-right: var(--fluid-gutter);
+}

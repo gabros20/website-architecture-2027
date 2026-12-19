@@ -1,0 +1,18 @@
+---
+import MediaImage from '../MediaImage.astro';
+import StudioPin from '../StudioPin.astro';
+import type { Section } from '../../../schema/page.ts';
+
+interface Props { section: Extract<Section, { type: 'photograph' }>; locale: string }
+const { section, locale } = Astro.props;
+---
+{section.pinned ? (
+  <StudioPin><MediaImage id={section.media} locale={locale} sizes="(orientation: portrait) 150vh, 100vw" /></StudioPin>
+) : (
+  <figure class="page">
+    <MediaImage id={section.media} locale={locale} loading="eager" fetchpriority="high" />
+  </figure>
+)}
+<style>
+  figure :global(img) { inline-size: 100%; }
+</style>

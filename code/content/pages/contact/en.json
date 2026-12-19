@@ -1,0 +1,19 @@
+{
+  "slug": "contact",
+  "title": "Contact",
+  "seo": {
+    "description": "Contact Paperweight in Budapest to discuss an identity, website or packaging project. Tell us about your plans and timing."
+  },
+  "sections": [
+    {
+      "id": "contact",
+      "type": "contact",
+      "heading": "Let’s talk.",
+      "paragraphs": [
+        "What would you like to make, and when do you need it? Send a sketch or a brief if you have one."
+      ],
+      "email": "hello@paperweight.example",
+      "address": "Budapest, Hungary"
+    }
+  ]
+}

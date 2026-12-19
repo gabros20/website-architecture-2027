@@ -1,0 +1,227 @@
+// @ts-check
+/**
+ * <dn-scene scene="ink-reveal" load="visible|interaction" data-assets='{"image":"/…"}'>
+ *   <picture class="dn-scene__poster">…</picture>          poster: always in the HTML, first paint never waits
+ *   <button data-scene-start hidden?>Reveal</button>         required for load="interaction"
+ *   <p data-scene-status role="status"></p>                  optional live region for errors
+ * </dn-scene>
+ *
+ * Loads its scene by tier, never before first paint, during a page transition or while prerendering
+ * (motion/arrival.js); checks reduced motion and
+ * WebGL 2 first; reveals the canvas only after its first frame has been presented; falls back to the poster on any error or
+ * context loss; pauses off-screen, in hidden tabs and on pagehide; resumes from the back-forward cache
+ * without a second instance; at most one heavy scene animates at a time.
+ * State for CSS and tests: data-state (loading | ready | error), data-playing while animating.
+ * Events: `dn-scene:ready`, `dn-scene:error` (bubbling). Dependencies: motion/arrival.js, scenes/registry.js and
+ * motion/ticker.js (both loaded lazily). Reduced motion: visible-tier scenes keep the poster; interaction-tier scenes render a still.
+ */
+import { prefersReducedMotion, onReducedMotionChange } from '../motion/reduced.js';
+import { arrival } from '../motion/arrival.js';
+
+/** @type {Set<DnScene>} */
+const playing = new Set();
+
+function webgl2Supported() {
+  try {
+    return !!document.createElement('canvas').getContext('webgl2');
+  } catch {
+    return false;
+  }
+}
+
+/** Resolves once a frame drawn before the call has reached the screen: two animation frames later. */
+const presented = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined))));
+
+/** @param {() => void} fn */
+const whenIdle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+
+/** The DPR cap: 2, or 1.5 under 768 px; `data-max-dpr` lowers (or, in a lab, raises) it for one scene. @param {HTMLElement} el */
+const maxDpr = (el) => Math.min(window.devicePixelRatio || 1, Number(el.dataset.maxDpr) || (innerWidth < 768 ? 1.5 : 2));
+
+export class DnScene extends HTMLElement {
+  /** @type {AbortController | null} */ #life = null;
+  /** @type {AbortController | null} */ #mount = null;
+  /** @type {import('../scenes/contract').SceneInstance | null} */ #instance = null;
+  /** @type {HTMLCanvasElement | null} */ #canvas = null;
+  /** @type {ResizeObserver | null} */ #resize = null;
+  /** @type {'idle' | 'loading' | 'ready' | 'error'} */ #state = 'idle';
+  #visible = false;
+  #paused = false;
+
+  connectedCallback() {
+    this.#life = new AbortController();
+    const signal = this.#life.signal;
+    const load = this.getAttribute('load') ?? 'visible';
+    const button = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-scene-start]'));
+
+    this.#paused = false;
+    const toggle = this.querySelector('[data-scene-toggle]');
+    toggle?.addEventListener('click', () => {
+      this.#paused = !this.#paused;
+      this.#syncPlayback();
+    }, { signal });
+
+    const visibility = new IntersectionObserver(([e]) => {
+      this.#visible = e.isIntersecting;
+      this.#syncPlayback();
+    });
+    visibility.observe(this);
+    signal.addEventListener('abort', () => visibility.disconnect());
+
+    if (load === 'interaction') {
+      if (button) {
+        button.hidden = false;
+        button.disabled = false;
+        button.addEventListener('click', () => this.#load(), { signal });
+      }
+    } else if (!prefersReducedMotion()) {
+      const near = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        whenIdle(() => this.#load());
+      }, { rootMargin: '50% 0px' });
+      near.observe(this);
+      signal.addEventListener('abort', () => near.disconnect());
+    }
+
+    document.addEventListener('visibilitychange', () => this.#syncPlayback(), { signal });
+    window.addEventListener('pagehide', () => this.#instance?.pause(), { signal });
+    window.addEventListener('pageshow', (e) => e.persisted && this.#syncPlayback(), { signal });
+    onReducedMotionChange((reduced) => {
+      this.#instance?.setReducedMotion(reduced);
+      this.#syncPlayback();
+    }, signal);
+  }
+
+  disconnectedCallback() {
+    this.#life?.abort();
+    this.#life = null;
+    this.#teardown();
+    this.#state = 'idle';
+  }
+
+  async #load() {
+    if (this.#state === 'loading' || this.#state === 'ready' || !this.#life) return;
+    // Not while a view transition runs or while the page is prerendered: after the page has arrived.
+    await arrival();
+    if (!this.#life) return;
+    this.#state = 'loading';
+    this.dataset.state = 'loading';
+    this.#mount = new AbortController();
+    const signal = AbortSignal.any([this.#mount.signal, this.#life.signal]);
+    const button = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-scene-start]'));
+    if (button) button.disabled = true;
+
+    try {
+      if (!webgl2Supported()) throw new Error('unsupported');
+      const id = this.getAttribute('scene') ?? '';
+      const [{ scenes }, { ticker }] = await Promise.all([import('../scenes/registry.js'), import('../motion/ticker.js')]);
+      if (signal.aborted) return;
+      const loader = scenes[id];
+      if (!loader) throw new Error(`unknown scene "${id}"`);
+      const mod = await loader();
+      if (signal.aborted) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.className = 'dn-scene__canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      canvas.addEventListener('webglcontextlost', () => this.#fail(new Error('context lost')), { signal });
+      this.append(canvas);
+      this.#canvas = canvas;
+
+      const instance = await mod.mount(this, {
+        canvas,
+        assets: JSON.parse(this.dataset.assets ?? '{}'),
+        ticker,
+        signal,
+        reducedMotion: prefersReducedMotion(),
+        maxDpr: maxDpr(this),
+      });
+      if (signal.aborted) {
+        instance.dispose();
+        return;
+      }
+      // Drawn is not shown: wait until the first frame has been presented before fading the canvas in over the
+      // poster, so the hand-off never shows a canvas the compositor hasn't received yet.
+      await presented();
+      if (signal.aborted) {
+        instance.dispose();
+        return;
+      }
+      this.#instance = instance;
+      this.#resize = new ResizeObserver(([e]) => {
+        const { width, height } = e.contentRect;
+        this.#instance?.resize(width, height, maxDpr(this));
+      });
+      this.#resize.observe(this);
+      this.#state = 'ready';
+      this.dataset.state = 'ready';
+      if (button) button.hidden = true;
+      if (prefersReducedMotion()) instance.renderStill?.();
+      this.#syncPlayback();
+      this.dispatchEvent(new CustomEvent('dn-scene:ready', { bubbles: true }));
+    } catch (error) {
+      if (!signal.aborted || /** @type {Error} */ (error).name !== 'AbortError') this.#fail(/** @type {Error} */ (error));
+    }
+  }
+
+  #syncPlayback() {
+    const inst = this.#instance;
+    if (!inst || this.#state !== 'ready') return;
+    const toggle = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-scene-toggle]'));
+    if (toggle) {
+      toggle.hidden = prefersReducedMotion();
+      toggle.setAttribute('aria-label', (this.#paused ? toggle.dataset.play : toggle.dataset.pause) ?? '');
+      toggle.toggleAttribute('data-paused', this.#paused);
+    }
+    const shouldPlay = !this.#paused && this.#visible && document.visibilityState === 'visible' && !prefersReducedMotion();
+    if (shouldPlay) {
+      for (const other of playing) if (other !== this) other.#pauseForOther();
+      playing.add(this);
+      inst.play();
+    } else {
+      playing.delete(this);
+      inst.pause();
+    }
+    this.toggleAttribute('data-playing', shouldPlay);
+  }
+
+  #pauseForOther() {
+    playing.delete(this);
+    this.#instance?.pause();
+    this.removeAttribute('data-playing');
+  }
+
+  /** @param {Error} error */
+  #fail(error) {
+    this.#teardown();
+    this.#state = 'error';
+    this.dataset.state = 'error';
+    const button = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-scene-start]'));
+    if (button && this.getAttribute('load') === 'interaction') {
+      button.disabled = false;
+      button.hidden = false;
+      button.textContent = this.dataset.labelRetry ?? button.textContent;
+    }
+    const status = this.querySelector('[data-scene-status]');
+    if (status && error.message === 'unsupported') status.textContent = this.dataset.labelUnsupported ?? '';
+    this.dispatchEvent(new CustomEvent('dn-scene:error', { bubbles: true, detail: { message: error.message } }));
+  }
+
+  #teardown() {
+    this.#mount?.abort();
+    this.#mount = null;
+    this.#resize?.disconnect();
+    this.#resize = null;
+    playing.delete(this);
+    this.#instance?.dispose();
+    this.#instance = null;
+    this.#canvas?.remove();
+    this.#canvas = null;
+    this.querySelector('[data-scene-toggle]')?.setAttribute('hidden', '');
+    delete this.dataset.state;
+    this.removeAttribute('data-playing');
+  }
+}
+
+if (!customElements.get('dn-scene')) customElements.define('dn-scene', DnScene);

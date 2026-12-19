@@ -1,0 +1,10 @@
+{
+  "id": "ink-reveal",
+  "engine": "ogl",
+  "description": "A photograph develops like ink on paper; a noise-driven ink edge breathes at the borders and leans toward the pointer.",
+  "assets": { "image": "forma-room" },
+  "poster": "forma-room",
+  "still": true,
+  "interactive": false,
+  "heavy": true
+}

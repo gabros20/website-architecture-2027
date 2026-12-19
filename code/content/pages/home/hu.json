@@ -1,0 +1,135 @@
+{
+  "slug": "",
+  "title": "Arculat, web és mozgókép",
+  "seo": {
+    "description": "A Paperweight statikus, a böngészőre épülő weboldal-kezdőkészlet: az Astro sima HTML-t készít, a mozgást a CSS adja, a JavaScript csak ott töltődik be, ahol megéri."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "id": "hero",
+      "heading": "Paperweight",
+      "lede": "Statikus, a böngészőre épülő kezdőkészlet: előbb a HTML, vanilla JavaScript csak ott, ahol megéri.",
+      "scene": {
+        "id": "fluted-glass",
+        "load": "visible",
+        "media": "fold"
+      }
+    },
+    {
+      "type": "marquee",
+      "id": "stack",
+      "items": [
+        "Statikus HTML",
+        "CSS-mozgás",
+        "Nézetváltások",
+        "Light DOM",
+        "WebGL-jelenetek",
+        "Keretrendszer nélkül"
+      ],
+      "reverse": false
+    },
+    {
+      "id": "featured",
+      "type": "featured-work",
+      "heading": "Kiemelt munkák"
+    },
+    {
+      "type": "statement",
+      "id": "statement",
+      "eyebrow": "Hogyan mozog",
+      "text": "Ezen az oldalon minden hatást mérünk: a görgetést követő mozgást CSS adja, a rögzítést egy kis elem, shadert pedig csak az a fénykép kap, amelyik megérdemli."
+    },
+    {
+      "type": "scene",
+      "id": "halftone",
+      "scene": "halftone-print",
+      "load": "visible",
+      "media": "paper-stack",
+      "caption": "Rasztermintás nyomat: WebGL-jelenet, amely a képernyő közelében töltődik be, és megáll, amint kikerül onnan."
+    },
+    {
+      "type": "rail",
+      "id": "process",
+      "heading": "A vázlattól a képernyőig",
+      "steps": [
+        {
+          "media": "process-sketch",
+          "title": "Vázlat",
+          "text": "A betűformák ceruzával, pauszpapíron kezdődnek, mielőtt bármi a képernyőre kerülne."
+        },
+        {
+          "media": "process-proof",
+          "title": "Próbanyomat",
+          "text": "A falra tűzött nagy próbanyomatokon látszik, mit tesz egy forma teljes méretben."
+        },
+        {
+          "media": "process-swatch",
+          "title": "Szín",
+          "text": "Egyetlen kiemelő szín, valódi papíron és valódi festékkel kiválasztva."
+        },
+        {
+          "media": "process-riso",
+          "title": "Nyomás",
+          "text": "Rövid risográf-nyomások tesztelik az arculatot a nagy nyomdai megrendelés előtt."
+        },
+        {
+          "media": "process-screen",
+          "title": "Képernyő",
+          "text": "A weboldal készül el utoljára: statikus HTML, amely ugyanazt a ritmust viszi tovább."
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "about",
+      "heading": "A stúdió",
+      "paragraphs": [
+        "Munkáinkat egy apró részletből bontjuk ki. Egy bútorműhely nevében a betűk ritmusát például egy gyalult deszka erezete adta."
+      ],
+      "studioLink": true
+    },
+    {
+      "type": "gallery",
+      "id": "table",
+      "heading": "Az asztalon",
+      "media": [
+        "type-blocks",
+        "forma-detail",
+        "tools",
+        "soma-label",
+        "tempo-sleeve",
+        "forma-room"
+      ]
+    },
+    {
+      "type": "scene",
+      "id": "develop",
+      "scene": "dither-develop",
+      "load": "visible",
+      "media": "ink-bloom",
+      "caption": "Pontmintás előhívás: az oldal második jelenete. Egyszerre mindig csak egy jelenet mozog."
+    },
+    {
+      "type": "marquee",
+      "id": "clients",
+      "items": [
+        "Forma Bútorműhely",
+        "Soma Olio",
+        "Tempo Festival"
+      ],
+      "reverse": true
+    },
+    {
+      "type": "photograph",
+      "id": "inside",
+      "media": "atelier",
+      "pinned": true
+    },
+    {
+      "type": "cta",
+      "id": "cta",
+      "cta": "start-project"
+    }
+  ]
+}

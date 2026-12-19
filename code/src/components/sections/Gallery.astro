@@ -1,0 +1,55 @@
+---
+// Photographs in three columns that drift at different speeds while the section crosses the viewport, and each
+// print settles into its frame as it enters: scroll-driven CSS only (one named view timeline for the columns,
+// one view() per print). Narrow screens get two still columns. Without view timelines or under reduced motion,
+// the grid is at rest.
+import MediaImage from '../MediaImage.astro';
+import type { Section } from '../../../schema/page.ts';
+
+interface Props { section: Extract<Section, { type: 'gallery' }>; locale: string }
+const { section, locale } = Astro.props;
+const columns = [0, 1, 2].map((c) => section.media.filter((_, i) => i % 3 === c));
+---
+<section class="page section gallery">
+  {section.heading && <h2>{section.heading}</h2>}
+  <div class="grid">
+    {columns.map((ids) => (
+      <div class="col">
+        {ids.map((id) => <div class="frame"><MediaImage id={id} locale={locale} widths={[480, 800]} sizes="(width < 40rem) 46vw, 30vw" /></div>)}
+      </div>
+    ))}
+  </div>
+</section>
+<style>
+  h2 { font-size: var(--step-2); letter-spacing: -0.05em; line-height: 1; margin-block-end: var(--space-8); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .col { display: contents; }
+  .frame { overflow: clip; border-radius: var(--radius-sm); }
+  .frame :global(img) { inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  @container (width >= 40rem) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); align-items: start; view-timeline: --gallery block; }
+    .col { display: grid; gap: var(--space-6); }
+    .col:nth-child(2) { margin-block-start: calc(var(--space-section) * 0.8); }
+    .col:nth-child(1) { --drift: 3rem; }
+    .col:nth-child(2) { --drift: -4rem; }
+    .col:nth-child(3) { --drift: 7rem; }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      @container (width >= 40rem) {
+        :global(html[data-motion]) .col {
+          animation: dn-drift linear both;
+          animation-timeline: --gallery;
+          animation-range: cover;
+        }
+      }
+      :global(html[data-motion]) .frame :global(img) {
+        animation: dn-settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 50%;
+      }
+    }
+  }
+  @keyframes dn-drift { from { translate: 0 var(--drift, 0); } to { translate: 0 calc(var(--drift, 0) * -1); } }
+  @keyframes dn-settle { from { scale: 1.14; } to { scale: 1; } }
+</style>

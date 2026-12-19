@@ -1,0 +1,19 @@
+---
+// MDX allow-list: <Gallery ids={["a", "b"]} />
+import '../../../elements/dn-scroll-fx.css';
+import MediaImage from '../MediaImage.astro';
+import { localeFromPath } from '../../lib/site.ts';
+
+interface Props { ids: string[]; altOverrides?: Record<string, string> }
+const { ids, altOverrides } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+---
+<div class="gallery">
+  {ids.map((id) => <figure data-scroll-fx="print"><MediaImage id={id} locale={locale} widths={[480, 800, 1200]} sizes={ids.length === 1 ? '100vw' : '(min-width: 60rem) 45vw, 100vw'} altOverrides={altOverrides} /></figure>)}
+</div>
+
+<style>
+  .gallery { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); margin-block: var(--space-8); }
+  figure { overflow: clip; }
+  figure :global(img) { inline-size: 100%; }
+</style>

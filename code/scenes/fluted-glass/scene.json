@@ -1,0 +1,10 @@
+{
+  "id": "fluted-glass",
+  "engine": "ogl",
+  "description": "The hero photograph through reeded glass: reeds grow in, sway, split light at their edges and thicken as the hero scrolls away; the pointer is a clear lens with a prismatic rim.",
+  "assets": { "image": "fold" },
+  "poster": "fold",
+  "still": true,
+  "interactive": true,
+  "heavy": true
+}

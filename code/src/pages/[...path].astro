@@ -1,0 +1,48 @@
+---
+// Every page and case study, in every language, from the route map in lib/routes.ts.
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import CaseStudy from '../layouts/CaseStudy.astro';
+import Sections from '../components/Sections.astro';
+import Gallery from '../components/mdx/Gallery.astro';
+import MediaPair from '../components/mdx/MediaPair.astro';
+import Video from '../components/mdx/Video.astro';
+import Quote from '../components/mdx/Quote.astro';
+import SceneEmbed from '../components/mdx/SceneEmbed.astro';
+import { content, routes } from '../lib/site.ts';
+import type { RouteEntry } from '../../lib/routes.ts';
+
+export function getStaticPaths() {
+  return routes.entries.map((entry) => ({
+    params: { path: entry.path.replace(/^\/|\/$/g, '') },
+    props: { entry },
+  }));
+}
+
+interface Props { entry: RouteEntry }
+const { entry } = Astro.props;
+
+let page;
+let work;
+let Body;
+if (entry.kind === 'page') {
+  page = content.pages.find((p) => p.key === entry.id)!.locales[entry.locale];
+} else {
+  work = content.works.find((w) => w.id === entry.id)!;
+  const mdx = await getEntry('works', `${entry.id}/${entry.locale}`);
+  if (!mdx) throw new Error(`No MDX entry for ${entry.id}/${entry.locale}`);
+  Body = (await render(mdx)).Content;
+}
+const mdxComponents = { Gallery, MediaPair, Video, Quote, Scene: SceneEmbed };
+const firstIsHero = page?.sections[0]?.type === 'hero';
+---
+{page && (
+  <Base locale={entry.locale} title={page.seo.title ?? page.title} description={page.seo.description} path={entry.path} alternates={entry.alternates} routeKey={entry.key} preloadDisplay={firstIsHero}>
+    <Sections sections={page.sections} locale={entry.locale} />
+  </Base>
+)}
+{work && Body && (
+  <CaseStudy work={work} entry={entry}>
+    <Body components={mdxComponents} />
+  </CaseStudy>
+)}

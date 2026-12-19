@@ -1,0 +1,50 @@
+<!doctype html>
+<!--
+  Focal-point check: each frame is a poster cropped by the real stylesheet (styles/focus.css → object-position)
+  with a canvas over it, drawn by the image pass with a fragment that only samples photo(vUv). When the shader's
+  cover() follows the poster's focal point, the canvas and the poster show the same pixels.
+-->
+<html lang="en" data-theme="paper">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Focal point boundary test</title>
+    <link rel="icon" href="data:," />
+    <script type="importmap">{ "imports": { "ogl": "/node_modules/ogl/src/index.js" } }</script>
+    <link rel="stylesheet" href="/styles/index.css" />
+    <style>
+      .row { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; }
+      .frame { position: relative; overflow: clip; background: #888; }
+      .tall { inline-size: 120px; block-size: 360px; }
+      .wide { inline-size: 480px; block-size: 90px; }
+      .frame > img, .frame > canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+      .frame > canvas { visibility: hidden; }
+      [data-show="canvas"] > canvas { visibility: visible; }
+    </style>
+  </head>
+  <body>
+    <div class="row" id="row"></div>
+    <script type="module">
+      import { mountImagePass, prelude } from '/engines/ogl/image-pass.js';
+      const cases = [
+        ['tall', 0, 50], ['tall', 37, 50], ['tall', 100, 50],
+        ['wide', 50, 0], ['wide', 50, 35], ['wide', 50, 100],
+      ];
+      const fragment = prelude + 'void main() { outColor = vec4(photo(vUv), 1.0); }';
+      const ticker = { add: () => () => {}, remove: () => {} };
+      const row = document.getElementById('row');
+      const mounts = cases.map(async ([shape, x, y], i) => {
+        const host = document.createElement('div');
+        host.className = `frame ${shape}`;
+        host.id = `f${i}`;
+        host.innerHTML = `<img class="dn-scene__poster" src="/tests/fixtures/media/forma-cover.jpg" alt="" width="2400" height="1500" data-focus-x="${x}" data-focus-y="${y}"><canvas></canvas>`;
+        row.append(host);
+        await host.querySelector('img').decode();
+        const canvas = host.querySelector('canvas');
+        await mountImagePass(host, { canvas, assets: {}, ticker, signal: new AbortController().signal, reducedMotion: true, maxDpr: 1 }, { fragment });
+        return { id: host.id, shape, x, y, position: getComputedStyle(host.querySelector('img')).objectPosition };
+      });
+      Promise.all(mounts).then((r) => { window.__focus = r; }, (e) => { window.__focus = { error: String(e) }; });
+    </script>
+  </body>
+</html>

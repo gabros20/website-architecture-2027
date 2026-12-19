@@ -1,0 +1,40 @@
+---
+// Every image goes through here: media id → manifest → AVIF/WebP variants at set widths, with width and height.
+import { Picture } from 'astro:assets';
+import { imageSource } from '../lib/images.ts';
+import { altFor } from '../../lib/media.ts';
+
+interface Props {
+  id: string;
+  locale: string;
+  /** Intended display widths in CSS pixels; variants are generated for each. */
+  widths?: number[];
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'auto';
+  class?: string;
+  altOverrides?: Record<string, string>;
+}
+const { id, locale, widths = [480, 800, 1200, 1600], sizes = '100vw', loading = 'lazy', fetchpriority, class: className, altOverrides } = Astro.props;
+const { src, width, height, item } = imageSource(id);
+const usable = widths.filter((w) => w <= width);
+const common = {
+  widths: usable.length ? usable : [width],
+  sizes,
+  quality: 53,
+  fallbackFormat: 'jpg' as const,
+  formats: ['avif', 'webp'] as Array<'avif' | 'webp'>,
+  alt: altFor(item, locale, altOverrides),
+  loading,
+  decoding: 'async' as const,
+  fetchpriority,
+  class: className,
+  // Whole percents: styles/focus.css has a rule for each (see base.css). Rounding keeps 0.29 * 100 from becoming 28.999….
+  'data-focus-x': Math.round(item.focal[0] * 100),
+  'data-focus-y': Math.round(item.focal[1] * 100),
+  pictureAttributes: { class: className ? `${className}-picture` : undefined },
+};
+---
+{typeof src === 'string'
+  ? <Picture src={src} width={width} height={height} {...common} />
+  : <Picture src={src} {...common} />}

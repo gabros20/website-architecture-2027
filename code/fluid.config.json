@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/fluid-design-cli@3/skills/fluid-design/assets/fluid.config.schema.json",
+  "version": 3,
+  "mode": "range",
+  "frame": { "width": 1440, "height": 900 },
+  "phone": { "width": 360 },
+  "desktopFrom": 1024,
+  "rootFontSize": 16,
+  "growUntil": "frame",
+  "fit": true,
+  "zoom": false,
+  "source": ["tokens/primitives.tokens.json"],
+  "tokens": {},
+  "output": {
+    "dir": "styles/fluid",
+    "styling": "css",
+    "framework": "astro",
+    "prefix": ""
+  }
+}

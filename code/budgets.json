@@ -1,0 +1,17 @@
+{
+  "$comment": "KiB of brotli (quality 11). JavaScript counts everything that runs before first interaction (our modules, inline scripts, GSAP); scenes and engines load later by tier and are capped separately. Raising a budget needs a decision record.",
+  "templates": {
+    "home":       { "js": 60, "css": 30, "lcpImage": 150 },
+    "case-study": { "js": 60, "css": 30, "lcpImage": 150 },
+    "content":    { "js": 25, "css": 30, "lcpImage": 150 },
+    "contact":    { "js": 10, "css": 30, "lcpImage": 150 },
+    "404":        { "js": 10, "css": 30, "lcpImage": 150 }
+  },
+  "cssOnEveryPage": 10,
+  "scenes": {
+    "ink-reveal":     { "activated": 45 },
+    "fluted-glass":   { "activated": 45 },
+    "halftone-print": { "activated": 45 },
+    "dither-develop": { "activated": 45 }
+  }
+}

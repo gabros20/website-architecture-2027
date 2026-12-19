@@ -1,0 +1,73 @@
+/*
+  Arrival motion: how a page appears. One thing animates a page's arrival (docs/research/motion-orchestration.md):
+  the view transition, or the page's entrances after it has finished, never both at once. The states come from
+  motion/gate.js on <html>: data-motion, data-arrival, data-arrival-static, data-arrived.
+
+  Entrances: data-enter="rise | fade | scale | words" on content in the first screen, data-enter-order="0"–"5"
+  for the cascade. They are held at their first keyframe from the very first frame (paused, so a view
+  transition's snapshot shows them hidden), and run once the page has arrived. Without JavaScript (no
+  data-motion) or under reduced motion nothing is hidden. Headings with data-enter="words" are split at build
+  time (src/components/SplitWords.astro), so no script runs before they can move.
+
+  Scroll reveals are not entrances: see elements/dn-reveal.
+*/
+
+/* The cascade: each order starts 120 ms after the previous one; words follow 45 ms apart. */
+[data-enter-order="1"] { --enter-delay: 120ms; }
+[data-enter-order="2"] { --enter-delay: 240ms; }
+[data-enter-order="3"] { --enter-delay: 360ms; }
+[data-enter-order="4"] { --enter-delay: 480ms; }
+[data-enter-order="5"] { --enter-delay: 600ms; }
+
+/* Words sit in their own boxes, where the browser cannot hyphenate; keep line breaks the same in every state. */
+.split { hyphens: manual; overflow-wrap: break-word; }
+.split > .word { display: inline-block; max-inline-size: 100%; overflow-wrap: anywhere; }
+.split > .word:nth-child(2) { --i: 1; }
+.split > .word:nth-child(3) { --i: 2; }
+.split > .word:nth-child(4) { --i: 3; }
+.split > .word:nth-child(5) { --i: 4; }
+.split > .word:nth-child(6) { --i: 5; }
+.split > .word:nth-child(7) { --i: 6; }
+.split > .word:nth-child(8) { --i: 7; }
+.split > .word:nth-child(9) { --i: 8; }
+.split > .word:nth-child(10) { --i: 9; }
+.split > .word:nth-child(11) { --i: 10; }
+.split > .word:nth-child(n + 12) { --i: 11; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion] [data-enter] {
+    animation: var(--duration-lg) var(--ease-out-expo) var(--enter-delay, 0s) both paused dn-enter-rise;
+  }
+  html[data-motion] [data-enter="fade"] { animation-name: dn-enter-fade; }
+  html[data-motion] [data-enter="scale"] { animation-name: dn-enter-scale; }
+  html[data-motion] [data-enter="words"] { animation: none; }
+  html[data-motion] [data-enter="words"] > .word {
+    animation: var(--duration-lg) var(--ease-out-expo) calc(var(--enter-delay, 0s) + var(--i, 0) * 45ms) both paused dn-enter-word;
+  }
+  html[data-motion][data-arrived] :is([data-enter], [data-enter="words"] > .word) { animation-play-state: running; }
+  /* Back/forward, and links on this site in crossfade mode, show the page at rest. */
+  html[data-arrival-static] :is([data-enter], [data-enter] > .word) { animation: none; }
+}
+
+@keyframes dn-enter-rise { from { opacity: 0; translate: 0 var(--space-6); } }
+@keyframes dn-enter-fade { from { opacity: 0; } }
+@keyframes dn-enter-scale { from { opacity: 0; scale: 0.96; } }
+@keyframes dn-enter-word { from { opacity: 0; translate: 0 0.45em; } }
+
+/*
+  Page to page. The opt-in is inline in <head> (lib/view-transition.ts); these rules shape it. The new document
+  styles the whole transition, so both pages' rules match.
+  leave-enter: the old page fades out over the new one, which is already there with its entrances held; they
+  start when the transition has finished. crossfade: the browser's cross-fade alone.
+*/
+::view-transition-group(root) { animation-duration: var(--duration-md); }
+html[data-arrival-mode="leave-enter"]::view-transition-old(root) {
+  z-index: var(--z-raised);
+  mix-blend-mode: normal;
+  animation: var(--duration-md) var(--ease-out) both dn-leave;
+}
+html[data-arrival-mode="leave-enter"]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+@keyframes dn-leave { to { opacity: 0; } }

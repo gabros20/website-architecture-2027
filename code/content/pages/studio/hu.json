@@ -1,0 +1,52 @@
+{
+  "slug": "studio",
+  "title": "Stúdió",
+  "seo": {
+    "description": "Ismerje meg a Paperweight budapesti csapatát. Így jutunk el az első műhelylátogatástól a kész arculatig."
+  },
+  "sections": [
+    {
+      "type": "text",
+      "id": "intro",
+      "heading": "Stúdió",
+      "paragraphs": [
+        "Budapesten dolgozunk. Grafikusok, fejlesztők és animátorok vagyunk, egy asztalnál."
+      ]
+    },
+    {
+      "type": "photograph",
+      "id": "inside",
+      "media": "atelier",
+      "pinned": false
+    },
+    {
+      "type": "text",
+      "id": "visit",
+      "heading": "Az első találkozás",
+      "paragraphs": [
+        "A műhelyben, a próbateremben vagy az üzletben kezdünk. Megnézzük, hogyan készül a termék, és kik veszik kézbe. Az első vázlatokat már ott, helyben elkészítjük."
+      ]
+    },
+    {
+      "type": "text",
+      "id": "proof",
+      "heading": "Próbanyomat",
+      "paragraphs": [
+        "A terveket használat közben nézzük meg. A címkét üvegre ragasztjuk, a plakátot kivisszük az utcára, a weboldalt telefonon próbáljuk ki."
+      ]
+    },
+    {
+      "type": "text",
+      "id": "handover",
+      "heading": "Átadás",
+      "paragraphs": [
+        "Aki az első vázlatot rajzolta, az utolsó nyomdai ívet is ellenőrzi. Átadáskor együtt készítjük el az első önállóan szerkeszthető kiadványt vagy weboldalt."
+      ]
+    },
+    {
+      "type": "cta",
+      "id": "cta",
+      "cta": "start-project"
+    }
+  ]
+}

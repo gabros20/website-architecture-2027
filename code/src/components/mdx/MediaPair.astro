@@ -1,0 +1,18 @@
+---
+// MDX allow-list: <MediaPair left="a" right="b" />
+import MediaImage from '../MediaImage.astro';
+import { localeFromPath } from '../../lib/site.ts';
+
+interface Props { left: string; right: string }
+const { left, right } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+---
+<div class="pair">
+  <MediaImage id={left} locale={locale} widths={[480, 800, 1200]} sizes="(min-width: 60rem) 45vw, 100vw" />
+  <MediaImage id={right} locale={locale} widths={[480, 800, 1200]} sizes="(min-width: 60rem) 45vw, 100vw" />
+</div>
+
+<style>
+  .pair { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); margin-block: var(--space-8); }
+  .pair :global(img) { inline-size: 100%; block-size: 100%; object-fit: cover; }
+</style>

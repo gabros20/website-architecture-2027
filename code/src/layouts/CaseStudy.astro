@@ -1,0 +1,61 @@
+---
+import Base from './Base.astro';
+import MediaImage from '../components/MediaImage.astro';
+import Cta from '../components/sections/Cta.astro';
+import SplitWords from '../components/SplitWords.astro';
+import { content, t, l } from '../lib/site.ts';
+import type { Work } from '../../lib/content.ts';
+import type { RouteEntry } from '../../lib/routes.ts';
+
+interface Props { work: Work; entry: RouteEntry }
+const { work, entry } = Astro.props;
+const { locale } = entry;
+const prose = work.prose[locale];
+const client = content.clients.items.find((c) => c.id === work.meta.client)!;
+const services = work.meta.services.map((id) => l(content.services.items.find((s) => s.id === id)!.name, locale));
+---
+<Base locale={locale} title={prose.seo.title ?? prose.title} description={prose.seo.description} path={entry.path} alternates={entry.alternates} routeKey={entry.key} routeKind="work" theme={work.meta.theme} preloadDisplay>
+  <article>
+    <header class="page section case-head">
+      <SplitWords text={prose.title} />
+      <p class="lede" data-enter="rise" data-enter-order="3">{prose.summary}</p>
+      <dl class="facts" data-enter="fade" data-enter-order="4">
+        <div><dt>{t(locale, 'client')}</dt><dd>{client.name}</dd></div>
+        <div><dt>{t(locale, 'year')}</dt><dd>{work.meta.year}</dd></div>
+        <div><dt>{t(locale, 'services')}</dt><dd>{services.join(', ')}</dd></div>
+      </dl>
+    </header>
+    <div class="page">
+      <MediaImage id={work.meta.cover} locale={locale} loading="eager" fetchpriority="high" sizes="100vw" altOverrides={prose.altOverrides} class="case-cover" />
+    </div>
+    <div class="page section prose">
+      <slot />
+    </div>
+  </article>
+  <Cta section={{ id: 'cta', type: 'cta', cta: 'start-project' }} locale={locale} />
+</Base>
+
+
+<style>
+  .case-head { display: grid; gap: var(--space-6); padding-block: calc(var(--space-section) * .58) calc(var(--space-section) * .4); }
+  .case-head :global(h1) { grid-column: 1 / -1; }
+  .facts { align-self: end; }
+  @container (width > 54rem) {
+    .lede { grid-column: 1; }
+    .facts { grid-column: 2; justify-self: end; }
+  }
+  .lede { font-size: var(--step-1); line-height: 1.23; letter-spacing: -.035em; max-inline-size: 38ch; }
+  .facts { display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-8); font-size: var(--step--1); }
+  .facts dt { color: var(--color-text-muted); }
+  /* Text in a centred reading column; media spans the page width (both stay inside .page, so nothing overflows). */
+  .prose {
+    padding-block-end: 0;
+    display: grid;
+    grid-template-columns: 1fr min(var(--measure-text), 100%) 1fr;
+    row-gap: var(--space-4);
+  }
+  .prose > :global(*) { grid-column: 2; }
+  .prose > :global(:is(.gallery, .pair, .scene-embed)) { grid-column: 1 / -1; }
+  .prose :global(h2) { font-size: calc(var(--step-1) * 1.5); margin-block-start: var(--space-6); }
+  :global(.case-cover) { inline-size: 100%; block-size: auto; }
+</style>

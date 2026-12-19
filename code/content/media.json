@@ -1,0 +1,274 @@
+{
+  "items": [
+    {
+      "id": "forma-cover",
+      "key": "originals/0deb2b865bd2/forma-print-source.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "alt": {
+        "hu": "A Forma bútorkatalógusa hajlított diófa székkel a címlapon.",
+        "en": "A bent walnut chair on the cover of the Forma catalogue."
+      }
+    },
+    {
+      "id": "forma-detail",
+      "key": "originals/560304c5bfdc/forma-grain-source.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "A hajlított széktámla peremén látszanak a furnérrétegek.",
+        "en": "Layers of veneer along the curved edge of the chair back."
+      }
+    },
+    {
+      "id": "fold",
+      "key": "originals/a79e3c433cb4/fold-source.png",
+      "kind": "image",
+      "width": 1942,
+      "height": 809,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "Élénk vörös papírlapokból hajtogatott, hurokba csavarodó szalag.",
+        "en": "A vermilion ribbon of folded paper twisting into a loop."
+      }
+    },
+    {
+      "id": "tempo",
+      "key": "originals/679c3a475e69/tempo-source.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "focal": [
+        0.34,
+        0.5
+      ],
+      "alt": {
+        "hu": "Kék Tempo plakátok fekete ellipszisekkel egy betonfalon.",
+        "en": "Blue Tempo posters with black concentric ellipses on a concrete wall."
+      }
+    },
+    {
+      "id": "tempo-sleeve",
+      "key": "originals/b2f2a014ebf8/tempo-sleeve-source.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "A kék Tempo borítóból félig kihúzott bakelitlemez.",
+        "en": "A vinyl record halfway out of its blue Tempo sleeve."
+      }
+    },
+    {
+      "id": "soma",
+      "key": "originals/911fb23bd9d0/soma-source.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "Három zöld olívaolajos üveg sárga Soma címkével a napon.",
+        "en": "Three green olive oil bottles with yellow Soma labels in sunlight."
+      }
+    },
+    {
+      "id": "soma-label",
+      "key": "originals/6b0806b6c0e7/soma-label-source.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "Egy olajág árnyéka a nyomtatott Soma címkéken.",
+        "en": "An olive branch casts its shadow across printed Soma labels."
+      }
+    },
+    {
+      "id": "atelier",
+      "key": "originals/56be7a51bd14/atelier-source.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "focal": [
+        0.37,
+        0.5
+      ],
+      "alt": {
+        "hu": "Két tervező a napfényes stúdióban, a falon betűminták.",
+        "en": "Two designers in the sunlit studio with type proofs pinned to the wall."
+      }
+    },
+    {
+      "id": "forma-room",
+      "key": "originals/8267f3500c73/forma-room.png",
+      "kind": "image",
+      "width": 1586,
+      "height": 992,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "A Forma hajlított diófa széke egy napsütötte szobában.",
+        "en": "A bent walnut chair by Forma in a sunlit room."
+      }
+    },
+    {
+      "id": "process-sketch",
+      "key": "originals/e3ac0a1abc37/process-sketch.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "Ceruzás betűvázlatok egymásra fektetett pauszpapírlapokon, mellettük ceruza és radír.",
+        "en": "Pencil sketches of letterforms on layered tracing paper, with a pencil and an eraser."
+      }
+    },
+    {
+      "id": "process-proof",
+      "key": "originals/44e25e40b1f8/process-proof.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "Nagy fekete formákat mutató próbanyomatok és egy vörös lap csipeszekkel egy világos falon.",
+        "en": "Proofs of large black shapes and one vermilion sheet clipped to a pale wall."
+      }
+    },
+    {
+      "id": "process-swatch",
+      "key": "originals/4054f0da179a/process-swatch.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "Legyezőszerűen szétterített papírminták ultramarin, törtfehér és fekete színben egy nyírfa asztalon.",
+        "en": "Paper samples in ultramarine, off-white and black fanned out on a birch table."
+      }
+    },
+    {
+      "id": "process-riso",
+      "key": "originals/ba76cff0c52b/process-riso.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "Frissen nyomott vörös risográf-lapok kötege a nyomtató gyűjtőtálcájában.",
+        "en": "A stack of freshly printed vermilion risograph sheets in the printer's output tray."
+      }
+    },
+    {
+      "id": "process-screen",
+      "key": "originals/8a1c426fb1be/process-screen.png",
+      "kind": "image",
+      "width": 1536,
+      "height": 1024,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "Laptop egy betonasztalon, képernyőjén fekete-fehér oldalterv egy nagy, íves formával.",
+        "en": "A laptop on a concrete desk showing a black-and-white page layout with one large curved shape."
+      }
+    },
+    {
+      "id": "paper-stack",
+      "key": "originals/91994ea656cb/paper-stack.png",
+      "kind": "image",
+      "width": 1774,
+      "height": 887,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "Színes papírlapok magas kötegének éle törtfehér, szürke, vörös és ultramarin sávokkal.",
+        "en": "The edge of a tall stack of paper in bands of off-white, grey, vermilion and ultramarine."
+      }
+    },
+    {
+      "id": "ink-bloom",
+      "key": "originals/b3b3e047f540/ink-bloom.png",
+      "kind": "image",
+      "width": 1774,
+      "height": 887,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "Ultramarin tinta oszlik szét tiszta vízben egy üvegtálban.",
+        "en": "Ultramarine ink spreading through clear water in a glass dish."
+      }
+    },
+    {
+      "id": "type-blocks",
+      "key": "originals/3ad0cf04f00e/type-blocks.png",
+      "kind": "image",
+      "width": 1120,
+      "height": 1400,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "Fa nyomóelemek mértani formákkal egy olívzöld szedőszekrény-fiókban.",
+        "en": "Wooden printing blocks in geometric shapes in an olive-green type-case drawer."
+      }
+    },
+    {
+      "id": "tools",
+      "key": "originals/1082cdd8001d/tools.png",
+      "kind": "image",
+      "width": 1120,
+      "height": 1400,
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "alt": {
+        "hu": "Sárgaréz vonalzó, csontkés, szike és egy hajtott vörös papírminta szürke vágóalátéten.",
+        "en": "A brass ruler, bone folder, scalpel and a folded vermilion paper sample on a grey cutting mat."
+      }
+    }
+  ]
+}

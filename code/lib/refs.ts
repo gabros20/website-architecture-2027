@@ -1,0 +1,53 @@
+// Reference checks: every id a content file names must exist. Plain ids, not Astro's reference(),
+// so the same check runs in pnpm check without a build.
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Content, Issue } from './content.ts';
+import type { RouteMap } from './routes.ts';
+import { hasRoute } from './routes.ts';
+
+export function checkRefs(content: Content, routes: RouteMap): Issue[] {
+  const issues: Issue[] = [];
+  const err = (file: string, message: string) => issues.push({ level: 'error', file, message });
+  const media = new Set(content.media.items.map((m) => m.id));
+  const clients = new Set(content.clients.items.map((c) => c.id));
+  const services = new Set(content.services.items.map((s) => s.id));
+  const ctas = new Set(content.ctas.items.map((c) => c.id));
+  const works = new Set(content.works.map((w) => w.id));
+  const sceneExists = (id: string) => existsSync(join(content.root, 'scenes', id, 'scene.json'));
+
+  for (const w of content.works) {
+    const file = `${w.dir}/meta.json`;
+    if (!clients.has(w.meta.client)) err(file, `unknown client id "${w.meta.client}"`);
+    for (const s of w.meta.services) if (!services.has(s)) err(file, `unknown service id "${s}"`);
+    if (!media.has(w.meta.cover)) err(file, `unresolved media id "${w.meta.cover}" (cover)`);
+    if (w.meta.scene && !sceneExists(w.meta.scene)) err(file, `unknown scene id "${w.meta.scene}"`);
+  }
+
+  for (const page of content.pages) {
+    for (const [locale, p] of Object.entries(page.locales)) {
+      for (const s of p.sections) {
+        if (s.type === 'hero' && s.scene) {
+          if (!sceneExists(s.scene.id)) err(p.file, `section "${s.id}": unknown scene id "${s.scene.id}"`);
+          if (s.scene.media && !media.has(s.scene.media)) err(p.file, `section "${s.id}": unresolved media id "${s.scene.media}"`);
+        }
+        if (s.type === 'photograph' && !media.has(s.media)) err(p.file, `section "${s.id}": unresolved media id "${s.media}"`);
+        if (s.type === 'cta' && !ctas.has(s.cta)) err(p.file, `section "${s.id}": unknown CTA id "${s.cta}"`);
+        if (s.type === 'featured-work') for (const id of s.works ?? []) if (!works.has(id)) err(p.file, `section "${s.id}": unknown work id "${id}"`);
+      }
+      void locale;
+    }
+  }
+
+  const links: Array<{ file: string; route: string }> = [
+    ...content.nav.items.map((i) => ({ file: 'content/shared/nav.json', route: i.route })),
+    ...content.footer.links.map((i) => ({ file: 'content/shared/footer.json', route: i.route })),
+    ...content.ctas.items.map((i) => ({ file: 'content/shared/ctas.json', route: i.route })),
+  ];
+  for (const { file, route } of links) {
+    for (const locale of routes.locales) {
+      if (!hasRoute(routes, route, locale)) err(file, `route "${route}" has no public page in ${locale}`);
+    }
+  }
+  return issues;
+}

@@ -1,0 +1,35 @@
+---
+// Renders a page composition. Adding a section type: schema/page.ts + a component here + a line in AGENTS.md.
+import Photograph from './sections/Photograph.astro';
+import Hero from './sections/Hero.astro';
+import Text from './sections/Text.astro';
+import FeaturedWork from './sections/FeaturedWork.astro';
+import WorkGrid from './sections/WorkGrid.astro';
+import Cta from './sections/Cta.astro';
+import Contact from './sections/Contact.astro';
+import Marquee from './sections/Marquee.astro';
+import Statement from './sections/Statement.astro';
+import SceneBlock from './sections/SceneBlock.astro';
+import Rail from './sections/Rail.astro';
+import Gallery from './sections/Gallery.astro';
+import type { Section } from '../../schema/page.ts';
+
+interface Props { sections: Section[]; locale: string }
+const { sections, locale } = Astro.props;
+---
+{sections.map((s, i) => {
+  switch (s.type) {
+    case 'hero': return <Hero section={s} locale={locale} />;
+    case 'text': return <Text section={s} locale={locale} first={i === 0} />;
+    case 'photograph': return <Photograph section={s} locale={locale} />;
+    case 'featured-work': return <FeaturedWork section={s} locale={locale} />;
+    case 'work-grid': return <WorkGrid locale={locale} />;
+    case 'cta': return <Cta section={s} locale={locale} />;
+    case 'contact': return <Contact section={s} locale={locale} />;
+    case 'marquee': return <Marquee section={s} />;
+    case 'statement': return <Statement section={s} />;
+    case 'scene': return <SceneBlock section={s} locale={locale} />;
+    case 'rail': return <Rail section={s} locale={locale} />;
+    case 'gallery': return <Gallery section={s} locale={locale} />;
+  }
+})}

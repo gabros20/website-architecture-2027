@@ -1,0 +1,64 @@
+---
+// /_specimen: every section with stress content, every theme, inline sequences where a lost space would show.
+// Built in dev and on preview builds (PUBLIC_PREVIEW=1) only; never in production output.
+import Base from '../layouts/Base.astro';
+import Sections from '../components/Sections.astro';
+import WorkCard from '../components/WorkCard.astro';
+import MediaImage from '../components/MediaImage.astro';
+import { content, includeDrafts } from '../lib/site.ts';
+import type { Section } from '../../schema/page.ts';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV || import.meta.env.PUBLIC_PREVIEW === '1' ? [{ params: { specimen: '_specimen' } }] : [];
+}
+void includeDrafts;
+
+const themes = ['paper', 'ink'];
+const work = content.works[0];
+const stress: Section[] = [
+  { id: 'hero', type: 'hero', heading: 'Megszentségteleníthetetlenségeskedéseitekért: egy nagyon hosszú magyar főcím, amely sorokon át tart' },
+  { id: 'de', type: 'text', heading: 'Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichen im Fließtext', paragraphs: ['Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz – ein Wort, das ohne Silbentrennung jede schmale Spalte sprengt.'] },
+  { id: 'photo', type: 'photograph', media: 'atelier', pinned: true },
+  { id: 'marquee', type: 'marquee', items: ['Megszentségteleníthetetlenség', 'Rövid'], reverse: false },
+  { id: 'statement', type: 'statement', eyebrow: 'Kijelentés', text: 'Megszentségteleníthetetlenségeskedéseitekért felelős, nagyon hosszú kijelentés, amely több soron át tart, és minden sora külön sötétedik.' },
+  { id: 'rail', type: 'rail', heading: 'Donaudampfschifffahrtsgesellschaft sín', steps: [
+    { media: 'forma-cover', title: 'Első lépés hosszú címmel, amely két sorba törik', text: 'Rövid leírás.' },
+    { media: 'soma', title: 'Második', text: '' },
+    { media: 'tempo', title: 'Harmadik', text: 'Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz.' },
+  ] },
+  { id: 'gallery', type: 'gallery', media: ['forma-detail', 'soma-label', 'tempo-sleeve', 'forma-room'] },
+  { id: 'cta', type: 'cta', cta: content.ctas.items[0].id },
+  { id: 'contact', type: 'contact', heading: 'Kapcsolat cím nélkül', paragraphs: [], email: 'hello@starter.example' },
+];
+---
+<Base locale="hu" title="Specimen" description="Fejlesztői mintaoldal: minden szekció terheléses tartalommal, minden témában." noindex>
+  <section class="page section stack">
+    <h1>Specimen</h1>
+    <p>Inline sorozatok, ahol egy elveszett szóköz látszana: egy <a href="#x">link a mondatban</a>, <em>kiemelés</em> és <strong>erős kiemelés</strong> egymás után, <a href="#y">két</a> <a href="#z">link</a> egymás mellett.</p>
+    <p class="muted">Fotó: Kertész Anna · Forma Bútorműhely · 2026. december 17.</p>
+    <p><span class="eyebrow">Év</span> 2026 <span class="eyebrow">Szolgáltatások</span> Arculat, Weboldal</p>
+  </section>
+
+  {themes.map((theme) => (
+    <div data-theme={theme} class="specimen-theme">
+      <p class="page eyebrow">Téma: {theme}</p>
+      <Sections sections={stress} locale="hu" />
+      <section class="page section">
+        <div class="narrow"><WorkCard work={work} locale="hu" /></div>
+      </section>
+    </div>
+  ))}
+
+  <section class="page section crops">
+    <MediaImage id="tempo" locale="hu" class="crop-tall" loading="eager" widths={[480]} sizes="12rem" />
+    <MediaImage id="forma-cover" locale="hu" class="crop-wide" loading="eager" widths={[800]} sizes="40rem" />
+  </section>
+</Base>
+
+<style>
+  .specimen-theme { background: var(--color-surface); color: var(--color-text); padding-block: var(--space-6); }
+  .narrow { inline-size: min(100%, 16rem); }
+  .crops { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: start; }
+  .crops :global(.crop-tall) { inline-size: 8rem; aspect-ratio: 1 / 4; object-fit: cover; }
+  .crops :global(.crop-wide) { inline-size: min(100%, 40rem); aspect-ratio: 4 / 1; object-fit: cover; }
+</style>

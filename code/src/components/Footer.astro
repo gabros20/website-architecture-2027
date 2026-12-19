@@ -1,0 +1,26 @@
+---
+import { content, routes, l } from '../lib/site.ts';
+import { pathFor } from '../../lib/routes.ts';
+
+interface Props { locale: string }
+const { locale } = Astro.props;
+---
+<footer class="site-footer page">
+  <p class="muted">{l(content.footer.note, locale)}</p>
+  <ul>
+    {content.footer.links.map((link) => <li><a href={pathFor(routes, link.route, locale)}>{l(link.label, locale)}</a></li>)}
+  </ul>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-8);
+    border-block-start: var(--border-thin) solid var(--color-border);
+    font-size: var(--step--1);
+  }
+  ul { display: flex; gap: var(--space-4); padding: 0; list-style: none; }
+</style>
