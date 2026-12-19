@@ -5,7 +5,7 @@
   dn-scene {
     position: relative;
     display: block;
-    overflow: clip;
+    overflow: var(--frame-overflow, hidden);
     aspect-ratio: var(--scene-ratio, 16 / 10);
     background: var(--color-surface-raised);
   }

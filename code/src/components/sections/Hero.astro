@@ -26,12 +26,14 @@ const { section, locale } = Astro.props;
   }
   .title { min-inline-size: 0; container-type: inline-size; }
   .title :global(h1) {
-    font-size: calc(100cqi * var(--masthead));
     letter-spacing: -0.069em;
     font-weight: var(--weight-masthead);
     line-height: 0.91;
     margin-inline-start: -0.058em;
     overflow-wrap: anywhere;
+  }
+  @supports (width: 1cqi) {
+    .title :global(h1) { font-size: calc(100cqi * var(--masthead)); }
   }
   .lede {
     max-inline-size: 26ch;

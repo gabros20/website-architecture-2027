@@ -38,6 +38,21 @@ const whenIdle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(
 /** The DPR cap: 2, or 1.5 under 768 px; `data-max-dpr` lowers (or, in a lab, raises) it for one scene. @param {HTMLElement} el */
 const maxDpr = (el) => Math.min(window.devicePixelRatio || 1, Number(el.dataset.maxDpr) || (innerWidth < 768 ? 1.5 : 2));
 
+/**
+ * One signal that aborts when either does. AbortSignal.any is Safari 17.4 / Firefox 124 / Chrome 116;
+ * below that, link them by hand so the scene still mounts.
+ * @param {AbortSignal} a @param {AbortSignal} b @returns {AbortSignal}
+ */
+function either(a, b) {
+  if (typeof AbortSignal.any === 'function') return AbortSignal.any([a, b]);
+  const both = new AbortController();
+  for (const s of [a, b]) {
+    if (s.aborted) { both.abort(s.reason); break; }
+    s.addEventListener('abort', () => both.abort(s.reason), { once: true, signal: both.signal });
+  }
+  return both.signal;
+}
+
 export class DnScene extends HTMLElement {
   /** @type {AbortController | null} */ #life = null;
   /** @type {AbortController | null} */ #mount = null;
@@ -108,7 +123,7 @@ export class DnScene extends HTMLElement {
     this.#state = 'loading';
     this.dataset.state = 'loading';
     this.#mount = new AbortController();
-    const signal = AbortSignal.any([this.#mount.signal, this.#life.signal]);
+    const signal = either(this.#mount.signal, this.#life.signal);
     const button = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-scene-start]'));
     if (button) button.disabled = true;
 

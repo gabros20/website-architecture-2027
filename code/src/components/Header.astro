@@ -32,16 +32,18 @@ const current = Astro.url.pathname;
     container-type: inline-size;
   }
   .brand { color: var(--color-mark); inline-size: fit-content; }
-  .brand :global(svg) { inline-size: clamp(var(--space-8), 4cqi, 3rem); block-size: auto; }
-  ul { display: flex; gap: clamp(var(--space-3), 3cqi, var(--space-gutter)); list-style: none; padding: 0; }
+  .brand :global(svg) { inline-size: var(--space-6); block-size: auto; }
+  ul { display: flex; gap: var(--space-2); list-style: none; padding: 0; }
+  nav { font-size: var(--step--1); }
+  nav span { display: none; }
   nav a { display: inline-block; padding-block: var(--space-2); text-decoration: none; }
   nav a:is(:hover, [aria-current]) { text-decoration: underline; text-decoration-color: var(--color-mark); }
-  @container (width < 32rem) {
-    nav { font-size: var(--step--1); }
-    nav span { display: none; }
+  @container (width >= 19rem) {
+    .brand :global(svg) { inline-size: clamp(var(--space-8), 4cqi, 3rem); }
+    ul { gap: clamp(var(--space-3), 3cqi, var(--space-gutter)); }
   }
-  @container (width < 19rem) {
-    ul { gap: var(--space-2); }
-    .brand :global(svg) { inline-size: var(--space-6); }
+  @container (width >= 32rem) {
+    nav { font-size: inherit; }
+    nav span { display: inline; }
   }
 </style>

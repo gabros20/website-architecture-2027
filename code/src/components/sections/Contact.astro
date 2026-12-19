@@ -23,7 +23,10 @@ const { section, locale } = Astro.props;
   </div>
 </section>
 <style>
-  .contact { display: grid; align-items: center; gap: var(--space-8); min-block-size: 46svh; }
+  .contact { display: grid; align-items: center; gap: var(--space-8); }
+  @supports (height: 1svh) {
+    .contact { min-block-size: 46svh; }
+  }
   .contact :global(svg) { color: var(--color-mark); inline-size: 40%; block-size: auto; justify-self: end; }
   /* The mark turns while it is hovered and stops where it is when the pointer leaves: one paused CSS animation. */
   .contact :global(svg) { animation: mark-turn 14s linear infinite paused; }
@@ -31,7 +34,9 @@ const { section, locale } = Astro.props;
     .contact :global(svg:hover) { animation-play-state: running; }
   }
   @keyframes mark-turn { to { rotate: 1turn; } }
-  .contact :global(h1) { font-size: min(17cqi, var(--step-3)); }
+  @supports (width: 1cqi) {
+    .contact :global(h1) { font-size: min(17cqi, var(--step-3)); }
+  }
   p, dd { font-size: var(--step-1); line-height: 1.28; letter-spacing: -.04em; }
   p { max-inline-size: 34ch; margin-block-start: var(--space-6); }
   dl { margin-block-start: calc(var(--space-section) / 2); }

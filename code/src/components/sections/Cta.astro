@@ -22,7 +22,10 @@ const cta = content.ctas.items.find((c) => c.id === section.cta)!;
 </script>
 <style>
   .invite { display: flex; gap: var(--space-4); justify-content: space-between; align-items: center; text-decoration: none; }
-  h2, span { font-size: min(var(--step-3), 10cqi); letter-spacing: -.075em; line-height: 1.08; }
+  h2, span { font-size: var(--step-2); letter-spacing: -.075em; line-height: 1.08; }
+  @supports (width: 1cqi) {
+    h2, span { font-size: min(var(--step-3), 10cqi); }
+  }
   span { color: var(--color-mark); }
   .invite:hover { color: var(--color-accent); }
   p { margin-block-start: var(--space-6); }

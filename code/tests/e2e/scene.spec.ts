@@ -34,6 +34,20 @@ test('no WebGL 2: the poster stays and the reason is announced', async ({ page }
   await expect(page.locator('dn-scene canvas')).toHaveCount(0);
 });
 
+test('no AbortSignal.any (Safari < 17.4): the scene still mounts', async ({ page }) => {
+  await page.addInitScript(() => {
+    // @ts-expect-error test override
+    delete AbortSignal.any;
+  });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(caseStudy);
+  await page.getByRole('button', { name: s.sceneStart }).click();
+  await expect(page.locator('dn-scene')).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('dn-scene canvas')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 test.describe('JavaScript disabled', () => {
   test.use({ javaScriptEnabled: false });
   test('poster and text are in the HTML; the start button stays hidden', async ({ page }) => {

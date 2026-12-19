@@ -960,6 +960,10 @@ Accessibility and SEO were 100 on every template, and CLS was at most 0.029. Fon
 
 Where support is missing, the site falls back: WebGPU scenes render with WebGL 2, and browsers without speculation rules load the next page normally.
 
+**Supported floor.** The site targets Chrome and Edge 126, Firefox 128 and Safari 18 on desktop and iOS (`vite.build.cssTarget` in `astro.config.ts`). Below that floor we aim to keep content readable and controls usable down to [cascade layers](https://caniuse.com/css-cascade-layers) (Safari 15.4, Chrome 99, Firefox 97). Earlier browsers are out of scope. Chromium tests simulate missing features on the built site. They do not certify individual browser versions.
+
+**Write a usable base first, then guard the whole enhancement.** Use a matching `@supports` or a size `@container` for container sizing. A declaration with `var()` can [fail after the cascade](https://www.w3.org/TR/css-variables-1/#invalid-variables), when earlier values are already gone. Minification can also remove duplicate declarations. The token generator emits sRGB before guarded OKLCH. Scroll effects keep their static layout until their feature and motion checks pass. Browsers that ignore the cross-document view transition opt-in navigate normally. Scenes link their abort signals directly when `AbortSignal.any` is missing.
+
 ## Appendix B: verified library notes
 
 Checked against current documentation on 17 December 2026 while writing this spec.

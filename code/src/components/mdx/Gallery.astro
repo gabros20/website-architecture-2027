@@ -14,6 +14,6 @@ const locale = localeFromPath(Astro.url.pathname);
 
 <style>
   .gallery { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); margin-block: var(--space-8); }
-  figure { overflow: clip; }
+  figure { overflow: var(--frame-overflow); }
   figure :global(img) { inline-size: 100%; }
 </style>

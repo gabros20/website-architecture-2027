@@ -32,7 +32,9 @@
       "$comment": "The escape-hatch layer: !important and the 1px visually-hidden clip live here only."
     }
   ],
+  "plugins": ["./scripts/guard-modern-values.ts"],
   "rules": {
+    "dn/guard-modern-values": true,
     "color-no-hex": true,
     "color-named": "never",
     "function-disallowed-list": [

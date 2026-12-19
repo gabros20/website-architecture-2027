@@ -87,6 +87,8 @@ the activated weight from `pnpm budget` in its README and a cap in `budgets.json
 - Light DOM only; no `attachShadow`. Elements work without JavaScript first, then enhance.
 - CSS values come from tokens: no hex, rgb or raw `px`, no raw `font-size` or `z-index`; `!important` only in
   `styles/overrides.css`.
+- Write a usable base first, then guard the whole enhancement with a matching `@supports` or size `@container`.
+  An earlier declaration cannot rescue an unsupported unit mixed with `var()`. See Appendix A of the spec.
 - Respect reduced motion everywhere, including a change while the page is open.
 - A new engine, a client dependency over 10 KB brotli, any client framework, a budget increase or a hosting
   change needs a decision record in `docs/decisions/`.

@@ -24,7 +24,7 @@ const columns = [0, 1, 2].map((c) => section.media.filter((_, i) => i % 3 === c)
   h2 { font-size: var(--step-2); letter-spacing: -0.05em; line-height: 1; margin-block-end: var(--space-8); }
   .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
   .col { display: contents; }
-  .frame { overflow: clip; border-radius: var(--radius-sm); }
+  .frame { overflow: var(--frame-overflow); border-radius: var(--radius-sm); }
   .frame :global(img) { inline-size: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
   @container (width >= 40rem) {
     .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); align-items: start; view-timeline: --gallery block; }

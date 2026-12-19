@@ -1,4 +1,5 @@
 :root {
+  --frame-overflow: hidden;
   font-family: var(--font-text);
   letter-spacing: -0.025em;
   line-height: 1.55;
@@ -8,6 +9,11 @@
   /* No rubber-band bounce past the top and bottom of the page (it also stops pull-to-refresh on phones). Vertical
      only: overscroll-behavior-x on the root would turn off the swipe back and forward between pages. */
   overscroll-behavior-y: none;
+}
+
+/* Clip media and marquee frames without creating a scroll container for view timelines. */
+@supports (overflow: clip) {
+  :root { --frame-overflow: clip; }
 }
 
 body { font-size: var(--step-0); background: var(--color-surface); color: var(--color-text); }

@@ -25,7 +25,7 @@ const services = work.meta.services.map((id) => l(content.services.items.find((s
 </article>
 <style>
   .card { position: relative; }
-  .frame { overflow: clip; }
+  .frame { overflow: var(--frame-overflow); }
   .frame :global(img) { aspect-ratio: 3 / 2; object-fit: cover; inline-size: 100%; }
   .caption { display: flex; justify-content: space-between; gap: var(--space-2); padding-block-start: var(--space-4); }
   h2, h3 { font-size: var(--step-1); letter-spacing: -.045em; }

@@ -3,15 +3,17 @@
 @layer components {
   dn-pin { display: block; position: relative; }
   dn-pin img { inline-size: 100%; }
-  @media screen and (prefers-reduced-motion: no-preference) {
-    dn-pin[data-ready] { block-size: 185lvh; }
-    dn-pin[data-ready] > [data-pin-stage] {
-      position: sticky;
-      inset-block-start: 0;
-      block-size: 100lvh;
-      overflow: clip;
-      clip-path: inset(calc((1 - var(--p, 0)) * 12%) calc((1 - var(--p, 0)) * 16%));
+  @supports (height: 1lvh) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      dn-pin[data-ready] { block-size: 185lvh; }
+      dn-pin[data-ready] > [data-pin-stage] {
+        position: sticky;
+        inset-block-start: 0;
+        block-size: 100lvh;
+        overflow: var(--frame-overflow, hidden);
+        clip-path: inset(calc((1 - var(--p, 0)) * 12%) calc((1 - var(--p, 0)) * 16%));
+      }
+      dn-pin[data-ready] :is(picture, img) { block-size: 100%; object-fit: cover; }
     }
-    dn-pin[data-ready] :is(picture, img) { block-size: 100%; object-fit: cover; }
   }
 }

@@ -68,8 +68,8 @@ function cssValue(t: Token & { $type: string }): string {
   }
 }
 
-// --- colour maths for the contrast check (OKLCH → linear sRGB → WCAG luminance) ---
-function luminance(path: string): number {
+// Clip to the sRGB gamut in linear light, before encoding bytes or measuring contrast.
+function linearRgb(path: string) {
   const [L, C, H] = (resolve(path).$value as any).components;
   const a = C * Math.cos((H * Math.PI) / 180), b = C * Math.sin((H * Math.PI) / 180);
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
@@ -79,7 +79,19 @@ function luminance(path: string): number {
   const r = clamp(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s);
   const g = clamp(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s);
   const bl = clamp(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  return [r, g, bl];
+}
+
+function srgbHex(path: string) {
+  const channels = linearRgb(path).map((c) => c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+  const { alpha } = resolve(path).$value as { alpha?: number };
+  if (alpha != null && alpha !== 1) channels.push(alpha);
+  return '#' + channels.map((c) => Math.round(c * 255).toString(16).padStart(2, '0')).join('');
+}
+
+function luminance(path: string) {
+  const [r, g, b] = linearRgb(path);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 const contrast = (x: string, y: string) => {
   const [a, b] = [luminance(x), luminance(y)].sort((p, q) => q - p);
@@ -90,12 +102,18 @@ const contrast = (x: string, y: string) => {
 /** Fluid sizes belong to fluid-design (styles/fluid/fluid.css); everything else is written here. */
 const isFluid = (t: Token) => t.$extensions?.fluid !== undefined;
 const primitives = [...flat.entries()].filter(([k, t]) => !k.startsWith('theme.') && !isFluid(t));
+const literalColour = (t: Token) => t.$type === 'color' && !alias(t.$value);
 const themes = [...new Set([...flat.keys()].filter((k) => k.startsWith('theme.')).map((k) => k.split('.')[1]))];
 
 const tokensCss = `${HEADER}
 @layer tokens {
   :root {
-${primitives.map(([k, t]) => `    ${cssName(k)}: ${cssValue(t)};`).join('\n')}
+${primitives.map(([k, t]) => `    ${cssName(k)}: ${literalColour(t) ? srgbHex(k) : cssValue(t)};`).join('\n')}
+  }
+  @supports (color: oklch(50% 0 0)) {
+    :root {
+${primitives.filter(([, t]) => literalColour(t)).map(([k, t]) => `      ${cssName(k)}: ${cssValue(t)};`).join('\n')}
+    }
   }
 }
 `;
