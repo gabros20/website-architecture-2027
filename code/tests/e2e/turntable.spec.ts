@@ -121,7 +121,7 @@ test.describe('without JavaScript', () => {
     await page.goto('/en/');
     const section = page.locator('.turntable');
     await section.scrollIntoViewIfNeeded();
-    await expect(section.getByRole('heading')).toHaveText('Ív lounge chair');
+    await expect(section.getByRole('heading')).toHaveText('Ív by Forma');
     await expect(section.locator('[data-pin-stage]')).toHaveCSS('position', 'relative');
     await expect(section.locator('.turntable-index')).toBeHidden();
     await section.locator('img').evaluate((img: HTMLImageElement) => img.decode());

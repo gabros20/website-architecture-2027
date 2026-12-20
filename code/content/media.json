@@ -32,32 +32,32 @@
     },
     {
       "id": "fold",
-      "key": "originals/a79e3c433cb4/fold-source.png",
+      "key": "originals/2327f274c6cf/fold.png",
       "kind": "image",
-      "width": 1942,
-      "height": 809,
+      "width": 1774,
+      "height": 887,
       "focal": [
-        0.5,
-        0.5
+        0.66,
+        0.48
       ],
       "alt": {
-        "hu": "Élénk vörös papírlapokból hajtogatott, hurokba csavarodó szalag.",
-        "en": "A vermilion ribbon of folded paper twisting into a loop."
+        "hu": "Hurokba csavarodó, redőzött cinóbervörös papírszobor egy betonasztalon.",
+        "en": "A pleated vermilion paper sculpture twists into a loop on a concrete desk."
       }
     },
     {
       "id": "tempo",
-      "key": "originals/679c3a475e69/tempo-source.png",
+      "key": "originals/708399204233/tempo.png",
       "kind": "image",
       "width": 1536,
       "height": 1024,
       "focal": [
-        0.34,
-        0.5
+        0.29,
+        0.45
       ],
       "alt": {
-        "hu": "Kék Tempo plakátok fekete ellipszisekkel egy betonfalon.",
-        "en": "Blue Tempo posters with black concentric ellipses on a concrete wall."
+        "hu": "Ultramarinkék Tempo-plakátok fekete koncentrikus ellipszisekkel, egy vakolt falra tűzve.",
+        "en": "Ultramarine Tempo posters with black concentric ellipses pinned to a plaster wall."
       }
     },
     {
@@ -77,32 +77,32 @@
     },
     {
       "id": "soma",
-      "key": "originals/911fb23bd9d0/soma-source.png",
+      "key": "originals/72466192929f/soma.png",
       "kind": "image",
       "width": 1536,
       "height": 1024,
       "focal": [
-        0.5,
-        0.5
+        0.48,
+        0.53
       ],
       "alt": {
-        "hu": "Három zöld olívaolajos üveg sárga Soma címkével a napon.",
-        "en": "Three green olive oil bottles with yellow Soma labels in sunlight."
+        "hu": "Három olívazöld olívaolajos palack okkerszínű Soma-címkével egy világos betonasztalon.",
+        "en": "Three olive-green bottles of olive oil with ochre Soma labels on a pale concrete desk."
       }
     },
     {
       "id": "soma-label",
-      "key": "originals/6b0806b6c0e7/soma-label-source.png",
+      "key": "originals/41598b399821/soma-label.png",
       "kind": "image",
       "width": 1536,
       "height": 1024,
       "focal": [
-        0.5,
-        0.5
+        0.54,
+        0.48
       ],
       "alt": {
-        "hu": "Egy olajág árnyéka a nyomtatott Soma címkéken.",
-        "en": "An olive branch casts its shadow across printed Soma labels."
+        "hu": "Egymást fedő, okkerszínű Soma-címkék és egy olajág felülnézetből.",
+        "en": "An overhead view of overlapping ochre Soma labels and an olive sprig."
       }
     },
     {
@@ -197,17 +197,17 @@
     },
     {
       "id": "process-screen",
-      "key": "originals/8a1c426fb1be/process-screen.png",
+      "key": "originals/0d80ba9cf4d8/process-screen.png",
       "kind": "image",
       "width": 1536,
       "height": 1024,
       "focal": [
-        0.5,
-        0.5
+        0.51,
+        0.49
       ],
       "alt": {
-        "hu": "Laptop egy betonasztalon, képernyőjén fekete-fehér oldalterv egy nagy, íves formával.",
-        "en": "A laptop on a concrete desk showing a black-and-white page layout with one large curved shape."
+        "hu": "Laptop egy betonasztalon. A képernyőn fekete-fehér oldalterv látszik egy nagy íves formával.",
+        "en": "A laptop on a concrete desk displays a black-and-white layout with a large curved shape."
       }
     },
     {
@@ -227,17 +227,17 @@
     },
     {
       "id": "ink-bloom",
-      "key": "originals/b3b3e047f540/ink-bloom.png",
+      "key": "originals/64a91ffd5ebd/ink-bloom.png",
       "kind": "image",
       "width": 1774,
       "height": 887,
       "focal": [
-        0.5,
-        0.5
+        0.46,
+        0.56
       ],
       "alt": {
-        "hu": "Ultramarin tinta oszlik szét tiszta vízben egy üvegtálban.",
-        "en": "Ultramarine ink spreading through clear water in a glass dish."
+        "hu": "Ultramarin tinta terjed szét egy betonasztalon álló, vízzel teli üvegtálban.",
+        "en": "Ultramarine ink disperses through a glass dish of water on a concrete desk."
       }
     },
     {

@@ -1,14 +1,25 @@
 # Studio studies
 
-The three portfolio projects, workshop quote and studio photograph are illustrative starter content. Confirm the contact mailbox, replace the example origin and review the copy before publishing. The images were generated with the built-in image tool. The media manifest maps the following ids to immutable originals in `tests/fixtures/media-store/`. Keep the older fixture keys for rollback.
+The three portfolio projects, workshop quote and studio photograph are illustrative starter content. Confirm the contact mailbox, replace the example origin and review the copy before publishing. The images were generated with the built-in image tool. The media manifest maps the following ids to immutable originals in `tests/fixtures/media-store/`.
 
-## Shared prompt
+## House recipe
 
-Art direction for a high-end Budapest graphic design studio portfolio. Landscape, single borderless editorial photograph. Physical, tactile, precise art direction, exquisite material textures, strong shadows, directional afternoon light, analog character but crisp medium format. No UI, no overlays, no watermarks, no collage.
+- **Set.** Work against one warm grey plaster wall with a pale concrete or birch desk and matte paper. Keep every setup indoors and show the texture of the real surfaces. Avoid seamless studio backdrops.
+- **Light.** Use soft, raking daylight from the left with gentle, long shadows. Keep window-blind patterns out of the frame. Show the Budapest Parliament only in `atelier` and `process-swatch`.
+- **Palette.** Use paper white, charcoal and vermilion for the studio. Give each client one muted material palette: walnut for Forma, ultramarine for Tempo and olive paired with soft ochre paper for Soma.
+- **Camera.** Use a top-down flat lay for work on the desk and a three-quarter, eye-level angle for objects. Keep the crisp detail and fine grain of medium-format photography.
+- **Frames.** Use 3:2 by default, 4:5 for portraits and 2:1 for full-width bands.
+- **Copy.** The only legible text in the images is the existing client wordmarks, spelled exactly Forma, Tempo and Soma.
+
+The black-and-white `atelier` photograph is a deliberate exception. Its documentary framing and monochrome reset the eye, as described in DESIGN.md.
+
+The entries for retained photographs record their original prompts. Use the house recipe when reshooting them.
 
 ## fold
 
-Ultra wide 2.4:1 studio photograph of an extraordinary single immense kinetic sculpture made of HUNDREDS of closely spaced pleated bright vermilion orange-red stiff paper fins. Each fin an identical thin broad rectangular sheet, like a gigantic fanned-out deck of red cards, with a precise gradual twist around a toroidal curve. A sensuous twisting continuous ribbon flowing diagonally from the near bottom left across the entire frame, curling up to form a giant loop to the upper right, deep shadow in the opening. Monumental and tightly cropped, goes off left, top and right edges. Grazing sun brings glowing orange highlights along hundreds of razor sharp paper edges, very deep oxblood nearly black shadows between pages. Soft warm stone-grey seamless matte backdrop and cast shadow on floor. Show enough neutral background around the contours to read the shape. Entire subject is vividly red orange. Striking abstract optical geometry, minimalist, exuberant. No type or markings, no other objects.
+One borderless editorial medium-format photograph with crisp tactile detail and fine analog grain. Shoot indoors on one pale warm-grey concrete or birch desk against one warm-grey plaster studio wall where visible. Soft raking daylight from the left with gently elongated shadows. No blinds or grid shadows, windows, views, outdoor scenes, seamless backgrounds, artificial gloss, overlays or watermarks. Warm-neutral paper white and charcoal anchor the palette. Keep it physically believable. 2:1 full-width photograph taken at desk level from a three-quarter angle. A real vermilion uncoated paper sculpture: a long accordion-pleated paper fan twisted into one open continuous loop. It sweeps diagonally from the near lower left toward the raised loop at upper right. Use slightly irregular creases and the subtle fibres and thin edges of hand-folded heavy card, with matte finish. Sculpture actually sits on the pale concrete desk and casts a soft shadow. Let the wall–desk junction fall softly behind it. Frame wide with safe room above and below for a 2:1 crop. Vermilion is the only accent. No text.
+
+Centre crop to 2:1 if the generated dimensions differ.
 
 ## forma-cover
 
@@ -20,7 +31,7 @@ Close, elegant fine art furniture campaign. Extreme macro of the sweeping curved
 
 ## tempo
 
-Design for a contemporary experimental music festival: two large identical electric ultramarine blue flyposters pasted on an outdoor raw light concrete wall in Budapest, with one partial poster at the edge, slightly wrinkled. Both posters use the same daring graphic design: at top the single word “Tempo” in enormous tightly kerned white heavy sans type, below it a giant black op art motif of repeated closely spaced concentric ellipses like a vibrating speaker. Fill the frame with the posters, minimal background, slight oblique angle. no other words, no people. 3:2.
+One borderless editorial medium-format photograph with crisp tactile detail and fine analog grain. Shoot indoors on one pale warm-grey concrete or birch desk against one warm-grey plaster studio wall where visible. Soft raking daylight from the left with gently elongated shadows. No blinds or grid shadows, windows, views, outdoor scenes, seamless backgrounds, artificial gloss, overlays or watermarks. Warm-neutral paper white and charcoal anchor the palette. Keep it physically believable. 3:2 editorial photograph of two large matte ultramarine poster proofs pinned directly to the studio plaster wall, with a sliver of a third proof at the right edge. Slightly oblique three-quarter camera at eye level. Fill the image with the prints; clearly show plaster at the outer edges and the tiny pins. Each full poster uses exactly “Tempo” in enormous tightly kerned white heavy neo-grotesque type across the top and, below, a single black op-art motif made of closely spaced concentric ellipses, like a vibrating speaker. Paper gently curls at the lower corners. Keep the blue subdued and deep. No other words, glyphs or symbols.
 
 ## tempo-sleeve
 
@@ -28,11 +39,11 @@ Close overhead picture of an immaculate electric ultramarine blue square record 
 
 ## soma
 
-Chic product campaign for "Soma" olive oil. Close studio photo of three dark olive green glass bottles with black metal caps and very large pale butter-yellow textured paper labels featuring ONLY the single word "Soma" in very large and elegant deep green high contrast serif letters, across each label. Contemporary art direction. Arranged at varying distances on muted soft chartreuse background and seamless matching surface, delicious translucent olive oil caustics, deep angled shadows, golden sun. Bold tight crop. 3:2.
+One borderless editorial medium-format photograph with crisp tactile detail and fine analog grain. Shoot indoors on one pale warm-grey concrete or birch desk against one warm-grey plaster studio wall where visible. Soft raking daylight from the left with gently elongated shadows. No blinds or grid shadows, windows, views, outdoor scenes, seamless backgrounds, artificial gloss, overlays or watermarks. Warm-neutral paper white and charcoal anchor the palette. Keep it physically believable. 3:2 three-quarter eye-level product photograph. Three dark muted olive glass olive-oil bottles with black metal caps and wide softly ochre uncoated paper labels, staggered in depth, one substantial foreground bottle on the left, a smaller bottle in the centre and a third on the right. All three labels carry the single word “Soma” in elegant large high-contrast dark olive serif type, exactly that spelling and casing. Frame tightly with room around all three caps. Bottles sit on pale concrete, matte plaster behind them. Filtered daylight, subdued reflections, no caustics, chartreuse, decoration or other text.
 
 ## soma-label
 
-Macro overhead still life of several rectangular pale butter yellow thick textured paper labels for olive oil, overlapping with a few cut off by the edges of frame, each with ONLY the word "Soma" typeset very large, beautiful high contrast serif type, printed in dark olive green ink. A sprig of olive leaves casts an elegant shadow across them. Sun on pale muted chartreuse tabletop. No other text. 3:2.
+One borderless editorial medium-format photograph with crisp tactile detail and fine analog grain. Shoot indoors on one pale warm-grey concrete or birch desk against one warm-grey plaster studio wall where visible. Soft raking daylight from the left with gently elongated shadows. No blinds or grid shadows, windows, views, outdoor scenes, seamless backgrounds, artificial gloss, overlays or watermarks. Warm-neutral paper white and charcoal anchor the palette. Keep it physically believable. 3:2 true overhead flat lay. Several overlapping rectangular uncoated soft ochre paper olive-oil labels on a pale concrete desk, slightly offset, several running beyond the edges of the frame. Print just the single word “Soma” on each in large elegant high-contrast dark muted olive serif type, exactly that spelling and casing. A single real olive sprig with muted grey-green leaves rests across the top right. Show paper fibres and the shallow raised edges. No other glyphs or text.
 
 ## atelier
 
@@ -44,3 +55,12 @@ Use the generated forma-cover as the reference image.
 
 Tightly composed wide cinematic interior photograph of the Forma bentwood chair from the supplied image, now as a real physical chair in a quiet and almost empty showroom with textured plaster walls. Seen in side profile in center, slender continuous curved bent walnut plywood back flowing smoothly into seat and two arched legs, resting on a pale oak floor. Strong diagonal winter sunlight from upper left window with dramatic shadow falling to the right. No book, no print, no type, no people. 16:10.
 
+## ink-bloom
+
+One borderless editorial medium-format photograph with crisp tactile detail and fine analog grain. Shoot indoors on one pale warm-grey concrete or birch desk against one warm-grey plaster studio wall where visible. Soft raking daylight from the left with gently elongated shadows. No blinds or grid shadows, windows, views, outdoor scenes, seamless backgrounds, artificial gloss, overlays or watermarks. Warm-neutral paper white and charcoal anchor the palette. Keep it physically believable. 2:1 full-width editorial process photograph taken three-quarter at the height of a concrete desk. A simple clear low cylindrical glass dish almost filled with still water sits centrally on the pale concrete desk. Real diluted ultramarine pigment falls and billows through the water in delicate asymmetrical branching soft-edged wisps, with faint suspended particles and plenty of clear water around it. A few subtle irregularities in the thick transparent glass rim; subtle reflections and a soft contact shadow. Warm grey plaster wall and desk visibly meet out of focus behind it. Wide frame with a safe margin for a 2:1 crop. Ultramarine is the only accent. No text.
+
+Centre crop to 2:1 if the generated dimensions differ.
+
+## process-screen
+
+One borderless editorial medium-format photograph with crisp tactile detail and fine analog grain. Shoot indoors on one pale warm-grey concrete or birch desk against one warm-grey plaster studio wall where visible. Soft raking daylight from the left with gently elongated shadows. No blinds or grid shadows, windows, views, outdoor scenes, seamless backgrounds, artificial gloss, overlays or watermarks. Warm-neutral paper white and charcoal anchor the palette. Keep it physically believable. 3:2 three-quarter eye-level photograph of a charcoal laptop opened on the studio's pale concrete desk, centered and facing mostly toward the camera. Its display shows a black-and-paper-white graphic page layout made of one bold cropped black curved shape and a few geometric margins. The desk holds only a small stack of paper proofs and a neutral pencil cup. Behind it use a warm grey plaster wall with an out-of-focus cream proof leaning against it. Gentle shadows, restrained composition, physically real screen and desk. No visible window, skyline or lettering anywhere including the screen and keyboard.
