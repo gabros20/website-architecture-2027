@@ -104,7 +104,7 @@ footer{font-size:.875rem}footer p{grid-column:span 6}
 @media print{body{padding:0}section,table,figure,.note{break-inside:avoid}section{padding-bottom:1rem}*{print-color-adjust:exact}}
 </style></head>
 <body><header><span>Paperweight / Studies</span><span>WebGL 2 · Scroll performance</span><span>${env.started.slice(0,10)} / 01</span></header>
-<main><div class="hero"><div><h1>One chair.<br>Two stacks<span style="color:var(--red)">.</span></h1><p class="intro">${lead}</p></div><img width="1200" height="1200" alt="Ív lounge chair with curved walnut back and vermilion cushion" src="data:image/webp;base64,${asset}"></div>
+<main><div class="hero"><div><h1>One chair.<br>Two stacks<span style="color:var(--red)">.</span></h1><p class="intro">${lead}</p></div><img width="1200" height="1200" alt="Ív by Forma, a lounge chair in bent walnut plywood" src="data:image/webp;base64,${asset}"></div>
 <section><div class="rail"><span class="num">01</span><h2>Cold load</h2><p>Medians of ${2*n} loads per stack. Each bar starts at zero. Each pair has its own scale.</p><p>Table entries give request count / transferred KiB / decoded KiB.</p></div>
 <div class="content"><div class="charts">${bars('First 3D draw',first,'ms')}${bars('JavaScript transfer',size('js'),'KiB',1)}</div>${table(['Resource',...labels],loading)}
 <p>First draw, median and range in ms · ${first.map((s,i)=>labels[i]+' '+spread(s,0)).join(' · ')}</p></div></section>
