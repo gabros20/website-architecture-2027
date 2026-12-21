@@ -28,7 +28,8 @@ yet: run `pnpm smoke` after the first one.
 **Why Vercel needs the Build Output API.** Vercel serves only the root `404.html` by itself, so `/en/missing/`
 showed the Hungarian 404. Adding `routes` to `vercel.json` turned its `headers` and `redirects` off. The build
 command therefore writes `.vercel/output/` (the tested `dist/` plus explicit routing: headers → redirects →
-slash → files → 404 per language), and `vercel.json` only names that command.
+slash → files → 404 per language), and `vercel.json` only names that command. Vercel validates `vercel.json`
+strictly: an unknown key (a `$comment` once) fails the production build, so a unit test keeps its keys to the schema's.
 
 **Build once.** A connected repository makes Vercel or Netlify build again from the pushed commit. That build
 uses the same lockfile, Node version and commands as the tested one; `pnpm smoke` after the deploy checks the

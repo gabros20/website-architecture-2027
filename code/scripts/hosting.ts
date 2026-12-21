@@ -26,11 +26,11 @@ function redirectsFile(p: HostingPolicy): string {
 
 // Vercel serves only the root 404.html by itself, and vercel.json can't add a 404 per language without losing its
 // headers and redirects. So the build writes Vercel's Build Output API directly (.vercel/output: dist/ plus the
-// routing below), and vercel.json only names that build.
+// routing below), and vercel.json only names that build. JSON has no comments and Vercel's schema rejects unknown
+// keys (a `$comment` failed the production build), so the "generated" notice for this file lives in AGENTS.md.
 function vercel(): string {
   const config = {
     $schema: 'https://openapi.vercel.sh/vercel.json',
-    $comment: HEAD,
     framework: null,
     buildCommand: 'pnpm build && node scripts/hosting.ts --vercel-output',
   };
