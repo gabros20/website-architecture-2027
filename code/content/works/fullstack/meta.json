@@ -1,0 +1,40 @@
+{
+  "rung": 5,
+  "facts": [
+    {
+      "label": {
+        "hu": "Fok",
+        "en": "Rung"
+      },
+      "value": {
+        "hu": "5",
+        "en": "5"
+      }
+    },
+    {
+      "label": {
+        "hu": "Elküldött framework JavaScript",
+        "en": "Framework JavaScript sent"
+      },
+      "value": {
+        "hu": "114 KB a Next.js tesztünk minden oldalán",
+        "en": "114 KB on every page of our Next.js test"
+      }
+    },
+    {
+      "label": {
+        "hu": "Mit ad hozzá",
+        "en": "Adds"
+      },
+      "value": {
+        "hu": "Kérésenkénti szerveroldali renderelés, hitelesítés, adatbázis, szerveroldali módosítások",
+        "en": "Server rendering per request, auth, database, server-side changes"
+      }
+    }
+  ],
+  "theme": "paper",
+  "featured": false,
+  "order": 5,
+  "status": "published",
+  "sourceLocale": "hu"
+}

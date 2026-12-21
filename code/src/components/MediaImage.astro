@@ -26,7 +26,8 @@ const common = {
   formats: ['avif', 'webp'] as Array<'avif' | 'webp'>,
   alt: altFor(item, locale, altOverrides),
   loading,
-  decoding: 'async' as const,
+  // The first-screen image (fetchpriority high) is the page's largest paint: decode it with the frame, not after.
+  decoding: fetchpriority === 'high' ? ('sync' as const) : ('async' as const),
   fetchpriority,
   class: className,
   // Whole percents: styles/focus.css has a rule for each (see base.css). Rounding keeps 0.29 * 100 from becoming 28.999….

@@ -10,6 +10,7 @@ const ok = runSteps('pnpm test:site', [
   { name: 'HTML validation', cmd: 'html-validate "dist/**/*.html"' },
   { name: 'output scan', cmd: 'node scripts/guard.ts --dist' },
   { name: 'budgets', cmd: 'node scripts/budget.ts' },
+  { name: 'facts', cmd: 'node scripts/check-facts.ts --built' },
   { name: 'fonts', cmd: 'node scripts/fonts-check.ts' },
   { name: 'browser tests', cmd: 'playwright test --project=site --project=boundary' },
   { name: 'screenshots', cmd: 'playwright test --project=shots --update-snapshots=missing' },

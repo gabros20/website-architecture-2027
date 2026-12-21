@@ -1,15 +1,17 @@
 ---
 import StudioPin from '../StudioPin.astro';
 import Scene from '../Scene.astro';
+import SceneMeter from '../SceneMeter.astro';
 import type { Section } from '../../../schema/page.ts';
 import '../../../styles/turntable.css';
 
 interface Props { section: Extract<Section, { type: 'turntable' }>; locale: string; eager?: boolean }
 const { section, locale, eager = false } = Astro.props;
+const domId = `scene-${section.id}`;
 ---
 <section class="turntable" data-theme="paper">
   <StudioPin>
-    <Scene id="chair-turn" load="visible" locale={locale} toggle={false}>
+    <Scene id="chair-turn" load="visible" locale={locale} toggle={false} domId={section.meter ? domId : undefined}>
       <img src="/iv/poster.webp" width="1200" height="1200" alt={section.alt} loading={eager ? 'eager' : 'lazy'} />
     </Scene>
     <div class="turntable-label">
@@ -18,4 +20,5 @@ const { section, locale, eager = false } = Astro.props;
     </div>
     <span class="turntable-index" aria-hidden="true"><span class="turntable-deg"></span>° / 360°</span>
   </StudioPin>
+  {section.meter && <div class="turntable-meter page"><SceneMeter id="chair-turn" target={domId} locale={locale} stats /></div>}
 </section>

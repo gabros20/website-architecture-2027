@@ -10,6 +10,14 @@ Types: `scenes/contract.d.ts`. Element: `elements/site-scene.js`.
 | Scene (`scenes/<id>/index.js`) | What is drawn: assets, shaders, the frame, the still frame |
 | Engine adapter (`engines/<name>/`) | The vendor library: renderer creation, context loss, disposal of GPU resources |
 
+## Picture first
+
+On the `visible` tier, `site-scene` asks for idle time and imports the scene only after its poster has loaded (or
+failed) and two animation frames have passed (`posterPainted` in `elements/site-scene.js`). The poster is often the
+page's largest paint, and Lighthouse's simulated LCP counts every request started before it, so scene code must
+not start first. A scene never preloads its own code or assets from the page; the poster is the only thing the HTML
+asks for. On the `interaction` tier the press is the signal, so nothing waits.
+
 ## `mount(host, options) → Promise<SceneInstance>`
 
 - `options`: `canvas`, `assets` (resolved URLs by name), `ticker` (the shared GSAP ticker; `add` returns an
@@ -38,6 +46,7 @@ Types: `scenes/contract.d.ts`. Element: `elements/site-scene.js`.
 | `resize(w, h, dpr)` | CSS pixels and the capped DPR. |
 | `setReducedMotion(reduced)` | Live change: stop motion and show the still frame, or resume. |
 | `renderStill()` | Optional. One frame that stands for the whole scene. |
+| `stats()` | Optional. `{ draws }`: frames drawn since mount, for a scene that draws only when something changes. The scene meter (`elements/site-meter.js`) prints it. Set `"stats": true` in `scene.json` so the meter labels the row "Frames drawn". |
 | `dispose()` | Idempotent. Free GPU memory, listeners, workers, timers; lose the context. |
 
 ## `scene.json`

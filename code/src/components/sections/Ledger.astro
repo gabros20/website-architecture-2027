@@ -1,0 +1,56 @@
+---
+import RevealScript from '../scripts/RevealScript.astro';
+// A ruled list of terms: values, risks, checks, folders, jobs and limits. Plain HTML, no script of its own.
+// `ref` is a repository path set as code (no link: the repository is private). `to` turns the proof line into a link.
+import { routes } from '../../lib/site.ts';
+import { pathFor } from '../../../lib/routes.ts';
+import type { Section } from '../../../schema/page.ts';
+import '../../../elements/site-reveal.css';
+
+interface Props { section: Extract<Section, { type: 'ledger' }>; locale: string }
+const { section, locale } = Astro.props;
+const href = (row: Props['section']['rows'][number]) => (row.to ? `${pathFor(routes, row.to, locale)}${row.anchor ? `#${row.anchor}` : ''}` : undefined);
+---
+<section class="ledger page section">
+  <site-reveal>
+    <div class="head">
+      <h2>{section.heading}</h2>
+      {section.intro && <p>{section.intro}</p>}
+    </div>
+    <dl>
+      {section.rows.map((row) => (
+        <div class="row">
+          <dt>{row.term}</dt>
+          <dd class="text">{row.text}</dd>
+          {(row.proof || row.ref) && (
+            <dd class="proof">
+              {row.proof && (href(row) ? <a href={href(row)}>{row.proof}</a> : <span>{row.proof}</span>)}
+              {row.ref && <code>{row.ref}</code>}
+            </dd>
+          )}
+        </div>
+      ))}
+    </dl>
+  </site-reveal>
+</section>
+<RevealScript />
+<style>
+  .ledger { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin-block-end: var(--space-8); }
+  h2 { overflow-wrap: anywhere; font-size: var(--step-1); letter-spacing: -0.05em; line-height: 1.05; }
+  .head p { overflow-wrap: anywhere; color: var(--color-text-muted); }
+  dl { margin: 0; border-block-start: var(--border-focus) solid var(--color-text); }
+  .row { display: grid; gap: var(--space-2); padding-block: var(--space-4); border-block-end: var(--border-thin) solid var(--color-border); }
+  /* One unhyphenated compound must not set a grid track's minimum width. */
+  .row > * { min-inline-size: 0; margin: 0; overflow-wrap: anywhere; }
+  :lang(hu) dt { hyphens: auto; overflow-wrap: normal; }
+  dt { font-weight: var(--weight-medium); letter-spacing: -0.03em; line-height: 1.25; }
+  .text { max-inline-size: var(--measure-text); }
+  .proof { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); color: var(--color-text-muted); font-size: var(--step--1); }
+  .proof a { color: var(--color-accent); }
+  code { padding-inline: var(--space-1); background: var(--color-surface-raised); border-radius: var(--radius-sm); font-family: inherit; letter-spacing: 0; }
+  @container (width >= 47rem) {
+    .row { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+    .row:not(:has(.proof)) .text { grid-column: 2 / -1; }
+  }
+</style>

@@ -1,6 +1,6 @@
 ---
 // Base layout: language, SEO and alternates from the route map; shell CSS; no client router.
-import { Font } from 'astro:assets';
+import { Font, fontData } from 'astro:assets';
 import '../../styles/index.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -26,6 +26,9 @@ interface Props {
   preloadDisplay?: boolean;
 }
 const { locale, title, description, path, alternates = {}, routeKey, routeKind = 'page', theme, noindex = false, preloadDisplay = false } = Astro.props;
+// The masthead's latin file only: faces are declared latin, latin-ext, Hungarian (astro.config.ts), and local faces
+// carry no subset name for <Font preload>, so the link is written here from the resolved URL.
+const mastheadLatin = fontData['--font-inter'][0]?.src[0]?.url;
 const siteName = l(site.name, locale);
 const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
 const canonical = path ? absolute(site.origin, path) : undefined;
@@ -51,7 +54,8 @@ const xDefault = alternates[site.defaultLocale];
     {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content={locale} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <Font cssVariable="--font-inter" preload={preloadDisplay ? [{ subset: 'latin' }] : false} />
+    {preloadDisplay && mastheadLatin && <link rel="preload" href={mastheadLatin} as="font" type="font/woff2" crossorigin />}
+    <Font cssVariable="--font-inter" />
     <Font cssVariable="--font-fraunces" />
     <script is:inline type="speculationrules" set:html={speculationRules} />
   </head>

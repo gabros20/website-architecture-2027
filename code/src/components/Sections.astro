@@ -1,5 +1,6 @@
 ---
 // Renders a page composition. Adding a section type: schema/page.ts + a component here + a line in AGENTS.md.
+// Each section gets an empty anchor with its id, so a link can point at `#<id>` whatever the section's own markup.
 import Photograph from './sections/Photograph.astro';
 import Hero from './sections/Hero.astro';
 import Text from './sections/Text.astro';
@@ -13,13 +14,18 @@ import SceneBlock from './sections/SceneBlock.astro';
 import Turntable from './sections/Turntable.astro';
 import Rail from './sections/Rail.astro';
 import Gallery from './sections/Gallery.astro';
+import Figures from './sections/Figures.astro';
+import Compare from './sections/Compare.astro';
+import Ledger from './sections/Ledger.astro';
+import Multiply from './sections/Multiply.astro';
+import Ladder from './sections/Ladder.astro';
+import Path from './sections/Path.astro';
 import type { Section } from '../../schema/page.ts';
 
 interface Props { sections: Section[]; locale: string }
 const { sections, locale } = Astro.props;
 ---
-{sections.map((s, i) => {
-  switch (s.type) {
+{sections.map((s, i) => [<span id={s.id} class="section-anchor"></span>, (() => { switch (s.type) {
     case 'hero': return <Hero section={s} locale={locale} />;
     case 'text': return <Text section={s} locale={locale} first={i === 0} />;
     case 'photograph': return <Photograph section={s} locale={locale} />;
@@ -28,10 +34,15 @@ const { sections, locale } = Astro.props;
     case 'cta': return <Cta section={s} locale={locale} />;
     case 'contact': return <Contact section={s} locale={locale} />;
     case 'marquee': return <Marquee section={s} locale={locale} />;
-    case 'statement': return <Statement section={s} />;
+    case 'statement': return <Statement section={s} locale={locale} />;
     case 'scene': return <SceneBlock section={s} locale={locale} />;
     case 'turntable': return <Turntable section={s} locale={locale} />;
     case 'rail': return <Rail section={s} locale={locale} />;
     case 'gallery': return <Gallery section={s} locale={locale} />;
-  }
-})}
+    case 'figures': return <Figures section={s} locale={locale} />;
+    case 'compare': return <Compare section={s} locale={locale} />;
+    case 'ledger': return <Ledger section={s} locale={locale} />;
+    case 'multiply': return <Multiply section={s} locale={locale} />;
+    case 'ladder': return <Ladder section={s} locale={locale} />;
+    case 'path': return <Path section={s} locale={locale} />;
+  } })()])}

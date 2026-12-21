@@ -1,6 +1,6 @@
-# Forma Ív / chair-turn
+# Ív / chair-turn
 
-The furniture study follows the studio paragraph on both home pages. Forma’s Ív takes its shape from the room and catalogue photographs. The continuous shell sweeps from the back into the seat and front runner, and the rear runner peels away beneath the seat. The seeded walnut atlas follows the curve and shows the laminated edge. See [ADR 0009](../../docs/decisions/0009-chair-turn.md).
+The test object on both Benchmarks pages: the same scroll-turned chair was built again with Next.js and React Three Fiber for the comparison there. The Ív chair takes its shape from the room and catalogue photographs. The continuous shell sweeps from the back into the seat and front runner, and the rear runner peels away beneath the seat. The seeded walnut atlas follows the curve and shows the laminated edge. See [ADR 0009](../../docs/decisions/0009-chair-turn.md).
 
 ## Rebuild
 

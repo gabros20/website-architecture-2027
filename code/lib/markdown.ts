@@ -1,6 +1,7 @@
 // Markdown twins for outside agents (same URL + .md), generated from the same content files.
 import type { Content, Work } from './content.ts';
 import type { Page } from '../schema/page.ts';
+import { resolveFact, budgetValue, formatNumber, formatDate } from './facts.ts';
 
 const loc = (v: Record<string, string>, l: string) => v[l] ?? '';
 
@@ -28,6 +29,61 @@ export function pageToMarkdown(page: Page, content: Content, locale: string): st
         if (c) out.push(`## ${loc(c.heading, locale)}`, '', loc(c.text, locale), '');
         break;
       }
+      case 'figures': {
+        out.push(`## ${s.heading}`, '');
+        if (s.intro) out.push(s.intro, '');
+        for (const item of s.items) {
+          if (!item.fact) continue;
+          const f = resolveFact(content, item.fact, locale);
+          const budget = item.budget ? `; ${content.strings[locale]?.budget ?? 'budget'} ${formatNumber(budgetValue(content.root, item.budget), locale)} KB` : '';
+          out.push(`- ${item.label}: ${f.text}${f.unit && ` ${f.unit}`} (${f.source.split('#')[0]}, ${formatDate(f.asOf, locale)}${budget})`);
+        }
+        out.push('');
+        if (s.note) out.push(s.note, '');
+        break;
+      }
+      case 'compare': {
+        out.push(`## ${s.heading}`, '');
+        if (s.intro) out.push(s.intro, '');
+        out.push(`| |${s.series.map((x) => ` ${x.label} |`).join('')}`, `| --- |${s.series.map(() => ' --- |').join('')}`);
+        for (const row of s.rows) {
+          out.push(`| ${row.label} |${row.facts.map((id) => { const f = resolveFact(content, id, locale); return ` ${f.text}${f.unit && ` ${f.unit}`} |`; }).join('')}`);
+        }
+        out.push('');
+        if (s.note) out.push(s.note, '');
+        break;
+      }
+      case 'ledger': {
+        out.push(`## ${s.heading}`, '');
+        if (s.intro) out.push(s.intro, '');
+        for (const row of s.rows) out.push(`- **${row.term}**: ${row.text}${row.proof ? ` ${row.proof}` : ''}${row.ref ? ` \`${row.ref}\`` : ''}`);
+        out.push('');
+        break;
+      }
+      case 'multiply': {
+        out.push(`## ${s.heading}`, '', `**${s.works.label}.** ${s.works.text}`, '', `**${s.breaks.label}.** ${s.breaks.text}`, '', `- ${s.byHand}`, `- ${s.shared}`, '');
+        break;
+      }
+      case 'ladder': {
+        const title = (id: string) => content.works.find((w) => w.id === id)?.prose[locale]?.title ?? id;
+        out.push(`## ${s.heading}`, '', s.intro, '');
+        s.questions.forEach((q, i) => out.push(`${i + 1}. ${q.text} ${s.yes}: ${title(q.work)}`));
+        out.push(`${s.questions.length + 1}. ${s.no}: ${title(s.otherwise)}`, '');
+        if (s.notReasons) out.push(`**${s.notReasons.label}:** ${s.notReasons.items.join(', ')}`, '');
+        break;
+      }
+      case 'path': {
+        out.push(`## ${s.heading}`, '', s.intro, '');
+        s.steps.forEach((step, i) => out.push(`${i}. **${step.title}.** ${step.text} (${step.figure})`));
+        out.push('', s.caption, '');
+        break;
+      }
+      case 'rail': {
+        out.push(`## ${s.heading}`, '');
+        s.steps.forEach((step, i) => out.push(`${i + 1}. **${step.title}**${step.code ? `: \`${step.code}\`` : ''}${step.text ? `. ${step.text}` : ''}`));
+        out.push('');
+        break;
+      }
       case 'contact': out.push(`## ${s.heading}`, '', ...s.paragraphs, '', `- ${s.email}`, s.address ? `- ${s.address}` : '', ''); break;
     }
   }
@@ -41,5 +97,6 @@ export function workToMarkdown(work: Work, locale: string): string {
     .replace(/<Quote(?:\s+by="([^"]*)")?\s*>([\s\S]*?)<\/Quote>/g, (_, by, text) => `> ${text.trim()}${by ? `\n>\n> — ${by}` : ''}`)
     .replace(/^<[A-Z][^\n]*\/>\s*$/gm, '')
     .replace(/\n{3,}/g, '\n\n');
-  return `# ${prose.title}\n\n${prose.summary}\n\n${body.trim()}\n`;
+  const facts = (work.meta.facts ?? []).map((f) => `- ${f.label[locale] ?? ''}: ${f.value[locale] ?? ''}`);
+  return `# ${prose.title}\n\n${prose.summary}\n\n${facts.length ? `${facts.join('\n')}\n\n` : ''}${body.trim()}\n`;
 }

@@ -1,0 +1,9 @@
+{
+  "id": "stepping-stones",
+  "engine": "ogl",
+  "assets": {},
+  "poster": null,
+  "reducedMotion": "poster",
+  "heavy": true,
+  "stats": true
+}

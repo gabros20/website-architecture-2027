@@ -10,8 +10,8 @@ test('every page and case study has a path per language, with trailing slash', (
   const routes = buildRoutes(base);
   assert.equal(pathFor(routes, 'page:home', 'hu'), '/hu/');
   assert.equal(pathFor(routes, 'page:contact', 'en'), '/en/contact/');
-  assert.equal(pathFor(routes, 'work:forma', 'hu'), '/hu/munkak/forma-arculat/');
-  assert.equal(pathFor(routes, 'work:forma', 'en'), '/en/work/forma-identity/');
+  assert.equal(pathFor(routes, 'work:astro', 'hu'), '/hu/letra/vanilla-es-astro/');
+  assert.equal(pathFor(routes, 'work:astro', 'en'), '/en/ladder/vanilla-and-astro/');
   for (const e of routes.entries) assert.ok(e.path.endsWith('/'), e.path);
 });
 
@@ -33,25 +33,25 @@ test('unknown route keys throw (a broken link fails the build)', () => {
 
 test('a case study opted out of English has no English route, alternate or broken switcher', () => {
   const content = clone();
-  content.works.find((w) => w.id === 'forma')!.meta.locales = ['hu'];
+  content.works.find((w) => w.id === 'astro')!.meta.locales = ['hu'];
   const routes = buildRoutes(content);
-  const hu = routes.entries.find((e) => e.key === 'work:forma' && e.locale === 'hu')!;
-  assert.equal(routes.entries.some((e) => e.key === 'work:forma' && e.locale === 'en'), false);
+  const hu = routes.entries.find((e) => e.key === 'work:astro' && e.locale === 'hu')!;
+  assert.equal(routes.entries.some((e) => e.key === 'work:astro' && e.locale === 'en'), false);
   assert.deepEqual(Object.keys(hu.alternates), ['hu']);
-  assert.equal(switchTarget(routes, hu, 'en'), '/en/work/', 'switcher goes to the English work index');
+  assert.equal(switchTarget(routes, hu, 'en'), '/en/ladder/', 'switcher goes to the English work index');
 });
 
 test('drafts are excluded unless preview asks for them', () => {
   const content = clone();
-  content.works.find((w) => w.id === 'forma')!.meta.status = 'draft';
-  assert.equal(buildRoutes(content).entries.some((e) => e.key === 'work:forma'), false);
-  assert.equal(buildRoutes(content, { includeDrafts: true }).entries.some((e) => e.key === 'work:forma'), true);
+  content.works.find((w) => w.id === 'astro')!.meta.status = 'draft';
+  assert.equal(buildRoutes(content).entries.some((e) => e.key === 'work:astro'), false);
+  assert.equal(buildRoutes(content, { includeDrafts: true }).entries.some((e) => e.key === 'work:astro'), true);
 });
 
 test('markdown twins and absolute URLs', () => {
   assert.equal(markdownTwinPath('/hu/'), '/hu/index.md');
   assert.equal(markdownTwinPath('/hu/kapcsolat/'), '/hu/kapcsolat.md');
-  assert.equal(markdownTwinPath('/en/work/forma-identity/'), '/en/work/forma-identity.md');
+  assert.equal(markdownTwinPath('/en/ladder/vanilla-and-astro/'), '/en/ladder/vanilla-and-astro.md');
   assert.equal(absolute('https://starter.example', '/hu/'), 'https://starter.example/hu/');
   assert.equal(joinPath(['hu', ''], 'always'), '/hu/');
   assert.equal(joinPath(['en', 'contact'], 'never'), '/en/contact');

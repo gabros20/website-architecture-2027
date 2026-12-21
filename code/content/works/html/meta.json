@@ -1,0 +1,40 @@
+{
+  "rung": 0,
+  "facts": [
+    {
+      "label": {
+        "hu": "Fok",
+        "en": "Rung"
+      },
+      "value": {
+        "hu": "0",
+        "en": "0"
+      }
+    },
+    {
+      "label": {
+        "hu": "Elküldött framework JavaScript",
+        "en": "Framework JavaScript sent"
+      },
+      "value": {
+        "hu": "Nincs",
+        "en": "None"
+      }
+    },
+    {
+      "label": {
+        "hu": "Mit ad hozzá",
+        "en": "Adds"
+      },
+      "value": {
+        "hu": "Semmit. Ha kell, könyvtárak CDN-ről",
+        "en": "Nothing. Libraries from a CDN if you need them"
+      }
+    }
+  ],
+  "theme": "paper",
+  "featured": false,
+  "order": 0,
+  "status": "published",
+  "sourceLocale": "hu"
+}

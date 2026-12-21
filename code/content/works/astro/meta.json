@@ -1,0 +1,41 @@
+{
+  "rung": 2,
+  "facts": [
+    {
+      "label": {
+        "hu": "Fok",
+        "en": "Rung"
+      },
+      "value": {
+        "hu": "2",
+        "en": "2"
+      }
+    },
+    {
+      "label": {
+        "hu": "Elküldött framework JavaScript",
+        "en": "Framework JavaScript sent"
+      },
+      "value": {
+        "hu": "0 KB, mérve",
+        "en": "0 KB measured"
+      }
+    },
+    {
+      "label": {
+        "hu": "Mit ad hozzá",
+        "en": "Adds"
+      },
+      "value": {
+        "hu": "Tartalomfájlok, nyelvek, közös layoutok, képek, fontok, SEO, oldalankénti betöltés",
+        "en": "Content files, languages, shared layouts, images, fonts, SEO, per-page loading"
+      }
+    }
+  ],
+  "theme": "paper",
+  "featured": false,
+  "order": 2,
+  "status": "published",
+  "sourceLocale": "hu",
+  "scene": "ink-reveal"
+}

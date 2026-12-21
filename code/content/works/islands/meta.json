@@ -1,0 +1,40 @@
+{
+  "rung": 3,
+  "facts": [
+    {
+      "label": {
+        "hu": "Fok",
+        "en": "Rung"
+      },
+      "value": {
+        "hu": "3",
+        "en": "3"
+      }
+    },
+    {
+      "label": {
+        "hu": "Elküldött framework JavaScript",
+        "en": "Framework JavaScript sent"
+      },
+      "value": {
+        "hu": "58 KB a szigetes oldalakon, máshol 0",
+        "en": "58 KB on island pages, 0 elsewhere"
+      }
+    },
+    {
+      "label": {
+        "hu": "Mit ad hozzá",
+        "en": "Adds"
+      },
+      "value": {
+        "hu": "React, Svelte vagy Solid komponensek, ott hidratálva, ahol használják őket",
+        "en": "React, Svelte or Solid components, hydrated where used"
+      }
+    }
+  ],
+  "theme": "paper",
+  "featured": false,
+  "order": 3,
+  "status": "published",
+  "sourceLocale": "hu"
+}

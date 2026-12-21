@@ -1,0 +1,40 @@
+{
+  "rung": 1,
+  "facts": [
+    {
+      "label": {
+        "hu": "Fok",
+        "en": "Rung"
+      },
+      "value": {
+        "hu": "1",
+        "en": "1"
+      }
+    },
+    {
+      "label": {
+        "hu": "Elküldött framework JavaScript",
+        "en": "Framework JavaScript sent"
+      },
+      "value": {
+        "hu": "Nincs",
+        "en": "None"
+      }
+    },
+    {
+      "label": {
+        "hu": "Mit ad hozzá",
+        "en": "Adds"
+      },
+      "value": {
+        "hu": "npm csomagok, TypeScript, bundling, hash-elt assetek",
+        "en": "npm packages, TypeScript, bundling, hashed assets"
+      }
+    }
+  ],
+  "theme": "paper",
+  "featured": false,
+  "order": 1,
+  "status": "published",
+  "sourceLocale": "hu"
+}

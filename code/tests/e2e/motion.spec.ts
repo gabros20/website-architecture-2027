@@ -10,6 +10,8 @@ const work = sample('content').path; // the work index, linked from the header; 
 const caseStudy = sample('case-study').path;
 
 type Frame = { t: number; vt: boolean; arrived: boolean; word: number | null };
+/** The words' first keyframe (styles/motion.css, site-enter-word): faint, never invisible, so the heading counts as painted. */
+const HELD = 0.25;
 type Probe = { frames: Frame[]; flips: string[]; movedDuringTransition: number };
 
 /** Records, from the first frame of every document: the first word's opacity, whether a transition runs, flips. */
@@ -17,6 +19,7 @@ async function watch(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as { __probe: Probe };
     w.__probe = { frames: [], flips: [], movedDuringTransition: 0 };
+    const held = 0.25; // HELD, inlined: init scripts run in the page
     const seen = new Map<Element, boolean>();
     let n = 0;
     const tick = () => {
@@ -25,7 +28,7 @@ async function watch(page: Page) {
       const word = document.querySelector('[data-enter="words"] > .word');
       const op = word ? +getComputedStyle(word).opacity : null;
       w.__probe.frames.push({ t: Math.round(performance.now()), vt, arrived: root.hasAttribute('data-arrived'), word: op });
-      if (vt && op !== null && op > 0 && !root.hasAttribute('data-arrival-static')) w.__probe.movedDuringTransition++;
+      if (vt && op !== null && op > held + 0.01 && !root.hasAttribute('data-arrival-static')) w.__probe.movedDuringTransition++;
       // A flip: something that was seen (visible and on screen) becomes hidden again.
       for (const el of document.querySelectorAll('[data-enter], [data-enter="words"] > .word, site-reveal')) {
         const opaque = +getComputedStyle(el).opacity > 0.5;
@@ -64,7 +67,7 @@ test('fresh load: classified as load, the entrances run from the first frames an
   await expect(root(page)).toHaveAttribute('data-arrived', '');
   const p = await probe(page);
   expect(p.flips).toEqual([]);
-  expect(p.frames[0].word, 'first word held at its first keyframe').toBeLessThan(0.1);
+  expect(p.frames[0].word, 'first word held at its first keyframe').toBeCloseTo(HELD, 2);
   await expect(page.locator('[data-enter="words"] > .word').last()).toHaveCSS('opacity', '1');
 });
 
@@ -197,7 +200,7 @@ for (const width of [390, 1280]) {
 }
 
 for (const width of [390, 1440]) {
-  test.describe(`studio motion at ${width}px`, () => {
+  test.describe(`home motion at ${width}px`, () => {
     test.use({ viewport: { width, height: width === 390 ? 844 : 900 } });
 
     test('one word entrance per arrival, none after history or a live preference change', async ({ page }) => {
@@ -229,10 +232,10 @@ for (const width of [390, 1440]) {
       }
     });
 
-    test('the studio print pins, opens by its own travel, then releases', async ({ page }) => {
+    test('the stepping stones pin, walk by their own travel, then release', async ({ page }) => {
       await page.goto(home);
       await page.evaluate(() => document.fonts.ready);
-      const pin = page.locator('site-pin[data-ready]:has(picture)');
+      const pin = page.locator('.path site-pin[data-ready]');
       const stage = pin.locator('[data-pin-stage]');
       const travel = await pin.evaluate((el) => el.clientHeight - el.firstElementChild!.clientHeight);
       expect(travel).toBeGreaterThan(0);
@@ -248,17 +251,16 @@ for (const width of [390, 1440]) {
       await expect(stage).toHaveCSS('clip-path', 'none');
     });
 
-    test('reduced motion keeps the full photo, cards and heading at rest', async ({ page }) => {
+    test('reduced motion keeps the stones in flow and the heading at rest', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(home);
-      await expect(page.locator('site-pin:has(picture) > [data-pin-stage]')).toHaveCSS('position', 'static');
-      await expect(page.locator('site-pin:has(picture) > [data-pin-stage]')).toHaveCSS('clip-path', 'none');
-      await expect(page.locator('[data-scroll-fx] img').first()).toHaveCSS('animation-name', 'none');
+      await expect(page.locator('.path site-pin > [data-pin-stage]')).toHaveCSS('position', 'static');
+      await expect(page.locator('.path site-pin > [data-pin-stage]')).toHaveCSS('clip-path', 'none');
       await expect(page.locator('h1 .word').first()).toHaveCSS('opacity', '1');
       await expect(page.locator('site-reveal[data-pending], site-scene canvas')).toHaveCount(0);
     });
 
-    test('the process rail travels sideways while pinned, then releases', async ({ page }) => {
+    test('the ship rail travels sideways while pinned, then releases', async ({ page }) => {
       await page.goto(home);
       await page.evaluate(() => document.fonts.ready);
       const runway = page.locator('.rail .runway');
@@ -321,7 +323,7 @@ for (const width of [390, 1440]) {
       expect(results.violations.flatMap((v) => v.nodes.map((n) => n.failureSummary))).toEqual([]);
     });
 
-    test('turning on reduced motion stills the marquee, statement and gallery', async ({ page }) => {
+    test('turning on reduced motion stills the marquee, statement and rail', async ({ page }) => {
       await page.goto(home);
       const word = page.locator('.marquee li').first();
       await word.evaluate((el) => el.scrollIntoView({ block: 'center' }));
@@ -340,7 +342,7 @@ for (const width of [390, 1440]) {
       await frames();
       expect((await word.boundingBox())!.x).toBeLessThan(beforeScroll - 60);
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      for (const selector of ['.marquee li', '.statement .w', '.gallery .frame img', '.rail li']) {
+      for (const selector of ['.marquee li', '.statement .w', '.rail li']) {
         await expect(page.locator(selector).first()).toHaveCSS('animation-name', 'none');
       }
     });
@@ -348,8 +350,8 @@ for (const width of [390, 1440]) {
 }
 
 test('the print crop follows scroll only in supporting browsers', async ({ page }) => {
-  await page.goto(home);
-  const photo = page.locator('[data-scroll-fx] img').first();
+  await page.goto(work); // the ladder index: the last rung's drawn cover starts below the fold
+  const photo = page.locator('[data-scroll-fx] :is(img, svg)').last();
   if (!await page.evaluate(() => CSS.supports('animation-timeline: view()'))) {
     return expect(photo).toHaveCSS('animation-name', 'none');
   }

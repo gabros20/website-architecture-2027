@@ -1,11 +1,68 @@
 {
   "terms": [
-    { "hu": "arculat", "en": "identity", "note": "Never 'brand identity' in running text." },
-    { "hu": "esettanulmány", "en": "case study" },
-    { "hu": "műhely", "en": "workshop" }
+    {
+      "hu": "létra",
+      "en": "ladder",
+      "note": "A komplexitási létra: hat felállás egy .html fájltól a full-stack frameworkig."
+    },
+    {
+      "hu": "fok",
+      "en": "rung"
+    },
+    {
+      "hu": "lépőkő",
+      "en": "stepping stone"
+    },
+    {
+      "hu": "mérés",
+      "en": "benchmark, measurement"
+    },
+    {
+      "hu": "ellenőrzés",
+      "en": "check (noun)"
+    },
+    {
+      "hu": "keret",
+      "en": "budget (a limit, in running text)",
+      "note": "A budget mechanizmus és a budgets.json neve angolul marad."
+    },
+    {
+      "hu": "szekció",
+      "en": "section"
+    },
+    {
+      "hu": "jelenet",
+      "en": "scene"
+    },
+    {
+      "hu": "sziget",
+      "en": "island"
+    },
+    {
+      "hu": "build lépés",
+      "en": "build step"
+    },
+    {
+      "hu": "egyetlen forrás",
+      "en": "source of truth"
+    }
+  ],
+  "keepInEnglish": [
+    "commit",
+    "build",
+    "deploy",
+    "framework",
+    "pull request",
+    "diff",
+    "bundle",
+    "runtime",
+    "hydration",
+    "shader",
+    "budget (a mechanizmus és a fájl neve)",
+    "fájlútvonalak, parancsok, terméknevek"
   ],
   "tone": {
-    "hu": "Magázó, közvetlen, rövid mondatok. „…” idézőjel, szóközös nagykötőjel (–).",
-    "en": "Plain, direct, British spelling is not required. Curly quotes “…” and an unspaced em dash only in headings; spaced em dash in prose is acceptable."
+    "hu": "Tegező, fejlesztőknek szól; a starterről többes szám első személyben („mi”). Rövid, kijelentő mondatok. „…” idézőjel, szóközös nagykötőjel (–), tizedesvessző (5,6 KB).",
+    "en": "Plain and direct, short declarative sentences. Curly quotes “…” and the curly apostrophe. No dashes as punctuation."
   }
 }

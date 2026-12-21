@@ -1,6 +1,7 @@
 ---
 import MediaImage from './MediaImage.astro';
-import { content, routes, l } from '../lib/site.ts';
+import RungCover from './RungCover.astro';
+import { content, routes, l, t } from '../lib/site.ts';
 import { pathFor } from '../../lib/routes.ts';
 import type { Work } from '../../lib/content.ts';
 import '../../elements/site-scroll-fx.css';
@@ -8,19 +9,23 @@ import '../../elements/site-scroll-fx.css';
 interface Props { work: Work; locale: string; headingLevel?: 'h2' | 'h3'; eager?: boolean; wide?: boolean }
 const { work, locale, headingLevel: H = 'h3', eager = false, wide = false } = Astro.props;
 const prose = work.prose[locale];
-const services = work.meta.services.map((id) => l(content.services.items.find((s) => s.id === id)!.name, locale));
+const services = (work.meta.services ?? []).map((id) => l(content.services.items.find((s) => s.id === id)!.name, locale));
+// A rung card adds its summary and its second fact (framework JavaScript sent); the first fact is the rung itself.
+const rungFact = work.meta.rung !== undefined ? work.meta.facts?.[1] : undefined;
 ---
 <article class="card">
   <div class="frame" data-scroll-fx={eager ? undefined : 'print'}>
-    <MediaImage id={work.meta.cover} locale={locale} widths={[480, 800, 1200]} sizes={wide ? '(min-width: 46rem) 72vw, 100vw' : '(min-width: 46rem) 48vw, 100vw'}
-      loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} altOverrides={prose.altOverrides} />
+    {work.meta.cover ? <MediaImage id={work.meta.cover} locale={locale} widths={[480, 800, 1200]} sizes={wide ? '(min-width: 46rem) 72vw, 100vw' : '(min-width: 46rem) 48vw, 100vw'}
+      loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} altOverrides={prose.altOverrides} /> : <RungCover rung={work.meta.rung!} label={`${t(locale, 'rung')} ${work.meta.rung}`} />}
   </div>
   <div class="caption">
     <div>
       <H><a href={pathFor(routes, `work:${work.id}`, locale)}>{prose.title} <span aria-hidden="true">↗</span></a></H>
-      <p class="muted">{services.join(', ')}</p>
+      {services.length > 0 && <p class="muted">{services.join(', ')}</p>}
+      {work.meta.rung !== undefined && <p class="summary">{prose.summary}</p>}
+      {rungFact && <p class="fact">{l(rungFact.label, locale)}: {l(rungFact.value, locale)}</p>}
     </div>
-    <p>{work.meta.year}</p>
+    {work.meta.year && <p>{work.meta.year}</p>}
   </div>
 </article>
 <style>
@@ -33,4 +38,6 @@ const services = work.meta.services.map((id) => l(content.services.items.find((s
   a::after { content: ''; position: absolute; inset: 0; }
   a:hover, a:focus-visible { color: var(--color-accent); }
   p { font-size: var(--step--1); margin-block-start: var(--space-1); }
+  .summary { max-inline-size: 42ch; color: var(--color-text-muted); }
+  .fact { padding-inline-start: var(--space-2); border-inline-start: var(--border-focus) solid var(--color-mark); font-variant-numeric: tabular-nums; }
 </style>

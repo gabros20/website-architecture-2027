@@ -1,15 +1,15 @@
 {
   "slug": "",
-  "title": "Arculat, web és mozgókép",
+  "title": "Starter, amely sima HTML-t küld",
   "seo": {
-    "description": "A Paperweight statikus, a böngészőre épülő weboldal-kezdőkészlet: az Astro sima HTML-t készít, a mozgást a CSS adja, a JavaScript csak ott töltődik be, ahol megéri."
+    "description": "Starter statikus, agentek által is szerkeszthető weboldalakhoz. A látogató sima HTML-t kap, ez az oldal pedig olvasás közben méri a saját költségét."
   },
   "sections": [
     {
       "type": "hero",
       "id": "hero",
       "heading": "Paperweight",
-      "lede": "Statikus, a böngészőre épülő kezdőkészlet: előbb a HTML, vanilla JavaScript csak ott, ahol megéri.",
+      "lede": "Starter olyan weboldalakhoz, amelyek sima HTML-t küldenek. Ez az oldal egyszerre a demó, a kód és a teszt.",
       "scene": {
         "id": "fluted-glass",
         "load": "visible",
@@ -17,121 +17,455 @@
       }
     },
     {
-      "type": "marquee",
-      "id": "stack",
+      "type": "figures",
+      "id": "bill",
+      "heading": "Ez az oldal eddig",
+      "intro": "A böngésződ méri, miközben olvasol. Semmit nem küldünk el sehova.",
+      "note": "Görgess tovább. A második szám csak akkor nő, ha egy szekciónak kódra van szüksége.",
       "items": [
-        "Statikus HTML",
-        "CSS-mozgás",
-        "Nézetváltások",
-        "Light DOM",
-        "WebGL-jelenetek",
-        "Keretrendszer nélkül"
-      ],
-      "reverse": false
-    },
-    {
-      "id": "featured",
-      "type": "featured-work",
-      "heading": "Kiemelt munkák"
-    },
-    {
-      "type": "statement",
-      "id": "statement",
-      "eyebrow": "Hogyan mozog",
-      "text": "Ezen az oldalon minden hatást mérünk: a görgetést követő mozgást CSS adja, a rögzítést egy kis elem, shadert pedig csak az a fénykép kap, amelyik megérdemli."
-    },
-    {
-      "type": "scene",
-      "id": "halftone",
-      "scene": "halftone-print",
-      "load": "visible",
-      "media": "paper-stack",
-      "caption": "Rasztermintás nyomat: WebGL-jelenet, amely a képernyő közelében töltődik be, és megáll, amint kikerül onnan."
-    },
-    {
-      "type": "rail",
-      "id": "process",
-      "heading": "A vázlattól a képernyőig",
-      "steps": [
         {
-          "media": "process-sketch",
-          "title": "Vázlat",
-          "text": "A betűformák ceruzával, pauszpapíron kezdődnek, mielőtt bármi a képernyőre kerülne."
+          "label": "Az oldal saját JavaScriptje",
+          "live": "page.js.initial",
+          "fact": "home-js",
+          "budget": "home.js"
         },
         {
-          "media": "process-proof",
-          "title": "Próbanyomat",
-          "text": "A falra tűzött nagy próbanyomatokon látszik, mit tesz egy forma teljes méretben."
+          "label": "Szekciók által betöltött JavaScript",
+          "live": "page.js.later",
+          "fact": "home-js-later"
         },
         {
-          "media": "process-swatch",
-          "title": "Szín",
-          "text": "Egyetlen kiemelő szín, valódi papíron és valódi festékkel kiválasztva."
+          "label": "CSS",
+          "live": "page.css",
+          "fact": "page-css",
+          "budget": "css"
         },
         {
-          "media": "process-riso",
-          "title": "Nyomás",
-          "text": "Rövid risográf-nyomások tesztelik az arculatot a nagy nyomdai megrendelés előtt."
+          "label": "HTML",
+          "live": "page.html"
         },
         {
-          "media": "process-screen",
-          "title": "Képernyő",
-          "text": "A weboldal készül el utoljára: statikus HTML, amely ugyanazt a ritmust viszi tovább."
+          "label": "Kérések",
+          "live": "page.requests"
+        },
+        {
+          "label": "Első tartalom megjelenése",
+          "live": "paint.fcp",
+          "fact": "home-fcp-lab"
         }
       ]
     },
     {
+      "type": "statement",
+      "id": "what",
+      "eyebrow": "Mi ez",
+      "text": "A látogató sima HTML-t, CSS-t és JavaScriptet kap. A tartalom fájl a gitben. Az Astro egy cserélhető build lépés. Minden szabály egy ellenőrzés, amely elbuktatja a buildet.",
+      "meter": true
+    },
+    {
       "type": "text",
-      "id": "about",
-      "heading": "A stúdió",
+      "id": "why",
+      "heading": "Miért most",
       "paragraphs": [
-        "Munkáinkat egy apró részletből bontjuk ki. Egy bútorműhely nevében a betűk ritmusát például egy gyalult deszka erezete adta."
+        "A kódoló agentek jól szerkesztenek fájlokat. Egy CMS adatbázisban, admin felület mögött tartja a tartalmat. Itt a tartalom JSON és MDX a gitben: agent vagy ember szerkeszti, egy ember pedig átnéz egyetlen diffet.",
+        "A böngészők is utolérték ezt. A görgetésvezérelt animációk 2026. október 27. óta minden nagy böngészőben működnek, az oldalak közötti view transition pedig 2026. december 8-án követte őket. Ami eddig könyvtárat kívánt, ahhoz most CSS is elég."
       ],
-      "studioLink": true
+      "more": {
+        "route": "page:how",
+        "label": "Hogyan működik"
+      }
     },
     {
-      "type": "turntable",
-      "id": "iv",
-      "heading": "Ív, a Forma fotelje",
-      "caption": "Hajlított, rétegelt diófa",
-      "alt": "A Forma Ív fotelje ívelt diófa háttámlával és kifelé hajló talpakkal. A peremén látszanak a furnérrétegek."
+      "type": "text",
+      "id": "who",
+      "heading": "Kinek szól",
+      "paragraphs": [
+        "Olyan webhelyeknek, ahol sok azonos típusú oldal van, több nyelv, és emberek vagy agentek minden héten módosítják a tartalmat. Stúdióoldalak, céges oldalak, portfóliók, dokumentáció.",
+        "Bejelentkezés mögötti alkalmazásra nem való. Olyan csapatnak sem, ahol sok nem technikai ember szerkeszt naponta. Ezekhez a létra egy magasabb foka vagy egy CMS kell."
+      ]
     },
     {
-      "type": "gallery",
-      "id": "table",
-      "heading": "Az asztalon",
-      "media": [
-        "type-blocks",
-        "forma-detail",
-        "tools",
-        "soma-label",
-        "tempo-sleeve",
-        "forma-room"
+      "type": "multiply",
+      "id": "eighty",
+      "heading": "Egy fájl elég, amíg nem lesz belőle 80",
+      "works": {
+        "label": "Erre jó",
+        "text": "Prototípus. Riport. Pitch mikrooldal. Egynyelvű landing page."
+      },
+      "breaks": {
+        "label": "Itt törik el",
+        "text": "30 esettanulmány és 10 fő oldal magyarul és angolul: 80 HTML fájl. Mindegyiknek saját fejléce, navigációja, lábléce, meta tagjei és nyelvi linkjei vannak."
+      },
+      "pages": 40,
+      "languages": 2,
+      "byHand": "Kézzel: egy új menüpont 80 szerkesztés és 80 átnézendő diff.",
+      "shared": "Közös fájlokkal: egy sablon és két címke. A build megírja a 80 oldalt, az ellenőrzések pedig végigolvassák.",
+      "meter": true
+    },
+    {
+      "type": "compare",
+      "id": "three-ways",
+      "heading": "Ugyanaz az oldal, háromféleképpen építve",
+      "intro": "Egy esettanulmány-oldal ugyanazzal a szöveggel, CSS-sel és menügombbal. Lighthouse szimulált mobilon, három futás mediánja.",
+      "series": [
+        {
+          "label": "Kézzel írt .html"
+        },
+        {
+          "label": "Astro"
+        },
+        {
+          "label": "Next.js"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Letöltött JavaScript",
+          "facts": [
+            "tw-hand-js",
+            "tw-astro-js",
+            "tw-next-js"
+          ]
+        },
+        {
+          "label": "Összes letöltött adat",
+          "facts": [
+            "tw-hand-total",
+            "tw-astro-total",
+            "tw-next-total"
+          ]
+        },
+        {
+          "label": "Kérések",
+          "facts": [
+            "tw-hand-requests",
+            "tw-astro-requests",
+            "tw-next-requests"
+          ]
+        },
+        {
+          "label": "Teljes blokkolási idő",
+          "facts": [
+            "tw-hand-tbt",
+            "tw-astro-tbt",
+            "tw-next-tbt"
+          ]
+        }
+      ],
+      "note": "Egy ilyen kicsi oldalon mindhárom gyors. A különbség az, ami még a saját kódod előtt megérkezik. Labormérés egy tesztoldalon, 2026. december 17.",
+      "more": {
+        "route": "page:benchmarks",
+        "label": "Módszer és korlátok"
+      }
+    },
+    {
+      "type": "path",
+      "id": "stones",
+      "heading": "Hat lépőkő",
+      "intro": "Egy .html fájltól a full-stack frameworkig. Minden kő hozzáad valamit, és tartósan kerül is valamibe. Csak akkor lépj feljebb, ha egy megnevezhető igény rákényszerít.",
+      "scene": "stepping-stones",
+      "steps": [
+        {
+          "work": "html",
+          "title": "Egy .html fájl",
+          "text": "Nincs mit telepíteni. Prototípushoz vagy egyoldalas kampányhoz ideális.",
+          "figure": "Framework JavaScript: nincs",
+          "value": 0
+        },
+        {
+          "work": "vite",
+          "title": "HTML + Vite",
+          "text": "npm csomagok, TypeScript és bundling néhány oldalhoz.",
+          "figure": "Framework JavaScript: nincs",
+          "value": 0
+        },
+        {
+          "work": "astro",
+          "title": "Vanilla + Astro",
+          "text": "Tartalomfájlok, nyelvek, közös layoutok, képek és fontok. Ez az oldal itt áll.",
+          "figure": "Framework JavaScript: 0 KB, mérve",
+          "value": 0,
+          "here": true
+        },
+        {
+          "work": "islands",
+          "title": "Astro + szigetek",
+          "text": "React, Svelte vagy Solid komponensek, csak ott betöltve, ahol egy oldal használja őket.",
+          "figure": "58 KB a szigetes oldalakon",
+          "value": 58
+        },
+        {
+          "work": "app",
+          "title": "Framework app",
+          "text": "Kliensoldali routing és state egy bejelentkezés mögötti alkalmazáshoz.",
+          "figure": "Legalább a framework, minden képernyőn",
+          "value": 58,
+          "open": true
+        },
+        {
+          "work": "fullstack",
+          "title": "Full-stack framework",
+          "text": "Kérésenkénti szerveroldali renderelés, fiókok, adatbázis.",
+          "figure": "114 KB a Next.js tesztünk minden oldalán",
+          "value": 114
+        }
+      ],
+      "caption": "Minden kő piros része az a framework JavaScript, amelyet a látogató alapból letölt. Az első három kőnek nincs ilyen része.",
+      "alt": "Hat papírfehér lépőkő emelkedik balról jobbra. Az utolsó háromra piros tömb kerül, amely a framework JavaScript méretét mutatja.",
+      "more": {
+        "route": "page:work",
+        "label": "A teljes létra"
+      },
+      "meter": true
+    },
+    {
+      "type": "ladder",
+      "id": "questions",
+      "heading": "Öt kérdés, hat felállás",
+      "intro": "Kérdezz fentről lefelé. Az első igen kiválasztja a felállást. Ha minden válasz nem, egy .html fájl is elég.",
+      "questions": [
+        {
+          "text": "Nyilvános oldalak és egy bejelentkezés mögötti alkalmazás, szerveroldali adatokkal és módosításokkal?",
+          "work": "fullstack"
+        },
+        {
+          "text": "Bejelentkezés mögötti alkalmazás, ahol a keresők nem számítanak?",
+          "work": "app"
+        },
+        {
+          "text": "Néhány komponens összetett state-tel, vagy valódi framework komponensek, amelyeket meg akarsz mutatni?",
+          "work": "islands"
+        },
+        {
+          "text": "Több nyelv, vagy sok azonos típusú oldal?",
+          "work": "astro"
+        },
+        {
+          "text": "npm csomagok, TypeScript, nehéz WebGL, vagy néhány oldal közös részekkel?",
+          "work": "vite"
+        }
+      ],
+      "otherwise": "html",
+      "rungs": [
+        "html",
+        "vite",
+        "astro",
+        "islands",
+        "app",
+        "fullstack"
+      ],
+      "notReasons": {
+        "label": "Nem ok a feljebb lépésre",
+        "items": [
+          "Animációk és görgetéses effektek",
+          "3D és WebGL",
+          "Oldalváltási átmenetek",
+          "Kapcsolati űrlap",
+          "Keresés az oldalon",
+          "Karusszelek, fülek és modális ablakok",
+          "Sötét mód",
+          "Később még kellhet"
+        ]
+      },
+      "yes": "Igen",
+      "no": "Nem",
+      "reset": "Újrakezdés",
+      "meter": true
+    },
+    {
+      "type": "rail",
+      "id": "ship",
+      "heading": "Így jut ki egy változtatás",
+      "steps": [
+        {
+          "title": "Szerkesztés",
+          "code": "content/pages/home/hu.json",
+          "text": "Egy agent vagy egy ember módosít egy fájlt. A tartalom JSON és MDX a gitben."
+        },
+        {
+          "title": "Ellenőrzés",
+          "code": "pnpm check",
+          "text": "Sémák, fordítások, lint és unit tesztek. Másodpercekig tart."
+        },
+        {
+          "title": "Build",
+          "code": "pnpm build",
+          "text": "Az Astro a fájlokból sima HTML-t, CSS-t és JavaScriptet készít a dist/ mappába."
+        },
+        {
+          "title": "Teszt",
+          "code": "pnpm test:site",
+          "text": "A kész oldalakat teszteljük: érvényes HTML, keretek, fontok, böngészőtesztek, képernyőképek."
+        },
+        {
+          "title": "Átnézés",
+          "code": "git diff main",
+          "text": "Egy ember elolvas egy diffet és egy előnézetet, aztán mergeli."
+        },
+        {
+          "title": "Kiadás",
+          "code": "git push origin main",
+          "text": "A pre-push hook lefuttatja a teljes pipeline-t. Ha egy ellenőrzés elbukik, a push nem megy át."
+        }
+      ]
+    },
+    {
+      "type": "marquee",
+      "id": "checks",
+      "items": [
+        "Keretek",
+        "Fordítások",
+        "Akadálymentesség",
+        "Content Security Policy",
+        "Képernyőképek",
+        "Lighthouse",
+        "Importhatárok",
+        "Asset-izoláció",
+        "Érvényes HTML",
+        "Fontok"
       ]
     },
     {
       "type": "scene",
-      "id": "develop",
+      "id": "effect",
       "scene": "dither-develop",
       "load": "visible",
       "media": "ink-bloom",
-      "caption": "Pontmintás előhívás: az oldal második jelenete. Egyszerre mindig csak egy jelenet mozog."
+      "caption": "Shader egy fotó fölött. A kódja akkor töltődik be, amikor a szekció fél képernyőnyire ér, és megáll, amikor elhagyod. A számla alatta van.",
+      "meter": true
     },
     {
-      "type": "marquee",
-      "id": "clients",
-      "items": [
-        "Forma Bútorműhely",
-        "Soma Olio",
-        "Tempo Festival"
+      "type": "compare",
+      "id": "chair",
+      "heading": "Egy szék, két stack",
+      "intro": "Ugyanaz a görgetéssel forgatott 3D szekció ugyanazzal a modellel, textúrával, shaderrel és betűkkel, erre a stackre és Next.js-re React Three Fiberrel építve.",
+      "series": [
+        {
+          "label": "Astro + OGL"
+        },
+        {
+          "label": "Next.js + R3F"
+        }
       ],
-      "reverse": true
+      "rows": [
+        {
+          "label": "Első 3D rajzolás",
+          "facts": [
+            "bench-astro-first-draw",
+            "bench-next-first-draw"
+          ]
+        },
+        {
+          "label": "Átvitt JavaScript",
+          "facts": [
+            "bench-astro-js",
+            "bench-next-js"
+          ]
+        },
+        {
+          "label": "A teljes oldal átvitele",
+          "facts": [
+            "bench-astro-total",
+            "bench-next-total"
+          ]
+        },
+        {
+          "label": "Képkocka-intervallum görgetés közben, 95. percentilis",
+          "facts": [
+            "bench-astro-p95-1x",
+            "bench-next-p95-1x"
+          ]
+        }
+      ],
+      "note": "Mindkettő 60 képkocka/másodpercet tartott, és a Next.js kettővel kevesebb kérést küldött. A különbség az, ami betöltődik, mielőtt a modell megjelenhet. Egy gép, labormérések, 2026. december 19.",
+      "more": {
+        "route": "page:benchmarks",
+        "label": "A tesztobjektum és a módszer"
+      }
     },
     {
-      "type": "photograph",
-      "id": "inside",
-      "media": "atelier",
-      "pinned": true
+      "type": "ledger",
+      "id": "values",
+      "heading": "Amihez tartjuk magunkat",
+      "rows": [
+        {
+          "term": "A platform az első",
+          "text": "A HTML és a CSS előbb elvégzi a munkát, mint egy könyvtár. Egy könyvtár pedig előbb jön, mint egy framework.",
+          "proof": "Ezen az oldalon négy effekt 0 bájt JavaScripttel fut",
+          "to": "page:home",
+          "anchor": "what"
+        },
+        {
+          "term": "A fájlok az egyetlen forrás",
+          "text": "A tartalom, a tokenek és a viselkedés fájlok a gitben. Agentek és emberek ugyanazokat a fájlokat szerkesztik, és minden tényt egyszer tárolunk.",
+          "proof": "Minden oldalnak van Markdown ikerpárja ugyanazon az URL-en, .md végződéssel. Minden szám egy fájlban él.",
+          "ref": "code/content/shared/facts.json"
+        },
+        {
+          "term": "Szekciónként fizetsz",
+          "text": "Egy oldal azt a kódot tölti be, amit a szekciói használnak, és akkor, amikor kell. Nehéz kód sosem töltődik be az első megjelenítés előtt.",
+          "proof": "A számlák a kövek és a shader alatt",
+          "to": "page:home",
+          "anchor": "stones",
+          "ref": "code/tests/e2e/isolation.spec.ts"
+        },
+        {
+          "term": "Ellenőrzések, nem ígéretek",
+          "text": "Egy túllépett keret, egy hiányzó fordítás vagy egy megsértett határ elbuktatja a buildet. Minden ellenőrzéshez tartozik egy fixture, amely bizonyítja, hogy elbukik.",
+          "proof": "A fixture-ök listája és a keretek",
+          "ref": "code/tests/fixtures/cases.ts, code/budgets.json"
+        },
+        {
+          "term": "Csak megnevezett igényre lépj feljebb",
+          "text": "A legalacsonyabb fokon kezdj, amely lefedi a feladatot. A feljebb lépéshez olyan ok kell, amelyet valaki leírt.",
+          "proof": "Öt kérdés, hat felállás",
+          "to": "page:home",
+          "anchor": "questions",
+          "ref": "code/docs/decisions/"
+        },
+        {
+          "term": "Maradj cserélhető",
+          "text": "Csak egy mappa tud a build eszközről. A kit build nélkül is fut.",
+          "proof": "A kit build nélkül, és a szék Next.js-ben",
+          "ref": "code/tests/boundary/standalone.html, bench/3d-scroll/next"
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "id": "total",
+      "heading": "Ez az oldal, teljes egészében",
+      "intro": "Ugyanaz a mérő, mint fent, miután minden szekció betölthetett.",
+      "note": "Az első szám nem változott az oldal teteje óta.",
+      "items": [
+        {
+          "label": "Az oldal saját JavaScriptje",
+          "live": "page.js.initial",
+          "fact": "home-js",
+          "budget": "home.js"
+        },
+        {
+          "label": "Szekciók által betöltött JavaScript",
+          "live": "page.js.later",
+          "fact": "home-js-later"
+        },
+        {
+          "label": "Képek",
+          "live": "page.img"
+        },
+        {
+          "label": "Minden együtt",
+          "live": "page.total"
+        },
+        {
+          "label": "Betöltött jelenetek",
+          "live": "scenes.count"
+        },
+        {
+          "label": "Leghosszabb képkocka",
+          "live": "frames.longest"
+        }
+      ]
     },
     {
       "type": "cta",

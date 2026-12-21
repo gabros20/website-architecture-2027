@@ -2,19 +2,19 @@
   "slug": "contact",
   "title": "Contact",
   "seo": {
-    "description": "Contact Paperweight in Budapest to discuss an identity, website or packaging project. Tell us about your plans and timing."
+    "description": "How to start a site from the Paperweight starter, and where to write if you have a question about it."
   },
-  "sourceHash": "233e53bf639e",
+  "sourceHash": "d096b87f535e",
   "sections": [
     {
-      "id": "contact",
       "type": "contact",
-      "heading": "Let’s talk.",
+      "id": "contact",
+      "heading": "Start here.",
       "paragraphs": [
-        "What would you like to make, and when do you need it? Send a sketch or a brief if you have one."
+        "The starter is the code/ folder of the repository. You need Node 24 and pnpm 10.",
+        "Run pnpm install, then pnpm dev. Replace the files in content/ with your own."
       ],
-      "email": "hello@paperweight.example",
-      "address": "Budapest, Hungary"
+      "email": "hello@paperweight.example"
     }
   ]
 }

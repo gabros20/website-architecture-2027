@@ -23,7 +23,9 @@ const { section, locale } = Astro.props;
       <ol class="track" tabindex="0" aria-label={section.heading}>
         {section.steps.map((step, i) => (
           <li class="step">
-            <MediaImage id={step.media} locale={locale} widths={[480, 800, 1200]} sizes="(width < 40rem) 78vw, 34rem" />
+            {step.media
+              ? <MediaImage id={step.media} locale={locale} widths={[480, 800, 1200]} sizes="(width < 40rem) 78vw, 34rem" />
+              : <pre class:list={['code', { cmd: /^(pnpm|git|npx|node) /.test(step.code!) }]} tabindex="0"><code>{step.code}</code></pre>}
             <p class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
             <h3>{step.title}</h3>
             <p class="text">{step.text}</p>
@@ -71,6 +73,11 @@ const { section, locale } = Astro.props;
   }
   .step { flex: 0 0 var(--step-w); scroll-snap-align: start; display: grid; gap: var(--space-2); align-content: start; }
   .step :global(img) { inline-size: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  /* A command or path in place of a photograph: same 3:2 frame, long paths scroll instead of overflowing. */
+  /* A command or path in place of a photograph: set large on the ink surface, wrapping at path separators. */
+  .code { aspect-ratio: 3 / 2; margin: 0; padding: var(--space-6); display: grid; align-content: center; overflow-x: auto; background: var(--color-ink-900); color: var(--color-paper-50); border-radius: var(--radius-sm); font-size: var(--step-1); line-height: 1.25; }
+  .code code { font-family: var(--font-mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .code.cmd code::before { content: "$ "; color: var(--color-mark); }
   .n { margin-block-start: var(--space-2); color: var(--color-text-muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
   h3 { font-size: var(--step-1); letter-spacing: -0.04em; line-height: 1.1; }
   .text { max-inline-size: 36ch; color: var(--color-text-muted); }

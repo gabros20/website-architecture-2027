@@ -9,7 +9,7 @@ const { section, locale } = Astro.props;
 ---
 <section class="page section scene-block">
   <figure>
-    <Scene id={section.scene} load={section.load} media={section.media} locale={locale} />
+    <Scene id={section.scene} load={section.load} media={section.media} locale={locale} meter={section.meter} />
     {section.caption && <figcaption>{section.caption}</figcaption>}
   </figure>
 </section>

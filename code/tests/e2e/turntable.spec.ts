@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { heavyAssets, sample } from './helpers.ts';
+import { heavyAssets, routes, sample } from './helpers.ts';
+
+/** The chair lives on the Benchmarks page (M4, “The test object”). */
+const bench = (locale: string) => routes.entries.find((e) => e.key === 'page:benchmarks' && e.locale === locale)!.path;
 
 const heavy = heavyAssets();
 function chairRequests(page: Page) {
@@ -38,8 +41,7 @@ for (const [locale, width] of [['en', 1280], ['hu', 390]] as const) {
     let unblock!: () => void;
     const gate = new Promise<void>(resolve => { unblock = resolve; });
     await page.route('**/iv/iv.glb', async route => { await gate; await route.continue(); });
-    await page.goto(sample('home', locale).path);
-    await expect(page.locator('.hero site-scene')).toHaveAttribute('data-state', 'ready');
+    await page.goto(bench(locale), { waitUntil: 'networkidle' });
     expect(requests).toEqual([]);
     const scene = await reachChair(page);
     await expect(scene).toHaveAttribute('data-state', 'loading');
@@ -75,7 +77,7 @@ for (const [locale, width] of [['en', 1280], ['hu', 390]] as const) {
 test('reduced motion skips the chair until motion is enabled', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const requests = chairRequests(page);
-  await page.goto('/en/');
+  await page.goto(bench('en'));
   const scene = await reachChair(page);
   await scene.locator('img').evaluate((img: HTMLImageElement) => img.decode());
   await expect(scene.locator('.site-scene__poster')).toHaveCSS('opacity', '1');
@@ -94,7 +96,7 @@ test('WebGL unavailable leaves a legible chair without a long empty scroll', asy
       return type === 'webgl2' ? null : get.call(this, type as '2d');
     };
   });
-  await page.goto('/hu/');
+  await page.goto(bench('hu'));
   const scene = await reachChair(page);
   await expect(scene).toHaveAttribute('data-state', 'error');
   await expect(scene.locator('.site-scene__poster')).toHaveCSS('opacity', '1');
@@ -106,7 +108,7 @@ test('WebGL unavailable leaves a legible chair without a long empty scroll', asy
   expect(requests).toEqual([]);
 });
 
-test('the interaction scene on Forma does not load the chair', async ({ page }) => {
+test('the interaction scene on rung 2 does not load the chair', async ({ page }) => {
   const requests = chairRequests(page);
   await page.goto(sample('case-study').path);
   await page.locator('[data-scene-start]').click();
@@ -118,10 +120,10 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('the chair and caption remain in normal flow', async ({ page }) => {
     const requests = chairRequests(page);
-    await page.goto('/en/');
+    await page.goto(bench('en'));
     const section = page.locator('.turntable');
     await section.scrollIntoViewIfNeeded();
-    await expect(section.getByRole('heading')).toHaveText('Ív by Forma');
+    await expect(section.getByRole('heading')).toHaveText('The test object');
     await expect(section.locator('[data-pin-stage]')).toHaveCSS('position', 'relative');
     await expect(section.locator('.turntable-index')).toBeHidden();
     await section.locator('img').evaluate((img: HTMLImageElement) => img.decode());

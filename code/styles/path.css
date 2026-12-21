@@ -1,0 +1,128 @@
+/*
+ * The `path` section (src/components/sections/Path.astro). In flow by default: the poster, then the steps as an
+ * ordered list. With motion, a pin and a working scene, the stage pins over a long runway, the scene fills it and
+ * the steps sit over it; each step's opacity follows its distance from the camera's stop, computed from the --p
+ * that site-pin writes on the stage. No script beyond the pin and the scene.
+ */
+@layer components {
+  .path {
+    color: var(--color-text);
+    background: var(--color-surface-raised);
+    padding-block: var(--space-section) 0;
+  }
+  .path-head { display: grid; gap: var(--space-3); margin-block-end: var(--space-6); }
+  .path-head h2 { font-size: var(--step-3); }
+  .path-head p { max-inline-size: 38rem; }
+  .path site-scene { --scene-ratio: 16 / 9; background: var(--color-surface-raised); }
+  .path site-scene > div.site-scene__poster img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+  .path-steps {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-6) auto 0;
+    inline-size: min(100% - 2 * var(--space-gutter), var(--measure-page));
+    display: grid;
+    gap: var(--space-4) var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  /* Index and count without inline styles (the CSP forbids them): 3–8 steps, as the schema allows. */
+  .path-steps li:nth-child(1) { --i: 0; }
+  .path-steps li:nth-child(2) { --i: 1; }
+  .path-steps li:nth-child(3) { --i: 2; }
+  .path-steps li:nth-child(4) { --i: 3; }
+  .path-steps li:nth-child(5) { --i: 4; }
+  .path-steps li:nth-child(6) { --i: 5; }
+  .path-steps li:nth-child(7) { --i: 6; }
+  .path-steps li:nth-child(8) { --i: 7; }
+  .path-steps:has(> li:nth-child(3):last-child) { --n: 3; }
+  .path-steps:has(> li:nth-child(4):last-child) { --n: 4; }
+  .path-steps:has(> li:nth-child(5):last-child) { --n: 5; }
+  .path-steps:has(> li:nth-child(6):last-child) { --n: 6; }
+  .path-steps:has(> li:nth-child(7):last-child) { --n: 7; }
+  .path-steps:has(> li:nth-child(8):last-child) { --n: 8; }
+  .path-steps li { display: grid; gap: var(--space-1); align-content: start; min-inline-size: 0; }
+  .path-steps h3 { font-size: var(--step-1); }
+  .path-steps h3 a { color: inherit; text-decoration-thickness: var(--border-thin); text-underline-offset: 0.2em; }
+  .path-steps p { font-size: var(--step--1); }
+  .path-steps .figure {
+    font-variant-numeric: tabular-nums;
+    border-inline-start: var(--border-focus) solid var(--color-mark);
+    padding-inline-start: var(--space-2);
+  }
+  .path-steps li[data-here] h3::after {
+    content: "";
+    display: inline-block;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    margin-inline-start: var(--space-2);
+    border: var(--border-focus) solid currentcolor;
+    border-radius: 50%;
+    vertical-align: 0.1em;
+  }
+  .path-foot { display: grid; gap: var(--space-3); justify-items: start; padding-block: var(--space-6) var(--space-section); }
+  .path-foot .caption { font-size: var(--step--1); color: var(--color-text-muted); max-inline-size: 44rem; }
+  .path-foot site-meter { justify-self: stretch; }
+
+  @supports (height: 1lvh) {
+    @media screen and (prefers-reduced-motion: no-preference) {
+      /* A failed scene (no WebGL 2, a failed load) leaves the base pin's runway behind: collapse it to the flow. */
+      .path site-pin[data-ready]:has(site-scene[data-state="error"]) {
+        block-size: auto;
+
+        & > [data-pin-stage] { position: static; block-size: auto; clip-path: none; }
+      }
+      .path site-pin[data-ready]:not(:has(site-scene[data-state="error"])) {
+        block-size: 400lvh;
+
+        & > [data-pin-stage] { clip-path: none; }
+        & site-scene { position: absolute; inset: 0; aspect-ratio: auto; }
+        & site-scene > div.site-scene__poster { transition: opacity var(--duration-md) var(--ease-out); }
+        & site-scene[data-state="ready"] > div.site-scene__poster { opacity: 0; }
+
+        /* Distance of this step from the camera's stop, in stops: stop 0 is the overview, stop i + 1 is step i. */
+        & .path-steps li {
+          --c: calc((var(--i) + 1) / var(--n));
+          --d: max(calc((var(--p, 0) - var(--c)) * var(--n)), calc((var(--c) - var(--p, 0)) * var(--n)));
+        }
+        & .path-steps {
+          position: absolute;
+          margin: 0;
+          inset: auto var(--space-gutter) var(--space-8);
+          inline-size: auto;
+          display: grid;
+          grid-template-columns: 1fr;
+        }
+        /* Narrow: the steps share one place at the bottom and only the current one shows. */
+        & .path-steps li {
+          grid-area: 1 / 1;
+          opacity: clamp(0, calc(1 - var(--d) * 2.2), 1);
+          background: color-mix(in srgb, var(--color-surface-raised) 88%, transparent);
+          padding: var(--space-3) var(--space-4);
+        }
+        @media (min-width: 60em) {
+          & .path-steps {
+            inset: 50% auto auto var(--space-gutter);
+            transform: translateY(-50%);
+            inline-size: min(26rem, 34%);
+            gap: var(--space-3);
+          }
+          /* The text keeps a clean ground whatever passes behind it. The steps are positioned, so they paint over it. */
+          & .path-steps::before {
+            content: "";
+            position: absolute;
+            inset: -50lvh -8rem -50lvh calc(-1 * var(--space-gutter));
+            background: linear-gradient(to right, var(--color-surface-raised) 62%, transparent);
+            pointer-events: none;
+          }
+          & .path-steps li {
+            grid-area: auto;
+            opacity: max(0.28, calc(1 - var(--d) * 1.4));
+            position: relative;
+            background: none;
+            padding: 0;
+          }
+        }
+      }
+    }
+  }
+}

@@ -136,7 +136,7 @@ export const VARIANTS = {
 };
 
 // Deterministic copy, so every variant lays out the same text.
-const WORDS = 'studio craft motion type grid light paper signal render frame scale rhythm measure column quiet bold story client brand system detail texture colour space tempo'.split(' ');
+const WORDS = 'studio craft motion type grid light paper signal render frame scale rhythm measure column quiet bold story client brand system detail texture colour space poster-wall'.split(' ');
 let seed = 7;
 const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const words = (n) => Array.from({ length: n }, () => WORDS[Math.floor(rand() * WORDS.length)]).join(' ');

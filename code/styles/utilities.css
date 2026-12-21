@@ -1,2 +1,5 @@
 .muted { color: var(--color-text-muted); }
 .eyebrow { font-size: var(--step--1); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-muted); }
+/* The fixed bill under a CSS-only section ("JavaScript for this effect: 0 bytes"); see content/i18n meterNoJs. */
+.meter-line { color: var(--color-text-muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+.section-anchor { display: block; block-size: 0; scroll-margin-block-start: var(--space-8); }

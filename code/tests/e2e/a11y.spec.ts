@@ -49,7 +49,7 @@ test('keyboard: the skip link comes first and focus moves through the page witho
   for (const d of seen.filter((x) => x !== 'body')) expect(d.endsWith(':true'), `visible focus on ${d}`).toBe(true);
 });
 
-test('long Hungarian and German words cannot widen the studio grid at 320px', async ({ page }) => {
+test('long Hungarian and German words cannot widen the home page at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto(one('home', 'hu'));
   await page.evaluate(async () => {

@@ -17,7 +17,8 @@ const { locale, routeKey = 'page:home', routeKind = 'page' } = Astro.props;
   .lang { display: flex; align-items: center; justify-self: end; gap: var(--space-2); text-transform: uppercase; font-size: var(--step--1); }
   .lang > :first-child { order: -1; }
   .lang::before { content: '/'; color: var(--color-text-muted); }
-  a { color: var(--color-text-muted); text-decoration: none; padding-block: var(--space-2); }
+  /* "HU" is narrower than the 24px minimum target (WCAG 2.2 target size): hold the box open. */
+  a { display: inline-block; min-inline-size: var(--space-6); text-align: center; color: var(--color-text-muted); text-decoration: none; padding-block: var(--space-2); }
   a:hover { color: var(--color-text); text-decoration: underline; }
   @container (width < 32rem) { .lang { gap: var(--space-1); } }
   @container (width < 20rem) { .lang span, .lang::before { display: none; } }

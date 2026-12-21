@@ -370,18 +370,43 @@ A route built in development and on preview builds only (`/_specimen`, `noindex`
 - Logical properties (`margin-inline`, `padding-block`) throughout; Hungarian headlines get `hyphens: auto` via `:lang(hu)`.
 - `base.css` handles `prefers-reduced-motion`, `prefers-contrast` and visible focus styles for the whole site.
 - Every image and video has `width` and `height` or an `aspect-ratio`, so nothing shifts when media arrives.
+- **De-emphasis uses the muted colour role, never `opacity`.** Opacity mixes the text into whatever is behind it, and
+  the contrast check in the tokens cannot see the result. In the starter, questions dimmed to 0.55 opacity failed axe.
+- **Anything content can lengthen wraps.** A navigation, a tag list or a row of labels grows when an editor adds an
+  item, so it uses `flex-wrap` and a gap, and the grid around it has a column gap. A logo or icon that is a replaced
+  element (an `<svg>` or `<img>` with a percentage size) in an `fr` column gets a `min-inline-size`: replaced
+  elements count as compressible, and in the starter the logo shrank to 0 px when a fourth nav link arrived. The
+  overflow test runs with the longest real navigation.
 - Lint: stylelint blocks hex and functional colours, `px` units, raw spacing, raw font sizes and raw z-index values outside the generated token files; `!important` and the 1 px visually-hidden clip only in `styles/overrides.css`. It reads the `<style>` blocks of `.astro` files through `postcss-html`.
 - Budget: the CSS every page loads (reset, tokens, base) stays under 10 KB brotli. Measured in the starter: 2.4 KB.
 
 **Fonts**
 
-- Self-hosted through Astro's Fonts API, which subsets and preloads fonts and generates fallback metrics to avoid layout shift. With `fontProviders.npm({ remote: false })` it reads `@fontsource-variable/*` packages from `node_modules`, so builds need no font network access.
-- Subsets: `latin` plus `latin-ext`. ő, Ő, ű and Ű are in `latin-ext`, so Hungarian pages need both files. `pnpm fonts:check` opens every built WOFF2 with fontkit and fails if the files of a family, by their `unicode-range`, miss any of áéíóöőúüű (both cases), „ ” “ ’ – — or …. Display typefaces are checked before the design is signed off.
-- Only the headline font is preloaded, and only on pages whose first screen uses it. In the starter that is Inter (variable). Only its `latin` file is preloaded (47 KB), through `<Font preload={[{ subset: 'latin' }]}>`. That file covers English and most Hungarian letters. `latin-ext` (ő, ű) loads as soon as text uses it.
+- Self-hosted through Astro's Fonts API with the local provider (`fontProviders.local()`), which writes the
+  `@font-face` rules, hashes the files and generates fallback metrics to avoid layout shift. The files come from
+  `@fontsource-variable/*` packages in `node_modules` plus files in the repository, so builds need no font network
+  access.
+- **Three faces per family, by `unicode-range`:** Fontsource's `latin`, Fontsource's `latin-ext`, and a file cut
+  for the letters the source language needs beyond `latin`. For Hungarian that is ő, Ő, ű and Ű (U+0150–0151,
+  U+0170–0171): about 2 KB per family, cut from the `latin-ext` file by `pnpm fonts:hu` (fonttools `pyftsubset`,
+  all layout features kept), stored in `src/assets/fonts/`. Where ranges overlap, the browser uses the face declared
+  last, so a Hungarian page fetches `latin` and the 2 KB file, and `latin-ext` loads only for other letters (decision
+  0012). Before it, Hungarian pages fetched `latin-ext` for four letters: 86 KB for Inter and 34 KB for Fraunces.
+- **Declare `latin` first.** Astro measures the fallback font's `size-adjust` from the first face's file. With
+  `latin-ext` first it computed 134% instead of 107%, and the Hungarian home shifted by 0.14 when the font arrived.
+- `pnpm fonts:check` opens every built WOFF2 with fontkit and fails if the files of a family, by their
+  `unicode-range`, miss any of áéíóöőúüű (both cases), „ ” “ ’ – — or …. Display typefaces are checked before the
+  design is signed off. A new source language gets its own small file and its own entry in that list.
+- **Only the headline font's `latin` file is preloaded,** and only on pages whose first screen uses it (Inter in
+  the starter, 47 KB). The layout writes the `<link rel="preload">` from Astro's `fontData`: faces from the local
+  provider carry no subset name, so `<Font preload={[{ subset: 'latin' }]}>` matches nothing and silently preloads
+  nothing.
 - Measured on the home pages (Lighthouse, simulated mobile, median of five):
-  - **Both files preloaded** (130 KB): the fonts competed with the LCP image.
-  - **`latin` only:** LCP 1.88 s.
+  - **Both Fontsource files preloaded** (130 KB): the fonts competed with the LCP image.
+  - **`latin` preloaded, `latin-ext` on demand:** LCP 1.88 s, about 2.0 s on the Hungarian home in later runs.
   - **No preload:** the same LCP, and the Hungarian CLS rose from 0 to 0.016.
+  - **`latin` preloaded plus the 2 KB Hungarian file** (with the changes in Performance below): LCP 1.58 s on both
+    home pages, CLS 0.
 
 ## Runtime: elements, motion, scenes and engines
 
@@ -397,6 +422,11 @@ Behaviour is plain JavaScript in light-DOM custom elements, all motion runs on o
 - State that CSS and tests need is exposed as attributes (`data-state="loading|ready|error"`, `data-playing`, `data-pending`, `data-revealed`), never by reaching into the module.
 - **An element never hides what someone may have seen.** `site-reveal` decides after the page has arrived (see **Arrival**): on screen or above it, it stays as it is; entirely below the viewport, it hides there (`data-pending`) and reveals once when scrolled to (`data-revealed`). Nothing is hidden before JavaScript runs, so no failsafe is needed. Elements that start playing because the page appeared (reveals, `visible`-tier scenes) await `arrival()` from `motion/arrival.js`, which also covers prerendering: a prerendered page arrives only on activation.
 - Imported only by the `.astro` component that renders it, so a page loads an element's script only if it uses it. Guideline: under 150 lines per element.
+- **One copy per page.** Astro emits a component's `<script>` once per page, but two components that each import the
+  same element produce two scripts. When several section components need one element, its import lives in a
+  script-only component (`src/components/scripts/RevealScript.astro`) that each of them renders. In the starter,
+  home loaded eight module scripts, several with the same contents, before this; Lighthouse counted every one of
+  them in the simulated LCP.
 
 **Motion**
 
@@ -405,6 +435,11 @@ Behaviour is plain JavaScript in light-DOM custom elements, all motion runs on o
 - **One thing animates a page's arrival:** the view transition, or the page's entrances after the transition has finished, never both at once. The starter's work-index heading faded up underneath the 250 ms root cross-fade on every link navigation, and a refresh had only the fade-up; that overlap is what read as "it animates twice", though every element animated once.
 - **The decision is made before the first frame**, by `motion/gate.js`: a classic script with no imports, written inline as the first script in `<head>` (right after the CSP; hashed in it, `lib/motion-gate.ts`). It sets on `<html>`: `data-motion` (unless reduced motion), `data-arrival` (`load`, `site` or `history`, from `navigation.activation` with a navigation-timing fallback), `data-arrival-static` when this arrival shows the page at rest, and `data-arrived` once the page is shown and any view transition has finished (`pagereveal` → `viewTransition.finished`; a 3 s timeout after the page is shown so nothing stays held). It exposes the same as `window.siteMotion`, read through `motion/arrival.js`.
 - **Entrances are CSS, written into the HTML.** Content in the first screen carries `data-enter="rise|fade|scale|words"` and `data-enter-order="0"–"5"` (120 ms steps). Under `html[data-motion]` it is held at its first keyframe from the very first frame (`animation-play-state: paused`, so a transition's snapshot shows it hidden) and runs on `data-arrived` (`styles/motion.css`). Headings that rise word by word are split at build time (`SplitWords.astro`: real spaces between `<span class="word">`s, 45 ms apart), so nothing waits for JavaScript to split them and they read as normal text. If the module scripts fail, the entrances still run; without JavaScript or with reduced motion nothing is hidden.
+  **Nothing that can be the page's largest paint starts at opacity 0.** Chrome records an element for Largest
+  Contentful Paint only once it is visible, so a heading held at 0 reports its LCP after the whole cascade, and the
+  simulation then counts every request made in between. Split words start at 0.25 opacity and rise; `fade`, `rise`
+  and `scale` (from 0) are for eyebrows, ledes and other content smaller than the heading or image. In the starter, two
+  pages whose heading was the largest element went from 0.9 to 2.2–2.6 s LCP because of this.
 - **Two arrival modes**, set in `content/site.json` (`motion.arrival`) and written to `<html data-arrival-mode>`:
   - `leave-enter` (default): on a link within the site, the old page fades out over the new one (`::view-transition-old(root)`, 420 ms), whose entrances are held; they run when the transition has finished.
   - `crossfade`: the browser's cross-fade alone; a link within the site shows the new page at rest (`data-arrival-static`), and entrances play only on a fresh visit or reload.
@@ -431,7 +466,7 @@ Every byte belongs to one of four tiers, and the tier is visible in the code.
 | --- | --- | --- |
 | Shell | Shared CSS (reset, tokens, base), truly common behaviour | No scene code, no vendor preloads, no engine `modulepreload` |
 | Page | The page's HTML, its components' CSS and small element scripts | The first view is complete and usable without JavaScript |
-| Near viewport | Scenes with `load="visible"`: imported when their section is within half a screen of the viewport and the browser is idle | Never before first paint, never while the page is being prerendered, nothing beyond the margin |
+| Near viewport | Scenes with `load="visible"`: imported when their section is within half a screen of the viewport, the scene's own poster has painted, and the browser is idle | Never before first paint or before the poster, never while the page is being prerendered, nothing beyond the margin |
 | On interaction | Scenes with `load="interaction"`: imported only after a named button press | Until pressed, only the poster and the button exist; zero engine bytes |
 
 Conditional markup alone does not isolate assets: bundlers hoist shared chunks and add `modulepreload` hints. So scenes are imported only through dynamic `import()` inside a guarded loader, there is no barrel module that statically imports several scenes or engines, and shared layouts never import a heavy package at the top level. CI proves it in three ways:
@@ -481,7 +516,7 @@ interface SceneInstance {
 `<site-scene scene="ink-reveal" load="visible" data-assets='{"image":"/_astro/…"}'>`, with the poster `<picture>`, the start button and a `role="status"` line as children in the HTML, behaves the same for every scene:
 
 1. The poster image and any meaningful text are in the HTML, so the first paint never waits for a scene. Decorative canvases are `aria-hidden`; an interactive scene provides equivalent content and real DOM controls.
-2. It loads according to its tier (`visible` or `interaction`), checks reduced motion and capabilities (WebGL 2, memory hints) first, and keeps the poster if the browser can't run it.
+2. It loads according to its tier (`visible` or `interaction`), checks reduced motion and capabilities (WebGL 2, memory hints) first, and keeps the poster if the browser can't run it. A `visible` scene waits until its poster has loaded (or failed) and a frame has been presented before it asks for idle time and imports its code: the picture comes first, and scene code stays out of the window in which the first screen is measured. On the starter's home, the hero scene started loading before its own poster had painted.
 3. Duplicate loads are guarded; after every `await` the loader checks the abort signal and stops if the element was removed. A partially initialised scene is disposed.
 4. The canvas is revealed only after `mount` resolves on the first valid frame; until then the poster stays. On error or WebGL context loss the poster comes back, controls are restored, and an interactive scene offers a retry.
 5. It pauses when off-screen or when the tab is hidden, and resumes on return. On `pagehide` it pauses; on `pageshow` from the back-forward cache it resumes without mounting a second instance. Repeated activation or navigation never multiplies canvases, listeners or loops.
@@ -548,16 +583,29 @@ Every page template must meet its budgets in CI; a page over budget fails the bu
 | Lighthouse performance | ≥ 95; ≥ 90 on templates with a scene in the first screen | Lighthouse CI, median of five cold runs |
 | Lighthouse accessibility / SEO | 100 / ≥ 95 | Lighthouse CI |
 
-**Measured in the starter** (21 December 2026, Astro 7.5.2, Lighthouse 13.9, simulated mobile, median of five runs, served with brotli like a CDN):
+**Measured in the starter** (21 December 2026, after it was rebuilt as its own demo site with nineteen section types and six scenes; Astro 7.5.2, Lighthouse 13.9, simulated mobile, median of five runs, served with brotli like a CDN):
 
-- **JavaScript before interaction:** 5.6 KB on home, 4.2 KB on case studies, 1.7 KB on content pages, 1 KB on contact and 404.
-- **JavaScript reached later:** 44.8 KB for the shared motion runtime, plus 13.7–15.5 KB per scene once it activates.
-- **CSS:** 3.6 KB on every page, 8.5 KB per page.
-- **First image:** at most 50.8 KB AVIF.
-- **Lighthouse:** performance 99–100, accessibility, best practices and SEO 100 on every template.
-- **Timings:** LCP 0.9–1.88 s, TBT ≤ 15 ms, CLS ≤ 0.002.
+- **JavaScript before interaction:** 8.1 KB on home, 7.4 KB on Benchmarks, 6.7 KB on the case study with a scene, 1.6 KB on the other case studies, 1 KB on contact and 404.
+- **JavaScript reached later:** 47.5 KB on home for the shared motion runtime and the meter, plus 13.8–15.2 KB per scene once it activates.
+- **CSS:** 3.7 KB on every page, 11.4 KB per page at most.
+- **First image:** at most 50.3 KB AVIF.
+- **Lighthouse:** performance, accessibility, best practices and SEO 100 on every audited page.
+- **Timings:** LCP 1.58 s on home, about 0.9 s elsewhere; TBT 0; CLS 0.
 
-Details in Appendix A. The budgets stay as they are; only the home LCP is close to its limit.
+Details in Appendix A. The budgets stay as they are.
+
+**What decides the lab LCP.** Lighthouse does not report the LCP it observed: it simulates a slow phone from the
+trace (Lantern), and every request that started before the observed LCP counts against it. So the levers are less
+"make the image smaller" than "make the largest element paint early, and start nothing else before it":
+
+- The element that can be the LCP is visible from its first frame (see **Arrival**: never opacity 0).
+- Nothing optional starts before it: scene code waits for its poster (**Scenes**), each shared script loads once
+  (**Custom elements**), and font files that the first screen does not need are not fetched (**Fonts**).
+- The first image is `fetchpriority="high"`, eager and `decoding="sync"`, so its paint does not wait for an async decode.
+- Measure as a CDN serves: compressed, and warm. The starter's `scripts/serve.ts` compresses each file on first
+  request, so the first Lighthouse run per URL sees about 60 ms of server time, and the simulation scales it up.
+
+In the starter these four changes moved the home LCP from 1.88–2.03 s to 1.58 s, with the same 50.3 KB hero image.
 
 The budget report lists, per page, JavaScript before interaction, JavaScript reachable later by dynamic import (near viewport, on interaction), CSS, preloaded fonts and the first-screen image; WASM, video and models are added when a page has them. It follows each page's module scripts through their static imports in `dist/`. Vite writes dynamic imports with template literals (``import(`./x.js`)``), so the parser must accept backticks. The starter's first version reported "0 KB later" everywhere until it did. Pull requests show the change against `dev`. Lighthouse runs record the tool version, throttling and the spread across runs.
 
@@ -579,7 +627,11 @@ A repeatable 10-second scroll on an iPhone with Safari and a mid-range Android p
 - Canvases are `aria-hidden`; any meaning they carry is also in the HTML next to them. Auto-moving content longer than five seconds can be paused.
 - Every interactive element is reachable by keyboard with a visible focus style; hover effects never hide focus; focus is never trapped.
 - Split headings keep real spaces between word spans and split only into words, so screen readers read them as normal text; anything split finer uses SplitText's screen-reader handling.
-- Colour pairs in semantic tokens are checked for 4.5:1 contrast in CI.
+- Colour pairs in semantic tokens are checked for 4.5:1 contrast in CI. Text that is dimmed or partly faded (a
+  starting state, a question not yet reached) is checked as it is shown. The axe run uses reduced motion and never sees a starting state, so Lighthouse CI
+  (motion on) and a contrast test in `motion.spec.ts` cover those, and dimming uses the muted role (**CSS architecture**).
+- Small links and buttons have a target of at least 24 × 24 CSS pixels, or enough space around them (WCAG 2.5.8). In
+  the starter the two-letter language link failed it until it got a minimum width.
 - Alt text is required per language for published media (schema check); videos with speech have captions.
 - Each page declares its `lang`; language twins link to each other.
 - Pages work at 320 px wide and at 200% zoom without clipped translations, and no width scrolls sideways: the test checks 320, 768, 1280 and 1920 px. In the starter, 320 px alone missed full-bleed media that overflowed on desktop only. Reading order follows the visual order.
@@ -713,8 +765,14 @@ export default defineConfig({
       scriptDirective: { hashes: [speculationHash] }, // typed as `sha256-${string}`
     },
   },
-  fonts: [{ name: 'Inter Variable', cssVariable: '--font-inter', provider: fontProviders.npm({ remote: false }),
-            options: { package: '@fontsource-variable/inter' }, weights: ['100 900'], subsets: ['latin', 'latin-ext'] },
+  // three faces per family (Design system, Fonts; decision 0012); latin first, because the fallback is sized from it
+  fonts: [{ name: 'Inter Variable', cssVariable: '--font-inter', provider: fontProviders.local(),
+            options: { variants: [
+              { weight: '100 900', style: 'normal', src: ['@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'], unicodeRange: LATIN },
+              { weight: '100 900', style: 'normal', src: ['@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2'], unicodeRange: LATIN_EXT },
+              { weight: '100 900', style: 'normal', src: ['./src/assets/fonts/inter-hu-wght-normal.woff2'], unicodeRange: ['U+0150-0151', 'U+0170-0171'] },
+            ] },
+            fallbacks: ['system-ui', 'sans-serif'] },
           /* the display font the same way */],
   markdown: {
     processor: satteri({
@@ -859,7 +917,13 @@ Initial records:
 
 ## Test fixtures: proving the checks work
 
-A check that never fails proves nothing. `tests/fixtures/cases.ts` describes each case as one small edit to a copy of the project (in `.fixtures-tmp/<case>/`, with `node_modules` linked), the narrowest command that must catch it, and the message it must print. `pnpm test:fixtures` runs them all; the starter has 31, and the whole suite takes under a minute including three builds.
+A check that never fails proves nothing. `tests/fixtures/cases.ts` describes each case as one small edit to a copy of the project (in `.fixtures-tmp/<case>/`, with `node_modules` linked), the narrowest command that must catch it, and the message it must print. `pnpm test:fixtures` runs them all; the starter has 32, and the whole suite takes under a minute including three builds.
+
+**A fixture edits structure, not wording.** It finds its place by a component tag (`<Scene `), a frontmatter key, a
+file the schema requires or a test's name, and copies an existing entry when it needs one of its own, rather than
+searching for a sentence of sample copy. When the starter's content was replaced, thirteen fixtures had to be rewritten
+because the case study, the component or the sentence they edited was gone; until then they tested the sample copy,
+not the checks.
 
 | Fixture | Must fail with |
 | --- | --- |
@@ -903,7 +967,15 @@ And the behaviour tests that run on every build:
 
 ## The starter (`code/`)
 
-The starter is the system in miniature, built before any real client content moves. It uses fictional content (the "Forma" identity project as the sample case study) so it can be shared and reused for other studio sites on rung 2.
+The starter is the system in miniature, built before any real client content moves.
+
+**Since 21 December 2026 the starter's site explains the starter itself** (decision 0011, design in
+`docs/dogfood/IA.md`): the complexity ladder from one HTML file to a full-stack framework as six case studies, how
+it works, the benchmarks, and a contact page. Every number it prints comes from `content/shared/facts.json` (checked
+against the build) or is measured in the reader's browser by `<site-meter>`. It adds six section types (`ledger`,
+`figures`, `compare`, `multiply`, `ladder`, `path`) and a sixth scene (`stepping-stones`) to what is listed below;
+the hero, the type and the logo are unchanged. The list below describes the first version, a fictional studio site
+(the "Forma" identity project as the sample case study), and its pages and case studies were replaced.
 
 **What it contains** (21 December 2026)
 
@@ -1070,6 +1142,22 @@ Next.js framework JavaScript downloaded by the test page: 116,489 bytes brotli (
 
 These are lab figures with sample content. The rebuild re-measures with real content.
 
+**Re-measured on the rebuilt starter site** (21 December 2026, later the same day: nineteen section types, six
+scenes, the meter; same tools and server)
+
+| Page | JS before interaction | CSS | First image | Perf. | FCP | LCP | TBT | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/hu/`, `/en/` (home) | 8.1 KB | 11.4 KB | 50.3 KB | 100 | 0.90 s | 1.58 s | 0 | 0 |
+| case study with a scene (`vanilla-es-astro`) | 6.7 KB | – | – | 100 | 0.90 s | 0.90 s | 0 | 0 |
+| Benchmarks (`meresek`) | 7.4 KB | – | – | 100 | 0.90 s | 0.90 s | 0 | 0 |
+| other case studies | 1.6 KB | – | – | – | – | – | – | – |
+| contact | 1 KB | – | – | 100 | 0.90 s | 0.90 s | 0 | 0 |
+
+- Accessibility, best practices and SEO were 100 on every audited page. Six URLs are audited; a dash means not recorded.
+- Each scene adds 13.8–15.2 KB when it activates; nothing loads before its poster has painted.
+- **The first run of this site failed LCP on three pages** (2.03, 2.18 and 2.55 s). The fixes, none of which touched an
+  image, are listed under "What decides the lab LCP" in the budgets section and in Appendix D.
+
 **The first measurement** (17 December 2026, before the section library grew, with Fraunces preloaded in both subsets): JavaScript before interaction was 29.9 KB on home and 0 on contact; LCP 0.9–1.65 s; Lighthouse 100 on every template. That run used an uncompressed local server; re-measured with compression and five more motion sections, the figures above replace it.
 
 **Browser support for the platform features this architecture relies on** (web-features 3.50.0; first supporting version)
@@ -1140,6 +1228,7 @@ gsap.ticker.lagSmoothing(0);                                   // no drift in sc
 
 - `security.csp.scriptDirective.hashes` takes strings typed `` `sha256-${string}` ``, so the config computes the speculation-rules hash from the same string the layout writes (`lib/speculation.ts`).
 - `fontProviders.npm({ remote: false })` reads fonts from installed packages; `<Font cssVariable="…" preload />` writes the `@font-face` CSS and preload links, and Astro hashes that inline CSS for the CSP.
+- `fontProviders.local()` (used since decision 0012) takes `options.variants`: each with `weight`, `style`, `src` and `unicodeRange`. Its types want non-empty tuples (`[Variant, ...Variant[]]`, `[string, ...string[]]`), so arrays built with `.map` need a tuple type or `astro check` fails. Its faces carry no subset name, so `<Font preload={[{ subset }]}>` matches nothing; read the URL from `fontData['--font-…'][0].src[0].url` (`astro:assets`) and write the `<link rel="preload">` yourself. The fallback's `size-adjust` is measured from the first variant's file.
 - `<Picture>` accepts either an imported image or a remote URL with `width` and `height`; TypeScript needs the two cases as separate branches.
 - `astro dev` detaches and keeps running; `astro dev stop|status|logs` manage it.
 - Vite emits dynamic imports as template literals (``import(`./chunk.js`)``).
@@ -1271,6 +1360,24 @@ Findings from a full local pipeline run, Lighthouse served like a CDN, a review 
 | Release mode rejects a placeholder `origin` | Content (rules) | Canonical links, sitemaps and `llms.txt` pointed at `starter.example` (fixture `placeholder-origin`) |
 | `site-scene` claims its loading state before awaiting arrival | Runtime (scenes) | Two triggers during the wait could mount two scenes |
 | The ladder section shows how to move to Astro with islands, or to Next.js, without lock-in | Complexity ladder | So a move costs only what the table names |
+
+**Learned while rebuilding the starter as its own demo site** (21 December 2026, decisions 0011 and 0012)
+
+| Change | Section | Why |
+| --- | --- | --- |
+| Nothing that can be the LCP starts at opacity 0; split words start at 0.25 | Runtime (arrival), budgets | Chrome records an invisible element's LCP only once it shows: two pages went from 0.9 to 2.2–2.6 s |
+| Lab LCP is about what starts before the largest paint, not only its size | Budgets | Lantern counts every request started before the observed LCP; the home LCP fell from about 2.0 to 1.58 s with the same image |
+| A `visible` scene waits for its poster to paint | Runtime (scenes, loading tiers), engine contract | The hero scene's code started before its own poster had painted |
+| One copy of a shared element script per page, through a script-only component | Runtime (elements) | Home loaded eight module scripts, several of them identical |
+| A 2 KB font file for the source language's extra letters | Design system (fonts), decision 0012 | Hungarian pages fetched 120 KB of `latin-ext` for ő and ű |
+| `latin` is declared before `latin-ext` | Design system (fonts) | Astro sizes the fallback from the first face: wrong order, CLS 0.14 |
+| The font preload is written from `fontData` | Design system (fonts) | Local faces carry no subset name, so the subset preload matched nothing |
+| De-emphasis uses the muted colour role, never opacity | Design system (CSS), accessibility | Questions at 0.55 opacity failed axe contrast |
+| Anything content can lengthen wraps; replaced logos get a minimum width; the header grid has a column gap | Design system (CSS), accessibility | A fourth nav link collapsed the logo to 0 px at 320 px, and at 375 px the last link touched the language switch |
+| Small targets are at least 24 × 24 px | Accessibility | The two-letter language link failed WCAG 2.5.8 |
+| Fixtures edit structure, not sample sentences | Test fixtures | Replacing the content broke thirteen fixtures |
+| Printed numbers are re-measured after every code change | Starter (decision 0011) | Waiting for the poster alone moved the home JavaScript from 8 to 8.1 KB; `check-facts --built` in `test:site` caught it |
+| Local font provider options are non-empty tuples | Appendix B | `variants`, `src` and `unicodeRange` typed as plain arrays fail `astro check` |
 
 **Still open:**
 

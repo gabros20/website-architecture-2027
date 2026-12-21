@@ -1,0 +1,35 @@
+---
+slug: full-stack-framework
+title: "Full-stack framework"
+summary: "5. fok. A Next.js, a SvelteKit, a Nuxt és társaik. Kérésenkénti szerveroldali renderelés, fiókok és adatbázis, élő adatokat mutató nyilvános oldalakhoz."
+seo:
+  description: "A komplexitási létra 5. foka: full-stack framework. Mit ad hozzá, mennyit fizet érte minden oldal, és mit mértünk a Next.js-szel."
+---
+
+## Mit ad hozzá
+
+Egy szervert, amely minden kérést renderel, tudja, ki van bejelentkezve, és adatbázisba ír.
+
+## Mibe kerül
+
+A framework és a routere minden oldalon betöltődik. A Next.js tesztoldalunk brotli után 114 KB framework JavaScriptet küldött. Kicsomagolva ez 449 KB, amelyet a böngészőnek fel kellett dolgoznia, mielőtt a saját kódunkból bármi lefutott.
+
+Ugyanaz a görgetéssel forgatott 3D szekció Next.js-ben, React Three Fiberrel 367,5 KiB JavaScriptet vitt át, ezen a stacken 43,9 KiB-ot. Az első 3D rajzolás 802 ms-nál történt, szemben a 148 ms-mal. A görgetés mindkettőn ugyanolyan sima volt.
+
+## Mikor használd
+
+A terméknek fiókjai, fizetése vagy élő adatokat mutató nyilvános oldalai vannak.
+
+## Mikor lépj feljebb
+
+Ez a csúcs. Lépj lejjebb, ha kiderül, hogy egy oldalnak nincs szüksége a frameworkre: a tartalmát és a kitet megtartja.
+
+## Mit viszel magaddal
+
+Mindent a `src/` mappán kívül: a tartalmat, a sémákat, az útvonaltérképet, a tokeneket, a CSS-t, az elementeket és a jeleneteket. Az Astro CSP-hashelését, képfeldolgozását és font-subsettingjét pótolni kell.
+
+## Ebben a repositoryban
+
+A `bench/3d-scroll/next` változtatás nélkül futtatja a starter székes szekcióját egy Next.js alkalmazásban.
+
+Források: a specifikáció A függeléke, a `docs/benchmarks/3d-scroll.md` és a specifikáció „Climbing the ladder without lock-in” fejezete.

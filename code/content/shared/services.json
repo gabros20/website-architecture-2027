@@ -1,32 +1,3 @@
 {
-  "items": [
-    {
-      "id": "identity",
-      "name": {
-        "hu": "Arculat",
-        "en": "Identity"
-      }
-    },
-    {
-      "id": "web",
-      "name": {
-        "hu": "Weboldal",
-        "en": "Website"
-      }
-    },
-    {
-      "id": "motion",
-      "name": {
-        "hu": "Mozgókép",
-        "en": "Motion"
-      }
-    },
-    {
-      "id": "packaging",
-      "name": {
-        "hu": "Csomagolás",
-        "en": "Packaging"
-      }
-    }
-  ]
+  "items": []
 }

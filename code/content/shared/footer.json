@@ -1,21 +1,28 @@
 {
   "note": {
-    "hu": "© Paperweight, Budapest",
-    "en": "© Paperweight, Budapest"
+    "hu": "Paperweight. Starter statikus, agentek által szerkeszthető weboldalakhoz.",
+    "en": "Paperweight. A starter for static, agent-editable websites."
   },
   "links": [
     {
       "route": "page:work",
       "label": {
-        "hu": "Munkák",
-        "en": "Work"
+        "hu": "Létra",
+        "en": "Ladder"
       }
     },
     {
-      "route": "page:studio",
+      "route": "page:how",
       "label": {
-        "hu": "Stúdió",
-        "en": "Studio"
+        "hu": "Működés",
+        "en": "How it works"
+      }
+    },
+    {
+      "route": "page:benchmarks",
+      "label": {
+        "hu": "Mérések",
+        "en": "Benchmarks"
       }
     },
     {

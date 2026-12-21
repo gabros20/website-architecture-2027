@@ -1,0 +1,40 @@
+{
+  "rung": 4,
+  "facts": [
+    {
+      "label": {
+        "hu": "Fok",
+        "en": "Rung"
+      },
+      "value": {
+        "hu": "4",
+        "en": "4"
+      }
+    },
+    {
+      "label": {
+        "hu": "Elküldött framework JavaScript",
+        "en": "Framework JavaScript sent"
+      },
+      "value": {
+        "hu": "A framework, minden képernyőn",
+        "en": "The framework, on every screen"
+      }
+    },
+    {
+      "label": {
+        "hu": "Mit ad hozzá",
+        "en": "Adds"
+      },
+      "value": {
+        "hu": "Kliensoldali routing és állapot",
+        "en": "Client routing and state"
+      }
+    }
+  ],
+  "theme": "paper",
+  "featured": false,
+  "order": 4,
+  "status": "published",
+  "sourceLocale": "hu"
+}

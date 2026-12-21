@@ -4,15 +4,19 @@
 // "poster": null draws its subject itself: its poster is the markup passed in the default slot.
 import { getImage } from 'astro:assets';
 import MediaImage from './MediaImage.astro';
+import SceneMeter from './SceneMeter.astro';
 import { imageSource } from '../lib/images.ts';
 import { t } from '../lib/site.ts';
 import '../../elements/site-scene.css';
 
 // toggle={false}: no pause button, for a scene that never moves on its own (it answers the pointer only).
-interface Props { id: string; load: 'visible' | 'interaction'; media?: string; locale: string; eager?: boolean; light?: boolean; toggle?: boolean }
-const { id, load, media, locale, eager = false, light = false, toggle = true } = Astro.props;
+// meter: print the scene's bill right under it (SceneMeter, elements/site-meter.js). A scene inside a pinned or
+// clipped stage passes `domId` instead and renders its own <SceneMeter target={domId}> outside the stage.
+interface Props { id: string; load: 'visible' | 'interaction'; media?: string; locale: string; eager?: boolean; light?: boolean; toggle?: boolean; meter?: boolean; domId?: string }
+const { id, load, media, locale, eager = false, light = false, toggle = true, meter = false } = Astro.props;
+const domId = Astro.props.domId ?? (meter ? `scene-${id}-${load}` : undefined);
 
-const manifests = import.meta.glob<{ default: { poster: string | null; files?: Record<string, string>; assets: Record<string, string> } }>('/scenes/*/scene.json', { eager: true });
+const manifests = import.meta.glob<{ default: { poster: string | null; files?: Record<string, string>; assets: Record<string, string>; stats?: boolean } }>('/scenes/*/scene.json', { eager: true });
 const scene = manifests[`/scenes/${id}/scene.json`]?.default;
 if (!scene) throw new Error(`Unknown scene "${id}"`);
 const assetIds = { ...scene.assets, ...(media ? { image: media } : {}) };
@@ -24,6 +28,7 @@ for (const [name, mediaId] of Object.entries(assetIds)) {
 const poster = media ?? scene.poster;
 ---
 <site-scene
+  id={domId}
   scene={id}
   data-light={light || undefined}
   load={load}
@@ -43,6 +48,7 @@ const poster = media ?? scene.poster;
   </button>}
   <p data-scene-status role="status"></p>
 </site-scene>
+{meter && domId && <SceneMeter id={id} target={domId} locale={locale} stats={scene.stats ?? false} />}
 
 <script>
   import '../../elements/site-scene.js';

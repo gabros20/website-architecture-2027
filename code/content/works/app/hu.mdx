@@ -1,0 +1,35 @@
+---
+slug: framework-app
+title: "Framework app"
+summary: "4. fok. Kliensoldali alkalmazás routinggal és állapottal, bejelentkezés mögött. A framework minden képernyőn fut, a keresők pedig nem számítanak."
+seo:
+  description: "A komplexitási létra 4. foka: Vite-tal épített framework app eszközökhöz és dashboardokhoz bejelentkezés mögött, ahol a keresés nem számít."
+---
+
+## Mit ad hozzá
+
+Kliensoldali routert és képernyők között megosztott állapotot. A szerver adatot küld, az oldalt a böngésző építi fel.
+
+## Mibe kerül
+
+A framework és az alkalmazásod kódja betöltődik, mielőtt az első képernyő működne. Csak a React és a React DOM 58,0 KB.
+
+Ebben a repositoryban nem mértünk alkalmazást ezen a fokon.
+
+## Mikor használd
+
+A termék belső eszköz, dashboard vagy böngészőben futó szerkesztő, bejelentkezés mögött.
+
+## Mikor lépj feljebb
+
+Ha nyilvános oldalaknak is ugyanazok az adatok kellenek, vagy ha a módosításoknak szerveren kell futniuk. Az az 5. fok.
+
+## Mit viszel magaddal
+
+A tokeneket, a CSS-t és a jeleneteket. A jelenetek egy refből mountolódnak, és egy effect cleanupjában szabadulnak fel, ugyanazon a szerződésen keresztül.
+
+## Ebben a repositoryban
+
+Nem tartozik ide. Külön projekt lenne a saját aldomainjén. A marketingoldal maradhat a 2. fokon.
+
+Források: a specifikáció „Choosing a setup: the complexity ladder” fejezete és A függeléke („Library sizes”).

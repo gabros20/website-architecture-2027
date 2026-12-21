@@ -1,0 +1,83 @@
+---
+// The same measure side by side: one bar per series, each row on its own scale (SVG rect widths in %), with the
+// numbers in a table for assistive technology. Plain HTML and CSS, no script. Values come from facts, never typed.
+import { content, routes } from '../../lib/site.ts';
+import { pathFor } from '../../../lib/routes.ts';
+import { resolveFact } from '../../../lib/facts.ts';
+import type { Section } from '../../../schema/page.ts';
+
+interface Props { section: Extract<Section, { type: 'compare' }>; locale: string }
+const { section, locale } = Astro.props;
+const rows = section.rows.map((row) => {
+  const cells = row.facts.map((id) => resolveFact(content, id, locale));
+  const max = Math.max(...cells.map((c) => c.value));
+  // A bar is at least a hairline wide so a small number never vanishes; zero stays empty.
+  return { label: row.label, cells: cells.map((c) => ({ ...c, pct: max > 0 && c.value > 0 ? Math.max(0.6, Math.round((c.value / max) * 1000) / 10) : 0 })) };
+});
+---
+<section class="compare page section">
+  <div class="head">
+    <h2>{section.heading}</h2>
+    {section.intro && <p>{section.intro}</p>}
+  </div>
+  <ul class="rows" aria-hidden="true">
+    {rows.map((row) => (
+      <li class="row">
+        <p class="label">{row.label}</p>
+        <div class="lines">
+          {row.cells.map((c, i) => (
+            <div class="line" data-series={i}>
+              <span class="series">{section.series[i].label}</span>
+              <svg viewBox="0 0 100 4" preserveAspectRatio="none" focusable="false">
+                <rect class="track" width="100" height="4" />
+                <rect class="bar" width={c.pct} height="4" />
+              </svg>
+              <span class="num">{c.text}{c.unit && ` ${c.unit}`}</span>
+            </div>
+          ))}
+        </div>
+      </li>
+    ))}
+  </ul>
+  <div class="data">
+  <table>
+    <caption>{section.heading}</caption>
+    <thead>
+      <tr><td></td>{section.series.map((s) => <th scope="col">{s.label}</th>)}</tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr><th scope="row">{row.label}</th>{row.cells.map((c) => <td>{c.text}{c.unit && ` ${c.unit}`}</td>)}</tr>
+      ))}
+    </tbody>
+  </table>
+  </div>
+  {section.note && <p class="note">{section.note}</p>}
+  {section.more && <a class="jump" href={pathFor(routes, section.more.route, locale)}>{section.more.label} <span aria-hidden="true">↗</span></a>}
+</section>
+<style>
+  .compare { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  .jump { justify-self: start; }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  h2 { overflow-wrap: anywhere; font-size: var(--step-1); letter-spacing: -0.05em; line-height: 1.05; }
+  .head p, .note { overflow-wrap: anywhere; color: var(--color-text-muted); }
+  .rows { margin: 0; padding: 0; list-style: none; inline-size: 100%; border-block-start: var(--border-focus) solid var(--color-text); }
+  .row { display: grid; gap: var(--space-2); padding-block: var(--space-4); border-block-end: var(--border-thin) solid var(--color-border); min-inline-size: 0; }
+  .label { margin: 0; font-weight: var(--weight-medium); letter-spacing: -0.03em; line-height: 1.25; overflow-wrap: anywhere; }
+  :lang(hu) .label { hyphens: auto; overflow-wrap: normal; }
+  .lines { display: grid; gap: var(--space-2); min-inline-size: 0; }
+  .line { display: grid; grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) minmax(4.5rem, max-content); align-items: center; gap: var(--space-3); font-size: var(--step--1); min-inline-size: 0; }
+  .series { color: var(--color-text-muted); overflow-wrap: anywhere; }
+  .num { font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+  svg { display: block; inline-size: 100%; block-size: var(--space-3); }
+  .track { fill: var(--color-surface-raised); }
+  .bar { fill: var(--color-text-muted); }
+  [data-series="0"] .bar { fill: var(--color-mark); }
+  [data-series="1"] .bar { fill: var(--color-text); }
+  /* The table is the same data for assistive technology; the bars are the picture. */
+  .data { position: absolute; margin: 0; inline-size: var(--border-thin); block-size: var(--border-thin); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .note { font-size: var(--step--1); }
+  @container (width >= 47rem) {
+    .row { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; gap: var(--space-6); }
+  }
+</style>

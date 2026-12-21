@@ -6,9 +6,9 @@ import { parse as parseYaml } from 'yaml';
 import type { z } from 'zod';
 import {
   SiteSchema, WorkMetaSchema, WorkProseSchema, PageSchema, NavSchema, FooterSchema, CtasSchema,
-  ServicesSchema, ClientsSchema, StringsSchema, MediaManifestSchema,
+  ServicesSchema, ClientsSchema, FactsSchema, StringsSchema, MediaManifestSchema,
   type Site, type WorkMeta, type WorkProse, type Page, type Nav, type Footer, type Ctas,
-  type Services, type Clients, type Strings, type MediaManifest,
+  type Services, type Clients, type Facts, type Strings, type MediaManifest,
 } from '../schema/index.ts';
 
 export type Issue = { level: 'error' | 'warning'; file: string; message: string };
@@ -36,6 +36,7 @@ export type Content = {
   ctas: Ctas;
   services: Services;
   clients: Clients;
+  facts: Facts;
   strings: Record<string, Strings>;
   media: MediaManifest;
 };
@@ -125,11 +126,12 @@ export function loadContent(projectRoot = process.cwd()): { content: Content | u
   const ctas = load(CtasSchema, join(root, 'shared', 'ctas.json'));
   const services = load(ServicesSchema, join(root, 'shared', 'services.json'));
   const clients = load(ClientsSchema, join(root, 'shared', 'clients.json'));
+  const facts = load(FactsSchema, join(root, 'shared', 'facts.json'));
   const media = load(MediaManifestSchema, join(root, 'media.json'));
-  if (!nav || !footer || !ctas || !services || !clients || !media) return { content: undefined, issues };
+  if (!nav || !footer || !ctas || !services || !clients || !facts || !media) return { content: undefined, issues };
 
   return {
-    content: { root: projectRoot, site, works, pages, nav, footer, ctas, services, clients, strings, media },
+    content: { root: projectRoot, site, works, pages, nav, footer, ctas, services, clients, facts, strings, media },
     issues,
   };
 }

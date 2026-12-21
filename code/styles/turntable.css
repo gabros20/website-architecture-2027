@@ -6,6 +6,8 @@
     color: var(--color-text);
     background: var(--color-surface-raised);
   }
+  /* The bill sits under the pinned stage, in the page's column, so it is never clipped by the stage. */
+  .turntable-meter { padding-block: var(--space-4) var(--space-8); }
   .turntable [data-pin-stage] {
     position: relative;
     block-size: 100vh;

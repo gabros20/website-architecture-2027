@@ -1,6 +1,7 @@
 ---
+import RevealScript from '../scripts/RevealScript.astro';
 import SplitWords from '../SplitWords.astro';
-import { routes, t } from '../../lib/site.ts';
+import { routes } from '../../lib/site.ts';
 import { pathFor } from '../../../lib/routes.ts';
 import type { Section } from '../../../schema/page.ts';
 import '../../../elements/site-reveal.css';
@@ -22,15 +23,13 @@ const { section, first = false, locale } = Astro.props;
         {section.heading && <h2>{section.heading}</h2>}
         <div class="stack">
           {section.paragraphs.map((p) => <p>{p}</p>)}
-          {section.studioLink && <a class="jump" href={pathFor(routes, 'page:studio', locale)}>{t(locale, 'studioLink')} <span aria-hidden="true">↗</span></a>}
+          {section.more && <a class="jump" href={pathFor(routes, section.more.route, locale)}>{section.more.label} <span aria-hidden="true">↗</span></a>}
         </div>
       </div>
     </site-reveal>
   )}
 </section>
-<script>
-  import '../../../elements/site-reveal.js';
-</script>
+<RevealScript />
 <style>
   .first { padding-block: calc(var(--space-section) * .68) calc(var(--space-section) * .42); }
   .intro, .story { display: grid; gap: var(--space-6); }

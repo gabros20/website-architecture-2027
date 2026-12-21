@@ -1,0 +1,37 @@
+---
+slug: html-and-vite
+title: HTML + Vite
+summary: Rung 1. Plain HTML pages with npm packages, TypeScript and bundling. Right for an immersive one-off or a small site that is rarely edited.
+seo:
+  description: "Rung 1 of the complexity ladder: HTML with Vite. It adds npm packages, TypeScript and hashed assets, and still sends no framework."
+sourceHash: 4011f7e9fafd
+---
+
+## What it adds
+
+A package manager and a bundler. You can import libraries, write TypeScript and ship files with hashed names.
+
+## What it costs
+
+A build step and a `node_modules` folder to keep current. No framework reaches the visitor.
+
+We have not measured a page on this rung in this repository. The figures on this site are for rungs 0, 2 and 5.
+
+## Use it when
+
+- The page is an immersive one-off: a WebGL product reveal, a configurator.
+- The site has up to about five pages in one language and is rarely edited.
+
+## Step up when
+
+A second language arrives, or the fifth page of the same kind. Copying shared parts by hand stops being cheap. That is rung 2.
+
+## What you keep when you move
+
+Everything in the kit, and your pages become the first layouts.
+
+## In this repository
+
+Not used here. Experiments live in a separate Vite project that imports the kit.
+
+Source: spec, “Choosing a setup: the complexity ladder”.

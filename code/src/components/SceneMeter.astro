@@ -1,0 +1,58 @@
+---
+import MeterScript from './scripts/MeterScript.astro';
+// The bill under a scene: when it loaded, what it cost over the network, how long until its first frame, how it
+// draws, and its build figure against its cap. <site-meter for="scene"> (elements/site-meter.js) fills the live
+// rows from the scene's own User Timing marks; without JavaScript, or before the scene loads, the rows say so and
+// the build row stays. `target` is the id of its <site-scene> (Scene.astro sets it), so the bill can sit outside a
+// pinned or clipped stage.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { content, t } from '../lib/site.ts';
+import { meterLabels } from '../lib/meter.ts';
+import { resolveFact, formatNumber } from '../../lib/facts.ts';
+
+interface Props { id: string; target: string; locale: string; stats?: boolean }
+const { id, target, locale, stats = false } = Astro.props;
+const fact = content.facts.items.find((f) => f.check === `budget:scene.${id}`);
+const built = fact ? resolveFact(content, fact.id, locale) : undefined;
+const cap: number | undefined = JSON.parse(readFileSync(join(content.root, 'budgets.json'), 'utf8')).scenes?.[id]?.activated;
+const rows = [
+  { key: 'loaded', label: t(locale, 'meterLoaded'), rest: t(locale, 'meterNotLoaded') },
+  { key: 'code', label: t(locale, 'meterCode') },
+  { key: 'first', label: t(locale, 'meterFirstFrame') },
+  { key: 'frames', label: t(locale, stats ? 'meterFrames' : 'meterFrameInterval') },
+  { key: 'longest', label: t(locale, 'meterLongest') },
+];
+---
+<site-meter class="scene-meter" for={target} data-labels={meterLabels(locale)}>
+  <dl>
+    {rows.map((r) => (
+      <div class="row live-row" data-live={r.key}>
+        <dt>{r.label}</dt>
+        <dd data-live-value>{r.rest ?? '–'}</dd>
+        <dd class="note" data-live-note hidden></dd>
+      </div>
+    ))}
+    {(built || cap) && (
+      <div class="row">
+        <dt>{t(locale, 'meterBuild')}</dt>
+        <dd>
+          {built && <>{built.text} {built.unit}</>}
+          {cap !== undefined && <span class="cap">{built && ' · '}{t(locale, 'meterBudget')} {formatNumber(cap, locale)} KB</span>}
+        </dd>
+      </div>
+    )}
+  </dl>
+</site-meter>
+<MeterScript />
+<style>
+  .scene-meter { display: block; margin-block-start: var(--space-3); color: var(--color-text-muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+  dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--space-2) var(--space-6); border-block-start: var(--border-thin) solid var(--color-border); padding-block-start: var(--space-3); }
+  .row { display: grid; gap: var(--space-1); align-content: start; min-inline-size: 0; }
+  dt { line-height: 1.3; }
+  dd { margin: 0; color: var(--color-text); overflow-wrap: anywhere; }
+  .note { color: var(--color-text-muted); }
+  :lang(hu) dt { hyphens: auto; }
+  /* Without JavaScript nothing is measured: the live rows would only say "not loaded", so only the build row shows. */
+  site-meter:not([data-live-on]) .live-row { display: none; }
+</style>

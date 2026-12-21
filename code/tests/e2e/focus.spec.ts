@@ -4,7 +4,8 @@ import { test, expect } from '@playwright/test';
 import { content, sample } from './helpers.ts';
 
 const media = new Map(content.media.items.map((m) => [m.id, m]));
-const pages = [sample('home').path, sample('content').path, sample('case-study').path];
+// The ladder index draws its rungs (RungCover), so photographs live on home and the rung pages.
+const pages = [sample('home').path, sample('case-study').path];
 
 test('every image is positioned at its focal point from content/media.json', async ({ page }) => {
   let offCentre = 0;
@@ -22,12 +23,12 @@ test('every image is positioned at its focal point from content/media.json', asy
   expect(offCentre, 'at least one off-centre focal point is exercised').toBeGreaterThan(0);
 });
 
-test('the pinned photograph keeps its subject in a phone-shaped stage', async ({ page }) => {
-  const atelier = media.get('atelier')!;
-  const [x, y] = atelier.focal.map((v) => Math.round(v * 100));
+test('the hero photograph keeps its subject on a phone-shaped screen', async ({ page }) => {
+  const fold = media.get('fold')!;
+  const [x, y] = fold.focal.map((v) => Math.round(v * 100));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(sample('home').path);
-  const img = page.locator(`site-pin img[data-focus-x="${x}"][data-focus-y="${y}"]`).first();
+  const img = page.locator(`.hero img[data-focus-x="${x}"][data-focus-y="${y}"]`).first();
   await img.scrollIntoViewIfNeeded();
   await expect(img).toHaveCSS('object-fit', 'cover');
   await expect(img).toHaveCSS('object-position', `${x}% ${y}%`);

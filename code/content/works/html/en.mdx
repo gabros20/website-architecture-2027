@@ -1,0 +1,39 @@
+---
+slug: one-html-file
+title: One .html file
+summary: Rung 0. Nothing to install and nothing to build. The right choice for a prototype, a report or a one-page campaign in one language.
+seo:
+  description: "Rung 0 of the complexity ladder: one .html file with no build step. What it is good for, and the point where it stops scaling."
+sourceHash: 28b3bef114b8
+---
+
+## What it adds
+
+Nothing, and that is the point. One file fits in one agent context, opens in any browser and is shared as it is.
+
+## What it costs
+
+In our test, the hand-written page sent 0 KB of JavaScript and 3.3 KB in total, in 3 requests.
+
+The cost comes later, when the file has siblings. Every page carries its own copy of the header, the navigation and the footer. Nothing checks that the copies agree.
+
+## Use it when
+
+- You are making a prototype, an artifact or a design study in code.
+- You are sending a report or a proposal that should open anywhere.
+- The page is one campaign or event page in one language.
+
+## Step up when
+
+- You need npm packages, TypeScript or heavy WebGL. That is rung 1.
+- You have several languages or many pages of the same kind. That is rung 2.
+
+## What you keep when you move
+
+Tokens, CSS, the site elements, motion and scenes. A page on this rung can load the same kit through an import map, with no build.
+
+## In this repository
+
+`code/tests/boundary/standalone.html` mounts a scene from the kit with no build step. A test runs it on every release.
+
+Sources: spec, “Measured: the same page built three ways” and “Climbing the ladder without lock-in”.

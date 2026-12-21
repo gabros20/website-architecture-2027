@@ -1,0 +1,36 @@
+---
+slug: html-es-vite
+title: "HTML + Vite"
+summary: "1. fok. Sima HTML oldalak npm csomagokkal, TypeScripttel és bundlinggal. Látványos egyszeri oldalhoz vagy ritkán szerkesztett kis webhelyhez ideális."
+seo:
+  description: "A komplexitási létra 1. foka: HTML Vite-tal. npm csomagokat, TypeScriptet és hash-elt asseteket ad, és még mindig nem küld frameworköt."
+---
+
+## Mit ad hozzá
+
+Egy csomagkezelőt és egy bundlert. Könyvtárakat importálhatsz, TypeScriptben írhatsz, és hash-elt nevű fájlokat szállíthatsz.
+
+## Mibe kerül
+
+Egy build lépésbe és egy `node_modules` mappába, amelyet karban kell tartani. A látogatóhoz nem jut el framework.
+
+Ebben a repositoryban nem mértünk oldalt ezen a fokon. Az itt közölt számok a 0., a 2. és az 5. fokra vonatkoznak.
+
+## Mikor használd
+
+- Az oldal látványos egyszeri darab: WebGL termékbemutató, konfigurátor.
+- A webhely nagyjából öt oldalból áll, egy nyelven, és ritkán szerkesztik.
+
+## Mikor lépj feljebb
+
+Amikor megjön a második nyelv, vagy az ötödik azonos típusú oldal. A közös részek kézi másolgatása ekkor már nem olcsó. Az a 2. fok.
+
+## Mit viszel magaddal
+
+A teljes kitet, az oldalaidból pedig az első layoutok lesznek.
+
+## Ebben a repositoryban
+
+Itt nem használjuk. A kísérletek egy külön Vite projektben élnek, amely importálja a kitet.
+
+Forrás: a specifikáció „Choosing a setup: the complexity ladder” fejezete.

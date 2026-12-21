@@ -3,16 +3,16 @@
     {
       "id": "start-project",
       "heading": {
-        "hu": "Dolgozzunk együtt!",
-        "en": "Let’s work together."
+        "hu": "Kezdd a starterrel.",
+        "en": "Start from the starter."
       },
       "text": {
-        "hu": "Mit tervez? Írja meg nekünk pár mondatban.",
-        "en": "Tell us what you’re planning in a few lines."
+        "hu": "Klónozd, futtasd a pnpm dev parancsot, és cseréld ki a tartalmat.",
+        "en": "Clone it, run pnpm dev and replace the content."
       },
       "label": {
-        "hu": "Kapcsolat",
-        "en": "Get in touch"
+        "hu": "Így kezdj hozzá",
+        "en": "How to start"
       },
       "route": "page:contact"
     }

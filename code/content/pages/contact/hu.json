@@ -2,18 +2,18 @@
   "slug": "kapcsolat",
   "title": "Kapcsolat",
   "seo": {
-    "description": "Írjon a Paperweight budapesti stúdiójának, ha arculatot, weboldalt vagy csomagolást tervez."
+    "description": "Hogyan indíts webhelyet a Paperweight starterből, és hova írj, ha kérdésed van vele kapcsolatban."
   },
   "sections": [
     {
-      "id": "contact",
       "type": "contact",
-      "heading": "Beszéljünk!",
+      "id": "contact",
+      "heading": "Itt kezdd.",
       "paragraphs": [
-        "Mit szeretne készíteni, és mikorra? Ha van már vázlata vagy leírása, azt is küldje el."
+        "A starter a repository code/ mappája. Node 24 és pnpm 10 kell hozzá.",
+        "Futtasd a pnpm install, majd a pnpm dev parancsot. A content/ fájljait cseréld a sajátjaidra."
       ],
-      "email": "hello@paperweight.example",
-      "address": "Budapest, Magyarország"
+      "email": "hello@paperweight.example"
     }
   ]
 }

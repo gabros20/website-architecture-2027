@@ -1,6 +1,7 @@
 ---
 import Base from './Base.astro';
 import MediaImage from '../components/MediaImage.astro';
+import RungCover from '../components/RungCover.astro';
 import Cta from '../components/sections/Cta.astro';
 import SplitWords from '../components/SplitWords.astro';
 import { content, t, l } from '../lib/site.ts';
@@ -11,8 +12,8 @@ interface Props { work: Work; entry: RouteEntry }
 const { work, entry } = Astro.props;
 const { locale } = entry;
 const prose = work.prose[locale];
-const client = content.clients.items.find((c) => c.id === work.meta.client)!;
-const services = work.meta.services.map((id) => l(content.services.items.find((s) => s.id === id)!.name, locale));
+const client = content.clients.items.find((c) => c.id === work.meta.client);
+const services = (work.meta.services ?? []).map((id) => l(content.services.items.find((s) => s.id === id)!.name, locale));
 ---
 <Base locale={locale} title={prose.seo.title ?? prose.title} description={prose.seo.description} path={entry.path} alternates={entry.alternates} routeKey={entry.key} routeKind="work" theme={work.meta.theme} preloadDisplay>
   <article>
@@ -20,13 +21,21 @@ const services = work.meta.services.map((id) => l(content.services.items.find((s
       <SplitWords text={prose.title} />
       <p class="lede" data-enter="rise" data-enter-order="3">{prose.summary}</p>
       <dl class="facts" data-enter="fade" data-enter-order="4">
-        <div><dt>{t(locale, 'client')}</dt><dd>{client.name}</dd></div>
-        <div><dt>{t(locale, 'year')}</dt><dd>{work.meta.year}</dd></div>
-        <div><dt>{t(locale, 'services')}</dt><dd>{services.join(', ')}</dd></div>
+        {work.meta.facts
+          ? work.meta.facts.map((f) => <div><dt>{f.label[locale]}</dt><dd>{f.value[locale]}</dd></div>)
+          : (
+            <>
+              {client && <div><dt>{t(locale, 'client')}</dt><dd>{client.name}</dd></div>}
+              {work.meta.year && <div><dt>{t(locale, 'year')}</dt><dd>{work.meta.year}</dd></div>}
+              {services.length > 0 && <div><dt>{t(locale, 'services')}</dt><dd>{services.join(', ')}</dd></div>}
+            </>
+          )}
       </dl>
     </header>
     <div class="page">
-      <MediaImage id={work.meta.cover} locale={locale} loading="eager" fetchpriority="high" sizes="100vw" altOverrides={prose.altOverrides} class="case-cover" />
+      {work.meta.cover
+        ? <MediaImage id={work.meta.cover} locale={locale} loading="eager" fetchpriority="high" sizes="100vw" altOverrides={prose.altOverrides} class="case-cover" />
+        : <RungCover rung={work.meta.rung!} label={`${t(locale, 'rung')} ${work.meta.rung}`} class="case-cover" />}
     </div>
     <div class="page section prose">
       <slot />

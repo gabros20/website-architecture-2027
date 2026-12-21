@@ -1,0 +1,7 @@
+---
+// One script per element, shared by every section that uses it: Astro emits a component's script once per page,
+// so Text, Ledger and Cta load site-reveal as one request instead of three identical files.
+---
+<script>
+  import '../../../elements/site-reveal.js';
+</script>

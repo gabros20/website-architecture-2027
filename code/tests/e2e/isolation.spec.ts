@@ -15,13 +15,33 @@ function record(page: Page) {
   return fetched;
 }
 
-for (const entry of routes.entries.filter((e) => !['home'].includes(e.template))) {
-  test(`${entry.path} fetches no scene or engine code on load and scroll`, async ({ page }) => {
+/** Scenes a page's content loads on its own (visible tier), read from its sections. Everything else is off limits. */
+function visibleScenes(key: string, locale: string): string[] {
+  const page = content.pages.find((p) => `page:${p.key}` === key)?.locales[locale];
+  return (page?.sections ?? []).flatMap((s) => {
+    if (s.type === 'hero') return s.scene?.load === 'visible' ? [s.scene.id] : [];
+    if (s.type === 'scene') return s.load === 'visible' ? [s.scene] : [];
+    if (s.type === 'turntable') return ['chair-turn'];
+    if (s.type === 'path') return [s.scene];
+    return [];
+  });
+}
+
+for (const entry of routes.entries) {
+  const allowed = visibleScenes(entry.key, entry.locale);
+  const scroll = entry.template === 'home' || allowed.length > 0;
+  test(`${entry.path} fetches only the scene code its content names (${allowed.join(', ') || 'none'})`, async ({ page }) => {
     const fetched = record(page);
     await page.goto(entry.path, { waitUntil: 'networkidle' });
-    await page.mouse.wheel(0, 20000);
+    if (scroll) for (let y = 0; y < 8; y++) { await page.mouse.wheel(0, 2500); await page.waitForTimeout(150); }
+    else await page.mouse.wheel(0, 20000);
     await page.waitForTimeout(800);
-    expect(fetched).toEqual([]);
+    const stray = fetched.filter((f) => {
+      const cls = f.slice(f.indexOf('(') + 1, -1);
+      if (cls === 'engine:ogl' || cls === 'scene-registry') return allowed.length === 0;
+      return !allowed.some((id) => cls.split('+').includes(`scene:${id}`));
+    });
+    expect(stray).toEqual([]);
   });
 }
 

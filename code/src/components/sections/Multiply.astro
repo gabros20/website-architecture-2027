@@ -1,0 +1,100 @@
+---
+// One file is enough, until it is 80: a grid of `pages × languages` page glyphs. While the section crosses the
+// viewport a mark lands on each header line in reading order (one named view timeline; each glyph's range comes
+// from a row and a column set by :nth-child, because the CSP blocks inline style attributes). One larger glyph,
+// "1 template", is marked once. Small boxes only: Safari leaves wide moving layers partly unpainted. No script.
+import { content, t } from '../../lib/site.ts';
+import { resolveFact } from '../../../lib/facts.ts';
+import type { Section } from '../../../schema/page.ts';
+
+interface Props { section: Extract<Section, { type: 'multiply' }>; locale: string }
+const { section, locale } = Astro.props;
+const total = section.pages * section.languages;
+if (section.fact) {
+  const fact = resolveFact(content, section.fact, locale);
+  if (fact.value !== total) throw new Error(`multiply "${section.id}": ${section.pages} pages × ${section.languages} languages = ${total}, but fact "${section.fact}" says ${fact.value}`);
+}
+const langs = content.site.locales.slice(0, section.languages).map((code) => code.toUpperCase());
+const rows = Array.from({ length: Math.ceil(total / 10) }, (_, r) => Array.from({ length: Math.min(10, total - r * 10) }, (_, c) => r * 10 + c));
+---
+<section class="multiply page section">
+  <h2>{section.heading}</h2>
+  <div class="cols">
+    <div><h3>{section.works.label}</h3><p>{section.works.text}</p></div>
+    <div><h3>{section.breaks.label}</h3><p>{section.breaks.text}</p></div>
+  </div>
+  <div class="stage">
+    <div class="pages" aria-hidden="true">
+      <ul class="grid">
+        {rows.map((row) => <li class="row">{row.map((i) => <span class="glyph" data-l={Math.floor(i / section.pages)}></span>)}</li>)}
+      </ul>
+      <p class="legend">{langs.map((code, l) => <span data-l={l}>{code} {section.pages}</span>)} <span class="sum">= {total} {t(locale, 'multiplyPages')}</span></p>
+    </div>
+    <div class="one" aria-hidden="true">
+      <span class="glyph big"></span>
+      <p class="legend"><span>{t(locale, 'multiplyTemplate')}</span>{langs.map((code, l) => <span data-l={l}>{code}</span>)}</p>
+    </div>
+  </div>
+  <ul class="results">
+    <li>{section.byHand}</li>
+    <li>{section.shared}</li>
+  </ul>
+  {section.meter && <p class="meter-line">{t(locale, 'meterNoJs')}</p>}
+</section>
+<style>
+  .multiply { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); view-timeline: --multiply block; }
+  h2 { overflow-wrap: anywhere; font-size: var(--step-1); letter-spacing: -0.05em; line-height: 1.05; }
+  h3 { font-size: var(--step--1); font-weight: var(--weight-medium); letter-spacing: 0; color: var(--color-text-muted); }
+  :lang(hu) :is(h2, h3, p, li) { hyphens: auto; overflow-wrap: normal; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .cols > div { display: grid; gap: var(--space-2); align-content: start; min-inline-size: 0; }
+  p, .results li { overflow-wrap: anywhere; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+  .pages, .one { display: grid; gap: var(--space-3); min-inline-size: 0; }
+  .grid, .results { margin: 0; padding: 0; list-style: none; }
+  /* Eighty small things, not a wall: the grid stays at most 28rem wide, so a glyph is about 2.5rem. */
+  .grid { display: grid; gap: var(--space-1); max-inline-size: 28rem; }
+  .row { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--space-1); }
+  .glyph { position: relative; display: block; aspect-ratio: 3 / 4; border: var(--border-thin) solid var(--color-text-muted); border-radius: var(--radius-sm); background: var(--color-surface-raised); }
+  /* Languages differ by line style, not colour alone. */
+  .glyph[data-l="1"] { border-style: dashed; }
+  .glyph[data-l="2"] { border-style: dotted; }
+  .glyph[data-l="3"] { border-style: double; }
+  .legend [data-l] { border-block-end: var(--border-focus) solid var(--color-text-muted); }
+  .legend [data-l="1"] { border-block-end-style: dashed; }
+  .legend [data-l="2"] { border-block-end-style: dotted; }
+  .legend [data-l="3"] { border-block-end-style: double; }
+  /* The header line, and the mark that lands on it. */
+  .glyph::before, .glyph::after { content: ''; position: absolute; inset-inline: 12%; inset-block-start: 14%; block-size: 12%; border-radius: var(--radius-sm); }
+  .glyph::before { background: var(--color-border); }
+  .glyph::after { background: var(--color-mark); transform-origin: left center; }
+  .glyph.big { inline-size: min(100%, 7rem); border-color: var(--color-text); }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; color: var(--color-text-muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+  .results { display: grid; gap: var(--space-2); border-block-start: var(--border-focus) solid var(--color-text); padding-block-start: var(--space-4); }
+  .results li { max-inline-size: 60ch; }
+  /* Reading order: column 0..9 inside a row, rows 0..n. */
+  .glyph:nth-child(1) { --c: 0; } .glyph:nth-child(2) { --c: 1; } .glyph:nth-child(3) { --c: 2; } .glyph:nth-child(4) { --c: 3; }
+  .glyph:nth-child(5) { --c: 4; } .glyph:nth-child(6) { --c: 5; } .glyph:nth-child(7) { --c: 6; } .glyph:nth-child(8) { --c: 7; }
+  .glyph:nth-child(9) { --c: 8; } .glyph:nth-child(10) { --c: 9; }
+  .row:nth-child(2) { --r: 1; } .row:nth-child(3) { --r: 2; } .row:nth-child(4) { --r: 3; } .row:nth-child(5) { --r: 4; }
+  .row:nth-child(6) { --r: 5; } .row:nth-child(7) { --r: 6; } .row:nth-child(8) { --r: 7; } .row:nth-child(n+9) { --r: 8; }
+  @container (width >= 40rem) {
+    .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
+    .stage { grid-template-columns: minmax(0, 28rem) minmax(0, 1fr); column-gap: var(--space-8); }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html[data-motion]) .pages .glyph::after {
+        animation: mark-land linear both;
+        animation-timeline: --multiply;
+        animation-range: cover calc(8% + (var(--r, 0) * 10 + var(--c, 0)) * 0.45%) cover calc(20% + (var(--r, 0) * 10 + var(--c, 0)) * 0.45%);
+      }
+      :global(html[data-motion]) .one .glyph::after {
+        animation: mark-land linear both;
+        animation-timeline: --multiply;
+        animation-range: cover 4% cover 14%;
+      }
+    }
+  }
+  @keyframes mark-land { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+</style>

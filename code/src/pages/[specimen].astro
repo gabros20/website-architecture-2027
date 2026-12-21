@@ -18,16 +18,61 @@ const work = content.works[0];
 const stress: Section[] = [
   { id: 'hero', type: 'hero', heading: 'Megszentségteleníthetetlenségeskedéseitekért: egy nagyon hosszú magyar főcím, amely sorokon át tart' },
   { id: 'de', type: 'text', heading: 'Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichen im Fließtext', paragraphs: ['Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz – ein Wort, das ohne Silbentrennung jede schmale Spalte sprengt.'] },
-  { id: 'photo', type: 'photograph', media: 'atelier', pinned: true },
+  { id: 'photo', type: 'photograph', media: 'designers', pinned: true },
   { id: 'marquee', type: 'marquee', items: ['Megszentségteleníthetetlenség', 'Rövid'], reverse: false },
   { id: 'statement', type: 'statement', eyebrow: 'Kijelentés', text: 'Megszentségteleníthetetlenségeskedéseitekért felelős, nagyon hosszú kijelentés, amely több soron át tart, és minden sora külön sötétedik.' },
   { id: 'rail', type: 'rail', heading: 'Donaudampfschifffahrtsgesellschaft sín', steps: [
-    { media: 'forma-cover', title: 'Első lépés hosszú címmel, amely két sorba törik', text: 'Rövid leírás.' },
-    { media: 'soma', title: 'Második', text: '' },
-    { media: 'tempo', title: 'Harmadik', text: 'Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz.' },
+    { media: 'chair-catalogue', title: 'Első lépés hosszú címmel, amely két sorba törik', text: 'Rövid leírás.' },
+    { media: 'oil-bottles', title: 'Második', text: '' },
+    { media: 'poster-wall', title: 'Harmadik', text: 'Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz.' },
   ] },
   { id: 'iv', type: 'turntable', heading: 'Ív fotel', caption: 'Diófa és cinóbervörös gyapjú', alt: 'Ívelt háttámlájú diófa fotel.' },
-  { id: 'gallery', type: 'gallery', media: ['forma-detail', 'soma-label', 'tempo-sleeve', 'forma-room'] },
+  { id: 'gallery', type: 'gallery', media: ['veneer-edge', 'oil-labels', 'record-sleeve', 'chair-room'] },
+  { id: 'figures', type: 'figures', heading: 'Megszentségteleníthetetlenségeskedéseitekért: számok, amelyek egy sorban sem férnek el', intro: 'Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz mérése a build idejében.', note: 'Szimulált mobil, öt Lighthouse-futás mediánja; a számok a facts.json-ból jönnek.', items: [
+    { label: 'Megszentségteleníthetetlenségeskedéseitekért betöltött JavaScript az első interakció előtt', fact: 'home-js', budget: 'home.js' },
+    { label: 'Később betöltődő JavaScript', fact: 'home-js-later' },
+    { label: 'Az oldal CSS-e', fact: 'page-css', budget: 'css' },
+    { label: 'Lighthouse teljesítmény', fact: 'lighthouse-perf' },
+    { label: 'Élő mérés: kezdeti JavaScript', live: 'page.js.initial', fact: 'home-js', budget: 'home.js' },
+    { label: 'Első kép', fact: 'home-first-image', budget: 'lcpImage' },
+    { label: 'Élő: CSS', live: 'page.css' },
+    { label: 'Élő: kérések', live: 'page.requests' },
+    { label: 'Élő: első tartalmas rajzolás', live: 'paint.fcp' },
+  ] },
+  { id: 'figures-live', type: 'figures', heading: 'Élő mérés, csak a böngészőből', items: [
+    { label: 'HTML', live: 'page.html' },
+    { label: 'Később betöltött JavaScript', live: 'page.js.later' },
+    { label: 'Képek', live: 'page.img' },
+    { label: 'Betűk', live: 'page.font' },
+    { label: 'Minden', live: 'page.total' },
+    { label: 'Legnagyobb tartalmas rajzolás', live: 'paint.lcp' },
+    { label: 'Betöltött jelenetek', live: 'scenes.count' },
+    { label: 'Leghosszabb képkocka', live: 'frames.longest' },
+  ] },
+  { id: 'compare', type: 'compare', heading: 'Donaudampfschifffahrtsgesellschaft: ugyanaz az oldal háromféleképpen', intro: 'Ugyanaz a szöveg, ugyanaz a CSS.', series: [{ label: 'Kézzel írt HTML' }, { label: 'Astro' }, { label: 'Megszentségteleníthetetlen' }], rows: [
+    { label: 'Letöltött JavaScript', facts: ['tw-hand-js', 'tw-astro-js', 'tw-next-js'] },
+    { label: 'Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz', facts: ['tw-hand-total', 'tw-astro-total', 'tw-next-total'] },
+    { label: 'Kérések száma', facts: ['tw-hand-requests', 'tw-astro-requests', 'tw-next-requests'] },
+    { label: 'Teljes blokkolási idő', facts: ['tw-hand-tbt', 'tw-astro-tbt', 'tw-next-tbt'] },
+  ], note: 'A három próbaoldal nincs ebben a tárolóban.', more: { route: 'page:contact', label: 'Tovább a méréshez' } },
+  { id: 'ledger', type: 'ledger', heading: 'Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichen: hol mi található', intro: 'Egy rövid bevezető a listához.', rows: [
+    { term: 'Megszentségteleníthetetlenségeskedéseitekért', text: 'Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz – a tartalom JSON és MDX fájlokban él, és változtatás nélkül költözik.', proof: 'A kezdőlap, „Hat lépőkő”', to: 'page:home', ref: 'code/content/' },
+    { term: 'Sémák és logika', text: 'Zod sémák, az útvonaltérkép és a fordítások állapota.', ref: 'code/schema/, code/lib/' },
+    { term: 'Csak szöveg', text: 'Egy sor ref és bizonyíték nélkül.' },
+  ] },
+  { id: 'multiply', type: 'multiply', heading: 'Megszentségteleníthetetlenségeskedéseitekért: egy fájl elég, amíg nem nyolcvan', works: { label: 'Ide jó', text: 'Egy prototípus. Egy jelentés. Egy bemutató mikrooldal. Egy nyelvű nyitóoldal.' }, breaks: { label: 'Itt törik', text: 'Harminc esettanulmány és tíz alapoldal, magyarul és angolul, nyolcvan HTML-fájl. Mindegyiknek saját fejléce, menüje, lábléce, metacímkéi és nyelvváltó hivatkozásai vannak.' }, pages: 40, languages: 2, byHand: 'Kézzel: egy új menüpont nyolcvan szerkesztés és nyolcvan átnézendő diff.', shared: 'Közös fájlokkal: egy sablon és két felirat. A build megírja a nyolcvan oldalt, az ellenőrzések pedig elolvassák őket.' },
+  { id: 'ladder', type: 'ladder', heading: 'Donaudampfschifffahrtsgesellschaft: öt kérdés, hat felállás', intro: 'Fentről kérdezz. Az első igen kiválasztja a felállást. Ha minden válasz nem, egy .html fájl elég.', questions: [
+    { text: 'Nyilvános oldalak és egy bejelentkezett alkalmazás szerveroldali adattal és módosításokkal?', work: 'fullstack' },
+    { text: 'Megszentségteleníthetetlenségeskedéseitekért: több nyelv, vagy sok azonos fajtájú oldal?', work: 'astro' },
+  ], otherwise: 'html', rungs: ['html', 'astro', 'fullstack'], notReasons: { label: 'Nem ok a feljebb lépésre', items: ['Animációk és görgetési hatások', '3D és WebGL', 'Oldalátmenetek', 'Kapcsolati űrlap', 'Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetz'] }, yes: 'Igen', no: 'Nem', reset: 'Újrakezdés' },
+  { id: 'path', type: 'path', heading: 'Hat lépőkő: Megszentségteleníthetetlenség', intro: 'Egyetlen .html fájltól a teljes keretrendszerig. Minden kő hozzáad valamit, és végleg kerül is valamibe. Csak akkor lépj feljebb, ha egy megnevezhető igény kényszerít.', scene: 'stepping-stones', meter: true, steps: [
+    { title: 'Egy .html fájl', text: 'Nincs mit telepíteni. Prototípusnak vagy egyoldalas kampánynak jó.', figure: 'Keretrendszer-JavaScript: nincs', value: 0 },
+    { title: 'HTML + Vite', text: 'npm-csomagok, TypeScript és csomagolás néhány oldalhoz.', figure: 'Keretrendszer-JavaScript: nincs', value: 0 },
+    { title: 'Vanilla + Astro', text: 'Tartalomfájlok, nyelvek, közös elrendezések, képek és betűk. Ez az oldal itt áll.', figure: 'Keretrendszer-JavaScript: 0 KB, mérve', value: 0, here: true, work: 'astro' },
+    { title: 'Astro + szigetek', text: 'React-, Svelte- vagy Solid-komponensek, csak ott, ahol egy oldal használja őket.', figure: '58 KB a szigetes oldalakon', value: 58 },
+    { title: 'Keretrendszer-alkalmazás', text: 'Kliensoldali útválasztás és állapot egy bejelentkezés mögötti alkalmazáshoz.', figure: 'Legalább a keretrendszer, minden képernyőn', value: 58, open: true },
+    { title: 'Teljes keretrendszer', text: 'Kérésenkénti szerveroldali renderelés, fiókok, adatbázis.', figure: '114 KB a Next.js-próbánk minden oldalán', value: 114 },
+  ], caption: 'Minden kő piros része az a keretrendszer-JavaScript, amelyet a látogató alapból letölt. Az első háromnak nincs ilyen.', alt: 'Hat papírfehér lépőkő emelkedik balról jobbra; a negyediktől piros tömb ül rajtuk, a hatodikon a legmagasabb.', more: { route: 'page:work', label: 'A teljes létra' } },
   { id: 'cta', type: 'cta', cta: content.ctas.items[0].id },
   { id: 'contact', type: 'contact', heading: 'Kapcsolat cím nélkül', paragraphs: [], email: 'hello@starter.example' },
 ];
@@ -36,7 +81,7 @@ const stress: Section[] = [
   <section class="page section stack">
     <h1>Specimen</h1>
     <p>Inline sorozatok, ahol egy elveszett szóköz látszana: egy <a href="#x">link a mondatban</a>, <em>kiemelés</em> és <strong>erős kiemelés</strong> egymás után, <a href="#y">két</a> <a href="#z">link</a> egymás mellett.</p>
-    <p class="muted">Fotó: Kertész Anna · Forma Bútorműhely · 2026. december 17.</p>
+    <p class="muted">Fotó: Paperweight · 2026. december 17.</p>
     <p><span class="eyebrow">Év</span> 2026 <span class="eyebrow">Szolgáltatások</span> Arculat, Weboldal</p>
   </section>
 
@@ -51,8 +96,8 @@ const stress: Section[] = [
   ))}
 
   <section class="page section crops">
-    <MediaImage id="tempo" locale="hu" class="crop-tall" loading="eager" widths={[480]} sizes="12rem" />
-    <MediaImage id="forma-cover" locale="hu" class="crop-wide" loading="eager" widths={[800]} sizes="40rem" />
+    <MediaImage id="poster-wall" locale="hu" class="crop-tall" loading="eager" widths={[480]} sizes="12rem" />
+    <MediaImage id="chair-catalogue" locale="hu" class="crop-wide" loading="eager" widths={[800]} sizes="40rem" />
   </section>
 </Base>
 

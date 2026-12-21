@@ -18,9 +18,9 @@ export function checkRefs(content: Content, routes: RouteMap): Issue[] {
 
   for (const w of content.works) {
     const file = `${w.dir}/meta.json`;
-    if (!clients.has(w.meta.client)) err(file, `unknown client id "${w.meta.client}"`);
-    for (const s of w.meta.services) if (!services.has(s)) err(file, `unknown service id "${s}"`);
-    if (!media.has(w.meta.cover)) err(file, `unresolved media id "${w.meta.cover}" (cover)`);
+    if (w.meta.client && !clients.has(w.meta.client)) err(file, `unknown client id "${w.meta.client}"`);
+    for (const s of w.meta.services ?? []) if (!services.has(s)) err(file, `unknown service id "${s}"`);
+    if (w.meta.cover && !media.has(w.meta.cover)) err(file, `unresolved media id "${w.meta.cover}" (cover)`);
     if (w.meta.scene && !sceneExists(w.meta.scene)) err(file, `unknown scene id "${w.meta.scene}"`);
   }
 
@@ -33,7 +33,26 @@ export function checkRefs(content: Content, routes: RouteMap): Issue[] {
         }
         if (s.type === 'photograph' && !media.has(s.media)) err(p.file, `section "${s.id}": unresolved media id "${s.media}"`);
         if (s.type === 'cta' && !ctas.has(s.cta)) err(p.file, `section "${s.id}": unknown CTA id "${s.cta}"`);
+        for (const route of s.type === 'ledger' ? s.rows.flatMap((r) => (r.to ? [r.to] : [])) : (s.type === 'compare' || s.type === 'text' || s.type === 'path') && s.more ? [s.more.route] : []) {
+          for (const l of routes.locales) if (!hasRoute(routes, route, l)) err(p.file, `section "${s.id}": route "${route}" has no public page in ${l}`);
+        }
+        if (s.type === 'rail') for (const step of s.steps) if (step.media && !media.has(step.media)) err(p.file, `section "${s.id}": unresolved media id "${step.media}"`);
+        if (s.type === 'ladder') {
+          for (const id of [...s.questions.map((q) => q.work), s.otherwise, ...s.rungs]) {
+            if (!works.has(id)) err(p.file, `section "${s.id}": unknown work id "${id}"`);
+            else if (!hasRoute(routes, `work:${id}`, locale)) err(p.file, `section "${s.id}": work "${id}" has no public page in ${locale}`);
+          }
+          for (const id of [...s.questions.map((q) => q.work), s.otherwise]) if (!s.rungs.includes(id)) err(p.file, `section "${s.id}": work "${id}" is not in rungs`);
+        }
         if (s.type === 'featured-work') for (const id of s.works ?? []) if (!works.has(id)) err(p.file, `section "${s.id}": unknown work id "${id}"`);
+        if (s.type === 'path') {
+          if (!sceneExists(s.scene)) err(p.file, `section "${s.id}": unknown scene id "${s.scene}"`);
+          for (const step of s.steps) {
+            if (!step.work) continue;
+            if (!works.has(step.work)) err(p.file, `section "${s.id}": unknown work id "${step.work}"`);
+            else if (!hasRoute(routes, `work:${step.work}`, locale)) err(p.file, `section "${s.id}": work "${step.work}" has no public page in ${locale}`);
+          }
+        }
       }
       void locale;
     }

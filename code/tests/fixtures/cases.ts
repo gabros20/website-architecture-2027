@@ -27,7 +27,15 @@ const replace = (dir: string, f: string, from: string | RegExp, to: string) => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- fixtures poke at arbitrary JSON
 const json = (dir: string, f: string, fn: (d: any) => void) => { const d = JSON.parse(read(dir, f)); fn(d); write(dir, f, JSON.stringify(d, null, 2)); };
 
-const HU = 'content/works/forma/hu.mdx';
+const HU = 'content/works/astro/hu.mdx';
+/** A drafted copy of rung 2: every real rung is linked from the home page, so a draft of one would break the build. */
+const draftCopy = (d: string) => {
+  cpSync(join(d, 'content/works/astro'), join(d, 'content/works/piszkozat'), { recursive: true });
+  replace(d, 'content/works/piszkozat/hu.mdx', 'slug: vanilla-es-astro', 'slug: piszkozat');
+  replace(d, 'content/works/piszkozat/en.mdx', 'slug: vanilla-and-astro', 'slug: draft-copy');
+  for (const f of ['hu', 'en']) replace(d, `content/works/piszkozat/${f}.mdx`, 'title: "Vanilla + Astro"', 'title: "Piszkozat fok"');
+  json(d, 'content/works/piszkozat/meta.json', (m) => (m.status = 'draft'));
+};
 const BUILD = 'node scripts/tokens.ts && astro build';
 
 export const cases: Case[] = [
@@ -49,25 +57,25 @@ export const cases: Case[] = [
     name: 'duplicate-slug',
     why: 'Two case studies with one Hungarian slug → slug error naming both files',
     apply: (d) => {
-      cpSync(join(d, 'content/works/forma'), join(d, 'content/works/kopia'), { recursive: true });
-      replace(d, 'content/works/kopia/en.mdx', 'slug: forma-identity', 'slug: forma-copy');
+      cpSync(join(d, 'content/works/astro'), join(d, 'content/works/kopia'), { recursive: true });
+      replace(d, 'content/works/kopia/en.mdx', 'slug: vanilla-and-astro', 'slug: vanilla-copy');
     },
     cmd: 'node scripts/check-content.ts',
-    output: [/content\/works\/(forma|kopia)\/hu\.mdx: duplicate slug in hu: same URL as content\/works\/(forma|kopia)\/hu\.mdx/],
+    output: [/content\/works\/(astro|kopia)\/hu\.mdx: duplicate slug in hu: same URL as content\/works\/(astro|kopia)\/hu\.mdx/],
   },
   {
     name: 'slug-with-dots',
     why: 'Slug with a slash or ".." → slug error naming the file',
-    apply: (d) => replace(d, HU, 'slug: forma-arculat', 'slug: "../forma"'),
+    apply: (d) => replace(d, HU, 'slug: vanilla-es-astro', 'slug: "../astro"'),
     cmd: 'node scripts/check-content.ts',
-    output: [/content\/works\/forma\/hu\.mdx.*slug/],
+    output: [/content\/works\/astro\/hu\.mdx.*slug/],
   },
   {
     name: 'broken-media-id',
     why: 'Unknown media id in a case study → unresolved media id, naming the file and line',
-    apply: (d) => replace(d, HU, /"forma-detail"/, '"nincs-ilyen-kep"'),
+    apply: (d) => replace(d, HU, /"paper-stack"/, '"nincs-ilyen-kep"'),
     cmd: 'node scripts/lint-content.ts',
-    output: [/content\/works\/forma\/hu\.mdx:\d+ +unresolved media id "nincs-ilyen-kep"/],
+    output: [/content\/works\/astro\/hu\.mdx:\d+ +unresolved media id "nincs-ilyen-kep"/],
   },
   {
     name: 'section-order',
@@ -79,14 +87,14 @@ export const cases: Case[] = [
   {
     name: 'stale-translation-release',
     why: 'Source changed after i18n:lock → stale translation fails in release mode',
-    apply: (d) => replace(d, 'content/pages/home/hu.json', 'Kiemelt munkák', 'Válogatott munkák'),
+    apply: (d) => replace(d, 'content/pages/home/hu.json', 'Hat lépőkő', 'Hét lépőkő'),
     cmd: 'node scripts/check-content.ts --release',
     output: [/✖ content\/pages\/home\/en\.json: stale translation of page:home/],
   },
   {
     name: 'stale-translation-dev',
     why: 'Same change outside a release → a warning only (the check passes)',
-    apply: (d) => replace(d, 'content/pages/home/hu.json', 'Kiemelt munkák', 'Válogatott munkák'),
+    apply: (d) => replace(d, 'content/pages/home/hu.json', 'Hat lépőkő', 'Hét lépőkő'),
     cmd: 'node scripts/check-content.ts',
     expect: 'pass',
     output: [/⚠ content\/pages\/home\/en\.json: stale translation/],
@@ -101,14 +109,14 @@ export const cases: Case[] = [
   {
     name: 'mdx-unknown-component',
     why: 'Unknown component in MDX → content lint error',
-    apply: (d) => replace(d, HU, /\n---\n/, '\n---\n<Carousel ids={["forma-cover"]} />\n'),
+    apply: (d) => replace(d, HU, /\n---\n/, '\n---\n<Carousel ids={["paper-stack"]} />\n'),
     cmd: 'node scripts/lint-content.ts',
     output: [/hu\.mdx:\d+ +unknown component <Carousel>/],
   },
   {
     name: 'mdx-event-handler',
     why: 'Inline event handler on an allowed component → content lint error',
-    apply: (d) => replace(d, HU, '<Quote by=', '<Quote onclick="alert(1)" by='),
+    apply: (d) => replace(d, HU, '<Scene id=', '<Scene onclick="alert(1)" id='),
     cmd: 'node scripts/lint-content.ts',
     output: [/inline event handler onclick is not allowed/],
   },
@@ -122,14 +130,14 @@ export const cases: Case[] = [
   {
     name: 'straight-quotes-hu',
     why: 'Straight double quotes in a Hungarian body → content lint error suggesting „…”',
-    apply: (d) => replace(d, HU, '„jó bútor”', '"jó bútor"'),
+    apply: (d) => replace(d, HU, '„Risks and how we handle them”', '"Risks and how we handle them"'),
     cmd: 'node scripts/lint-content.ts',
     output: [/hu\.mdx:\d+ +straight double quote; use „…”/],
   },
   {
     name: 'yaml-unquoted-colon',
     why: 'Unquoted ": " in frontmatter (found while building the starter) → a clear error, not a crash',
-    apply: (d) => replace(d, HU, /^title: .*$/m, 'title: Forma: egy bútorműhely új arculata'),
+    apply: (d) => replace(d, HU, /^title: .*$/m, 'title: Vanilla + Astro: a második fok'),
     cmd: 'node scripts/lint-content.ts',
     output: [/hu\.mdx:1 +frontmatter is not valid YAML \(quote values that contain ": "\)/],
   },
@@ -190,7 +198,7 @@ export const cases: Case[] = [
     apply: (d) => replace(d, 'src/layouts/Base.astro', '  </body>', "    <script>import { mount } from '../../scenes/ink-reveal/index.js'; window.siteMount = mount;</script>\n  </body>"),
     cmd: `${BUILD} && playwright test --project=site tests/e2e/isolation.spec.ts`,
     env: { SITE_PORT: '4499', KIT_PORT: '4498', FIXTURE: '1' },
-    output: [/\/hu\/kapcsolat\/ fetches no scene or engine code/, /scene:ink-reveal/],
+    output: [/\/hu\/kapcsolat\/ fetches only the scene code its content names \(none\)/, /scene:ink-reveal/],
   },
   {
     name: 'static-scene-import-budget',
@@ -200,9 +208,16 @@ export const cases: Case[] = [
     output: [/\/hu\/kapcsolat\/: scene or engine code loads before interaction/],
   },
   {
+    name: 'stale-fact',
+    why: 'A printed number that no longer matches the build → facts check names the fact, the stored and the measured value',
+    apply: (d) => json(d, 'content/shared/facts.json', (f) => { f.items.find((i: { id: string }) => i.id === 'home-js').value = 9.9; }),
+    cmd: `${BUILD} && node scripts/budget.ts && node scripts/check-facts.ts --built`,
+    output: [/fact "home-js" is stale: stored 9\.9, the build measures \d+\.\d \(budget:home\.js\)/],
+  },
+  {
     name: 'draft-excluded',
     why: 'Draft case study → absent from routes, sitemap, llms.txt and Markdown twins',
-    apply: (d) => json(d, 'content/works/forma/meta.json', (m) => (m.status = 'draft')),
+    apply: draftCopy,
     cmd: `${BUILD} && node scripts/guard.ts --dist`,
     expect: 'pass',
     output: [/✔ guard: 0 error/],
@@ -210,17 +225,17 @@ export const cases: Case[] = [
   {
     name: 'draft-leak-detected',
     why: 'Draft built into the output (a preview build shipped by mistake) → output scan names it',
-    apply: (d) => json(d, 'content/works/forma/meta.json', (m) => (m.status = 'draft')),
+    apply: draftCopy,
     cmd: `${BUILD} && node scripts/guard.ts --dist`,
     env: { PUBLIC_PREVIEW: '1' },
-    output: [/draft content in public output: "\/forma-arculat\/"/],
+    output: [/draft content in public output: "\/piszkozat\/"/],
   },
   {
     name: 'media-in-git',
     why: 'An image committed outside tests/fixtures/ → guard error',
-    apply: (d) => cpSync(join(d, 'tests/fixtures/media/forma-cover.jpg'), join(d, 'content/works/forma/cover.jpg')),
+    apply: (d) => cpSync(join(d, 'tests/fixtures/media/chair-catalogue.jpg'), join(d, 'content/works/astro/cover.jpg')),
     cmd: 'node scripts/guard.ts',
-    output: [/content\/works\/forma\/cover\.jpg: media file in git/],
+    output: [/content\/works\/astro\/cover\.jpg: media file in git/],
   },
   {
     name: 'framework-island',

@@ -3,7 +3,7 @@
 This repository holds the plan and a working starter for static, agent-editable websites:
 
 - **the spec:** `docs/architecture-final.md`;
-- **the starter:** `code/`, a bilingual studio site under the fictional brand "Paperweight".
+- **the starter:** `code/`, a bilingual site under the fictional brand "Paperweight" that demonstrates, measures and tests the starter itself (decision 0011).
 
 Read this file first. Then read `code/AGENTS.md` before touching code.
 
@@ -25,7 +25,7 @@ Read this file first. Then read `code/AGENTS.md` before touching code.
 | Why things are the way they are | `code/docs/ARCHITECTURE.md` (condensed), then the matching section of `docs/architecture-final.md` |
 | Look, type, colour, layout | `code/DESIGN.md` and `code/tokens/` |
 | Motion, scroll, arrival, scenes | `code/ANIMATION.md`, `code/docs/engine-contract.md`, the scene's `README.md` |
-| A decision already taken | `code/docs/decisions/0001`–`0010` (for example 0007 hosting, 0010 local CI) |
+| A decision already taken | `code/docs/decisions/0001`–`0012` (for example 0007 hosting, 0010 local CI, 0011 the dogfood site, 0012 the Hungarian font subset) |
 | Hosting and deploys | `code/lib/hosting.ts` (the policy) and decision record 0007 |
 | Measurements | spec Appendix A, `docs/benchmarks/3d-scroll.md` |
 

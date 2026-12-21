@@ -12,7 +12,9 @@
  * context loss; pauses off-screen, in hidden tabs and on pagehide; resumes from the back-forward cache
  * without a second instance; at most one heavy scene animates at a time.
  * State for CSS and tests: data-state (loading | ready | error), data-playing while animating.
- * Events: `site-scene:ready`, `site-scene:error` (bubbling). Dependencies: motion/arrival.js, scenes/registry.js and
+ * Events: `site-scene:ready`, `site-scene:error` (bubbling). User Timing, for DevTools and elements/site-meter.js:
+ * marks `site-scene:start` (detail { id, trigger }), `site-scene:code` (module evaluated), `site-scene:frame` (first
+ * frame presented) and a measure `site-scene:load` from start to frame. `stats()` returns the scene's own counters. Dependencies: motion/arrival.js, scenes/registry.js and
  * motion/ticker.js (both loaded lazily). Reduced motion: visible-tier scenes keep the poster; interaction-tier scenes render a still.
  */
 import { prefersReducedMotion, onReducedMotionChange } from '../motion/reduced.js';
@@ -31,6 +33,9 @@ function webgl2Supported() {
 
 /** Resolves once a frame drawn before the call has reached the screen: two animation frames later. */
 const presented = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(undefined))));
+
+/** @param {string} name @param {Record<string, string>} detail */
+const mark = (name, detail) => performance.mark(`site-scene:${name}`, { detail });
 
 /** @param {() => void} fn */
 const whenIdle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
@@ -51,6 +56,14 @@ function either(a, b) {
     s.addEventListener('abort', () => both.abort(s.reason), { once: true, signal: both.signal });
   }
   return both.signal;
+}
+
+/** Resolves once the scene's poster image has loaded (or failed) and a frame has been presented with it. @param {HTMLElement} el */
+function posterPainted(el) {
+  const img = el.querySelector('img');
+  const loaded = !img || img.complete ? Promise.resolve()
+    : new Promise((resolve) => { img.addEventListener('load', resolve, { once: true }); img.addEventListener('error', resolve, { once: true }); });
+  return loaded.then(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
 export class SiteScene extends HTMLElement {
@@ -93,7 +106,9 @@ export class SiteScene extends HTMLElement {
       const near = new IntersectionObserver(([e]) => {
         if (!e.isIntersecting || prefersReducedMotion()) return;
         near.disconnect();
-        whenIdle(() => this.#load());
+        // Poster first: the scene's code waits until the poster it replaces is painted. Above the fold that poster
+        // is usually the page's largest paint, and code fetched before it only competes with it.
+        posterPainted(this).then(() => whenIdle(() => this.#load()));
       }, { rootMargin: '50% 0px' });
       near.observe(this);
       onReducedMotionChange((reduced) => {
@@ -135,6 +150,8 @@ export class SiteScene extends HTMLElement {
       return;
     }
     this.dataset.state = 'loading';
+    const id = this.getAttribute('scene') ?? '';
+    const start = mark('start', { id, trigger: this.getAttribute('load') ?? 'visible' }).startTime;
     this.#mount = new AbortController();
     const signal = either(this.#mount.signal, this.#life.signal);
     const button = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-scene-start]'));
@@ -142,13 +159,13 @@ export class SiteScene extends HTMLElement {
 
     try {
       if (!webgl2Supported()) throw new Error('unsupported');
-      const id = this.getAttribute('scene') ?? '';
       const [{ scenes }, { ticker }] = await Promise.all([import('../scenes/registry.js'), import('../motion/ticker.js')]);
       if (signal.aborted) return;
       const loader = scenes[id];
       if (!loader) throw new Error(`unknown scene "${id}"`);
       const mod = await loader();
       if (signal.aborted) return;
+      mark('code', { id });
 
       const canvas = document.createElement('canvas');
       canvas.className = 'site-scene__canvas';
@@ -176,6 +193,8 @@ export class SiteScene extends HTMLElement {
         instance.dispose();
         return;
       }
+      mark('frame', { id });
+      performance.measure('site-scene:load', { start, end: performance.now(), detail: { id } });
       this.#instance = instance;
       this.#resize = new ResizeObserver(([e]) => {
         const { width, height } = e.contentRect;
@@ -191,6 +210,11 @@ export class SiteScene extends HTMLElement {
     } catch (error) {
       if (!signal.aborted || /** @type {Error} */ (error).name !== 'AbortError') this.#fail(/** @type {Error} */ (error));
     }
+  }
+
+  /** The scene's own counters (scenes that implement `stats()`), or undefined. */
+  stats() {
+    return this.#instance?.stats?.();
   }
 
   #syncPlayback() {

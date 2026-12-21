@@ -1,0 +1,16 @@
+---
+// A drawn cover for a ladder rung (0–5): six steps, the current one filled in the mark colour, its number on top.
+// Inline SVG, no image request. 3:2, the same frame as a photograph cover.
+interface Props { rung: number; label?: string; class?: string }
+const { rung, label, class: className } = Astro.props;
+const steps = [0, 1, 2, 3, 4, 5];
+---
+<svg class:list={['rung-cover', className]} viewBox="0 0 300 200" role="img" aria-label={label ?? String(rung)}>
+  <rect width="300" height="200" fill="var(--color-surface-raised)" />
+  {steps.map((n) => <rect x={20 + n * 43} y={154 - n * 16} width="41" height={16 + n * 16} fill={n === rung ? 'var(--color-mark)' : 'var(--color-border)'} />)}
+  <text x="20" y="92" font-size="88" font-weight="800" letter-spacing="-4" fill="var(--color-text)" class="n">{rung}</text>
+</svg>
+<style>
+  .rung-cover .n { font-family: var(--font-text); }
+  .rung-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 3 / 2; }
+</style>

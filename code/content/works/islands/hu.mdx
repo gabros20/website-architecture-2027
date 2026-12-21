@@ -1,0 +1,36 @@
+---
+slug: astro-szigetekkel
+title: "Astro + szigetek"
+summary: "3. fok. Ugyanaz a webhely React, Svelte vagy Solid komponensekkel, amelyek csak az őket használó oldalakon töltődnek be. Összetett állapothoz vagy framework demókhoz."
+seo:
+  description: "A komplexitási létra 3. foka: Astro framework szigetekkel. A framework csak az őt használó oldalakon töltődik be, és minden szigetet jóvá kell hagyni."
+---
+
+## Mit ad hozzá
+
+Egy framework komponenst egy statikus oldalon belül. Akkor töltődik be, amikor a látótérbe görgeted, vagy amikor a böngésző ráér.
+
+## Mibe kerül
+
+A React és a React DOM brotli után 58,0 KB minden olyan oldalon, amelyen van sziget. A sziget nélküli oldalak nullán maradnak.
+
+Egy szigetes oldalon az állapotnak két gazdája van. A DOM minden része vagy a frameworké, vagy egy elementé, soha nem mindkettőé.
+
+## Mikor használd
+
+- Egy komponens állapota összetett: többlépéses konfigurátor, gazdag szerkesztő.
+- Valódi framework komponenseket mutatsz be, például egy UI portfólióban.
+
+## Mikor lépj feljebb
+
+Ha a képernyők többsége sziget, és bejelentkezés mögött van, akkor az már alkalmazás. Az a 4. fok.
+
+## Mit viszel magaddal
+
+A közös layoutok, a navigáció, a mozgás és a jelenetek vanilla maradnak. A szigetek attribútumokon és DOM eseményeken keresztül beszélnek az elementekkel.
+
+## Ebben a repositoryban
+
+Engedélyezett, de nem használjuk. A `scripts/guard.ts` csak azokban a fájlokban és azokon az oldalakon fogad el szigetet, amelyeket egy döntési jegyzőkönyv megnevez. Két fixture bizonyítja, hogy nélküle a guard elbukik.
+
+Források: a specifikáció A függeléke („Library sizes”) és „Climbing the ladder without lock-in” fejezete.

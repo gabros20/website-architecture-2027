@@ -1,4 +1,4 @@
-"""Rebuild Forma's Ív with blender -b --factory-startup --python-exit-code 1 -P scripts/chair.py."""
+"""Rebuild the Ív chair with blender -b --factory-startup --python-exit-code 1 -P scripts/chair.py."""
 import json
 from pathlib import Path
 import struct

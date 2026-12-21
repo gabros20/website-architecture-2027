@@ -1,0 +1,36 @@
+---
+slug: full-stack-framework
+title: Full-stack framework
+summary: Rung 5. Next.js, SvelteKit, Nuxt and their peers. Server rendering per request, accounts and a database, for public pages with live data.
+seo:
+  description: "Rung 5 of the complexity ladder: a full-stack framework. What it adds, what every page pays for it, and what we measured with Next.js."
+sourceHash: 868786b68122
+---
+
+## What it adds
+
+A server that renders each request, knows who is logged in and writes to a database.
+
+## What it costs
+
+The framework and its router load on every page. Our Next.js test page sent 114 KB of framework JavaScript after brotli, 449 KB to parse, before any of our own code ran.
+
+The same scroll-turned 3D section transferred 367.5 KiB of JavaScript in Next.js with React Three Fiber and 43.9 KiB on this stack. Its first 3D draw came at 802 ms against 148 ms. Scrolling was equally smooth on both.
+
+## Use it when
+
+The product has accounts, a checkout, or public pages that show live data.
+
+## Step up when
+
+This is the top. Step down when a page turns out not to need the framework: it keeps its content and the kit.
+
+## What you keep when you move
+
+Everything outside `src/`: content, schemas, the route map, tokens, CSS, elements and scenes. Astro’s CSP hashing, image pipeline and font subsetting need replacements.
+
+## In this repository
+
+`bench/3d-scroll/next` runs this starter’s chair section, unchanged, in a Next.js app.
+
+Sources: spec Appendix A; `docs/benchmarks/3d-scroll.md`; spec, “Climbing the ladder without lock-in”.

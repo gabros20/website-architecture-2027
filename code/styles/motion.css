@@ -5,7 +5,7 @@
 
   Entrances: data-enter="rise | fade | scale | words" on content in the first screen, data-enter-order="0"–"5"
   for the cascade. They are held at their first keyframe from the very first frame (paused, so a view
-  transition's snapshot shows them hidden), and run once the page has arrived. Without JavaScript (no
+  transition's snapshot shows them hidden, or faint for words), and run once the page has arrived. Without JavaScript (no
   data-motion) or under reduced motion nothing is hidden. Headings with data-enter="words" are split at build
   time (src/components/SplitWords.astro), so no script runs before they can move.
 
@@ -52,7 +52,9 @@
 @keyframes site-enter-rise { from { opacity: 0; translate: 0 var(--space-6); } }
 @keyframes site-enter-fade { from { opacity: 0; } }
 @keyframes site-enter-scale { from { opacity: 0; scale: 0.96; } }
-@keyframes site-enter-word { from { opacity: 0; translate: 0 0.45em; } }
+/* Words never start invisible: the first-screen heading is often the page's largest paint (LCP), and the browser
+   records an element at opacity 0 only once it shows. Painted from the first frame, it rises and settles. */
+@keyframes site-enter-word { from { opacity: 0.25; translate: 0 0.45em; } }
 
 /*
   Page to page. The opt-in is inline in <head> (lib/view-transition.ts); these rules shape it. The new document

@@ -2,8 +2,8 @@
   "id": "dither-develop",
   "engine": "ogl",
   "description": "The photograph as a three-tone ordered dither that develops back into the photograph from the top as it rises through the viewport; the pointer develops a patch around itself.",
-  "assets": { "image": "soma" },
-  "poster": "soma",
+  "assets": { "image": "oil-bottles" },
+  "poster": "oil-bottles",
   "still": true,
   "interactive": true,
   "heavy": true

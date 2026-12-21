@@ -17,15 +17,16 @@
   "trailingSlash": "always",
   "segments": {
     "work": {
-      "hu": "munkak",
-      "en": "work"
+      "hu": "letra",
+      "en": "ladder"
     }
   },
   "requiredPages": [
     "home",
     "work",
-    "contact",
-    "studio"
+    "how",
+    "benchmarks",
+    "contact"
   ],
   "motion": {
     "arrival": "leave-enter"
@@ -33,9 +34,10 @@
   "templates": {
     "page:home": "home",
     "page:work": "content",
+    "page:how": "content",
+    "page:benchmarks": "content",
     "page:contact": "contact",
     "work": "case-study",
-    "404": "contact",
-    "page:studio": "content"
+    "404": "contact"
   }
 }

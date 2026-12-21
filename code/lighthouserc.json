@@ -5,8 +5,9 @@
       "startServerReadyPattern": "serving",
       "url": [
         "http://127.0.0.1:4400/hu/",
-        "http://127.0.0.1:4400/hu/munkak/",
-        "http://127.0.0.1:4400/hu/munkak/forma-arculat/",
+        "http://127.0.0.1:4400/hu/letra/",
+        "http://127.0.0.1:4400/hu/letra/vanilla-es-astro/",
+        "http://127.0.0.1:4400/hu/meresek/",
         "http://127.0.0.1:4400/hu/kapcsolat/",
         "http://127.0.0.1:4400/en/"
       ],
@@ -26,7 +27,7 @@
           }
         },
         { "matchingUrlPattern": "/(hu|en)/$", "assertions": { "categories:performance": ["error", { "minScore": 0.9, "aggregationMethod": "median" }] } },
-        { "matchingUrlPattern": "/(munkak|kapcsolat|work|contact)/", "assertions": { "categories:performance": ["error", { "minScore": 0.95, "aggregationMethod": "median" }] } }
+        { "matchingUrlPattern": "/(letra|ladder|mukodes|how-it-works|meresek|benchmarks|kapcsolat|contact)/", "assertions": { "categories:performance": ["error", { "minScore": 0.95, "aggregationMethod": "median" }] } }
       ]
     },
     "upload": { "target": "filesystem", "outputDir": ".lighthouseci" }

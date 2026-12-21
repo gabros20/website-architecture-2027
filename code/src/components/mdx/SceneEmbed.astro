@@ -1,12 +1,12 @@
 ---
-// MDX allow-list: <Scene id="ink-reveal" load="interaction" media="optional-media-id" />
+// MDX allow-list: <Scene id="ink-reveal" load="interaction" media="optional-media-id" meter />
 import Scene from '../Scene.astro';
 import { localeFromPath } from '../../lib/site.ts';
 
-interface Props { id: string; load?: 'visible' | 'interaction'; media?: string }
-const { id, load = 'interaction', media } = Astro.props;
+interface Props { id: string; load?: 'visible' | 'interaction'; media?: string; meter?: boolean }
+const { id, load = 'interaction', media, meter = false } = Astro.props;
 ---
-<div class="scene-embed"><Scene id={id} load={load} media={media} locale={localeFromPath(Astro.url.pathname)} /></div>
+<div class="scene-embed"><Scene id={id} load={load} media={media} meter={meter} locale={localeFromPath(Astro.url.pathname)} /></div>
 
 <style>
   .scene-embed { margin-block: var(--space-8); }

@@ -27,6 +27,8 @@ export interface SceneInstance {
   setReducedMotion(reduced: boolean): void;
   /** One static frame, if the scene supports it. */
   renderStill?(): void;
+  /** Optional counters for elements/site-meter.js: frames drawn since mount (a scene that draws only on change). */
+  stats?(): { draws: number };
   /** Idempotent; frees GPU memory, listeners, workers and timers. */
   dispose(): void;
 }

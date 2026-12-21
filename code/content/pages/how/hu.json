@@ -1,0 +1,260 @@
+{
+  "slug": "mukodes",
+  "title": "Működés",
+  "seo": {
+    "description": "Hol él a tartalom, a design tokenek, a viselkedés és a build lépés, hogyan töltődik be a kód szekciónként, és mely ellenőrzések buktatják el a buildet."
+  },
+  "sections": [
+    {
+      "type": "text",
+      "id": "intro",
+      "heading": "Működés",
+      "paragraphs": [
+        "A tartalom, a design és a viselkedés sima fájlok. Egyetlen mappa tud az Astróról. Az ellenőrzések döntik el, mi kerül ki."
+      ]
+    },
+    {
+      "type": "ledger",
+      "id": "folders",
+      "heading": "Hol mi található",
+      "rows": [
+        {
+          "term": "content/",
+          "text": "Oldalak JSON-ban, hosszú szövegek MDX-ben, elemenként egy mappa. Előbb magyarul, aztán angolul.",
+          "ref": "code/content/"
+        },
+        {
+          "term": "schema/",
+          "text": "Zod sémák minden tartalomfájlhoz. Egy hibás fájl elbuktatja az ellenőrzést.",
+          "ref": "code/schema/"
+        },
+        {
+          "term": "lib/",
+          "text": "Útvonalak, fordítások állapota, tények, tárhelyszabályok. Sima TypeScript, Astro nélkül.",
+          "ref": "code/lib/"
+        },
+        {
+          "term": "tokens/",
+          "text": "Színek, betűk, térközök és mozgás. Ebből készül a CSS és a mozgás tokenfájlja.",
+          "ref": "code/tokens/"
+        },
+        {
+          "term": "styles/",
+          "text": "Rétegezett CSS, szekciónként egy fájl. Framework nincs benne.",
+          "ref": "code/styles/"
+        },
+        {
+          "term": "elements/",
+          "text": "Light DOM custom elementek site- előtaggal: menü, marquee, pin, jelenet, mérő.",
+          "ref": "code/elements/"
+        },
+        {
+          "term": "motion/",
+          "text": "Az egyetlen ticker, az érkezési modell és a mérő adatgyűjtője.",
+          "ref": "code/motion/"
+        },
+        {
+          "term": "scenes/",
+          "text": "Shader- és 3D-jelenetek. Mindegyik egy mappa, egy manifest és egy README a súlyával.",
+          "ref": "code/scenes/"
+        },
+        {
+          "term": "engines/",
+          "text": "Adapterek a jelenetek és a renderelők között. Ma OGL.",
+          "ref": "code/engines/"
+        },
+        {
+          "term": "src/",
+          "text": "Layoutok, oldalak és szekciókomponensek. Az egyetlen mappa, amely importálhatja az Astrót, és ezt az ESLint ki is kényszeríti.",
+          "ref": "code/src/"
+        }
+      ]
+    },
+    {
+      "type": "ledger",
+      "id": "tiers",
+      "heading": "Mikor töltődik be a kód",
+      "rows": [
+        {
+          "term": "Váz",
+          "text": "Közös CSS és az a néhány szkript, amelyre minden oldalnak szüksége van. Jelenetkód és engine-preload nincs benne.",
+          "proof": "A közös CSS súlya minden oldalon",
+          "to": "page:benchmarks",
+          "anchor": "templates"
+        },
+        {
+          "term": "Oldal",
+          "text": "Az oldal HTML-je, a szekciói CSS-e és a kis element-szkriptek. Az első nézet JavaScript nélkül is működik.",
+          "proof": "A kapcsolati oldal",
+          "to": "page:contact"
+        },
+        {
+          "term": "A viewport közelében",
+          "text": "Egy jelenet akkor töltődik be, amikor a szekciója fél képernyőnyire ér, és a böngésző ráér. Az első megjelenítés előtt soha.",
+          "proof": "Kezdőlap, a számla a „Hat lépőkő” alatt",
+          "to": "page:home",
+          "anchor": "stones"
+        },
+        {
+          "term": "Interakcióra",
+          "text": "Egy jelenet csak akkor töltődik be, ha megnyomod a gombját. Addig csak egy poszter és egy gomb létezik.",
+          "proof": "A jelenet a 2. fok oldalán",
+          "to": "work:astro"
+        }
+      ]
+    },
+    {
+      "type": "ledger",
+      "id": "checks",
+      "heading": "Mi buktatja el a buildet",
+      "rows": [
+        {
+          "term": "Keretek",
+          "text": "Sablononként JavaScript, CSS és első kép, jelenetenként a súly. Ha egy oldal túllépi, a build elbukik.",
+          "proof": "pnpm budget",
+          "ref": "code/budgets.json"
+        },
+        {
+          "term": "Fordítások",
+          "text": "Minden magyar forrásnak van angol párja. A hiányzó fordítás hiba, az elavult figyelmeztetés.",
+          "proof": "pnpm i18n:status",
+          "ref": "code/scripts/i18n.ts"
+        },
+        {
+          "term": "Importhatárok",
+          "text": "Csak a src/ importálhat Astrót. A kit nem importálhat a src/-ből.",
+          "proof": "eslint",
+          "ref": "code/eslint.config.js"
+        },
+        {
+          "term": "Asset-izoláció",
+          "text": "Egy oldal nem kér olyan jelenet- vagy engine-kódot, amelyet nem használ.",
+          "ref": "code/tests/e2e/isolation.spec.ts"
+        },
+        {
+          "term": "Akadálymentesség",
+          "text": "Axe minden sablonon, mindkét nyelven.",
+          "ref": "code/tests/e2e/a11y.spec.ts"
+        },
+        {
+          "term": "Content Security Policy",
+          "text": "Nincs inline szkript és nincs inline stílus. A böngésző minden megsértést jelent, és a teszt elbukik.",
+          "ref": "code/tests/e2e/csp.spec.ts"
+        },
+        {
+          "term": "Képernyőképek",
+          "text": "Minden sablon referenciaképhez van mérve. Egy ember nézi át a változásokat.",
+          "proof": "pnpm shots",
+          "ref": "code/tests/shots/"
+        },
+        {
+          "term": "Lighthouse",
+          "text": "Szimulált mobil, öt futás mediánja, küszöbértékekkel.",
+          "proof": "pnpm ci:local",
+          "ref": "code/lighthouserc.json"
+        },
+        {
+          "term": "Érvényes HTML és fontok",
+          "text": "A kész oldalak érvényes HTML-ek, a fontok pedig csak a használt karaktereket tartalmazzák.",
+          "proof": "pnpm test:site"
+        },
+        {
+          "term": "Tények",
+          "text": "Minden szám, amelyet az oldal kiír, megegyezik azzal, amit a build vagy a mérés rögzített.",
+          "ref": "code/scripts/check-facts.ts, code/content/shared/facts.json"
+        },
+        {
+          "term": "Fixture-ök",
+          "text": "Minden ellenőrzéshez van egy fixture, amely bizonyítja, hogy hibás bemenetre elbukik.",
+          "ref": "code/tests/fixtures/cases.ts"
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "id": "fixtures",
+      "heading": "Ellenőrzések, számokban",
+      "items": [
+        {
+          "label": "Fixture-ök, amelyek bizonyítják, hogy egy ellenőrzés elbukik",
+          "fact": "fixtures"
+        },
+        {
+          "label": "Szekciótípusok",
+          "fact": "section-types"
+        },
+        {
+          "label": "Jelenetek",
+          "fact": "scenes"
+        }
+      ]
+    },
+    {
+      "type": "ledger",
+      "id": "risks",
+      "heading": "Kockázatok, és a szerkezet, amely mindegyikre válaszol",
+      "rows": [
+        {
+          "term": "Az Astro irányt vált",
+          "text": "Csak egy mappa importálhat Astrót. A verzió rögzített, és évente egyszer frissül, képernyőkép-összevetések mögött.",
+          "proof": "ESLint importszabályok",
+          "ref": "code/tests/boundary/standalone.html"
+        },
+        {
+          "term": "„Végül mégis írtatok egy CMS-t”",
+          "text": "Igen, szándékosan. Típusos sémák, minden közös tényt egyszer tárolunk, és egy dokumentum elmagyarázza a szerkezetet.",
+          "ref": "code/schema/, code/docs/ARCHITECTURE.md"
+        },
+        {
+          "term": "Aki nem használ gitet, nem tud szerkeszteni",
+          "text": "Egy gitre épülő űrlapszerkesztő ugyanezeket a fájlokat írhatja. Bárki megkérhet egy agentet is, hétköznapi nyelven.",
+          "proof": "Nincs a starterben; lásd „Akik nem használnak gitet”",
+          "to": "page:how",
+          "anchor": "editors"
+        },
+        {
+          "term": "Az agentek által írt kód elsodródik",
+          "text": "A lint kikényszeríti a határokat. Séma-, fordítás-, súly-, akadálymentességi és képernyőkép-ellenőrzés fut minden main-re küldött push előtt. Egy ember mergel.",
+          "proof": "pnpm ci:local",
+          "ref": "code/docs/decisions/0010-local-ci.md"
+        },
+        {
+          "term": "Az effektek lelassítják az oldalt",
+          "text": "A jelenetek szekciónként töltődnek be, soha az első megjelenítés előtt. A keretét túllépő oldal elbuktatja a buildet.",
+          "ref": "code/budgets.json, code/tests/e2e/isolation.spec.ts"
+        },
+        {
+          "term": "Amit egy CMS adott: piszkozat, előnézet, időzítés",
+          "text": "A piszkozat egy branch. Az előnézet egy deployment pull requestenként. Az időzítés egy időzített merge.",
+          "proof": "status: „draft” a meta.json-ban, és a draft-excluded fixture",
+          "ref": "code/tests/fixtures/cases.ts"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "editors",
+      "heading": "Akik nem használnak gitet",
+      "paragraphs": [
+        "Egy gitre épülő űrlapszerkesztő, például a Pages CMS, ugyanezeket a fájlokat írhatja, és minden mentésből commit lesz. A starter nem tartalmaz ilyet. Akkor add hozzá, amikor a fejlesztőcsapaton kívül is szerkeszt valaki tartalmat."
+      ]
+    },
+    {
+      "type": "text",
+      "id": "leave",
+      "heading": "Az Astro elhagyása",
+      "paragraphs": [
+        "Írd újra a src/ mappát és az astro.config.ts fájlt. A tartalom, a sémák, a tokenek, a CSS, az elementek, a mozgás és a jelenetek változatlanul költöznek. A starter székes szekciója már most is fut egy Next.js alkalmazásban."
+      ],
+      "more": {
+        "route": "work:fullstack",
+        "label": "Az 5. fok"
+      }
+    },
+    {
+      "type": "cta",
+      "id": "cta",
+      "cta": "start-project"
+    }
+  ]
+}

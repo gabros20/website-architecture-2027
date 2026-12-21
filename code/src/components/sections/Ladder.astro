@@ -1,0 +1,120 @@
+---
+// "Five questions, six setups": pick a rung. Questions are radio pairs in a form; `:has()` finds the first Yes
+// and fills the matching step of a staircase of links. No script: the form never submits (its only submit button
+// is disabled, so Enter cannot reload the page) and <button type="reset"> clears it. A question is dimmed until
+// the one above is answered No. The Yes label names its result in words, so the answer needs neither colour nor
+// the staircase. Without :has(), or under any state, the questions and the six rungs still read as two lists.
+import { content, routes, t } from '../../lib/site.ts';
+import { pathFor } from '../../../lib/routes.ts';
+import type { Section } from '../../../schema/page.ts';
+
+interface Props { section: Extract<Section, { type: 'ladder' }>; locale: string }
+const { section, locale } = Astro.props;
+const title = (id: string) => {
+  const work = content.works.find((w) => w.id === id);
+  const text = work?.prose[locale]?.title;
+  if (!text) throw new Error(`ladder "${section.id}": work "${id}" has no ${locale} title`);
+  return text;
+};
+const href = (id: string) => pathFor(routes, `work:${id}`, locale);
+const stairs = section.rungs.map((id, rung) => ({
+  id, rung, title: title(id), href: href(id),
+  q: section.questions.findIndex((q) => q.work === id) + 1 || undefined,
+  other: id === section.otherwise ? '' : undefined,
+})).reverse();
+const headingId = `${section.id}-heading`;
+---
+<section class="ladder page section">
+  <div class="head">
+    <h2 id={headingId}>{section.heading}</h2>
+    <p>{section.intro}</p>
+  </div>
+  <form class="form" aria-labelledby={headingId}>
+    <ol class="questions">
+      {section.questions.map((q, i) => (
+        <li class:list={['q', i === section.questions.length - 1 && 'last']}>
+          <fieldset>
+            <legend><span class="n" aria-hidden="true">{i + 1}</span> {q.text}</legend>
+            <label><input class="yes" type="radio" name={`${section.id}-${i + 1}`} value="yes" /> <span>{section.yes}: {title(q.work)}</span></label>
+            <label><input class="no" type="radio" name={`${section.id}-${i + 1}`} value="no" /> <span>{section.no}</span></label>
+          </fieldset>
+        </li>
+      ))}
+    </ol>
+    <ol class="stairs">
+      {stairs.map((s) => (
+        <li class="rung" data-q={s.q} data-other={s.other}>
+          <a href={s.href}><span class="n">{s.rung}</span> <span class="t">{s.title}</span></a>
+        </li>
+      ))}
+    </ol>
+    <div class="foot">
+      {section.notReasons && (
+        <div class="not">
+          <h3>{section.notReasons.label}</h3>
+          <ul>{section.notReasons.items.map((item) => <li>{item}</li>)}</ul>
+        </div>
+      )}
+      <button type="reset" class="reset">{section.reset}</button>
+      <button type="submit" hidden disabled aria-hidden="true" tabindex="-1">{section.reset}</button>
+    </div>
+  </form>
+  {section.meter && <p class="meter-line">{t(locale, 'meterNoJs')}</p>}
+</section>
+<style>
+  .ladder { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+  .head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  h2 { overflow-wrap: anywhere; font-size: var(--step-1); letter-spacing: -0.05em; line-height: 1.05; }
+  h3 { font-size: var(--step-0); font-weight: var(--weight-medium); letter-spacing: -0.02em; }
+  .head p, .not { overflow-wrap: anywhere; color: var(--color-text-muted); }
+  :lang(hu) :is(h2, h3, legend, label, .t, .not li) { hyphens: auto; overflow-wrap: normal; }
+  .form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); min-inline-size: 0; }
+  ol, ul { margin: 0; padding: 0; list-style: none; }
+  .questions { display: grid; gap: 0; border-block-start: var(--border-focus) solid var(--color-text); }
+  .q { min-inline-size: 0; padding-block: var(--space-4); border-block-end: var(--border-thin) solid var(--color-border); }
+  fieldset { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+  legend { float: inline-start; inline-size: 100%; padding: 0; margin-block-end: var(--space-2); font-weight: var(--weight-medium); letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; }
+  legend + * { clear: both; }
+  .n { font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
+  label { display: flex; align-items: baseline; gap: var(--space-2); min-inline-size: 0; font-size: var(--step--1); line-height: 1.3; cursor: pointer; }
+  label span { overflow-wrap: anywhere; min-inline-size: 0; }
+  input { flex: none; accent-color: var(--color-accent); margin: 0; }
+  .stairs { display: grid; gap: var(--space-1); align-content: start; min-inline-size: 0; }
+  .rung { min-inline-size: 0; }
+  .rung a { display: flex; align-items: baseline; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: var(--border-thin) solid var(--color-border); border-inline-start: var(--border-focus) solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-text); text-decoration: none; background: var(--color-surface-raised); min-inline-size: 0; }
+  .rung .t { overflow-wrap: anywhere; min-inline-size: 0; }
+  .rung .n { color: inherit; font-weight: var(--weight-medium); }
+  /* A staircase: each step sits one notch further in than the one below it (the list runs top rung first). */
+  .rung:nth-last-child(2) { margin-inline-start: var(--space-3); }
+  .rung:nth-last-child(3) { margin-inline-start: calc(var(--space-3) * 2); }
+  .rung:nth-last-child(4) { margin-inline-start: calc(var(--space-3) * 3); }
+  .rung:nth-last-child(5) { margin-inline-start: calc(var(--space-3) * 4); }
+  .rung:nth-last-child(6) { margin-inline-start: calc(var(--space-3) * 5); }
+  .rung:nth-last-child(7) { margin-inline-start: calc(var(--space-3) * 6); }
+  .foot { display: grid; gap: var(--space-4); justify-items: start; }
+  .not { font-size: var(--step--1); }
+  .not ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-block-start: var(--space-2); }
+  .reset { padding: var(--space-2) var(--space-4); border: var(--border-thin) solid var(--color-text); border-radius: var(--radius-sm); background: transparent; color: var(--color-text); cursor: pointer; }
+  /* Dimmed until the question above is answered No (and after any Yes: the first Yes decides). */
+  /* Not yet reached: muted text, which still meets AA contrast (opacity would not). */
+  .q:not(:has(.no:checked)) ~ .q { color: var(--color-text-muted); }
+  /* The first Yes fills its rung. Where two Yes are set, the earlier question wins. */
+  .form:has(.q:nth-child(1) .yes:checked) .rung[data-q="1"] a,
+  .form:has(.q:nth-child(2) .yes:checked):not(:has(.q:nth-child(1) .yes:checked)) .rung[data-q="2"] a,
+  .form:has(.q:nth-child(3) .yes:checked):not(:has(.q:nth-child(-n+2) .yes:checked)) .rung[data-q="3"] a,
+  .form:has(.q:nth-child(4) .yes:checked):not(:has(.q:nth-child(-n+3) .yes:checked)) .rung[data-q="4"] a,
+  .form:has(.q:nth-child(5) .yes:checked):not(:has(.q:nth-child(-n+4) .yes:checked)) .rung[data-q="5"] a,
+  .form:has(.q:nth-child(6) .yes:checked):not(:has(.q:nth-child(-n+5) .yes:checked)) .rung[data-q="6"] a,
+  .form:has(.q.last .no:checked):not(:has(.yes:checked)) .rung[data-other] a {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rung a { transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+  }
+  @container (width >= 47rem) {
+    .form { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--space-8); align-items: start; }
+    .foot { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  }
+</style>

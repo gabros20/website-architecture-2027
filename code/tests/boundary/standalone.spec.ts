@@ -10,7 +10,13 @@ test('standalone.html mounts the scene and the elements with no Astro build', as
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('site-reveal')).toHaveAttribute('data-revealed', '');
   await page.getByRole('button', { name: 'Reveal' }).click();
-  await expect(page.locator('site-scene')).toHaveAttribute('data-state', 'ready');
-  await expect(page.locator('site-scene canvas')).toHaveCount(1);
+  const ink = page.locator('site-scene[scene="ink-reveal"]');
+  await expect(ink).toHaveAttribute('data-state', 'ready');
+  await expect(ink.locator('canvas')).toHaveCount(1);
+  // The stepping stones build their geometry from the page's data-values: no asset, no build.
+  await page.getByRole('button', { name: 'Show the stones' }).click();
+  const stones = page.locator('site-scene[scene="stepping-stones"]');
+  await expect(stones).toHaveAttribute('data-state', 'ready');
+  await expect(stones.locator('canvas')).toHaveCount(1);
   expect(errors).toEqual([]);
 });

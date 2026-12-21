@@ -14,7 +14,7 @@ export function heavyAssets(): Record<string, string> {
 
 export const byTemplate = (template: string) => routes.entries.filter((e) => e.template === template);
 export const sample = (template: string, locale = 'hu') => byTemplate(template).find((e) => e.locale === locale &&
-  (template !== 'content' || e.key === 'page:work') && (template !== 'case-study' || e.key === 'work:forma'))!;
+  (template !== 'content' || e.key === 'page:work') && (template !== 'case-study' || e.key === 'work:astro'))!; // rung 2 carries the interaction-tier scene
 
 /** Waits until every finite animation on the page (entrances, reveals) has finished, e.g. before measuring contrast. */
 export async function motionSettled(page: import('@playwright/test').Page) {

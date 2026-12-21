@@ -1,4 +1,5 @@
 ---
+import RevealScript from '../scripts/RevealScript.astro';
 import '../../../styles/work.css';
 import WorkCard from '../WorkCard.astro';
 import { content, includeDrafts, routes, t } from '../../lib/site.ts';
@@ -24,9 +25,7 @@ const works = (section.works
     {works.map((w) => <WorkCard work={w} locale={locale} />)}
   </div>
 </section>
-<script>
-  import '../../../elements/site-reveal.js';
-</script>
+<RevealScript />
 <style>
   .heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; margin-block-end: var(--space-8); }
   /* The next section brings its own top padding; a band or marquee does not, so keep ours before those. */

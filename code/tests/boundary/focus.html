@@ -37,7 +37,7 @@
         const host = document.createElement('div');
         host.className = `frame ${shape}`;
         host.id = `f${i}`;
-        host.innerHTML = `<img class="site-scene__poster" src="/tests/fixtures/media/forma-cover.jpg" alt="" width="2400" height="1500" data-focus-x="${x}" data-focus-y="${y}"><canvas></canvas>`;
+        host.innerHTML = `<img class="site-scene__poster" src="/tests/fixtures/media/chair-catalogue.jpg" alt="" width="2400" height="1500" data-focus-x="${x}" data-focus-y="${y}"><canvas></canvas>`;
         row.append(host);
         await host.querySelector('img').decode();
         const canvas = host.querySelector('canvas');

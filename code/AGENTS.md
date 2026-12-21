@@ -1,6 +1,8 @@
 # AGENTS.md
 
-A bilingual (Hungarian first, English second) static studio site. Astro is a replaceable build step; the
+A bilingual (Hungarian first, English second) static site about the starter itself: the ladder from one HTML
+file to a full-stack framework, its checks and its measurements, each number printed from `content/shared/facts.json`
+or measured in the reader's browser (decision 0011). Astro is a replaceable build step; the
 behaviour lives in a framework-free kit. Read `docs/ARCHITECTURE.md` for the why, `DESIGN.md` for how things
 should look and move. Node 24, pnpm 10.
 
@@ -8,7 +10,7 @@ should look and move. Node 24, pnpm 10.
 
 | Folder | What | May import |
 | --- | --- | --- |
-| `content/` | Everything editors touch: `site.json`, `works/<id>/{meta.json,hu.mdx,en.mdx}`, `pages/<key>/<locale>.json`, `shared/`, `i18n/`, `media.json` | – |
+| `content/` | Everything editors touch: `site.json`, `works/<id>/{meta.json,hu.mdx,en.mdx}`, `pages/<key>/<locale>.json`, `shared/` (including `facts.json`), `i18n/`, `media.json` | – |
 | `schema/` | Zod schemas for every content file | `zod` |
 | `lib/` | Plain TypeScript: content loader, route map, refs, i18n status, checks, typography | `schema/`, Node |
 | `tokens/` | DTCG design tokens → `styles/tokens.css`, `styles/themes.css`, `motion/tokens.js`; the same script writes the focal-point grid `styles/focus.css` (`pnpm tokens`) | – |
@@ -29,9 +31,9 @@ ESLint enforces the import column. Scenes and engines load only through the dyna
 | Command | Does |
 | --- | --- |
 | `pnpm dev` | Local server, including `/_specimen` |
-| `pnpm check` | Tokens, content lint, content checks, ESLint, stylelint, guard, `astro check`, unit tests |
+| `pnpm check` | Tokens, content lint, content checks, facts, ESLint, stylelint, guard, `astro check`, unit tests |
 | `pnpm build` | Tokens, then `astro build` into `dist/` |
-| `pnpm test:site` | Tests the existing `dist/`: HTML validation, output scan, budgets, fonts, Playwright, screenshots |
+| `pnpm test:site` | Tests the existing `dist/`: HTML validation, output scan, budgets, facts against the build, fonts, Playwright, screenshots |
 | `pnpm verify` | `check --release` → one build → `test:site` → fixture suite. The release gate. |
 | `pnpm ci:local` | `verify`, then Firefox and WebKit, Lighthouse CI and a manifest of the tested `dist/`. The `pre-push` hook runs it before `main` (decision record 0010) |
 | `pnpm hosting` | Writes every host config from `lib/hosting.ts` (`--check` runs in `pnpm check`) |
@@ -42,6 +44,7 @@ ESLint enforces the import column. Scenes and engines load only through the dyna
 | `pnpm media:push <file> --id <id> --alt-hu "…" --alt-en "…"` | Stores an original under an immutable key and adds it to `content/media.json` |
 | `pnpm work:new <id>` | New case study (draft) in both languages |
 | `pnpm scene:new <id> --engine=ogl` | New scene folder, registered |
+| `pnpm fonts:hu` | Recuts the 2 KB Hungarian font files from Fontsource's latin-ext after a font upgrade (needs fonttools; decision 0012) |
 | `pnpm shots` | Screenshot comparison (`--update-snapshots` after an intended change, reviewed by a person) |
 
 Generated, never edited by hand: `styles/tokens.css`, `styles/themes.css`, `styles/focus.css`, `styles/fluid/`,
@@ -61,7 +64,7 @@ approved, run `pnpm i18n:lock content/.../en.json`. Stale translations warn on `
 **Add a navigation link.** One entry in `content/shared/nav.json` with a route key (`page:<key>` or `work:<id>`)
 and a label per language. The route map resolves the URL in each language; an unknown key fails the build.
 
-**Photographs.** Use a `photograph` section with a manifest `media` id, optionally `pinned: true` for the home studio print.
+**Photographs.** Use a `photograph` section with a manifest `media` id, optionally `pinned: true` for a print that opens over a short sticky passage.
 
 **Motion sections.** Each uses one technique, so a long page can test them together:
 `marquee` (`items`, `reverse`: `site-marquee` loops on its own; a view-timeline animation added on top speeds it
@@ -72,8 +75,41 @@ travel sideways on a view timeline) and `gallery` (`media[]`: columns drift on a
 under reduced motion. Animate many small boxes, never one very wide one: Safari leaves wide moving layers partly
 unpainted.
 
+**Static sections that carry numbers and lists.** Each is plain HTML and scoped CSS with no script of its own.
+`figures` (`heading`, `intro`, `note`, `items[]` of `label` + `fact` | `live` + optional `budget`: tiles with the
+number, its source and date, and a bar against a budget read from `budgets.json`; a `live` key is filled by the
+page meter with this browser's own measurement), `compare` (`series[]`, `rows[]` of `label` + `facts[]`, one fact per
+series: bars on one scale per row, plus a table for assistive technology; `more` links to a route) and `ledger`
+(`rows[]` of `term`, `text`, optional `proof`, `ref` (a repository path, set as code), `to` and `anchor`: a ruled
+list).
+
+**Pictures that need no script.** `multiply` (`heading`, `works`, `breaks`, `pages`, `languages`, `byHand`, `shared`, optional `fact` that must equal `pages × languages`: a grid of that many page glyphs; a named view timeline lands a mark on each header line, row and column set by `:nth-child`; the end state without `animation-timeline`, with reduced motion or without JS) and `ladder` (`questions[]` of `text` + `work`, `otherwise`, `rungs[]` in rung order, `notReasons`, `yes`, `no`, `reset`: radio pairs and `:has()` fill the step of the first Yes; a disabled submit button stops Enter from reloading; `<button type="reset">` clears it; work ids must be in `rungs`).
+
+**The 3D ladder.** `path` (`heading`, `intro`, `scene`, `steps[3..8]` of `title`, `text`, `figure`, `value` (KB of
+framework JavaScript), optional `work`, `open` (hatched: "at least") and `here` (ringed: this site, at most one);
+`caption`, `alt`, `more`, `meter`): a pinned stage over a 400lvh runway. The `stepping-stones` scene builds its stones
+from the section's `data-values` and walks the camera stone to stone; each step's highlight is CSS from the pin's
+`--p`, with index and count from `:nth-child` and `:has()` (the CSP forbids inline styles). Without motion, JS or
+WebGL 2: the poster and the steps in flow. Recapture the poster after changing the scene:
+`scenes/stepping-stones/README.md`.
+
+**The meter.** `meter: true` on `scene`, `turntable` or `path` (and `<Scene meter>` in MDX) prints the scene's bill
+under it: when it loaded, its code over the network, its first frame, frames drawn and the longest frame, measured
+in the reader's browser from `site-scene`'s User Timing marks, beside its build figure and cap. `figures` tiles with
+`live` are filled the same way. `motion/probe.js` collects, `elements/site-meter.js` prints; together they stay under
+3 KB brotli (`tests/unit/meter-size.test.ts`). Two labels only: "your browser, now" and the build figure with its
+date. A value that can't be measured says why in words. Screenshots mask `[data-live]`. On CSS-only sections
+(`statement`, `multiply`, `ladder`) `meter: true` prints the fixed line "JavaScript for this effect: 0 bytes".
+
+**Numbers are facts.** A section never types a number: it names an id from `content/shared/facts.json` (`value`,
+`unit`, `asOf`, a repository `source`, labels in every language, optional `check`). `pnpm check` verifies sources,
+ledger `ref` paths and fact ids; `pnpm test:site` compares every fact that has a `check` with the build
+(`budget:…` from `.astro/budget-report.json`, `bench:…`, `count:…`) and fails a stale number. Re-measure, then
+update the `value` and `asOf` (decision record 0011).
+
 **Add a section type.** Schema in `schema/page.ts`, component in `src/components/sections/`, a case in
-`src/components/Sections.astro`, an entry in the specimen page, and a line here.
+`src/components/Sections.astro`, a case in `lib/markdown.ts` (the Markdown twin), an entry in the specimen page,
+and a line here.
 
 **Add a scene.** `pnpm scene:new <id> --engine=ogl`, implement the contract (`docs/engine-contract.md`), record
 the activated weight from `pnpm budget` in its README and a cap in `budgets.json`.
@@ -93,7 +129,7 @@ real domain first: a placeholder fails release mode.
   scripts, event handlers, or raw HTML in `.md`.
 - Typography is typed: Hungarian „…” and a spaced en dash (–); English “…” and an em dash (—). No straight
   double quotes or `--` in prose.
-- Quote YAML frontmatter values that contain `: ` (`title: "Forma: identity"`).
+- Quote YAML frontmatter values that contain `: ` (`title: "Vanilla + Astro: rung 2"`).
 - Every image needs `alt.hu` and `alt.en` in `media.json` (`""` only for decorative images).
 - Section order and ids match across a page's language files (set `"parity": false` with a reason to opt out).
 
@@ -106,6 +142,16 @@ real domain first: a placeholder fails release mode.
 - Write a usable base first, then guard the whole enhancement with a matching `@supports` or size `@container`.
   An earlier declaration cannot rescue an unsupported unit mixed with `var()`. See Appendix A of the spec.
 - Respect reduced motion everywhere, including a change while the page is open.
+- Nothing that can be the page's largest paint (a first-screen heading or image) starts at opacity 0; split words
+  start at 0.25. Dim text with `--color-text-muted`, never with `opacity`.
+- Start nothing optional before the largest paint: scenes wait for their poster (`site-scene` does this), and an
+  element shared by several sections is imported once, from a script-only component in `src/components/scripts/`.
+- Fonts are declared `latin` first, then `latin-ext`, then the Hungarian file; run `pnpm fonts:hu` after a
+  Fontsource upgrade. Preloads come from `fontData`, not from `<Font preload>`.
+- Anything content can lengthen (navigation, tags, labels) wraps with a gap; logos in `fr` columns get a
+  `min-inline-size`; small links are at least 24 × 24 px. Check 320 px with the longest real navigation.
+- A fixture edits structure (a component tag, a frontmatter key, a copied entry), never a sentence of sample copy.
+- After any code change, rebuild and run `node scripts/check-facts.ts --built`: the site prints its own numbers.
 - A new engine, a client dependency over 10 KB brotli, any client framework, a budget increase or a hosting
   change needs a decision record in `docs/decisions/`.
 

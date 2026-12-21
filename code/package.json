@@ -31,6 +31,7 @@
     "smoke": "node scripts/smoke.ts",
     "bench:sizing": "node tests/bench/sizing/gen.mjs && node tests/bench/sizing/measure.mjs && node tests/bench/sizing/behaviour.mjs && node tests/bench/sizing/fallback.mjs",
     "fonts:check": "node scripts/fonts-check.ts",
+    "fonts:hu": "node scripts/fonts-hu.ts",
     "i18n:status": "node scripts/i18n.ts status",
     "i18n:lock": "node scripts/i18n.ts lock",
     "media:push": "node scripts/media.ts push",

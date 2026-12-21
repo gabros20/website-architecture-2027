@@ -1,21 +1,166 @@
 {
-  "slug": "munkak",
-  "title": "Munkák",
+  "slug": "letra",
+  "title": "A létra",
   "seo": {
-    "description": "A Paperweight válogatott munkái a bútorok világától a kísérleti zenéig. Arculat, weboldal és csomagolás."
+    "description": "Hat felállás egy .html fájltól a full-stack frameworkig. Kezdd a legalacsonyabb fokon, amely lefedi a feladatot, és csak megnevezett igényre lépj feljebb."
   },
   "sections": [
     {
       "type": "text",
       "id": "intro",
-      "heading": "Munkák",
+      "heading": "A létra",
       "paragraphs": [
-        "Egy bútorműhely, egy zenei fesztivál és egy családi olajmalom."
+        "Kezdd a legalacsonyabb fokon, amely lefedi a feladatot. Csak akkor lépj feljebb, ha egy megnevezhető igény rákényszerít. Minden fok új képességet ad, és tartós költséggel jár."
       ]
     },
     {
-      "id": "grid",
-      "type": "work-grid"
+      "type": "work-grid",
+      "id": "grid"
+    },
+    {
+      "type": "ledger",
+      "id": "not-reasons",
+      "heading": "Nem ok a feljebb lépésre",
+      "rows": [
+        {
+          "term": "Animációk és görgetéses effektek",
+          "text": "A CSS view timeline-ok követik a görgetősávot. A görgetés útjában nem fut szkript.",
+          "proof": "Kezdőlap, „Mi ez” és „Így jut ki egy változtatás”",
+          "to": "page:home",
+          "anchor": "what"
+        },
+        {
+          "term": "3D és WebGL",
+          "text": "Egy jelenet sima JavaScript egy kis enginen, és csak a saját szekciójához töltődik be.",
+          "proof": "Kezdőlap, „Hat lépőkő”",
+          "to": "page:home",
+          "anchor": "stones"
+        },
+        {
+          "term": "Oldalváltási átmenetek",
+          "text": "A böngésző animál két statikus oldal között. Kliensoldali router nincs.",
+          "proof": "Kattints bármelyik menüpontra"
+        },
+        {
+          "term": "Kapcsolati vagy hírlevél-űrlap",
+          "text": "Egy HTML űrlap és egy kis függvény az edge-en.",
+          "proof": "Ebben a starterben nincs megépítve"
+        },
+        {
+          "term": "Keresés az oldalon",
+          "text": "Statikus index, amely az oldallal együtt készül el a buildben.",
+          "proof": "Ebben a starterben nincs megépítve"
+        },
+        {
+          "term": "Karusszelek, fülek és modális ablakok",
+          "text": "Custom elementek, popover és dialog.",
+          "ref": "code/elements/"
+        },
+        {
+          "term": "Sötét mód",
+          "text": "Két téma ugyanazokból a tokenekből.",
+          "ref": "code/tokens/"
+        },
+        {
+          "term": "Később még kellhet",
+          "text": "Akkor lépj feljebb később. A váltás megtartja a tartalmat, a tokeneket, a CSS-t és a kitet.",
+          "proof": "„Ami minden fokon közös”, lent",
+          "to": "page:work",
+          "anchor": "shared"
+        }
+      ]
+    },
+    {
+      "type": "ledger",
+      "id": "jobs",
+      "heading": "Gyakori feladatok",
+      "rows": [
+        {
+          "term": "Claude artifact, prototípus, kódban készült designtanulmány",
+          "text": "0. fok. Egy fájl belefér egy agent kontextusába, és ahogy van, úgy megosztható."
+        },
+        {
+          "term": "Megosztható HTML riport vagy ajánlat",
+          "text": "0. fok. Önálló, bárhol megnyílik, és PDF-be is nyomtatható."
+        },
+        {
+          "term": "Egyoldalas, egynyelvű kampány",
+          "text": "0. fok, vagy 1., ha npm könyvtárak kellenek. Semmi nem közös és semmi nem ismétlődik."
+        },
+        {
+          "term": "Látványos egyszeri oldal: WebGL termékbemutató, konfigurátor",
+          "text": "1. fok. Kell hozzá npm, TypeScript és bundling, tartalom viszont alig van benne."
+        },
+        {
+          "term": "Kis, nagyjából ötoldalas, egynyelvű, ritkán szerkesztett webhely",
+          "text": "1. fok. Kevés közös rész van, a másolgatás még olcsó."
+        },
+        {
+          "term": "Stúdió- vagy céges webhely: sok oldal, nyelvek, esettanulmányok",
+          "text": "2. fok. Tartalomfájlok, nyelvek, layoutok és képek framework JavaScript nélkül."
+        },
+        {
+          "term": "Webhely néhány interaktív résszel: szűrő, kalkulátor, térkép",
+          "text": "2. fok. Ezeket custom elementek kezelik."
+        },
+        {
+          "term": "UI portfólió, amely valódi React komponenseket mutat be",
+          "text": "3. fok. A framework maga a bemutatott tárgy, ezért csak azokon az oldalakon töltődjön be."
+        },
+        {
+          "term": "Belső eszköz vagy dashboard bejelentkezés mögött",
+          "text": "4. fok. Alkalmazásállapot és API-adatok, a keresők nem számítanak."
+        },
+        {
+          "term": "Webalkalmazás: fiókok, adatbázis, fizetés",
+          "text": "5. fok. Szerveroldali renderelés, hitelesítés és módosítások minden kérésnél."
+        },
+        {
+          "term": "Alkalmazás, amelynek a logikája már Go-ban él",
+          "text": "5. fok Go-val, templ-lel és htmx-szel. Egy nyelv az elejétől a végéig."
+        }
+      ]
+    },
+    {
+      "type": "ledger",
+      "id": "shared",
+      "heading": "Ami minden fokon közös",
+      "rows": [
+        {
+          "term": "Tartalom",
+          "text": "JSON és MDX fájlok. Változatlanul költöznek.",
+          "ref": "code/content/"
+        },
+        {
+          "term": "Sémák és logika",
+          "text": "Zod sémák, az útvonaltérkép, a fordítások állapota. Sima TypeScript.",
+          "ref": "code/schema/, code/lib/"
+        },
+        {
+          "term": "Tokenek",
+          "text": "A design tokenekből CSS custom propertyk lesznek.",
+          "ref": "code/tokens/"
+        },
+        {
+          "term": "CSS",
+          "text": "Rétegezett stíluslapok, framework nélkül.",
+          "ref": "code/styles/"
+        },
+        {
+          "term": "A kit",
+          "text": "Light DOM elementek, az egyetlen ticker, jelenetek engine-adaptereken.",
+          "ref": "code/elements/, code/motion/, code/scenes/, code/engines/"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "combine",
+      "heading": "A fokok kombinálhatók",
+      "paragraphs": [
+        "Egy termék marketingoldala futhat a 2. fokon, az alkalmazása pedig a 4. vagy az 5. fokon, ugyanazon a domainen.",
+        "A CMS külön döntés. Akkor éri meg, ha sok nem technikai ember szerkeszt naponta, ha a tartalom több alkalmazást is táplál, vagy ha jóváhagyás és naplózás kötelező."
+      ]
     },
     {
       "type": "cta",

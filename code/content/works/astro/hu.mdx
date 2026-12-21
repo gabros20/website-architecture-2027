@@ -1,0 +1,40 @@
+---
+slug: vanilla-es-astro
+title: "Vanilla + Astro"
+summary: "2. fok. Ez a webhely. Tartalomfájlok, nyelvek, közös layoutok, képek és fontok, sima HTML-lé buildelve, framework nélkül a böngészőben."
+seo:
+  description: "A komplexitási létra 2. foka, és így épül ez a webhely: a tartalom fájl, az Astro cserélhető build lépés, a látogató sima HTML-t kap."
+---
+
+## Mit ad hozzá
+
+A tartalom fájlokban él: az oldalak JSON-ban, a hosszú szövegek MDX-ben, elemenként egy mappában. Minden fájlt egy séma ellenőriz. Egyetlen útvonaltérkép építi fel az oldalakat magyarul és angolul. A layoutokat és a szekciókat egyszer írod meg.
+
+## Mibe kerül
+
+A látogatónak semmibe. A tesztünkben az Astro build 0 KB JavaScriptet és összesen 2,6 KB-ot küldött. Ez kevesebb, mint a kézzel írt fájlé, mert a kis CSS-t és szkriptet beágyazta az oldalba.
+
+A csapatnak egy függőségbe. Az Astro gyakran ad ki főverziót. Csak a `src/` és az `astro.config.ts` tud róla, és ezt egy lint szabály biztosítja.
+
+Ezen az oldalon semmi 3D nem töltődik be, amíg meg nem nyomod a gombot.
+
+<Scene id="ink-reveal" load="interaction" media="paper-stack" meter />
+
+## Mikor használd
+
+- A webhelyen sok azonos típusú oldal van, több nyelv, vagy mások által szerkesztett tartalom.
+- Van néhány interaktív része: szűrő, kalkulátor, térkép. Ezeket custom elementek kezelik.
+
+## Mikor lépj feljebb
+
+Ha egy komponens állapota túl összetett egy custom elementhez, vagy ha maga a framework komponens a bemutatott tárgy. Az a 3. fok, oldalanként, egy döntési jegyzőkönyvvel.
+
+## Mit viszel magaddal
+
+A tartalmat, a sémákat, az útvonal- és fordítási logikát, a tokeneket, a CSS-t, az elementeket, a mozgást és a jeleneteket. Az Astro elhagyása a `src/` és a config újraírását jelenti.
+
+## Ebben a repositoryban
+
+Mindent a `code/` alatt. Ez az oldal a `content/works/astro/hu.mdx` fájlból készül.
+
+Források: a specifikáció „Measured: the same page built three ways” és „Risks and how we handle them” fejezete.

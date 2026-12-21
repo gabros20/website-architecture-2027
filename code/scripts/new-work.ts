@@ -4,16 +4,21 @@ import { join } from 'node:path';
 import { loadContentOrThrow } from '../lib/content.ts';
 
 const id = process.argv[2];
-if (!id || !/^[a-z0-9-]+$/.test(id)) { console.error('usage: pnpm work:new <id>   (lowercase letters, digits, hyphens)'); process.exit(1); }
+if (!id || !/^[a-z0-9-]+$/.test(id)) { console.error('usage: pnpm work:new <id> [--rung=1..6]   (lowercase letters, digits, hyphens)'); process.exit(1); }
 const content = loadContentOrThrow();
 const dir = join('content/works', id);
 if (existsSync(dir)) { console.error(`✖ ${dir} already exists`); process.exit(1); }
+const rung = process.argv.find((a) => a.startsWith('--rung='))?.slice(7);
+if (rung !== undefined && !/^[1-6]$/.test(rung)) { console.error('usage: --rung=1..6'); process.exit(1); }
 mkdirSync(dir, { recursive: true });
 const order = Math.max(0, ...content.works.map((w) => w.meta.order)) + 1;
-writeFileSync(join(dir, 'meta.json'), JSON.stringify({
-  year: new Date().getFullYear(), client: 'todo', services: ['todo'], cover: 'todo',
-  theme: 'paper', featured: false, order, status: 'draft', sourceLocale: content.site.sourceLocale,
-}, null, 2) + '\n');
+const common = { theme: 'paper', featured: false, order, status: 'draft', sourceLocale: content.site.sourceLocale };
+const todo = (text: string) => Object.fromEntries(content.site.locales.map((l) => [l, text]));
+// A rung page has no client, services, year or photograph: it draws its own cover and lists three facts in the header.
+const meta = rung
+  ? { ...common, rung: Number(rung), facts: [{ label: todo('TODO'), value: todo('TODO') }] }
+  : { year: new Date().getFullYear(), client: 'todo', services: ['todo'], cover: 'todo', ...common };
+writeFileSync(join(dir, 'meta.json'), JSON.stringify(meta, null, 2) + '\n');
 for (const locale of content.site.locales) {
   const source = locale === content.site.sourceLocale;
   writeFileSync(join(dir, `${locale}.mdx`), `---

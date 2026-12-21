@@ -1,16 +1,3 @@
 {
-  "items": [
-    {
-      "id": "forma",
-      "name": "Forma Bútorműhely"
-    },
-    {
-      "id": "soma",
-      "name": "Soma Olio"
-    },
-    {
-      "id": "tempo",
-      "name": "Tempo Festival"
-    }
-  ]
+  "items": []
 }

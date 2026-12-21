@@ -8,6 +8,7 @@ const ok = runSteps('pnpm check', [
   { name: 'hosting configs', cmd: 'node scripts/hosting.ts --check' },
   { name: 'content lint', cmd: 'node scripts/lint-content.ts' },
   { name: 'content', cmd: `node scripts/check-content.ts${release}` },
+  { name: 'facts', cmd: 'node scripts/check-facts.ts' },
   { name: 'eslint', cmd: 'eslint .' },
   { name: 'stylelint', cmd: 'stylelint "**/*.{css,astro}"' },
   { name: 'guard', cmd: 'node scripts/guard.ts' },

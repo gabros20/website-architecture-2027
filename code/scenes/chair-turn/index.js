@@ -49,12 +49,14 @@ export async function mount(host, { canvas, assets, signal, maxDpr }) {
 
     // The pin already runs on the shared ticker. Read its inline value without a layout flush.
     let dirty = true;
+    let draws = 0;
     const draw = () => {
       const p = Number(stage.style.getPropertyValue('--p'));
       if (!dirty && p === progress.value) return;
       dirty = false;
       progress.value = p;
       engine.draw(mesh);
+      draws++;
     };
     const pause = () => pin.removeEventListener('site-pin:progress', draw);
     /** @type {import('../contract').SceneInstance} */
@@ -73,6 +75,7 @@ export async function mount(host, { canvas, assets, signal, maxDpr }) {
         draw();
       },
       setReducedMotion(reduced) { if (reduced) pause(); },
+      stats: () => ({ draws }),
       dispose() { pause(); engine.dispose(); },
     };
     instance.resize(host.clientWidth, host.clientHeight, maxDpr);

@@ -1,4 +1,5 @@
 ---
+import RevealScript from '../scripts/RevealScript.astro';
 import { content, routes, l } from '../../lib/site.ts';
 import { pathFor } from '../../../lib/routes.ts';
 import type { Section } from '../../../schema/page.ts';
@@ -17,9 +18,7 @@ const cta = content.ctas.items.find((c) => c.id === section.cta)!;
     <p>{l(cta.text, locale)} <a href={pathFor(routes, cta.route, locale)}>{l(cta.label, locale)}</a></p>
   </site-reveal>
 </section>
-<script>
-  import '../../../elements/site-reveal.js';
-</script>
+<RevealScript />
 <style>
   .invite { display: flex; gap: var(--space-4); justify-content: space-between; align-items: center; text-decoration: none; }
   h2, span { font-size: var(--step-2); letter-spacing: -.075em; line-height: 1.08; }
