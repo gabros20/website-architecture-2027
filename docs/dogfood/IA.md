@@ -608,7 +608,7 @@ Used by `figures` sections with `live` items (home H2 and H15, Benchmarks M2).
 
 | Live key | Browser API | Shown as |
 | --- | --- | --- |
-| `page.html` | `PerformanceNavigationTiming.transferSize` | KB |
+| `page.html` | `PerformanceNavigationTiming.encodedBodySize` | KB |
 | `page.js.initial` | Resource Timing entries, scripts that started before the earliest of: the first input (`first-input` entry, buffered), the first `scroll`, the first scene start (`site-scene:start` mark) | KB |
 | `page.js.later` | scripts that started after it. The build draws the same line: dynamic imports are `jsLater` | KB |
 | `page.css`, `page.img`, `page.font` | Resource Timing by `initiatorType` and file extension | KB |
@@ -620,10 +620,16 @@ Used by `figures` sections with `live` items (home H2 and H15, Benchmarks M2).
 
 Rules:
 
-- **Bytes are `transferSize`** (headers included). When `transferSize` is 0 and `encodedBodySize` is not, the
-  file came from the HTTP cache: the tile shows “0 KB over the network” and the encoded size with the word
-  “cached”. When both are 0 (a cross-origin file without `Timing-Allow-Origin`, for example a media origin), the
-  file is left out of the sum and the tile adds “1 file not reported”.
+- **Bytes are the compressed body, `encodedBodySize`**, the same whether the file came over the network or from
+  the HTTP cache, so a repeat visit shows what the page loaded instead of 0. `transferSize` 0 marks a cache hit,
+  and the tile's note counts them (“16 files · 16 from your cache”). Safari reports 0 for both sizes on a cache
+  hit: same-origin files are then sized from `dist/meter-sizes.json`, which `scripts/meter-sizes.ts` writes after
+  the build (brotli 11, as the budgets measure), and the note says the size came from the build. The list is
+  fetched only when needed and left out of the counts. A cross-origin file without `Timing-Allow-Origin` is left
+  out of the sum and the note adds “1 not reported”. (Until 21 December 2026 the tiles summed `transferSize`: on a
+  reload in Safari every tile read 0 KB.)
+- **`files: true`** on the section adds a table of every file the page loaded: name, type, size, network or cache,
+  and when it was requested. Its code loads only when the table is opened, and then appears in it.
 - **Updates** come from one buffered `PerformanceObserver` for `resource`, `paint` and User Timing. The element
   writes text at most once per second and only while it is on screen. It is not a live region.
 - **Formatting** uses `Intl.NumberFormat(document.documentElement.lang)`, so Hungarian gets a decimal comma.

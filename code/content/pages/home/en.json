@@ -4,7 +4,7 @@
   "seo": {
     "description": "Paperweight is a starter for static websites that agents can edit. Visitors get plain HTML, CSS and JavaScript. This page measures its own cost as you read."
   },
-  "sourceHash": "27f405471037",
+  "sourceHash": "859641a9bbac",
   "sections": [
     {
       "type": "hero",
@@ -20,18 +20,18 @@
     {
       "type": "figures",
       "id": "bill",
-      "heading": "This page, so far",
-      "intro": "Measured in your browser as you read. Nothing is sent anywhere.",
-      "note": "Scroll on. The second number grows only when a section needs code.",
+      "heading": "What this page has loaded so far",
+      "intro": "Your browser keeps a record of every file it fetched for this page; we only add them up. Nothing is sent anywhere.",
+      "note": "The hero’s shader starts as soon as its picture is on screen, so the second number grows early. It grows again as you reach sections that need code. Every file is listed below.",
       "items": [
         {
-          "label": "The page’s own JavaScript",
+          "label": "JavaScript before anything moves",
           "live": "page.js.initial",
           "fact": "home-js",
           "budget": "home.js"
         },
         {
-          "label": "JavaScript loaded by sections",
+          "label": "JavaScript since: shaders, 3D, motion",
           "live": "page.js.later",
           "fact": "home-js-later"
         },
@@ -46,15 +46,16 @@
           "live": "page.html"
         },
         {
-          "label": "Requests",
+          "label": "Files",
           "live": "page.requests"
         },
         {
-          "label": "First contentful paint",
+          "label": "First content on screen",
           "live": "paint.fcp",
           "fact": "home-fcp-lab"
         }
-      ]
+      ],
+      "files": true
     },
     {
       "type": "statement",
@@ -435,18 +436,18 @@
     {
       "type": "figures",
       "id": "total",
-      "heading": "This page, in full",
+      "heading": "This page, scrolled to the end",
       "intro": "The same meter as at the top, after every section has had its chance to load.",
-      "note": "The first number has not changed since the top of the page.",
+      "note": "The first number has not changed since the top of the page: everything that came later is in the second.",
       "items": [
         {
-          "label": "The page’s own JavaScript",
+          "label": "JavaScript before anything moves",
           "live": "page.js.initial",
           "fact": "home-js",
           "budget": "home.js"
         },
         {
-          "label": "JavaScript loaded by sections",
+          "label": "JavaScript since: shaders, 3D, motion",
           "live": "page.js.later",
           "fact": "home-js-later"
         },

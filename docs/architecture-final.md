@@ -435,11 +435,12 @@ Behaviour is plain JavaScript in light-DOM custom elements, all motion runs on o
 - **One thing animates a page's arrival:** the view transition, or the page's entrances after the transition has finished, never both at once. The starter's work-index heading faded up underneath the 250 ms root cross-fade on every link navigation, and a refresh had only the fade-up; that overlap is what read as "it animates twice", though every element animated once.
 - **The decision is made before the first frame**, by `motion/gate.js`: a classic script with no imports, written inline as the first script in `<head>` (right after the CSP; hashed in it, `lib/motion-gate.ts`). It sets on `<html>`: `data-motion` (unless reduced motion), `data-arrival` (`load`, `site` or `history`, from `navigation.activation` with a navigation-timing fallback), `data-arrival-static` when this arrival shows the page at rest, and `data-arrived` once the page is shown and any view transition has finished (`pagereveal` → `viewTransition.finished`; a 3 s timeout after the page is shown so nothing stays held). It exposes the same as `window.siteMotion`, read through `motion/arrival.js`.
 - **Entrances are CSS, written into the HTML.** Content in the first screen carries `data-enter="rise|fade|scale|words"` and `data-enter-order="0"–"5"` (120 ms steps). Under `html[data-motion]` it is held at its first keyframe from the very first frame (`animation-play-state: paused`, so a transition's snapshot shows it hidden) and runs on `data-arrived` (`styles/motion.css`). Headings that rise word by word are split at build time (`SplitWords.astro`: real spaces between `<span class="word">`s, 45 ms apart), so nothing waits for JavaScript to split them and they read as normal text. If the module scripts fail, the entrances still run; without JavaScript or with reduced motion nothing is hidden.
-  **Nothing that can be the page's largest paint starts at opacity 0.** Chrome records an element for Largest
-  Contentful Paint only once it is visible, so a heading held at 0 reports its LCP after the whole cascade, and the
-  simulation then counts every request made in between. Split words start at 0.25 opacity and rise; `fade`, `rise`
-  and `scale` (from 0) are for eyebrows, ledes and other content smaller than the heading or image. In the starter, two
-  pages whose heading was the largest element went from 0.9 to 2.2–2.6 s LCP because of this.
+  **Nothing in the first screen starts at exactly opacity 0: split words start at 0.01.** That is invisible to the eye
+  but painted, so Chrome registers it on the first frame (the trick Shopify's Dawn theme uses). At 0, Chrome's handling
+  has varied by version: once the heading's LCP came only after the whole cascade, and two of the starter's pages went
+  from 0.9 to 2.2–2.6 s. Measured on 21 December 2026 with the 0.01 start: home 1.58 s, contact 0.90 s, the same as the
+  old 0.25 start that read as grey. `fade`, `rise` and `scale` (from 0) are for eyebrows, ledes and other content smaller
+  than the heading or image, and a hero picture or poster never fades in.
 - **Two arrival modes**, set in `content/site.json` (`motion.arrival`) and written to `<html data-arrival-mode>`:
   - `leave-enter` (default): on a link within the site, the old page fades out over the new one (`::view-transition-old(root)`, 420 ms), whose entrances are held; they run when the transition has finished.
   - `crossfade`: the browser's cross-fade alone; a link within the site shows the new page at rest (`data-arrival-static`), and entrances play only on a fresh visit or reload.
@@ -598,7 +599,7 @@ Details in Appendix A. The budgets stay as they are.
 trace (Lantern), and every request that started before the observed LCP counts against it. So the levers are less
 "make the image smaller" than "make the largest element paint early, and start nothing else before it":
 
-- The element that can be the LCP is visible from its first frame (see **Arrival**: never opacity 0).
+- The element that can be the LCP is painted from its first frame: a picture at full opacity, split words at 0.01 (see **Arrival**).
 - Nothing optional starts before it: scene code waits for its poster (**Scenes**), each shared script loads once
   (**Custom elements**), and font files that the first screen does not need are not fetched (**Fonts**).
 - The first image is `fetchpriority="high"`, eager and `decoding="sync"`, so its paint does not wait for an async decode.
@@ -1365,7 +1366,7 @@ Findings from a full local pipeline run, Lighthouse served like a CDN, a review 
 
 | Change | Section | Why |
 | --- | --- | --- |
-| Nothing that can be the LCP starts at opacity 0; split words start at 0.25 | Runtime (arrival), budgets | Chrome records an invisible element's LCP only once it shows: two pages went from 0.9 to 2.2–2.6 s |
+| Nothing in the first screen starts at exactly opacity 0; split words start at 0.01 | Runtime (arrival), budgets | At 0, Chrome once reported the heading's LCP after the cascade: two pages went from 0.9 to 2.2–2.6 s. 0.01 is painted, invisible and free |
 | Lab LCP is about what starts before the largest paint, not only its size | Budgets | Lantern counts every request started before the observed LCP; the home LCP fell from about 2.0 to 1.58 s with the same image |
 | A `visible` scene waits for its poster to paint | Runtime (scenes, loading tiers), engine contract | The hero scene's code started before its own poster had painted |
 | One copy of a shared element script per page, through a script-only component | Runtime (elements) | Home loaded eight module scripts, several of them identical |

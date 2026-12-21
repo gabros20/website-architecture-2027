@@ -69,8 +69,8 @@ numbers from `content/shared/facts.json`, which `pnpm test:site` compares with t
 
 Each of these failed a check in the starter once. The spec's Appendix D says where and why.
 
-- **The largest paint is never invisible.** Whatever can be the LCP (a first-screen heading or image) is visible
-  from its first frame: split words start at 0.25 opacity. Chrome records an invisible element only once it shows.
+- **The largest paint is never at exactly opacity 0.** Split headings fade up from 0.01, invisible but painted, so
+  Chrome registers them on the first frame. At 0 it once counted them only after the cascade (0.9 → 2.2–2.6 s).
 - **Start nothing optional before the largest paint.** Lighthouse's simulation counts every request started before
   it. A `visible` scene waits for its poster; the first image is eager, `fetchpriority="high"`, `decoding="sync"`.
 - **One copy of a shared script per page.** Two components importing the same element make two scripts; put the

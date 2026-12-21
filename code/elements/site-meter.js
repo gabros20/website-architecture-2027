@@ -23,6 +23,7 @@ export class SiteMeter extends HTMLElement {
   #timer = 0;
   /** @type {number[]} */ #intervals = [];
   /** @type {Record<string, string>} */ #l = {};
+  /** @type {((root: Element, l: Record<string, string>, kb: (n: number) => string, num: (n: number) => string) => void) | null} */ #files = null;
 
   async connectedCallback() {
     const life = (this.#life = new AbortController());
@@ -33,6 +34,7 @@ export class SiteMeter extends HTMLElement {
     seen.observe(this);
     const off = probe.onEntries(() => this.#schedule());
     life.signal.addEventListener('abort', () => { seen.disconnect(); off(); clearTimeout(this.#timer); });
+    this.#watchFiles(life.signal);
     const scene = this.#scene();
     if (scene) {
       for (const type of ['site-scene:ready', 'site-scene:error']) scene.addEventListener(type, () => this.#schedule(), { signal: life.signal });
@@ -80,12 +82,24 @@ export class SiteMeter extends HTMLElement {
     if (extra) { extra.textContent = note; extra.hidden = !note; }
   }
 
-  /** @param {probe.Bytes} b */
+  /** How many files, how many from the cache, and where a size came from when the browser hid it. @param {probe.Bytes} b */
   #note(b) {
     const parts = [];
-    if (b.cached) parts.push(`${kb(b.cached)} KB ${this.#l.cached}`);
-    if (b.unreported) parts.push(`${b.unreported} ${this.#l.unreported}`);
+    if (b.files) parts.push(`${num(b.files)} ${b.files === 1 ? this.#l.file : this.#l.files}`);
+    if (b.cached) parts.push(`${num(b.cached)} ${this.#l.fromCache}`);
+    if (b.built) parts.push(this.#l.sizedFromBuild);
+    if (b.unreported) parts.push(`${num(b.unreported)} ${this.#l.unreported}`);
     return parts.join(' · ');
+  }
+
+  /** The file table loads its code only once opened, and then follows every render. @param {AbortSignal} signal */
+  #watchFiles(signal) {
+    const table = this.querySelector('details');
+    table?.addEventListener('toggle', async () => {
+      if (!table.open || this.#files) return;
+      this.#files = (await import('./site-meter-files.js')).fill;
+      this.#render();
+    }, { signal });
   }
 
   #renderPage() {
@@ -94,16 +108,17 @@ export class SiteMeter extends HTMLElement {
       const key = /** @type {HTMLElement} */ (tile).dataset.live ?? '';
       const v = /** @type {any} */ (m)[key];
       if (v === undefined) continue;
-      if (typeof v === 'object' && 'net' in v) {
-        this.#set(key, kb(v.net), 'KB', this.#note(v));
+      if (typeof v === 'object' && 'size' in v) {
+        this.#set(key, kb(v.size), 'KB', this.#note(v));
         const budget = Number(/** @type {HTMLElement} */ (tile).dataset.budget);
-        tile.querySelector('.used')?.setAttribute('width', String(Math.min(100, (v.net / 1024 / budget) * 100) || 0));
+        tile.querySelector('.used')?.setAttribute('width', String(Math.min(100, (v.size / 1024 / budget) * 100) || 0));
       } else if (Array.isArray(v)) {
         this.#set(key, num(v.length), '', v.map((s) => `${s.id} ${num(s.at, 1)} s`).join(' · '));
       } else if (key === 'page.requests') this.#set(key, num(v));
       else if (Number.isNaN(v)) this.#set(key, this.#l.notReported);
       else this.#set(key, num(v), 'ms');
     }
+    this.#files?.(this, this.#l, kb, num);
   }
 
   #renderScene() {
@@ -121,7 +136,8 @@ export class SiteMeter extends HTMLElement {
     this.#set('loaded', `${num(after, 1)} s ${this.#l.afterPaint}`, '', /** @type {any} */ (start).detail?.trigger === 'interaction' ? this.#l.onPress : this.#l.near);
     const files = probe.resources(start.startTime, frame.startTime).filter((r) => !/\.(css|woff2?)$/.test(r.name.split('?')[0]) && r.initiatorType !== 'img');
     const b = probe.bytes(files);
-    this.#set('code', b.net ? `${kb(b.net)} KB ${this.#l.network}` : `${this.#l.already}: ${kb(0)} KB`, '', this.#note(b));
+    // Files the scene shares with one that loaded earlier are not fetched again: then there is nothing new to count.
+    this.#set('code', b.files ? `${kb(b.size)} KB` : this.#l.already, '', this.#note(b));
     if (code) this.#set('first', `${num(frame.startTime - code.startTime)} ms`);
     const longest = probe.longestBetween(start.startTime, frame.startTime);
     this.#set('longest', Number.isNaN(longest) ? this.#l.notReported : `${num(longest)} ms`);

@@ -3,12 +3,19 @@
  * What this page has cost so far, read from the browser's own Performance APIs. Nothing leaves the page: no
  * storage, no beacon, no request. elements/site-meter.js renders it.
  *
- * Bytes are `transferSize` (headers included). A file with transferSize 0 and an encoded body came from the HTTP
- * cache: it is counted as cached, not as network. A file with both 0 (cross-origin without Timing-Allow-Origin)
- * is left out and counted as "not reported". Nothing is rounded here; the meter formats.
+ * A file's size is its compressed body (`encodedBodySize`), the same whether it came over the network or from the
+ * cache, so a repeat visit shows what the page loaded, not 0. `transferSize` 0 marks a cache hit. Safari reports 0
+ * for both on cache hits; those files are sized from the build's list (`/meter-sizes.json`, written by
+ * scripts/meter-sizes.ts), fetched only when needed and left out of the counts. A file sized by neither (another
+ * origin without Timing-Allow-Origin) is counted as unreported. Nothing is rounded here; the meter formats.
  */
 
-/** @typedef {{ net: number, cached: number, files: number, unreported: number }} Bytes */
+/** @typedef {{ size: number, files: number, cached: number, built: number, unreported: number }} Bytes */
+
+const SIZES = '/meter-sizes.json';
+/** @type {Record<string, number> | null} */
+let built = null;
+let builtAsked = false;
 
 let firstInput = Infinity;
 let lcp = NaN;
@@ -44,22 +51,45 @@ for (const type of ['resource', 'paint', 'mark', 'measure', 'first-input', 'larg
 /** Called (at most as often as entries arrive) when anything new is measured. @param {() => void} fn */
 export const onEntries = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
-const nav = () => /** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0]);
+export const nav = () => /** @type {PerformanceNavigationTiming | undefined} */ (performance.getEntriesByType('navigation')[0]);
 /** Prerendered pages count from activation, as the browser's own metrics do. */
-const activation = () => /** @type {any} */ (nav())?.activationStart ?? 0;
+export const activation = () => /** @type {any} */ (nav())?.activationStart ?? 0;
 
-/** @param {PerformanceResourceTiming[]} list @returns {Bytes} */
+const sameOrigin = (/** @type {string} */ url) => url.startsWith(location.origin);
+export const pathOf = (/** @type {string} */ url) => url.split(/[?#]/)[0].replace(location.origin, '');
+
+/** Ask for the build's size list once, the first time a same-origin file comes without sizes. */
+function askBuilt() {
+  if (builtAsked) return;
+  builtAsked = true;
+  fetch(SIZES).then((r) => (r.ok ? r.json() : null)).then((j) => { built = j; for (const fn of listeners) fn(); }, () => {});
+}
+
+/** One file's size and where it came from. @param {PerformanceResourceTiming | PerformanceNavigationTiming} r */
+export function sizeOf(r) {
+  if (r.encodedBodySize) return { size: r.encodedBodySize, cached: r.transferSize === 0, built: false };
+  if (r.transferSize) return { size: r.transferSize, cached: false, built: false };
+  if (!sameOrigin(r.name)) return null;
+  askBuilt();
+  const fromBuild = built?.[pathOf(r.name)];
+  return fromBuild === undefined ? null : { size: fromBuild, cached: true, built: true };
+}
+
+/** @param {(PerformanceResourceTiming | PerformanceNavigationTiming)[]} list @returns {Bytes} */
 export function bytes(list) {
-  const b = { net: 0, cached: 0, files: 0, unreported: 0 };
+  const b = { size: 0, files: 0, cached: 0, built: 0, unreported: 0 };
   for (const r of list) {
-    if (r.transferSize) { b.net += r.transferSize; b.files++; }
-    else if (r.encodedBodySize) { b.cached += r.encodedBodySize; b.files++; }
-    else b.unreported++;
+    const s = sizeOf(r);
+    if (!s) { b.unreported++; continue; }
+    b.size += s.size;
+    b.files++;
+    if (s.cached) b.cached++;
+    if (s.built) b.built++;
   }
   return b;
 }
 
-const kind = (/** @type {PerformanceResourceTiming} */ r) => {
+export const kind = (/** @type {PerformanceResourceTiming} */ r) => {
   const path = r.name.split(/[?#]/)[0];
   if (/\.m?js$/.test(path)) return 'js';
   if (/\.css$/.test(path)) return 'css';
@@ -70,7 +100,8 @@ const kind = (/** @type {PerformanceResourceTiming} */ r) => {
 
 /** @param {number} [from] @param {number} [to] @returns {PerformanceResourceTiming[]} */
 export const resources = (from = 0, to = Infinity) =>
-  /** @type {PerformanceResourceTiming[]} */ (performance.getEntriesByType('resource')).filter((r) => r.startTime >= from && r.startTime <= to);
+  /** @type {PerformanceResourceTiming[]} */ (performance.getEntriesByType('resource'))
+    .filter((r) => r.startTime >= from && r.startTime <= to && pathOf(r.name) !== SIZES);
 
 export const fcp = () => {
   const paint = performance.getEntriesByName('first-contentful-paint')[0];
@@ -83,8 +114,6 @@ export function page() {
   const of = (/** @type {string} */ k) => all.filter((r) => kind(r) === k);
   const js = of('js');
   const html = nav();
-  const total = bytes(all);
-  if (html) total.net += html.transferSize;
   return {
     'page.html': bytes(html ? [html] : []),
     'page.js.initial': bytes(js.filter((r) => r.startTime < firstInput)),
@@ -92,7 +121,7 @@ export function page() {
     'page.css': bytes(of('css')),
     'page.img': bytes(of('img')),
     'page.font': bytes(of('font')),
-    'page.total': total,
+    'page.total': bytes([...(html ? [html] : []), ...all]),
     'page.requests': all.length + 1,
     'paint.fcp': fcp(),
     'paint.lcp': supported('largest-contentful-paint') ? lcp - activation() : NaN,

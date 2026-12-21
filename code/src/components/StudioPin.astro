@@ -1,7 +1,11 @@
 ---
+// steps: a stepped pin (elements/site-pin.js): a scroll that comes to rest inside the runway glides on to the next
+// of `steps` evenly spaced stops, in the direction it moved.
 import '../../elements/site-pin.css';
+interface Props { steps?: number }
+const { steps } = Astro.props;
 ---
-<site-pin>
+<site-pin data-steps={steps}>
   <div data-pin-stage><slot /></div>
 </site-pin>
 <script>

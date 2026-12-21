@@ -2,7 +2,7 @@
 
 | Where | Mechanism | At rest |
 | --- | --- | --- |
-| First screen on every main route | Inline arrival gate, native leave transition, CSS `data-enter` and build-time `SplitWords`. Words start faint (0.25), never invisible, so the heading counts as painted for LCP | No entrance on history traversal, reduced motion or without JS |
+| First screen on every main route | Inline arrival gate, native leave transition, CSS `data-enter` and build-time `SplitWords`. Words fade up from 0.01 (invisible but painted, so LCP counts them on the first frame) as they rise | No entrance on history traversal, reduced motion or without JS |
 | Section headings, ledgers and the closing invitation | `site-reveal` checks visibility after arrival and fires once | Visible in normal flow |
 | Rung covers on the ladder index | CSS `view()` brings a drawn cover from 1.075 to 1 inside a clipped frame (`data-scroll-fx="print"`, images and SVG) | Natural crop without timeline support, motion or JS |
 | Home hero | `site-scene` (fluted-glass), visible tier: its code waits until the poster has painted | Poster |

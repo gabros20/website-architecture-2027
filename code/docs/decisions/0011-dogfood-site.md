@@ -16,8 +16,9 @@ in the visitor's browser while they read. The design is `docs/dogfood/IA.md`; th
 2. **A page meter.** A small element, `<site-meter>`, shows the visitor what the page has cost so far (HTML,
    JavaScript before and after the first interaction, CSS, requests, first contentful paint) and what a scene
    cost when it loaded. It reads the browser's own Resource Timing, paint and User Timing entries, sends nothing
-   anywhere, stores nothing and starts no loop. Its code, with the probe helper, is capped at 3 KB brotli by a unit
-   test, and it loads only on pages that print a live figure. It arrives in task B4; static sections that carry
+   anywhere, stores nothing and starts no loop. Its code, with the probe helper, is capped at 3.5 KB brotli by a unit
+   test (3 KB until 21 December 2026, when sizes from the cache and from the build's list made a repeat visit read
+   true instead of 0), and it loads only on pages that print a live figure. It arrives in task B4; static sections that carry
    a `live` key are the seam until then.
 3. **A new scene, `stepping-stones`.** The complexity ladder as six procedural stones on the existing OGL adapter:
    about 9,000 triangles, no model file, no texture, zero asset bytes. Scroll walks the camera along them through

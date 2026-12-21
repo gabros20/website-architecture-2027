@@ -31,9 +31,10 @@ const HU = 'content/works/astro/hu.mdx';
 /** A drafted copy of rung 2: every real rung is linked from the home page, so a draft of one would break the build. */
 const draftCopy = (d: string) => {
   cpSync(join(d, 'content/works/astro'), join(d, 'content/works/piszkozat'), { recursive: true });
-  replace(d, 'content/works/piszkozat/hu.mdx', 'slug: vanilla-es-astro', 'slug: piszkozat');
-  replace(d, 'content/works/piszkozat/en.mdx', 'slug: vanilla-and-astro', 'slug: draft-copy');
-  for (const f of ['hu', 'en']) replace(d, `content/works/piszkozat/${f}.mdx`, 'title: "Vanilla + Astro"', 'title: "Piszkozat fok"');
+  // By frontmatter key, not by wording: the copy and its quoting change (i18n:lock rewrites the frontmatter).
+  replace(d, 'content/works/piszkozat/hu.mdx', /^slug: .*$/m, 'slug: piszkozat');
+  replace(d, 'content/works/piszkozat/en.mdx', /^slug: .*$/m, 'slug: draft-copy');
+  for (const f of ['hu', 'en']) replace(d, `content/works/piszkozat/${f}.mdx`, /^title: .*$/m, 'title: Piszkozat fok');
   json(d, 'content/works/piszkozat/meta.json', (m) => (m.status = 'draft'));
 };
 const BUILD = 'node scripts/tokens.ts && astro build';

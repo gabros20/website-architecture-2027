@@ -10,8 +10,8 @@ const work = sample('content').path; // the work index, linked from the header; 
 const caseStudy = sample('case-study').path;
 
 type Frame = { t: number; vt: boolean; arrived: boolean; word: number | null };
-/** The words' first keyframe (styles/motion.css, site-enter-word): faint, never invisible, so the heading counts as painted. */
-const HELD = 0.25;
+/** The words' first keyframe (styles/motion.css, site-enter-word): 0.01, invisible but painted, until the page has arrived. */
+const HELD = 0.01;
 type Probe = { frames: Frame[]; flips: string[]; movedDuringTransition: number };
 
 /** Records, from the first frame of every document: the first word's opacity, whether a transition runs, flips. */
@@ -19,7 +19,7 @@ async function watch(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as { __probe: Probe };
     w.__probe = { frames: [], flips: [], movedDuringTransition: 0 };
-    const held = 0.25; // HELD, inlined: init scripts run in the page
+    const held = 0.01; // HELD, inlined: init scripts run in the page
     const seen = new Map<Element, boolean>();
     let n = 0;
     const tick = () => {
@@ -239,8 +239,9 @@ for (const width of [390, 1440]) {
       const stage = pin.locator('[data-pin-stage]');
       const travel = await pin.evaluate((el) => el.clientHeight - el.firstElementChild!.clientHeight);
       expect(travel).toBeGreaterThan(0);
-      for (const p of [0.1, 0.5, 0.9, 1]) {
-        await pin.evaluate((el, dy) => scrollBy(0, el.getBoundingClientRect().top + dy), Math.ceil(p * travel));
+      // The pin is stepped (data-steps): scroll to its stops, where it rests (path.spec.ts tests the stepping).
+      for (const p of [1 / 6, 3 / 6, 5 / 6, 1]) {
+        await pin.evaluate((el, dy) => scrollBy(0, el.getBoundingClientRect().top + dy), Math.round(p * travel));
         await expect.poll(() => stage.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--p')))).toBeCloseTo(p, 2);
         expect(Math.abs((await stage.boundingBox())!.y)).toBeLessThan(2);
       }

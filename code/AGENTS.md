@@ -97,7 +97,10 @@ WebGL 2: the poster and the steps in flow. Recapture the poster after changing t
 under it: when it loaded, its code over the network, its first frame, frames drawn and the longest frame, measured
 in the reader's browser from `site-scene`'s User Timing marks, beside its build figure and cap. `figures` tiles with
 `live` are filled the same way. `motion/probe.js` collects, `elements/site-meter.js` prints; together they stay under
-3 KB brotli (`tests/unit/meter-size.test.ts`). Two labels only: "your browser, now" and the build figure with its
+3.5 KB brotli (`tests/unit/meter-size.test.ts`). A file counts at its compressed size whether it came over the network
+or from the cache, so a repeat visit never reads 0; where Safari hides a cached file's size, the meter takes it from
+`dist/meter-sizes.json` (written by `scripts/meter-sizes.ts` after the build) and says so. `files: true` on the
+section adds a table of every file the page loaded, whose code loads only when the table is opened. Two labels only: "your browser, now" and the build figure with its
 date. A value that can't be measured says why in words. Screenshots mask `[data-live]`. On CSS-only sections
 (`statement`, `multiply`, `ladder`) `meter: true` prints the fixed line "JavaScript for this effect: 0 bytes".
 
@@ -142,8 +145,8 @@ real domain first: a placeholder fails release mode.
 - Write a usable base first, then guard the whole enhancement with a matching `@supports` or size `@container`.
   An earlier declaration cannot rescue an unsupported unit mixed with `var()`. See Appendix A of the spec.
 - Respect reduced motion everywhere, including a change while the page is open.
-- Nothing that can be the page's largest paint (a first-screen heading or image) starts at opacity 0; split words
-  start at 0.25. Dim text with `--color-text-muted`, never with `opacity`.
+- Nothing that can be the page's largest paint starts at exactly opacity 0: split words start at 0.01 (invisible,
+  but painted for LCP) and a first-screen picture at 1. Dim text with `--color-text-muted`, never with `opacity`.
 - Start nothing optional before the largest paint: scenes wait for their poster (`site-scene` does this), and an
   element shared by several sections is imported once, from a script-only component in `src/components/scripts/`.
 - Fonts are declared `latin` first, then `latin-ext`, then the Hungarian file; run `pnpm fonts:hu` after a

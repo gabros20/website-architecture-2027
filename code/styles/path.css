@@ -1,8 +1,9 @@
 /*
  * The `path` section (src/components/sections/Path.astro). In flow by default: the poster, then the steps as an
  * ordered list. With motion, a pin and a working scene, the stage pins over a long runway, the scene fills it and
- * the steps sit over it; each step's opacity follows its distance from the camera's stop, computed from the --p
- * that site-pin writes on the stage. No script beyond the pin and the scene.
+ * the steps sit over it; each step's opacity follows its distance from the camera's stop (--s, written by the scene
+ * as it walks; the pin's --p before it runs). The pin is stepped (data-steps): a scroll that comes to rest in the
+ * runway glides on to the next stop. No script beyond the pin and the scene.
  */
 @layer components {
   .path {
@@ -79,10 +80,11 @@
         & site-scene > div.site-scene__poster { transition: opacity var(--duration-md) var(--ease-out); }
         & site-scene[data-state="ready"] > div.site-scene__poster { opacity: 0; }
 
-        /* Distance of this step from the camera's stop, in stops: stop 0 is the overview, stop i + 1 is step i. */
+        /* Distance of this step from the camera's stop, in stops: stop 0 is the overview, stop i + 1 is step i. The
+           scene writes the stop on screen as --s; until it runs, the pin's progress stands in. */
         & .path-steps li {
-          --c: calc((var(--i) + 1) / var(--n));
-          --d: max(calc((var(--p, 0) - var(--c)) * var(--n)), calc((var(--c) - var(--p, 0)) * var(--n)));
+          --at: var(--s, calc(var(--p, 0) * var(--n)));
+          --d: max(calc(var(--at) - var(--i) - 1), calc(var(--i) + 1 - var(--at)));
         }
         & .path-steps {
           position: absolute;

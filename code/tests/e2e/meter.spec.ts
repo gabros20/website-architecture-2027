@@ -9,11 +9,12 @@ const kb = (bytes: number) => new Intl.NumberFormat('hu', { minimumFractionDigit
 const tile = (page: Page, anchor: string, key: string) => page.locator(`#${anchor} + section [data-live="${key}"]`);
 const printed = (page: Page, anchor: string, key: string) => tile(page, anchor, key).locator('.num').textContent();
 
-/** What probe.js counts, computed here from the same Performance entries, without the probe. */
+/** What probe.js counts, computed here from the same Performance entries, without the probe: each file at its
+ * compressed size, network or cache alike (a fresh visit reports it in every engine). */
 const measured = (page: Page, kind: 'css' | 'html') => page.evaluate((k) => {
-  if (k === 'html') return (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).transferSize;
+  if (k === 'html') return (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).encodedBodySize;
   return (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
-    .filter((r) => /\.css$/.test(r.name.split(/[?#]/)[0])).reduce((s, r) => s + r.transferSize, 0);
+    .filter((r) => /\.css$/.test(r.name.split(/[?#]/)[0])).reduce((s, r) => s + r.encodedBodySize, 0);
 }, kind);
 
 test('live tiles print the page’s own Performance entries, and the two page bills agree', async ({ page, baseURL }) => {
@@ -37,6 +38,24 @@ test('live tiles print the page’s own Performance entries, and the two page bi
   await meter.scrollIntoViewIfNeeded();
   await expect.poll(() => printed(page, 'bill', 'page.js.initial')).toBe(closing);
   expect(outside, 'no request leaves the page').toEqual([]);
+});
+
+test('a repeat visit still shows what the page loaded, and the table lists every file', async ({ page }) => {
+  await page.goto(home, { waitUntil: 'networkidle' });
+  // A reload serves the files from the HTTP cache: the bill must not fall to 0 (Safari hides both sizes then, and
+  // the meter takes them from the build's list).
+  await page.reload({ waitUntil: 'networkidle' });
+  const meter = page.locator('#bill + section site-meter');
+  await meter.scrollIntoViewIfNeeded();
+  await expect(meter).toHaveAttribute('data-live-on');
+  await expect.poll(() => printed(page, 'bill', 'page.css')).not.toBe(kb(0));
+  await expect.poll(() => printed(page, 'bill', 'page.js.initial')).not.toBe(kb(0));
+  const table = meter.locator('details');
+  await table.locator('summary').click();
+  const rows = table.locator('tbody tr');
+  await expect.poll(() => rows.count()).toBeGreaterThan(5);
+  await expect(rows.first().locator('td').nth(1)).toHaveText('HTML');
+  await expect(table.locator('[data-live-count]')).toHaveText(String(await rows.count()));
 });
 
 test('the scene meter fills its rows once the stones have drawn', async ({ page }) => {

@@ -1,6 +1,6 @@
 // The `path` section on the home page: six stepping stones on a pinned 3D stage (scenes/stepping-stones), modelled
-// on turntable.spec.ts. Poster first, real draws only while the reader scrolls the pinned span, the matching step
-// lit beside the canvas, and a legible ordered list in flow under reduced motion, without WebGL 2 and without JS.
+// on turntable.spec.ts. Poster first, a stepped pin (each scroll settles on the next stone, the camera walks there
+// on its own clock and draws only while it moves), the matching step lit beside the canvas, and a legible ordered list in flow under reduced motion, without WebGL 2 and without JS.
 import { expect, test, type Page } from '@playwright/test';
 import { heavyAssets, sample } from './helpers.ts';
 
@@ -27,20 +27,23 @@ async function countDraws(page: Page) {
   });
 }
 
-/** Scrolls so the pin has travelled `fraction` of its span; resolves once the stage reports it. */
-async function travel(page: Page, fraction: number) {
-  const pin = page.locator('.path site-pin');
-  await pin.evaluate((el, p) => {
-    const stage = el.querySelector('[data-pin-stage]')!;
-    scrollBy(0, el.getBoundingClientRect().top + p * (el.clientHeight - stage.clientHeight));
-  }, fraction);
-  await expect.poll(() => pin.locator('[data-pin-stage]').evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue('--p')))).toBeCloseTo(fraction, 2);
+const stage = (page: Page) => page.locator('.path [data-pin-stage]');
+const prop = (page: Page, name: string) => stage(page).evaluate((el, n) => parseFloat(getComputedStyle(el).getPropertyValue(n)) || 0, name);
+const STOPS = 6; // the overview, then one stop per stone: 0…6
+
+/** A scroll of `dy` pixels, as one wheel flick or key press would make it. */
+const nudge = (page: Page, dy: number) => page.evaluate((d) => scrollBy(0, d), dy);
+
+/** The pin settles the page on stop `k`, and the camera walks there and rests on it, not between two stones. */
+async function settlesAt(page: Page, k: number) {
+  await expect.poll(() => prop(page, '--p'), { timeout: 5000 }).toBeCloseTo(k / STOPS, 2);
+  await expect.poll(() => prop(page, '--s'), { timeout: 5000 }).toBeCloseTo(k, 2);
 }
 
 const opacity = (page: Page, n: number) => page.locator('.path-steps li').nth(n).evaluate((li) => Number(getComputedStyle(li).opacity));
 
 for (const width of [1440, 390]) {
-  test(`stones at ${width}: poster first, draws only while scrolling, the matching step lit`, async ({ page }) => {
+  test(`stones at ${width}: poster first, one scroll one stone, the matching step lit`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     const requests = stoneRequests(page);
     const errors: string[] = [];
@@ -59,23 +62,27 @@ for (const width of [1440, 390]) {
     const canvas = scene.locator('canvas');
     await expect(canvas).toHaveCSS('opacity', '1');
     expect(requests.length).toBeGreaterThan(0);
-
     const draws = async () => Number(await canvas.getAttribute('data-draws'));
-    for (const fraction of [0.15, 0.5, 0.9, 0.3]) {
+
+    // A small scroll goes to the next stone, the next one to the one after; a small scroll up comes back.
+    for (const [dy, k] of [[80, 1], [80, 2], [-80, 1]] as const) {
       const before = await draws();
-      await travel(page, fraction);
-      await expect.poll(draws).toBeGreaterThan(before);
+      await nudge(page, dy);
+      await settlesAt(page, k);
+      expect(await draws()).toBeGreaterThan(before);
       expect(Math.abs((await canvas.boundingBox())!.y)).toBeLessThan(2);
     }
+    // At stone 1 its step is the brightest.
+    await expect.poll(async () => (await opacity(page, 0)) > (await opacity(page, 5))).toBe(true);
     // Standing still draws nothing.
     const still = await draws();
     await page.waitForTimeout(500);
     expect(await draws()).toBe(still);
 
-    // Early in the walk the first step is the brightest; at the end, the last one is.
-    await travel(page, 0.2);
-    await expect.poll(async () => (await opacity(page, 0)) > (await opacity(page, 5))).toBe(true);
-    await travel(page, 0.97);
+    // A long scroll lands on the next stop past where it stopped: here the last stone.
+    const span = await pin.evaluate((el) => el.clientHeight - el.querySelector('[data-pin-stage]')!.clientHeight);
+    await nudge(page, span * 0.75);
+    await settlesAt(page, STOPS);
     await expect.poll(async () => (await opacity(page, 5)) > (await opacity(page, 0))).toBe(true);
     expect(errors).toEqual([]);
   });

@@ -1,7 +1,8 @@
 ---
-// The ladder as stepping stones (spec: docs/dogfood/IA.md, H8). A pinned stage over a long runway: the
-// stepping-stones scene walks its camera from an overview to each stone while the matching step lights up. The
-// highlight is CSS only, from the --p that site-pin writes on the stage. Without motion, JavaScript or WebGL 2 the
+// The ladder as stepping stones (spec: docs/dogfood/IA.md, H8). A pinned stage over a long runway: scrolling picks
+// a stop (the overview, then each stone) and the stepping-stones scene walks its camera there on its own clock,
+// stepped rather than scrubbed, and the pin settles each scroll on a stop. The matching step lights up from the --s
+// the scene writes on the stage (CSS only; before the scene runs, from the pin's --p). Without motion, JavaScript or WebGL 2 the
 // poster and the steps stand in normal flow and the pin collapses, as the turntable's does.
 import StudioPin from '../StudioPin.astro';
 import Scene from '../Scene.astro';
@@ -29,7 +30,7 @@ const here = section.steps.findIndex((s) => s.here);
     <h2 id={`${section.id}-title`}>{section.heading}</h2>
     <p>{section.intro}</p>
   </div>
-  <StudioPin>
+  <StudioPin steps={section.steps.length + 1}>
     <Scene id={section.scene} load="visible" locale={locale} toggle={false} domId={domId}>
       <img src="/stones/poster.webp" width="1600" height="900" alt={section.alt} loading="lazy" />
     </Scene>

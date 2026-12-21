@@ -1,38 +1,38 @@
 ---
 slug: egy-html-fajl
 title: "Egy .html fájl"
-summary: "0. fok. Nincs mit telepíteni és nincs mit buildelni. Prototípushoz, riporthoz vagy egyoldalas, egynyelvű kampányhoz ideális."
+summary: "0. fok. Semmit nem kell telepíteni, és build sincs. Prototípushoz, riporthoz vagy egynyelvű, egyoldalas kampányhoz pont elég."
 seo:
-  description: "A komplexitási létra 0. foka: egy .html fájl build lépés nélkül. Mire jó, és hol nem skálázódik tovább."
+  description: "A komplexitási létra 0. foka: egyetlen .html fájl, build lépés nélkül. Mire jó, és meddig bírja."
 ---
 
-## Mit ad hozzá
+## Mit kapsz
 
-Semmit, és éppen ez a lényeg. Egy fájl belefér egy agent kontextusába, bármelyik böngészőben megnyílik, és ahogy van, úgy megosztható.
+Semmit, és pont ez a lényeg. Egyetlen fájl belefér egy agent kontextusába. Bármelyik böngésző megnyitja, és úgy küldheted tovább, ahogy van.
 
-## Mibe kerül
+## Mi az ára
 
-A tesztünkben a kézzel írt oldal 0 KB JavaScriptet és összesen 3,3 KB-ot küldött, 3 kérésben.
+A mérésünkben a kézzel írt oldal összesen 3,3 KB-ot töltött le, 3 kérésben. Ebből 0 KB volt JavaScript.
 
-A költség később jön, amikor a fájlnak testvérei lesznek. Minden oldal a saját példányát hordozza a fejlécből, a navigációból és a láblécből. Semmi nem ellenőrzi, hogy a példányok egyeznek-e.
+Az ár később jön, amikor a fájl mellé újabbak kerülnek. Minden oldalban ott a fejléc, a navigáció és a lábléc saját másolata. Azt pedig semmi nem ellenőrzi, hogy a másolatok egyeznek-e.
 
-## Mikor használd
+## Mikor válaszd
 
-- Prototípust, artifactot vagy kódban készült designtanulmányt csinálsz.
-- Riportot vagy ajánlatot küldesz, amelynek bárhol meg kell nyílnia.
-- Az oldal egyetlen kampány- vagy eseményoldal, egy nyelven.
+- Prototípust, artifactot vagy kódban készülő designtanulmányt csinálsz.
+- Riportot vagy ajánlatot küldesz, és bárhol meg kell nyílnia.
+- Egyetlen kampány- vagy eseményoldalról van szó, egy nyelven.
 
-## Mikor lépj feljebb
+## Mikor lépj tovább
 
-- Ha npm csomagok, TypeScript vagy nehéz WebGL kell. Az az 1. fok.
-- Ha több nyelved van, vagy sok azonos típusú oldalad. Az a 2. fok.
+- Ha npm-csomag, TypeScript vagy nehéz WebGL kell. Az már az 1. fok.
+- Ha több nyelven vagy sok hasonló oldallal dolgozol. Az a 2. fok.
 
-## Mit viszel magaddal
+## Mit viszel tovább
 
-A tokeneket, a CSS-t, a site elementeket, a mozgást és a jeleneteket. Egy oldal ezen a fokon import mappel, build nélkül is betöltheti ugyanazt a kitet.
+A tokeneket, a CSS-t, a custom elementeket, a mozgást és a jeleneteket. Ezen a fokon is ugyanazt a kitet töltheted be: import mappel, build nélkül.
 
-## Ebben a repositoryban
+## Ebben a repóban
 
 A `code/tests/boundary/standalone.html` build lépés nélkül mountol egy jelenetet a kitből. Egy teszt minden release-nél lefuttatja.
 
-Források: a specifikáció „Measured: the same page built three ways” és „Climbing the ladder without lock-in” fejezete.
+Források: a specifikáció „Measured: the same page built three ways” és „Climbing the ladder without lock-in” című fejezete.

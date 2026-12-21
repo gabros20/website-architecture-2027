@@ -4,6 +4,9 @@
  * Adapted from motion-pin. CSS sticky pins the stage. Its own box is the ruler,
  * never innerHeight, which follows the iOS toolbar. Writes --p on the stage
  * and data-state=before|active|after. Fires site-pin:progress on change for a pinned scene. Without motion, show the print in flow.
+ * data-steps="n": a stepped pin, for a scene that moves between stops rather than with the scrollbar. When a scroll
+ * comes to rest inside the runway, the page glides on to the next of n evenly spaced stops in the direction it
+ * moved, or back to the one it left if it barely moved. Input is never intercepted: only where a scroll stops.
  * Dependencies: motion/arrival, motion/reduced and the shared ticker while visible.
  */
 import { arrival } from '../motion/arrival.js';
@@ -38,6 +41,25 @@ export class SitePin extends HTMLElement {
       tick();
     };
     const stop = () => { off?.(); off = undefined; };
+    const steps = Math.max(0, Number(this.dataset.steps) || 0) - 1;
+    let left = 0, settle = 0;
+    const rest = () => {
+      clearTimeout(settle);
+      settle = 0;
+      const p = Math.min(1, Math.max(0, (scrollY - top) / range));
+      if (steps < 1 || prefersReducedMotion() || p <= 0 || p >= 1) { left = p; return; }
+      const at = p * steps, from = left * steps;
+      // Within 5% of a stop counts as on it, so a sub-pixel overshoot doesn't skip a stone.
+      const k = at > from + 0.05 ? Math.ceil(at - 0.05) : at < from - 0.05 ? Math.floor(at + 0.05) : Math.round(at);
+      left = k / steps;
+      const y = top + left * range;
+      if (Math.abs(scrollY - y) > 1) scrollTo({ top: y, behavior: 'smooth' });
+    };
+    if (steps > 0) {
+      // scrollend where the browser has it; elsewhere, a pause in scroll events.
+      if ('onscrollend' in window) addEventListener('scrollend', rest, { signal });
+      else addEventListener('scroll', () => { clearTimeout(settle); settle = window.setTimeout(rest, 160); }, { passive: true, signal });
+    }
     const sync = async () => {
       if (signal.aborted) return;
       if (prefersReducedMotion()) {
@@ -61,6 +83,7 @@ export class SitePin extends HTMLElement {
     signal.addEventListener('abort', () => {
       ro.disconnect();
       io.disconnect();
+      clearTimeout(settle);
       stop();
       delete this.dataset.state;
       stage.style.removeProperty('--p');

@@ -1,35 +1,35 @@
 ---
 slug: framework-app
 title: "Framework app"
-summary: "4. fok. Kliensoldali alkalmazás routinggal és állapottal, bejelentkezés mögött. A framework minden képernyőn fut, a keresők pedig nem számítanak."
+summary: "4. fok. Kliensoldali alkalmazás routinggal és state-tel, bejelentkezés mögött. A framework minden képernyőn fut, a keresőkkel pedig nem kell foglalkozni."
 seo:
-  description: "A komplexitási létra 4. foka: Vite-tal épített framework app eszközökhöz és dashboardokhoz bejelentkezés mögött, ahol a keresés nem számít."
+  description: "A komplexitási létra 4. foka: Vite-tal épített framework app. Bejelentkezés mögötti eszközökhöz és dashboardokhoz, ahol a keresők nem számítanak."
 ---
 
-## Mit ad hozzá
+## Mit kapsz
 
-Kliensoldali routert és képernyők között megosztott állapotot. A szerver adatot küld, az oldalt a böngésző építi fel.
+Kliensoldali routert és a képernyők között közös state-et. A szerver adatot küld, az oldalt a böngésző rakja össze.
 
-## Mibe kerül
+## Mi az ára
 
-A framework és az alkalmazásod kódja betöltődik, mielőtt az első képernyő működne. Csak a React és a React DOM 58,0 KB.
+Az első képernyő csak azután működik, hogy a framework és az alkalmazásod kódja betöltődött. Már a React és a React DOM önmagában 58,0 KB.
 
-Ebben a repositoryban nem mértünk alkalmazást ezen a fokon.
+Ezen a fokon nem mértünk alkalmazást ebben a repóban.
 
-## Mikor használd
+## Mikor válaszd
 
-A termék belső eszköz, dashboard vagy böngészőben futó szerkesztő, bejelentkezés mögött.
+A termék belső eszköz, dashboard vagy böngészős szerkesztő, és bejelentkezés mögött van.
 
-## Mikor lépj feljebb
+## Mikor lépj tovább
 
-Ha nyilvános oldalaknak is ugyanazok az adatok kellenek, vagy ha a módosításoknak szerveren kell futniuk. Az az 5. fok.
+Ha a nyilvános oldalaknak is ugyanazok az adatok kellenek, vagy ha a módosításoknak szerveren kell lefutniuk. Az az 5. fok.
 
-## Mit viszel magaddal
+## Mit viszel tovább
 
-A tokeneket, a CSS-t és a jeleneteket. A jelenetek egy refből mountolódnak, és egy effect cleanupjában szabadulnak fel, ugyanazon a szerződésen keresztül.
+A tokeneket, a CSS-t és a jeleneteket. A jelenetet egy refre mountolod, és egy effect cleanupjában szabadítod fel. A szerződés ugyanaz.
 
-## Ebben a repositoryban
+## Ebben a repóban
 
-Nem tartozik ide. Külön projekt lenne a saját aldomainjén. A marketingoldal maradhat a 2. fokon.
+Nem tartozik ide. Külön projekt lenne, saját aldomainen. A marketingoldal közben maradhat a 2. fokon.
 
-Források: a specifikáció „Choosing a setup: the complexity ladder” fejezete és A függeléke („Library sizes”).
+Források: a specifikáció „Choosing a setup: the complexity ladder” című fejezete és A függeléke („Library sizes”).

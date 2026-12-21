@@ -54,6 +54,21 @@ const Wrap = hasLive ? 'site-meter' : 'div';
       </div>
     ))}
   </dl>
+  {hasLive && section.files && (
+    <details class="files live-only">
+      <summary>{t(locale, 'meterFileList')} (<span data-live-count>0</span>)</summary>
+      <div class="scroll">
+        <table>
+          <thead><tr>
+            <th scope="col">{t(locale, 'meterColFile')}</th><th scope="col">{t(locale, 'meterColKind')}</th>
+            <th scope="col">{t(locale, 'meterColSize')}</th><th scope="col">{t(locale, 'meterColFrom')}</th>
+            <th scope="col">{t(locale, 'meterColAt')}</th>
+          </tr></thead>
+          <tbody data-live-rows></tbody>
+        </table>
+      </div>
+    </details>
+  )}
   </Wrap>
   {section.note && <p class="note">{section.note}</p>}
 </section>
@@ -83,5 +98,15 @@ const Wrap = hasLive ? 'site-meter' : 'div';
   .live-only { display: none; }
   site-meter[data-live-on] .live-only { display: revert; }
   .tile .note { color: var(--color-text-muted); }
+  .files { margin-block-start: var(--space-6); font-size: var(--step--1); }
+  .files summary { cursor: pointer; padding-block: var(--space-2); font-weight: var(--weight-medium); }
+  .scroll { overflow-x: auto; }
+  table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  /* The rows are written by elements/site-meter-files.js, so they carry no scope attribute: reach them globally. */
+  th, tbody :global(td) { padding: var(--space-1) var(--space-3) var(--space-1) 0; border-block-end: var(--border-thin) solid var(--color-border); text-align: start; white-space: nowrap; }
+  th { color: var(--color-text-muted); font-weight: inherit; }
+  tbody :global(td:first-child) { white-space: normal; overflow-wrap: anywhere; min-inline-size: 12ch; }
+  th:nth-child(3), th:nth-child(5), tbody :global(td:nth-child(3)), tbody :global(td:nth-child(5)) { text-align: end; }
+  th:last-child, tbody :global(td:last-child) { padding-inline-end: 0; }
   @container (width >= 40rem) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

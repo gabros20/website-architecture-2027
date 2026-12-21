@@ -1,36 +1,36 @@
 ---
 slug: astro-szigetekkel
 title: "Astro + szigetek"
-summary: "3. fok. Ugyanaz a webhely React, Svelte vagy Solid komponensekkel, amelyek csak az őket használó oldalakon töltődnek be. Összetett állapothoz vagy framework demókhoz."
+summary: "3. fok. Ugyanez a webhely React-, Svelte- vagy Solid-komponensekkel, de csak azokon az oldalakon, ahol használod őket. Bonyolult állapothoz, vagy ha egy framework komponenseit mutatod be."
 seo:
-  description: "A komplexitási létra 3. foka: Astro framework szigetekkel. A framework csak az őt használó oldalakon töltődik be, és minden szigetet jóvá kell hagyni."
+  description: "A komplexitási létra 3. foka: Astro szigetekkel. A framework csak ott töltődik be, ahol használod, és minden szigethez jóváhagyás kell."
 ---
 
-## Mit ad hozzá
+## Mit kapsz
 
-Egy framework komponenst egy statikus oldalon belül. Akkor töltődik be, amikor a látótérbe görgeted, vagy amikor a böngésző ráér.
+Egy framework komponensét, egy statikus oldal belsejében. Akkor töltődik be, amikor a görgetés a látótérbe hozza, vagy amikor a böngészőnek épp nincs más dolga.
 
-## Mibe kerül
+## Mi az ára
 
-A React és a React DOM brotli után 58,0 KB minden olyan oldalon, amelyen van sziget. A sziget nélküli oldalak nullán maradnak.
+A React és a React DOM brotli után 58,0 KB, és ezt minden szigetes oldal letölti. A sziget nélküli oldalakon ez nulla marad.
 
-Egy szigetes oldalon az állapotnak két gazdája van. A DOM minden része vagy a frameworké, vagy egy elementé, soha nem mindkettőé.
+Egy szigetes oldalon az állapotnak két gazdája van. A DOM minden darabja vagy a frameworké, vagy egy custom elementé – a kettőé egyszerre soha.
 
-## Mikor használd
+## Mikor válaszd
 
-- Egy komponens állapota összetett: többlépéses konfigurátor, gazdag szerkesztő.
-- Valódi framework komponenseket mutatsz be, például egy UI portfólióban.
+- Egy komponensnek bonyolult az állapota: többlépéses konfigurátor, összetett szerkesztőfelület.
+- Egy framework valódi komponenseit mutatod be, például UI-portfólióban.
 
-## Mikor lépj feljebb
+## Mikor lépj tovább
 
-Ha a képernyők többsége sziget, és bejelentkezés mögött van, akkor az már alkalmazás. Az a 4. fok.
+Ha a legtöbb képernyő sziget, és bejelentkezés mögött van, akkor ez már alkalmazás. Az a 4. fok.
 
-## Mit viszel magaddal
+## Mit viszel tovább
 
-A közös layoutok, a navigáció, a mozgás és a jelenetek vanilla maradnak. A szigetek attribútumokon és DOM eseményeken keresztül beszélnek az elementekkel.
+A közös layoutok, a navigáció, a mozgás és a jelenetek framework nélkül maradnak. A szigetek attribútumokon és DOM-eseményeken át kommunikálnak a custom elementekkel.
 
-## Ebben a repositoryban
+## Ebben a repóban
 
-Engedélyezett, de nem használjuk. A `scripts/guard.ts` csak azokban a fájlokban és azokon az oldalakon fogad el szigetet, amelyeket egy döntési jegyzőkönyv megnevez. Két fixture bizonyítja, hogy nélküle a guard elbukik.
+Engedélyezett, de nem élünk vele. A `scripts/guard.ts` csak azokban a fájlokban és azokon az oldalakon enged szigetet, amelyeket egy döntési jegyzőkönyv megnevez. Két fixture igazolja, hogy jegyzőkönyv nélkül a guard hibával leáll.
 
-Források: a specifikáció A függeléke („Library sizes”) és „Climbing the ladder without lock-in” fejezete.
+Források: a specifikáció A függeléke („Library sizes”) és „Climbing the ladder without lock-in” című fejezete.

@@ -125,7 +125,7 @@ function backdrop(el) {
 }
 
 /** @type {import('../contract').SceneModule['mount']} */
-export async function mount(host, { canvas, signal, maxDpr }) {
+export async function mount(host, { canvas, signal, maxDpr, ticker }) {
   const pin = host.closest('site-pin');
   const stage = host.closest('[data-pin-stage]');
   const source = /** @type {HTMLElement | null} */ (host.closest('[data-values]'));
@@ -181,6 +181,7 @@ export async function mount(host, { canvas, signal, maxDpr }) {
         ground: { value: linear(page) },
         stones: { value: shadows },
         count: { value: count },
+        focus: { value: 0 },
       },
     });
     engine.track(() => program.remove());
@@ -206,32 +207,61 @@ export async function mount(host, { canvas, signal, maxDpr }) {
     let dirty = true;
     let draws = 0;
     let last = -1;
+    // Stepped, not scrubbed: the scroll picks the nearest stop, and the camera walks there on its own clock, so it
+    // never rests between two stones. `shown` is the stop on screen (0 overview, i one stone each), written to the
+    // stage as --s so the step text follows the camera, not the scrollbar.
+    let shown = 0, from = 0, to = 0, started = 0, duration = 0;
+    /** @type {(() => void) | undefined} */
+    let walking;
     const draw = () => {
-      const p = Number(stage.style.getPropertyValue('--p')) || 0;
-      if (!dirty && p === last) return;
+      if (!dirty && shown === last) return;
       dirty = false;
-      last = p;
-      const s = p * count;
-      const k = Math.min(count - 1, Math.floor(s));
-      const t = ease(s - k);
+      last = shown;
+      stage.style.setProperty('--s', shown.toFixed(3));
+      program.uniforms.focus.value = shown;
+      const k = Math.min(count - 1, Math.floor(shown));
+      const t = ease(shown - k);
       const a = stops[k], c = stops[Math.min(count, k + 1)];
       const target = a.target.map((v, i) => mix(v, c.target[i], t));
       const yaw = mix(a.yaw, c.yaw, t), pitch = mix(a.pitch, c.pitch, t);
       // A tall, narrow stage backs the camera off so the row still fits.
       const dist = mix(a.dist, c.dist, t) * Math.max(1, (k === 0 ? 1.25 * (1 - t) + 0.9 * t : 0.9) / aspect);
-      const from = [target[0] + dist * Math.sin(yaw) * Math.cos(pitch), target[1] + dist * Math.sin(pitch), target[2] + dist * Math.cos(yaw) * Math.cos(pitch)];
-      eye.value = from;
-      viewProj.value.set(multiply(perspective(0.52, aspect, 0.1, 120), lookAt(from, target)));
+      const eyeAt = [target[0] + dist * Math.sin(yaw) * Math.cos(pitch), target[1] + dist * Math.sin(pitch), target[2] + dist * Math.cos(yaw) * Math.cos(pitch)];
+      eye.value = eyeAt;
+      viewProj.value.set(multiply(perspective(0.52, aspect, 0.1, 120), lookAt(eyeAt, target)));
       // Wide stages keep the text on the left: the subject sits right of centre. Narrow ones keep it above the text.
       shift.value = aspect > 1.15 ? [0.28, 0.02] : [0, 0.22];
       engine.draw(mesh);
       draws++;
     };
-    const pause = () => pin.removeEventListener('site-pin:progress', draw);
+    const stopWalking = () => { walking?.(); walking = undefined; };
+    const step = () => {
+      const t = Math.min(1, (performance.now() - started) / duration);
+      // In and out: a walk starts gently and settles on the stone.
+      const e = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+      shown = from + (to - from) * e;
+      draw();
+      if (t >= 1) stopWalking();
+    };
+    /** The stop nearest the scroll position: the bands meet halfway between stones. */
+    const aim = () => {
+      const p = Number(stage.style.getPropertyValue('--p')) || 0;
+      const next = Math.round(p * count);
+      if (next === to) return;
+      from = shown;
+      to = next;
+      started = performance.now();
+      duration = Math.min(1600, 700 + 250 * Math.abs(to - from));
+      walking ??= ticker.add(step);
+    };
+    const pause = () => { pin.removeEventListener('site-pin:progress', aim); stopWalking(); };
     /** @type {import('../contract').SceneInstance} */
     const instance = {
       play() {
-        pin.addEventListener('site-pin:progress', draw, { signal });
+        pin.addEventListener('site-pin:progress', aim, { signal });
+        // Arriving mid-runway (a reload, a link): start on the nearest stone, without a walk.
+        shown = from = to = Math.round((Number(stage.style.getPropertyValue('--p')) || 0) * count);
+        dirty = true;
         draw();
       },
       pause,
@@ -245,7 +275,7 @@ export async function mount(host, { canvas, signal, maxDpr }) {
       },
       setReducedMotion(reduced) { if (reduced) pause(); },
       stats: () => ({ draws }),
-      dispose() { pause(); engine.dispose(); },
+      dispose() { pause(); stage.style.removeProperty('--s'); engine.dispose(); },
     };
     instance.resize(host.clientWidth, host.clientHeight, maxDpr);
     return instance;

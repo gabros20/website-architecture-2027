@@ -123,6 +123,8 @@ export const FiguresSection = z.object({
   heading: z.string().min(1).max(90),
   intro: z.string().max(240).optional(),
   note: z.string().max(240).optional(),
+  /** A table of every file the page loaded, filled by the meter (needs a live item). */
+  files: z.boolean().optional(),
   items: z.array(z.object({
     label: z.string().min(1).max(60),
     fact: Id.optional(),

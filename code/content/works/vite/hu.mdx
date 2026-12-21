@@ -1,36 +1,36 @@
 ---
 slug: html-es-vite
 title: "HTML + Vite"
-summary: "1. fok. Sima HTML oldalak npm csomagokkal, TypeScripttel és bundlinggal. Látványos egyszeri oldalhoz vagy ritkán szerkesztett kis webhelyhez ideális."
+summary: "1. fok. Sima HTML-oldalak npm-csomagokkal, TypeScripttel és bundlinggal. Látványos, egyszeri oldalhoz vagy ritkán változó kis webhelyhez való."
 seo:
-  description: "A komplexitási létra 1. foka: HTML Vite-tal. npm csomagokat, TypeScriptet és hash-elt asseteket ad, és még mindig nem küld frameworköt."
+  description: "A komplexitási létra 1. foka: HTML és Vite. Jönnek az npm-csomagok, a TypeScript és a hashelt fájlnevek, frameworköt viszont továbbra sem küld."
 ---
 
-## Mit ad hozzá
+## Mit kapsz
 
-Egy csomagkezelőt és egy bundlert. Könyvtárakat importálhatsz, TypeScriptben írhatsz, és hash-elt nevű fájlokat szállíthatsz.
+Csomagkezelőt és bundlert. Könyvtárakat importálhatsz, TypeScriptben írhatsz, a fájlnevekbe pedig hash kerül.
 
-## Mibe kerül
+## Mi az ára
 
-Egy build lépésbe és egy `node_modules` mappába, amelyet karban kell tartani. A látogatóhoz nem jut el framework.
+Egy build lépés és egy `node_modules` mappa, amelyet naprakészen kell tartanod. A látogatóhoz framework továbbra sem jut el.
 
-Ebben a repositoryban nem mértünk oldalt ezen a fokon. Az itt közölt számok a 0., a 2. és az 5. fokra vonatkoznak.
+Ezen a fokon még nem mértünk oldalt ebben a repóban. Az itt látható számok a 0., a 2. és az 5. fokról szólnak.
 
-## Mikor használd
+## Mikor válaszd
 
-- Az oldal látványos egyszeri darab: WebGL termékbemutató, konfigurátor.
-- A webhely nagyjából öt oldalból áll, egy nyelven, és ritkán szerkesztik.
+- Látványos, egyszeri oldalt építesz: WebGL-es termékbemutatót, konfigurátort.
+- Nagyjából öt oldalad van, egy nyelven, és ritkán változnak.
 
-## Mikor lépj feljebb
+## Mikor lépj tovább
 
-Amikor megjön a második nyelv, vagy az ötödik azonos típusú oldal. A közös részek kézi másolgatása ekkor már nem olcsó. Az a 2. fok.
+Amikor megjön a második nyelv, vagy elkészül az ötödik hasonló oldal. Onnantól a közös részek kézi másolgatása már nem olcsó. Ilyenkor jön a 2. fok.
 
-## Mit viszel magaddal
+## Mit viszel tovább
 
-A teljes kitet, az oldalaidból pedig az első layoutok lesznek.
+Az egész kitet. Az oldalaidból pedig az első layoutok lesznek.
 
-## Ebben a repositoryban
+## Ebben a repóban
 
-Itt nem használjuk. A kísérletek egy külön Vite projektben élnek, amely importálja a kitet.
+Itt nem használjuk. A kísérletek egy külön Vite-projektben futnak, amely a kitet importálja.
 
-Forrás: a specifikáció „Choosing a setup: the complexity ladder” fejezete.
+Forrás: a specifikáció „Choosing a setup: the complexity ladder” című fejezete.

@@ -2,16 +2,16 @@
   "slug": "kapcsolat",
   "title": "Kapcsolat",
   "seo": {
-    "description": "Hogyan indíts webhelyet a Paperweight starterből, és hova írj, ha kérdésed van vele kapcsolatban."
+    "description": "Így indíthatsz webhelyet a Paperweight starterből, és ide írhatsz, ha kérdésed van."
   },
   "sections": [
     {
       "type": "contact",
       "id": "contact",
-      "heading": "Itt kezdd.",
+      "heading": "Innen indulj.",
       "paragraphs": [
         "A starter a repository code/ mappája. Node 24 és pnpm 10 kell hozzá.",
-        "Futtasd a pnpm install, majd a pnpm dev parancsot. A content/ fájljait cseréld a sajátjaidra."
+        "Futtasd a pnpm install, aztán a pnpm dev parancsot. Utána cseréld le a content/ mappa fájljait a sajátjaidra."
       ],
       "email": "hello@paperweight.example"
     }

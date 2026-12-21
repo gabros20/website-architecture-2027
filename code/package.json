@@ -11,7 +11,7 @@
   "scripts": {
     "tokens": "node scripts/tokens.ts && fluid generate",
     "dev": "node scripts/tokens.ts && fluid generate && astro dev",
-    "build": "node scripts/tokens.ts && fluid generate && astro build",
+    "build": "node scripts/tokens.ts && fluid generate && astro build && node scripts/meter-sizes.ts",
     "preview": "node scripts/serve.ts dist",
     "check": "node scripts/check.ts",
     "check:content": "node scripts/check-content.ts",
