@@ -9,7 +9,7 @@
       "type": "hero",
       "id": "hero",
       "heading": "Paperweight",
-      "lede": "Starter weboldalakhoz, amelyek sima HTML-t küldenek. Amit itt látsz, az egyszerre a demó, a kód és a teszt.",
+      "lede": "Starter olyan weboldalakhoz, amelyek sima HTML-t küldenek a látogatónak. Ez a webhely is erre épül, és minden számát azon az oldalon méri, amelyet éppen olvasol.",
       "scene": {
         "id": "fluted-glass",
         "load": "visible",
@@ -20,8 +20,8 @@
       "type": "figures",
       "id": "bill",
       "heading": "Amit ez az oldal eddig letöltött",
-      "intro": "A böngésződ minden fájlt számon tart, amit ehhez az oldalhoz letöltött – mi csak összeadjuk. Semmit nem küldünk el sehova.",
-      "note": "A nyitókép shadere elindul, amint a kép megjelent, ezért a második szám hamar nő. Tovább nő, ahogy kódot igénylő szekciókhoz görgetsz. Alul minden fájlt megtalálsz.",
+      "intro": "Ezeket a számokat a böngésződ mérte, amíg az oldal betöltődött. Görgetés közben is tovább számol.",
+      "note": "Az első JavaScript-szám nem változik. A második akkor nő, amikor a kövekhez és a fotós shaderhez érsz, mert a kódjuk csak akkor töltődik le.",
       "items": [
         {
           "label": "JavaScript, mielőtt bármi megmozdul",
@@ -60,7 +60,7 @@
       "type": "statement",
       "id": "what",
       "eyebrow": "Röviden",
-      "text": "A látogató sima HTML-t, CSS-t és JavaScriptet kap. A tartalom fájlokban él, a gitben. Az Astro csak build lépés, bármikor kicserélheted. Minden szabályt ellenőrzés véd: ha sérül, elbukik a build.",
+      "text": "A látogató sima HTML-t, CSS-t és JavaScriptet kap. A tartalom fájlokban él, a gitben. Az Astro csak build lépés, bármikor kicserélheted. Minden szabályhoz tartozik egy ellenőrzés, és ha a szabály sérül, elbukik a build.",
       "meter": true
     },
     {
@@ -88,7 +88,7 @@
     {
       "type": "multiply",
       "id": "eighty",
-      "heading": "Egy fájl elég – amíg nem lesz belőle 80",
+      "heading": "Egy fájl elég, amíg nem lesz belőle 80",
       "works": {
         "label": "Erre jó",
         "text": "Prototípus. Jelentés. Mikrooldal egy pitchhez. Egynyelvű landing page."
@@ -107,7 +107,7 @@
       "type": "compare",
       "id": "three-ways",
       "heading": "Ugyanaz az oldal háromféleképpen",
-      "intro": "Egy esettanulmány-oldal, mindháromszor ugyanazzal a szöveggel, CSS-sel és menügombbal. Lighthouse, szimulált mobil, három futás mediánja.",
+      "intro": "Mennyibe kerül egy framework, ha az oldalon semmi nem igényli? Ugyanazt az esettanulmány-oldalt háromszor építettük meg, azonos szöveggel, CSS-sel és menügombbal.",
       "series": [
         {
           "label": "Kézzel írt .html"
@@ -153,7 +153,7 @@
           ]
         }
       ],
-      "note": "Ilyen kis oldalon mindhárom gyors. A különbség abban van, mi érkezik meg, mielőtt a saját kódod egyáltalán elindul. Laborértékek egy tesztoldalon, 2026. december 17.",
+      "note": "Ilyen kis oldalon mindhárom gyors. A Next.js viszont minden oldalon elküldi a saját kódját, mielőtt a tiéd elindulna, és ez adja a különbséget az első sorban. Lighthouse, szimulált mobil, három futás mediánja, 2026. december 17.",
       "more": {
         "route": "page:benchmarks",
         "label": "Módszer és korlátok"
@@ -163,7 +163,7 @@
       "type": "path",
       "id": "stones",
       "heading": "Hat lépőkő",
-      "intro": "Egyetlen .html fájltól a full-stack frameworkig. Minden kővel kapsz valamit, és fizetsz is érte – végleg. Csak akkor lépj feljebb, ha egy néven nevezhető igény kényszerít rá.",
+      "intro": "Hatféleképpen építhetsz webhelyet, egyetlen .html fájltól a full-stack frameworkig. Minden kő többet tud az előzőnél. Csak akkor lépj feljebb, ha a webhelynek olyasmi kell, amit az alsóbb kő nem tud. Egy görgetés, egy kő.",
       "scene": "stepping-stones",
       "steps": [
         {
@@ -332,7 +332,7 @@
       "scene": "dither-develop",
       "load": "visible",
       "media": "ink-bloom",
-      "caption": "Shader egy fénykép fölött. A kódja akkor töltődik be, amikor a szekció fél képernyőnyire ér, és szünetel, amint kigörgeted. A számlát alatta találod.",
+      "caption": "Shader egy fénykép fölött. A kódja csak akkor töltődik le, amikor a szekció fél képernyőnyire ér, és leáll, amint kigörgeted.",
       "meter": true
     },
     {
@@ -378,7 +378,7 @@
           ]
         }
       ],
-      "note": "Mindkettő tartotta a másodpercenkénti 60 képkockát, a Next.js ráadásul két kéréssel kevesebbet indított. A különbség az, mennyi minden töltődik be, mielőtt a modell kirajzolódhatna. Egy gép, labormérés, 2026. december 19.",
+      "note": "Mindkettő tartotta a másodpercenkénti 60 képkockát, és a Next.js két kéréssel kevesebbet indított. Az első kirajzolásban és a JavaScriptben különböznek, ezt mutatja a táblázat első két sora. Egy gép, labormérés, 2026. december 19.",
       "more": {
         "route": "page:benchmarks",
         "label": "Tesztobjektum és módszer"
@@ -436,8 +436,8 @@
       "type": "figures",
       "id": "total",
       "heading": "Ez az oldal, a végéig görgetve",
-      "intro": "Ugyanaz a mérő, mint fent, miután minden szekció betölthetett.",
-      "note": "Az első szám nem változott az oldal teteje óta: ami később jött, mind a második számban van.",
+      "intro": "Az első szám ugyanannyi, mint az oldal tetején. Amire a szekcióknak szükségük volt, az később jött, mindig akkor, amikor odaértél.",
+      "note": "Egy frameworkre épült oldalon a framework kódja már az első számban benne lenne, minden oldalon, akkor is, ha semmi nem mozdul. Hogy mennyi, azt a fenti „Ugyanaz az oldal háromféleképpen” táblázat mutatja.",
       "items": [
         {
           "label": "JavaScript, mielőtt bármi megmozdul",

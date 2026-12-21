@@ -4,13 +4,13 @@
   "seo": {
     "description": "Paperweight is a starter for static websites that agents can edit. Visitors get plain HTML, CSS and JavaScript. This page measures its own cost as you read."
   },
-  "sourceHash": "859641a9bbac",
+  "sourceHash": "b9eb1510b171",
   "sections": [
     {
       "type": "hero",
       "id": "hero",
       "heading": "Paperweight",
-      "lede": "A starter for websites that send plain HTML. This page is the demo, the code and the test.",
+      "lede": "A starter for websites that send visitors plain HTML. This site is built with it, and it measures every number on the page you are reading.",
       "scene": {
         "id": "fluted-glass",
         "load": "visible",
@@ -21,8 +21,8 @@
       "type": "figures",
       "id": "bill",
       "heading": "What this page has loaded so far",
-      "intro": "Your browser keeps a record of every file it fetched for this page; we only add them up. Nothing is sent anywhere.",
-      "note": "The hero’s shader starts as soon as its picture is on screen, so the second number grows early. It grows again as you reach sections that need code. Every file is listed below.",
+      "intro": "Your browser measured these numbers while this page loaded. It keeps counting as you scroll.",
+      "note": "The first JavaScript number stays put. The second grows when you reach the stones and the photo shader, because their code downloads only then.",
       "items": [
         {
           "label": "JavaScript before anything moves",
@@ -61,7 +61,7 @@
       "type": "statement",
       "id": "what",
       "eyebrow": "What this is",
-      "text": "Visitors get plain HTML, CSS and JavaScript. Content is files in git. Astro is a build step you can replace. Every rule is a check that fails the build.",
+      "text": "Visitors get plain HTML, CSS and JavaScript. Content is files in git. Astro is a build step you can replace. Every rule has a check, and a broken rule fails the build.",
       "meter": true
     },
     {
@@ -108,7 +108,7 @@
       "type": "compare",
       "id": "three-ways",
       "heading": "The same page, built three ways",
-      "intro": "One case-study page with the same text, CSS and menu button. Lighthouse on simulated mobile, median of three runs.",
+      "intro": "What does a framework cost when nothing on the page needs one? We built the same case-study page three times, with the same text, CSS and menu button.",
       "series": [
         {
           "label": "Hand-written .html"
@@ -154,7 +154,7 @@
           ]
         }
       ],
-      "note": "On a page this small all three are fast. The difference is what ships before any of your own code runs. Lab figures on a test page, 17 December 2026.",
+      "note": "On a page this small all three are fast. Next.js still sends its own code before yours, on every page, and that is the gap in the first row. Lighthouse, simulated mobile, median of three runs, 17 December 2026.",
       "more": {
         "route": "page:benchmarks",
         "label": "Method and limits"
@@ -164,7 +164,7 @@
       "type": "path",
       "id": "stones",
       "heading": "Six stepping stones",
-      "intro": "From one .html file to a full-stack framework. Each stone adds something and costs something for good. Step up only when a need with a name forces you.",
+      "intro": "Six ways to build a site, from one .html file to a full-stack framework. Each stone does more than the one before. Step up only when the site needs something the lower stone can’t do. One scroll moves one stone.",
       "scene": "stepping-stones",
       "steps": [
         {
@@ -333,7 +333,7 @@
       "scene": "dither-develop",
       "load": "visible",
       "media": "ink-bloom",
-      "caption": "A shader over a photograph. Its code loads when the section comes within half a screen and pauses when it leaves. The bill is below.",
+      "caption": "A shader over a photograph. Its code downloads only when the section is half a screen away, and it stops once you scroll past.",
       "meter": true
     },
     {
@@ -379,7 +379,7 @@
           ]
         }
       ],
-      "note": "Both held 60 frames per second, and Next.js made two fewer requests. The difference is what loads before the model can draw. One machine, lab runs, 19 December 2026.",
+      "note": "Both held 60 frames per second, and Next.js made two fewer requests. They differ in the first draw and the JavaScript, the first two rows of the table. One machine, lab runs, 19 December 2026.",
       "more": {
         "route": "page:benchmarks",
         "label": "The test object and the method"
@@ -437,8 +437,8 @@
       "type": "figures",
       "id": "total",
       "heading": "This page, scrolled to the end",
-      "intro": "The same meter as at the top, after every section has had its chance to load.",
-      "note": "The first number has not changed since the top of the page: everything that came later is in the second.",
+      "intro": "The first number is the same as at the top of the page. Everything the sections needed came later, each part when you reached it.",
+      "note": "On a page built on a framework, the framework’s code would already be in the first number, on every page, even with nothing moving. The three-ways table above shows how much.",
       "items": [
         {
           "label": "JavaScript before anything moves",
