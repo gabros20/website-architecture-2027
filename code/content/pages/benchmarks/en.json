@@ -4,7 +4,7 @@
   "seo": {
     "description": "Every number on this site with its source, its method and its limits: page weight, Lighthouse, the same page built three ways and the 3D scroll benchmark."
   },
-  "sourceHash": "8518d4b7bea9",
+  "sourceHash": "c690c9d9ba26",
   "sections": [
     {
       "type": "text",
@@ -58,10 +58,6 @@
         {
           "label": "Lighthouse performance",
           "fact": "lighthouse-perf"
-        },
-        {
-          "label": "This page’s JavaScript, in your browser",
-          "live": "page.js.initial"
         }
       ]
     },

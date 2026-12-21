@@ -5,19 +5,18 @@ import { expect, test, type Page } from '@playwright/test';
 import { content, sample } from './helpers.ts';
 
 const home = sample('home').path;
-const kb = (bytes: number) => new Intl.NumberFormat('hu', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(bytes / 1024);
-const tile = (page: Page, anchor: string, key: string) => page.locator(`#${anchor} + section [data-live="${key}"]`);
-const printed = (page: Page, anchor: string, key: string) => tile(page, anchor, key).locator('.num').textContent();
+/** Weigh.astro and site-meter.js format a kilobyte figure the same way: one decimal under 100 KB, none above. */
+const amount = (kb: number) => kb >= 1000 ? `${new Intl.NumberFormat('hu', { maximumFractionDigits: 1 }).format(kb / 1000)} MB`
+  : `${new Intl.NumberFormat('hu', { maximumFractionDigits: kb >= 100 ? 0 : 1 }).format(kb)} KB`;
+const chart = (page: Page, anchor: string, key: string) => page.locator(`#${anchor} + section [data-chart="${key}"]`);
+const printed = (page: Page, anchor: string, key: string) => chart(page, anchor, key).locator('.here [data-v]').textContent();
 
-/** What probe.js counts, computed here from the same Performance entries, without the probe: each file at its
- * compressed size, network or cache alike (a fresh visit reports it in every engine). */
-const measured = (page: Page, kind: 'css' | 'html') => page.evaluate((k) => {
-  if (k === 'html') return (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).encodedBodySize;
-  return (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
-    .filter((r) => /\.css$/.test(r.name.split(/[?#]/)[0])).reduce((s, r) => s + r.encodedBodySize, 0);
-}, kind);
+/** What probe.js counts, computed here from the same Performance entries without the probe: every JavaScript
+ * file at its compressed size, network or cache alike (a fresh visit reports it in every engine). */
+const measuredJs = (page: Page) => page.evaluate(() => (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+  .filter((r) => /\.m?js$/.test(r.name.split(/[?#]/)[0])).reduce((s, r) => s + r.encodedBodySize, 0) / 1024);
 
-test('live tiles print the page’s own Performance entries, and the two page bills agree', async ({ page, baseURL }) => {
+test('this page’s row prints the page’s own Performance entries, on the same scale as the references', async ({ page, baseURL }) => {
   const outside: string[] = [];
   page.on('request', (r) => { if (!/^(data|blob):/.test(r.url()) && new URL(r.url()).origin !== new URL(baseURL!).origin) outside.push(r.url()); });
   await page.goto(home, { waitUntil: 'networkidle' });
@@ -25,37 +24,34 @@ test('live tiles print the page’s own Performance entries, and the two page bi
   await meter.scrollIntoViewIfNeeded();
   await expect(meter).toHaveAttribute('data-live-on');
   // The meter writes at most once a second: poll until it has caught up with the entries.
-  await expect.poll(() => printed(page, 'bill', 'page.css')).toBe(kb(await measured(page, 'css')));
-  await expect.poll(() => printed(page, 'bill', 'page.html')).toBe(kb(await measured(page, 'html')));
-  await expect(tile(page, 'bill', 'page.js.initial').locator('.unit')).toHaveText('KB');
+  await expect.poll(async () => (await printed(page, 'bill', 'js')) === amount(await measuredJs(page))).toBe(true);
+  await expect(chart(page, 'bill', 'fcp').locator('.here [data-v]')).toHaveText(/^\d+(,\d)? s$/);
+  // The largest row fills the track; this page's JavaScript is a fraction of the median page's.
+  const js = chart(page, 'bill', 'js');
+  await expect(js.locator('.row').last().locator('.bar')).toHaveAttribute('width', '100');
+  expect(Number(await js.locator('.here .later').getAttribute('width'))).toBeLessThan(100);
 
-  // The closing bill (H15) reads the same probe: its first-JavaScript figure equals the opening one (H2).
+  // The closing section reads the same probe: its JavaScript row equals the opening one once nothing more loads.
   const total = page.locator('#total + section site-meter');
   await total.scrollIntoViewIfNeeded();
   await expect(total).toHaveAttribute('data-live-on');
+  await expect(chart(page, 'total', 'total').locator('.here [data-v]')).toHaveText(/KB|MB/);
   await page.waitForTimeout(1200);
-  const closing = await printed(page, 'total', 'page.js.initial');
+  const closing = await printed(page, 'total', 'js');
   await meter.scrollIntoViewIfNeeded();
-  await expect.poll(() => printed(page, 'bill', 'page.js.initial')).toBe(closing);
+  await expect.poll(() => printed(page, 'bill', 'js')).toBe(closing);
   expect(outside, 'no request leaves the page').toEqual([]);
 });
 
-test('a repeat visit still shows what the page loaded, and the table lists every file', async ({ page }) => {
+test('a repeat visit still shows what the page loaded, not 0', async ({ page }) => {
   await page.goto(home, { waitUntil: 'networkidle' });
-  // A reload serves the files from the HTTP cache: the bill must not fall to 0 (Safari hides both sizes then, and
+  // A reload serves the files from the HTTP cache: the row must not fall to 0 (Safari hides both sizes then, and
   // the meter takes them from the build's list).
   await page.reload({ waitUntil: 'networkidle' });
   const meter = page.locator('#bill + section site-meter');
   await meter.scrollIntoViewIfNeeded();
   await expect(meter).toHaveAttribute('data-live-on');
-  await expect.poll(() => printed(page, 'bill', 'page.css')).not.toBe(kb(0));
-  await expect.poll(() => printed(page, 'bill', 'page.js.initial')).not.toBe(kb(0));
-  const table = meter.locator('details');
-  await table.locator('summary').click();
-  const rows = table.locator('tbody tr');
-  await expect.poll(() => rows.count()).toBeGreaterThan(5);
-  await expect(rows.first().locator('td').nth(1)).toHaveText('HTML');
-  await expect(table.locator('[data-live-count]')).toHaveText(String(await rows.count()));
+  await expect.poll(async () => parseFloat(((await printed(page, 'bill', 'js')) ?? '0').replace(',', '.'))).toBeGreaterThan(1);
 });
 
 test('the scene meter fills its rows once the stones have drawn', async ({ page }) => {
@@ -82,12 +78,13 @@ test('reduced motion: the scene meter says why nothing loaded, in words', async 
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('the tiles keep the build values from facts.json', async ({ page }) => {
+  test('this page’s row shows the build facts, and a chart with none stays hidden', async ({ page }) => {
     await page.goto(home);
     const facts = content.facts.items;
-    const fact = (id: string) => ({ value: facts.find((f) => f.id === id)!.value! });
+    const value = (id: string) => facts.find((f) => f.id === id)!.value!;
     await expect(page.locator('#bill + section site-meter')).not.toHaveAttribute('data-live-on');
-    expect(await printed(page, 'bill', 'page.js.initial')).toBe(new Intl.NumberFormat('hu').format(fact('home-js').value));
-    expect(await printed(page, 'bill', 'page.css')).toBe(new Intl.NumberFormat('hu').format(fact('page-css').value));
+    expect(await printed(page, 'bill', 'js')).toBe(amount(value('home-js') + value('home-js-later')));
+    await expect(chart(page, 'bill', 'js').locator('.here .build-only')).toBeVisible();
+    await expect(chart(page, 'total', 'total')).toBeHidden();
   });
 });

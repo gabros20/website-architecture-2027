@@ -1,5 +1,6 @@
 // Reduced motion gives deterministic, full-length views. Decode lazy media before shooting below the fold.
-// Live figures ([data-live], filled by <site-meter> from this browser's own measurements) are masked: they differ run to run.
+// Live figures ([data-live] and this page's row in a weigh chart, filled by <site-meter> from this browser's own
+// measurements) are masked: they differ run to run.
 import { test, expect } from '@playwright/test';
 import { routes } from '../e2e/helpers.ts';
 
@@ -16,7 +17,7 @@ for (const entry of routes.entries) {
           return image.decode();
         }));
       });
-      await expect(page).toHaveScreenshot(`${name}-${entry.locale}-${width}.png`, { fullPage: true, mask: [page.locator('[data-live]')] });
+      await expect(page).toHaveScreenshot(`${name}-${entry.locale}-${width}.png`, { fullPage: true, mask: [page.locator('[data-live], .weigh .here')] });
     });
   }
 }

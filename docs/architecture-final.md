@@ -586,9 +586,9 @@ Every page template must meet its budgets in CI; a page over budget fails the bu
 
 **Measured in the starter** (21 December 2026, after it was rebuilt as its own demo site with nineteen section types and six scenes; Astro 7.5.2, Lighthouse 13.9, simulated mobile, median of five runs, served with brotli like a CDN):
 
-- **JavaScript before interaction:** 8.6 KB on home, 8 KB on Benchmarks, 7 KB on the case study with a scene, 1.6 KB on the other case studies, 1 KB on contact and 404.
-- **JavaScript reached later:** 48.6 KB on home for the shared motion runtime and the meter, plus 13.8–15.5 KB per scene once it activates.
-- **CSS:** 3.7 KB on every page, 11.5 KB per page at most.
+- **JavaScript before interaction:** 8.3 KB on home, 7.7 KB on Benchmarks, 6.8 KB on the case study with a scene, 1.6 KB on the other case studies, 1 KB on contact and 404.
+- **JavaScript reached later:** 48.2 KB on home for the shared motion runtime and the meter, plus 13.8–15.5 KB per scene once it activates.
+- **CSS:** 3.7 KB on every page, 11.7 KB per page at most.
 - **First image:** at most 50.3 KB AVIF.
 - **Lighthouse:** performance, accessibility, best practices and SEO 100 on every audited page.
 - **Timings:** LCP 1.58 s on home, about 0.9 s elsewhere; TBT 0; CLS 0.
@@ -1148,8 +1148,8 @@ scenes, the meter; same tools and server)
 
 | Page | JS before interaction | CSS | First image | Perf. | FCP | LCP | TBT | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `/hu/`, `/en/` (home) | 8.6 KB | 11.5 KB | 50.3 KB | 100 | 0.90 s | 1.58 s | 0 | 0 |
-| case study with a scene (`vanilla-es-astro`) | 7 KB | – | – | 100 | 0.90 s | 0.90 s | 0 | 0 |
+| `/hu/`, `/en/` (home) | 8.3 KB | 11.7 KB | 50.3 KB | 100 | 0.90 s | 1.58 s | 0 | 0 |
+| case study with a scene (`vanilla-es-astro`) | 6.8 KB | – | – | 100 | 0.90 s | 0.90 s | 0 | 0 |
 | Benchmarks (`meresek`) | 7.4 KB | – | – | 100 | 0.90 s | 0.90 s | 0 | 0 |
 | other case studies | 1.6 KB | – | – | – | – | – | – | – |
 | contact | 1 KB | – | – | 100 | 0.90 s | 0.90 s | 0 | 0 |
@@ -1189,6 +1189,19 @@ Where support is missing, the site falls back: WebGPU scenes render with WebGL 2
 **Supported floor.** The site targets Chrome and Edge 126, Firefox 128 and Safari 18 on desktop and iOS (`vite.build.cssTarget` in `astro.config.ts`). Below that floor we aim to keep content readable and controls usable down to [cascade layers](https://caniuse.com/css-cascade-layers) (Safari 15.4, Chrome 99, Firefox 97). Earlier browsers are out of scope. Chromium tests simulate missing features on the built site. They do not certify individual browser versions.
 
 **Write a usable base first, then guard the whole enhancement.** Use a matching `@supports` or a size `@container` for container sizing. A declaration with `var()` can [fail after the cascade](https://www.w3.org/TR/css-variables-1/#invalid-variables), when earlier values are already gone. Minification can also remove duplicate declarations. The token generator emits sRGB before guarded OKLCH. Scroll effects keep their static layout until their feature and motion checks pass. Browsers that ignore the cross-document view transition opt-in navigate normally. Scenes link their abort signals directly when `AbortSignal.any` is missing.
+
+### Outside references
+
+The home page sets its own numbers next to these, so a visitor can tell whether a number is small. Each is a fact in `code/content/shared/facts.json` that points here.
+
+| Fact | Value | Source |
+| --- | --- | --- |
+| `web-median-js` | 646 KB of JavaScript on the median mobile page (compressed, as transferred) | [Web Almanac 2025, Page Weight](https://almanac.httparchive.org/en/2025/page-weight), July 2025 crawl |
+| `web-median-page` | 2.56 MB for the median mobile home page, everything included | same chapter |
+| `net-slow-mobile` | 1.6 Mbit/s down, 150 ms round trip: Lighthouse's default mobile connection ("Slow 4G") | [Lighthouse throttling](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md) |
+| `fcp-good` | 1.8 s or less is a good first contentful paint | [web.dev: First Contentful Paint](https://web.dev/articles/fcp) |
+
+Download times on the home page are size ÷ speed only. They leave out the round trips, and the time a phone takes to run JavaScript, so a real load is slower for every row alike.
 
 ## Appendix B: verified library notes
 

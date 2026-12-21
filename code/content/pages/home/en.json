@@ -4,7 +4,7 @@
   "seo": {
     "description": "Paperweight is a starter for static websites that agents can edit. Visitors get plain HTML, CSS and JavaScript. This page measures its own cost as you read."
   },
-  "sourceHash": "b9eb1510b171",
+  "sourceHash": "2f814fec13b6",
   "sections": [
     {
       "type": "hero",
@@ -18,44 +18,48 @@
       }
     },
     {
-      "type": "figures",
       "id": "bill",
-      "heading": "What this page has loaded so far",
-      "intro": "Your browser measured these numbers while this page loaded. It keeps counting as you scroll.",
-      "note": "The first JavaScript number stays put. The second grows when you reach the stones and the photo shader, because their code downloads only then.",
-      "items": [
+      "type": "weigh",
+      "heading": "How much does this page make you download?",
+      "intro": "Every kilobyte takes time, on a phone more than anywhere. JavaScript costs the most, because the phone has to download it and then run it before the page responds.",
+      "speed": "net-slow-mobile",
+      "timeLabel": "Download on a slow phone connection",
+      "here": "This page",
+      "charts": [
         {
-          "label": "JavaScript before anything moves",
-          "live": "page.js.initial",
-          "fact": "home-js",
-          "budget": "home.js"
+          "title": "JavaScript",
+          "live": "js",
+          "facts": [
+            "home-js",
+            "home-js-later"
+          ],
+          "legend": "The solid part is what the page needed to appear. The pale part is the code for the shaders, the 3D and the motion, and it downloads only when you reach them.",
+          "others": [
+            {
+              "label": "A plain text page in Next.js (our test)",
+              "fact": "tw-next-js"
+            },
+            {
+              "label": "A typical website on a phone (median, HTTP Archive 2025)",
+              "fact": "web-median-js"
+            }
+          ]
         },
         {
-          "label": "JavaScript since: shaders, 3D, motion",
-          "live": "page.js.later",
-          "fact": "home-js-later"
-        },
-        {
-          "label": "CSS",
-          "live": "page.css",
-          "fact": "page-css",
-          "budget": "css"
-        },
-        {
-          "label": "HTML",
-          "live": "page.html"
-        },
-        {
-          "label": "Files",
-          "live": "page.requests"
-        },
-        {
-          "label": "First content on screen",
-          "live": "paint.fcp",
-          "fact": "home-fcp-lab"
+          "title": "Time to the first content",
+          "live": "fcp",
+          "facts": [
+            "home-fcp-lab"
+          ],
+          "others": [
+            {
+              "label": "Google’s limit for good",
+              "fact": "fcp-good"
+            }
+          ]
         }
       ],
-      "files": true
+      "note": "Why so small? There is no framework underneath. Visitors get finished HTML, and the code for the moving parts downloads only when you scroll to it. The slow phone connection is the speed Lighthouse uses for its mobile test."
     },
     {
       "type": "statement",
@@ -434,40 +438,39 @@
       ]
     },
     {
-      "type": "figures",
       "id": "total",
-      "heading": "This page, scrolled to the end",
-      "intro": "The first number is the same as at the top of the page. Everything the sections needed came later, each part when you reached it.",
-      "note": "On a page built on a framework, the framework’s code would already be in the first number, on every page, even with nothing moving. The three-ways table above shows how much.",
-      "items": [
+      "type": "weigh",
+      "heading": "You reached the end. This is what the page downloaded",
+      "speed": "net-slow-mobile",
+      "timeLabel": "Download on a slow phone connection",
+      "here": "This page",
+      "charts": [
         {
-          "label": "JavaScript before anything moves",
-          "live": "page.js.initial",
-          "fact": "home-js",
-          "budget": "home.js"
+          "title": "Everything: HTML, CSS, images, fonts and code",
+          "live": "total",
+          "others": [
+            {
+              "label": "A typical website on a phone (median, HTTP Archive 2025)",
+              "fact": "web-median-page"
+            }
+          ]
         },
         {
-          "label": "JavaScript since: shaders, 3D, motion",
-          "live": "page.js.later",
-          "fact": "home-js-later"
-        },
-        {
-          "label": "Images",
-          "live": "page.img"
-        },
-        {
-          "label": "Everything",
-          "live": "page.total"
-        },
-        {
-          "label": "Scenes loaded",
-          "live": "scenes.count"
-        },
-        {
-          "label": "Longest frame",
-          "live": "frames.longest"
+          "title": "JavaScript",
+          "live": "js",
+          "facts": [
+            "home-js",
+            "home-js-later"
+          ],
+          "others": [
+            {
+              "label": "A typical website on a phone (median, HTTP Archive 2025)",
+              "fact": "web-median-js"
+            }
+          ]
         }
-      ]
+      ],
+      "note": "This includes every image, 3D scene and shader you scrolled past."
     },
     {
       "type": "cta",

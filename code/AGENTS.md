@@ -76,12 +76,20 @@ under reduced motion. Animate many small boxes, never one very wide one: Safari 
 unpainted.
 
 **Static sections that carry numbers and lists.** Each is plain HTML and scoped CSS with no script of its own.
-`figures` (`heading`, `intro`, `note`, `items[]` of `label` + `fact` | `live` + optional `budget`: tiles with the
-number, its source and date, and a bar against a budget read from `budgets.json`; a `live` key is filled by the
-page meter with this browser's own measurement), `compare` (`series[]`, `rows[]` of `label` + `facts[]`, one fact per
+`figures` (`heading`, `intro`, `note`, `items[]` of `label` + `fact` + optional `budget`: tiles with the
+number, its source and date, and a bar against a budget read from `budgets.json`), `compare` (`series[]`, `rows[]` of `label` + `facts[]`, one fact per
 series: bars on one scale per row, plus a table for assistive technology; `more` links to a route) and `ledger`
 (`rows[]` of `term`, `text`, optional `proof`, `ref` (a repository path, set as code), `to` and `anchor`: a ruled
 list).
+
+**This page next to other pages.** `weigh` (`heading`, `intro`, `note`, `speed` (a fact in Mbit/s), `timeLabel`,
+`here`, `charts[1..3]` of `title`, `live` (`js`, `total` or `fcp`), optional `facts` (build fallback for this page's
+row; for `js`, before and after first input), `legend` and `others[]` of `label` + `fact`): one bar chart per
+measure, this page's row first and references (the median website, a framework page, Google's threshold) below it
+on one scale, with download times at `speed` for kilobyte charts. The page meter fills this page's row with the
+reader's own measurement and rescales the chart; without JavaScript the row shows the build facts, labelled, and a
+chart without them is hidden. Write the copy for a visitor who asks: what is this number, is it small, compared to
+what, and why. Outside references are facts whose source is the spec's "Outside references" table.
 
 **Pictures that need no script.** `multiply` (`heading`, `works`, `breaks`, `pages`, `languages`, `byHand`, `shared`, optional `fact` that must equal `pages × languages`: a grid of that many page glyphs; a named view timeline lands a mark on each header line, row and column set by `:nth-child`; the end state without `animation-timeline`, with reduced motion or without JS) and `ladder` (`questions[]` of `text` + `work`, `otherwise`, `rungs[]` in rung order, `notReasons`, `yes`, `no`, `reset`: radio pairs and `:has()` fill the step of the first Yes; a disabled submit button stops Enter from reloading; `<button type="reset">` clears it; work ids must be in `rungs`).
 
@@ -95,13 +103,12 @@ WebGL 2: the poster and the steps in flow. Recapture the poster after changing t
 
 **The meter.** `meter: true` on `scene`, `turntable` or `path` (and `<Scene meter>` in MDX) prints the scene's bill
 under it: when it loaded, its code over the network, its first frame, frames drawn and the longest frame, measured
-in the reader's browser from `site-scene`'s User Timing marks, beside its build figure and cap. `figures` tiles with
-`live` are filled the same way. `motion/probe.js` collects, `elements/site-meter.js` prints; together they stay under
+in the reader's browser from `site-scene`'s User Timing marks, beside its build figure and cap. A `weigh` chart's own row is filled the same way. `motion/probe.js` collects, `elements/site-meter.js` prints; together they stay under
 3.5 KB brotli (`tests/unit/meter-size.test.ts`). A file counts at its compressed size whether it came over the network
 or from the cache, so a repeat visit never reads 0; where Safari hides a cached file's size, the meter takes it from
-`dist/meter-sizes.json` (written by `scripts/meter-sizes.ts` after the build) and says so. `files: true` on the
-section adds a table of every file the page loaded, whose code loads only when the table is opened. Two labels only: "your browser, now" and the build figure with its
-date. A value that can't be measured says why in words. Screenshots mask `[data-live]`. On CSS-only sections
+`dist/meter-sizes.json` (written by `scripts/meter-sizes.ts` after the build). Two labels only: "your browser, now"
+and the build figure. A value that can't be measured says why in words. Screenshots mask `[data-live]` and a
+`weigh` chart's own row. On CSS-only sections
 (`statement`, `multiply`, `ladder`) `meter: true` prints the fixed line "JavaScript for this effect: 0 bytes".
 
 **Numbers are facts.** A section never types a number: it names an id from `content/shared/facts.json` (`value`,

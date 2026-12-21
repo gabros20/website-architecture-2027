@@ -33,21 +33,15 @@ const stress: Section[] = [
     { label: 'Később betöltődő JavaScript', fact: 'home-js-later' },
     { label: 'Az oldal CSS-e', fact: 'page-css', budget: 'css' },
     { label: 'Lighthouse teljesítmény', fact: 'lighthouse-perf' },
-    { label: 'Élő mérés: kezdeti JavaScript', live: 'page.js.initial', fact: 'home-js', budget: 'home.js' },
     { label: 'Első kép', fact: 'home-first-image', budget: 'lcpImage' },
-    { label: 'Élő: CSS', live: 'page.css' },
-    { label: 'Élő: kérések', live: 'page.requests' },
-    { label: 'Élő: első tartalmas rajzolás', live: 'paint.fcp' },
   ] },
-  { id: 'figures-live', type: 'figures', heading: 'Élő mérés, csak a böngészőből', items: [
-    { label: 'HTML', live: 'page.html' },
-    { label: 'Később betöltött JavaScript', live: 'page.js.later' },
-    { label: 'Képek', live: 'page.img' },
-    { label: 'Betűk', live: 'page.font' },
-    { label: 'Minden', live: 'page.total' },
-    { label: 'Legnagyobb tartalmas rajzolás', live: 'paint.lcp' },
-    { label: 'Betöltött jelenetek', live: 'scenes.count' },
-    { label: 'Leghosszabb képkocka', live: 'frames.longest' },
+  { id: 'weigh', type: 'weigh', heading: 'Megszentségteleníthetetlenségeskedéseitekért: mennyit kell letölteni?', speed: 'net-slow-mobile', timeLabel: 'Letöltés lassú mobilneten, Rindfleischetikettierungsüberwachung', here: 'Ez az oldal', charts: [
+    { title: 'JavaScript', live: 'js', facts: ['home-js', 'home-js-later'], legend: 'A teli rész kellett a megjelenéshez, a halvány rész később jött.', others: [
+      { label: 'Megszentségteleníthetetlenségeskedéseitekért szöveges oldal Next.js-ben', fact: 'tw-next-js' },
+      { label: 'Egy átlagos weboldal mobilon', fact: 'web-median-js' },
+    ] },
+    { title: 'Minden együtt', live: 'total', others: [{ label: 'Egy átlagos weboldal mobilon', fact: 'web-median-page' }] },
+    { title: 'Az első tartalom megjelenése', live: 'fcp', facts: ['home-fcp-lab'], others: [{ label: 'Eddig számít jónak', fact: 'fcp-good' }] },
   ] },
   { id: 'compare', type: 'compare', heading: 'Donaudampfschifffahrtsgesellschaft: ugyanaz az oldal háromféleképpen', intro: 'Ugyanaz a szöveg, ugyanaz a CSS.', series: [{ label: 'Kézzel írt HTML' }, { label: 'Astro' }, { label: 'Megszentségteleníthetetlen' }], rows: [
     { label: 'Letöltött JavaScript', facts: ['tw-hand-js', 'tw-astro-js', 'tw-next-js'] },

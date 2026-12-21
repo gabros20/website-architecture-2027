@@ -18,13 +18,11 @@ let built = null;
 let builtAsked = false;
 
 let firstInput = Infinity;
-let lcp = NaN;
 /** @type {PerformanceEntry[]} */
 const frames = [];
 const supported = (/** @type {string} */ t) => PerformanceObserver.supportedEntryTypes?.includes(t);
+// NaN where the browser reports no long frames (Firefox and Safari today).
 const framesReported = supported('long-animation-frame') || supported('longtask');
-// 0 until a long frame arrives; NaN where the browser reports none (Firefox and Safari today).
-let longest = framesReported ? 0 : NaN;
 /** @type {Set<() => void>} */
 const listeners = new Set();
 
@@ -36,15 +34,11 @@ addEventListener('scroll', () => touched(performance.now()), { once: true, passi
 const observer = new PerformanceObserver((list) => {
   for (const e of list.getEntries()) {
     if (e.entryType === 'first-input' || (e.entryType === 'mark' && e.name === 'site-scene:start')) touched(e.startTime);
-    else if (e.entryType === 'largest-contentful-paint') lcp = e.startTime;
-    else if (e.entryType === 'long-animation-frame' || e.entryType === 'longtask') {
-      frames.push(e);
-      if (e.duration > longest) longest = e.duration;
-    }
+    else if (e.entryType === 'long-animation-frame' || e.entryType === 'longtask') frames.push(e);
   }
   for (const fn of listeners) fn();
 });
-for (const type of ['resource', 'paint', 'mark', 'measure', 'first-input', 'largest-contentful-paint', supported('long-animation-frame') ? 'long-animation-frame' : 'longtask']) {
+for (const type of ['resource', 'paint', 'mark', 'measure', 'first-input', supported('long-animation-frame') ? 'long-animation-frame' : 'longtask']) {
   if (supported(type)) observer.observe({ type, buffered: true });
 }
 
@@ -56,7 +50,7 @@ export const nav = () => /** @type {PerformanceNavigationTiming | undefined} */ 
 export const activation = () => /** @type {any} */ (nav())?.activationStart ?? 0;
 
 const sameOrigin = (/** @type {string} */ url) => url.startsWith(location.origin);
-export const pathOf = (/** @type {string} */ url) => url.split(/[?#]/)[0].replace(location.origin, '');
+const pathOf = (/** @type {string} */ url) => url.split(/[?#]/)[0].replace(location.origin, '');
 
 /** Ask for the build's size list once, the first time a same-origin file comes without sizes. */
 function askBuilt() {
@@ -66,7 +60,7 @@ function askBuilt() {
 }
 
 /** One file's size and where it came from. @param {PerformanceResourceTiming | PerformanceNavigationTiming} r */
-export function sizeOf(r) {
+function sizeOf(r) {
   if (r.encodedBodySize) return { size: r.encodedBodySize, cached: r.transferSize === 0, built: false };
   if (r.transferSize) return { size: r.transferSize, cached: false, built: false };
   if (!sameOrigin(r.name)) return null;
@@ -89,15 +83,6 @@ export function bytes(list) {
   return b;
 }
 
-export const kind = (/** @type {PerformanceResourceTiming} */ r) => {
-  const path = r.name.split(/[?#]/)[0];
-  if (/\.m?js$/.test(path)) return 'js';
-  if (/\.css$/.test(path)) return 'css';
-  if (/\.woff2?$/.test(path)) return 'font';
-  if (r.initiatorType === 'img' || /\.(avif|webp|jpe?g|png|gif|svg)$/.test(path)) return 'img';
-  return 'other';
-};
-
 /** @param {number} [from] @param {number} [to] @returns {PerformanceResourceTiming[]} */
 export const resources = (from = 0, to = Infinity) =>
   /** @type {PerformanceResourceTiming[]} */ (performance.getEntriesByType('resource'))
@@ -108,31 +93,19 @@ export const fcp = () => {
   return paint ? Math.max(0, paint.startTime - activation()) : NaN;
 };
 
-/** One measurement of the whole page. Values are bytes, milliseconds or counts; NaN means "not reported". */
+/** The whole page so far, in bytes and milliseconds: its JavaScript (and the part fetched before the first input),
+ * every file including the document, and first paint (NaN where not reported). */
 export function page() {
   const all = resources();
-  const of = (/** @type {string} */ k) => all.filter((r) => kind(r) === k);
-  const js = of('js');
+  const js = all.filter((r) => /\.m?js$/.test(pathOf(r.name)));
   const html = nav();
   return {
-    'page.html': bytes(html ? [html] : []),
-    'page.js.initial': bytes(js.filter((r) => r.startTime < firstInput)),
-    'page.js.later': bytes(js.filter((r) => r.startTime >= firstInput)),
-    'page.css': bytes(of('css')),
-    'page.img': bytes(of('img')),
-    'page.font': bytes(of('font')),
-    'page.total': bytes([...(html ? [html] : []), ...all]),
-    'page.requests': all.length + 1,
-    'paint.fcp': fcp(),
-    'paint.lcp': supported('largest-contentful-paint') ? lcp - activation() : NaN,
-    'scenes.count': scenes(),
-    'frames.longest': longest,
+    js: bytes(js).size,
+    jsFirst: bytes(js.filter((r) => r.startTime < firstInput)).size,
+    total: bytes([...(html ? [html] : []), ...all]).size,
+    fcp: fcp(),
   };
 }
-
-/** Scenes loaded on this page: id and seconds after first paint, in load order. */
-export const scenes = () => performance.getEntriesByName('site-scene:load', 'measure')
-  .map((m) => ({ id: /** @type {any} */ (m).detail?.id ?? '', at: (m.startTime - activation() - fcp()) / 1000 }));
 
 /** The marks one scene wrote (site-scene.js): start, code, frame. @param {string} id */
 export function scene(id) {

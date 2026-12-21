@@ -1,39 +1,30 @@
 ---
-import MeterScript from '../scripts/MeterScript.astro';
 // Tiles of numbers. A tile shows a build fact (content/shared/facts.json) with its source and date, and a thin bar
-// when a budget applies (read from budgets.json, never typed). A tile with a `live` key is filled by <site-meter
-// scope="page"> (elements/site-meter.js) with what the reader's browser measured; its build value stays in the
-// source line, labelled. Without JavaScript the build values are all that shows, and nothing claims to be live.
+// when a budget applies (read from budgets.json, never typed). What the reader's own browser measures goes in a
+// `weigh` section (Weigh.astro), next to references that give the number a scale.
 import { content, t } from '../../lib/site.ts';
-import { meterLabels } from '../../lib/meter.ts';
 import { resolveFact, budgetValue, formatNumber, formatDate } from '../../../lib/facts.ts';
 import type { Section } from '../../../schema/page.ts';
 
 interface Props { section: Extract<Section, { type: 'figures' }>; locale: string }
 const { section, locale } = Astro.props;
 const tiles = section.items.map((item) => {
-  const fact = item.fact ? resolveFact(content, item.fact, locale) : undefined;
+  const fact = resolveFact(content, item.fact, locale);
   const budget = item.budget ? budgetValue(content.root, item.budget) : undefined;
-  const share = fact && budget ? Math.min(100, Math.round((fact.value / budget) * 1000) / 10) : undefined;
+  const share = budget ? Math.min(100, Math.round((fact.value / budget) * 1000) / 10) : undefined;
   return { item, fact, budget, share };
 });
-const hasLive = section.items.some((i) => i.live);
-const Wrap = hasLive ? 'site-meter' : 'div';
 ---
 <section class="figures page section">
   <div class="head">
     <h2>{section.heading}</h2>
     {section.intro && <p>{section.intro}</p>}
   </div>
-  <Wrap class="wrap" data-labels={hasLive ? meterLabels(locale) : undefined}>
   <dl class="tiles">
     {tiles.map(({ item, fact, budget, share }) => (
-      <div class="tile" data-live={item.live} data-budget={item.live ? budget : undefined}>
+      <div class="tile">
         <dt>{item.label}</dt>
-        <dd class="value" data-live-value>
-          {fact ? <><span class="num">{fact.text}</span><span class="unit">{fact.unit}</span></> : <><span class="num">–</span><span class="unit"></span></>}
-        </dd>
-        {item.live && <dd class="note" data-live-note hidden></dd>}
+        <dd class="value"><span class="num">{fact.text}</span><span class="unit">{fact.unit}</span></dd>
         {budget !== undefined && share !== undefined && (
           <dd class="budget">
             <svg viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -43,36 +34,15 @@ const Wrap = hasLive ? 'site-meter' : 'div';
             <span>{t(locale, 'budget')} {formatNumber(budget, locale)} KB</span>
           </dd>
         )}
-        {item.live && <dd class="from live-only">{t(locale, 'meterLive')}</dd>}
-        {fact && (
-          <dd class="from">
-            {item.live && <span class="live-only">{t(locale, 'meterBuild')}: {fact.text} {fact.unit} ·</span>}
-            <code>{fact.source.split('#')[0]}</code>
-            <time datetime={fact.asOf}>{formatDate(fact.asOf, locale)}</time>
-          </dd>
-        )}
+        <dd class="from">
+          <code>{fact.source.split('#')[0]}</code>
+          <time datetime={fact.asOf}>{formatDate(fact.asOf, locale)}</time>
+        </dd>
       </div>
     ))}
   </dl>
-  {hasLive && section.files && (
-    <details class="files live-only">
-      <summary>{t(locale, 'meterFileList')} (<span data-live-count>0</span>)</summary>
-      <div class="scroll">
-        <table>
-          <thead><tr>
-            <th scope="col">{t(locale, 'meterColFile')}</th><th scope="col">{t(locale, 'meterColKind')}</th>
-            <th scope="col">{t(locale, 'meterColSize')}</th><th scope="col">{t(locale, 'meterColFrom')}</th>
-            <th scope="col">{t(locale, 'meterColAt')}</th>
-          </tr></thead>
-          <tbody data-live-rows></tbody>
-        </table>
-      </div>
-    </details>
-  )}
-  </Wrap>
   {section.note && <p class="note">{section.note}</p>}
 </section>
-{hasLive && <MeterScript />}
 <style>
   .figures { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
   .head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
@@ -93,20 +63,5 @@ const Wrap = hasLive ? 'site-meter' : 'div';
   .from { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); color: var(--color-text-muted); font-size: var(--step--1); }
   code { padding-inline: var(--space-1); background: var(--color-surface-raised); border-radius: var(--radius-sm); font-family: inherit; letter-spacing: 0; }
   .note { font-size: var(--step--1); }
-  .wrap { display: block; min-inline-size: 0; }
-  /* "Your browser, now" and the labelled build value appear only once the meter runs. */
-  .live-only { display: none; }
-  site-meter[data-live-on] .live-only { display: revert; }
-  .tile .note { color: var(--color-text-muted); }
-  .files { margin-block-start: var(--space-6); font-size: var(--step--1); }
-  .files summary { cursor: pointer; padding-block: var(--space-2); font-weight: var(--weight-medium); }
-  .scroll { overflow-x: auto; }
-  table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  /* The rows are written by elements/site-meter-files.js, so they carry no scope attribute: reach them globally. */
-  th, tbody :global(td) { padding: var(--space-1) var(--space-3) var(--space-1) 0; border-block-end: var(--border-thin) solid var(--color-border); text-align: start; white-space: nowrap; }
-  th { color: var(--color-text-muted); font-weight: inherit; }
-  tbody :global(td:first-child) { white-space: normal; overflow-wrap: anywhere; min-inline-size: 12ch; }
-  th:nth-child(3), th:nth-child(5), tbody :global(td:nth-child(3)), tbody :global(td:nth-child(5)) { text-align: end; }
-  th:last-child, tbody :global(td:last-child) { padding-inline-end: 0; }
   @container (width >= 40rem) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

@@ -57,10 +57,6 @@
         {
           "label": "Lighthouse-teljesítmény",
           "fact": "lighthouse-perf"
-        },
-        {
-          "label": "Ez az oldal, JavaScript, a böngésződben mérve",
-          "live": "page.js.initial"
         }
       ]
     },

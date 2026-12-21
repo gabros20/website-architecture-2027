@@ -50,17 +50,6 @@
   "meterFiles": "files",
   "meterFromCache": "from your cache",
   "meterSizedFromBuild": "your browser hides the size, so it comes from the build",
-  "meterCache": "cache",
-  "meterNetwork": "network",
-  "meterKindImg": "image",
-  "meterKindFont": "font",
-  "meterKindOther": "other",
-  "meterFileList": "Every file this page has loaded so far",
-  "meterColFile": "File",
-  "meterColKind": "Type",
-  "meterColSize": "Size",
-  "meterColFrom": "From",
-  "meterColAt": "Requested at",
   "meterNoJs": "JavaScript for this effect: 0 bytes",
   "rung": "Rung"
 }

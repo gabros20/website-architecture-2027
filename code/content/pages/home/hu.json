@@ -17,44 +17,48 @@
       }
     },
     {
-      "type": "figures",
       "id": "bill",
-      "heading": "Amit ez az oldal eddig letöltött",
-      "intro": "Ezeket a számokat a böngésződ mérte, amíg az oldal betöltődött. Görgetés közben is tovább számol.",
-      "note": "Az első JavaScript-szám nem változik. A második akkor nő, amikor a kövekhez és a fotós shaderhez érsz, mert a kódjuk csak akkor töltődik le.",
-      "items": [
+      "type": "weigh",
+      "heading": "Mennyit kell letölteni ehhez az oldalhoz?",
+      "intro": "Minden kilobájt idő, mobilneten különösen. A JavaScript a legdrágább, mert a telefonnak le is kell töltenie, és futtatnia is, mielőtt az oldal reagálna.",
+      "speed": "net-slow-mobile",
+      "timeLabel": "Letöltés lassú mobilneten",
+      "here": "Ez az oldal",
+      "charts": [
         {
-          "label": "JavaScript, mielőtt bármi megmozdul",
-          "live": "page.js.initial",
-          "fact": "home-js",
-          "budget": "home.js"
+          "title": "JavaScript",
+          "live": "js",
+          "facts": [
+            "home-js",
+            "home-js-later"
+          ],
+          "legend": "A teli rész kellett ahhoz, hogy az oldal megjelenjen. A halvány rész a shaderek, a 3D és a mozgás kódja, ez csak akkor töltődik le, amikor odaérsz.",
+          "others": [
+            {
+              "label": "Egy egyszerű szöveges oldal Next.js-ben (saját mérésünk)",
+              "fact": "tw-next-js"
+            },
+            {
+              "label": "Egy átlagos weboldal mobilon (medián, HTTP Archive 2025)",
+              "fact": "web-median-js"
+            }
+          ]
         },
         {
-          "label": "JavaScript azóta: shader, 3D, mozgás",
-          "live": "page.js.later",
-          "fact": "home-js-later"
-        },
-        {
-          "label": "CSS",
-          "live": "page.css",
-          "fact": "page-css",
-          "budget": "css"
-        },
-        {
-          "label": "HTML",
-          "live": "page.html"
-        },
-        {
-          "label": "Fájlok",
-          "live": "page.requests"
-        },
-        {
-          "label": "Első tartalom a képernyőn",
-          "live": "paint.fcp",
-          "fact": "home-fcp-lab"
+          "title": "Az első tartalom megjelenése",
+          "live": "fcp",
+          "facts": [
+            "home-fcp-lab"
+          ],
+          "others": [
+            {
+              "label": "Eddig számít jónak a Google szerint",
+              "fact": "fcp-good"
+            }
+          ]
         }
       ],
-      "files": true
+      "note": "Miért ilyen kicsi? Mert nincs alatta framework. A látogató kész HTML-t kap, és a mozgó részek kódja csak akkor töltődik le, amikor odagörgetsz. A lassú mobilnet itt az a sebesség, amellyel a Lighthouse is a mobilt teszteli."
     },
     {
       "type": "statement",
@@ -433,40 +437,39 @@
       ]
     },
     {
-      "type": "figures",
       "id": "total",
-      "heading": "Ez az oldal, a végéig görgetve",
-      "intro": "Az első szám ugyanannyi, mint az oldal tetején. Amire a szekcióknak szükségük volt, az később jött, mindig akkor, amikor odaértél.",
-      "note": "Egy frameworkre épült oldalon a framework kódja már az első számban benne lenne, minden oldalon, akkor is, ha semmi nem mozdul. Hogy mennyi, azt a fenti „Ugyanaz az oldal háromféleképpen” táblázat mutatja.",
-      "items": [
+      "type": "weigh",
+      "heading": "A végére értél. Ennyit töltött le az oldal",
+      "speed": "net-slow-mobile",
+      "timeLabel": "Letöltés lassú mobilneten",
+      "here": "Ez az oldal",
+      "charts": [
         {
-          "label": "JavaScript, mielőtt bármi megmozdul",
-          "live": "page.js.initial",
-          "fact": "home-js",
-          "budget": "home.js"
+          "title": "Minden együtt: HTML, CSS, képek, betűk és kód",
+          "live": "total",
+          "others": [
+            {
+              "label": "Egy átlagos weboldal mobilon (medián, HTTP Archive 2025)",
+              "fact": "web-median-page"
+            }
+          ]
         },
         {
-          "label": "JavaScript azóta: shader, 3D, mozgás",
-          "live": "page.js.later",
-          "fact": "home-js-later"
-        },
-        {
-          "label": "Képek",
-          "live": "page.img"
-        },
-        {
-          "label": "Minden együtt",
-          "live": "page.total"
-        },
-        {
-          "label": "Betöltött jelenetek",
-          "live": "scenes.count"
-        },
-        {
-          "label": "Leghosszabb képkocka",
-          "live": "frames.longest"
+          "title": "JavaScript",
+          "live": "js",
+          "facts": [
+            "home-js",
+            "home-js-later"
+          ],
+          "others": [
+            {
+              "label": "Egy átlagos weboldal mobilon (medián, HTTP Archive 2025)",
+              "fact": "web-median-js"
+            }
+          ]
         }
-      ]
+      ],
+      "note": "Ebben már benne van minden kép, 3D-s jelenet és shader, amelyet végiggörgetve láttál."
     },
     {
       "type": "cta",

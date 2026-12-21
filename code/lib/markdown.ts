@@ -33,12 +33,26 @@ export function pageToMarkdown(page: Page, content: Content, locale: string): st
         out.push(`## ${s.heading}`, '');
         if (s.intro) out.push(s.intro, '');
         for (const item of s.items) {
-          if (!item.fact) continue;
           const f = resolveFact(content, item.fact, locale);
           const budget = item.budget ? `; ${content.strings[locale]?.budget ?? 'budget'} ${formatNumber(budgetValue(content.root, item.budget), locale)} KB` : '';
           out.push(`- ${item.label}: ${f.text}${f.unit && ` ${f.unit}`} (${f.source.split('#')[0]}, ${formatDate(f.asOf, locale)}${budget})`);
         }
         out.push('');
+        if (s.note) out.push(s.note, '');
+        break;
+      }
+      case 'weigh': {
+        // The live row is the reader's own browser: a Markdown twin has none, so it lists the build facts.
+        out.push(`## ${s.heading}`, '');
+        if (s.intro) out.push(s.intro, '');
+        const value = (id: string) => { const f = resolveFact(content, id, locale); return `${f.text}${f.unit && ` ${f.unit}`}`; };
+        for (const c of s.charts) {
+          out.push(`### ${c.title}`, '');
+          if (c.facts?.length) out.push(`- ${s.here}: ${c.facts.map(value).join(' + ')}`);
+          for (const o of c.others) out.push(`- ${o.label}: ${value(o.fact)}`);
+          out.push('');
+          if (c.legend) out.push(c.legend, '');
+        }
         if (s.note) out.push(s.note, '');
         break;
       }

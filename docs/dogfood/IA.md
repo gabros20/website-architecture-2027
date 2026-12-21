@@ -127,32 +127,22 @@ Sixteen sections. Order and ids are the same in both languages.
   (`code/ANIMATION.md`).
 - **Proof:** the next section reports when the hero's scene code arrived relative to first paint.
 
-#### H2 · `bill` (type `figures`, live)
+#### H2 · `bill` (type `weigh`, live)
 
-- **Job:** first live proof, directly under the hero. Show what the page has cost so far.
-- **Copy:** heading “This page, so far”. Intro: “Measured in your browser as you read. Nothing is sent
-  anywhere.” Note under the tiles: “Scroll on. The JavaScript number grows only when a section needs it.”
-- **Tiles** (label, live key, build fact shown before and without JS):
-
-  | Label | Live key | Build fact | Budget shown |
-  | --- | --- | --- | --- |
-  | JavaScript before you touched anything | `page.js.initial` | `fact:home-js` | 60 KB |
-  | JavaScript loaded since | `page.js.later` | `fact:home-js-later` | none |
-  | CSS | `page.css` | `fact:page-css` | 30 KB |
-  | HTML | `page.html` | none (live only) | none |
-  | Requests | `page.requests` | none (live only) | none |
-  | First contentful paint | `paint.fcp` | `fact:home-fcp-lab` (labelled “lab, simulated mobile”) | none |
-
-- **Visual:** six tiles in a row of three (two on phones). Each tile: big tabular number, unit, label, one small
-  line that says where the number comes from (“your browser, now” or “build, 21 Dec 2026”). A thin bar under the
-  two budgeted tiles shows the share of the budget used. No count-up animation: a number appears as measured.
-- **Built from:** new `figures` section + new `site-meter` element (section 4).
-- **Numbers:** `fact:home-js`, `fact:home-js-later`, `fact:page-css`, `fact:home-fcp-lab` from spec Appendix A
-  (“The starter's templates”), to be re-measured in task C3; budgets from `code/budgets.json`.
-- **Fallback:** without JS the tiles show the build facts and the source line. Reduced motion changes nothing
-  (nothing moves).
-- **Proof:** the tile values equal the browser's own Resource Timing entries; `tests/e2e/meter.spec.ts` compares
-  them. The build value next to it is checked against `.astro/budget-report.json` by `scripts/check-facts.ts`.
+- **Job:** answer what a visitor asks about the numbers: what is this, is it small, compared to what, and why.
+  (Rebuilt on 22 December 2026: the first version was six tiles of bytes and provenance notes that answered none
+  of these.)
+- **Copy:** heading “How much does this page make you download?”. Intro: every kilobyte takes time on a phone,
+  and JavaScript costs most because it is downloaded and then run. Note: why it is small (no framework, the moving
+  parts' code loads when you reach them) and what “slow phone connection” means.
+- **Charts:** JavaScript (this page, split into what it needed to appear and what came later; a plain text page in
+  Next.js, `fact:tw-next-js`; the median mobile page, `fact:web-median-js`), and time to first content (this page;
+  Google's limit for good, `fact:fcp-good`). Kilobyte rows show the download time at `fact:net-slow-mobile`.
+- **Visual:** one bar chart per measure, this page's row first in the mark colour with a large number, references
+  in grey on the same scale. No count-up.
+- **Built from:** `weigh` section (`src/components/sections/Weigh.astro`) + `site-meter` (section 4).
+- **Numbers:** build fallbacks `fact:home-js`, `fact:home-js-later`, `fact:home-fcp-lab`; outside references in
+  the spec's “Outside references” table.
 
 #### H3 · `what` (type `statement`)
 
@@ -379,20 +369,13 @@ Sixteen sections. Order and ids are the same in both languages.
 - **Fallback:** visible in normal flow.
 - **Proof:** each row names its own.
 
-#### H15 · `total` (type `figures`, live)
+#### H15 · `total` (type `weigh`, live)
 
-- **Job:** close the loop opened by H2. Show what the whole page cost.
-- **Copy:** heading “This page, in full”. Intro: “The same meter as at the top, after every section has had
-  its chance to load.” Tiles: “JavaScript before you touched anything” (`page.js.initial`), “JavaScript loaded by
-  sections” (`page.js.later`), “Images” (`page.img`), “Everything” (`page.total`), “Scenes loaded”
-  (`scenes.count`, with a list: scene id and seconds after first paint), “Longest frame” (`frames.longest`).
-  Note: “The first number has not changed since the top of the page.”
+- **Job:** close the loop opened by H2: what the whole page cost once scrolled to the end.
+- **Charts:** everything (this page's every file, live only; the median mobile home page, `fact:web-median-page`)
+  and JavaScript (this page; the median mobile page). The JavaScript row equals the one at the top once nothing
+  more loads.
 - **Visual / Built from:** as H2.
-- **Numbers:** build fallbacks `fact:home-js`, `fact:home-js-later`, `fact:home-first-image`. No number is typed
-  into the copy of this section.
-- **Fallback:** build facts without JS. Under reduced motion the visible-tier scenes did not load, so the live
-  tiles truthfully show “0 scenes loaded”; the note is replaced by “Reduced motion is on, so no scene loaded.”
-- **Proof:** `page.js.initial` here equals the same tile in H2. `tests/e2e/meter.spec.ts` asserts that.
 
 #### H16 · `cta` (type `cta`, `start-project`)
 
@@ -491,7 +474,7 @@ Lighthouse, the same page built three ways and the 3D scroll benchmark.”
 | # | id | Type | Job and copy |
 | --- | --- | --- | --- |
 | M1 | `intro` | `text` (first) | h1 “Benchmarks”. Lede: “Every number on this site, with its source file, its method and its limits. Lab numbers are labelled lab. Live numbers are yours.” |
-| M2 | `templates` | `figures` (static + one live tile) | Heading “The starter's templates”. Tiles: home JS (`fact:home-js`, budget 60), case study JS (`fact:case-js`, 60), content page JS (`fact:content-js`, 25), contact JS (`fact:contact-js`, 10), CSS on every page (`fact:shared-css`, 10), CSS per page (`fact:page-css`, 30), first image (`fact:home-first-image`, 150), Lighthouse performance (`fact:lighthouse-perf`, “99–100”), home LCP (`fact:home-lcp`, budget 2.0 s). One live tile: “This page's JavaScript, in your browser” (`page.js.initial`). Note: “Simulated mobile, median of five Lighthouse runs, served with brotli like a CDN.” |
+| M2 | `templates` | `figures` (static) | Heading “The starter's templates”. Tiles: home JS (`fact:home-js`, budget 60), case study JS (`fact:case-js`, 60), content page JS (`fact:content-js`, 25), contact JS (`fact:contact-js`, 10), CSS on every page (`fact:shared-css`, 10), CSS per page (`fact:page-css`, 30), first image (`fact:home-first-image`, 150), Lighthouse performance (`fact:lighthouse-perf`, “99–100”), home LCP (`fact:home-lcp`, budget 2.0 s). One live tile: “This page's JavaScript, in your browser” (`page.js.initial`). Note: “Simulated mobile, median of five Lighthouse runs, served with brotli like a CDN.” |
 | M3 | `three-ways` | `compare` | As H7, with all six columns of the spec table (adds Lighthouse performance and LCP). Note adds: “The three test pages are not in this repository. Method: spec, Appendix A.” |
 | M4 | `object` | `turntable` + meter | Heading “The test object”. Caption “One chair: 6,002 triangles, one texture, one draw call”. Alt: “A lounge chair in bent walnut plywood with a swept back and splayed runners, on a plain studio plate.” Scroll turns it once. Scene meter below. One line of honesty under it: “The published benchmark measured the first version of this chair, with 9,176 triangles.” (until task C3 re-runs the benchmark; then delete the line) |
 | M5 | `load` | `compare` | Heading “One chair, two stacks: loading”. Rows from Bench “Loading”: JS, HTML, CSS, GLB, texture, poster, font, total (transferred KiB), requests, first draw |
@@ -526,7 +509,7 @@ All six are static HTML plus scoped CSS, added by the recipe in `code/AGENTS.md`
 
 | Type | Schema (strict) | Renders | JS | CSS | Why it is worth it |
 | --- | --- | --- | --- | --- | --- |
-| `figures` | `heading` ≤ 90, `intro?` ≤ 240, `note?` ≤ 240, `items[2..9]` of `{ label ≤ 60, fact?: Id, live?: LiveKey, budget?: BudgetRef }` (at least one of `fact`, `live`) | `<dl>` of tiles inside `<site-meter scope="page">` when any item has `live` | 0 (the meter is separate) | 0.4 | The site's promise is numbers. One component shows build and live figures in the same frame |
+| `figures` | `heading` ≤ 90, `intro?` ≤ 240, `note?` ≤ 240, `items[2..9]` of `{ label ≤ 60, fact: Id, budget?: BudgetRef }` | `<dl>` of tiles | 0 (the meter is separate) | 0.4 | The site's promise is numbers. One component shows build and live figures in the same frame |
 | `multiply` | `heading`, `works { label, text }`, `breaks { label, text }`, `pages: int 2..60`, `languages: int 2..4`, `byHand ≤ 160`, `shared ≤ 160`, `fact?: Id` | Two columns of copy; a grid of `pages × languages` glyphs; one template glyph | 0 | 0.5 | The 80-files argument is a picture. It needs to be seen as 80 things |
 | `compare` | `heading`, `intro?`, `series[2..3]` of `{ label ≤ 30 }`, `rows[1..10]` of `{ label ≤ 60, facts: Id[] }` (one fact per series), `note? ≤ 320`, `more?: { route, label }` | Bar groups (SVG rect widths in %, own scale per row) + a `<table>` | 0 | 0.5 | Three benchmark concepts reuse it: three ways, chair loading, chair in motion |
 | `path` | `heading ≤ 60`, `intro ≤ 240`, `scene: Id`, `steps[3..8]` of `{ work?: Id, title ≤ 40, text ≤ 120, figure ≤ 60, value: number, open?: boolean }`, `caption ≤ 200`, `alt ≤ 180`, `more?`, `meter?: boolean` | `<site-pin>` with a sticky stage: `<site-scene>` (poster in the HTML) and an `<ol>` of steps | 0 new (uses `site-pin`, `site-scene`) | 0.6 | The ladder is the centre of the site and the 3D proof at once |
@@ -539,7 +522,7 @@ Existing types that change (task B2):
   step needs `media` or `code`.
 - `text`: `studioLink: boolean` becomes `more?: { route: RouteKey, label: string ≤ 40 }`.
 - `scene`, `turntable`, `statement`, `ladder`, `multiply`: optional `meter` (section 4.4).
-- `LiveKey` is a closed enum (section 4.2); `BudgetRef` is `home.js | content.js | contact.js | case-study.js | css | lcpImage`,
+- `weigh` charts measure a closed set (`js`, `total`, `fcp`, section 4.2); `BudgetRef` is `home.js | content.js | contact.js | case-study.js | css | lcpImage`,
   resolved from `budgets.json` at build so a budget is never typed into content.
 
 **New scene `stepping-stones`** (`pnpm scene:new stepping-stones --engine=ogl`)
@@ -602,38 +585,29 @@ One place for every number the site prints (principle 3 of the spec: one place p
 
 The full list of facts and their sources is in `copy-en.md` §7.
 
-### 4.2 Page meter: `<site-meter scope="page">`
+### 4.2 Page meter: `<site-meter>` around `weigh` charts
 
-Used by `figures` sections with `live` items (home H2 and H15, Benchmarks M2).
+Used by `weigh` sections (home H2 and H15). It fills this page's row in each chart and rescales the chart.
 
-| Live key | Browser API | Shown as |
+| Chart `live` | Browser API | Shown as |
 | --- | --- | --- |
-| `page.html` | `PerformanceNavigationTiming.encodedBodySize` | KB |
-| `page.js.initial` | Resource Timing entries, scripts that started before the earliest of: the first input (`first-input` entry, buffered), the first `scroll`, the first scene start (`site-scene:start` mark) | KB |
-| `page.js.later` | scripts that started after it. The build draws the same line: dynamic imports are `jsLater` | KB |
-| `page.css`, `page.img`, `page.font` | Resource Timing by `initiatorType` and file extension | KB |
-| `page.total`, `page.requests` | sum and count of the above plus the document | KB, count |
-| `paint.fcp` | `paint` entry `first-contentful-paint`, minus `activationStart` when the page was prerendered | ms |
-| `paint.lcp` | `largest-contentful-paint` observer, where `PerformanceObserver.supportedEntryTypes` lists it | ms |
-| `scenes.count` | `performance.getEntriesByName('site-scene:load')` (User Timing measures written by `site-scene`) | count and a list |
-| `frames.longest` | `long-animation-frame` observer; else `longtask`; else not shown | ms |
+| `js` | Resource Timing entries for scripts; the solid part is those that started before the earliest of the first input (`first-input`, buffered), the first `scroll` and the first scene start (`site-scene:start`). The build draws the same line: dynamic imports are `jsLater` | KB |
+| `total` | every resource plus the document | KB, or MB from 1000 KB |
+| `fcp` | `paint` entry `first-contentful-paint`, minus `activationStart` when prerendered | s |
 
 Rules:
 
 - **Bytes are the compressed body, `encodedBodySize`**, the same whether the file came over the network or from
-  the HTTP cache, so a repeat visit shows what the page loaded instead of 0. `transferSize` 0 marks a cache hit,
-  and the tile's note counts them (“16 files · 16 from your cache”). Safari reports 0 for both sizes on a cache
-  hit: same-origin files are then sized from `dist/meter-sizes.json`, which `scripts/meter-sizes.ts` writes after
-  the build (brotli 11, as the budgets measure), and the note says the size came from the build. The list is
-  fetched only when needed and left out of the counts. A cross-origin file without `Timing-Allow-Origin` is left
-  out of the sum and the note adds “1 not reported”. (Until 21 December 2026 the tiles summed `transferSize`: on a
-  reload in Safari every tile read 0 KB.)
-- **`files: true`** on the section adds a table of every file the page loaded: name, type, size, network or cache,
-  and when it was requested. Its code loads only when the table is opened, and then appears in it.
-- **Updates** come from one buffered `PerformanceObserver` for `resource`, `paint` and User Timing. The element
-  writes text at most once per second and only while it is on screen. It is not a live region.
-- **Formatting** uses `Intl.NumberFormat(document.documentElement.lang)`, so Hungarian gets a decimal comma.
-- **No count-up, no easing, no rounding in our favour.** One decimal for KB, whole milliseconds.
+  the HTTP cache, so a repeat visit shows what the page loaded instead of 0. Safari reports 0 for both sizes on a
+  cache hit: same-origin files are then sized from `dist/meter-sizes.json`, which `scripts/meter-sizes.ts` writes
+  after the build (brotli 11, as the budgets measure). The list is fetched only when needed. A cross-origin file
+  without `Timing-Allow-Origin` is left out of the sum.
+- **Download times** are size ÷ the section's `speed` fact, nothing else; the spec's outside references say so.
+- **Updates** come from one buffered `PerformanceObserver`. The element writes at most once per second and only
+  while on screen. It is not a live region.
+- **Formatting** uses `Intl.NumberFormat(document.documentElement.lang)`: one decimal under 100 KB, none above, MB
+  from 1000 KB, seconds with one decimal. `Weigh.astro` formats the build values the same way.
+- **No count-up, no easing, no rounding in our favour.**
 
 ### 4.3 Scene meter: `<site-meter for="scene">`
 

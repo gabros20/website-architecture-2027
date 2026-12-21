@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * <site-meter data-labels='{…}'>               wraps the tiles of a `figures` section; fills each [data-live] tile
+ * <site-meter>                                 wraps the charts of a `weigh` section; fills this page's row in each
  * <site-meter for="<site-scene id>" data-labels='{…}'>  under a scene: when it loaded, its bill, its frames
  *
  * Prints what motion/probe.js reads from the browser's Performance APIs. Starts after the page has arrived, writes
@@ -23,7 +23,6 @@ export class SiteMeter extends HTMLElement {
   #timer = 0;
   /** @type {number[]} */ #intervals = [];
   /** @type {Record<string, string>} */ #l = {};
-  /** @type {((root: Element, l: Record<string, string>, kb: (n: number) => string, num: (n: number) => string) => void) | null} */ #files = null;
 
   async connectedCallback() {
     const life = (this.#life = new AbortController());
@@ -34,7 +33,6 @@ export class SiteMeter extends HTMLElement {
     seen.observe(this);
     const off = probe.onEntries(() => this.#schedule());
     life.signal.addEventListener('abort', () => { seen.disconnect(); off(); clearTimeout(this.#timer); });
-    this.#watchFiles(life.signal);
     const scene = this.#scene();
     if (scene) {
       for (const type of ['site-scene:ready', 'site-scene:error']) scene.addEventListener(type, () => this.#schedule(), { signal: life.signal });
@@ -92,33 +90,31 @@ export class SiteMeter extends HTMLElement {
     return parts.join(' · ');
   }
 
-  /** The file table loads its code only once opened, and then follows every render. @param {AbortSignal} signal */
-  #watchFiles(signal) {
-    const table = this.querySelector('details');
-    table?.addEventListener('toggle', async () => {
-      if (!table.open || this.#files) return;
-      this.#files = (await import('./site-meter-files.js')).fill;
-      this.#render();
-    }, { signal });
-  }
-
+  /** This page's row in each chart (src/components/sections/Weigh.astro, same formats): the measured value, its
+   * download time at the chart's speed, and every bar rescaled to the largest row. */
   #renderPage() {
     const m = probe.page();
-    for (const tile of this.querySelectorAll('[data-live]')) {
-      const key = /** @type {HTMLElement} */ (tile).dataset.live ?? '';
-      const v = /** @type {any} */ (m)[key];
-      if (v === undefined) continue;
-      if (typeof v === 'object' && 'size' in v) {
-        this.#set(key, kb(v.size), 'KB', this.#note(v));
-        const budget = Number(/** @type {HTMLElement} */ (tile).dataset.budget);
-        tile.querySelector('.used')?.setAttribute('width', String(Math.min(100, (v.size / 1024 / budget) * 100) || 0));
-      } else if (Array.isArray(v)) {
-        this.#set(key, num(v.length), '', v.map((s) => `${s.id} ${num(s.at, 1)} s`).join(' · '));
-      } else if (key === 'page.requests') this.#set(key, num(v));
-      else if (Number.isNaN(v)) this.#set(key, this.#l.notReported);
-      else this.#set(key, num(v), 'ms');
+    for (const chart of /** @type {NodeListOf<HTMLElement>} */ (this.querySelectorAll('[data-chart]'))) {
+      const key = chart.dataset.chart;
+      const s = chart.dataset.unit === 's';
+      const v = key === 'fcp' ? m.fcp / 1000 : (key === 'js' ? m.js : m.total) / 1024;
+      const here = /** @type {HTMLElement | null} */ (chart.querySelector('.here'));
+      if (!here || !(v > 0)) continue;
+      here.dataset.value = String(v);
+      if (key === 'js') here.dataset.first = String(m.jsFirst / 1024);
+      const out = here.querySelector('[data-v]');
+      if (out) out.textContent = s ? `${num(v, 1)} s` : v >= 1000 ? `${num(v / 1000, 1)} MB` : `${num(v, v >= 100 ? 0 : 1)} KB`;
+      const t = here.querySelector('[data-t]');
+      const secs = (v * 8192) / (Number(chart.dataset.speed) * 1e6);
+      if (t && !s) t.textContent = secs < 0.1 ? `< ${num(0.1, 1)} s` : `${num(secs, secs >= 10 ? 0 : 1)} s`;
+      const rows = /** @type {HTMLElement[]} */ ([...chart.querySelectorAll('[data-value]')]);
+      const max = Math.max(...rows.map((r) => Number(r.dataset.value)));
+      const w = (/** @type {number} */ n) => String(n > 0 ? Math.max(0.6, (n / max) * 100) : 0);
+      for (const r of rows) {
+        r.querySelector('.bar')?.setAttribute('width', w(Number(r.dataset.first ?? r.dataset.value)));
+        r.querySelector('.later')?.setAttribute('width', w(Number(r.dataset.value)));
+      }
     }
-    this.#files?.(this, this.#l, kb, num);
   }
 
   #renderScene() {

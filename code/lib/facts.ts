@@ -97,14 +97,18 @@ export function repoRoot(projectRoot: string): string {
 
 export const sourceFile = (source: string) => source.split('#')[0];
 
-/** Every fact id a section names, with the file and section: `fact` (figures) and `facts` (compare). */
+/** Every fact id a section names, with the file and section: `fact` (figures), `facts` (compare), and a weigh
+ * section's `speed`, chart `facts` and `others`. */
 export function factUses(content: Content): Array<{ id: string; file: string; section: string }> {
   const uses: Array<{ id: string; file: string; section: string }> = [];
   for (const page of content.pages) {
     for (const p of Object.values(page.locales)) {
       for (const s of p.sections) {
         const rec = s as Record<string, unknown>;
-        const nested = [...((rec.items as unknown[]) ?? []), ...((rec.rows as unknown[]) ?? [])] as Array<Record<string, unknown>>;
+        const charts = (rec.charts as Array<Record<string, unknown>> | undefined) ?? [];
+        if (typeof rec.speed === 'string') uses.push({ id: rec.speed, file: p.file, section: s.id });
+        const nested = [...((rec.items as unknown[]) ?? []), ...((rec.rows as unknown[]) ?? []), ...charts,
+          ...charts.flatMap((c) => (c.others as unknown[]) ?? [])] as Array<Record<string, unknown>>;
         for (const o of nested) {
           if (typeof o.fact === 'string') uses.push({ id: o.fact, file: p.file, section: s.id });
           if (Array.isArray(o.facts)) for (const id of o.facts) uses.push({ id: String(id), file: p.file, section: s.id });

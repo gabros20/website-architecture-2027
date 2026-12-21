@@ -58,9 +58,9 @@ a page fetches one it shouldn't.
 | Other content pages | 25 | 30 | 150 |
 | Contact, 404 | 10 | 30 | 150 |
 
-CSS on every page ≤ 10. Scenes have their own cap after activation. Measured on the starter's own site (21
-December 2026): JavaScript before interaction 8.6 on home, 7 on the case study with a scene, 1.6 on the other
-case studies, 1 on contact and 404; CSS 3.7 on every page, 11.5 per page at most; first image at most 50.3 KB
+CSS on every page ≤ 10. Scenes have their own cap after activation. Measured on the starter's own site (22
+December 2026): JavaScript before interaction 8.3 on home, 6.8 on the case study with a scene, 1.6 on the other
+case studies, 1 on contact and 404; CSS 3.7 on every page, 11.7 per page at most; first image at most 50.3 KB
 AVIF; the six scenes 13.8–15.5 after activation. Lighthouse (simulated mobile, median of 5, served with brotli
 like a CDN): 100 in all four categories on every audited page; home LCP 1.58 s, CLS 0. The site prints these
 numbers from `content/shared/facts.json`, which `pnpm test:site` compares with the build (decision 0011).

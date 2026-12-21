@@ -18,8 +18,9 @@ in the visitor's browser while they read. The design is `docs/dogfood/IA.md`; th
    cost when it loaded. It reads the browser's own Resource Timing, paint and User Timing entries, sends nothing
    anywhere, stores nothing and starts no loop. Its code, with the probe helper, is capped at 3.5 KB brotli by a unit
    test (3 KB until 21 December 2026, when sizes from the cache and from the build's list made a repeat visit read
-   true instead of 0), and it loads only on pages that print a live figure. It arrives in task B4; static sections that carry
-   a `live` key are the seam until then.
+   true instead of 0), and it loads only on pages that print a live figure. On 22 December 2026 the page bill's six
+   tiles became `weigh` bar charts that set this page next to the median website, a Next.js page and Google's
+   threshold, with download times on a slow phone connection: tiles of bytes answered no question a visitor asks.
 3. **A new scene, `stepping-stones`.** The complexity ladder as six procedural stones on the existing OGL adapter:
    about 9,000 triangles, no model file, no texture, zero asset bytes. Scroll walks the camera along them through
    the same `site-pin` fraction the chair uses. It is the only new engine code on the site. Its cap in

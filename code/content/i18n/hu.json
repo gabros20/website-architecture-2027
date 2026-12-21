@@ -50,17 +50,6 @@
   "meterFiles": "fájl",
   "meterFromCache": "a gyorsítótárból",
   "meterSizedFromBuild": "a méretet a böngésző elrejti, a buildből vettük",
-  "meterCache": "gyorsítótár",
-  "meterNetwork": "hálózat",
-  "meterKindImg": "kép",
-  "meterKindFont": "betűkészlet",
-  "meterKindOther": "egyéb",
-  "meterFileList": "Az összes fájl, amit az oldal eddig letöltött",
-  "meterColFile": "Fájl",
-  "meterColKind": "Típus",
-  "meterColSize": "Méret",
-  "meterColFrom": "Honnan",
-  "meterColAt": "Kérés indulása",
   "meterNoJs": "JavaScript ehhez a hatáshoz: 0 bájt",
   "rung": "Fok"
 }

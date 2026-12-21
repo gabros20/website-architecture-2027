@@ -108,29 +108,50 @@ export const GallerySection = z.object({
   media: z.array(Id).min(3).max(9),
 }).strict();
 
-/** What a live figure measures in the reader's browser. Closed list: the meter (task B4) implements each key. */
-export const LiveKey = z.enum([
-  'page.html', 'page.js.initial', 'page.js.later', 'page.css', 'page.img', 'page.font', 'page.total', 'page.requests',
-  'paint.fcp', 'paint.lcp', 'scenes.count', 'frames.longest',
-]);
 /** A budget from budgets.json, resolved at build so a budget is never typed into content. */
 export const BudgetRef = z.enum(['home.js', 'content.js', 'contact.js', 'case-study.js', 'css', 'sharedCss', 'lcpImage']);
 
-/** Tiles of numbers: build facts (content/shared/facts.json) and, later, live figures from the page meter. */
+/** Tiles of build facts (content/shared/facts.json), each with its source and date, and a bar where a budget applies. */
 export const FiguresSection = z.object({
   ...base,
   type: z.literal('figures'),
   heading: z.string().min(1).max(90),
   intro: z.string().max(240).optional(),
   note: z.string().max(240).optional(),
-  /** A table of every file the page loaded, filled by the meter (needs a live item). */
-  files: z.boolean().optional(),
   items: z.array(z.object({
     label: z.string().min(1).max(60),
-    fact: Id.optional(),
-    live: LiveKey.optional(),
+    fact: Id,
     budget: BudgetRef.optional(),
-  }).strict().refine((i) => i.fact !== undefined || i.live !== undefined, { error: 'a figure needs a fact or a live key' })).min(2).max(9),
+  }).strict()).min(2).max(9),
+}).strict();
+
+/**
+ * This page next to other pages, as bars a visitor can read at a glance. Each chart has a row for this page, which
+ * the reader's browser measures (elements/site-meter.js; the build facts in `facts` without JavaScript), and rows
+ * for references, each a fact. Kilobyte charts also show how long each would take to download at `speed`.
+ */
+export const WeighSection = z.object({
+  ...base,
+  type: z.literal('weigh'),
+  heading: z.string().min(1).max(90),
+  intro: z.string().max(240).optional(),
+  note: z.string().max(360).optional(),
+  /** A fact in Mbit/s: the connection the download times assume. */
+  speed: Id,
+  /** The heading over the download times; the speed follows it in brackets. */
+  timeLabel: z.string().min(1).max(60),
+  /** The label of this page's row in every chart. */
+  here: z.string().min(1).max(40),
+  charts: z.array(z.object({
+    title: z.string().min(1).max(60),
+    /** What the browser measures for this page: all JavaScript (split at first input), every byte, or first paint. */
+    live: z.enum(['js', 'total', 'fcp']),
+    /** Build facts for this page's row when JavaScript is off; for `js`, before and after first input. */
+    facts: z.array(Id).max(2).optional(),
+    /** One or two sentences under the chart, such as what the two shades of a split bar mean. */
+    legend: z.string().max(240).optional(),
+    others: z.array(z.object({ label: z.string().min(1).max(70), fact: Id }).strict()).min(1).max(3),
+  }).strict()).min(1).max(3),
 }).strict();
 
 /** Bars and a table that put the same measure side by side across two or three series (one fact per series). */
@@ -229,7 +250,7 @@ export const PathSection = z.object({
 export const Section = z.discriminatedUnion('type', [
   HeroSection, TextSection, PhotographSection, FeaturedWorkSection, WorkGridSection, CtaSection, ContactSection,
   MarqueeSection, StatementSection, SceneSection, TurntableSection, RailSection, GallerySection,
-  FiguresSection, CompareSection, LedgerSection, MultiplySection, LadderSection, PathSection,
+  FiguresSection, WeighSection, CompareSection, LedgerSection, MultiplySection, LadderSection, PathSection,
 ]);
 export type Section = z.infer<typeof Section>;
 export const SECTION_TYPES = Section.options.map((o) => o.shape.type.value);

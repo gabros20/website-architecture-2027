@@ -20,7 +20,7 @@ export const GlossarySchema = z.object({
 });
 
 /** Units a fact may carry. `count` and `score` print without a unit. KB means KiB of brotli, as in budgets.json. */
-export const FactUnit = z.enum(['KB', 'KiB', 'MiB', 'bytes', 'ms', 's', 'count', 'score']);
+export const FactUnit = z.enum(['KB', 'KiB', 'MiB', 'Mbit/s', 'bytes', 'ms', 's', 'count', 'score']);
 
 /**
  * Machine-readable check of a fact (scripts/check-facts.ts):
