@@ -122,11 +122,18 @@ export class SiteScene extends HTMLElement {
   }
 
   async #load() {
-    if (this.#state === 'loading' || this.#state === 'ready' || !this.#life) return;
+    const life = this.#life;
+    if (this.#state === 'loading' || this.#state === 'ready' || !life) return;
+    // Claimed before the first await: a second call (a click and the observer, a motion-setting change) during
+    // the wait would otherwise mount a second scene.
+    this.#state = 'loading';
     // Not while a view transition runs or while the page is prerendered: after the page has arrived.
     await arrival();
-    if (!this.#life || (this.getAttribute('load') !== 'interaction' && prefersReducedMotion())) return;
-    this.#state = 'loading';
+    if (this.#life !== life || life.signal.aborted) return; // removed (or removed and re-added) meanwhile
+    if (this.getAttribute('load') !== 'interaction' && prefersReducedMotion()) {
+      this.#state = 'idle';
+      return;
+    }
     this.dataset.state = 'loading';
     this.#mount = new AbortController();
     const signal = either(this.#mount.signal, this.#life.signal);

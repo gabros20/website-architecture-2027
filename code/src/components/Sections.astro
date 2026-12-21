@@ -27,7 +27,7 @@ const { sections, locale } = Astro.props;
     case 'work-grid': return <WorkGrid locale={locale} />;
     case 'cta': return <Cta section={s} locale={locale} />;
     case 'contact': return <Contact section={s} locale={locale} />;
-    case 'marquee': return <Marquee section={s} />;
+    case 'marquee': return <Marquee section={s} locale={locale} />;
     case 'statement': return <Statement section={s} />;
     case 'scene': return <SceneBlock section={s} locale={locale} />;
     case 'turntable': return <Turntable section={s} locale={locale} />;

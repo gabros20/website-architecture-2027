@@ -19,5 +19,6 @@
   "videoPoster": "Videó előnézeti képe",
   "studioLink": "A stúdióról",
   "pause": "Szünet",
-  "play": "Lejátszás"
+  "play": "Lejátszás",
+  "marqueePause": "A futó szöveg megállítása"
 }

@@ -22,7 +22,7 @@ const SCENES_STATIC = [
 const restrict = (...groups) => ['error', { patterns: groups.flat() }];
 
 export default tseslint.config(
-  { ignores: ['dist/', 'node_modules/', '.astro/', '.fixtures-tmp/', 'test-results/', 'playwright-report/', 'tests/fixtures/cases/', 'motion/tokens.js', 'styles/fluid/'] },
+  { ignores: ['dist/', 'node_modules/', '.astro/', '.fixtures-tmp/', 'test-results/', 'playwright-report/', '.vercel/', '.lighthouseci/', 'tests/fixtures/cases/', 'motion/tokens.js', 'styles/fluid/'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...astro.configs.recommended,

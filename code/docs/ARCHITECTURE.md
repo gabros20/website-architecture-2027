@@ -28,7 +28,8 @@ elements/ motion/ scenes/ engines/   ◀──used by──  src/ (Astro: pages,
 
 - `lib/routes.ts` builds one route map from content: `/<locale>/…/` with a trailing slash; the case-study
   segment is translated (`/hu/munkak/…`, `/en/work/…`). Pages link by route key (`page:contact`), never by URL.
-- `/` redirects (302) to `/hu/`. Each language has its own `404.html`; the host serves the nearest one with a 404.
+- `/` redirects (302) to `/hu/`. Each language has its own `404.html`; every host serves the language's own with
+  a 404 (`lib/hosting.ts`).
 - Every page has a self-canonical URL, reciprocal `hreflang` alternates and `x-default` (Hungarian).
 - A case study may opt out of a language; the switcher then goes to that language's work index.
 - Generated alongside the HTML: a Markdown twin of every page (`/hu/kapcsolat.md`), `llms.txt`, per-language
@@ -40,7 +41,7 @@ elements/ motion/ scenes/ engines/   ◀──used by──  src/ (Astro: pages,
 
 | Tier | What | When |
 | --- | --- | --- |
-| Shell | HTML, the arrival gate (inline, first in `<head>`), layered CSS with the entrances, fonts (display font preloaded only where the first screen uses it) | Always |
+| Shell | HTML, the arrival gate (inline, first in `<head>`), layered CSS with the entrances, fonts (the masthead font's `latin` file preloaded only where the first screen uses it) | Always |
 | Page | Element scripts the page uses (`site-reveal`, GSAP for choreography) | On pages that use them |
 | `visible` | A scene near the viewport | When idle after it nears the viewport, never while prerendering, never with reduced motion |
 | `interaction` | A scene behind a button | After the press |
@@ -57,24 +58,47 @@ a page fetches one it shouldn't.
 | Other content pages | 25 | 30 | 150 |
 | Contact, 404 | 10 | 30 | 150 |
 
-CSS on every page ≤ 10. Scenes have their own cap after activation. Measured on the starter: home 29.9,
-case study 29.6, work index 0.4, contact 0; ink-reveal 13.2 after activation. Lighthouse (simulated mobile,
-median of 5): 100 on every template.
+CSS on every page ≤ 10. Scenes have their own cap after activation. Measured on the starter (21 December 2026):
+JavaScript before interaction 5.6 on home, 4.2 on case studies, 1.7 on content pages, 1 on contact and 404;
+CSS 3.6 on every page, 8.5 per page; first image at most 50.8 KB AVIF; Inter's `latin` file preloaded (47 KB) on
+pages whose first screen uses it; the five scenes 13.7–15.5 after activation. Lighthouse (simulated mobile,
+median of 5, served with brotli like a CDN): performance 99–100, and 100 in the other three categories, on
+every template; home LCP 1.9 s.
 
-## Security
+## Security and hosting
 
 Astro writes a hashed Content Security Policy into each page (`security.csp`): no inline script or style
-without a hash, no third-party origins. Hosting headers (`public/_headers`) add HSTS, framing and referrer
-rules. The CSP test fails on any violation, including after a scene starts.
+without a hash, no third-party origins. The CSP test fails on any violation, including after a scene starts.
+
+One hosting policy, `lib/hosting.ts`, adds the rest and is written into every host's config by `pnpm hosting`:
+
+- the root redirect and the slash policy;
+- a 404 per language;
+- HSTS, referrer, permissions, nosniff and `frame-ancestors 'none'`;
+- a year of immutable caching for `/_astro/`, revalidation for everything else;
+- the Markdown type and compression.
+
+The configs are `public/_headers` and `public/_redirects` (Cloudflare, Netlify), `netlify.toml`, `wrangler.jsonc`,
+`vercel.json` (plus `.vercel/output` at build time), and `deploy/nginx.conf` and `deploy/Caddyfile` for a VPS.
+`scripts/serve.ts` serves `dist/` by the same policy. `pnpm smoke <origin>` checks any deployment against it.
+Decision record 0007.
 
 ## Checks
 
-`pnpm verify` runs everything: content lint, schemas and references, translations, lint boundaries, types, unit
-tests, one build, HTML validation, output scan (drafts, source maps, editor code), budgets, font coverage,
-Playwright (routes without JS, metadata, isolation, scenes, accessibility, CSP, kit boundary), screenshots,
-and the fixture suite that proves each of those checks fails on broken input.
+`pnpm verify` runs everything:
+
+- content lint, schemas and references, translations, lint boundaries, hosting-config drift, types and unit tests;
+- one build;
+- HTML validation, the output scan (drafts, source maps, editor code, unapproved islands), budgets and font coverage;
+- Playwright: routes without JS, metadata, isolation, scenes, accessibility, CSP and the kit boundary;
+- screenshots;
+- the fixture suite, which proves each of those checks fails on broken input.
+
+`pnpm ci:local` adds Firefox and WebKit, Lighthouse CI and a manifest of the tested build. There is no hosted
+CI: the `pre-push` hook runs `ci:local` before anything reaches `main` (decision record 0010).
 
 ## Decision records
 
-`docs/decisions/0001`–`0009`. A new record is required for a new engine, a client dependency over 10 KB brotli,
-any client framework, a change to the Astro boundary, a budget increase, or a hosting change.
+`docs/decisions/0001`–`0010`. A new record is required for a new engine, a client dependency over 10 KB brotli,
+any client framework (it names each file, `island: <path>`, and page, `island-page: <path>`), a change to the
+Astro boundary, or a budget increase.

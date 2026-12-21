@@ -2,6 +2,7 @@
   "$comment": "Design values come from tokens/ (generated into styles/tokens.css and styles/themes.css by scripts/tokens.ts, and the fluid sizes into styles/fluid/ by fluid-design). Authored CSS uses var(--…) only.",
   "ignoreFiles": [
     "dist/**",
+    ".vercel/**",
     "node_modules/**",
     ".astro/**",
     "styles/tokens.css",

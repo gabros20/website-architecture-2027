@@ -7,10 +7,10 @@
 <!-- one per language and template touched -->
 
 ## Screenshots
-<!-- or the screenshot diff from CI -->
+<!-- or the screenshot diff from pnpm shots -->
 
 ## Checks
-- [ ] `pnpm verify` passes locally or in CI
+- [ ] `pnpm verify` passes (the push to `main` runs `pnpm ci:local` through the pre-push hook)
 - Budget changes against `dev` (from `.astro/budget-report.json`):
 - New dependencies and how to remove them:
 

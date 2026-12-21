@@ -1,4 +1,6 @@
 #!/bin/sh
-# Enable once per clone: git config core.hooksPath code/.githooks   (or .githooks once code/ is the repo root)
-cd "$(git rev-parse --show-toplevel)/$(git rev-parse --show-prefix | cut -d/ -f1 | grep -x code || true)" 2>/dev/null || exit 0
+# Turned on by pnpm install (the prepare script sets core.hooksPath to this folder). Fast checks only; the full
+# pipeline runs in pre-push before main.
+cd "$(dirname "$0")/.." || exit 1
+node scripts/hosting.ts --check && \
 node scripts/guard.ts && node scripts/lint-content.ts && node scripts/check-content.ts && pnpm exec eslint . && pnpm exec stylelint "**/*.{css,astro}"

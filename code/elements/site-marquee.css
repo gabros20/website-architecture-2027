@@ -29,6 +29,8 @@
       }
     }
     html[data-motion] site-marquee[data-ready][data-running] > [data-marquee-row] > * { animation-play-state: running; }
+    /* The pause button stops the loop and the scroll boost alike. */
+    html[data-motion] site-marquee[data-ready][data-paused] > [data-marquee-row] > * { animation-play-state: paused; }
     html[data-motion] site-marquee[data-reverse] > [data-marquee-row] > * { animation-direction: reverse; }
   }
   @keyframes site-marquee-loop { to { translate: calc(var(--marquee-shift) * -1) 0; } }

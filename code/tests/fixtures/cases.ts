@@ -236,4 +236,25 @@ export const cases: Case[] = [
     cmd: 'node scripts/tokens.ts --check',
     output: [/contrast/i, /text-muted/],
   },
+  {
+    name: 'hosting-drift',
+    why: 'A host config edited by hand → the hosting check names the file',
+    apply: (d) => replace(d, 'public/_headers', 'X-Frame-Options: DENY', 'X-Frame-Options: SAMEORIGIN'),
+    cmd: 'node scripts/hosting.ts --check',
+    output: [/public\/_headers: differs from the hosting policy/],
+  },
+  {
+    name: 'placeholder-origin',
+    why: 'A placeholder origin in site.json → release check error',
+    apply: (d) => json(d, 'content/site.json', (s) => (s.origin = 'https://starter.example')),
+    cmd: 'node scripts/check-content.ts --release',
+    output: [/origin "https:\/\/starter\.example" is a placeholder/],
+  },
+  {
+    name: 'island-page',
+    why: 'A built page hydrating a framework island that no decision record names → output scan error',
+    apply: (d) => write(d, 'dist/en/island/index.html', '<!doctype html><html lang="en"><body><astro-island uid="1"></astro-island></body></html>'),
+    cmd: 'node scripts/guard.ts --dist',
+    output: [/hydrated framework island on \/en\/island\//],
+  },
 ];

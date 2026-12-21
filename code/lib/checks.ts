@@ -42,6 +42,10 @@ export function checkContent(content: Content, routes: RouteMap, opts: Opts = {}
   localizedComplete(content.footer.note, site.locales, 'content/shared/footer.json', 'note', issues);
   for (const c of content.ctas.items) for (const f of ['heading', 'text', 'label'] as const) localizedComplete(c[f], site.locales, 'content/shared/ctas.json', `${c.id}.${f}`, issues);
   for (const s of content.services.items) localizedComplete(s.name, site.locales, 'content/shared/services.json', `${s.id}.name`, issues);
+  // The origin goes into canonical links, sitemaps and llms.txt: a placeholder must not ship.
+  if (opts.release && /(\.example|\.invalid|\.test|\.localhost|localhost|127\.0\.0\.1)(:\d+)?$/.test(new URL(site.origin).host)) {
+    err('content/site.json', `origin "${site.origin}" is a placeholder: set the real production origin before a release`);
+  }
   localizedComplete(site.name, site.locales, 'content/site.json', 'name', issues);
   localizedComplete(site.localeNames, site.locales, 'content/site.json', 'localeNames', issues);
 

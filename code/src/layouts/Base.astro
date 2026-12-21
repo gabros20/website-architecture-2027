@@ -21,7 +21,8 @@ interface Props {
   routeKind?: 'page' | 'work';
   theme?: string;
   noindex?: boolean;
-  /** Preload the masthead font only when the first screen uses it. */
+  /** Preload the masthead font (Inter) only when the first screen uses it, and only its `latin` file: that covers
+   *  English and most Hungarian letters. ő and ű live in `latin-ext`, which loads as soon as text needs it. */
   preloadDisplay?: boolean;
 }
 const { locale, title, description, path, alternates = {}, routeKey, routeKind = 'page', theme, noindex = false, preloadDisplay = false } = Astro.props;
@@ -50,7 +51,7 @@ const xDefault = alternates[site.defaultLocale];
     {canonical && <meta property="og:url" content={canonical} />}
     <meta property="og:locale" content={locale} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <Font cssVariable="--font-inter" preload={preloadDisplay} />
+    <Font cssVariable="--font-inter" preload={preloadDisplay ? [{ subset: 'latin' }] : false} />
     <Font cssVariable="--font-fraunces" />
     <script is:inline type="speculationrules" set:html={speculationRules} />
   </head>

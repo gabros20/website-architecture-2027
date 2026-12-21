@@ -5,6 +5,7 @@ const release = process.argv.includes('--release') ? ' --release' : '';
 const ok = runSteps('pnpm check', [
   { name: 'tokens', cmd: 'node scripts/tokens.ts --check' },
   { name: 'fluid sizes', cmd: 'fluid check' },
+  { name: 'hosting configs', cmd: 'node scripts/hosting.ts --check' },
   { name: 'content lint', cmd: 'node scripts/lint-content.ts' },
   { name: 'content', cmd: `node scripts/check-content.ts${release}` },
   { name: 'eslint', cmd: 'eslint .' },

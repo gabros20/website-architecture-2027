@@ -1,6 +1,6 @@
 # Studio website: architecture spec (final)
 
-17 December 2026 · Tamas · Status: proposed, awaiting approval; tested by building the starter (see [Appendix D](#appendix-d-what-building-the-starter-changed)) · Supersedes `architecture-by-opus.md` and `architecture-by-astra.md`
+17 December 2026, updated 21 December 2026 · Tamas · Status: the starter is complete and released; the studio rebuild awaits approval. Tested by building the starter (see [Appendix D](#appendix-d-what-building-the-starter-changed)) · Supersedes `architecture-by-opus.md` and `architecture-by-astra.md`
 
 This is the spec the starter in `code/` is built from, and then the rebuild of a real studio site. It takes the Opus spec as its base (decision, complexity ladder, measured numbers, repository boundary, engine contract, enforcement) and folds in the parts of the Astra spec that were sharper: shared facts kept apart from translated prose, scenes named by creative intent, a stricter scene lifecycle, loading tiers including click-to-activate, per-template budgets, tests that prove each check fails when it should, build-once-ship-that-artifact, immutable media for rollback, and a vertical slice before migration. [Appendix C](#appendix-c-synthesis-notes) lists every change from the Opus base and the Astra ideas that were not adopted, with reasons. [Appendix D](#appendix-d-what-building-the-starter-changed) lists what building the starter in `code/` corrected, with the measurements from the real templates.
 
@@ -155,14 +155,46 @@ Start on the lowest rung that covers the job and climb only when a named need fo
 | Web application: accounts, database, checkout, public pages with live data | 5 | Server rendering, auth and changes on every request |
 | App whose business logic already lives in Go | 5 (Go + templ + htmx) | One language end to end, server-rendered HTML |
 
-- Climb only when a named need forces it, and record that need in a decision record. `scripts/guard.ts` allows framework islands only on pages listed in a decision record.
+- Climb only when a named need forces it, and record that need in a decision record. `scripts/guard.ts` allows framework islands only in the files (`island: <path>`) and on the pages (`island-page: <path>`) a decision record names.
 - Not reasons to climb: animations and scroll effects, 3D and WebGL, page transitions, a contact or newsletter form, site search, carousels, tabs and modals, dark mode, or "we might need it later". CSS, custom elements, small libraries and edge functions cover these on every rung.
 - Rungs combine: a product can run its marketing site on rung 2 and its app on rung 4 or 5 under the same domain.
 - A CMS is a separate decision. It earns its place when many non-technical people edit daily, when content feeds several apps or channels, or when approvals and audit trails are required.
 
+### Climbing the ladder without lock-in
+
+Each step up keeps what the step below produced, so a choice can be revisited later at a known cost. The starter is built so the expensive parts of a move are named in advance and the cheap parts stay cheap.
+
+**What every rung shares.** These are plain files with no framework in them, and they move unchanged:
+
+- content (`content/`, JSON and MDX);
+- its schemas (`schema/`, Zod) and the route, i18n and reference logic (`lib/`, plain TypeScript);
+- tokens (`tokens/` → CSS custom properties);
+- layered CSS (`styles/`);
+- the light-DOM elements (`elements/`, `site-*`), the motion ticker (`motion/`), and scenes on engine adapters (`scenes/`, `engines/`, the mount/dispose contract in `docs/engine-contract.md`).
+
+`tests/boundary/standalone.html` proves the kit runs with no build at all.
+
+| Step | What changes | What stays | The expensive part | Kept cheap now by |
+| --- | --- | --- | --- | --- |
+| Static HTML (rung 0–1) → Astro with the vanilla kit (rung 2) | Repeated markup becomes layouts and section components; copy moves into language files; routes, images and fonts come from the build | Tokens, CSS, element markup, motion, scenes | Modelling content and translations; extracting templates from pages | Rung 0 pages already load `tokens.css`, `elements/` and `scenes/` through an import map, so they use the same kit |
+| Astro + vanilla → Astro + framework islands (rung 3) | `@astrojs/react` (or Svelte, Solid) and the named components, hydrated with `client:visible` or `client:idle`; React + React DOM (58 KB brotli) only on those pages | Shared layouts, navigation, motion and scenes stay vanilla; islands talk to elements through attributes and DOM events | Hydration cost and two owners of state on one page | The guard allows `client:*` only in files a decision record names (`island:`) and hydrated islands only on pages it names (`island-page:`); fixtures `framework-island` and `island-page` |
+| Astro → Next.js with the vanilla kit | `src/` and `astro.config.ts` are rewritten as App Router pages, using `generateStaticParams` from `lib/routes.ts`, the same JSON and MDX, and `site-*` elements registered from one client entry | Everything outside `src/`, including the scene and element contracts | Next.js ships its React runtime and router on every page (about 115 KB brotli on our test page); Astro's CSP hashing, image pipeline and font subsetting need replacements | Only `src/` imports Astro (lint); the starter's chair section already runs unchanged in a Next.js app (`bench/3d-scroll/next`) |
+| Astro → Next.js with React | As above, then interactive parts become client components; scenes are mounted from a ref in an effect and disposed in its cleanup through the same contract | Content, schemas, lib, tokens, CSS, scenes | Rewriting arrival and page transitions for client-side navigation; each DOM subtree gets exactly one owner (React or an element, never both) | The scene contract already takes an abort signal and is idempotent on dispose, which is what React's effect cleanup needs |
+
+**Stepping down** works the same way in reverse: a Next.js or React page that turns out not to need React keeps its content and kit and drops the framework layer.
+
+**Not portable, by design.** These are tied to the build and must be redone on a move:
+
+- `.astro` components and their scoped `<style>` blocks (shared component styles belong in `styles/`);
+- Astro's `astro:assets` image calls (behind `src/lib/images.ts`);
+- the font API;
+- CSP hashing (`security.csp`).
+
+Before a planned move, port one bilingual page and one scene to the target. Compare URLs, HTML semantics, screenshots and requests against the current build. `bench/3d-scroll` is a working example of that comparison.
+
 ## System overview
 
-Everything editable lives as files in one repository; a CI build turns them into static pages per language, and only `src/` knows about Astro.
+Everything editable lives as files in one repository; one build turns them into static pages per language, the local CI gate tests that output before it reaches `main`, and only `src/` knows about Astro.
 
 ```mermaid
 flowchart TB
@@ -178,9 +210,9 @@ flowchart TB
     K["Runtime kit, no framework<br/>styles/ layered CSS · elements/ custom elements<br/>motion/ one ticker · scenes/ by intent · engines/ adapters"]
     S["src/: the only Astro code<br/>pages per language · layouts · section templates<br/>replaceable by rewriting this folder"]
   end
-  CI["Every pull request: build once, test that output<br/>schemas · translations · budgets · asset isolation · accessibility · links · screenshots<br/>a person reviews the preview and merges"]
+  CI["Local CI gate before main (pnpm ci:local, pre-push hook): build once, test that output<br/>schemas · translations · budgets · asset isolation · accessibility · links · screenshots · Lighthouse<br/>a person reviews and merges"]
   O["Output: static HTML, CSS and JS per page and language<br/>scenes load near their section or on click, never before first paint"]
-  D["Delivery: static hosting (Cloudflare or Vercel)<br/>immutable media in R2 (EU) · video streaming · edge functions for forms"]
+  D["Delivery: static hosting from one policy (Cloudflare, Vercel, Netlify or a VPS)<br/>immutable media in R2 (EU) · video streaming · edge functions for forms"]
   A --> repo
   F --> repo
   P --> repo
@@ -190,7 +222,7 @@ flowchart TB
   repo --> CI --> O --> D
 ```
 
-If the diagram does not render, read it top to bottom: editors change files in the repository; `lib/` turns content into routes and checks without Astro; Astro in `src/` renders templates using the kit; every pull request is built once and that output is checked; the output is static files per page and language; hosting serves them with media and two small edge functions.
+If the diagram does not render, read it top to bottom: editors change files in the repository; `lib/` turns content into routes and checks without Astro; Astro in `src/` renders templates using the kit; every change bound for `main` is built once and that output is checked on the developer's machine; the output is static files per page and language; hosting serves them, by one generated policy, with media and two small edge functions.
 
 **Repository layout**
 
@@ -345,7 +377,11 @@ A route built in development and on preview builds only (`/_specimen`, `noindex`
 
 - Self-hosted through Astro's Fonts API, which subsets and preloads fonts and generates fallback metrics to avoid layout shift. With `fontProviders.npm({ remote: false })` it reads `@fontsource-variable/*` packages from `node_modules`, so builds need no font network access.
 - Subsets: `latin` plus `latin-ext`. ő, Ő, ű and Ű are in `latin-ext`, so Hungarian pages need both files. `pnpm fonts:check` opens every built WOFF2 with fontkit and fails if the files of a family, by their `unicode-range`, miss any of áéíóöőúüű (both cases), „ ” “ ’ – — or …. Display typefaces are checked before the design is signed off.
-- Only the headline font is preloaded, and only on pages whose first screen uses it. For a variable font that means both subset files: 68 KB in the starter (Fraunces). Preloading only `latin` on English pages would save about half; check whether `<Font preload>` can filter by subset per page.
+- Only the headline font is preloaded, and only on pages whose first screen uses it. In the starter that is Inter (variable). Only its `latin` file is preloaded (47 KB), through `<Font preload={[{ subset: 'latin' }]}>`. That file covers English and most Hungarian letters. `latin-ext` (ő, ű) loads as soon as text uses it.
+- Measured on the home pages (Lighthouse, simulated mobile, median of five):
+  - **Both files preloaded** (130 KB): the fonts competed with the LCP image.
+  - **`latin` only:** LCP 1.88 s.
+  - **No preload:** the same LCP, and the Hungarian CLS rose from 0 to 0.016.
 
 ## Runtime: elements, motion, scenes and engines
 
@@ -512,7 +548,16 @@ Every page template must meet its budgets in CI; a page over budget fails the bu
 | Lighthouse performance | ≥ 95; ≥ 90 on templates with a scene in the first screen | Lighthouse CI, median of five cold runs |
 | Lighthouse accessibility / SEO | 100 / ≥ 95 | Lighthouse CI |
 
-**Measured in the starter** (17 December 2026, Astro 7.5.2, Lighthouse 13.8, simulated mobile, median of five runs): JavaScript before interaction 29.9 KB on the home page and 29.6 KB on the case study (half the 60 KB budget, GSAP with SplitText included), 0.4 KB on the work index, 0 on contact and 404; 13.4 KB reachable later; CSS 3.3 KB per page; first image 26.2 KB AVIF; Lighthouse performance, accessibility and SEO 100 on every template; LCP 0.9–1.65 s, TBT ≤ 27 ms, CLS ≤ 0.03. Details in Appendix A. The budgets stay as they are: the headroom is for real content and design, not a reason to tighten them before the rebuild.
+**Measured in the starter** (21 December 2026, Astro 7.5.2, Lighthouse 13.9, simulated mobile, median of five runs, served with brotli like a CDN):
+
+- **JavaScript before interaction:** 5.6 KB on home, 4.2 KB on case studies, 1.7 KB on content pages, 1 KB on contact and 404.
+- **JavaScript reached later:** 44.8 KB for the shared motion runtime, plus 13.7–15.5 KB per scene once it activates.
+- **CSS:** 3.6 KB on every page, 8.5 KB per page.
+- **First image:** at most 50.8 KB AVIF.
+- **Lighthouse:** performance 99–100, accessibility, best practices and SEO 100 on every template.
+- **Timings:** LCP 0.9–1.88 s, TBT ≤ 15 ms, CLS ≤ 0.002.
+
+Details in Appendix A. The budgets stay as they are; only the home LCP is close to its limit.
 
 The budget report lists, per page, JavaScript before interaction, JavaScript reachable later by dynamic import (near viewport, on interaction), CSS, preloaded fonts and the first-screen image; WASM, video and models are added when a page has them. It follows each page's module scripts through their static imports in `dist/`. Vite writes dynamic imports with template literals (``import(`./x.js`)``), so the parser must accept backticks. The starter's first version reported "0 KB later" everywhere until it did. Pull requests show the change against `dev`. Lighthouse runs record the tool version, throttling and the spread across runs.
 
@@ -554,8 +599,20 @@ Agents work through git, a small CLI and written conventions; there is no custom
 
 **Skills** hold stable method only; anything that changes often (lists of projects, clients, tags) stays in content files.
 
-- Official: GreenSock's `gsap-skills`; Darkroom's Lenis skill.
-- Internal: `add-case-study`, `translate-content`, `new-section-type`, `new-scene`, `engine-adapter`, `motion-house-style`, `release-checklist`.
+- **Installed in the repository** (`.agents/skills/`, pinned in `skills-lock.json`; the root `AGENTS.md` lists them with sources):
+  - `astro`, updated for 7.5;
+  - GreenSock's `gsap-*` skills and Darkroom's `lenis`;
+  - `threejs-fundamentals` and `threejs-shaders`;
+  - Cloudflare's `cloudflare`, `wrangler`, `workers-best-practices` and `web-perf`;
+  - `playwright-cli`;
+  - `accessibility`, `core-web-vitals`, `performance` and `vite`.
+- **Recommended at user level** (`~/.claude/skills` or `~/.agents/skills`), for the work this starter invites:
+  - **`fluid-design`:** sizing from a design frame. The starter's `fluid.config.json` and `fluid generate` / `fluid check` come from its CLI (`fluid-design-cli`).
+  - **`scroll-animation`:** pinned scenes, scroll-driven CSS, view transitions and the arrival gate.
+  - **`3d`:** models, GLB pipelines, Blender and scroll-linked 3D. Use it with `docs/engine-contract.md`.
+
+  Where a skill and this spec, `DESIGN.md` or `ANIMATION.md` disagree, the spec and the repository win: for example, light DOM only, no React, Lenis off by default, OGL before Three.js for light scenes.
+- **Internal skills, to write when the rebuild starts:** `add-case-study`, `translate-content`, `new-section-type`, `new-scene`, `engine-adapter`, `motion-house-style` and `release-checklist`. Until then, the recipes in `code/AGENTS.md` cover these.
 
 **CLI** (`scripts/`, run with `pnpm`)
 
@@ -572,7 +629,10 @@ Agents work through git, a small CLI and written conventions; there is no custom
 | `pnpm verify` | `check --release`, then one `build`, then `test:site` on that exact output, then the fixture suite; stops at the first failing stage; nonzero on any release blocker (about one minute in the starter) |
 | `pnpm test:fixtures [name]` | Runs each broken copy from `tests/fixtures/cases.ts` and expects its check to fail with its message |
 | `pnpm budget` | The per-template weight report against `budgets.json` |
-| `pnpm shots` | Screenshot comparison against committed baselines per template, language and width (reduced motion, so nothing animates); in CI also against staging |
+| `pnpm shots` | Screenshot comparison against committed baselines per template, language and width (reduced motion, so nothing animates) |
+| `pnpm ci:local` | The whole pipeline: `verify`, Firefox and WebKit, Lighthouse CI, the `dist/` manifest. The `pre-push` hook runs it before `main` |
+| `pnpm hosting` | Writes every host's config from `lib/hosting.ts` (`--check` in `pnpm check`) |
+| `pnpm smoke <origin>` | Checks a running deployment against the hosting policy |
 | `pnpm fonts:check` | Verifies Hungarian glyph coverage of all fonts |
 
 **Tools besides the CLI:** Playwright for repeatable browser checks, Chrome DevTools (with its agent tooling) for traces and performance profiles, the Figma MCP for supplied frames, and the Astro docs MCP for version-specific questions. Permissions stay narrow; no agent needs production credentials for ordinary edits.
@@ -585,7 +645,13 @@ Agents work through git, a small CLI and written conventions; there is no custom
 
 **MCP:** only for systems outside the repository (Figma, analytics, GitHub, docs). The current Payload staging MCP is retired after migration.
 
-**Agent workflow:** one task per branch, branched from `dev`; parallel agents use separate git worktrees → change → `pnpm verify` → pull request with preview link → a person reviews and merges.
+**Agent workflow:**
+
+1. One task per branch, branched from `dev`; parallel agents use separate git worktrees.
+2. Make the change, then run `pnpm verify`.
+3. Optionally deploy a host preview.
+4. A person reviews and merges.
+5. The push to `main` runs `pnpm ci:local` through the `pre-push` hook. Agents never skip it with `--no-verify`.
 
 **Scaffolds** create items that fail `pnpm check` until their placeholders are filled (`"client": "todo"` is an unknown id). The example components in a new body are written as plain text, because the content lint treats any component in MDX as real.
 
@@ -607,7 +673,7 @@ Verify before launch: whether self-hosted Pages CMS 3.x can store media in R2 (t
 
 ## Build, CI/CD, environments and hosting
 
-The release flow stays as it is today (feature branch → `dev` → staging → a person releases to `main`); what changes is that every pull request is built once, checked, and previewed as static files, and the checked output is what ships.
+The release flow stays as it is today (feature branch → `dev` → staging → a person releases to `main`). What changes is that every change bound for `main` is built once and checked on the developer's machine, and the host deploys that commit.
 
 **Toolchain**
 
@@ -674,34 +740,68 @@ No `<ClientRouter />` in the base layout and no framework integrations. The MDX 
 
 **Build once, ship that output**
 
-`pnpm verify` builds `dist/` once and runs every test against those files. CI uploads that `dist/` as the release artifact with a manifest of file hashes, and every deployment (preview, staging, production) publishes an artifact, never a fresh build on the host. If a host insists on building, CI compares the host's output manifest with the tested one and fails on any difference.
+`pnpm verify` builds `dist/` once and runs every test against those files. The local pipeline records a SHA-256 manifest of that tested `dist/`.
 
-**Pipelines (GitHub Actions)**
+- **Byte-identical release:** deploy the same `dist/` from the machine that tested it (`vercel deploy --prebuilt`, `cf deploy`, `netlify deploy --dir=dist`, rsync).
+- **Connected repository:** the host builds the pushed commit again, with the same lockfile, Node version and commands. `pnpm smoke <origin>` then checks the deployed result against the hosting policy.
 
-| Trigger | Steps | Result |
+**CI runs locally** (decision record 0010)
+
+There is no hosted CI. The checks are deterministic and need no secrets, so the developer's machine runs them, and guarding `main` guards production.
+
+| When | What runs | Result |
 | --- | --- | --- |
-| Pull request | install (cached) → `pnpm verify` → upload artifact → deploy preview → screenshot comparison against staging → Lighthouse CI on templates | Preview link and check results on the pull request |
-| Merge into `dev` | `pnpm verify` → deploy the artifact | Staging |
-| Pull request `dev` → `main`, merged by a person | `pnpm verify` incl. stale-translation check → deploy the artifact → cache purge | Production |
-| Hotfix | branch from `main` → pull request into `main` → merge `main` back into `dev` | Production fix |
-| Schedule (hourly) | merge pull requests labelled `publish-at` whose time has passed | Scheduled publishing |
+| Every commit (`pre-commit` hook) | Hosting-config drift, guard, content lint, content checks, ESLint, stylelint | Fast feedback; a failing commit is refused |
+| Any time | `pnpm check` (seconds), `pnpm verify` (about two minutes) | The same checks the gate runs |
+| A push that updates `main` (`pre-push` hook) | `pnpm ci:local`: `verify` (check in release mode, one build, `test:site`, fixtures) → the same build in Firefox and WebKit → Lighthouse CI (median of five) → the `dist/` manifest | The push is refused on any failure |
+| After a deploy | `pnpm smoke <origin>` | Redirects, slash policy, a 404 per language, headers, caching, Markdown type, compression |
+| Hotfix | Branch from `main`, fix, push through the same gate; merge `main` back into `dev` | Production fix |
 
-**Screenshot baselines** are committed per platform (`*-darwin.png` locally, `*-linux.png` in CI); the first CI run writes the Linux ones (`--update-snapshots=missing`), and a person reviews them like any other diff.
+`pnpm install` turns the hooks on (`prepare` sets `core.hooksPath`). `pre-push` runs only when the working tree is exactly the commit being pushed, so what is tested is what ships. `git push --no-verify` skips it, and is a deliberate act owned by whoever does it. A team that needs enforcement nobody can skip adds branch protection with a hosted runner that executes the same `pnpm ci:local`. Scheduled publishing, if needed, is a timed merge run by the same scripts.
 
-**Rollback:** every production deployment keeps its artifact. Rolling back redeploys an earlier artifact; because media keys are immutable, it renders with the exact media it shipped with. The rollback is rehearsed before cutover (section 16).
+**Screenshot baselines** are committed for the platform that runs the gate (`*-darwin.png`). A second platform writes its own on its first run (`--update-snapshots=missing`), and a person reviews them like any other diff.
 
-**Hosting**
+**Rollback:** every production deployment stays available at the host (Vercel and Netlify keep each deployment; Cloudflare keeps versions; a VPS keeps the previous `dist/` directories). Rolling back redeploys an earlier one. Because media keys are immutable, it renders with the exact media it shipped with. The rollback is rehearsed before cutover (section 16).
 
-- Option A (recommended): Cloudflare. Static assets on Workers, media in R2 with EU jurisdiction, video on Stream, forms on Workers, Web Analytics for cookie-less field metrics.
-- Option B: stay on Vercel for the site, with media in R2 and video on a streaming service.
-- Either way the output is static files, so moving later costs a configuration change. On Cloudflare, the static-assets HTML handling setting must match the trailing-slash policy, and the 404 handling must return real 404s.
-- On Cloudflare, deployment uses the Cloudflare CLI (`cf`). It is now the default in Cloudflare's and Astro's deployment guides; Wrangler is for older projects. `_headers` and `_redirects` live in `public/`.
+**Hosting** (decision record 0007)
+
+The output is static files, so the host is a per-project choice. One policy, `lib/hosting.ts`, says what every host must do:
+
+- the root redirect (302 to the default language);
+- the trailing-slash policy;
+- a real 404 per language;
+- security headers;
+- immutable caching for hashed files and revalidation for everything else;
+- the Markdown content type;
+- compression.
+
+`pnpm hosting` writes each host's configuration from it, and `pnpm check` fails when a file drifts (fixture `hosting-drift`).
+
+| Target | Use it for | Deploy | Generated config | Verified |
+| --- | --- | --- | --- | --- |
+| Cloudflare Workers static assets | The studio site (recommended): media in R2 with EU jurisdiction, Stream, forms on Workers, cookie-less Web Analytics in one account | `cf deploy` (the Cloudflare CLI; Wrangler for older projects) | `wrangler.jsonc` (`not_found_handling: 404-page` serves the nearest `404.html`; `html_handling: force-trailing-slash`), `public/_headers`, `public/_redirects` | Config from Cloudflare's documented settings; run `pnpm smoke` after the first deploy |
+| Vercel | The starter's demo; the most common default | Push to `main` (connected repository) or `vercel deploy --prebuilt` | `vercel.json` names the build; the build writes `.vercel/output/config.json` (Build Output API: headers → redirects → slash → files → 404 per language) | Preview and production pass `pnpm smoke` |
+| Netlify | Teams already there | `netlify deploy --dir=dist --prod` | `netlify.toml` (404 per language), `public/_headers`, `public/_redirects` | Config from Netlify's documented settings; run `pnpm smoke` after the first deploy |
+| A VPS with nginx or Caddy | Own servers, no platform account | Copy `dist/` to `/srv/site/dist` (rsync); keep earlier releases for rollback | `deploy/nginx.conf`, `deploy/Caddyfile` | Both pass `pnpm smoke` in Docker with the generated files |
+
+- **Vercel serves only the root `404.html` by itself,** so `/en/missing/` showed the Hungarian page. Adding `routes` to `vercel.json` turned its `headers` and `redirects` off. Writing the Build Output API directly gives exact control.
+- **On a VPS:**
+  - TLS is Caddy's automatic certificates, or certbot in front of nginx.
+  - nginx needs `add_header` repeated in every `location`, because a location's own headers replace the server's. The generator does this.
+  - Brotli needs the `ngx_brotli` module; gzip works without it.
+- **The local server, `scripts/serve.ts`, serves `dist/` by the same policy,** with brotli at quality 11. Without compression, local Lighthouse runs on the home page measured an LCP of 2.5 s against 1.9 s with it. That was a measurement artefact, not a site problem.
+- **Moving host:** point the deploy at another target and run `pnpm smoke` there. Content, pages and the kit don't change.
 
 **Headers and caching**
 
-- **Content Security Policy:** generated by Astro's CSP support (`security.csp`), with script and style hashes including the speculation rules, and the media origin listed. The starter needed no `'unsafe-inline'`: Astro hashed its own inline font CSS, and a browser test listens for `securitypolicyviolation` on every page, including after a scene starts. Astro writes it as a `<meta>` tag per page and applies it only in builds, not in `astro dev`, so CSP checks run in `pnpm test:site` against `dist/`. **The tag must come first in `<head>`.** A policy set in a `<meta>` covers only what follows it, and Astro places its tag after the inline font styles and the speculation rules. A build hook (`site:csp-first` in `astro.config.ts`) moves it to directly after `<meta charset>`, and a test checks that order on every page. If the client-routing option is chosen, the CSP is our own header instead (see page transitions).
-- Other headers: HSTS, `Referrer-Policy` and `Permissions-Policy`.
-- Hashed assets: cached for one year, immutable. HTML: short cache with revalidation; purged on release.
+- **Content Security Policy:**
+  - Astro generates it (`security.csp`), with script and style hashes that include the speculation rules, and the media origin listed. The starter needed no `'unsafe-inline'`: Astro hashed its own inline font CSS. A browser test listens for `securitypolicyviolation` on every page, including after a scene starts.
+  - Astro writes it as a `<meta>` tag per page and applies it only in builds, not in `astro dev`, so CSP checks run in `pnpm test:site` against `dist/`.
+  - **The tag must come first in `<head>`.** A policy set in a `<meta>` covers only what follows it, and Astro places its tag after the inline font styles and the speculation rules. A build hook (`site:csp-first` in `astro.config.ts`) moves it to directly after `<meta charset>`, and a test checks that order on every page.
+  - `frame-ancestors` is ignored in a `<meta>` policy, so the hosting policy also sends `Content-Security-Policy: frame-ancestors 'none'` as a header. Browsers enforce both policies, and the header adds only that restriction.
+  - If the client-routing option is chosen, the whole CSP becomes our own header instead (see page transitions).
+- **Other headers:** HSTS, `Referrer-Policy`, `Permissions-Policy` (camera, microphone, geolocation off), `X-Content-Type-Options` and `X-Frame-Options`. The obsolete `interest-cohort` feature was removed, because Chrome logs an error for it, which costs a best-practices point.
+- **Caching:** hashed assets (`/_astro/`) are cached for one year, immutable. HTML and unhashed files (`/iv/`, feeds, `llms.txt`) are revalidated on every request.
 
 **Edge functions**
 
@@ -714,13 +814,13 @@ No `<ClientRouter />` in the base layout and no framework integrations. The MDX 
 
 ## Enforcement rules and decision records
 
-The architecture holds because tooling rejects violations; documentation explains the reasons, but the checks are what agents and people actually meet.
+The architecture holds because tooling rejects violations; documentation explains the reasons, but the checks are what agents and people actually meet. In the **Runs** column, *CI* means the local gate (`pnpm ci:local`), which the `pre-push` hook runs before anything reaches `main` (decision record 0010).
 
 | Rule | Enforced by | Runs |
 | --- | --- | --- |
 | Astro APIs and `.astro` files only in `src/` and config; `schema/` and `lib/` free of Astro | ESLint `no-restricted-imports` with folder overrides | pre-commit, CI |
 | The runtime kit works without Astro | `tests/boundary/standalone.html` in Playwright | CI |
-| Outside pages approved in a decision record, no client UI framework (no `client:*` directives, no React, Svelte or Vue integrations) | `scripts/guard.ts` scans source and `package.json` | CI |
+| No client UI framework (no `client:*` directives, no React, Svelte or Vue integrations) outside the files (`island:`) and pages (`island-page:`) a decision record names | `scripts/guard.ts` scans source, `package.json` and the built pages | CI |
 | `three`, `ogl`, `@rive-app/*`, `@splinetool/*` imported only inside `engines/` and `scenes/`; no static imports of `scenes/` or `engines/` anywhere else, including `.astro` scripts | ESLint `no-restricted-imports` (with `eslint-plugin-astro`) | pre-commit, CI |
 | No `attachShadow()` in authored code | ESLint `no-restricted-syntax` | pre-commit, CI |
 | No raw colours, spacing, font sizes or z-index outside `tokens/` | stylelint | pre-commit, CI |
@@ -741,6 +841,8 @@ The architecture holds because tooling rejects violations; documentation explain
 | Visual changes are intended | `pnpm shots`, diff reviewed by a person | CI |
 | No media in git | guard blocks media types and files over 500 KB outside `tests/fixtures/` and screenshot baselines (`tests/**/*-snapshots/`) | pre-commit, CI |
 | Every check fails on broken input | fixture suite (section 14) | CI |
+| Host configs match the hosting policy (`lib/hosting.ts`) | `pnpm hosting --check` | pre-commit, CI |
+| A release ships with the real origin | release-mode content check | CI |
 
 **Decision records** live in `docs/decisions/NNNN-title.md` (context, decision, consequences). A new record is required for: a new engine, a client dependency over 10 KB brotli, any client framework, a change to the Astro boundary, a budget increase, a hosting change.
 
@@ -757,7 +859,7 @@ Initial records:
 
 ## Test fixtures: proving the checks work
 
-A check that never fails proves nothing. `tests/fixtures/cases.ts` describes each case as one small edit to a copy of the project (in `.fixtures-tmp/<case>/`, with `node_modules` linked), the narrowest command that must catch it, and the message it must print. `pnpm test:fixtures` runs them all; the starter has 28, and the whole suite takes about 25 seconds including three builds.
+A check that never fails proves nothing. `tests/fixtures/cases.ts` describes each case as one small edit to a copy of the project (in `.fixtures-tmp/<case>/`, with `node_modules` linked), the narrowest command that must catch it, and the message it must print. `pnpm test:fixtures` runs them all; the starter has 31, and the whole suite takes under a minute including three builds.
 
 | Fixture | Must fail with |
 | --- | --- |
@@ -779,6 +881,9 @@ A check that never fails proves nothing. `tests/fixtures/cases.ts` describes eac
 | An image outside `tests/fixtures/`; a `client:*` directive | guard error |
 | Raw font size in a component | stylelint error |
 | Stale translation outside a release | passes with a warning (proves the release mode is what makes it fail) |
+| A generated host config edited by hand (`public/_headers`) | hosting check error naming the file |
+| A placeholder `origin` in `site.json` (`https://starter.example`) | release check error |
+| A built page hydrating a framework island that no decision record names | output scan error naming the page |
 
 And the behaviour tests that run on every build:
 
@@ -793,19 +898,42 @@ And the behaviour tests that run on every build:
 | Activate a scene and navigate back and forth ten times; remove and re-insert it ten times in one document | One canvas, a constant window listener count (read through the Chrome DevTools Protocol), no "too many WebGL contexts" warning |
 | 320, 768, 1280 and 1920 px; 200% zoom; keyboard only | No sideways scrolling, no clipped translations; the skip link comes first; focus is always visible and never trapped |
 | Every route | No Content Security Policy violation, also after a scene starts |
+| The home page with motion allowed | The marquee's pause button stops its loop and boost, is remembered for the visit, and hides under reduced motion; statement words pass contrast in their starting state |
+| Any deployment (`pnpm smoke <origin>`) | Root redirect, slash redirects, a 404 per language with HTTP 404, security and cache headers, the Markdown type, compression |
 
 ## The starter (`code/`)
 
 The starter is the system in miniature, built before any real client content moves. It uses fictional content (the "Forma" identity project as the sample case study) so it can be shared and reused for other studio sites on rung 2.
 
-**What it contains**
+**What it contains** (21 December 2026)
 
-- Pages in Hungarian and English: home, one case study, the work index (the language switcher's target for opted-out case studies), contact; the root redirect; a 404 per language; `/_specimen` in development and preview builds; Markdown twins, `llms.txt`, sitemaps and `robots.txt`.
-- Content: `site.json`, one case study (`meta.json` + `hu.mdx` + `en.mdx`), three pages, shared nav/footer/CTA, interface strings, a glossary and a media manifest. Sample media comes from `tests/fixtures/media/` through a local storage driver, so the starter builds without cloud credentials; the R2 driver is behind the same `media:push` interface.
-- Kit: DTCG tokens generating CSS and JS, two themes, layered CSS, the arrival gate with build-time split headings and CSS entrances, `site-reveal` and `site-scene` elements, the ticker with Lenis available but off, the reduced-motion switch.
-- One scene (`ink-reveal` on OGL: 13.2 KB activated against 108 KB for a minimal Three.js scene), used twice: `load="visible"` on the home page and `load="interaction"` on the case study.
-- Every check in sections 13 and 14, `pnpm verify`, the GitHub Actions workflow with the build-once artifact, Lighthouse CI and screenshot baselines. Deployment is a pluggable last step until hosting is decided.
-- Docs: `AGENTS.md`, `DESIGN.md`, `docs/ARCHITECTURE.md` (a condensed version of this spec), decision records 0001–0008, `docs/engine-contract.md`, the pull-request template.
+- **Pages in Hungarian and English:**
+  - home, studio, the work index (the language switcher's target for opted-out case studies), three case studies (Forma, Soma, Tempo) and contact;
+  - the root redirect and a 404 per language;
+  - in development and preview builds only: `/_specimen`, the shader lab (`/lab/shaders`) and the 3D scroll benchmark page (`/lab/benchmarks/3d-scroll`);
+  - Markdown twins, `llms.txt`, sitemaps and `robots.txt`.
+- **Content:**
+  - `site.json`, three case studies (`meta.json` + `hu.mdx` + `en.mdx`), four pages, shared nav, footer, CTAs and services, interface strings, a glossary and a media manifest;
+  - one photographic look across all sample images, recorded in `docs/studio-studies.md`;
+  - sample media from `tests/fixtures/media-store/` through a local storage driver, so the starter builds without cloud credentials; the R2 driver sits behind the same `media:push` interface.
+- **Kit:**
+  - DTCG tokens generating CSS and JS, sized by `fluid-design-cli` from the design frame (`fluid.config.json`);
+  - two themes (paper, ink) and layered CSS with guarded modern values for older browsers;
+  - the arrival gate with build-time split headings and CSS entrances;
+  - the elements `site-reveal`, `site-scene`, `site-pin` and `site-marquee` (with a pause button), plus scroll effects in CSS;
+  - the ticker, with Lenis available but off, and the reduced-motion switch.
+- **Thirteen section types:** hero, text, photograph, featured work, work grid, CTA, contact, marquee, statement, scene, turntable, rail and gallery. Each motion section uses one technique, so a long page tests them together.
+- **Five scenes on OGL,** 13.7–15.5 KB each once activated, against 108 KB for a minimal Three.js scene:
+  - `ink-reveal`, `fluted-glass`, `halftone-print` and `dither-develop` (image passes);
+  - `chair-turn`, a textured GLB model (Forma's lounge chair) turned by scroll in a pinned section.
+
+  Scenes load with `load="visible"` or `load="interaction"`, and one plays at a time.
+- **Checks:**
+  - every check in sections 13 and 14, 31 fixtures, `pnpm verify` and `pnpm ci:local` behind the `pre-push` hook (decision record 0010);
+  - Lighthouse CI and screenshot baselines.
+- **Hosting:** one policy with generated configs for Cloudflare, Vercel, Netlify, nginx and Caddy, plus `pnpm smoke` (decision record 0007). The demo runs on Vercel.
+- **Benchmark:** `bench/3d-scroll` builds the chair section in Next.js + React Three Fiber and compares it with the Astro version: transfer, JavaScript, first draw, frame pacing and Lighthouse.
+- **Docs:** `AGENTS.md`, `DESIGN.md`, `ANIMATION.md`, `docs/ARCHITECTURE.md` (a condensed version of this spec), decision records 0001–0010, `docs/engine-contract.md` and the pull-request template.
 
 **Acceptance (exit of phase 1)**
 
@@ -816,19 +944,20 @@ The starter is the system in miniature, built before any real client content mov
 - Budgets are green; the scene's activated weight is recorded in its README.
 - The real-device scroll test has been run once on an iPhone and a mid-range Android phone.
 
-**Acceptance status (17 December 2026)**
+**Acceptance status (21 December 2026)**
 
 | Item | Status |
 | --- | --- |
-| `pnpm verify` on a clean checkout, Node 24, no credentials | Met: exit 0 in about a minute (check, one build, test:site with 99 browser tests and 16 screenshots, 28 fixtures) |
-| Every fixture fails with the expected message | Met: 28 of 28 |
+| `pnpm verify` on a clean checkout, Node 24, no credentials | Met: check in release mode, one build, `test:site` (225 browser tests and 28 screenshots), 31 fixtures |
+| Every fixture fails with the expected message | Met: 31 of 31 |
 | Standalone boundary page mounts the scene without a build | Met |
 | Contact fetches 0 bytes of scene or engine code; case study none until pressed | Met, checked from the request log |
-| Budgets green; scene weight recorded | Met: see section 9 and `scenes/ink-reveal/README.md` (13.2 KB, cap 45 KB) |
-| Real-device scroll test | **Open**: needs an iPhone and a mid-range Android phone |
-| Linux screenshot baselines | **Open**: written by the first CI run, then reviewed |
-| Deployment step | **Open**: waits for decision 0007 (hosting) |
-| English sample copy approved by a native speaker | **Open** |
+| Budgets green; scene weights recorded | Met: see section 9 and each `scenes/<id>/README.md` |
+| Lighthouse | Met: performance 99–100, accessibility, best practices and SEO 100 on every template (Appendix A) |
+| Real-device scroll test | iPhone: done by the owner, good. Mid-range Android: pending, results to be recorded here |
+| Screenshot baselines | Met for macOS, the platform that runs the gate; other platforms add theirs on first run |
+| Deployment step | Met: Vercel demo deployed from `main`; four targets generated and smoke-tested (decision record 0007) |
+| English sample copy | Accepted as demo copy for internal use; locked with `pnpm i18n:lock` |
 
 **Optional evidence pilot.** If the CEO wants studio-specific evidence on editing effort, build the same six pages as hand-written HTML too, with the same CSS, scene and host, and give both versions the same tasks: add a navigation link, correct a headline in both languages, break a translation on purpose, restore an earlier release. Record setup time separately, then time to make and review each change, errors caught before publishing, and bytes delivered. Proceed if review gets easier, the checks catch the planted errors, and rollback works.
 
@@ -858,21 +987,21 @@ Each main risk has a structural answer, not a promise to be careful.
 | Astro changes direction: Cloudflare bought it in January 2026, and it shipped two major versions that year | Only one folder may use Astro, enforced by lint and proven by the standalone boundary test. We pin the version, upgrade once a year behind screenshot comparisons, and could replace it by rewriting `src/`, the loader and the image wiring. |
 | "You rebuilt a CMS anyway" (Sanity's critique) | The structure is deliberate: typed content schemas, shared facts and text stored once, and an architecture document that explains it. |
 | Colleagues who don't use git can't edit | A self-hosted form editor (Pages CMS) writes to the same files; anyone can also ask an agent in plain language. |
-| Agent-written code drifts in quality | Lint rules enforce the boundaries. Every pull request runs schema, translation, budget, isolation, accessibility and screenshot checks; the fixture suite proves the checks still bite; a person merges. |
+| Agent-written code drifts in quality | Lint rules enforce the boundaries. Every push to `main` runs schema, translation, budget, isolation, accessibility, screenshot and Lighthouse checks through the local gate; the fixture suite proves the checks still bite; a person merges. |
 | Creative effects slow the site down | Scenes load by tier, never before first paint. A page over its budget fails the build, and the isolation test catches leaked engine code. |
 | Scenes leak memory or loops across navigation | The scene contract requires abort signals, first-frame mounting and idempotent disposal; the ten-navigation test checks for growing canvases and loops. |
 | A rendering library is abandoned or changes licence | Content names scenes, not libraries. Re-implementing a scene on another engine changes one folder; asset formats may need re-authoring. |
 | A rollback brings back HTML that points at replaced media | Media keys are immutable and content-hashed; old keys stay for at least 90 days. |
-| Payload features we lose: drafts, preview, scheduling | Drafts are branches; every pull request gets a preview link without a login; scheduled publishing is a timed merge. |
+| Payload features we lose: drafts, preview, scheduling | Drafts are branches; previews are host preview deployments (`vercel deploy`, `netlify deploy`, Cloudflare preview URLs); scheduled publishing is a timed merge. |
 
 ## Open decisions
 
-Eleven decisions are needed; the first five are settled before phase 1.
+Eleven decisions are needed; the first five are settled before phase 1. Hosting is settled for the starter (Vercel demo) and stays a per-project choice.
 
 | Decision | Options | Recommendation | Needed before |
 | --- | --- | --- | --- |
 | Direction | Vanilla architecture with Astro as a build step; keep Next.js + Payload | Approve the vanilla architecture | Phase 1 |
-| Hosting | Cloudflare; stay on Vercel | Cloudflare: site, media, video and forms in one place, R2 with EU jurisdiction | Phase 1 (the starter can defer the deploy step) |
+| Hosting | Cloudflare, Vercel, Netlify or a VPS (all four generated from one policy; decision record 0007) | **Settled for the starter:** the demo runs on Vercel. For the studio site, Cloudflare: site, media, video and forms in one place, R2 with EU jurisdiction | Phase 2 cutover (the choice changes configuration only) |
 | Repository | New repository; rebuild inside the current site repository | New repository; archive the current site repository after the switch | Phase 1 |
 | Trailing slashes | Always; never | Match the current production site, checked in the inventory | Phase 1 |
 | Evidence pilot | Starter only; starter plus a hand-written HTML twin | Starter only, unless the CEO asks for editing-effort evidence | Phase 1 |
@@ -922,18 +1051,26 @@ Next.js framework JavaScript downloaded by the test page: 116,489 bytes brotli (
 | Home with 3D hero (GSAP + Lenis + Three.js) | 49.2 KB | 108 KB | 163 KB |
 | Services with Rive illustration (GSAP + Rive lite) | 43.7 KB | 356 KB | 157 KB |
 
-**The starter's templates** (measured 17 December 2026; brotli quality 11 from `dist/`; Lighthouse 13.8.0 through Lighthouse CI 0.17.0, simulated mobile, median of five runs, served locally)
+**The starter's templates** (measured 21 December 2026, on the finished starter with thirteen section types and five scenes; brotli quality 11 from `dist/`; Lighthouse 13.9.0 through Lighthouse CI 0.18.0, simulated mobile, median of five runs, served by `scripts/serve.ts` with the hosting policy's compression and headers)
 
-| Page | Template | JS before interaction | JS later | CSS | Fonts preloaded | First image | Perf. | LCP | TBT |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `/en/` | home | 29.9 KB | 13.4 KB | 3.3 KB | 68.3 KB | 26.2 KB | 100 | 1.05 s | ≤ 27 ms |
-| `/hu/` | home | 29.9 KB | 13.4 KB | 3.3 KB | 68.3 KB | 26.2 KB | 100 | 1.13 s | ≤ 27 ms |
-| `/en/work/forma-identity/` | case study | 29.6 KB | 13.4 KB | 3.3 KB | 68.3 KB | 26.2 KB | 100 | 1.28 s | ≤ 27 ms |
-| `/en/work/` | content | 0.4 KB | – | 3.3 KB | – | – | 100 | 1.65 s | ≤ 27 ms |
-| `/en/contact/` | contact | 0 | – | 3.3 KB | – | – | 100 | 0.90 s | ≤ 27 ms |
-| `/en/404.html` | 404 | 0 | – | 2.4 KB | – | – | – | – | – |
+| Page | Template | JS before interaction | JS later | CSS | Fonts preloaded | First image | Perf. | FCP | LCP | TBT | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `/hu/` | home | 5.6 KB | 44.8 KB | 8.5 KB | 47.2 KB | 50.3 KB | 99 | 0.91 s | 1.88 s | 12 ms | 0 |
+| `/en/` | home | 5.6 KB | 44.8 KB | 8.5 KB | 47.2 KB | 50.3 KB | 100 | 0.90 s | 1.88 s | 15 ms | 0 |
+| `/hu/munkak/forma-arculat/` | case study | 4.2 KB | 44.8 KB | 8.5 KB | 47.2 KB | 42.8 KB | 100 | 0.90 s | 1.28 s | 0 | 0 |
+| `/hu/munkak/` | content | 1.7 KB | – | 8.5 KB | – | 42.8 KB | 100 | 0.90 s | 1.73 s | 0 | 0 |
+| `/hu/kapcsolat/` | contact | 1 KB | – | 8.5 KB | – | – | 100 | 0.90 s | 0.90 s | 0 | 0.002 |
+| `/hu/404.html` | 404 | 1 KB | – | 4.2 KB | – | – | – | – | – | – | – |
 
-Accessibility and SEO were 100 on every template, and CLS was at most 0.029. Fonts are raw WOFF2 bytes (already compressed): both subsets of the variable Fraunces font. One cold run on `/hu/` scored 71 before the cache warmed; the median ignores it, which is why five runs are used. These are lab figures with sample content and one scene; the rebuild re-measures with real content.
+- Accessibility, best practices and SEO were 100 on every template.
+- **"JS later"** is the shared motion runtime (GSAP and the ticker), reached by dynamic import once a motion section is near. Each scene adds 13.7–15.5 KB when it activates.
+- **JavaScript before interaction fell from 29.9 KB to 5.6 KB on 17 December,** when GSAP moved behind that import.
+- **The home LCP (1.88 s against the 2.0 s budget) is the 1600-pixel hero AVIF.** It is the tightest margin in the starter. A smaller first-screen image or a lower AVIF quality are the levers, if real content pushes it over.
+- **Fonts are raw WOFF2 bytes** (already compressed): only the `latin` file of the variable Inter font.
+
+These are lab figures with sample content. The rebuild re-measures with real content.
+
+**The first measurement** (17 December 2026, before the section library grew, with Fraunces preloaded in both subsets): JavaScript before interaction was 29.9 KB on home and 0 on contact; LCP 0.9–1.65 s; Lighthouse 100 on every template. That run used an uncompressed local server; re-measured with compression and five more motion sections, the figures above replace it.
 
 **Browser support for the platform features this architecture relies on** (web-features 3.50.0; first supporting version)
 
@@ -1068,11 +1205,11 @@ gsap.ticker.lagSmoothing(0);                                   // no drift in sc
 
 ## Appendix D: what building the starter changed
 
-The starter in `code/` was built from this spec on 17 December 2026 and passes `pnpm verify`. Building it confirmed the architecture and corrected details. Every correction is now in the body of the spec; this list says where and why.
+The starter in `code/` was built from this spec on 17 December 2026, finished on 21 December 2026, and passes `pnpm ci:local`. Building it confirmed the architecture and corrected details. Every correction is now in the body of the spec; this list says where and why.
 
 **Confirmed by measurement or by a failing-then-passing check**
 
-- The output is as light as the hand-written test page promised: 0 KB of JavaScript on contact and 404, under 30 KB on the choreographed templates, Lighthouse 100 everywhere (Appendix A).
+- The output is as light as the hand-written test page promised: 0 KB of JavaScript on contact and 404, under 30 KB on the choreographed templates, Lighthouse 100 everywhere (Appendix A; on 21 December, with five more motion sections, 5.6 KB before interaction and 99–100).
 - The Astro boundary holds: the kit runs from source in `tests/boundary/standalone.html`, and Astro imports outside `src/` fail the lint.
 - Asset isolation works and is provable: the contact page fetches no scene code, the case study fetches none until its button is pressed, and a planted static import fails three checks.
 - Every enforcement rule was shown to fail on broken input: 28 fixtures.
@@ -1100,7 +1237,7 @@ The starter in `code/` was built from this spec on 17 December 2026 and passes `
 | Isolation checked by lint, bundle graph and requests; bare side-effect imports are tree-shaken | Runtime (loading tiers), fixtures | Chunk names are not a reliable signal; the obvious fixture proved nothing |
 | Budget parser accepts template-literal imports | Budgets | It reported 0 KB "later" everywhere until it did |
 | Overflow checked at four widths | Accessibility, fixtures | 320 px alone missed a desktop-only overflow |
-| Hungarian needs both font subsets preloaded (68 KB) | Design system (fonts) | ő and ű are in `latin-ext` |
+| Hungarian needs both font subsets preloaded (68 KB) (superseded on 21 December: only `latin` is preloaded; see below) | Design system (fonts) | ő and ű are in `latin-ext` |
 | Structure parity compares against the source language | Content (rules) | Comparing pairs named the wrong file |
 | Import maps list subpaths explicitly | System overview (boundary) | Browsers don't read `exports` |
 | Entrance animations start hidden in CSS (scripting on, motion allowed) with a failsafe; elements set `data-ready` (superseded by **Arrival**) | Runtime (elements) | Split headings flashed as plain text, then rose: "the animation plays twice" |
@@ -1114,7 +1251,30 @@ The starter in `code/` was built from this spec on 17 December 2026 and passes `
 | Pages CMS: no "exclude body" option; folder-per-item collection still open | Human editing | Checked against the Pages CMS docs |
 | Pagefind not in the starter | Build (search) | Not needed for the slice; its draft fixture waits for it |
 
-**Still open:** the real-device motion test, hosting (decision 0007) and with it the deployment step, Linux screenshot baselines from the first CI run, and a native speaker's approval of the English sample copy.
+**Changed when the starter was finished (21 December 2026)**
+
+Findings from a full local pipeline run, Lighthouse served like a CDN, a review by Codex Astra, and deploys to Vercel, nginx and Caddy.
+
+| Change | Section | Why |
+| --- | --- | --- |
+| CI runs locally: `pnpm ci:local` behind a `pre-push` hook; the GitHub Actions workflow was removed | Build (CI), decision record 0010 | Deterministic checks need no hosted runner; guarding `main` guards production without a CI budget |
+| One hosting policy (`lib/hosting.ts`) generates Cloudflare, Vercel, Netlify, nginx and Caddy configs; `pnpm smoke` checks any deployment | Build (hosting), decision record 0007 | Hosting became a per-project choice; three hand-kept copies of the same headers had already drifted from the spec |
+| Vercel deploys through the Build Output API | Build (hosting) | Vercel served the Hungarian 404 for English URLs, and `routes` in `vercel.json` disabled its `headers` and `redirects` |
+| The local server compresses and sends the policy's headers | Build (hosting), budgets | Uncompressed, Lighthouse simulated a 2.5 s home LCP that no host would serve. With brotli it measures 1.9 s |
+| Only Inter's `latin` file is preloaded | Design system (fonts) | Both files (130 KB) competed with the LCP image. Without any preload the LCP was the same, and Hungarian CLS rose |
+| Statement words start at 0.4 opacity, not 0.16 | Accessibility | Lighthouse (motion on) found 1.47:1 contrast in the starting state, which the reduced-motion axe run never sees. There is now a test for it |
+| The marquee has a pause button (`aria-pressed`, its own label, remembered for the visit) | Accessibility | Auto-moving content longer than five seconds must be pausable (WCAG 2.2.2) |
+| `Permissions-Policy` no longer lists `interest-cohort` | Build (headers) | Chrome logs an error for the retired feature, which costs a best-practices point |
+| `frame-ancestors 'none'` is sent as a header | Build (headers) | It has no effect in a `<meta>` policy |
+| Island approvals name files (`island:`) and pages (`island-page:`); the output scan rejects other hydrated pages | Complexity ladder, enforcement | One approval used to unlock every page (fixture `island-page`) |
+| Release mode rejects a placeholder `origin` | Content (rules) | Canonical links, sitemaps and `llms.txt` pointed at `starter.example` (fixture `placeholder-origin`) |
+| `site-scene` claims its loading state before awaiting arrival | Runtime (scenes) | Two triggers during the wait could mount two scenes |
+| The ladder section shows how to move to Astro with islands, or to Next.js, without lock-in | Complexity ladder | So a move costs only what the table names |
+
+**Still open:**
+
+- the real-device motion test on a mid-range Android phone (the iPhone test was done by the owner);
+- the first live deploys to Cloudflare and Netlify, each followed by `pnpm smoke`.
 
 ## Sources
 

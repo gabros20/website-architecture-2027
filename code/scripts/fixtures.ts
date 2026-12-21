@@ -7,7 +7,7 @@ import { cases } from '../tests/fixtures/cases.ts';
 
 const root = process.cwd();
 const tmp = join(root, '.fixtures-tmp');
-const SKIP = new Set(['node_modules', 'dist', '.astro', '.fixtures-tmp', 'test-results', 'playwright-report', '.git', '.lighthouseci']);
+const SKIP = new Set(['node_modules', 'dist', '.astro', '.fixtures-tmp', 'test-results', 'playwright-report', '.git', '.lighthouseci', '.vercel']);
 const only = process.argv.slice(2);
 const selected = only.length ? cases.filter((c) => only.includes(c.name)) : cases;
 if (!selected.length) { console.error(`no fixture named ${only.join(', ')}`); process.exit(1); }

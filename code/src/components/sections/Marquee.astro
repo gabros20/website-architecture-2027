@@ -1,12 +1,14 @@
 ---
 // A line of words that runs sideways on its own and faster while the page scrolls past it (elements/site-marquee).
 // The list repeats until a row is far wider than any screen plus the scroll boost; the second row is the copy the
-// loop needs and is hidden from assistive technology.
+// loop needs and is hidden from assistive technology. It moves for longer than five seconds, so it has a pause
+// button (WCAG 2.2.2), shown once the loop can run.
 import type { Section } from '../../../schema/page.ts';
+import { t } from '../../lib/site.ts';
 import '../../../elements/site-marquee.css';
 
-interface Props { section: Extract<Section, { type: 'marquee' }> }
-const { section } = Astro.props;
+interface Props { section: Extract<Section, { type: 'marquee' }>; locale: string }
+const { section, locale } = Astro.props;
 const times = Math.ceil(6 / section.items.length);
 const row = Array.from({ length: times }, () => section.items).flat();
 ---
@@ -15,12 +17,16 @@ const row = Array.from({ length: times }, () => section.items).flat();
     <ul data-marquee-row>{row.map((item, i) => <li aria-hidden={i >= section.items.length ? 'true' : undefined}>{item}</li>)}</ul>
     <ul data-marquee-row aria-hidden="true">{row.map((item) => <li>{item}</li>)}</ul>
   </site-marquee>
+  <button type="button" class="toggle" data-marquee-toggle hidden aria-pressed="false" aria-label={t(locale, 'marqueePause')}>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M3 2h3v12H3zm7 0h3v12h-3z" /></svg>
+  </button>
 </section>
 <script>
   import '../../../elements/site-marquee.js';
 </script>
 <style>
   .marquee {
+    position: relative;
     overflow: var(--frame-overflow);
     padding-block: var(--space-6);
     border-block: var(--border-thin) solid var(--color-border);
@@ -46,4 +52,23 @@ const row = Array.from({ length: times }, () => section.items).flat();
     background: var(--color-mark);
   }
   [data-reverse] li { color: var(--color-text-muted); }
+  /* Pressed shows the same glyph, filled in: the state is in aria-pressed, the label stays the same. */
+  .toggle {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: var(--space-4);
+    translate: 0 -50%;
+    z-index: var(--z-raised);
+    display: grid;
+    place-items: center;
+    padding: var(--space-3);
+    border: var(--border-thin) solid var(--color-border);
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+  .toggle[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .toggle { display: none; } }
+  .toggle[aria-pressed='true'] { background: var(--color-text); color: var(--color-surface); }
 </style>

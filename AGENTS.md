@@ -1,3 +1,51 @@
+# AGENTS.md
+
+This repository holds the plan and a working starter for static, agent-editable websites:
+
+- **the spec:** `docs/architecture-final.md`;
+- **the starter:** `code/`, a bilingual studio site under the fictional brand "Paperweight".
+
+Read this file first. Then read `code/AGENTS.md` before touching code.
+
+## Start here
+
+**The idea, in five rules** (the spec explains each one):
+
+1. **Visitors get plain HTML, CSS and JavaScript.** No client framework, no hydration. JavaScript loads per section and only where it earns its place. Heavy 3D loads near its section or on click, never before first paint.
+2. **Content is files in git** (`code/content/`, JSON and MDX, Hungarian first, English second), validated by Zod schemas. Agents edit files; a person reviews and merges.
+3. **Astro is a replaceable build step.** Only `code/src/` and `code/astro.config.ts` know about Astro. The kit (`styles/`, `elements/`, `motion/`, `scenes/`, `engines/`) is framework-free and runs without a build (`tests/boundary/standalone.html`).
+4. **Climb the complexity ladder only when a named need forces it** (spec section 4). Going from HTML to Astro, to Astro with React islands, or to Next.js keeps content, schemas, tokens, CSS and the kit. The section "Climbing the ladder without lock-in" lists what each step costs.
+5. **Checks, not promises.** Budgets, translations, boundaries, accessibility, CSP, screenshots and Lighthouse fail the build. Every check has a fixture that proves it fails. CI runs locally: `pnpm ci:local`, which the `pre-push` hook runs before `main`.
+
+**Read in this order**, stopping when you know enough for the task:
+
+| For | Read |
+| --- | --- |
+| Any change in `code/` | `code/AGENTS.md`: folders, commands, recipes, content and code rules |
+| Why things are the way they are | `code/docs/ARCHITECTURE.md` (condensed), then the matching section of `docs/architecture-final.md` |
+| Look, type, colour, layout | `code/DESIGN.md` and `code/tokens/` |
+| Motion, scroll, arrival, scenes | `code/ANIMATION.md`, `code/docs/engine-contract.md`, the scene's `README.md` |
+| A decision already taken | `code/docs/decisions/0001`–`0010` (for example 0007 hosting, 0010 local CI) |
+| Hosting and deploys | `code/lib/hosting.ts` (the policy) and decision record 0007 |
+| Measurements | spec Appendix A, `docs/benchmarks/3d-scroll.md` |
+
+**Driving the starter** (all commands run in `code/`, with Node 24 and pnpm 10):
+
+- `pnpm dev` runs the local site.
+- `pnpm check` takes seconds. Run it after every edit.
+- `pnpm verify` runs the release gate, in about two minutes.
+- `pnpm ci:local` runs the whole pipeline before `main`.
+- After a deploy, run `pnpm smoke <origin>`.
+- Never edit generated files: `styles/tokens.css`, `styles/fluid/`, `motion/tokens.js`, `public/_headers`, `public/_redirects`, `vercel.json`, `netlify.toml`, `wrangler.jsonc` and `deploy/`. Change their source (`tokens/`, `fluid.config.json`, `lib/hosting.ts`) and run `pnpm tokens` or `pnpm hosting`.
+
+**Recommended user-level skills** for work this starter invites. The spec and `code/` win where a skill disagrees.
+
+| Skill | Use it for |
+| --- | --- |
+| `fluid-design` | Sizing from a design frame: fluid type and space, one-screen heroes, `@supports` fallbacks. The starter's `fluid.config.json` and `fluid generate` / `fluid check` come from its CLI |
+| `scroll-animation` | Pinned sections, scroll-driven CSS, view transitions, arrival. Keep light DOM, the one ticker, and Lenis off by default |
+| `3d` | Models, GLB pipelines, Blender, scroll-linked 3D. Scenes follow `code/docs/engine-contract.md`, on OGL unless a decision record says otherwise |
+
 <!-- project-context:begin -->
 ## Shared project context
 

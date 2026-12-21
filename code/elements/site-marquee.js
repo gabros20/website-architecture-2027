@@ -9,8 +9,18 @@
  * measured here and kept current by a ResizeObserver: --marquee-shift (px) and --marquee-duration (data-speed px/s).
  * The scroll boost is CSS (elements/site-marquee.css): a view-timeline animation added on top of the loop, so no
  * script runs while scrolling. The loop runs only while on screen (data-running).
- * Reduced motion or no JavaScript: the first row stands still.
+ * A [data-marquee-toggle] button next to the element (same parent) pauses the loop and the boost: a toggle button
+ * (aria-pressed), shown only while the loop can run, and remembered for the visit (WCAG 2.2.2).
+ * Reduced motion or no JavaScript: the first row stands still and the button stays hidden.
  */
+import { prefersReducedMotion, onReducedMotionChange } from '../motion/reduced.js';
+
+// sessionStorage can throw (storage turned off); the button then works for the current page only.
+let fallback = '0';
+const remembered = () => { try { return sessionStorage.getItem('site-marquee-paused') ?? fallback; } catch { return fallback; } };
+/** @param {string} value */
+const remember = (value) => { fallback = value; try { sessionStorage.setItem('site-marquee-paused', value); } catch { /* kept in memory */ } };
+
 export class SiteMarquee extends HTMLElement {
   /** @type {AbortController | null} */ #life = null;
 
@@ -39,6 +49,24 @@ export class SiteMarquee extends HTMLElement {
     });
     measure();
     this.setAttribute('data-ready', '');
+
+    const toggle = /** @type {HTMLButtonElement | null} */ (this.parentElement?.querySelector(':scope > [data-marquee-toggle]') ?? null);
+    if (toggle) {
+      const sync = () => {
+        const paused = remembered() === '1';
+        this.toggleAttribute('data-paused', paused);
+        toggle.setAttribute('aria-pressed', String(paused));
+        toggle.hidden = prefersReducedMotion();
+      };
+      toggle.addEventListener('click', () => {
+        remember(this.hasAttribute('data-paused') ? '0' : '1');
+        for (const m of document.querySelectorAll('site-marquee')) /** @type {SiteMarquee} */ (m).dispatchEvent(new Event('site-marquee:sync'));
+      }, { signal });
+      this.addEventListener('site-marquee:sync', sync, { signal });
+      onReducedMotionChange(sync, signal);
+      signal.addEventListener('abort', () => { toggle.hidden = true; });
+      sync();
+    }
   }
 
   disconnectedCallback() {

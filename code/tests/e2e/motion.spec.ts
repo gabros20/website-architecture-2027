@@ -2,6 +2,7 @@
 // Every test samples every frame and fails if an entrance or reveal is ever visible and then hidden again,
 // or if an entrance moves while a view transition is running.
 import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { sample } from './helpers.ts';
 
 const home = sample('home').path;
@@ -292,6 +293,32 @@ for (const width of [390, 1440]) {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await expect(stage).toHaveCSS('position', 'static');
       await expect(stage.locator('ol')).toHaveCSS('overflow-x', 'auto');
+    });
+
+    test('the marquee has a pause button that stops it, remembered for the visit (WCAG 2.2.2)', async ({ page }) => {
+      await page.goto(home);
+      const toggle = page.locator('[data-marquee-toggle]').first();
+      const word = page.locator('.marquee li').first();
+      await word.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await expect(toggle).toBeVisible();
+      await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+      await toggle.focus();
+      await page.keyboard.press('Enter');
+      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+      await expect(word).toHaveCSS('animation-play-state', 'paused');
+      // Both the loop and the scroll boost hold still.
+      await expect.poll(() => word.evaluate((el) => el.getAnimations().map((a) => a.playState).join(' '))).toBe('paused paused');
+      await page.reload();
+      await expect(page.locator('[data-marquee-toggle]').first()).toHaveAttribute('aria-pressed', 'true');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect(page.locator('[data-marquee-toggle]').first()).toBeHidden();
+    });
+
+    test('statement words are readable before they light up (contrast at the starting state)', async ({ page }) => {
+      await page.goto(home);
+      // Not scrolled into its range: every word is at the animation's first keyframe.
+      const results = await new AxeBuilder({ page }).include('.statement').withRules(['color-contrast']).analyze();
+      expect(results.violations.flatMap((v) => v.nodes.map((n) => n.failureSummary))).toEqual([]);
     });
 
     test('turning on reduced motion stills the marquee, statement and gallery', async ({ page }) => {

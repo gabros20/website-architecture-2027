@@ -33,6 +33,9 @@ ESLint enforces the import column. Scenes and engines load only through the dyna
 | `pnpm build` | Tokens, then `astro build` into `dist/` |
 | `pnpm test:site` | Tests the existing `dist/`: HTML validation, output scan, budgets, fonts, Playwright, screenshots |
 | `pnpm verify` | `check --release` → one build → `test:site` → fixture suite. The release gate. |
+| `pnpm ci:local` | `verify`, then Firefox and WebKit, Lighthouse CI and a manifest of the tested `dist/`. The `pre-push` hook runs it before `main` (decision record 0010) |
+| `pnpm hosting` | Writes every host config from `lib/hosting.ts` (`--check` runs in `pnpm check`) |
+| `pnpm smoke <origin>` | Checks a running site (local, preview, production, any host) against the hosting policy |
 | `pnpm test:fixtures [name]` | Proves each check fails on broken input (`tests/fixtures/cases.ts`) |
 | `pnpm budget` | Per-template weight report against `budgets.json` (after a build) |
 | `pnpm i18n:status` / `pnpm i18n:lock <file>` | Translation state; lock after a native speaker approved a translation |
@@ -40,6 +43,11 @@ ESLint enforces the import column. Scenes and engines load only through the dyna
 | `pnpm work:new <id>` | New case study (draft) in both languages |
 | `pnpm scene:new <id> --engine=ogl` | New scene folder, registered |
 | `pnpm shots` | Screenshot comparison (`--update-snapshots` after an intended change, reviewed by a person) |
+
+Generated, never edited by hand: `styles/tokens.css`, `styles/themes.css`, `styles/focus.css`, `styles/fluid/`,
+`motion/tokens.js` (from `tokens/` and `fluid.config.json`: `pnpm tokens`), and `public/_headers`,
+`public/_redirects`, `vercel.json`, `netlify.toml`, `wrangler.jsonc`, `deploy/` (from `lib/hosting.ts`:
+`pnpm hosting`).
 
 ## Recipes
 
@@ -57,7 +65,7 @@ and a label per language. The route map resolves the URL in each language; an un
 
 **Motion sections.** Each uses one technique, so a long page can test them together:
 `marquee` (`items`, `reverse`: `site-marquee` loops on its own; a view-timeline animation added on top speeds it
-up while the page scrolls past), `statement` (`text`:
+up while the page scrolls past; a pause button stops both, WCAG 2.2.2), `statement` (`text`:
 lines darken on a view timeline per word), `scene` (`scene`, `load`, `media`, `caption`: a shader in its own
 section; one plays at a time), `turntable` (`heading`, `caption`, `alt`: Ív turns once over a sticky stage), `rail` (`heading`, `steps[]` of `media`/`title`/`text`: a sticky stage whose steps
 travel sideways on a view timeline) and `gallery` (`media[]`: columns drift on a named view timeline). All rest
@@ -69,6 +77,14 @@ unpainted.
 
 **Add a scene.** `pnpm scene:new <id> --engine=ogl`, implement the contract (`docs/engine-contract.md`), record
 the activated weight from `pnpm budget` in its README and a cap in `budgets.json`.
+
+**Change a hosting rule** (a header, a redirect, caching). Edit `lib/hosting.ts`, run `pnpm hosting`, check the
+diff of every generated file, and run `pnpm smoke` against `pnpm preview` and, after the deploy, the live origin.
+
+**Deploy.** Vercel (the demo): push to `main`; the build writes `.vercel/output` with the routing. Cloudflare:
+`cf deploy`. Netlify: `netlify deploy --dir=dist --prod`. VPS: rsync `dist/` to `/srv/site/dist` with
+`deploy/nginx.conf` or `deploy/Caddyfile`. Then `pnpm smoke <origin>`. Set `origin` in `content/site.json` to the
+real domain first: a placeholder fails release mode.
 
 ## Content rules the checks enforce
 
@@ -96,3 +112,4 @@ the activated weight from `pnpm budget` in its README and a cap in `budgets.json
 ## Before you open a pull request
 
 `pnpm verify` passes; fill in `.github/pull_request_template.md`, including budget changes and the human checks.
+Pushing to `main` runs `pnpm ci:local` first (the hook is set by `pnpm install`); never skip it with `--no-verify`.

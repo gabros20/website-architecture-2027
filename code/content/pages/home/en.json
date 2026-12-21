@@ -4,6 +4,7 @@
   "seo": {
     "description": "Paperweight is a static, browser-native website starter: Astro builds plain HTML, CSS carries the motion, and vanilla JavaScript loads only where it earns its place."
   },
+  "sourceHash": "b3d9da7bf6f0",
   "sections": [
     {
       "type": "hero",
