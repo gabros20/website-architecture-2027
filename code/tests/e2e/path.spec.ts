@@ -34,10 +34,11 @@ const STOPS = 6; // the overview, then one stop per stone: 0…6
 /** A scroll of `dy` pixels, as one wheel flick or key press would make it. */
 const nudge = (page: Page, dy: number) => page.evaluate((d) => scrollBy(0, d), dy);
 
-/** The pin settles the page on stop `k`, and the camera walks there and rests on it, not between two stones. */
+/** The pin settles the page on stop `k`, and the camera walks there and rests on it, not between two stones. The
+ * walk ends by writing the stop exactly; "close" would still be easing its last frames. */
 async function settlesAt(page: Page, k: number) {
   await expect.poll(() => prop(page, '--p'), { timeout: 5000 }).toBeCloseTo(k / STOPS, 2);
-  await expect.poll(() => prop(page, '--s'), { timeout: 5000 }).toBeCloseTo(k, 2);
+  await expect.poll(() => prop(page, '--s'), { timeout: 5000 }).toBe(k);
 }
 
 const opacity = (page: Page, n: number) => page.locator('.path-steps li').nth(n).evaluate((li) => Number(getComputedStyle(li).opacity));
