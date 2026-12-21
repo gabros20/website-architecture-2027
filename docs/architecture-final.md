@@ -586,9 +586,9 @@ Every page template must meet its budgets in CI; a page over budget fails the bu
 
 **Measured in the starter** (21 December 2026, after it was rebuilt as its own demo site with nineteen section types and six scenes; Astro 7.5.2, Lighthouse 13.9, simulated mobile, median of five runs, served with brotli like a CDN):
 
-- **JavaScript before interaction:** 8.1 KB on home, 7.4 KB on Benchmarks, 6.7 KB on the case study with a scene, 1.6 KB on the other case studies, 1 KB on contact and 404.
-- **JavaScript reached later:** 47.5 KB on home for the shared motion runtime and the meter, plus 13.8–15.2 KB per scene once it activates.
-- **CSS:** 3.7 KB on every page, 11.4 KB per page at most.
+- **JavaScript before interaction:** 8.6 KB on home, 8 KB on Benchmarks, 7 KB on the case study with a scene, 1.6 KB on the other case studies, 1 KB on contact and 404.
+- **JavaScript reached later:** 48.6 KB on home for the shared motion runtime and the meter, plus 13.8–15.5 KB per scene once it activates.
+- **CSS:** 3.7 KB on every page, 11.5 KB per page at most.
 - **First image:** at most 50.3 KB AVIF.
 - **Lighthouse:** performance, accessibility, best practices and SEO 100 on every audited page.
 - **Timings:** LCP 1.58 s on home, about 0.9 s elsewhere; TBT 0; CLS 0.
@@ -1148,14 +1148,14 @@ scenes, the meter; same tools and server)
 
 | Page | JS before interaction | CSS | First image | Perf. | FCP | LCP | TBT | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `/hu/`, `/en/` (home) | 8.1 KB | 11.4 KB | 50.3 KB | 100 | 0.90 s | 1.58 s | 0 | 0 |
-| case study with a scene (`vanilla-es-astro`) | 6.7 KB | – | – | 100 | 0.90 s | 0.90 s | 0 | 0 |
+| `/hu/`, `/en/` (home) | 8.6 KB | 11.5 KB | 50.3 KB | 100 | 0.90 s | 1.58 s | 0 | 0 |
+| case study with a scene (`vanilla-es-astro`) | 7 KB | – | – | 100 | 0.90 s | 0.90 s | 0 | 0 |
 | Benchmarks (`meresek`) | 7.4 KB | – | – | 100 | 0.90 s | 0.90 s | 0 | 0 |
 | other case studies | 1.6 KB | – | – | – | – | – | – | – |
 | contact | 1 KB | – | – | 100 | 0.90 s | 0.90 s | 0 | 0 |
 
 - Accessibility, best practices and SEO were 100 on every audited page. Six URLs are audited; a dash means not recorded.
-- Each scene adds 13.8–15.2 KB when it activates; nothing loads before its poster has painted.
+- Each scene adds 13.8–15.5 KB when it activates; nothing loads before its poster has painted.
 - **The first run of this site failed LCP on three pages** (2.03, 2.18 and 2.55 s). The fixes, none of which touched an
   image, are listed under "What decides the lab LCP" in the budgets section and in Appendix D.
 

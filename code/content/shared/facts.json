@@ -2,7 +2,7 @@
   "items": [
     {
       "id": "home-js",
-      "value": 8.1,
+      "value": 8.6,
       "unit": "KB",
       "asOf": "2026-12-21",
       "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
@@ -14,7 +14,7 @@
     },
     {
       "id": "home-js-later",
-      "value": 47.5,
+      "value": 48.6,
       "unit": "KB",
       "asOf": "2026-12-21",
       "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
@@ -26,7 +26,7 @@
     },
     {
       "id": "case-js",
-      "value": 6.7,
+      "value": 7,
       "unit": "KB",
       "asOf": "2026-12-21",
       "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
@@ -38,7 +38,7 @@
     },
     {
       "id": "content-js",
-      "value": 7.4,
+      "value": 8,
       "unit": "KB",
       "asOf": "2026-12-21",
       "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
@@ -74,7 +74,7 @@
     },
     {
       "id": "page-css",
-      "value": 11.4,
+      "value": 11.5,
       "unit": "KB",
       "asOf": "2026-12-21",
       "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
@@ -144,7 +144,7 @@
     },
     {
       "id": "scene-stones",
-      "value": 15.1,
+      "value": 15.5,
       "unit": "KB",
       "asOf": "2026-12-21",
       "source": "code/scenes/stepping-stones/README.md",
@@ -180,7 +180,7 @@
     },
     {
       "id": "scene-glass",
-      "value": 15.2,
+      "value": 15.4,
       "unit": "KB",
       "asOf": "2026-12-21",
       "source": "code/scenes/fluted-glass/scene.json",
