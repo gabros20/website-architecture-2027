@@ -41,3 +41,10 @@ export function changed(base: string | undefined, head = 'HEAD'): string[] {
 export function affected(files: string[]): Template[] {
   return templates.filter((t) => files.some((f) => f.startsWith(`templates/${t.id}/`) || f.startsWith(`shared/blank/${t.id}/`)));
 }
+
+/** The template a name means: its id, or any part of it that fits only one template ("full-stack", "islands"). */
+export function named(name: string | undefined): Template | undefined {
+  if (!name) return undefined;
+  const fits = templates.filter((t) => t.id.includes(name));
+  return templates.find((t) => t.id === name) ?? (fits.length === 1 ? fits[0] : undefined);
+}

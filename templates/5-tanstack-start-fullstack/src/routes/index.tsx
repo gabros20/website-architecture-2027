@@ -196,7 +196,7 @@ function Home() {
           </div>
         </div>
         <div className="command">
-          <code>bun run new full-stack my-app</code>
+          <code>bun run new fullstack my-app --blank</code>
         </div>
       </section>
     </>

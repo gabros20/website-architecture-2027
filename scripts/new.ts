@@ -3,11 +3,11 @@
 // --blank leaves out the page that explains the template and its showcase, and starts with an empty first page.
 import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { root, templates } from './lib.ts';
+import { named, root, templates } from './lib.ts';
 
 const args = process.argv.slice(2);
 const [id, dest] = args.filter((a) => !a.startsWith('--'));
-const t = templates.find((t) => t.id === id || t.id.replace(/^\d-/, '') === id);
+const t = named(id);
 if (!t || !dest) {
   console.error(`usage: bun run new <template> <folder> [--blank]\n\n${templates.map((t) => `  ${t.id.padEnd(14)}${t.for}`).join('\n')}`);
   process.exit(1);

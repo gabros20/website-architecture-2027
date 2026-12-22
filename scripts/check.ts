@@ -1,7 +1,7 @@
 // bun run check: the repo itself, in under a second. Manifest and folders agree, and no Markdown link is dead.
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { root, templates } from './lib.ts';
+import { named, root, templates } from './lib.ts';
 
 const errors: string[] = [];
 
@@ -39,6 +39,11 @@ for (const page of new Bun.Glob('**/*.md').scanSync(join(root, 'wiki'))) {
     for (const [id] of text.matchAll(/\b[SD]\d+\b/g)) if (!known.has(id)) errors.push(`wiki/${page}: ${id} does not exist`);
   }
 }
+
+// A start command shown on a page or in a document has to name one template.
+for (const f of Bun.spawnSync(['git', 'grep', '-lE', 'bun run new [a-z0-9]', '--', '*.md', '*.html', '*.tsx', '*.astro', '*.json', ':!bench'], { cwd: root }).stdout.toString().split('\n').filter(Boolean))
+  for (const [, name] of (await Bun.file(join(root, f)).text()).matchAll(/bun run new ([a-z0-9][\w-]*)/g))
+    if (!named(name)) errors.push(`${f}: "bun run new ${name}" does not name one template`);
 
 if (Bun.spawnSync([process.execPath, 'scripts/sync.ts', '--check'], { cwd: root, stderr: 'inherit' }).exitCode) errors.push('shared files drifted');
 
