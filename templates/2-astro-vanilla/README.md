@@ -2,7 +2,7 @@
 
 Stone 2 of the [template collection](../../README.md). For websites with many pages of the same kind, several languages, and content that agents and people edit as files. Visitors get plain HTML, CSS and JavaScript; Astro is only the build step. The demo content is a fictional brand, "Paperweight".
 
-**Live demo:** https://website-architecture-2027.vercel.app
+**Live demo:** https://web-templates-astro.vercel.app
 
 ## Quick start
 

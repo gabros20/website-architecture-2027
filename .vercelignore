@@ -1,28 +1,8 @@
-# Upload only what `pnpm build` in templates/2-astro-vanilla/ needs.
-.env*
-**/.env*
-.agents
-.claude
-.codex
-context
+# Every folder in templates/, and site/, is a Vercel project of its own (Root Directory). None of them needs these.
+/.agents
+/.agent
+/.claude
+/bench
 /docs
 /wiki
 /skills
-/shared
-/scripts
-templates/0-single-html
-templates/1-vite-vanilla
-templates/3-astro-react-islands
-templates/4-react-spa
-templates/5-tanstack-start-fullstack
-templates/2-astro-vanilla/dist
-templates/2-astro-vanilla/.astro
-templates/2-astro-vanilla/.lighthouseci
-templates/2-astro-vanilla/test-results
-templates/2-astro-vanilla/playwright-report
-templates/2-astro-vanilla/tests/shots
-templates/2-astro-vanilla/tests/bench
-templates/2-astro-vanilla/tests/e2e
-templates/2-astro-vanilla/tests/boundary
-
-bench

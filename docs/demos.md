@@ -74,3 +74,19 @@ The code that uses the data must not change between them. A test runs the same c
 3. The effects lab in `2-astro-vanilla`: the Effects page (done).
 4. `4-react-spa` (done), `3-astro-react-islands` (done), `1-vite-vanilla` (done).
 5. The index (done, `site/`), deployments, and the climb benchmark.
+
+## Where they run
+
+Seven Vercel projects from this one repository. Each has its folder as Root Directory and builds only when something in that folder changed (`git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- . || exit 1`). A push to `main` updates them.
+
+| Project | Folder | Settings |
+| --- | --- | --- |
+| `website-architecture-2027` | `site` | none |
+| `web-templates-single-html` | `templates/0-single-html` | none |
+| `web-templates-vite` | `templates/1-vite-vanilla` | `SITE_URL` |
+| `web-templates-astro` | `templates/2-astro-vanilla` | none, the address is in `content/site.json` |
+| `web-templates-astro-react` | `templates/3-astro-react-islands` | `SITE_URL`, `PUBLIC_SAMPLE_DATA=true` |
+| `web-templates-react-app` | `templates/4-react-spa` | `SITE_URL`, `VITE_SAMPLE_DATA=true` |
+| `web-templates-full-stack` | `templates/5-tanstack-start-fullstack` | `SITE_URL`, `BETTER_AUTH_SECRET`, `DATABASE_URL` from a Neon database (free plan, Frankfurt) |
+
+The addresses are `https://<project>.vercel.app`. The index forwards its short addresses there, see `site/package.json`.
