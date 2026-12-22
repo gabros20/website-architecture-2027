@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useRef, useState, type SubmitEvent } from "react";
-import { z } from "zod";
+import { z } from "../../lib/zod.ts";
 import { Field } from "../../lib/Field.tsx";
 import { toolsQuery } from "../tools/api.ts";
 import { useLend } from "./api.ts";

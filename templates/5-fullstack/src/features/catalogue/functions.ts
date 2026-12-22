@@ -1,7 +1,7 @@
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { asc, eq } from "drizzle-orm";
-import { z } from "zod";
+import { z } from "../../lib/zod.ts";
 import { getDb } from "../../server/db.server.ts";
 import { tools } from "../../server/schema.ts";
 import { today } from "../reservations/reservation.ts";

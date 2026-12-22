@@ -1,4 +1,5 @@
-// What every page must pass, in light and dark: no accessibility violation, no console error, no sideways scroll,
+// What every page must pass, in light and dark: no accessibility violation, no console error, nothing the
+// security policy blocks, no sideways scroll,
 // complete metadata. Add a page to package.json → config.pages and it is covered.
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
@@ -10,6 +11,12 @@ for (const path of pkg.config.pages)
       const errors: string[] = [];
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
       page.on("pageerror", (e) => errors.push(e.message));
+      // Chromium keeps some blocked scripts out of the console, so listen for them too.
+      await page.addInitScript(() =>
+        document.addEventListener("securitypolicyviolation", (e) =>
+          console.error(`The security policy blocked ${e.blockedURI} (${e.effectiveDirective})`),
+        ),
+      );
       await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);

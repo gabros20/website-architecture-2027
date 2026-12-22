@@ -1,6 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { useState, type SubmitEvent } from "react";
-import { z } from "zod";
+import { z } from "../../lib/zod.ts";
 import { Field } from "../../lib/Field.tsx";
 import { makeReservation } from "./functions.ts";
 import { NewReservation, today } from "./reservation.ts";

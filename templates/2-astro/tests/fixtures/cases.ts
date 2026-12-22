@@ -197,7 +197,7 @@ export const cases: Case[] = [
     why: 'Same mistake past the linter → asset-isolation failure on the contact page',
     // a bare `import '…/index.js'` is tree-shaken away (the module has no side effects), so use it as a layout would
     apply: (d) => replace(d, 'src/layouts/Base.astro', '  </body>', "    <script>import { mount } from '../../scenes/ink-reveal/index.js'; window.siteMount = mount;</script>\n  </body>"),
-    cmd: `${BUILD} && playwright test --project=site tests/e2e/isolation.spec.ts`,
+    cmd: `${BUILD} && playwright test --project=site tests/e2e/isolation.spec.ts -g /hu/kapcsolat/`,
     env: { SITE_PORT: '4499', KIT_PORT: '4498', FIXTURE: '1' },
     output: [/\/hu\/kapcsolat\/ fetches only the scene code its content names \(none\)/, /scene:ink-reveal/],
   },

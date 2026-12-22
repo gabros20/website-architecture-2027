@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { z } from "zod";
+import { z } from "../../lib/zod.ts";
 import { http, HttpError } from "../../lib/http.ts";
 
 export const Session = z.object({ name: z.string() });

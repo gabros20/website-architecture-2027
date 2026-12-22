@@ -1,6 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState, type SubmitEvent } from "react";
-import { z } from "zod";
+import { z } from "../lib/zod.ts";
 import { callAuth, Credentials, NewAccount, NextPage } from "../features/account/account.ts";
 import { Field } from "../lib/Field.tsx";
 import { seo } from "../lib/seo.ts";

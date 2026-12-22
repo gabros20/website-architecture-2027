@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../../lib/zod.ts";
 
 export const Credentials = z.object({
   email: z.email("This address looks incomplete. Example: ada@example.com"),

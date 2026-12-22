@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../../lib/zod.ts";
 
 /** Days are counted where the library is, not where the server or the visitor is. */
 const ZONE = "Europe/Berlin";

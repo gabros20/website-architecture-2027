@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import type { SubmitEvent } from "react";
-import { z } from "zod";
+import { z } from "../lib/zod.ts";
 import { sessionQuery, signIn } from "../features/session/api.ts";
 import { Field } from "../lib/Field.tsx";
 

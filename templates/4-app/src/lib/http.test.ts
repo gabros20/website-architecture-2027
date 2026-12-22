@@ -1,5 +1,5 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
-import { z } from "zod";
+import { z } from "./zod.ts";
 import { http, HttpError } from "./http.ts";
 
 const fetching = spyOn(globalThis, "fetch");

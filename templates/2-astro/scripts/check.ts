@@ -2,7 +2,7 @@
 import { runSteps } from './lib/run.ts';
 
 const release = process.argv.includes('--release') ? ' --release' : '';
-const ok = runSteps('pnpm check', [
+const ok = await runSteps('pnpm check', [[
   { name: 'tokens', cmd: 'node scripts/tokens.ts --check' },
   { name: 'fluid sizes', cmd: 'fluid check' },
   { name: 'hosting configs', cmd: 'node scripts/hosting.ts --check' },
@@ -14,5 +14,5 @@ const ok = runSteps('pnpm check', [
   { name: 'guard', cmd: 'node scripts/guard.ts' },
   { name: 'types (astro check)', cmd: 'astro check --minimumSeverity warning' },
   { name: 'unit tests', cmd: 'node --test "tests/unit/**/*.test.ts"' },
-]);
+]]);
 process.exit(ok ? 0 : 1);

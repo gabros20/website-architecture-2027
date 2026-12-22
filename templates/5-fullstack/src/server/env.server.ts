@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../lib/zod.ts";
 
 const Env = z.object({
   DATABASE_URL: z.string().min(1),

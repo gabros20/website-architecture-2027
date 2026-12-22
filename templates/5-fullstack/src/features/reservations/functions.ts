@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { z } from "../../lib/zod.ts";
 import { Expected } from "../../lib/expected.ts";
 import { getDb } from "../../server/db.server.ts";
 import { signedIn } from "../account/functions.ts";
