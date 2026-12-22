@@ -84,6 +84,23 @@
         "e2e",
         "mock"
       ]
+    },
+    {
+      "id": "5-fullstack",
+      "stone": 5,
+      "name": "Full stack",
+      "version": "1.0.0",
+      "status": "ready",
+      "for": "Public pages, accounts and your own data in one project: a booking site, a member area, a SaaS",
+      "setup": "bun install",
+      "check": "bun run check",
+      "ci": "bun run ci",
+      "shared": [
+        "core",
+        "server",
+        "site",
+        "e2e"
+      ]
     }
   ],
   "shared": {
@@ -130,6 +147,10 @@
     },
     "mock": {
       "data/tools.json": "mock/tools.json"
+    },
+    "server": {
+      "scripts/budget.ts": "scripts/budget.ts",
+      "data/tools.json": "src/server/tools.json"
     }
   }
 }

@@ -27,6 +27,8 @@ export DOCKER_HOST=ssh://deploy@SERVER
 SITE_ADDRESS=example.com docker compose -f deploy/compose.yml up -d --build
 ```
 
+A template with a database reads its secrets from `deploy/.env` too: the first lines of `deploy/compose.yml` list them.
+
 Docker builds on the server and Caddy gets the certificate. The same command updates the site. To go back, check out the previous tag and run it again.
 
 ## 3. Afterwards

@@ -12,7 +12,7 @@ Ask from the top. The first yes decides.
 
 | Question | Template | Status |
 | --- | --- | --- |
-| Public pages plus a logged-in app with its own data? | `5-fullstack` | next |
+| Public pages plus a logged-in app with its own data? | [`5-fullstack`](templates/5-fullstack/README.md) | ready |
 | An app behind a login, talking to an API that exists? | [`4-app`](templates/4-app/README.md) | ready |
 | A website with a few parts that need React? | [`3-islands`](templates/3-islands/README.md) | ready |
 | Many pages of the same kind, or several languages? | [`2-astro`](templates/2-astro/README.md) | ready |

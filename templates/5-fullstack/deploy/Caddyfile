@@ -1,0 +1,9 @@
+# The only part that faces the internet. The app sends its own security headers.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	header -Server
+	reverse_proxy app:3000 {
+		# The app counts login tries per visitor by this header, so a visitor must not be able to set it.
+		header_up X-Forwarded-For {remote_host}
+	}
+}

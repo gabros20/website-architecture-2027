@@ -5,6 +5,8 @@ dist/
 .vercel/
 .wrangler/
 .data/
+.tanstack/
+deploy/backups/
 .env
 .env.*
 !.env.example
