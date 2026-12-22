@@ -1,0 +1,38 @@
+[install]
+exact = true
+# Hijacked npm releases are usually found within days, so nothing younger than three days gets installed.
+minimumReleaseAge = 259200
+
+[lint]
+typeAware = true
+ignorePatterns = ["src/routeTree.gen.ts", ".output"]
+
+[lint.categories]
+correctness = "error"
+suspicious = "error"
+
+[lint.rules]
+"no-empty" = ["error", { allowEmptyCatch = true }]
+"@typescript-eslint/no-unsafe-type-assertion" = "off" # "as" is how JSON gets its type here
+"unicorn/no-array-sort" = "off"
+"import/default" = "off" # TypeScript checks this, and the linter cannot follow "file?raw"
+"import/no-unassigned-import" = "off" # stylesheets
+"@typescript-eslint/only-throw-error" = "off" # throw redirect() is how TanStack Router does it
+"promise/no-callback-in-promise" = "off"
+# A scrolling region has to take focus, or a keyboard cannot scroll it.
+"jsx-a11y/no-noninteractive-tabindex" = ["error", { tags = [], roles = ["tabpanel", "region"] }]
+"jsx-a11y/prefer-tag-over-role" = "off" # role="group" and role="status" are fine
+
+[fmt]
+printWidth = 120
+# Hand-set or generated files.
+ignorePatterns = [
+  "**/kit.css",
+  "**/tokens.css",
+  "**/*.gen.ts",
+  "*.md",
+  "vercel.json",
+  "wrangler.jsonc",
+  "drizzle",
+  "public",
+]

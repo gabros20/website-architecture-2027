@@ -1,0 +1,53 @@
+{
+  "name": "web-templates-index",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "dev": "bun ./public/index.html",
+    "tokens": "bun scripts/tokens.ts",
+    "hosting": "bun scripts/hosting.ts",
+    "generate": "bun run tokens && bun run page && bun run hosting",
+    "test": "bun test",
+    "types": "bun check --no-script",
+    "generated": "bun scripts/tokens.ts --check && bun scripts/page.ts --check && bun scripts/hosting.ts --check",
+    "check": "bun scripts/ci.ts --check",
+    "ci": "bun scripts/ci.ts",
+    "demos": "bun scripts/demos.ts",
+    "page": "bun scripts/page.ts"
+  },
+  "config": {
+    "tokens": "public/index.html",
+    "kit": "kit.css",
+    "ci": [
+      [
+        "generated",
+        "types",
+        "test"
+      ]
+    ],
+    "hosting": {
+      "dist": "public",
+      "fallback": "404",
+      "inline": [
+        "public/index.html"
+      ],
+      "redirects": {
+        "/single-html": "https://web-templates-single-html.vercel.app",
+        "/vite": "https://web-templates-vite.vercel.app",
+        "/astro": "https://web-templates-astro.vercel.app",
+        "/astro-react": "https://web-templates-astro-react.vercel.app",
+        "/react-app": "https://web-templates-react-app.vercel.app",
+        "/full-stack": "https://web-templates-full-stack.vercel.app",
+        "/hu": "https://web-templates-astro.vercel.app/hu/",
+        "/hu/*": "https://web-templates-astro.vercel.app/hu/*",
+        "/en": "https://web-templates-astro.vercel.app/en/",
+        "/en/*": "https://web-templates-astro.vercel.app/en/*"
+      }
+    }
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "bun": "1.5.0"
+  }
+}

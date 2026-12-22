@@ -1,0 +1,126 @@
+/* The kit: a reset, the elements, a few layout helpers and the controls, all from tokens.css.
+   The same file on every template, so markup moves between them unchanged. Everything sits in layers:
+   any rule you write outside a layer wins without a fight. */
+@layer reset, base, kit;
+
+/* Set on one element, never inherited by the ones inside it. */
+@property --gap { syntax: "*"; inherits: false; }
+@property --min { syntax: "*"; inherits: false; }
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { -webkit-text-size-adjust: none; text-size-adjust: none; scrollbar-gutter: stable; }
+  body { min-height: 100vh; min-height: 100dvh; }
+  img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
+  button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  ul[class], ol[class] { padding: 0; list-style: none; }
+  [hidden] { display: none !important; }
+}
+
+@layer base {
+  body {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: var(--weight-text) var(--step-0) / var(--leading-text) var(--font-text);
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: var(--weight-display); text-wrap: balance; }
+  h1 { font-size: var(--step-3); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }
+  h2 { font-size: var(--step-2); line-height: 1.15; letter-spacing: -0.02em; }
+  h3 { font-size: var(--step-1); line-height: 1.3; letter-spacing: -0.01em; }
+  p, li { max-width: var(--measure-text); text-wrap: pretty; }
+  small, .small { font-size: var(--step--1); }
+  a { color: inherit; text-decoration-color: var(--color-accent); text-underline-offset: 0.2em; }
+  a:hover { color: var(--color-accent); }
+  code { font: 0.9em var(--font-mono); }
+  hr { border: 0; border-top: 1px solid var(--color-border); }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  ::selection { background: var(--color-accent-soft); }
+}
+
+@layer kit {
+  /* Layout */
+  .page { width: min(100% - 2 * var(--space-gutter), var(--measure-page)); margin-inline: auto; }
+  .section { padding-block: var(--space-section); }
+  .stack { display: grid; gap: var(--gap, var(--space-4)); align-content: start; }
+  .stack > :where(.button, .badge) { justify-self: start; }
+  .stack > *, .grid > * { min-width: 0; }
+  .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, var(--space-3)); }
+  .between { justify-content: space-between; }
+  .grid { display: grid; gap: var(--gap, var(--space-6)); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 17rem)), 1fr)); }
+  .scroll { position: relative; overflow-x: auto; } /* relative keeps .sr labels inside */
+  .muted { color: var(--color-text-muted); }
+  .figure { font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); font-variant-numeric: tabular-nums; }
+  .skip { position: absolute; inset: var(--space-2) auto auto var(--space-2); z-index: 9; padding: var(--space-3); background: var(--color-surface-raised); }
+  .sr, .skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; white-space: nowrap; }
+
+  /* Buttons. A link that acts like a button takes .button too. */
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    min-height: var(--measure-control); padding: 0 var(--space-4);
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+    background: var(--color-surface-raised); color: var(--color-text);
+    font-weight: 550; line-height: 1.2; text-decoration: none; cursor: pointer;
+    transition: background var(--duration-sm) var(--ease-out), scale var(--duration-sm) var(--ease-out);
+  }
+  .button:hover { background: var(--color-surface-sunken); color: var(--color-text); }
+  .button:active { scale: 0.98; }
+  .button.main { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+  .button.main:hover { background: color-mix(in oklab, var(--color-accent) 88%, var(--color-text)); }
+  .button.quiet { border-color: transparent; background: transparent; }
+  .button.quiet:hover { background: var(--color-surface-sunken); }
+  .button:disabled, .button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+  .button[aria-pressed="true"], .button[aria-current="page"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }
+
+  /* Forms: label, control, then .hint or .error inside a .field */
+  .field { display: grid; gap: var(--space-2); }
+  .field > label { font-weight: 550; }
+  .field .hint { color: var(--color-text-muted); font-size: var(--step--1); }
+  .field .error { color: var(--color-danger); font-size: var(--step--1); }
+  .input {
+    width: 100%; min-height: var(--measure-control); padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+    background: var(--color-surface-raised); font-size: max(1rem, var(--step-0));
+  }
+  .input[aria-invalid="true"] { border-color: var(--color-danger); }
+
+  /* Panels and data */
+  .card { padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
+  .badge {
+    display: inline-flex; align-items: center; gap: var(--space-1); padding: 0.15em 0.65em; border-radius: var(--radius-full);
+    background: var(--color-surface-sunken); color: var(--color-text-muted); font-size: var(--step--1); font-weight: 550; white-space: nowrap;
+  }
+  .badge::before { content: ""; width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; }
+  .badge.success { color: var(--color-success); }
+  .badge.warning { color: var(--color-warning); }
+  .badge.danger { color: var(--color-danger); }
+  .table { width: 100%; border-collapse: collapse; }
+  .table :is(th, td) { padding: var(--space-3) var(--space-4) var(--space-3) 0; border-bottom: 1px solid var(--color-border); text-align: start; vertical-align: baseline; }
+  .table th { color: var(--color-text-muted); font-size: var(--step--1); font-weight: 550; white-space: nowrap; }
+  .table :is(.num, time, .button) { white-space: nowrap; }
+  .table .num { text-align: end; font-variant-numeric: tabular-nums; }
+  .empty { padding: var(--space-12) var(--space-6); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-lg); text-align: center; justify-items: center; }
+  .notice { padding: var(--space-3) var(--space-4); border-inline-start: 3px solid currentColor; background: var(--color-surface-sunken); }
+  .notice.danger { color: var(--color-danger); }
+  .notice.success { color: var(--color-success); }
+  .skeleton { border-radius: var(--radius-sm); background: var(--color-surface-sunken); animation: pulse 1.2s ease-in-out infinite alternate; }
+  @keyframes pulse { to { opacity: 0.45; } }
+  dialog.card { width: min(100% - 2rem, 30rem); margin: auto; color: inherit; box-shadow: 0 24px 64px rgb(0 0 0 / 0.28); }
+  dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+
+  /* The site bar */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); min-height: 4rem; padding-block: var(--space-2); }
+  .bar .brand { margin-inline-end: auto; font-weight: 650; letter-spacing: -0.02em; text-decoration: none; font-size: var(--step-1); }
+  .bar .brand:has(.mark) { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .mark { flex: none; width: 1.5rem; height: 1.5rem; fill: currentColor; transition: rotate var(--duration-lg) var(--ease-out-expo); }
+  .brand:hover .mark { rotate: 90deg; }
+  .bar .button.quiet { padding-inline: var(--space-2); margin-inline-end: calc(-1 * var(--space-2)); }
+  .bar nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+  .bar nav a { display: inline-flex; align-items: center; min-height: var(--measure-control); text-decoration-color: transparent; }
+  .bar nav a[aria-current="page"] { text-decoration-color: var(--color-accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

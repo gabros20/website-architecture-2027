@@ -12,7 +12,7 @@ for (const t of templates) {
   for (const f of ['AGENTS.md', 'README.md', 'DESIGN.md']) if (!existsSync(join(root, 'templates', t.id, f))) errors.push(`templates/${t.id} has no ${f}`);
 }
 
-const docs = ['README.md', 'AGENTS.md', ...new Bun.Glob('{wiki,skills}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];
+const docs = ['README.md', 'AGENTS.md', 'site/README.md', 'site/AGENTS.md', 'docs/demos.md', ...new Bun.Glob('{wiki,skills}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];
 for (const doc of docs) {
   if (!existsSync(join(root, doc))) continue;
   const text = (await Bun.file(join(root, doc)).text()).replace(/```[\s\S]*?```/g, '');

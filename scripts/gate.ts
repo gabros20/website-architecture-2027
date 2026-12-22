@@ -58,5 +58,9 @@ const light = await Promise.all(todo.filter((t) => !t.alone).flatMap((t) => [ci(
 let ok = light.every(Boolean);
 for (const t of todo.filter((t) => t.alone)) ok = (await ci(t)) && ok;
 
+// The index shows names and figures of the templates, so it is tested when any of them changes too.
+if (all || changed(base ?? 'origin/main', commit).some((f) => /^(site\/|templates\.json|bench\/.*results\.json)/.test(f)))
+  ok = (await run('site', 'bun install --frozen-lockfile && bun run ci', join(at, 'site'))) && ok;
+
 console.log(`${ok ? '✔' : '✖'} gate  ${((performance.now() - start) / 1000).toFixed(1)}s`);
 process.exit(ok ? 0 : 1);

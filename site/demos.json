@@ -1,0 +1,29 @@
+{
+  "measured": "2026-12-22",
+  "demos": {
+    "0-single-html": {
+      "js": 5,
+      "requests": 1
+    },
+    "1-vite-vanilla": {
+      "js": 2.8,
+      "requests": 8
+    },
+    "2-astro-vanilla": {
+      "js": 48.4,
+      "requests": 22
+    },
+    "3-astro-react-islands": {
+      "js": 2.4,
+      "requests": 9
+    },
+    "4-react-spa": {
+      "js": 106,
+      "requests": 8
+    },
+    "5-tanstack-start-fullstack": {
+      "js": 105.8,
+      "requests": 11
+    }
+  }
+}

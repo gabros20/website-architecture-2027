@@ -1,0 +1,91 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": null,
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/single-html",
+      "destination": "https://web-templates-single-html.vercel.app",
+      "permanent": false
+    },
+    {
+      "source": "/vite",
+      "destination": "https://web-templates-vite.vercel.app",
+      "permanent": false
+    },
+    {
+      "source": "/astro",
+      "destination": "https://web-templates-astro.vercel.app",
+      "permanent": false
+    },
+    {
+      "source": "/astro-react",
+      "destination": "https://web-templates-astro-react.vercel.app",
+      "permanent": false
+    },
+    {
+      "source": "/react-app",
+      "destination": "https://web-templates-react-app.vercel.app",
+      "permanent": false
+    },
+    {
+      "source": "/full-stack",
+      "destination": "https://web-templates-full-stack.vercel.app",
+      "permanent": false
+    },
+    {
+      "source": "/hu",
+      "destination": "https://web-templates-astro.vercel.app/hu/",
+      "permanent": false
+    },
+    {
+      "source": "/hu/:rest*",
+      "destination": "https://web-templates-astro.vercel.app/hu/:rest*",
+      "permanent": false
+    },
+    {
+      "source": "/en",
+      "destination": "https://web-templates-astro.vercel.app/en/",
+      "permanent": false
+    },
+    {
+      "source": "/en/:rest*",
+      "destination": "https://web-templates-astro.vercel.app/en/:rest*",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-8bqeBmx3OXosSreGjBoHqy0iHjQj3mLES9a/kzQnN9c=' 'sha256-Q2BQKmCSbeBSEq9JtStlKhMvg6pApllGfl4+imCfSOY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        }
+      ]
+    }
+  ]
+}

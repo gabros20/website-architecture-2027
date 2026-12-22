@@ -18,16 +18,18 @@ function withAccent(design: string, accent: Record<'light' | 'dark', [string, st
 const check = process.argv.includes('--check');
 let [copied, drifted] = [0, 0];
 
-for (const t of templates) {
+// The index in site/ is a project made from the single HTML file, so it gets the same files.
+const targets = [...templates.map((t) => ({ ...t, dir: `templates/${t.id}` })), { ...templates[0]!, dir: 'site' }];
+for (const t of targets) {
   for (const set of t.shared ?? []) {
     if (!sets[set]) throw new Error(`templates.json: no shared set called ${set}`);
     for (const [from, to] of Object.entries(sets[set])) {
       const shared = await Bun.file(join(root, 'shared', from)).text();
       const text = from === 'DESIGN.md' && t.accent ? withAccent(shared, t.accent) : shared;
-      const path = join(root, 'templates', t.id, to);
+      const path = join(root, t.dir, to);
       const file = Bun.file(path);
       if ((await file.exists()) && (await file.text()) === text) continue;
-      if (check) { console.error(`✖ templates/${t.id}/${to} differs from shared/${from}. Edit shared/, then bun run sync`); drifted++; continue; }
+      if (check) { console.error(`✖ ${t.dir}/${to} differs from shared/${from}. Edit shared/, then bun run sync`); drifted++; continue; }
       mkdirSync(dirname(path), { recursive: true });
       await Bun.write(path, text);
       if (to.endsWith('.sh')) Bun.spawnSync(['chmod', '+x', path]);

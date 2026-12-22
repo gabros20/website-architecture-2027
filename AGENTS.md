@@ -7,6 +7,7 @@ This repository is a collection of web templates, one per stepping stone from a 
 | You want to | Go to |
 | --- | --- |
 | Choose or start a template | [README.md](README.md), then `bun run new <template> <folder>` |
+| Change the index page of the demos | [site/AGENTS.md](site/AGENTS.md) |
 | Change a template | its own `templates/<id>/AGENTS.md`. Read it before touching its code |
 | Know why something is this way, or record research | [wiki/README.md](wiki/README.md) |
 | Pick a stack or migrate an existing project | [skills/web-templates/SKILL.md](skills/web-templates/SKILL.md) |

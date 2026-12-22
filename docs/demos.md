@@ -73,4 +73,4 @@ The code that uses the data must not change between them. A test runs the same c
 2. `0-single-html` and `5-tanstack-start-fullstack` demos, seen by the owner.
 3. The effects lab in `2-astro-vanilla`: the Effects page (done).
 4. `4-react-spa` (done), `3-astro-react-islands` (done), `1-vite-vanilla` (done).
-5. The index, deployments, and the climb benchmark.
+5. The index (done, `site/`), deployments, and the climb benchmark.
