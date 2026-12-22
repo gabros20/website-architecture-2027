@@ -1,4 +1,5 @@
 ---
+import { asLang, href, langs, words } from "../i18n/index.ts";
 import Mark from "./Mark.astro";
 import "../styles/index.css";
 
@@ -10,18 +11,24 @@ interface Props {
   /** The name in the header. */
   brand?: string;
 }
-const { title, description, hidden = false, brand = "Print studio" } = Astro.props;
-const path = Astro.url.pathname.replace(/(\/index)?\.html$/, "") || "/";
-const url = new URL(path, Astro.site).href;
+const lang = asLang(Astro.currentLocale);
+const w = words[lang];
+const { title, description, hidden = false, brand = w.brand } = Astro.props;
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
+// The same address without its language, which every other language builds its own from.
+const page = (lang === "en" ? path : path.slice(lang.length + 1)) || "/";
+const address = (to: typeof lang) => new URL(href(to, page), Astro.site).href;
+const url = address(lang);
 const share = new URL("/share.png", Astro.site).href;
+const others = langs.filter((other) => other !== lang);
 const links = [
-  ["/plan", "Plan a loan"],
-  ["/how-lending-works", "How lending works"],
+  [href(lang, "/plan"), w.nav.plan],
+  [href(lang, "/how-lending-works"), w.nav.lending],
 ] as const;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -35,6 +42,9 @@ const links = [
       ) : (
         <>
           <link rel="canonical" href={url} />
+          {langs.map((to) => <link rel="alternate" hreflang={to} href={address(to)} />)}
+          <link rel="alternate" hreflang="x-default" href={address("en")} />
+          <meta property="og:locale" content={w.locale.replace("-", "_")} />
           <meta property="og:type" content="website" />
           <meta property="og:url" content={url} />
           <meta property="og:title" content={title} />
@@ -47,17 +57,24 @@ const links = [
     <slot name="head" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to the content</a>
+    <a class="skip" href="#main">{w.skip}</a>
     <header class="page bar">
-      <a class="brand" href="/"><Mark />{brand}</a>
-      <nav aria-label="Main">
-        {links.map(([href, text]) => <a href={href} aria-current={href === path ? "page" : undefined}>{text}</a>)}
+      <a class="brand" href={href(lang, "/")}><Mark />{brand}</a>
+      <nav aria-label={w.nav.label}>
+        {links.map(([to, text]) => <a href={to} aria-current={to === path ? "page" : undefined}>{text}</a>)}
       </nav>
-      <button class="button quiet" id="theme">Theme</button>
+      {
+        others.map((other) => (
+          <a class="button quiet" href={href(other, hidden ? "/" : page)} hreflang={other} lang={other}>
+            {words[other].language}
+          </a>
+        ))
+      }
+      <button class="button quiet" id="theme">{w.theme}</button>
     </header>
     <main id="main"><slot /></main>
     <footer class="page section small muted">
-      <p>The print studio is sample content. Replace the words, the data and the tokens.</p>
+      <p>{w.footer}</p>
     </footer>
     <script>
       // Too small for an island: a plain script, bundled by Astro.

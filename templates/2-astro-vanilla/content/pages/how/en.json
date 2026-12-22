@@ -1,72 +1,72 @@
 {
   "slug": "how-it-works",
-  "title": "How it works",
+  "title": "How does it work?",
   "seo": {
-    "description": "Where content, design tokens, behaviour and the build step live, how code is loaded per section, and which checks fail the build."
+    "description": "Where the content, tokens and behaviour live, when a section’s code loads, and which checks stop the build."
   },
-  "sourceHash": "9ce6619254b6",
+  "sourceHash": "1cf1339ed52c",
   "sections": [
     {
       "type": "text",
       "id": "intro",
-      "heading": "How it works",
+      "heading": "How does it work?",
       "paragraphs": [
-        "Content, design and behaviour are plain files. One folder knows about Astro. Checks decide what ships."
+        "Content, design and behaviour are plain files. Only one folder knows about Astro, and checks decide what gets out."
       ]
     },
     {
       "type": "ledger",
       "id": "folders",
-      "heading": "Where things live",
+      "heading": "Where is everything?",
       "rows": [
         {
           "term": "content/",
-          "text": "Pages as JSON, long text as MDX, one folder per item. Hungarian first, English second.",
+          "text": "Pages as JSON and long text as MDX, one folder per item. Hungarian is the original, and English is written beside it.",
           "ref": "templates/2-astro-vanilla/content/"
         },
         {
           "term": "schema/",
-          "text": "Zod schemas for every content file. A wrong file fails the check.",
+          "text": "Every content file has a Zod schema. If a file is wrong, the check fails.",
           "ref": "templates/2-astro-vanilla/schema/"
         },
         {
           "term": "lib/",
-          "text": "Routes, translation status, facts, hosting policy. Plain TypeScript with no Astro in it.",
+          "text": "Routes, translation status, facts and hosting rules. Plain TypeScript, with no Astro in it.",
           "ref": "templates/2-astro-vanilla/lib/"
         },
         {
           "term": "tokens/",
-          "text": "Colour, type, space and motion. The CSS and the motion token file are generated from it.",
+          "text": "Colours, type, spacing and motion. The CSS and the motion token file are generated from here.",
           "ref": "templates/2-astro-vanilla/tokens/"
         },
         {
           "term": "styles/",
-          "text": "Layered CSS, one file per section. No framework in it.",
+          "text": "CSS in layers, one file per section. There’s no framework in it.",
           "ref": "templates/2-astro-vanilla/styles/"
         },
         {
           "term": "elements/",
-          "text": "Light-DOM custom elements prefixed site-: menu, marquee, pin, scene, meter.",
+          "text": "Light DOM custom elements prefixed site-, such as the menu, marquee, pin, scene and meter.",
           "ref": "templates/2-astro-vanilla/elements/"
         },
         {
           "term": "motion/",
-          "text": "The one ticker, the arrival model and the meter’s probe.",
+          "text": "Home of the one ticker, the arrival model and the meter’s probe.",
           "ref": "templates/2-astro-vanilla/motion/"
         },
         {
           "term": "scenes/",
-          "text": "Shader and 3D scenes. Each is a folder, a manifest and a README with its weight.",
+          "text": "Shader and 3D scenes. Each is its own folder, with a manifest and a README that states its weight.",
           "ref": "templates/2-astro-vanilla/scenes/"
         },
         {
           "term": "engines/",
-          "text": "Adapters between scenes and renderers. OGL today.",
+          "text": "Adapters between scenes and renderers. Only OGL for now.",
           "ref": "templates/2-astro-vanilla/engines/"
         },
         {
           "term": "src/",
-          "text": "Layouts, pages and section components. The only folder that may import Astro. ESLint enforces it.",
+          "text": "Layouts, pages and section components. Astro can only be imported from here, and ESLint makes sure of it.",
           "ref": "templates/2-astro-vanilla/src/"
         }
       ]
@@ -74,31 +74,31 @@
     {
       "type": "ledger",
       "id": "tiers",
-      "heading": "When code loads",
+      "heading": "When does code load?",
       "rows": [
         {
           "term": "Shell",
-          "text": "Shared CSS and the few scripts every page needs. No scene code and no engine preloads.",
+          "text": "The shared CSS and the few scripts every page needs. No scene code and no engine preloads.",
           "proof": "The shared CSS on every page",
           "to": "page:benchmarks",
           "anchor": "templates"
         },
         {
           "term": "Page",
-          "text": "The page’s HTML, its sections’ CSS and small element scripts. The first view works without JavaScript.",
+          "text": "The page’s HTML, its sections’ CSS and a few small element scripts. The first view works without JavaScript.",
           "proof": "The contact page",
           "to": "page:contact"
         },
         {
           "term": "Near the viewport",
-          "text": "A scene loads when its section is within half a screen and the browser is idle. Never before first paint.",
+          "text": "A scene loads when its section is within half a screen and the browser has a moment. Never before first paint.",
           "proof": "Home, the bill under “Six stepping stones”",
           "to": "page:home",
           "anchor": "stones"
         },
         {
           "term": "On interaction",
-          "text": "A scene loads only after you press its button. Until then only a poster and a button exist.",
+          "text": "A scene loads only when you press its button. Until then there’s just a poster and a button.",
           "proof": "The scene on the rung 2 page",
           "to": "work:astro"
         }
@@ -107,66 +107,66 @@
     {
       "type": "ledger",
       "id": "checks",
-      "heading": "What fails the build",
+      "heading": "What fails the build?",
       "rows": [
         {
           "term": "Budgets",
-          "text": "JavaScript, CSS and first image per template, weight per scene. A page over its budget fails.",
+          "text": "JavaScript, CSS and the first image are capped per template, and weight per scene. A page over its budget fails.",
           "proof": "pnpm budget",
           "ref": "templates/2-astro-vanilla/budgets.json"
         },
         {
           "term": "Translations",
-          "text": "Every Hungarian source has an English twin. A missing one is an error, a stale one a warning.",
+          "text": "Every Hungarian source needs an English pair. A missing one is an error, an outdated one a warning.",
           "proof": "pnpm i18n:status",
           "ref": "templates/2-astro-vanilla/scripts/i18n.ts"
         },
         {
           "term": "Import boundaries",
-          "text": "Only src/ may import Astro. The kit may not import from src/.",
+          "text": "Only src/ may import Astro, and the kit may not pull anything in from src/.",
           "proof": "eslint",
           "ref": "templates/2-astro-vanilla/eslint.config.js"
         },
         {
           "term": "Asset isolation",
-          "text": "A page requests no scene or engine code it does not use.",
+          "text": "No page may request scene or engine code it doesn’t use.",
           "ref": "templates/2-astro-vanilla/tests/e2e/isolation.spec.ts"
         },
         {
           "term": "Accessibility",
-          "text": "Axe on every template, in both languages.",
+          "text": "Axe goes through every template, in both languages.",
           "ref": "templates/2-astro-vanilla/tests/e2e/a11y.spec.ts"
         },
         {
           "term": "Content Security Policy",
-          "text": "No inline script and no inline style. The browser reports every violation and the test fails.",
+          "text": "No inline script and no inline style. The browser reports every violation, and then the test fails.",
           "ref": "templates/2-astro-vanilla/tests/e2e/csp.spec.ts"
         },
         {
           "term": "Screenshots",
-          "text": "Every template is compared with a baseline. A person reviews the changes.",
+          "text": "Every template is compared with a reference picture, and a person reviews what changed.",
           "proof": "pnpm shots",
           "ref": "templates/2-astro-vanilla/tests/shots/"
         },
         {
           "term": "Lighthouse",
-          "text": "Simulated mobile, median of three runs, against thresholds. After a failure five runs decide.",
+          "text": "Simulated mobile, median of three runs, against fixed thresholds. If it fails, five runs decide.",
           "proof": "pnpm ci:local",
           "ref": "templates/2-astro-vanilla/lighthouserc.json"
         },
         {
           "term": "Valid HTML and fonts",
-          "text": "The built pages are valid HTML, and the fonts carry only the characters in use.",
+          "text": "The built pages are valid HTML, and the fonts hold only the characters in use.",
           "proof": "pnpm test:site"
         },
         {
           "term": "Facts",
-          "text": "Every number the site prints equals what the build or the benchmark recorded.",
+          "text": "Every number on the site is exactly what the build or the benchmark recorded.",
           "ref": "templates/2-astro-vanilla/scripts/check-facts.ts, templates/2-astro-vanilla/content/shared/facts.json"
         },
         {
           "term": "Fixtures",
-          "text": "Every check has a fixture that proves it fails on broken input.",
+          "text": "Every check has a fixture showing that it really does fail on broken input.",
           "ref": "templates/2-astro-vanilla/tests/fixtures/cases.ts"
         }
       ]
@@ -174,10 +174,10 @@
     {
       "type": "figures",
       "id": "fixtures",
-      "heading": "Checks, counted",
+      "heading": "The checks in numbers",
       "items": [
         {
-          "label": "Fixtures that prove a check fails",
+          "label": "Fixtures that prove a check really fails",
           "fact": "fixtures"
         },
         {
@@ -193,40 +193,40 @@
     {
       "type": "ledger",
       "id": "risks",
-      "heading": "Risks, and the structure that answers each",
+      "heading": "What could go wrong, and what we do about it",
       "rows": [
         {
           "term": "Astro changes direction",
-          "text": "Only one folder may import Astro. The version is pinned and upgraded once a year behind screenshot comparisons.",
+          "text": "Only one folder may import Astro. We pin the version, upgrade once a year and compare screenshots as we do.",
           "proof": "ESLint import rules",
           "ref": "templates/2-astro-vanilla/tests/boundary/standalone.html"
         },
         {
           "term": "“You rebuilt a CMS anyway”",
-          "text": "Yes, on purpose. Typed schemas, each shared fact stored once, and a document that explains the structure.",
+          "text": "We did, on purpose. Typed schemas, each shared fact in one place, and a document that explains how it fits together.",
           "ref": "templates/2-astro-vanilla/schema/, templates/2-astro-vanilla/docs/ARCHITECTURE.md"
         },
         {
-          "term": "Colleagues who don’t use git can’t edit",
-          "text": "A git-backed form editor can write to the same files. Anyone can also ask an agent in plain language.",
-          "proof": "Not shipped in the starter; see “People who don’t use git”",
+          "term": "Without git you can’t edit",
+          "text": "A git-backed form editor can write to the same files. Anyone can also just ask an agent, in everyday words.",
+          "proof": "Not in the starter, see “What about people who don’t use git?”",
           "to": "page:how",
           "anchor": "editors"
         },
         {
-          "term": "Agent-written code drifts",
-          "text": "Lint enforces the boundaries. Schema, translation, weight, accessibility and screenshot checks run before every push to main. A person merges.",
+          "term": "Agent-written code drifts from the rules",
+          "text": "Lint enforces the boundaries. Schema, translation, weight, accessibility and screenshot checks run before every push to main, and a person does the merge.",
           "proof": "pnpm ci:local",
           "ref": "templates/2-astro-vanilla/docs/decisions/0010-local-ci.md"
         },
         {
           "term": "Effects slow the site down",
-          "text": "Scenes load per section, never before first paint. A page over its budget fails the build.",
+          "text": "Scenes load section by section, never before first paint. A page over its budget fails the build.",
           "ref": "templates/2-astro-vanilla/budgets.json, templates/2-astro-vanilla/tests/e2e/isolation.spec.ts"
         },
         {
-          "term": "Features a CMS gave us: drafts, preview, scheduling",
-          "text": "A draft is a branch. A preview is a deployment per pull request. Scheduling is a timed merge.",
+          "term": "What a CMS gave us: drafts, preview, scheduling",
+          "text": "A draft is a branch, a preview is a deploy per pull request, and scheduling is a timed merge.",
           "proof": "status: “draft” in meta.json, and the draft-excluded fixture",
           "ref": "templates/2-astro-vanilla/tests/fixtures/cases.ts"
         }
@@ -235,17 +235,17 @@
     {
       "type": "text",
       "id": "editors",
-      "heading": "People who don’t use git",
+      "heading": "What about people who don’t use git?",
       "paragraphs": [
-        "A git-backed form editor such as Pages CMS can write to the same files, and every save becomes a commit. The starter does not ship one. Add it when someone outside the dev team edits content."
+        "You can put a git-backed form editor on top, such as Pages CMS. It writes the same files, and every save becomes a commit. The starter doesn’t ship one, so add it when someone besides the developers starts editing."
       ]
     },
     {
       "type": "text",
       "id": "leave",
-      "heading": "Leaving Astro",
+      "heading": "What if you leave Astro?",
       "paragraphs": [
-        "Rewrite src/ and astro.config.ts. Content, schemas, tokens, CSS, elements, motion and scenes move unchanged. The chair section of this starter already runs in a Next.js app."
+        "You rewrite src/ and astro.config.ts. The content, schemas, tokens, CSS, elements, motion and scenes come with you unchanged. The chair section of this starter already runs in a Next.js app."
       ],
       "more": {
         "route": "work:fullstack",

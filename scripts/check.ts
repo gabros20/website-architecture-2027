@@ -53,22 +53,35 @@ for (const [page, row] of [
   ['0-single-html/public/index.html', `"${single.page.plain.brotli} KB", "${single.page.react.brotli} KB"`],
   ['5-tanstack-start-fullstack/src/routes/index.tsx', `"${Math.round(start.js)} KB", "${Math.round(twin.js)} KB"`],
   ['5-tanstack-start-fullstack/src/routes/index.tsx', `"${start.requests}", "${twin.requests}"`],
-  ['5-tanstack-start-fullstack/src/routes/index.tsx', `more than ${Math.round(twin.js) - Math.round(start.js)} KB`],
+  ['5-tanstack-start-fullstack/src/routes/index.tsx', `about ${Math.round(twin.js - start.js)} KB`],
   ...['mini', 'trpc', 'orpc', 'effect'].map((id) => ['4-react-spa/src/routes/index.tsx', `"${link.kb[id].form} KB"`]),
   ...(['/how-lending-works', '/plan'] as const).map((path) => {
     const [ours, theirs] = ['Astro', 'Next.js'].map((app) => islands.weight[app][path].js);
     return ['3-astro-react-islands/src/pages/index.astro', `ours: "${ours < 1 ? ours : Math.round(ours)} KB", next: "${Math.round(theirs)} KB"`];
   }),
-  ...[`${vite.js.plain} KB`, `${vite.js.react} KB`, vite.lines.plain, vite.lines.react].map((figure) => ['1-vite-vanilla/index.html', `>${figure}</td>`]),
+  ...[vite.lines.plain, vite.lines.react].map((lines) => ['1-vite-vanilla/index.html', `>${lines}</td>`]),
+  ...['en', 'hu'].flatMap((lang) =>
+    [['why.jsPlain', vite.js.plain], ['why.jsReact', vite.js.react]].map(([key, kb]) => [`1-vite-vanilla/src/words/${lang}.home.ts`, `"${key}": "${lang === 'hu' ? String(kb).replace('.', ',') : kb} KB"`]),
+  ),
 ] as [string, string][])
   if (!(await Bun.file(join(root, 'templates', page)).text()).includes(row)) errors.push(`templates/${page} should say ${row}: that is what bench/ measured`);
 
 // "Test: name" under a claim on a page names a test that exists.
-for (const page of ['1-vite-vanilla/index.html']) {
-  const dir = join(root, 'templates', dirname(page));
-  const tests = await Promise.all([...new Bun.Glob('{src,tests}/**/*.{test,spec}.ts').scanSync(dir)].map((f) => Bun.file(join(dir, f)).text()));
-  for (const [, name] of (await Bun.file(join(root, 'templates', page)).text()).matchAll(/Test: ([^<]+)</g))
-    if (!tests.some((t) => t.includes(name!))) errors.push(`templates/${page} names the test "${name}", which does not exist`);
+const claims: [string, RegExp][] = [
+  ['0-single-html/public/index.html', /^ *\["\w+", "([^"]+)"/gm],
+  ['1-vite-vanilla/index.html', /\{\{safe\.test\}\} <span lang="en">([^<]+)</g],
+  ['3-astro-react-islands/src/pages/index.astro', /^ *tested\("([^"]+)"\)/gm],
+  ['4-react-spa/src/routes/index.tsx', /^ *\["\w+", "([^"]+)"\],?$/gm],
+  ['5-tanstack-start-fullstack/src/routes/index.tsx', /^ *\["\w+", "([^"]+)"\],?$/gm],
+];
+for (const [page, line] of claims) {
+  const dir = join(root, 'templates', page.split('/')[0]!);
+  const tests = await Promise.all([...new Bun.Glob('{src,tests,server}/**/*.{test,spec}.{ts,tsx}').scanSync(dir)].map((f) => Bun.file(join(dir, f)).text()));
+  const text = await Bun.file(join(root, 'templates', page)).text();
+  const list = page.startsWith('1-') ? text : (/^ *const proofs = \[$[^]*?^ *\]/im.exec(text)?.[0] ?? '');
+  const names = [...list.matchAll(line)].map((m) => m[1]!);
+  if (!names.length) errors.push(`templates/${page} names no tests, or scripts/check.ts no longer finds them`);
+  for (const name of names) if (!tests.some((t) => t.includes(name))) errors.push(`templates/${page} names the test "${name}", which does not exist`);
 }
 
 if (Bun.spawnSync([process.execPath, 'scripts/sync.ts', '--check'], { cwd: root, stderr: 'inherit' }).exitCode) errors.push('shared files drifted');

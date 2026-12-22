@@ -13,7 +13,9 @@ function mockApi(): Plugin {
           const chunks: Buffer[] = [];
           for await (const chunk of req) chunks.push(chunk as Buffer);
           const body = chunks.length ? Buffer.concat(chunks).toString() : null;
-          const reply = await handle(new Request(`http://localhost${req.url}`, { method: req.method ?? "GET", body }));
+          const headers = { "accept-language": req.headers["accept-language"] ?? "" };
+          const url = `http://localhost${req.url}`;
+          const reply = await handle(new Request(url, { method: req.method ?? "GET", headers, body }));
           res.writeHead(reply.status, { "content-type": "application/json" });
           res.end(await reply.text());
         };

@@ -1,4 +1,5 @@
 import type { ZodMiniType } from "zod/mini";
+import { getLang } from "./words/index.ts";
 
 const base = import.meta.env.VITE_API_URL ?? "";
 
@@ -11,12 +12,14 @@ export type Send = (path: string, init: RequestInit) => Promise<Response>;
 const network: Send = (path, init) => fetch(base + path, init);
 const sample: Send = async (path, init) => (await import("../../mock/browser.ts")).send(path, init);
 
-/** An answer the API gave on purpose: 401, 409 and so on. `message` is safe to show. */
+/** An answer the API gave on purpose: 401, 409 and so on. `code` picks the words that the visitor sees. */
 export class HttpError extends Error {
   readonly status: number;
-  constructor(status: number, message: string) {
+  readonly code: string;
+  constructor(status: number, message: string, code = "") {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -30,14 +33,18 @@ export const createHttp = (send: Send): Http =>
       method: options.method ?? "GET",
       credentials: base ? "include" : "same-origin",
       signal: AbortSignal.timeout(15_000),
-      ...(options.body === undefined
-        ? {}
-        : { body: JSON.stringify(options.body), headers: { "content-type": "application/json" } }),
+      // The language of the app, not of the browser: an API may answer with names in it.
+      headers: {
+        "accept-language": getLang(),
+        ...(options.body === undefined ? {} : { "content-type": "application/json" }),
+      },
+      ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
     });
     const data: unknown = await answer.json().catch(() => null);
     if (!answer.ok) {
       const message = data && typeof data === "object" && "error" in data ? String(data.error) : "";
-      throw new HttpError(answer.status, message || "The server could not do that. Try again in a moment.");
+      const code = data && typeof data === "object" && "code" in data ? String(data.code) : "";
+      throw new HttpError(answer.status, message || `HTTP ${answer.status}`, code);
     }
     return schema.parse(data);
   };

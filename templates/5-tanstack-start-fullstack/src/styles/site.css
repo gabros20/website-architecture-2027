@@ -80,3 +80,9 @@
   position: absolute;
   inset: 0;
 }
+/* A long Hungarian word must never widen the page. It breaks only when it has no other room. */
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}

@@ -14,8 +14,8 @@ const words = splitWords(section.text);
   <div class="page section">
     {section.eyebrow && <p class="eyebrow">{section.eyebrow}</p>}
     <p class="text">{words.map((word, i) => <Fragment>{i > 0 && ' '}<span class="w">{word}</span></Fragment>)}</p>
+    {section.meter && <p class="meter-line">{t(locale, 'meterNoJs')}</p>}
   </div>
-  {section.meter && <p class="meter-line">{t(locale, 'meterNoJs')}</p>}
 </section>
 <style>
   .statement { background: var(--color-surface); color: var(--color-text); }
@@ -28,6 +28,7 @@ const words = splitWords(section.text);
     line-height: 0.98;
     letter-spacing: -0.06em;
   }
+  .meter-line { margin-block-start: var(--space-8); }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       :global(html[data-motion]) .w {

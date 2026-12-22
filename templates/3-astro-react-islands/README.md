@@ -15,6 +15,7 @@ bun run dev
 ## What is inside
 
 - A start page that explains the stack: a meter shows when React arrives, and a switch marks the React parts. `--blank` leaves it out.
+- English at `/` and Hungarian under `/hu/`, with a switch, `hreflang` and both in the sitemap.
 - A catalogue from a checked JSON file, one page per item, sitemap, share tags and structured data.
 - Two islands that share one plan, and a reservation form that posts to any backend, or to none with `PUBLIC_SAMPLE_DATA=true`.
 - A strict security policy with a hash for every inline script.

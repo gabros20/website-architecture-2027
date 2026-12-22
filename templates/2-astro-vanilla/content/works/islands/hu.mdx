@@ -1,36 +1,36 @@
 ---
 slug: astro-szigetekkel
 title: "Astro + szigetek"
-summary: "3. fok. Ugyanez a webhely React-, Svelte- vagy Solid-komponensekkel, de csak azokon az oldalakon, ahol használod őket. Bonyolult állapothoz, vagy ha egy framework komponenseit mutatod be."
+summary: "3. fok. Ugyanez a webhely React-, Svelte- vagy Solid-komponensekkel, de csak ott, ahol használod őket. Bonyolult state-hez, vagy ha framework-komponenseket mutatsz be."
 seo:
-  description: "A komplexitási létra 3. foka: Astro szigetekkel. A framework csak ott töltődik be, ahol használod, és minden szigethez jóváhagyás kell."
+  description: "A létra 3. foka az Astro szigetekkel. A framework csak azokon az oldalakon töltődik be, ahol használod, és minden sziget jóváhagyást kér."
 ---
 
-## Mit kapsz
+## Mit tud?
 
-Egy framework komponensét, egy statikus oldal belsejében. Akkor töltődik be, amikor a görgetés a látótérbe hozza, vagy amikor a böngészőnek épp nincs más dolga.
+Berakhatsz egy framework-komponenst egy statikus oldal közepére. Akkor töltődik be, amikor odagörgetsz, vagy amikor a böngészőnek épp nincs más dolga.
 
-## Mi az ára
+## Mibe kerül?
 
-A React és a React DOM brotli után 58,0 KB, és ezt minden szigetes oldal letölti. A sziget nélküli oldalakon ez nulla marad.
+A React és a React DOM brotli után 58,0 KB, és ezt minden szigetes oldal letölti. A sziget nélküli oldalakon marad a nulla.
 
-Egy szigetes oldalon az állapotnak két gazdája van. A DOM minden darabja vagy a frameworké, vagy egy custom elementé – a kettőé egyszerre soha.
+Egy szigetes oldalon ketten kezelik a state-et. A DOM minden darabja vagy a frameworké, vagy egy custom elementé, sosem mindkettőé.
 
-## Mikor válaszd
+## Neked való?
 
-- Egy komponensnek bonyolult az állapota: többlépéses konfigurátor, összetett szerkesztőfelület.
-- Egy framework valódi komponenseit mutatod be, például UI-portfólióban.
+- Igen, ha egy komponens state-je bonyolult, mint egy többlépéses konfigurátoré vagy egy összetett szerkesztőfelületé.
+- Igen, ha igazi framework-komponenseket mutatsz be, például egy UI-portfólióban.
 
-## Mikor lépj tovább
+## És ha kinövöd?
 
-Ha a legtöbb képernyő sziget, és bejelentkezés mögött van, akkor ez már alkalmazás. Az a 4. fok.
+Ha már a legtöbb képernyő sziget, és bejelentkezés mögött vannak, az valójában alkalmazás. Az a 4. fok.
 
-## Mit viszel tovább
+## Mit viszel magaddal?
 
-A közös layoutok, a navigáció, a mozgás és a jelenetek framework nélkül maradnak. A szigetek attribútumokon és DOM-eseményeken át kommunikálnak a custom elementekkel.
+A közös layoutok, a navigáció, a mozgás és a jelenetek framework nélkül maradnak. A szigetek attribútumokon és DOM-eseményeken keresztül beszélnek az elementekkel.
 
-## Ebben a repóban
+## Hol találod?
 
-Kész sablon a `templates/3-astro-react-islands/` mappában. A Reactot használó oldal 59,4 KB JavaScriptet tölt le, a többi szinte semmit. Ezen az oldalon nincs sziget: a `scripts/guard.ts` csak ott engedi, ahol egy döntési jegyzőkönyv megnevezi.
+A kész sablon a `templates/3-astro-react-islands/` mappában van. A Reactot használó oldal 59,6 KB JavaScriptet tölt le, a többi szinte semmit. Ezen a webhelyen nincs sziget, mert a `scripts/guard.ts` csak ott engedi, ahol egy döntési jegyzőkönyv megnevezi.
 
-Források: a specifikáció A függeléke („Library sizes”) és „Climbing the ladder without lock-in” című fejezete.
+Forrás a specifikáció A függelékének „Library sizes” része és a „Climbing the ladder without lock-in” fejezet.

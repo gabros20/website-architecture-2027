@@ -31,7 +31,10 @@
     "pages": [
       "/",
       "/booklet",
-      "/how-to-fold"
+      "/how-to-fold",
+      "/hu",
+      "/hu/booklet",
+      "/hu/how-to-fold"
     ],
     "ci": [
       [

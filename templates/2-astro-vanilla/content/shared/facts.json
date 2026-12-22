@@ -8,7 +8,7 @@
       "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
       "check": "budget:home.js",
       "label": {
-        "hu": "JavaScript, mielőtt bármi megmozdul – kezdőlap",
+        "hu": "Kezdőlap, JavaScript az első interakció előtt",
         "en": "JavaScript before first interaction, home"
       }
     },
@@ -20,7 +20,7 @@
       "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
       "check": "budget:home.jsLater",
       "label": {
-        "hu": "Később betöltődő JavaScript – kezdőlap",
+        "hu": "Kezdőlap, később betöltődő JavaScript",
         "en": "JavaScript loaded later, home"
       }
     },
@@ -429,7 +429,7 @@
       "asOf": "2026-12-17",
       "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
       "label": {
-        "hu": "A Next.js keretrendszer JavaScriptje, amit a próbaoldal letöltött (116 489 bájt brotli)",
+        "hu": "A Next.js framework JavaScriptje, amit a tesztoldal letöltött (116 489 bájt brotli)",
         "en": "Next.js framework JavaScript the test page downloaded (116,489 bytes brotli)"
       }
     },
@@ -440,7 +440,7 @@
       "asOf": "2026-12-17",
       "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
       "label": {
-        "hu": "A Next.js keretrendszer feldolgozandó JavaScriptje (459 862 bájt)",
+        "hu": "A Next.js framework feldolgozandó JavaScriptje (459 862 bájt)",
         "en": "Next.js framework JavaScript to parse (459,862 bytes)"
       }
     },
@@ -453,7 +453,7 @@
       "source": "docs/benchmarks/3d-scroll.md",
       "check": "bench:bars.load[0].values[0].value",
       "label": {
-        "hu": "Az első modellrajzolás, Astro + OGL",
+        "hu": "A modell első kirajzolása, Astro + OGL",
         "en": "First model draw, Astro + OGL"
       }
     },
@@ -466,7 +466,7 @@
       "source": "docs/benchmarks/3d-scroll.md",
       "check": "bench:bars.load[0].values[1].value",
       "label": {
-        "hu": "Az első modellrajzolás, Next.js + R3F",
+        "hu": "A modell első kirajzolása, Next.js + R3F",
         "en": "First model draw, Next.js + R3F"
       }
     },
@@ -644,7 +644,7 @@
       "source": "docs/benchmarks/3d-scroll.md",
       "check": "bench:scroll.rows[1][1]",
       "label": {
-        "hu": "Képkockák közti idő, 95. percentilis, natív sebességgel – Astro + OGL",
+        "hu": "Képkockák közti idő, 95. percentilis, natív sebességgel, Astro + OGL",
         "en": "95th-percentile frame interval, native speed, Astro + OGL"
       }
     },
@@ -656,7 +656,7 @@
       "source": "docs/benchmarks/3d-scroll.md",
       "check": "bench:scroll.rows[1][2]",
       "label": {
-        "hu": "Képkockák közti idő, 95. percentilis, natív sebességgel – Next.js + R3F",
+        "hu": "Képkockák közti idő, 95. percentilis, natív sebességgel, Next.js + R3F",
         "en": "95th-percentile frame interval, native speed, Next.js + R3F"
       }
     },
@@ -668,7 +668,7 @@
       "source": "docs/benchmarks/3d-scroll.md",
       "check": "bench:scroll.rows[1][3]",
       "label": {
-        "hu": "Képkockák közti idő, 95. percentilis, 4× lassított CPU-val – Astro + OGL",
+        "hu": "Képkockák közti idő, 95. percentilis, 4× lassított CPU-val, Astro + OGL",
         "en": "95th-percentile frame interval, 4× CPU slowdown, Astro + OGL"
       }
     },
@@ -680,7 +680,7 @@
       "source": "docs/benchmarks/3d-scroll.md",
       "check": "bench:scroll.rows[1][4]",
       "label": {
-        "hu": "Képkockák közti idő, 95. percentilis, 4× lassított CPU-val – Next.js + R3F",
+        "hu": "Képkockák közti idő, 95. percentilis, 4× lassított CPU-val, Next.js + R3F",
         "en": "95th-percentile frame interval, 4× CPU slowdown, Next.js + R3F"
       }
     },
@@ -877,7 +877,7 @@
       "source": "templates/2-astro-vanilla/tests/fixtures/cases.ts",
       "check": "count:fixtures",
       "label": {
-        "hu": "Fixture-ök, amelyek bizonyítják, hogy egy ellenőrzés elbukik",
+        "hu": "Fixture, amin egy ellenőrzés bizonyítottan elbukik",
         "en": "Fixtures that prove a check fails"
       }
     },
@@ -888,7 +888,7 @@
       "source": "templates/2-astro-vanilla/lib/routes.ts",
       "check": "count:routes",
       "label": {
-        "hu": "A build által közzétett oldalak, mindkét nyelven",
+        "hu": "Ennyi oldalt készít a build a két nyelven",
         "en": "Pages the build publishes, both languages"
       }
     },

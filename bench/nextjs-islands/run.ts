@@ -1,8 +1,8 @@
 // bun run.ts: the planner and a text page of 3-astro-react-islands, built with Astro and again with Next.js.
-// Same React parts, styles, words and data: they are copied from the template first. Writes results.json.
+// Same React parts, styles, words and data: they are copied from the template first. Only the English pages count. Writes results.json.
 // Every file is compressed by us in the same way. Photos are left out, they are the same on both sides.
 import { chromium, type Page } from "@playwright/test";
-import { cpSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { brotliCompressSync } from "node:zlib";
 
@@ -13,6 +13,8 @@ rmSync(copy, { recursive: true, force: true });
 mkdirSync(join(here, "public/photos"), { recursive: true });
 for (const [from, to] of [
   ["src/features/plan", "plan"],
+  ["src/i18n/en.ts", "../i18n/en.ts"],
+  ["src/i18n/format.ts", "../i18n/format.ts"],
   ["src/styles", "."],
   ["src/data/tools.json", "tools.json"],
   ["src/assets/photos", "../public/photos"],
@@ -45,7 +47,7 @@ const serve = (dist: string) =>
 const apps = { Astro: serve(join(template, "dist")), "Next.js": serve(join(here, "out")) };
 const kb = (n: number) => Math.round(n / 102.4) / 10;
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: existsSync(chromium.executablePath()) ? undefined : "chrome" });
 async function measure(origin: string, path: string, use: (page: Page) => Promise<void>) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errors: string[] = [];
@@ -94,5 +96,5 @@ for (const server of Object.values(apps)) server.stop(true);
 const version = async (dir: string, name: string) => (await Bun.file(join(dir, "node_modules", name, "package.json")).json()).version;
 await Bun.write(
   join(here, "results.json"),
-  `${JSON.stringify({ measured: new Date().toISOString().slice(0, 10), versions: { astro: await version(template, "astro"), next: await version(here, "next"), react: await version(here, "react") }, weight }, null, 2)}\n`,
+  `${JSON.stringify({ measured: new Date().toLocaleDateString("sv-SE"), versions: { astro: await version(template, "astro"), next: await version(here, "next"), react: await version(here, "react") }, weight }, null, 2)}\n`,
 );

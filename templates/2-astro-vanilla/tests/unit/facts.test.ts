@@ -27,6 +27,9 @@ test('resolveFact prints a decimal comma in Hungarian and a point in English; te
   assert.equal(resolveFact(c, 'x-js', 'hu').text, '5,6');
   assert.equal(resolveFact(c, 'x-js', 'en').text, '5.6');
   assert.equal(resolveFact(c, 'range', 'hu').text, '99–100');
+  const rounded = withFacts([{ ...fact, text: '43.9' }]);
+  assert.equal(resolveFact(rounded, 'x-js', 'hu').text, '43,9');
+  assert.equal(resolveFact(rounded, 'x-js', 'en').text, '43.9');
   assert.equal(resolveFact(c, 'range', 'hu').unit, '');
   assert.throws(() => resolveFact(c, 'nope', 'en'), /Unknown fact/);
   assert.equal(formatNumber(1760.2, 'en'), '1,760.2');

@@ -6,7 +6,7 @@ What we learned, what we decided because of it, and what each release changed. W
 | --- | --- | --- |
 | [releases](releases.md) | See each version with its numbers, and the research behind it | 2026-12-23 |
 | [decisions](decisions.md) | Know why something is the way it is, before changing it | 2026-12-22 |
-| [stacks](topics/stacks.md) | Compare frameworks and pick one | 2026-12-22 |
+| [stacks](topics/stacks.md) | Compare frameworks and pick one | 2026-12-23 |
 | [fast-checks](topics/fast-checks.md) | Make tests and pipelines faster | 2026-12-22 |
 | [hosting-security](topics/hosting-security.md) | Host on a platform or a server, safely | 2026-12-22 |
 | [agent-files](topics/agent-files.md) | Write files agents read: AGENTS.md, skills, DESIGN.md, this wiki | 2026-12-22 |

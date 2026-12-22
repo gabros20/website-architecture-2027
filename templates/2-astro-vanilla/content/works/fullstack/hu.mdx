@@ -1,35 +1,35 @@
 ---
 slug: full-stack-framework
 title: "Full-stack framework"
-summary: "5. fok. A Next.js, a SvelteKit, a Nuxt és a hasonlók. Minden kérést a szerver renderel, vannak fiókok és adatbázis. Élő adatokat mutató nyilvános oldalakhoz."
+summary: "5. fok. A Next.js, a SvelteKit, a Nuxt és társaik. Minden kérést a szerver renderel, vannak fiókok és adatbázis. Élő adatot mutató nyilvános oldalakhoz."
 seo:
-  description: "A komplexitási létra 5. foka: full-stack framework. Mit kapsz tőle, mennyit fizet érte minden oldal, és mit mértünk a Next.js-szel."
+  description: "A létra 5. foka a full-stack framework. Mit tud, mennyit fizet érte minden egyes oldal, és mit mértünk a Next.js-szel."
 ---
 
-## Mit kapsz
+## Mit tud?
 
-Szervert, amely minden kérésre lerendereli az oldalt. Tudja, ki van bejelentkezve, és adatbázisba is ír.
+Kapsz egy szervert, ami minden kérésre lerendereli az oldalt, tudja, ki van bejelentkezve, és adatbázisba is ír.
 
-## Mi az ára
+## Mibe kerül?
 
-A framework és a routere minden oldalon betöltődik. A Next.js-es tesztoldalunk brotli után 114 KB JavaScriptet küldött csak a frameworkből. Kicsomagolva ez 449 KB, és a böngészőnek mind fel kell dolgoznia, mielőtt a saját kódunk egyáltalán elindulna.
+A framework és a routere minden oldalon betöltődik. A Next.js-es tesztoldalunk brotli után 114 KB JavaScriptet küldött csak a frameworkből. Ezt a böngészőnek 449 KB-ként kell feldolgoznia, mielőtt a saját kódunk egyáltalán elindulna.
 
-Ugyanazt a görgetésre forduló 3D-s szekciót is lemértük. Next.js-ben, React Three Fiberrel 367,5 KiB JavaScriptet vitt át, ezen a stacken 43,9 KiB-ot. Az első 3D-s képkocka ott 802 ms-nál jelent meg, itt 148 ms-nál. A görgetés mindkét változatban egyformán sima volt.
+Ugyanazt a görgetésre forgó 3D-s szekciót is lemértük. Next.js-ben, React Three Fiberrel 367,5 KiB JavaScriptet vitt át, ezen a stacken 43,9 KiB-ot. Az első 3D-s kép ott 802 ms-nál jelent meg, itt 148 ms-nál. Görgetni mindkettőt ugyanolyan simán lehetett.
 
-## Mikor válaszd
+## Neked való?
 
-Vannak felhasználói fiókok, fizetési folyamat, vagy nyilvános oldalak, amelyek élő adatot mutatnak.
+Igen, ha vannak felhasználói fiókok, fizetés, vagy élő adatot mutató nyilvános oldalak.
 
-## Mikor lépj tovább
+## És ha kinövöd?
 
-Ez a csúcs, innen nincs feljebb. Lépj vissza egy fokot, ha kiderül, hogy egy oldalnak nem kell a framework: a tartalma és a kit vele marad.
+Innen nincs feljebb. Ha kiderül, hogy egy oldalnak nem kell a framework, lépj vissza, a tartalma és a kit vele marad.
 
-## Mit viszel tovább
+## Mit viszel magaddal?
 
-Mindent, ami a `src/` mappán kívül van: a tartalmat, a sémákat, az útvonaltérképet, a tokeneket, a CSS-t, a custom elementeket és a jeleneteket. Az Astro CSP-hashelését, képfeldolgozását és font-subsettingjét viszont pótolnod kell.
+Mindent, ami a `src/` mappán kívül van: a tartalmat, a sémákat, az útvonaltérképet, a tokeneket, a CSS-t, az elementeket és a jeleneteket. Az Astro CSP-hashelését, képfeldolgozását és font-subsettingjét viszont pótolnod kell.
 
-## Ebben a repóban
+## Hol találod?
 
-Kész sablon a `templates/5-tanstack-start-fullstack/` mappában, TanStack Starttal és Postgresszel. A legnehezebb oldala 118 KB JavaScriptet tölt le. A `bench/3d-scroll/next` pedig egy Next.js-alkalmazásban futtatja a starter székes szekcióját, változtatás nélkül.
+A kész sablon a `templates/5-tanstack-start-fullstack/` mappában van, TanStack Starttal és Postgresszel. A legnehezebb oldala 108 KB JavaScriptet tölt le. A `bench/3d-scroll/next` pedig változtatás nélkül futtatja a starter székes szekcióját egy Next.js-alkalmazásban.
 
-Források: a specifikáció A függeléke, a `docs/benchmarks/3d-scroll.md` és a specifikáció „Climbing the ladder without lock-in” című fejezete.
+Forrás a specifikáció A függeléke, a `docs/benchmarks/3d-scroll.md` és a „Climbing the ladder without lock-in” fejezet.

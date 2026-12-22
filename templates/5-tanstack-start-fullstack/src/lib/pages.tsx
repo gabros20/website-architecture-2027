@@ -1,12 +1,14 @@
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { problem, useWords } from "../words/index.ts";
 
 export function MissingPage() {
+  const words = useWords();
   return (
     <div className="page section stack">
-      <h1>Nothing on this hook</h1>
-      <p className="muted">The page moved or the address has a typo.</p>
+      <h1>{words.missing.title}</h1>
+      <p className="muted">{words.missing.text}</p>
       <Link className="button main" to="/">
-        See all tools
+        {words.missing.back}
       </Link>
     </div>
   );
@@ -14,12 +16,13 @@ export function MissingPage() {
 
 export function ErrorPage({ error }: ErrorComponentProps) {
   const router = useRouter();
+  const words = useWords();
   return (
     <div className="page section stack">
-      <h1>This page did not load</h1>
-      <p className="muted">{error instanceof Error ? error.message : "Something went wrong."}</p>
+      <h1>{words.broken.title}</h1>
+      <p className="muted">{problem(words, error)}</p>
       <button className="button main" onClick={() => void router.invalidate()}>
-        Try again
+        {words.broken.again}
       </button>
     </div>
   );

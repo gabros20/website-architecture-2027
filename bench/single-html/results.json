@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "machine": "Apple M3 Pro, arm64, darwin",
   "bun": "1.5.0",
   "react": "19.3.1",
   "page": {
     "plain": {
-      "brotli": 11.1,
-      "gzip": 12.9
+      "brotli": 15.7,
+      "gzip": 18.1
     },
     "react": {
-      "brotli": 63.9,
-      "gzip": 74.4
+      "brotli": 68.3,
+      "gzip": 79.4
     }
   },
   "packages": {

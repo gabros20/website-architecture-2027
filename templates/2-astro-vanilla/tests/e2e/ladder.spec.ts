@@ -43,7 +43,7 @@ test.describe('ladder', () => {
     await expect(ladder.locator('.q:nth-child(2) .yes')).toBeChecked();
 
     // The Yes label names its result in words.
-    await expect(ladder.locator('.q:nth-child(2) label').first()).toContainText(/Framework app/);
+    await expect(ladder.locator('.q:nth-child(2) label').first()).toContainText(/Framework-alkalmazás/);
 
     // Reset clears every answer and every fill.
     await ladder.getByRole('button', { name: reset }).click();

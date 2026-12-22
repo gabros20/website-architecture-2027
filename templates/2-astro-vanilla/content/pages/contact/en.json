@@ -2,17 +2,17 @@
   "slug": "contact",
   "title": "Contact",
   "seo": {
-    "description": "How to start a site from the Paperweight starter, and where to write if you have a question about it."
+    "description": "How to start your own site with the Paperweight starter, and where to write if you have a question."
   },
-  "sourceHash": "c7507d130f63",
+  "sourceHash": "9b148dbda3e5",
   "sections": [
     {
       "type": "contact",
       "id": "contact",
-      "heading": "Start here.",
+      "heading": "Start here",
       "paragraphs": [
-        "The starter is the templates/2-astro-vanilla/ folder of the repository. You need Node 24 and pnpm 10.",
-        "Run pnpm install, then pnpm dev. Replace the files in content/ with your own."
+        "The starter is the templates/2-astro-vanilla/ folder of the repo, and you need Node 24 and pnpm 10.",
+        "Run pnpm install and then pnpm dev. After that, swap the files in content/ for your own."
       ],
       "email": "hello@paperweight.example"
     }

@@ -18,6 +18,7 @@ bun run dev                        # http://localhost:4405, with its own databas
 - Postgres through Drizzle, with migrations. Development and tests use a Postgres inside the process.
 - A catalogue, reservations that cannot be double-booked, and a personal list.
 - A new security code for the scripts of every page, a cross-site check, and no internal error in the browser.
+- English and Hungarian (`/hu/`), with `hreflang`, a sitemap in both and no extra package. `AGENTS.md` says how to add or remove one.
 - Sitemap, share tags and a health check.
 - The house design system in light and dark. Replace the brand in `DESIGN.md`.
 - Unit, database and browser tests, accessibility checks, weight limits.

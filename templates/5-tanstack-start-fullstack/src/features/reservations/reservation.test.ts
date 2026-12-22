@@ -7,9 +7,9 @@ test("a loan covers each of its days, across a month and a leap day", () => {
 });
 
 test.each([
-  [{ from: addDays(today(), -1) }, "That day has passed. Pick today or later."],
-  [{ from: addDays(today(), 400) }, "At most a year ahead."],
-  [{ days: "15" }, "14 days at most."],
+  [{ from: addDays(today(), -1) }, "past"],
+  [{ from: addDays(today(), 400) }, "tooFar"],
+  [{ days: "15" }, "maxDays"],
 ])("%p is refused with a reason", (change, reason) => {
   const result = NewReservation.safeParse({ toolId: "saw", from: today(), days: "2", ...change });
   expect(result.error?.issues[0]?.message).toBe(reason);

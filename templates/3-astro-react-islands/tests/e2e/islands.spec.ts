@@ -44,7 +44,7 @@ test("a failed reservation says so and can be sent again", async ({ page }) => {
   await page.getByLabel("Email").fill("ada@example.com");
   await page.getByLabel("Collect on").fill("2099-01-10");
   await page.getByRole("button", { name: "Reserve" }).click();
-  await expect(page.getByRole("alert")).toContainText("did not go through");
+  await expect(page.getByRole("alert")).toContainText("didn’t go through");
   await expect(page.getByRole("button", { name: "Reserve" })).toBeEnabled();
 });
 

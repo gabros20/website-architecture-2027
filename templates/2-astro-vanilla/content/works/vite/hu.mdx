@@ -1,36 +1,36 @@
 ---
 slug: html-es-vite
 title: "HTML + Vite"
-summary: "1. fok. Sima HTML-oldalak npm-csomagokkal, TypeScripttel és bundlinggal. Látványos, egyszeri oldalhoz vagy ritkán változó kis webhelyhez való."
+summary: "1. fok. Sima HTML-oldalak npm-csomagokkal, TypeScripttel és bundlinggal. Látványos egyszeri oldalhoz vagy ritkán változó kis webhelyhez való."
 seo:
-  description: "A komplexitási létra 1. foka: HTML és Vite. Jönnek az npm-csomagok, a TypeScript és a hashelt fájlnevek, frameworköt viszont továbbra sem küld."
+  description: "A létra 1. foka a HTML és a Vite. Jönnek az npm-csomagok, a TypeScript és a hashelt fájlnevek, framework továbbra sem megy ki."
 ---
 
-## Mit kapsz
+## Mit tud?
 
-Csomagkezelőt és bundlert. Könyvtárakat importálhatsz, TypeScriptben írhatsz, a fájlnevekbe pedig hash kerül.
+Kapsz hozzá csomagkezelőt és bundlert. Importálhatsz könyvtárakat, írhatsz TypeScriptben, a fájlnevekbe pedig hash kerül.
 
-## Mi az ára
+## Mibe kerül?
 
-Egy build lépés és egy `node_modules` mappa, amelyet naprakészen kell tartanod. A látogatóhoz framework továbbra sem jut el.
+Egy build lépés és egy `node_modules` mappa, amit naprakészen kell tartanod. Framework továbbra sem jut el a látogatóhoz.
 
-Ezen a fokon még nem mértünk oldalt ebben a repóban. Az itt látható számok a 0., a 2. és az 5. fokról szólnak.
+A sablon füzettervezőjét kétszer is megépítettük. Sima TypeScriptben 1,4 KB JavaScriptet küld, Reacttel 57,6 KB-ot.
 
-## Mikor válaszd
+## Neked való?
 
-- Látványos, egyszeri oldalt építesz: WebGL-es termékbemutatót, konfigurátort.
-- Nagyjából öt oldalad van, egy nyelven, és ritkán változnak.
+- Igen, ha látványos egyszeri oldalt építesz, például WebGL-es termékbemutatót vagy konfigurátort.
+- Igen, ha nagyjából öt oldalad van egy nyelven, és ritkán változnak.
 
-## Mikor lépj tovább
+## És ha kinövöd?
 
-Amikor megjön a második nyelv, vagy elkészül az ötödik hasonló oldal. Onnantól a közös részek kézi másolgatása már nem olcsó. Ilyenkor jön a 2. fok.
+Amikor megjön az ötödik hasonló oldal vagy a sok fordítandó szöveg, már nem éri meg kézzel másolgatni. Ilyenkor jön a 2. fok.
 
-## Mit viszel tovább
+## Mit viszel magaddal?
 
-Az egész kitet. Az oldalaidból pedig az első layoutok lesznek.
+Az egész kitet, az oldalaidból pedig az első layoutok lesznek.
 
-## Ebben a repóban
+## Hol találod?
 
-Kész sablon a `templates/1-vite-vanilla/` mappában. Három oldal közös fejléccel és lábléccel, oldalanként 1 KB JavaScripttel.
+A kész sablon a `templates/1-vite-vanilla/` mappában van. Három oldal osztozik egy fejlécen és egy láblécen, magyarul és angolul.
 
-Forrás: a specifikáció „Choosing a setup: the complexity ladder” című fejezete.
+Forrás a specifikáció „Choosing a setup: the complexity ladder” fejezete.

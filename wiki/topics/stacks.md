@@ -1,6 +1,6 @@
 ---
 title: Choosing a stack
-updated: 2026-12-22
+updated: 2026-12-23
 review: 2027-06-22
 ---
 
@@ -11,11 +11,11 @@ review: 2027-06-22
 | Stone | JavaScript a visitor gets | Runs a server | Climb when |
 | --- | --- | --- | --- |
 | `0-single-html` | what you write | no | the file gets hard to work in, or you need a package |
-| `1-vite-vanilla` | what you write | no | many pages of one kind, or a second language |
+| `1-vite-vanilla` | what you write | no | many pages of one kind, or a lot to translate |
 | `2-astro-vanilla` | what you write | no | a part has state that is hard to do by hand |
-| `3-astro-react-islands` | 59 KB, only on pages with a React part | no | most of it is behind a login |
-| `4-react-spa` | 109 KB | no, it uses an API | it needs its own accounts and data |
-| `5-tanstack-start-fullstack` | 118 KB | yes | |
+| `3-astro-react-islands` | 60 KB, only on pages with a React part | no | most of it is behind a login |
+| `4-react-spa` | 99 KB | no, it uses an API | it needs its own accounts and data |
+| `5-tanstack-start-fullstack` | 108 KB | yes | |
 
 Weights are compressed and measured in our templates.
 
@@ -25,8 +25,8 @@ Weights are compressed and measured in our templates.
 | --- | --- | --- |
 | List pages a second (reported, S5) | 637 | 220 |
 | JavaScript in a small app (reported, S6) | 109 KB | 135 KB |
-| JavaScript, our app built twice (measured) | 103 KB | 185 KB |
-| Requests to open the list page (measured) | 11 | 28 |
+| JavaScript, our app built twice (measured) | 106 KB | 185 KB |
+| Requests to open the list page (measured) | 12 | 29 |
 | Hosting | Bun, Node, Vercel, Cloudflare from one build | best on Vercel, elsewhere with extra work |
 | Community | smaller, younger | largest |
 

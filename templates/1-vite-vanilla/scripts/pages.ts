@@ -1,24 +1,69 @@
 // The two things plain HTML lacks when a site has a few pages:
 //   <!-- include header -->   inserts src/partials/header.html and marks the current page in its links
+//   {{booklet.title}}         a word from src/words/, in the language of the address
+//   <!-- page booklet/index.html -->   the whole file of hu/booklet/index.html: the same page, with Hungarian words
 //   <!-- code src/lib/x.ts | export function y -->   quotes code from a file, from that line to the next empty one
-//   canonical, share tags, sitemap.xml and robots.txt, from SITE_URL and each page's own title and description
+//   canonical, hreflang, share tags, sitemap.xml and robots.txt, from SITE_URL and each page's own title and description
 import { join } from "node:path";
 import type { Plugin } from "vite";
+import { languages, words, type Lang } from "../src/words/index.ts";
 
 const root = join(import.meta.dirname, "..");
-const address = (file: string) => `/${file.replace(/(^|\/)index\.html$/, "").replace(/\.html$/, "")}`;
+/** hu/booklet/index.html is the page /booklet in the language hu. English has no folder of its own. */
+function read(file: string): { lang: Lang; page: string } {
+  const lang = languages.find((l) => l !== "en" && file.startsWith(`${l}/`)) ?? "en";
+  const rest = lang === "en" ? file : file.slice(lang.length + 1);
+  return { lang, page: `/${rest.replace(/(^|\/)index\.html$/, "").replace(/\.html$/, "")}` };
+}
+
+const prefix = (lang: Lang) => (lang === "en" ? "" : `/${lang}`);
+// The start page of a language is /hu, without a slash: the hosts drop a slash at the end (/hu/ leads there).
+const address = (lang: Lang, page: string) => (page === "/" ? prefix(lang) || "/" : prefix(lang) + page);
+
+/** Puts the words of one language into a page. */
+export function fill(html: string, lang: Lang, page = "/booklet"): string {
+  const other = languages[(languages.indexOf(lang) + 1) % languages.length]!;
+  const all: Record<string, string> = {
+    ...words[lang],
+    lang,
+    at: prefix(lang),
+    home: address(lang, "/"),
+    "other.lang": other,
+    "other.name": words[other].name,
+    // A 404 has no twin worth visiting, so its switch leads to the other start page.
+    "other.url": address(other, page === "/404" ? "/" : page),
+  };
+  return html.replace(/\{\{([\w.]+)\}\}/g, (_, key: string) => {
+    const word = all[key];
+    if (word === undefined) throw new Error(`${page} asks for "${key}", which src/words/ does not have`);
+    return word;
+  });
+}
 
 export function pages({ site, files }: { site: string; files: string[] }): Plugin {
   return {
     name: "pages",
+    // In dev, /booklet and /hu answer without a slash at the end, as they do on a host.
+    configureServer(server) {
+      server.middlewares.use((request, _response, next) => {
+        const [path = "", query] = request.url!.split("?");
+        if (files.includes(`${path.slice(1)}/index.html`)) request.url = query ? `${path}/?${query}` : `${path}/`;
+        next();
+      });
+    },
     transformIndexHtml: {
       order: "pre",
       async handler(html, { path }) {
-        const url = address(path.slice(1));
-        for (const [mark, name] of html.matchAll(/<!-- include ([\w-]+) -->/g)) {
-          const part = await Bun.file(join(root, `src/partials/${name}.html`)).text();
-          html = html.replace(mark, part.replaceAll(`href="${url}"`, `href="${url}" aria-current="page"`));
-        }
+        const { lang, page } = read(path.slice(1));
+        const url = address(lang, page);
+        const stub = /<!-- page (\S+) -->/.exec(html)?.[1];
+        if (stub) html = await Bun.file(join(root, stub)).text();
+        for (const [mark, name] of html.matchAll(/<!-- include ([\w-]+) -->/g))
+          html = html.replace(mark, await Bun.file(join(root, `src/partials/${name}.html`)).text());
+        // The words go in before the quoted code, so the code on the page shows the file as it is written.
+        html = fill(html, lang, page);
+        // The language switch names another address, so it is never the current one.
+        html = html.replaceAll(`href="${url}"`, (link) => `${link} aria-current="page"`);
         for (const [mark, file, from] of html.matchAll(/<!-- code (\S+) \| (.+?) -->/g)) {
           const text = await Bun.file(join(root, file!)).text();
           const found = text.indexOf(from!);
@@ -34,10 +79,15 @@ export function pages({ site, files }: { site: string; files: string[] }): Plugi
         const title = pick(/<title>(.*?)<\/title>/);
         const description = pick(/name="description"\s+content="(.*?)"/);
         if (!title || !description) throw new Error(`${path} needs a <title> and a meta description`);
+        const alternates = languages
+          .map((l) => `<link rel="alternate" hreflang="${l}" href="${site}${address(l, page)}">`)
+          .concat(`<link rel="alternate" hreflang="x-default" href="${site}${address("en", page)}">`)
+          .join("\n    ");
         const share =
-          url === "/404"
+          page === "/404"
             ? `<meta name="robots" content="noindex">`
             : `<link rel="canonical" href="${site}${url}">
+    ${alternates}
     <meta property="og:type" content="website">
     <meta property="og:url" content="${site}${url}">
     <meta property="og:title" content="${title}">
@@ -49,8 +99,9 @@ export function pages({ site, files }: { site: string; files: string[] }): Plugi
     },
     generateBundle() {
       const urls = files
-        .map(address)
-        .filter((u) => u !== "/404")
+        .map(read)
+        .filter(({ page }) => page !== "/404")
+        .map(({ lang, page }) => address(lang, page))
         .sort();
       this.emitFile({
         type: "asset",

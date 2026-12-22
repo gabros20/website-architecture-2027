@@ -2,41 +2,41 @@
   "slug": "effects",
   "title": "Effects",
   "seo": {
-    "description": "Shaders, 3D and pinned scrolling on a page that starts as plain HTML. Change the effects and watch, frame by frame, how your device copes."
+    "description": "Shaders, 3D and a pinned scroll section on a page that starts as plain HTML. Push the effects and watch how your device copes."
   },
-  "sourceHash": "0aa0072fa28f",
+  "sourceHash": "6ae05624bc8b",
   "sections": [
     {
       "type": "text",
       "id": "intro",
       "heading": "Effects",
       "paragraphs": [
-        "Shaders, 3D and pinned scrolling on a page that starts as plain HTML. Change them and watch the graph. Your own browser draws it."
+        "This page starts as plain HTML, and then come the shaders, the 3D and the pinned scrolling. Push them around and watch the graph, which your own browser draws."
       ]
     },
     {
       "type": "lab",
       "id": "shaders",
       "heading": "One photo, three effects",
-      "intro": "Pick an effect, then push it. At 64× the page draws every frame sixty-four times. A tall red bar is a late frame.",
+      "intro": "Pick an effect, then lean on it. At 64× it draws every frame sixty-four times, and when a frame doesn’t fit in time you’ll see a tall red bar.",
       "media": "poster-wall",
       "effects": [
         {
           "scene": "fluted-glass",
           "title": "Glass",
-          "text": "The photo behind ribbed glass. Scroll and the ribs start to slide. The picture clears under your pointer.",
+          "text": "The photo sits behind ribbed glass. Scroll and the ribs start to move, and the picture clears under your pointer.",
           "fact": "scene-glass"
         },
         {
           "scene": "halftone-print",
           "title": "Print",
-          "text": "The photo splits into four inks, like a poster. Under your pointer you see the original.",
+          "text": "The photo splits into four inks, like a poster. Under your pointer you get the original back.",
           "fact": "scene-halftone"
         },
         {
           "scene": "dither-develop",
           "title": "Dither",
-          "text": "Three colours in small squares. As you scroll, it turns back into a photo from the top down.",
+          "text": "Small squares in three colours. As you scroll, they turn back into a photo from the top down.",
           "fact": "scene-dither"
         }
       ]
@@ -45,7 +45,7 @@
       "type": "turntable",
       "id": "chair",
       "heading": "A chair in 3D",
-      "caption": "Scroll to turn it. 6,002 triangles, one texture, one draw call",
+      "caption": "Scroll and it turns. 6,002 triangles, one texture, one draw call",
       "alt": "A lounge chair in bent walnut plywood with a swept back and splayed runners, on a plain studio plate.",
       "meter": true,
       "frames": true
@@ -55,7 +55,7 @@
       "id": "nextjs",
       "heading": "The same chair in Next.js",
       "paragraphs": [
-        "We also built the chair in Next.js with React Three Fiber, and measured both on the same computer."
+        "We built the chair in Next.js with React Three Fiber as well, and measured the two on the same computer."
       ],
       "more": {
         "route": "page:benchmarks",
@@ -70,22 +70,22 @@
         {
           "media": "chair-catalogue",
           "title": "The section stops",
-          "text": "The page keeps scrolling. CSS holds the section in place."
+          "text": "The page keeps scrolling while CSS holds the section in place."
         },
         {
           "media": "oil-labels",
           "title": "The browser moves the pictures",
-          "text": "The scroll position sets where they are, with a CSS animation. No JavaScript runs to move them."
+          "text": "The scroll position says where they are, through a CSS animation. No JavaScript runs for it."
         },
         {
           "media": "record-sleeve",
           "title": "Only their position changes",
-          "text": "Each picture slides on its own layer, so the browser has no layout to work out again."
+          "text": "Each picture slides on its own layer, so the browser doesn’t have to work out the layout again."
         },
         {
           "media": "paper-stack",
           "title": "Then it lets go",
-          "text": "The row slows down, stops, and the page carries on."
+          "text": "The row slows down and stops, and the page carries on."
         }
       ],
       "frames": true
@@ -97,12 +97,12 @@
       "rows": [
         {
           "term": "HTML first",
-          "text": "The text and the photo arrive first. The code for the shaders and the 3D downloads when you get close to them.",
+          "text": "The text and the photo get there first. The code for the shaders and the 3D downloads when you get close.",
           "ref": "templates/2-astro-vanilla/elements/site-scene.js"
         },
         {
           "term": "One effect at a time",
-          "text": "Only one scene moves at any moment. A scene that leaves the screen stops.",
+          "text": "Only one scene moves at a time. A scene that leaves the screen stops.",
           "ref": "templates/2-astro-vanilla/elements/site-scene.js"
         },
         {
@@ -117,7 +117,7 @@
         },
         {
           "term": "Less motion if you asked for it",
-          "text": "If your system is set to reduced motion, effects don’t start by themselves and the pictures stay where they are.",
+          "text": "If you asked your system for reduced motion, effects don’t start on their own and the pictures stay put.",
           "ref": "templates/2-astro-vanilla/motion/reduced.js"
         }
       ]

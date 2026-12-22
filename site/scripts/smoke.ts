@@ -3,31 +3,50 @@
 import pkg from "../package.json";
 
 const index = (process.argv[2] ?? "https://website-architecture-2027.vercel.app").replace(/\/$/, "");
-const TITLES: Record<string, string> = {
-  "/": "Web templates",
-  "/single-html": "Single HTML file",
-  "/vite": "Vite + vanilla TypeScript",
-  "/astro": "Paperweight",
-  "/astro-react": "Astro + React islands",
-  "/react-app": "React app",
-  "/full-stack": "Full-stack React",
-  "/hu/": "Paperweight",
-  "/en/effects/": "Paperweight",
+const moved: Record<string, string> = pkg.config.hosting.redirects;
+/** What has to answer at an address: a part of its title, its language, and whether it is a page of the index. */
+const EXPECT: Record<string, { title?: string; lang?: string; here?: true }> = {
+  "/": { title: "Web templates", lang: "en", here: true },
+  "/hu": { title: "Websablonok", lang: "hu", here: true },
+  "/hu/": { title: "Websablonok", lang: "hu", here: true },
+  "/single-html": { title: "Single HTML file" },
+  "/vite": { title: "Vite + vanilla TypeScript" },
+  "/astro": { title: "Paperweight" },
+  "/astro-react": { title: "Astro + React islands" },
+  "/react-app": { title: "React app" },
+  "/full-stack": { title: "Full-stack React" },
+  "/en/effects/": { title: "Paperweight" },
+  "/hu/letra/": { title: "Paperweight", lang: "hu" },
+  "/hu/effektek/": { title: "Paperweight", lang: "hu" },
+  "/hu/mukodes/": { title: "Paperweight", lang: "hu" },
+  "/hu/meresek/": { title: "Paperweight", lang: "hu" },
+  "/hu/kapcsolat/": { title: "Paperweight", lang: "hu" },
 };
+// The Hungarian side of each demo. A demo with ?lang=hu changes its language in the browser, so only the address is checked.
+for (const [from, to] of Object.entries(moved))
+  if (from.startsWith("/hu/") && !from.includes("*") && /\/hu\/$|\?lang=hu$/.test(to))
+    EXPECT[from] ??= to.endsWith("?lang=hu") ? {} : { lang: "hu" };
 const NEEDS = ["content-security-policy", "strict-transport-security", "x-content-type-options", "referrer-policy"];
-const missing = Object.keys(pkg.config.hosting.redirects).filter((from) => !from.includes("*") && !(from in TITLES) && !Object.keys(TITLES).some((path) => path.startsWith(`${from}/`)));
-if (missing.length) console.warn(`! no title known for ${missing.join(", ")}`);
+// "/hu/munkak" is the older name of "/hu/letra". It is still forwarded, but the demo has no page there to check.
+const missing = Object.keys(moved).filter((from) => !from.includes("*") && from !== "/hu/munkak" && !(from in EXPECT) && !Object.keys(EXPECT).some((path) => path.startsWith(`${from}/`)));
+if (missing.length) console.warn(`! nothing expected for ${missing.join(", ")}`);
 
 const problems = await Promise.all(
-  Object.entries(TITLES).map(async ([path, title]) => {
+  Object.entries(EXPECT).map(async ([path, want]) => {
     const page = await fetch(index + path).catch((error: Error) => error);
     if (page instanceof Error) return `${path}: ${page.message}`;
-    const found = /<title[^>]*>(.*?)<\/title>/s.exec(await page.text())?.[1] ?? "no title";
+    const text = await page.text();
+    const title = /<title[^>]*>(.*?)<\/title>/s.exec(text)?.[1] ?? "no title";
+    const lang = /<html[^>]*\slang="([^"]*)"/.exec(text)?.[1] ?? "none";
     const without = NEEDS.filter((header) => !page.headers.get(header));
+    const here = new URL(page.url).origin === new URL(index).origin;
     const wrong = [
       page.status !== 200 && `status ${page.status}`,
-      !found.includes(title) && `title "${found}"`,
-      path !== "/" && new URL(page.url).origin === index && "stays on the index",
+      want.title && !title.includes(want.title) && `title "${title}"`,
+      want.lang && !lang.startsWith(want.lang) && `lang "${lang}"`,
+      want.here && !here && "leaves the index",
+      !want.here && here && "stays on the index",
+      moved[path]?.includes("?lang=hu") && !page.url.includes("lang=hu") && "lost ?lang=hu",
       without.length > 0 && `without ${without.join(", ")}`,
     ].filter(Boolean);
     console.log(`${wrong.length ? "✖" : "✔"} ${path} → ${page.url}  ${wrong.join(", ")}`);

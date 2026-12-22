@@ -2,7 +2,7 @@
   "slug": "meresek",
   "title": "Mérések",
   "seo": {
-    "description": "Az oldal összes száma forrással, módszerrel és korlátokkal: oldalsúly, Lighthouse, ugyanaz az oldal háromféleképpen megépítve és a 3D-s görgetéses mérés."
+    "description": "A webhely mért számai forrással, módszerrel és korlátokkal: oldalsúly, Lighthouse, egy oldal háromféleképpen és a 3D-s görgetés mérése."
   },
   "sections": [
     {
@@ -10,14 +10,14 @@
       "id": "intro",
       "heading": "Mérések",
       "paragraphs": [
-        "Az oldal minden száma, a forrásfájljával, a mérés módjával és a korlátaival együtt. A laborban mért számokat „labor” címke jelöli. Az élő számokat a te böngésződ méri."
+        "Itt minden mért számot megtalálsz a forrásfájljával, a módszerrel és a korlátaival együtt. A laborban mérteket „labor” címke jelöli, az élő számokat pedig a te böngésződ méri."
       ]
     },
     {
       "type": "figures",
       "id": "templates",
       "heading": "A starter sablonjai",
-      "note": "Szimulált mobil, öt Lighthouse-futás mediánja, brotlival tömörítve, ahogy egy CDN is kiszolgálná.",
+      "note": "Szimulált mobil, öt Lighthouse-futás mediánja, brotlival tömörítve, ahogy egy CDN is küldené.",
       "items": [
         {
           "label": "Kezdőlap, JavaScript",
@@ -64,7 +64,7 @@
       "type": "compare",
       "id": "three-ways",
       "heading": "Ugyanaz az oldal háromféleképpen",
-      "intro": "Egy esettanulmány-oldal, mindhárom változatban ugyanazzal a szöveggel, CSS-sel és menügombbal. Lighthouse szimulált mobilon, három futás mediánja.",
+      "intro": "Egy esettanulmány-oldal ugyanazzal a szöveggel, CSS-sel és menügombbal. Lighthouse szimulált mobilon, három futás mediánja.",
       "series": [
         {
           "label": "Kézzel írt .html"
@@ -126,14 +126,14 @@
           ]
         }
       ],
-      "note": "A három tesztoldal nem része ennek a repositorynak. Labormérés, 2026. december 17. A módszert a specifikáció A függeléke írja le."
+      "note": "A három tesztoldal nincs benne ebben a repóban. Laborban mértük, 2026. december 17-én. A módszert a specifikáció A függeléke írja le."
     },
     {
       "type": "turntable",
       "id": "object",
-      "heading": "A tesztobjektum",
+      "heading": "Amit mértünk",
       "caption": "Egy szék: 6002 háromszög, egy textúra, egy draw call",
-      "alt": "Fotel hajlított, diófurnéros rétegelt lemezből, lendületes háttámlával és szétálló talpakkal, sima stúdióháttér előtt.",
+      "alt": "Hajlított diófa rétegelt lemezből készült fotel, ívben lendülő háttámlával és szétálló talpakkal, sima stúdióháttér előtt.",
       "meter": true
     },
     {
@@ -255,26 +255,26 @@
     {
       "type": "ledger",
       "id": "fair",
-      "heading": "Ahol a Next.js ugyanolyan jó vagy jobb volt",
+      "heading": "Miben volt ugyanolyan jó vagy jobb a Next.js?",
       "rows": [
         {
           "term": "Kérések",
-          "text": "14 kérés, az Astro 16-jával szemben.",
+          "text": "14 kérés az Astro 16 kérésével szemben.",
           "ref": "docs/benchmarks/3d-scroll.md"
         },
         {
           "term": "FCP",
-          "text": "Ugyanannyi: mobilon 751 ms.",
+          "text": "Ugyanannyi, mobilon 751 ms.",
           "ref": "docs/benchmarks/3d-scroll.md"
         },
         {
           "term": "Szórás a futások között",
-          "text": "Az LCP futásról futásra 0,5 ms-on belül maradt, az Astrónál 374,7 ms volt a szórás. A poszter jóval azelőtt kirajzolódhat, hogy a modell elkészülne.",
+          "text": "Az LCP futásról futásra 0,5 ms-on belül maradt, az Astrónál 374,7 ms volt a szórás. A poszter jóval azelőtt megjelenhet, hogy a modell elkészülne.",
           "ref": "docs/benchmarks/3d-scroll.md"
         },
         {
           "term": "Képkockaütem",
-          "text": "Ugyanaz: 16,7 ms a 95. percentilisen, natív sebességen és 4× CPU-lassítással is.",
+          "text": "Ugyanaz, 16,7 ms a 95. percentilisen, natív sebességen és 4× CPU-lassítással is.",
           "ref": "docs/benchmarks/3d-scroll.md"
         }
       ]
@@ -282,7 +282,7 @@
     {
       "type": "ledger",
       "id": "libraries",
-      "heading": "Mennyit nyomnak a könyvtárak",
+      "heading": "Mennyit nyomnak a könyvtárak?",
       "intro": "Brotlival tömörítve.",
       "rows": [
         {
@@ -338,16 +338,16 @@
         },
         {
           "term": "Egyetlen asztali GPU",
-          "text": "Valódi telefonokon nem mértünk, terepi adatunk nincs."
+          "text": "Valódi telefonon nem mértünk, és terepi adatunk sincs."
         },
         {
           "term": "Öt futás",
-          "text": "Ezt az egy mérést írják le, nem a valós használatot.",
+          "text": "Ezt a mérést írják le, nem a valós használatot.",
           "ref": "bench/3d-scroll/results/"
         },
         {
           "term": "Kis különbségek",
-          "text": "Az egy 60 Hz-es képfrissítés körüli eltérések zajnak számítanak."
+          "text": "Ami egy 60 Hz-es képfrissítés körül van, az zaj."
         }
       ]
     },

@@ -1,8 +1,12 @@
-/** A problem the visitor can do something about. Its message is shown as it is. */
-export class Expected extends Error {}
+import type { Problem } from "../words/index.ts";
 
-/** What may leave the server: redirects and Expected problems as they are, a plain sentence for everything else. */
+/** A problem the visitor can do something about. It carries a code, and the page says it in its own language. */
+export class Expected extends Error {
+  constructor(readonly code: Problem) {
+    super(code);
+  }
+}
+
+/** What may leave the server: redirects and Expected problems as they are, the code "internal" for everything else. */
 export const forVisitors = (error: unknown) =>
-  !(error instanceof Error) || error instanceof Expected
-    ? error
-    : new Error("Something went wrong on our side. Try again in a moment.");
+  !(error instanceof Error) || error instanceof Expected ? error : new Error("internal");

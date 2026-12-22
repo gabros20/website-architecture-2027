@@ -1,7 +1,7 @@
 {
   "note": {
-    "hu": "Paperweight. Starter statikus, agentek által szerkeszthető weboldalakhoz.",
-    "en": "Paperweight. A starter for static, agent-editable websites."
+    "hu": "Paperweight. Starter statikus webhelyekhez, amelyeket agent is tud szerkeszteni.",
+    "en": "Paperweight. A starter for static websites that agents can edit too."
   },
   "links": [
     {

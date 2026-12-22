@@ -1,39 +1,43 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { problem } from "../../lib/problem.ts";
+import { day, useWords } from "../../lib/words/index.ts";
 import { takeBack } from "./api.ts";
 import { stateOf, type Loan, type LoanState } from "./loans.ts";
 
-const label: Record<LoanState, string> = { out: "Out", late: "Late", back: "Back" };
 const tone: Record<LoanState, string> = { out: "", late: "danger", back: "success" };
 
 export function LoanTable({ loans, today }: { loans: Loan[]; today: string }) {
   const { mutateAsync } = useMutation(takeBack());
-  const [refused, setRefused] = useState("");
+  const [refused, setRefused] = useState<{ loan: Loan; error: unknown }>();
+  const words = useWords();
+  // The newest name of the machine, so that the message follows the language.
+  const name = (loan: Loan) => loans.find((now) => now.id === loan.id)?.toolName ?? loan.toolName;
 
   // Each call reports its own failure. The state of useMutation only knows about the last one.
   function back(loan: Loan) {
-    setRefused("");
-    mutateAsync(loan.id).catch((error: Error) => setRefused(`${loan.toolName} is still out. ${error.message}`));
+    setRefused(undefined);
+    mutateAsync(loan.id).catch((error: unknown) => setRefused({ loan, error }));
   }
 
   return (
     <>
       {refused && (
         <p className="notice danger" role="alert">
-          {refused}
+          {words.loans.stillOut(name(refused.loan), problem(refused.error, words.errors))}
         </p>
       )}
       {/* Focusable, so a keyboard can scroll it on a narrow screen. */}
-      <div className="scroll" role="region" aria-label="Loans" tabIndex={0}>
+      <div className="scroll" role="region" aria-label={words.loans.title} tabIndex={0}>
         <table className="table">
           <thead>
             <tr>
-              <th>Machine</th>
-              <th>Member</th>
-              <th>Due</th>
-              <th>State</th>
+              <th>{words.loans.machine}</th>
+              <th>{words.loans.member}</th>
+              <th>{words.loans.due}</th>
+              <th>{words.loans.state}</th>
               <th>
-                <span className="sr">Action</span>
+                <span className="sr">{words.loans.action}</span>
               </th>
             </tr>
           </thead>
@@ -45,15 +49,16 @@ export function LoanTable({ loans, today }: { loans: Loan[]; today: string }) {
                   <td>{loan.toolName}</td>
                   <td>{loan.member}</td>
                   <td>
-                    <time dateTime={loan.due}>{loan.due}</time>
+                    <time dateTime={loan.due}>{day(loan.due)}</time>
                   </td>
                   <td>
-                    <span className={`badge ${tone[state]}`}>{label[state]}</span>
+                    <span className={`badge ${tone[state]}`}>{words.loans.states[state]}</span>
                   </td>
                   <td className="num">
                     {state !== "back" && (
                       <button className="button" onClick={() => back(loan)}>
-                        Take back<span className="sr"> {loan.toolName}</span>
+                        {words.loans.takeBack}
+                        <span className="sr"> {loan.toolName}</span>
                       </button>
                     )}
                   </td>

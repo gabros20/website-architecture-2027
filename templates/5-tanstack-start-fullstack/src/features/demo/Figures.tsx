@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { useWords } from "../../words/index.ts";
 
 /** What this visit cost, from the browser's own records. Empty until the page has loaded. */
 export function Figures({ machines, booked }: { machines: number; booked: number }) {
+  const { figures } = useWords().home;
   const [visit, setVisit] = useState({ script: "", wait: "" });
 
   useEffect(() => {
@@ -22,10 +24,10 @@ export function Figures({ machines, booked }: { machines: number; booked: number
   return (
     <dl className="figures">
       {[
-        ["of JavaScript, measured in your browser", visit.script],
-        ["until the server answered you", visit.wait],
-        ["machines in the database", machines],
-        ["bookings from today on", booked],
+        [figures.script, visit.script],
+        [figures.wait, visit.wait],
+        [figures.machines, machines],
+        [figures.booked, booked],
       ].map(([label, value]) => (
         <div key={label}>
           <dt>{label}</dt>

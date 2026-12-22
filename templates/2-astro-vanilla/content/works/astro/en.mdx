@@ -1,41 +1,41 @@
 ---
 slug: vanilla-and-astro
 title: Vanilla + Astro
-summary: Rung 2. This site. Content files, languages, shared layouts, images and fonts, built into plain HTML with no framework in the browser.
+summary: Rung 2, and this site stands on it. Content files, languages, shared layouts, images and fonts, and the browser gets plain HTML with no framework.
 seo:
-  description: "Rung 2 of the complexity ladder, and how this site is built: content as files, Astro as a replaceable build step, plain HTML to visitors."
-sourceHash: 82795469d53f
+  description: Rung 2 of the ladder, and how this site is built. Content lives in files, Astro is a build step you can replace, and visitors get plain HTML.
+sourceHash: a0372f419e85
 ---
 
-## What it adds
+## What can it do?
 
-Content lives in files: JSON for pages, MDX for long text, one folder per item. A schema checks every file. One route map builds each page in Hungarian and English. Layouts and sections are written once.
+Content lives in files, with JSON for pages, MDX for long text and one folder per item. A schema checks every file. One route map builds each page in Hungarian and English, and you write layouts and sections once.
 
-## What it costs
+## What does it cost?
 
-For the visitor, nothing. In our test the Astro build sent 0 KB of JavaScript and 2.6 KB in total, less than the hand-written file, because it inlined the small CSS and script.
+Your visitors pay nothing. In our test the Astro build sent 2.6 KB in total, 0 KB of it JavaScript. That’s even less than the hand-written file, because it put the small CSS and script right into the page.
 
-For the team, one dependency. Astro ships major versions often. Only `src/` and `astro.config.ts` know about it, and a lint rule keeps it that way.
+Your team pays with one dependency. Astro releases major versions often, but only `src/` and `astro.config.ts` know about it, and a lint rule keeps it that way.
 
 Nothing 3D loads on this page until you press the button.
 
 <Scene id="ink-reveal" load="interaction" media="paper-stack" meter />
 
-## Use it when
+## Is it right for you?
 
-- The site has many pages of the same kind, several languages, or content that other people edit.
-- It has a few interactive parts: a filter, a calculator, a map. Custom elements handle these.
+- Yes, if you have lots of similar pages, several languages, or content that other people edit.
+- Yes, if there are a few interactive parts too, like a filter, a calculator or a map. A custom element each is enough.
 
-## Step up when
+## What if you outgrow it?
 
-A component has state too complex for a custom element, or the framework component is the thing being shown. That is rung 3, one page at a time, with a decision record.
+If a component’s state gets too complex for a custom element, or a framework component is the very thing you want to show, move to rung 3. You do it page by page, with a decision record.
 
-## What you keep when you move
+## What do you take with you?
 
-Content, schemas, the route and translation logic, tokens, CSS, elements, motion and scenes. Leaving Astro means rewriting `src/` and the config.
+The content, schemas, route and translation logic, tokens, CSS, elements, motion and scenes. If you leave Astro, you rewrite `src/` and the config.
 
-## In this repository
+## Where can you find it?
 
 Everything under `templates/2-astro-vanilla/`. This page is built from `content/works/astro/en.mdx`.
 
-Sources: spec, “Measured: the same page built three ways” and “Risks and how we handle them”.
+The source is the spec, “Measured: the same page built three ways” and “Risks and how we handle them”.

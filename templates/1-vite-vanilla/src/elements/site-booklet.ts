@@ -3,7 +3,7 @@ import { address, parse, sheetOf, sheets, type Booklet, type Side } from "../lib
 /**
  * Draws a booklet from two choices: how many pages and which paper. The page is complete without it: the partial has
  * the table for 16 pages, and this element replaces that with drawings. The choices are in the address, so a link
- * shows somebody else the same booklet.
+ * shows somebody else the same booklet. Its words come from the page too, in that page's language.
  */
 export class SiteBooklet extends HTMLElement {
   #booklet: Booklet = parse(location.search);
@@ -46,6 +46,21 @@ export class SiteBooklet extends HTMLElement {
     this.querySelector(`[data-show=${name}]`)!.textContent = text;
   }
 
+  /** A word in the page's language, from the data-attributes of the element. */
+  #word(name: string, values: Record<string, string | number> = {}) {
+    return this.dataset[name]!.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]));
+  }
+
+  /** One side of a sheet, drawn in millimetres. */
+  #drawn([left, right]: Side, side: "front" | "back", n: number) {
+    const empty = this.#word("empty");
+    const half = (page: number | null, x: number) =>
+      `<rect x="${x}" width="148.5" height="210" class="${page === null ? "none" : ""}" />` +
+      `<text x="${x + 74.25}" y="105" dy=".35em">${page ?? empty}</text>`;
+    const label = this.#word("side", { name: this.#word(side, { n }), left: left ?? empty, right: right ?? empty });
+    return `<svg viewBox="0 0 297 210" role="img" aria-label="${label}">${half(left, 0)}${half(right, 148.5)}<path d="M148.5 0v210" /></svg>`;
+  }
+
   /** Everything that depends on the number of pages or the paper. */
   #draw() {
     const { pages, paper } = this.#booklet;
@@ -64,8 +79,8 @@ export class SiteBooklet extends HTMLElement {
     this.querySelector(".sheets")!.innerHTML = all
       .map(
         (sheet, i) => `<li class="sheet ${paper}" data-on="${i}">
-          <button class="button quiet" data-sheet="${i}">Sheet ${i + 1}</button>
-          ${drawn(sheet.front, `Sheet ${i + 1}, front`)}${drawn(sheet.back, `Sheet ${i + 1}, back`)}
+          <button class="button quiet" data-sheet="${i}">${this.#word("sheet", { n: i + 1 })}</button>
+          ${this.#drawn(sheet.front, "front", i + 1)}${this.#drawn(sheet.back, "back", i + 1)}
         </li>`,
       )
       .join("");
@@ -84,7 +99,11 @@ export class SiteBooklet extends HTMLElement {
     this.querySelector(".book")!.classList.toggle("closed", open === 0);
     this.querySelector(".book")!.classList.toggle("over", open === leaves.length);
     const words =
-      open === 0 ? "The cover" : open === leaves.length ? "The back" : `Pages ${2 * open} and ${2 * open + 1}`;
+      open === 0
+        ? this.#word("cover")
+        : open === leaves.length
+          ? this.#word("end")
+          : this.#word("spread", { left: 2 * open, right: 2 * open + 1 });
     this.#show("spread", words);
     this.#input("open").setAttribute("aria-valuetext", words);
   }
@@ -105,13 +124,5 @@ function leaf(i: number, pages: number, leaves: number): string {
     `<div class="face ${where}" data-on="${sheetOf(n, pages)}">${n <= pages ? n : ""}</div>`;
   return `<div class="leaf" data-leaf="${i}" style="--i: ${i}; --from-back: ${leaves - i}">${face("front", 2 * i + 1)}${face("back", 2 * i + 2)}</div>`;
 }
-
-const half = (n: number | null, x: number) =>
-  `<rect x="${x}" width="148.5" height="210" class="${n === null ? "none" : ""}" />` +
-  `<text x="${x + 74.25}" y="105" dy=".35em">${n ?? "empty"}</text>`;
-
-/** One side of a sheet, drawn in millimetres. */
-const drawn = ([left, right]: Side, name: string) =>
-  `<svg viewBox="0 0 297 210" role="img" aria-label="${name}: ${left ?? "empty"} and ${right ?? "empty"}">${half(left, 0)}${half(right, 148.5)}<path d="M148.5 0v210" /></svg>`;
 
 customElements.define("site-booklet", SiteBooklet);

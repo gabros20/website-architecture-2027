@@ -8,6 +8,24 @@ type Side = "front" | "back";
 interface Card { title: string; date: string; time: string; place: string; note: string; host: string; paper: string; drawing: string; seed: number; side: Side; id?: number }
 type Inks = [string, string, string];
 
+// The template's own words. run.ts cuts them out of the template page and puts them before this script.
+type Text = Record<string, string>;
+type Words = Text & { papers: Text; drawings: Text; sample: Text };
+declare const WORDS: Record<string, Words>;
+const LANGS = Object.keys(WORDS);
+const remember = (code: string) => { try { localStorage.setItem("lang", code); } catch {} return code; };
+function chosen() {
+  const asked = new URLSearchParams(location.search).get("lang");
+  if (asked && LANGS.includes(asked)) return remember(asked);
+  try { const kept = localStorage.getItem("lang"); if (kept && LANGS.includes(kept)) return kept; } catch {}
+  return "en";
+}
+/* The sample invitation follows the language until you change its words. */
+function localise(card: Card, lang: string): Card {
+  const untouched = LANGS.some((code) => Object.entries(WORDS[code]!.sample).every(([name, value]) => card[name as keyof Card] === value));
+  return untouched ? { ...card, ...(WORDS[lang]!.sample as Partial<Card>) } : card;
+}
+
 const SOURCE = `<!DOCTYPE html>\n${document.documentElement.outerHTML}`;
 const start = document.getElementById("start")!;
 const START = JSON.parse(start.textContent!) as Card;
@@ -75,26 +93,28 @@ function clean(input: unknown): Card {
 }
 
 const key = `invitation-${START.id ?? "new"}`;
-function useCard() {
+function useCard(lang: string) {
   const [card, setCard] = useState(() => {
     if (location.hash.startsWith("#card=")) {
       const given = fromLink(location.hash);
       history.replaceState(null, "", location.pathname + location.search);
       if (given) return clean(given);
     }
-    try { return clean({ ...START, ...(JSON.parse(localStorage.getItem(key) ?? "{}") as object) }); } catch { return clean(START); }
+    try { return localise(clean({ ...START, ...(JSON.parse(localStorage.getItem(key) ?? "{}") as object) }), lang); } catch { return localise(clean(START), lang); }
   });
   useEffect(() => { try { localStorage.setItem(key, JSON.stringify(card)); } catch {} }, [card]);
   return [card, (change: Partial<Card>) => setCard((old) => clean({ ...old, ...change }))] as const;
 }
-const day = (date: string) => {
+const day = (date: string, locale: string) => {
   const when = new Date(`${date}T12:00`);
-  return Number.isNaN(when.getTime()) ? "" : when.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  return Number.isNaN(when.getTime()) ? "" : when.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
 };
 
 function App() {
-  const [card, set] = useCard();
-  const [said, say] = useState("Your card is saved in this browser as you type.");
+  const [lang, setLang] = useState(chosen);
+  const t = WORDS[lang]!;
+  const [card, set] = useCard(lang);
+  const [said, say] = useState<string | null>(null);
   const Drawing = DRAWINGS[card.drawing]!;
   const inks = PAPERS[card.paper]!;
   const field = (name: keyof typeof LENGTH) => ({
@@ -102,16 +122,44 @@ function App() {
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set({ [name]: e.target.value, side: name === "title" ? "front" : "back" }),
   });
   async function copy(text: string, done: string) {
-    try { await navigator.clipboard.writeText(text); say(done); } catch { say(`Copy this: ${text}`); }
+    try { await navigator.clipboard.writeText(text); say(done); } catch { say(`${t.copyThis} ${text}`); }
   }
   function save() {
     const mine = JSON.stringify({ ...card, id: Date.now() }).replace(/</g, "\\u003c");
     const file = new Blob([SOURCE.replace(start.textContent!, () => mine)], { type: "text/html" });
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: "invitation.html" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: t.fileName });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    say("Saved. The file is this page with your card in it, and it works offline.");
+    say(t.saved!);
   }
+  // The words that are in the HTML, the header's two buttons and the copy button.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = t.pageTitle!;
+    for (const [meta, name] of [["name=description", "description"], ['property="og:title"', "shareTitle"], ['property="og:description"', "shareText"]])
+      document.querySelector(`meta[${meta}]`)?.setAttribute("content", t[name!]!);
+    for (const el of document.querySelectorAll<HTMLElement>("[data-t]")) if (!el.closest("form, .stage")) el.textContent = t[el.dataset.t!]!;
+    for (const el of document.querySelectorAll<HTMLElement>("[data-t-label]")) el.setAttribute("aria-label", t[el.dataset.tLabel!]!);
+    const next = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]!, to = at("lang") as HTMLAnchorElement;
+    Object.assign(to, { textContent: WORDS[next]!.name, lang: next, hreflang: next, hidden: false });
+    to.setAttribute("href", `?lang=${next}`);
+    to.onclick = (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      remember(next);
+      try { history.replaceState(null, "", `?lang=${next}${location.hash}`); } catch {}
+      setLang(next);
+      set(localise(card, next));
+      say(null);
+    };
+    document.querySelector<HTMLElement>('[data-do="command"]')!.onclick = () => void copy("bun run new single-html my-page", t.commandCopied!);
+    document.querySelector<HTMLElement>('[data-do="theme"]')!.onclick = () => {
+      const root = document.documentElement;
+      const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      root.dataset.theme = dark ? "light" : "dark";
+      try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+    };
+  });
   useEffect(() => {
     const el = at("card");
     el.dataset.side = card.side;
@@ -124,40 +172,40 @@ function App() {
       {createPortal(<>
         <div className="face front">
           <svg viewBox="0 0 420 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><Drawing next={random(card.seed)} inks={inks} /></svg>
-          <p>{card.title || "Your headline"}</p>
+          <p>{card.title || t.headline}</p>
         </div>
         <div className="face back">
-          <p className="when">{[day(card.date), card.time].filter(Boolean).join(", ")}</p>
+          <p className="when">{[day(card.date, t.locale!), card.time].filter(Boolean).join(", ")}</p>
           <p className="where">{card.place}</p>
           <p className="note">{card.note}</p>
           <p className="host">{card.host}</p>
         </div>
       </>, at("card"))}
       {createPortal(<>
-        <button className="button" id="flip" onClick={() => set({ side: card.side === "back" ? "front" : "back" })}>Turn it over</button>
-        <button className="button" onClick={() => set({ seed: card.seed + 1, side: "front" })}>Another drawing</button>
+        <button className="button" id="flip" onClick={() => set({ side: card.side === "back" ? "front" : "back" })}>{t.flip}</button>
+        <button className="button" onClick={() => set({ seed: card.seed + 1, side: "front" })}>{t.redraw}</button>
       </>, document.querySelector(".stage .cluster")!)}
       {createPortal(<>
-        <div className="field"><label htmlFor="title">Headline</label><input {...field("title")} /></div>
+        <div className="field"><label htmlFor="title">{t.fTitle}</label><input {...field("title")} /></div>
         <div className="two">
-          <div className="field"><label htmlFor="date">Day</label><input type="date" {...field("date")} /></div>
-          <div className="field"><label htmlFor="time">Time</label><input type="time" {...field("time")} /></div>
+          <div className="field"><label htmlFor="date">{t.fDay}</label><input type="date" {...field("date")} /></div>
+          <div className="field"><label htmlFor="time">{t.fTime}</label><input type="time" {...field("time")} /></div>
         </div>
-        <div className="field"><label htmlFor="place">Place</label><input {...field("place")} /></div>
-        <div className="field"><label htmlFor="note">Message</label><textarea {...field("note")} /></div>
-        <div className="field"><label htmlFor="host">From</label><input {...field("host")} /></div>
-        <fieldset><legend>Paper</legend><div className="cluster">
-          {Object.entries(PAPERS).map(([name, [paper]]) => <button key={name} type="button" className="swatch" style={{ "--swatch": paper } as object} data-key={`p-${name}`} aria-pressed={name === card.paper} aria-label={name} onClick={() => set({ paper: name })} />)}
+        <div className="field"><label htmlFor="place">{t.fPlace}</label><input {...field("place")} /></div>
+        <div className="field"><label htmlFor="note">{t.fNote}</label><textarea {...field("note")} /></div>
+        <div className="field"><label htmlFor="host">{t.fHost}</label><input {...field("host")} /></div>
+        <fieldset><legend>{t.fPaper}</legend><div className="cluster">
+          {Object.entries(PAPERS).map(([name, [paper]]) => <button key={name} type="button" className="swatch" style={{ "--swatch": paper } as object} data-key={`p-${name}`} aria-pressed={name === card.paper} aria-label={t.papers[name]} onClick={() => set({ paper: name })} />)}
         </div></fieldset>
-        <fieldset><legend>Drawing</legend><div className="cluster">
-          {Object.keys(DRAWINGS).map((name) => <button key={name} type="button" className="button" data-key={`d-${name}`} aria-pressed={name === card.drawing} onClick={() => set({ drawing: name, side: "front" })}>{name[0]!.toUpperCase() + name.slice(1)}</button>)}
+        <fieldset><legend>{t.fDrawing}</legend><div className="cluster">
+          {Object.keys(DRAWINGS).map((name) => <button key={name} type="button" className="button" data-key={`d-${name}`} aria-pressed={name === card.drawing} onClick={() => set({ drawing: name, side: "front" })}>{t.drawings[name]}</button>)}
         </div></fieldset>
         <div className="cluster">
-          <button type="button" className="button main" onClick={() => window.print()}>Print the card</button>
-          <button type="button" className="button" onClick={() => void copy(location.href.split("#")[0] + toLink(card), "Link copied. It holds the whole card.")}>Copy a link to it</button>
-          <button type="button" className="button" onClick={save}>Save it as a file</button>
+          <button type="button" className="button main" onClick={() => window.print()}>{t.print}</button>
+          <button type="button" className="button" onClick={() => void copy(location.href.split("#")[0] + toLink(card), t.linkCopied!)}>{t.copyLink}</button>
+          <button type="button" className="button" onClick={save}>{t.saveFile}</button>
         </div>
-        <p className="small muted" role="status">{said}</p>
+        <p className="small muted" role="status">{said ?? t.said}</p>
       </>, at("form"))}
       {createPortal(JSON.stringify(card, null, 2), at("data"))}
     </>

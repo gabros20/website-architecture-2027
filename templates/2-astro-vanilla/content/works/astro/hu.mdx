@@ -1,40 +1,40 @@
 ---
 slug: vanilla-es-astro
 title: "Vanilla + Astro"
-summary: "2. fok, ezen áll ez a webhely. Tartalomfájlok, nyelvek, közös layoutok, képek és fontok, a böngészőbe pedig sima HTML jut, framework nélkül."
+summary: "2. fok, ezen áll ez a webhely is. Tartalomfájlok, több nyelv, közös layoutok, képek és fontok, a böngészőbe pedig framework nélküli, sima HTML jut."
 seo:
-  description: "A komplexitási létra 2. foka, és ez a webhely is így készül: a tartalom fájlokban él, az Astro cserélhető build lépés, a látogató sima HTML-t kap."
+  description: "A létra 2. foka, és ez a webhely is így készül. A tartalom fájlokban van, az Astro cserélhető build lépés, a látogató sima HTML-t kap."
 ---
 
-## Mit kapsz
+## Mit tud?
 
-A tartalom fájlokban él: az oldalak JSON-ban, a hosszú szövegek MDX-ben, minden elem a saját mappájában. Minden fájlt séma ellenőriz. Egyetlen útvonaltérkép alapján készül el minden oldal magyarul és angolul. A layoutokat és a szekciókat egyszer írod meg.
+A tartalom fájlokban van: az oldalak JSON-ban, a hosszú szövegek MDX-ben, elemenként külön mappában. Minden fájlt séma ellenőriz. Egy útvonaltérképből készül el minden oldal magyarul és angolul, a layoutokat és a szekciókat pedig egyszer írod meg.
 
-## Mi az ára
+## Mibe kerül?
 
-A látogatónak semmi. A mérésünkben az Astro build összesen 2,6 KB-ot küldött, ebből 0 KB JavaScriptet. Ez kevesebb, mint a kézzel írt fájlé, mert a kis CSS-t és a szkriptet közvetlenül az oldalba írta.
+A látogatónak semmibe. A mérésünkben az Astro build összesen 2,6 KB-ot küldött, ebből 0 KB JavaScriptet. Ez még a kézzel írt fájlnál is kevesebb, mert a kis CSS-t és a szkriptet beírta az oldalba.
 
-A csapatnak egy függőség. Az Astro gyakran ad ki új főverziót. Csak a `src/` és az `astro.config.ts` tud róla, és ezt a linter is őrzi.
+A csapatnak egy függőségbe kerül. Az Astro sűrűn ad ki főverziót, de csak a `src/` és az `astro.config.ts` tud róla, és ezt lint-szabály is őrzi.
 
-Ezen az oldalon a 3D-s rész csak akkor töltődik be, amikor megnyomod a gombot.
+Ezen az oldalon semmi 3D-s nem töltődik be, amíg meg nem nyomod a gombot.
 
 <Scene id="ink-reveal" load="interaction" media="paper-stack" meter />
 
-## Mikor válaszd
+## Neked való?
 
-- Sok hasonló oldalad van, több nyelven, vagy mások is szerkesztik a tartalmat.
-- Van néhány interaktív rész: szűrő, kalkulátor, térkép. Ezekhez elég egy-egy custom element.
+- Igen, ha sok hasonló oldalad van, több nyelven, vagy mások is szerkesztik a tartalmat.
+- Igen, ha van pár interaktív rész is, például szűrő, kalkulátor vagy térkép. Ezekre elég egy-egy custom element.
 
-## Mikor lépj tovább
+## És ha kinövöd?
 
-Ha egy komponens állapota túl bonyolult egy custom elementhez, vagy épp egy framework komponensét akarod bemutatni. Ez a 3. fok: oldalanként, döntési jegyzőkönyvvel.
+Ha egy komponens state-je már túl bonyolult egy custom elementhez, vagy épp egy framework komponensét akarod megmutatni, jöhet a 3. fok. Oldalanként lépsz, döntési jegyzőkönyvvel.
 
-## Mit viszel tovább
+## Mit viszel magaddal?
 
-A tartalmat, a sémákat, az útvonal- és fordítási logikát, a tokeneket, a CSS-t, a custom elementeket, a mozgást és a jeleneteket. Ha elhagyod az Astrót, a `src/` mappát és a configot kell újraírnod.
+A tartalmat, a sémákat, az útvonalak és a fordítások logikáját, a tokeneket, a CSS-t, az elementeket, a mozgást és a jeleneteket. Ha elhagyod az Astrót, a `src/` mappát és a configot kell újraírnod.
 
-## Ebben a repóban
+## Hol találod?
 
-Minden, ami a `templates/2-astro-vanilla/` alatt van. Ez az oldal a `content/works/astro/hu.mdx` fájlból készül.
+Minden, ami a `templates/2-astro-vanilla/` alatt van. Ez az oldal a `content/works/astro/hu.mdx` fájlból készült.
 
-Források: a specifikáció „Measured: the same page built three ways” és „Risks and how we handle them” című fejezete.
+Forrás a specifikáció „Measured: the same page built three ways” és „Risks and how we handle them” fejezete.

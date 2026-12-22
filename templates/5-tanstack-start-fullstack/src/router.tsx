@@ -1,25 +1,51 @@
 import { createRouter } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
+import { getRequestUrl } from "@tanstack/react-start/server";
 import { ErrorPage, MissingPage } from "./lib/pages.tsx";
 import { routeTree } from "./routeTree.gen.ts";
+import { delocalize, loadWords, localeOf, localize, type Locale, type Words } from "./words/index.ts";
 
 /** A new random value for every page. Only scripts that carry it may run. */
 const ssr = createIsomorphicFn().server(() => ({
   nonce: Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("base64"),
 }));
 
-export const getRouter = () =>
-  createRouter({
+export interface Context {
+  locale: Locale;
+  words: Words;
+}
+
+const address = createIsomorphicFn()
+  .server(() => getRequestUrl().pathname)
+  .client(() => location.pathname);
+
+export async function getRouter() {
+  // A page has one language, taken from its address. Changing it loads a new page.
+  const locale = localeOf(address());
+  return createRouter({
     routeTree,
     ssr: ssr(),
+    context: { locale, words: await loadWords(locale) } satisfies Context,
+    // The routes know "/tools". The browser shows "/hu/tools", and every Link keeps the language by itself.
+    rewrite: {
+      input: ({ url }) => {
+        url.pathname = delocalize(url.pathname);
+        return url;
+      },
+      output: ({ url }) => {
+        url.pathname = localize(url.pathname, locale);
+        return url;
+      },
+    },
     defaultPreload: "intent",
     scrollRestoration: true,
     defaultErrorComponent: ErrorPage,
     defaultNotFoundComponent: MissingPage,
   });
+}
 
 declare module "@tanstack/react-router" {
   interface Register {
-    router: ReturnType<typeof getRouter>;
+    router: Awaited<ReturnType<typeof getRouter>>;
   }
 }

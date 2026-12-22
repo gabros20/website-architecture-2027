@@ -24,11 +24,11 @@
     {
       "label": {
         "hu": "Mit ad hozzá",
-        "en": "Adds"
+        "en": "What it adds"
       },
       "value": {
-        "hu": "Semmit. Ha kell, könyvtárak CDN-ről",
-        "en": "Nothing. Libraries from a CDN if you need them"
+        "hu": "Semmit. Ha kell, CDN-ről húzol be könyvtárat",
+        "en": "Nothing. Pull a library from a CDN if you need one"
       }
     }
   ],

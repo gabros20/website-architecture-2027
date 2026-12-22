@@ -1,29 +1,29 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "machine": "Apple M3 Pro",
   "bun": "1.5.0",
   "weight": {
     "TanStack Start": {
       "/tools": {
-        "js": 103.2,
+        "js": 106.2,
         "html": 2,
-        "css": 3.2,
+        "css": 3.3,
         "data": 0,
-        "requests": 11
+        "requests": 12
       },
       "/tools/platen-press": {
-        "js": 104.4,
-        "html": 1.8,
-        "css": 3.2,
+        "js": 107.3,
+        "html": 1.9,
+        "css": 3.3,
         "data": 0,
-        "requests": 7
+        "requests": 8
       },
       "/sign-in": {
-        "js": 103.7,
-        "html": 1.5,
-        "css": 3.2,
+        "js": 106.7,
+        "html": 1.6,
+        "css": 3.3,
         "data": 0,
-        "requests": 6
+        "requests": 7
       }
     },
     "Next.js": {
@@ -32,21 +32,21 @@
         "html": 2.8,
         "css": 3.2,
         "data": 3.9,
-        "requests": 28
+        "requests": 29
       },
       "/tools/platen-press": {
         "js": 186.4,
         "html": 2.9,
         "css": 3.2,
         "data": 2.9,
-        "requests": 22
+        "requests": 23
       },
       "/sign-in": {
         "js": 186,
         "html": 2.4,
         "css": 3.2,
         "data": 1.3,
-        "requests": 17
+        "requests": 18
       }
     }
   },

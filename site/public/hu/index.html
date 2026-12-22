@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Websablonok</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Hat kiindulópont, egyetlen HTML-fájltól a full-stack alkalmazásig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.">
+<meta property="og:title" content="Websablonok">
+<meta property="og:description" content="Hat kiindulópont, egyetlen HTML-fájltól a full-stack alkalmazásig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://website-architecture-2027.vercel.app/hu">
+<link rel="alternate" hreflang="en" href="https://website-architecture-2027.vercel.app/">
+<link rel="alternate" hreflang="hu" href="https://website-architecture-2027.vercel.app/hu">
+<link rel="alternate" hreflang="x-default" href="https://website-architecture-2027.vercel.app/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='%23ed4021'%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(0 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(30 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(60 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(90 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(120 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(150 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(180 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(210 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(240 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(270 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(300 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(330 24 24)'/%3E%3C/svg%3E">
+<script>
+/* Before first paint: the theme the reader chose last time. */
+try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+<style>
+/* tokens:start */
+/* Generated from DESIGN.md by scripts/tokens.ts. Do not edit: change DESIGN.md, run bun run tokens. */
+:root {
+  color-scheme: light dark;
+  --color-surface: #f9f8f4;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #efede7;
+  --color-text: #181715;
+  --color-text-muted: #5c5956;
+  --color-border: #d9d7d0;
+  --color-border-strong: #85827c;
+  --color-accent: #181715;
+  --color-accent-soft: #e4e1d8;
+  --color-on-accent: #ffffff;
+  --color-success: #1f6b3a;
+  --color-warning: #8a5200;
+  --color-danger: #b3151d;
+  --color-focus: #0053cb;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --weight-text: 400;
+  --leading-text: 1.55;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --weight-display: 650;
+  --leading-display: 1.05;
+  --tracking-display: -0.03em;
+  --font-figure: ui-serif, "New York", Charter, Cambria, "Times New Roman", serif;
+  --weight-figure: 500;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --step-0: clamp(1rem, 0.9792rem + 0.0926vw, 1.0625rem);
+  --step-1: clamp(1.1875rem, 1.125rem + 0.2778vw, 1.375rem);
+  --step-2: clamp(1.625rem, 1.4167rem + 0.9259vw, 2.25rem);
+  --step-3: clamp(2.5rem, 1.6667rem + 3.7037vw, 5rem);
+  --step--1: 0.875rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-section: clamp(3rem, 2rem + 4.4444vw, 6rem);
+  --space-gutter: clamp(1.125rem, 0.6667rem + 2.037vw, 2.5rem);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+  --measure-text: 62ch;
+  --measure-page: 76rem;
+  --measure-control: 2.75rem;
+  --duration-sm: 140ms;
+  --duration-md: 240ms;
+  --duration-lg: 600ms;
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-surface: #121110;
+    --color-surface-raised: #1c1b19;
+    --color-surface-sunken: #0a0a09;
+    --color-text: #ecebe6;
+    --color-text-muted: #b0ada7;
+    --color-border: #34322f;
+    --color-border-strong: #85827c;
+    --color-accent: #ecebe6;
+    --color-accent-soft: #34322f;
+    --color-on-accent: #121110;
+    --color-success: #7bcf98;
+    --color-warning: #f0b45a;
+    --color-danger: #ff9a94;
+    --color-focus: #8ab8ff;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #121110;
+  --color-surface-raised: #1c1b19;
+  --color-surface-sunken: #0a0a09;
+  --color-text: #ecebe6;
+  --color-text-muted: #b0ada7;
+  --color-border: #34322f;
+  --color-border-strong: #85827c;
+  --color-accent: #ecebe6;
+  --color-accent-soft: #34322f;
+  --color-on-accent: #121110;
+  --color-success: #7bcf98;
+  --color-warning: #f0b45a;
+  --color-danger: #ff9a94;
+  --color-focus: #8ab8ff;
+}
+/* tokens:end */
+/* kit:start */
+/* The kit: a reset, the elements, a few layout helpers and the controls, all from tokens.css.
+   The same file on every template, so markup moves between them unchanged. Everything sits in layers:
+   any rule you write outside a layer wins without a fight. */
+@layer reset, base, kit;
+
+/* Set on one element, never inherited by the ones inside it. */
+@property --gap { syntax: "*"; inherits: false; }
+@property --min { syntax: "*"; inherits: false; }
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { -webkit-text-size-adjust: none; text-size-adjust: none; scrollbar-gutter: stable; }
+  body { min-height: 100vh; min-height: 100dvh; }
+  img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
+  button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  ul[class], ol[class] { padding: 0; list-style: none; }
+  [hidden] { display: none !important; }
+}
+
+@layer base {
+  body {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: var(--weight-text) var(--step-0) / var(--leading-text) var(--font-text);
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: var(--weight-display); text-wrap: balance; }
+  h1 { font-size: var(--step-3); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }
+  h2 { font-size: var(--step-2); line-height: 1.15; letter-spacing: -0.02em; }
+  h3 { font-size: var(--step-1); line-height: 1.3; letter-spacing: -0.01em; }
+  p, li { max-width: var(--measure-text); text-wrap: pretty; }
+  small, .small { font-size: var(--step--1); }
+  a { color: inherit; text-decoration-color: var(--color-accent); text-underline-offset: 0.2em; }
+  a:hover { color: var(--color-accent); }
+  code { font: 0.9em var(--font-mono); }
+  hr { border: 0; border-top: 1px solid var(--color-border); }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  ::selection { background: var(--color-accent-soft); }
+}
+
+@layer kit {
+  /* Layout */
+  .page { width: min(100% - 2 * var(--space-gutter), var(--measure-page)); margin-inline: auto; }
+  .section { padding-block: var(--space-section); }
+  .stack { display: grid; gap: var(--gap, var(--space-4)); align-content: start; }
+  .stack > :where(.button, .badge) { justify-self: start; }
+  .stack > *, .grid > * { min-width: 0; }
+  .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, var(--space-3)); }
+  .between { justify-content: space-between; }
+  .grid { display: grid; gap: var(--gap, var(--space-6)); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 17rem)), 1fr)); }
+  .scroll { position: relative; overflow-x: auto; } /* relative keeps .sr labels inside */
+  .muted { color: var(--color-text-muted); }
+  .figure { font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); font-variant-numeric: tabular-nums; }
+  .skip { position: absolute; inset: var(--space-2) auto auto var(--space-2); z-index: 9; padding: var(--space-3); background: var(--color-surface-raised); }
+  .sr, .skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; white-space: nowrap; }
+
+  /* Buttons. A link that acts like a button takes .button too. */
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    min-height: var(--measure-control); padding: 0 var(--space-4);
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+    background: var(--color-surface-raised); color: var(--color-text);
+    font-weight: 550; line-height: 1.2; text-decoration: none; cursor: pointer;
+    transition: background var(--duration-sm) var(--ease-out), scale var(--duration-sm) var(--ease-out);
+  }
+  .button:hover { background: var(--color-surface-sunken); color: var(--color-text); }
+  .button:active { scale: 0.98; }
+  .button.main { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+  .button.main:hover { background: color-mix(in oklab, var(--color-accent) 88%, var(--color-text)); }
+  .button.quiet { border-color: transparent; background: transparent; }
+  .button.quiet:hover { background: var(--color-surface-sunken); }
+  .button:disabled, .button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+  .button[aria-pressed="true"], .button[aria-current="page"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }
+
+  /* Forms: label, control, then .hint or .error inside a .field */
+  .field { display: grid; gap: var(--space-2); }
+  .field > label { font-weight: 550; }
+  .field .hint { color: var(--color-text-muted); font-size: var(--step--1); }
+  .field .error { color: var(--color-danger); font-size: var(--step--1); }
+  .input {
+    width: 100%; min-height: var(--measure-control); padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+    background: var(--color-surface-raised); font-size: max(1rem, var(--step-0));
+  }
+  .input[aria-invalid="true"] { border-color: var(--color-danger); }
+
+  /* Panels and data */
+  .card { padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
+  .badge {
+    display: inline-flex; align-items: center; gap: var(--space-1); padding: 0.15em 0.65em; border-radius: var(--radius-full);
+    background: var(--color-surface-sunken); color: var(--color-text-muted); font-size: var(--step--1); font-weight: 550; white-space: nowrap;
+  }
+  .badge::before { content: ""; width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; }
+  .badge.success { color: var(--color-success); }
+  .badge.warning { color: var(--color-warning); }
+  .badge.danger { color: var(--color-danger); }
+  .table { width: 100%; border-collapse: collapse; }
+  .table :is(th, td) { padding: var(--space-3) var(--space-4) var(--space-3) 0; border-bottom: 1px solid var(--color-border); text-align: start; vertical-align: baseline; }
+  .table th { color: var(--color-text-muted); font-size: var(--step--1); font-weight: 550; white-space: nowrap; }
+  .table :is(.num, time, .button) { white-space: nowrap; }
+  .table .num { text-align: end; font-variant-numeric: tabular-nums; }
+  .empty { padding: var(--space-12) var(--space-6); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-lg); text-align: center; justify-items: center; }
+  .notice { padding: var(--space-3) var(--space-4); border-inline-start: 3px solid currentColor; background: var(--color-surface-sunken); }
+  .notice.danger { color: var(--color-danger); }
+  .notice.success { color: var(--color-success); }
+  .skeleton { border-radius: var(--radius-sm); background: var(--color-surface-sunken); animation: pulse 1.2s ease-in-out infinite alternate; }
+  @keyframes pulse { to { opacity: 0.45; } }
+  dialog.card { width: min(100% - 2rem, 30rem); margin: auto; color: inherit; box-shadow: 0 24px 64px rgb(0 0 0 / 0.28); }
+  dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+
+  /* The site bar */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); min-height: 4rem; padding-block: var(--space-2); }
+  .bar .brand { margin-inline-end: auto; font-weight: 650; letter-spacing: -0.02em; text-decoration: none; font-size: var(--step-1); }
+  .bar .brand:has(.mark) { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .mark { flex: none; width: 1.5rem; height: 1.5rem; fill: currentColor; transition: rotate var(--duration-lg) var(--ease-out-expo); }
+  .brand:hover .mark { rotate: 90deg; }
+  .bar .button.quiet { padding-inline: var(--space-2); margin-inline-end: calc(-1 * var(--space-2)); }
+  .bar nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+  .bar nav a { display: inline-flex; align-items: center; min-height: var(--measure-control); text-decoration-color: transparent; }
+  .bar nav a[aria-current="page"] { text-decoration-color: var(--color-accent); }
+  /* On a phone the buttons stay beside the name. The links go below them when both do not fit. */
+  @media (max-width: 30rem) {
+    .bar { column-gap: var(--space-2); }
+    .bar nav { order: 1; }
+    .bar:has(.button.quiet ~ .button.quiet) nav { flex-basis: 100%; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+/* kit:end */
+
+/* This page */
+.tint { --tint: var(--light); --on-tint: #fff; }
+:root[data-theme="dark"] .tint { --tint: var(--dark); --on-tint: #121110; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tint { --tint: var(--dark); --on-tint: #121110; } }
+.poster { padding-block: clamp(1.5rem, 5vw, 4rem) var(--space-section); }
+.poster h1 { margin-inline-start: -0.05em; font-size: clamp(3.25rem, 12.6vw, 10.4rem); line-height: 0.86; letter-spacing: -0.065em; }
+.poster p { max-width: 36ch; margin-top: var(--space-8); font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; }
+/* The staircase: columns that get taller on a wide screen, bars that get longer on a phone. */
+.stair { display: grid; gap: var(--space-1); margin-top: var(--space-12); }
+.stair a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: calc(60% + var(--step) * 8%); min-height: 3.5rem; padding: var(--space-3) var(--space-4); background: var(--tint); color: var(--on-tint); font-weight: 600; line-height: 1.15; text-decoration: none; }
+.stair b { order: 1; font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); }
+.part { padding-block: var(--space-section); }
+.part > header { display: grid; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-text); }
+.part h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacing: -0.045em; }
+.part > header p { font-size: var(--step-1); line-height: 1.4; }
+/* The chooser */
+.need { min-height: 3.25rem; padding-inline: var(--space-6); border-radius: var(--radius-full); }
+.need[aria-pressed="true"] { border-color: var(--color-text); background: var(--color-text); color: var(--color-surface); }
+.answer { margin-top: var(--space-8); padding: var(--space-8); border-radius: var(--radius-lg); background: var(--color-surface-sunken); }
+.answer h3 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem); line-height: 1.05; letter-spacing: -0.04em; }
+.command code { overflow-wrap: anywhere; white-space: pre-wrap; }
+/* The six */
+.demos { display: grid; gap: var(--space-section); }
+.demo { display: grid; gap: var(--space-6) var(--space-12); align-items: center; scroll-margin-top: var(--space-8); }
+.shot { overflow: hidden; border: 1px solid var(--color-border); border-top: 0.5rem solid var(--tint); border-radius: var(--radius-lg); background: #f9f8f4; }
+.shot img { width: 100%; transition: scale var(--duration-lg) var(--ease-out-expo); }
+.shot:hover img { scale: 1.03; }
+.demo h3 { font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem); line-height: 1; letter-spacing: -0.04em; }
+.demo h3 b { color: var(--tint); font: var(--weight-figure) 1em / 1 var(--font-figure); }
+.demo .lead { font-size: var(--step-1); line-height: 1.35; }
+.demo .button.main { border-color: var(--tint); background: var(--tint); color: var(--on-tint); }
+.demo.fits .shot { outline: 3px solid var(--tint); outline-offset: 4px; }
+/* Built twice */
+.twice { display: grid; gap: var(--space-8) var(--space-12); }
+.twice h3 { margin-bottom: var(--space-3); }
+.bar-row { display: grid; grid-template-columns: 9.5rem 1fr 5.5rem; gap: var(--space-3); align-items: center; padding-block: var(--space-1); }
+.bar-row i { height: 0.75rem; width: max(3px, var(--w)); background: var(--color-border-strong); }
+.bar-row b { font: var(--weight-figure) var(--step-1) / 1 var(--font-figure); text-align: end; white-space: nowrap; }
+.bar-row.ours i { background: var(--color-text); }
+.command { padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-text); color: var(--color-surface); font-size: var(--step-1); }
+@media (min-width: 60rem) {
+  .stair { grid-template-columns: repeat(6, 1fr); align-items: end; }
+  .stair a { flex-direction: column; align-items: start; width: auto; min-height: calc(6.5rem + var(--step) * 2.75rem); transition: translate var(--duration-md) var(--ease-out); }
+  .stair b { order: 0; }
+  .stair a:hover { translate: 0 -0.5rem; }
+  .part > header { grid-template-columns: 6fr 5fr; }
+  .demo { grid-template-columns: 7fr 5fr; }
+  .demo:nth-child(even) .shot { order: 1; }
+  .demo:nth-child(even) { grid-template-columns: 5fr 7fr; }
+  .twice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Two languages make the header longer: on a phone the page links get their own row, under the name and the buttons. */
+@media (max-width: 30rem) { .bar-row { grid-template-columns: 7.5rem 1fr 5rem; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#choose">Ugrás a tartalomhoz</a>
+<header class="page bar">
+  <a class="brand" href="#top"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path id="ray" d="M22 0h8l-5 18h-4z"/><use href="#ray" transform="rotate(30 24 24)"/><use href="#ray" transform="rotate(60 24 24)"/><use href="#ray" transform="rotate(90 24 24)"/><use href="#ray" transform="rotate(120 24 24)"/><use href="#ray" transform="rotate(150 24 24)"/><use href="#ray" transform="rotate(180 24 24)"/><use href="#ray" transform="rotate(210 24 24)"/><use href="#ray" transform="rotate(240 24 24)"/><use href="#ray" transform="rotate(270 24 24)"/><use href="#ray" transform="rotate(300 24 24)"/><use href="#ray" transform="rotate(330 24 24)"/></svg>Websablonok</a>
+  <nav aria-label="Az oldal részei">
+    <a href="#choose">Választó</a>
+    <a href="#demos">Demók</a>
+    <a href="#twice">Összevetés</a>
+  </nav>
+  <a class="button quiet" href="/" hreflang="en" lang="en">English</a>
+  <button class="button quiet" data-do="theme">Téma</button>
+</header>
+
+<main id="top">
+  <section class="page poster">
+    <h1>Websablonok</h1>
+    <p>Hatféleképpen vághatsz bele egy weboldalba vagy alkalmazásba. Válaszd a legkisebbet, amelyik még elbírja a feladatot.</p>
+    <nav class="stair" aria-label="A hat sablon">
+  <a href="#single-html" class="tint" style="--light: #181715; --dark: #ecebe6; --step: 0"><b>0</b><span>Egyetlen HTML-fájl</span></a>
+  <a href="#vite" class="tint" style="--light: #6838a8; --dark: #c3a4f0; --step: 1"><b>1</b><span>Vite + vanilla TypeScript</span></a>
+  <a href="#astro" class="tint" style="--light: #bc2408; --dark: #ff7a5c; --step: 2"><b>2</b><span>Astro + vanilla JS</span></a>
+  <a href="#astro-react" class="tint" style="--light: #204abe; --dark: #93b1ff; --step: 3"><b>3</b><span>Astro + React-szigetek</span></a>
+  <a href="#react-app" class="tint" style="--light: #006761; --dark: #5cc9c0; --step: 4"><b>4</b><span>React-alkalmazás</span></a>
+  <a href="#full-stack" class="tint" style="--light: #9c2363; --dark: #f59ac4; --step: 5"><b>5</b><span>Full-stack React</span></a>
+</nav>
+  </section>
+
+  <section class="page part" id="choose">
+    <header>
+      <h2>Neked melyik kell?</h2>
+      <p>Kapcsold be, amire ma szükséged van. Ami talán jövőre jön elő, az ráér, mert mindegyik sablonról fel lehet lépni a következőre.</p>
+    </header>
+    <div class="cluster" id="needs"></div>
+    <div class="answer stack" id="answer" aria-live="polite"><p>Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a hat demónál ott van, mire való.</p></div>
+  </section>
+
+  <section class="page part" id="demos">
+    <header>
+      <h2>Mit tudnak?</h2>
+      <p>Minden sablon a saját oldalán mutatja be magát. Kipróbálhatod, elolvashatod a kódot, ami éppen fut, és megnézheted, mivel vetettük össze.</p>
+    </header>
+    <div class="demos">
+    <article class="demo tint" id="single-html" style="--light: #181715; --dark: #ecebe6" data-step="0" data-name="Egyetlen HTML-fájl" data-command="bun run new single-html my-project --blank">
+  <a class="shot" href="/hu/single-html" tabindex="-1" aria-hidden="true"><img src="/shots/0-single-html.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <div class="stack">
+    <h3><b>0</b> Egyetlen HTML-fájl</h3>
+    <p class="lead">Egy fájl, build nélkül, akár egy Claude Artifact.</p>
+    <p><strong>Neked való, ha</strong> egy oldal vagy egy kis eszköz kell, ami elfér egyetlen fájlban, például landing page, kalkulátor, riport vagy artifact.</p>
+    <p><strong>A demóban</strong> Készíts meghívót, fordítsd meg a lapot, aztán nyomtasd ki vagy küldd el linkben.</p>
+    <div class="cluster between"><a class="button main" href="/hu/single-html">Nyisd meg a demót</a><p class="small muted"><span class="figure">9,7 KB</span> JavaScript</p></div>
+  </div>
+</article>
+<article class="demo tint" id="vite" style="--light: #6838a8; --dark: #c3a4f0" data-step="1" data-name="Vite + vanilla TypeScript" data-command="bun run new vite-vanilla my-project --blank">
+  <a class="shot" href="/hu/vite" tabindex="-1" aria-hidden="true"><img src="/shots/1-vite-vanilla.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <div class="stack">
+    <h3><b>1</b> Vite + vanilla TypeScript</h3>
+    <p class="lead">Néhány oldal, framework nélkül.</p>
+    <p><strong>Neked való, ha</strong> néhány HTML-ben írt oldalad lesz, és kell hozzájuk TypeScript, npm-csomag vagy WebGL.</p>
+    <p><strong>A demóban</strong> Tervezz füzetet, lapozz bele, és nyomtasd ki az íveket a jó sorrendben.</p>
+    <div class="cluster between"><a class="button main" href="/hu/vite">Nyisd meg a demót</a><p class="small muted"><span class="figure">2,9 KB</span> JavaScript</p></div>
+  </div>
+</article>
+<article class="demo tint" id="astro" style="--light: #bc2408; --dark: #ff7a5c" data-step="2" data-name="Astro + vanilla JS" data-command="bun run new astro-vanilla my-project --blank">
+  <a class="shot" href="/hu/astro" tabindex="-1" aria-hidden="true"><img src="/shots/2-astro-vanilla.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <div class="stack">
+    <h3><b>2</b> Astro + vanilla JS</h3>
+    <p class="lead">Tartalmi oldalakhoz, sok aloldallal és több nyelven.</p>
+    <p><strong>Neked való, ha</strong> sok oldalból álló, többnyelvű weboldalt építesz, amelynek a tartalmát agentek szerkesztik.</p>
+    <p><strong>A demóban</strong> Piszkáld meg a shadereket, nézz meg egy széket 3D-ben, görgess végig egy rögzített jelenetet, és figyeld a grafikont, amely minden képkockát mutat.</p>
+    <div class="cluster between"><a class="button main" href="/hu/astro">Nyisd meg a demót</a><p class="small muted"><span class="figure">48,4 KB</span> JavaScript</p></div>
+  </div>
+</article>
+<article class="demo tint" id="astro-react" style="--light: #204abe; --dark: #93b1ff" data-step="3" data-name="Astro + React-szigetek" data-command="bun run new react-islands my-project --blank">
+  <a class="shot" href="/hu/astro-react" tabindex="-1" aria-hidden="true"><img src="/shots/3-astro-react-islands.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <div class="stack">
+    <h3><b>3</b> Astro + React-szigetek</h3>
+    <p class="lead">Statikus oldal néhány React-résszel.</p>
+    <p><strong>Neked való, ha</strong> tartalmi oldalt csinálsz, amelyen néhány rész alkalmazásként viselkedik, mondjuk egy konfigurátor, egy foglalási űrlap vagy egy kisebb dashboard.</p>
+    <p><strong>A demóban</strong> Tervezz meg egy napot a nyomdaműhelyben. Egy kijelző megmutatja, melyik pillanatban érkezik meg a React.</p>
+    <div class="cluster between"><a class="button main" href="/hu/astro-react">Nyisd meg a demót</a><p class="small muted"><span class="figure">2,7 KB</span> JavaScript</p></div>
+  </div>
+</article>
+<article class="demo tint" id="react-app" style="--light: #006761; --dark: #5cc9c0" data-step="4" data-name="React-alkalmazás" data-command="bun run new react-spa my-project --blank">
+  <a class="shot" href="/hu/react-app" tabindex="-1" aria-hidden="true"><img src="/shots/4-react-spa.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <div class="stack">
+    <h3><b>4</b> React-alkalmazás</h3>
+    <p class="lead">A böngészőben fut, bejelentkezés mögött, a meglévő API-dra építve.</p>
+    <p><strong>Neked való, ha</strong> egy meglévő API-hoz kell bejelentkezés mögötti alkalmazás, például dashboard, adminfelület vagy belső eszköz.</p>
+    <p><strong>A demóban</strong> Vedd vissza a gépeket a pultnál. Aztán rontsd el a szervert, és nézd meg, hogyan vonja vissza magát a kattintásod.</p>
+    <div class="cluster between"><a class="button main" href="/hu/react-app">Nyisd meg a demót</a><p class="small muted"><span class="figure">108,6 KB</span> JavaScript</p></div>
+  </div>
+</article>
+<article class="demo tint" id="full-stack" style="--light: #9c2363; --dark: #f59ac4" data-step="5" data-name="Full-stack React" data-command="bun run new fullstack my-project --blank">
+  <a class="shot" href="/hu/full-stack" tabindex="-1" aria-hidden="true"><img src="/shots/5-tanstack-start-fullstack.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <div class="stack">
+    <h3><b>5</b> Full-stack React</h3>
+    <p class="lead">TanStack Start, fiókokkal és Postgres-adatbázissal.</p>
+    <p><strong>Neked való, ha</strong> nyilvános oldalak, fiókok és saját adatok kellenek egy projektben, például foglalási oldalhoz, tagi felülethez vagy SaaS-hoz.</p>
+    <p><strong>A demóban</strong> Regisztrálj, és foglalj le egy gépet. Utána engedj rá 50 embert ugyanarra a napra.</p>
+    <div class="cluster between"><a class="button main" href="/hu/full-stack">Nyisd meg a demót</a><p class="small muted"><span class="figure">107,9 KB</span> JavaScript</p></div>
+  </div>
+</article>
+    </div>
+    <p class="small muted" style="margin-top: var(--space-12)">Ennyi JavaScript van a demók első oldalán, tömörítve. Böngészőben mértük, a mérés napja 2026. december 23. Az egyetlen HTML-fájl szkriptjében mindkét nyelv szövege benne van. Az Astro-oldal egy üveghatást rajzol WebGL-ben. A React-alkalmazás a saját mintaszerverét is magával hozza.</p>
+  </section>
+
+  <section class="page part" id="twice">
+    <header>
+      <h2>Mit fizetsz a többért?</h2>
+      <p>Ugyanazt kétszer is megépítettük, ellenőriztük, hogy a két változat ugyanúgy viselkedik, aztán lemértük, mennyit kell letöltenie a böngésződnek.</p>
+    </header>
+    <div class="twice">
+    <article>
+  <h3>Meghívószerkesztő, a teljes oldal</h3>
+  <div class="bar-row ours"><span>Egyetlen HTML-fájl</span><i style="--w: 8.5%"></i><b>15,7 KB</b></div>
+  <div class="bar-row"><span>React</span><i style="--w: 36.9%"></i><b>68,3 KB</b></div>
+</article>
+<article>
+  <h3>Füzettervező</h3>
+  <div class="bar-row ours"><span>Vite + TypeScript</span><i style="--w: 0.8%"></i><b>1,4 KB</b></div>
+  <div class="bar-row"><span>React</span><i style="--w: 31.1%"></i><b>57,6 KB</b></div>
+</article>
+<article>
+  <h3>Egy oldal olvasnivalóval</h3>
+  <div class="bar-row ours"><span>Astro</span><i style="--w: 0.1%"></i><b>0,1 KB</b></div>
+  <div class="bar-row"><span>Next.js</span><i style="--w: 63.5%"></i><b>117,6 KB</b></div>
+</article>
+<article>
+  <h3>Egy oldal tervezővel</h3>
+  <div class="bar-row ours"><span>Astro + React</span><i style="--w: 32.2%"></i><b>59,6 KB</b></div>
+  <div class="bar-row"><span>Next.js</span><i style="--w: 63.5%"></i><b>117,6 KB</b></div>
+</article>
+<article>
+  <h3>Lista adatbázisból</h3>
+  <div class="bar-row ours"><span>Full-stack React</span><i style="--w: 57.4%"></i><b>106,2 KB</b></div>
+  <div class="bar-row"><span>Next.js</span><i style="--w: 100.0%"></i><b>185,1 KB</b></div>
+</article>
+    </div>
+    <p class="small muted" style="margin-top: var(--space-8)">Ezek tömörített JavaScript-méretek, kivéve az első párt, ott a teljes oldalt mértük. A demók oldalain azt is megírjuk, miben jobb a másik.</p>
+  </section>
+
+  <section class="page part" id="start">
+    <header>
+      <h2>Hogyan vágj bele?</h2>
+      <p>Egyetlen paranccsal átmásolod a sablont egy új mappába. Onnantól megáll a saját lábán, és jönnek vele a tesztek, a hostingfájlok meg a coding agenteknek szóló útmutató.</p>
+    </header>
+    <div class="command"><code id="command">bun run new single-html my-project --blank</code></div>
+  </section>
+</main>
+
+<footer class="page section"><p class="small muted">A demók nyomdaműhelye kitalált, a mérések viszont a mieink.</p></footer>
+
+<script>
+"use strict";
+/* ── Data. Edit this first. The words come from words/, the six templates are written into the page by scripts/page.ts. ── */
+const T = {"base":"/hu","needs":{"pages":"Néhány oldal","packages":"npm-csomagok vagy nehéz 3D","content":"Sok oldal vagy több nyelv","parts":"Alkalmazásszerű részek","login":"Bejelentkezés","data":"Saját adatbázis"},"why":["Eddig semmi olyat nem kapcsoltál be, amihez egy fájlnál több kellene.","A sima HTML mellé TypeScriptet, npm-csomagokat és közös elemeket kapsz, a böngészőhöz pedig semmilyen framework nem jut el.","Minden oldalt a tartalmadból épít fel, úgyhogy a 200. oldalhoz is elég megírnod egy szövegfájlt.","Az oldalak statikusak maradnak, a React pedig csak azokhoz a részekhez töltődik be, amelyeknek tényleg kell.","Minden a bejelentkezés mögött történik, az adatok pedig egy meglévő API-ból jönnek.","Az oldalak, a fiókok és az adatbázis egy projektben vannak, úgyhogy egyetlen típushiba mindhármat megállítja."],"both":"Vidd mindkettőt. A weboldal megy a fő címedre, az alkalmazás pedig sajátot kap, például app.example.com. Így mindkettő olyan kicsi maradhat, amilyen csak lehet.","and":" és ","open":"Nyisd meg: {name}"};
+const NEEDS = Object.entries(T.needs);
+
+/* ── Engines: small helpers. Keep the ones you use. ── */
+const $ = (selector) => document.querySelector(selector);
+
+/* html`<p>${value}</p>`: every value is escaped, nested html`` and arrays pass through. */
+class Safe { constructor(text) { this.text = text; } toString() { return this.text; } }
+const escape = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const put = (v) => (v instanceof Safe ? v.text : Array.isArray(v) ? v.map(put).join("") : v === false || v == null ? "" : escape(v));
+const html = (parts, ...values) => new Safe(parts.reduce((out, part, i) => out + put(values[i - 1]) + part));
+
+/* store("key", start, clean): state that survives a reload. set() merges, saves and draws again. */
+function store(key, start, clean = (state) => state) {
+  let state = clean(start);
+  try { state = clean({ ...start, ...JSON.parse(localStorage.getItem(key)) }); } catch {}
+  return {
+    get: () => state,
+    set(change) {
+      state = clean({ ...state, ...change });
+      try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+      render();
+    },
+  };
+}
+
+/* draw(element, html``): replaces the content if it changed and keeps keyboard focus on the same control. */
+const drawn = new WeakMap();
+function draw(el, content) {
+  if (drawn.get(el) === content.text) return;
+  drawn.set(el, content.text);
+  const key = el.contains(document.activeElement) && document.activeElement.dataset.key;
+  el.innerHTML = content.text;
+  if (key) el.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
+}
+
+/* ── State and logic ── */
+const state = store("needs", { needs: [] }, ({ needs }) => ({ needs: NEEDS.map(([id]) => id).filter((id) => [].concat(needs).includes(id)) }));
+
+/** The smallest template for these needs. A content site with accounts is two projects: a website and an app. */
+function pick(needs) {
+  const has = (id) => needs.includes(id);
+  const app = has("data") ? [5] : has("login") ? [4] : [];
+  if (has("content")) return [has("parts") && !app.length ? 3 : 2, ...app];
+  if (app.length) return app;
+  return [has("parts") ? 3 : has("pages") || has("packages") ? 1 : 0];
+}
+
+/* ── Drawing: one function, called after every change ── */
+function render() {
+  const { needs } = state.get();
+  const steps = pick(needs);
+  const found = steps.map((step) => $(`[data-step="${step}"]`));
+  draw($("#needs"), html`${NEEDS.map(([id, label]) => html`<button class="button need" data-do="need" data-id="${id}" data-key="${id}" aria-pressed="${needs.includes(id)}">${label}</button>`)}`);
+  draw($("#answer"), html`<h3>${found.map((el) => el.dataset.name).join(T.and)}</h3>
+    ${steps.length > 1 ? html`<p>${T.both}</p>` : ""}
+    ${steps.map((step, i) => html`<p>${steps.length > 1 ? html`<strong>${found[i].dataset.name}.</strong> ` : ""}${T.why[step]}</p>`)}
+    <div class="cluster">${found.map((el) => html`<a class="button main" href="${T.base}/${el.id}">${T.open.replace("{name}", el.dataset.name)}</a>`)}</div>`);
+  for (const el of document.querySelectorAll(".demo")) el.classList.toggle("fits", needs.length > 0 && found.includes(el));
+  draw($("#command"), html`${found.map((el) => el.dataset.command).join("\n")}`);
+}
+
+/* ── Actions: every button names one with data-do ── */
+const actions = {
+  need(id) {
+    const { needs } = state.get();
+    state.set({ needs: needs.includes(id) ? needs.filter((n) => n !== id) : [...needs, id] });
+  },
+  theme() {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+  },
+};
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-do]");
+  if (el) actions[el.dataset.do]?.(el.dataset.id);
+});
+render();
+</script>
+</body>
+</html>

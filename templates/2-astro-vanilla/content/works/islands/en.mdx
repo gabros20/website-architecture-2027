@@ -1,37 +1,37 @@
 ---
 slug: astro-with-islands
 title: Astro + islands
-summary: Rung 3. The same site, with React, Svelte or Solid components loaded only on the pages that use them. For complex state or real framework demos.
+summary: Rung 3. The same site with React, Svelte or Solid components, only where you use them. For complex state, or when you’re showing framework components.
 seo:
-  description: "Rung 3 of the complexity ladder: Astro with framework islands. A framework loads only on the pages that use it, and each island is approved."
-sourceHash: bdbfab965171
+  description: Rung 3 of the ladder is Astro with islands. A framework loads only on the pages that use it, and every island has to be approved.
+sourceHash: ca0222b87d7f
 ---
 
-## What it adds
+## What can it do?
 
-A framework component inside a static page. It loads when it scrolls into view or when the browser is idle.
+You can drop a framework component into the middle of a static page. It loads when you scroll to it, or when the browser has nothing else to do.
 
-## What it costs
+## What does it cost?
 
-React and React DOM are 58.0 KB after brotli, on every page that has an island. Pages without one stay at zero.
+React and React DOM are 58.0 KB after brotli, and every page with an island downloads them. Pages without one stay at zero.
 
-A page with an island has two owners of state. Each part of the DOM belongs to the framework or to an element, never both.
+On a page with an island, two things manage state. Each part of the DOM belongs either to the framework or to a custom element, never both.
 
-## Use it when
+## Is it right for you?
 
-- One component has complex state: a multi-step configurator, a rich editor.
-- You present real framework components, for example in a UI portfolio.
+- Yes, if one component has complex state, like a multi-step configurator or a rich editor.
+- Yes, if you’re presenting real framework components, say in a UI portfolio.
 
-## Step up when
+## What if you outgrow it?
 
-Most screens are islands and sit behind a login. Then it is an app. That is rung 4.
+Once most screens are islands and sit behind a login, what you have is an app. That’s rung 4.
 
-## What you keep when you move
+## What do you take with you?
 
-Shared layouts, navigation, motion and scenes stay vanilla. Islands talk to elements through attributes and DOM events.
+Shared layouts, navigation, motion and scenes stay framework-free. Islands talk to the elements through attributes and DOM events.
 
-## In this repository
+## Where can you find it?
 
-A ready template in `templates/3-astro-react-islands/`. The page that uses React downloads 59.4 KB of JavaScript, the others next to nothing. This site has no island: `scripts/guard.ts` allows one only where a decision record names it.
+The ready template is in `templates/3-astro-react-islands/`. The page that uses React downloads 59.6 KB of JavaScript, and the others next to nothing. This site has no island, because `scripts/guard.ts` only allows one where a decision record names it.
 
-Sources: spec Appendix A, “Library sizes”; spec, “Climbing the ladder without lock-in”.
+The source is the spec, “Library sizes” in Appendix A and “Climbing the ladder without lock-in”.

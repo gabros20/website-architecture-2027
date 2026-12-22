@@ -1,17 +1,19 @@
 # AGENTS.md
 
-A small site written in HTML, built by Vite, with TypeScript only where something moves. Visitors get static pages.
+A small site written in HTML, built by Vite, with TypeScript only where something moves. Visitors get static pages, in English at `/` and in Hungarian at `/hu/`.
 
 ## Where things are
 
 | Path | What it is |
 | --- | --- |
 | `index.html`, `booklet/`, `how-to-fold/`, `404.html` | The pages. A folder with an `index.html` is a new address |
+| `src/words/` | Every word a visitor can read: `en.ts` and `hu.ts`, the start page in `*.home.ts` |
+| `hu/` | One line per page: `<!-- page booklet/index.html -->`, the same page with Hungarian words |
 | `src/partials/` | Shared parts: `<!-- include header -->` |
 | `src/elements/site-*.ts` | Custom elements, named after their file. A new file is enough: each loads only on pages that contain its tag |
 | `src/lib/` | Plain functions with their tests beside them. No DOM |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this site only) |
-| `scripts/pages.ts` | Partials, quoted code (`<!-- code file \| first line -->`), share tags, sitemap and robots |
+| `scripts/pages.ts` | Words, partials, quoted code (`<!-- code file \| first line -->`), hreflang and share tags, sitemap and robots |
 | `tests/e2e/` | Browser tests. `pages.spec.ts` checks every page in `package.json` → `config.pages` |
 | `DESIGN.md` | Every design value. See the `brand` skill |
 
@@ -22,7 +24,8 @@ A small site written in HTML, built by Vite, with TypeScript only where somethin
 3. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`.
 4. No inline `<script>` and no `onclick`: the security policy blocks both.
 5. A heavy library (Three.js, a chart) loads with `import()` inside its element, when it scrolls into view.
-6. Never edit generated files: `tokens.css`, `vercel.json`, `wrangler.jsonc`, `public/_headers`, `deploy/Caddyfile`.
+6. No words in the HTML or in an element. A page says `{{booklet.title}}`; an element reads a `data-` attribute that the page filled. Put each word in both languages (`docs/voice.md` of the collection says how they sound).
+7. Never edit generated files: `tokens.css`, `vercel.json`, `wrangler.jsonc`, `public/_headers`, `deploy/Caddyfile`.
 
 ## Commands
 
@@ -42,9 +45,14 @@ A small site written in HTML, built by Vite, with TypeScript only where somethin
 
 ## A new page
 
-1. Create `name/index.html` from an existing page. Give it its own title and description: the build stops without them.
-2. Add the address to `config.pages` in `package.json`, and a link in `src/partials/header.html` if it belongs there.
-3. `bun run ci`.
+1. Create `name/index.html` from an existing page, with its words in `src/words/en.ts` and `hu.ts`. Title and description are required: the build stops without them.
+2. Create `hu/name/index.html` with one line, `<!-- page name/index.html -->`.
+3. Add both addresses to `config.pages` in `package.json`, and a link `{{at}}/name` in `src/partials/header.html` if it belongs there.
+4. `bun run ci`.
+
+## Add or remove a language
+
+To add one, write `src/words/<lang>.ts` like `hu.ts`, list it in `src/words/index.ts`, and copy the `hu/` folder to `<lang>/`. The header has one link, to the next language in that list, so a third language needs a second link there. To remove Hungarian, delete `hu/`, `hu*.ts`, its entry in the list, the switch link in `src/partials/header.html` and `index.html`, `<site-lost>` with its file, and `tests/e2e/languages.spec.ts`.
 
 **Skills:** `brand`, `ship`, `climb` in `.agents/skills/`.
-**Outgrown?** Copying the same page a fifth time, a second language, or content other people edit: use `climb` to go to `2-astro-vanilla`.
+**Outgrown?** Copying the same page a fifth time, lots of translated text, or content other people edit: use `climb` to go to `2-astro-vanilla`.

@@ -5,19 +5,23 @@ import { fallback, z } from "../lib/zod.ts";
 import { usesSampleData } from "../lib/http.ts";
 import { sessionQuery, signIn } from "../features/session/api.ts";
 import { Field } from "../lib/Field.tsx";
+import { LanguageSwitch } from "../lib/LanguageSwitch.tsx";
+import { problem } from "../lib/problem.ts";
+import { useWords, wordsNow } from "../lib/words/index.ts";
 
 export const Route = createFileRoute("/login")({
   // Only an address on this site: "//evil.example" and "https://…" fall back to the start page.
   validateSearch: z.object({
     next: fallback(z.optional(z.string().check(z.regex(/^\/(?![/\\])/))), undefined),
   }),
-  head: () => ({ meta: [{ title: "Sign in | Print studio desk" }] }),
+  head: () => ({ meta: [{ title: `${wordsNow().login.title} | ${wordsNow().desk}` }] }),
   component: Login,
 });
 
 function Login() {
   const { next } = Route.useSearch();
   const router = useRouter();
+  const words = useWords();
   const login = useMutation({
     mutationFn: signIn,
     onSuccess: async (session, _input, _result, { client }) => {
@@ -38,13 +42,9 @@ function Login() {
   return (
     <main className="login" id="main" tabIndex={-1}>
       <form className="card stack" onSubmit={send}>
-        <h1>Sign in</h1>
-        {usesSampleData && (
-          <p className="notice">
-            This copy runs on sample data. The sign-in is filled in, and nothing leaves your browser.
-          </p>
-        )}
-        <Field label="Email">
+        <h1>{words.login.title}</h1>
+        {usesSampleData && <p className="notice">{words.login.sample}</p>}
+        <Field label={words.login.email}>
           {(props) => (
             <input
               className="input"
@@ -57,7 +57,7 @@ function Login() {
             />
           )}
         </Field>
-        <Field label="Password">
+        <Field label={words.login.password}>
           {(props) => (
             <input
               className="input"
@@ -72,12 +72,13 @@ function Login() {
         </Field>
         {login.isError && (
           <p className="notice danger" role="alert">
-            {login.error.message}
+            {problem(login.error, words.errors)}
           </p>
         )}
         <button className="button main" disabled={login.isPending}>
-          Sign in
+          {words.login.title}
         </button>
+        <LanguageSwitch />
       </form>
     </main>
   );

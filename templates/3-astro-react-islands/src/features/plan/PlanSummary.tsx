@@ -1,35 +1,37 @@
+import type { Words } from "../../i18n/en.ts";
+import { decimal, money } from "../../i18n/format.ts";
 import { changeDays, totals, type Item } from "./plan.ts";
 import { changePlan, usePlan } from "./plan-store.ts";
 
-export function PlanSummary({ items }: { items: Item[] }) {
+export function PlanSummary({ items, words }: { items: Item[]; words: Words["plan"] }) {
   const plan = usePlan();
   const sum = totals(plan, items);
   return (
     <aside className="card stack sum" aria-live="polite">
-      <h3>Your plan</h3>
-      <div className="cluster" role="group" aria-label="Days">
-        <button className="button" aria-label="One day less" onClick={() => changePlan((p) => changeDays(p, -1))}>
+      <h3>{words.title}</h3>
+      <div className="cluster" role="group" aria-label={words.days}>
+        <button className="button" aria-label={words.less} onClick={() => changePlan((p) => changeDays(p, -1))}>
           −
         </button>
         <strong>
-          {plan.days} {plan.days === 1 ? "day" : "days"}
+          {plan.days} {plan.days === 1 ? words.oneDay : words.manyDays}
         </strong>
-        <button className="button" aria-label="One day more" onClick={() => changePlan((p) => changeDays(p, 1))}>
+        <button className="button" aria-label={words.more} onClick={() => changePlan((p) => changeDays(p, 1))}>
           +
         </button>
       </div>
       <dl className="facts">
-        <dt>Machines</dt>
+        <dt>{words.machines}</dt>
         <dd className="figure">{sum.count}</dd>
-        <dt>Weight</dt>
-        <dd className="figure">{sum.weight.toFixed(1)} kg</dd>
-        <dt>Cost</dt>
+        <dt>{words.weight}</dt>
+        <dd className="figure">{decimal(words.locale, sum.weight)} kg</dd>
+        <dt>{words.cost}</dt>
         <dd className="figure" data-testid="cost">
-          €{sum.cost}
+          {money(words.locale, sum.cost)}
         </dd>
       </dl>
       <button className="button quiet" onClick={() => changePlan((p) => ({ ...p, picked: [] }))}>
-        Clear the plan
+        {words.clear}
       </button>
     </aside>
   );

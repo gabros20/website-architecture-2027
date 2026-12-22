@@ -7,6 +7,11 @@ test("the page says what this visit weighed", async ({ page }) => {
   await expect(page.locator("[data-show=paint]")).toHaveText(/^\d+ ms$/);
 });
 
+test("the Hungarian page writes the weight with a decimal comma", async ({ page }) => {
+  await page.goto("/hu");
+  await expect(page.locator("[data-show=script]")).toHaveText(/^[1-5],\d KB$/);
+});
+
 test("the page shows the code that runs", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".code")).toHaveCount(4);

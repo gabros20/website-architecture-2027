@@ -2,15 +2,18 @@
 </style>
 </head>
 <body>
-<a class="skip" href="#top">Skip to the content</a>
+<a class="skip" href="#top" data-t="skip">Skip to the content</a>
 <header class="page bar">
-  <a class="brand" href="#top">Your page</a>
-  <button class="button quiet" data-do="theme">Theme</button>
+  <a class="brand" href="#top" data-t="heading">Your page</a>
+  <div class="cluster">
+    <a class="button quiet" id="lang" data-do="lang" data-id="hu" href="?lang=hu" hreflang="hu" lang="hu" hidden>Magyar</a>
+    <button class="button quiet" data-do="theme" data-t="theme">Theme</button>
+  </div>
 </header>
 
 <main id="top" class="page section stack">
-  <h1>Your page</h1>
-  <p class="muted">Say what a visitor can do here, in one sentence.</p>
+  <h1 data-t="heading">Your page</h1>
+  <p class="muted" data-t="lead">Say what a visitor can do here, in one sentence.</p>
   <div class="card stack" id="counter"></div>
 </main>
 
@@ -18,6 +21,33 @@
 "use strict";
 /* ── Data. Edit this first: everything on the page is drawn from it. ── */
 const STEP = 1;
+
+/* ── Words: everything the page says, one object per language, the same keys in each.
+   The English that is in the HTML is repeated here. A test keeps the two the same. ── */
+const WORDS = {
+  en: {
+    name: "English",
+    pageTitle: "Your page",
+    description: "One sentence that says what this page is for and who it is for. Search engines show it.",
+    shareTitle: "Your page",
+    shareText: "One sentence that says what this page is for and who it is for. Search engines show it.",
+    skip: "Skip to the content", theme: "Theme",
+    heading: "Your page",
+    lead: "Say what a visitor can do here, in one sentence.",
+    add: "Add one",
+  },
+  hu: {
+    name: "Magyar",
+    pageTitle: "Az oldalad",
+    description: "Egy mondat arról, mire jó ez az oldal és kinek szól. A keresők ezt mutatják.",
+    shareTitle: "Az oldalad",
+    shareText: "Egy mondat arról, mire jó ez az oldal és kinek szól. A keresők ezt mutatják.",
+    skip: "Ugrás a tartalomhoz", theme: "Téma",
+    heading: "Az oldalad",
+    lead: "Írd le egy mondatban, mit csinálhat itt a látogató.",
+    add: "Plusz egy",
+  },
+};
 
 /* ── Engines: small helpers. Keep the ones you use. ── */
 const $ = (selector) => document.querySelector(selector);
@@ -52,17 +82,52 @@ function draw(el, content) {
   if (key) el.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
 }
 
+/* ── Language: ?lang= in the address, then the last choice, then English. ── */
+const LANGS = Object.keys(WORDS);
+const remember = (code) => { try { localStorage.setItem("lang", code); } catch {} return code; };
+function chosen() {
+  const asked = new URLSearchParams(location.search).get("lang");
+  if (LANGS.includes(asked)) return remember(asked);
+  try { const kept = localStorage.getItem("lang"); if (LANGS.includes(kept)) return kept; } catch {}
+  return "en";
+}
+let lang = chosen(), t = WORDS[lang];
+
+/* The words that are already in the HTML. data-t names the text, data-t-label the label a screen reader says. */
+function translate() {
+  document.documentElement.lang = lang;
+  document.title = t.pageTitle;
+  for (const [meta, key] of [["name=description", "description"], ["property=\"og:title\"", "shareTitle"], ["property=\"og:description\"", "shareText"]])
+    $(`meta[${meta}]`)?.setAttribute("content", t[key]);
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t[el.dataset.t];
+  for (const el of document.querySelectorAll("[data-t-label]")) el.setAttribute("aria-label", t[el.dataset.tLabel]);
+  const next = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length], to = $("#lang");
+  Object.assign(to, { textContent: WORDS[next].name, lang: next, hreflang: next, hidden: false });
+  to.setAttribute("href", `?lang=${next}`);
+  to.dataset.id = next;
+}
+
+/* The switch redraws the page where it is. That also works offline, in a saved copy and inside an Artifact. */
+function speak(code) {
+  lang = remember(code);
+  t = WORDS[lang];
+  try { history.replaceState(null, "", `?lang=${lang}${location.hash}`); } catch {}
+  translate();
+  render();
+}
+
 /* ── State and logic ── */
 const state = store("my-page", { count: 0 });
 
 /* ── Drawing: one function, called after every change ── */
 function render() {
   draw($("#counter"), html`<p class="figure" id="count">${state.get().count}</p>
-    <button class="button main" data-do="add" data-key="add">Add one</button>`);
+    <button class="button main" data-do="add" data-key="add">${t.add}</button>`);
 }
 
 /* ── Actions: every button names one with data-do ── */
 const actions = {
+  lang: speak,
   add: () => state.set({ count: state.get().count + STEP }),
   theme() {
     const root = document.documentElement;
@@ -73,8 +138,14 @@ const actions = {
 };
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-do]");
-  if (el) actions[el.dataset.do]?.(el.dataset.id);
+  if (!el) return;
+  if (el.tagName === "A") {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // a new tab or window follows the address
+    e.preventDefault();
+  }
+  actions[el.dataset.do]?.(el.dataset.id);
 });
+translate();
 render();
 </script>
 </body>

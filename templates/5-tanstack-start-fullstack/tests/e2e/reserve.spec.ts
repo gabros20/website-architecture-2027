@@ -19,7 +19,7 @@ async function open(page: Page, path: string) {
 }
 
 async function signUp(page: Page, person: { name: string; email: string; password: string }) {
-  await page.getByRole("button", { name: "I am new here" }).click();
+  await page.getByRole("button", { name: "I'm new here" }).click();
   await page.getByLabel("Name").fill(person.name);
   await page.getByLabel("Email").fill(person.email);
   await page.getByLabel("Password").fill(person.password);
@@ -45,10 +45,10 @@ test("a visitor signs up, reserves, sees it and cancels it", async ({ page, pers
 
   await page.getByRole("link", { name: "My reservations" }).click();
   const row = page.getByRole("row", { name: /Platen press/ });
-  await expect(row).toContainText(day);
+  await expect(row.locator("time")).toHaveAttribute("datetime", day);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await row.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.getByRole("heading", { name: "Nothing reserved" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nothing reserved yet" })).toBeVisible();
 });
 
 test("signing out ends the session on the server too", async ({ page, person }) => {
@@ -101,3 +101,54 @@ test("the server protects itself", async ({ request, page }) => {
   });
   expect(foreign.status()).toBe(403);
 });
+
+test("a Hungarian visitor signs up, comes back in Hungarian, reserves and cancels", async ({ page, person }) => {
+  await open(page, "/hu/tools/platen-press");
+  await page.getByRole("link", { name: "Lépj be a foglaláshoz" }).click();
+  await expect(page).toHaveURL(/\/hu\/sign-in\?next=/);
+  await page.getByRole("button", { name: "Még nincs fiókom" }).click();
+  await page.getByRole("button", { name: "Fiók létrehozása" }).click();
+  await expect(page.getByText("Írd be a neved.")).toBeVisible();
+  await page.getByLabel("Név").fill(person.name);
+  await page.getByLabel("E-mail-cím").fill(person.email);
+  await page.getByLabel("Jelszó").fill(person.password);
+  await page.getByRole("button", { name: "Fiók létrehozása" }).click();
+  await expect(page).toHaveURL("/hu/tools/platen-press");
+
+  await page.getByLabel("Átvétel napja").fill(someDay());
+  await page.getByLabel("Napok száma").fill("1");
+  await page.getByRole("button", { name: "Lefoglalás" }).click();
+  await expect(page.getByRole("status")).toContainText("Lefoglaltad");
+  await page.getByRole("button", { name: "Lefoglalás" }).click();
+  await expect(page.getByRole("alert")).toHaveText("A kért napok közül valamelyik már foglalt. Válassz másikat.");
+
+  await page.getByRole("link", { name: "Foglalásaim" }).click();
+  await expect(page).toHaveURL("/hu/my");
+  const row = page.getByRole("row", { name: /Tégelysajtó/ });
+  await row.getByRole("button", { name: "Lemondás" }).click();
+  await expect(page.getByRole("heading", { name: "Még semmit sem foglaltál" })).toBeVisible();
+  await page.getByRole("button", { name: "Kilépés" }).click();
+  await expect(page).toHaveURL("/hu/");
+  await page.goto("/hu/my");
+  await expect(page).toHaveURL(/\/hu\/sign-in\?next=/);
+});
+
+test("the login service's refusals are said in Hungarian", async ({ page, person }) => {
+  await open(page, "/hu/sign-in");
+  await page.getByLabel("E-mail-cím").fill(person.email);
+  await page.getByLabel("Jelszó").fill("not the password");
+  await page.getByRole("button", { name: "Belépés" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Nem jó az e-mail-cím vagy a jelszó.");
+});
+
+for (const next of ["//evil.example", "/hu//evil.example"])
+  test(`a login link to ${next} stays on this site`, async ({ page, person }) => {
+    await open(page, `/hu/sign-in?next=${encodeURIComponent(next)}`);
+    await page.getByRole("button", { name: "Még nincs fiókom" }).click();
+    await page.getByLabel("Név").fill(person.name);
+    await page.getByLabel("E-mail-cím").fill(person.email);
+    await page.getByLabel("Jelszó").fill(person.password);
+    await page.getByRole("button", { name: "Fiók létrehozása" }).click();
+    await expect(page.getByRole("button", { name: "Kilépés" })).toBeVisible();
+    await expect(page).toHaveURL("/hu/my");
+  });

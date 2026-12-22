@@ -67,8 +67,10 @@ export function resolveFact(content: Content, id: string, locale: string): FactV
   const label = fact.label[locale];
   if (label === undefined) throw new Error(`Fact "${id}" has no ${locale} label`);
   const value = factNumber(fact, content);
+  // A `text` override is written once, with a decimal point; Hungarian reads a comma.
+  const written = locale === 'hu' ? fact.text?.replace(/(\d)\.(\d)/g, '$1,$2') : fact.text;
   return {
-    id, value, text: fact.text ?? formatNumber(value, locale), unit: unitLabel(fact.unit, locale),
+    id, value, text: written ?? formatNumber(value, locale), unit: unitLabel(fact.unit, locale),
     label, source: fact.source, asOf: fact.asOf, check: fact.check,
   };
 }

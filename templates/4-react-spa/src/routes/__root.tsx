@@ -1,8 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Outlet } from "@tanstack/react-router";
+import { wordsNow } from "../lib/words/index.ts";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({ meta: [{ title: "Print studio desk" }] }),
+  head: () => ({ meta: [{ title: wordsNow().desk }, { name: "description", content: wordsNow().description }] }),
   component: () => (
     <>
       <HeadContent />

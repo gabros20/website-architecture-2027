@@ -12,12 +12,11 @@ export const Loan = z.object({
 });
 export type Loan = z.infer<typeof Loan>;
 
+// The checks answer with a code. The words for it are in lib/words/.
 export const NewLoan = z.object({
-  tool: z.string().check(z.minLength(1, "Pick a machine.")),
-  member: z.string().check(z.trim(), z.minLength(2, "Write who takes it.")),
-  days: z.coerce
-    .number("Write a number of days.")
-    .check(z.multipleOf(1, "Whole days only."), z.gte(1, "At least one day."), z.lte(30, "30 days at most.")),
+  tool: z.string("tool").check(z.minLength(1, "tool")),
+  member: z.string().check(z.trim(), z.minLength(2, "member")),
+  days: z.coerce.number("number").check(z.multipleOf(1, "whole"), z.gte(1, "least"), z.lte(30, "most")),
 });
 export type NewLoan = z.infer<typeof NewLoan>;
 

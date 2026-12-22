@@ -1,5 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { LanguageSwitch } from "../lib/LanguageSwitch.tsx";
+import { useWords } from "../lib/words/index.ts";
 import { Mark } from "../lib/Mark.tsx";
 import { sessionQuery, signOut } from "../features/session/api.ts";
 
@@ -17,6 +19,7 @@ function Staff() {
   const { session } = Route.useRouteContext();
   const client = useQueryClient();
   const navigate = useNavigate();
+  const words = useWords();
 
   async function leave() {
     await signOut();
@@ -27,20 +30,22 @@ function Staff() {
   return (
     <>
       <a className="skip" href="#main">
-        Skip to the content
+        {words.skip}
       </a>
       <header className="page bar">
         <Link className="brand" to="/">
           <Mark />
-          Print studio
+          {words.brand}
         </Link>
-        <nav aria-label="Main">
-          <Link to="/loans">Loans</Link>
-          <Link to="/tools">Machines</Link>
+        <nav aria-label={words.menu}>
+          <Link to="/loans">{words.loans.title}</Link>
+          <Link to="/tools">{words.tools.title}</Link>
         </nav>
         <button className="button quiet" onClick={() => void leave()}>
-          Sign out<span className="sr"> {session.name}</span>
+          {words.signOut}
+          <span className="sr"> {session.name}</span>
         </button>
+        <LanguageSwitch />
       </header>
       <main className="page desk stack" id="main" tabIndex={-1}>
         <Outlet />

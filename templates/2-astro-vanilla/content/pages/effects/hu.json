@@ -2,7 +2,7 @@
   "slug": "effektek",
   "title": "Effektek",
   "seo": {
-    "description": "Shaderek, 3D és rögzített görgetés olyan oldalon, amely sima HTML-ként indul. Állítsd át az effekteket, és nézd képkockánként, hogyan bírja a géped."
+    "description": "Shaderek, 3D és görgetéshez rögzített szekció egy sima HTML-ként induló oldalon. Állítsd el az effekteket, és figyeld, hogyan bírja a géped."
   },
   "sections": [
     {
@@ -10,32 +10,32 @@
       "id": "intro",
       "heading": "Effektek",
       "paragraphs": [
-        "Shaderek, 3D és rögzített görgetés olyan oldalon, amely sima HTML-ként indul. Állítsd át őket, és figyeld a grafikont. A saját böngésződ rajzolja."
+        "Ez az oldal sima HTML-ként indul, aztán jönnek a shaderek, a 3D és a rögzített görgetés. Állítsd el őket, és figyeld a grafikont, amit a saját böngésződ rajzol."
       ]
     },
     {
       "type": "lab",
       "id": "shaders",
       "heading": "Egy fotó, három effekt",
-      "intro": "Válassz egy effektet, aztán terheld. 64× rajzolásnál az oldal minden képkockát hatvannégyszer rajzol ki. A magas piros oszlop egy elkésett képkocka.",
+      "intro": "Válassz egy effektet, aztán terheld meg. 64×-nél minden képkockát hatvannégyszer rajzol ki, és ha nem fér bele az időbe, magas piros oszlopot látsz.",
       "media": "poster-wall",
       "effects": [
         {
           "scene": "fluted-glass",
           "title": "Üveg",
-          "text": "A fotó bordázott üveg mögött. Görgess, és a bordák megindulnak. Az egér alatt kitisztul a kép.",
+          "text": "A fotó bordázott üveg mögött van. Ha görgetsz, megindulnak a bordák, az egér alatt pedig kitisztul a kép.",
           "fact": "scene-glass"
         },
         {
           "scene": "halftone-print",
           "title": "Nyomat",
-          "text": "A fotó négy festékszínre bomlik, mint egy plakáton. Az egér alatt az eredetit látod.",
+          "text": "A fotó négy festékszínre bomlik, mint egy plakát. Az egér alatt visszakapod az eredetit.",
           "fact": "scene-halftone"
         },
         {
           "scene": "dither-develop",
           "title": "Raszter",
-          "text": "Három szín, apró kockákban. Görgetés közben felülről lefelé visszaalakul fotóvá.",
+          "text": "Apró kockák három színből. Görgetés közben felülről lefelé visszaalakulnak fotóvá.",
           "fact": "scene-dither"
         }
       ]
@@ -44,8 +44,8 @@
       "type": "turntable",
       "id": "chair",
       "heading": "Egy szék 3D-ben",
-      "caption": "Görgess, és megfordul. 6002 háromszög, egy textúra, egy draw call",
-      "alt": "Fotel hajlított, diófurnéros rétegelt lemezből, lendületes háttámlával és szétálló talpakkal, sima stúdióháttér előtt.",
+      "caption": "Görgess, és körbefordul. 6002 háromszög, egy textúra, egy draw call",
+      "alt": "Hajlított diófa rétegelt lemezből készült fotel, ívben lendülő háttámlával és szétálló talpakkal, sima stúdióháttér előtt.",
       "meter": true,
       "frames": true
     },
@@ -54,37 +54,37 @@
       "id": "nextjs",
       "heading": "Ugyanez a szék Next.js-ben",
       "paragraphs": [
-        "A széket Next.js-ben, React Three Fiberrel is megépítettük, és mindkettőt ugyanazon a gépen mértük."
+        "A széket Next.js-ben, React Three Fiberrel is megépítettük, és a kettőt ugyanazon a gépen mértük."
       ],
       "more": {
         "route": "page:benchmarks",
-        "label": "A két eredmény"
+        "label": "Mindkét eredmény"
       }
     },
     {
       "type": "rail",
       "id": "pinned",
-      "heading": "A rögzített szekció, amely nem akad",
+      "heading": "Rögzített szekció, ami nem akadozik",
       "steps": [
         {
           "media": "chair-catalogue",
           "title": "A szekció megáll",
-          "text": "A lap tovább görög, a szekciót a CSS tartja a helyén."
+          "text": "Az oldal görög tovább, a szekciót pedig a CSS tartja a helyén."
         },
         {
           "media": "oil-labels",
-          "title": "A böngésző mozgatja a képeket",
-          "text": "A képek helyét a görgetés adja meg, CSS-animációval. A mozgatásukhoz nem fut JavaScript."
+          "title": "A képeket a böngésző mozgatja",
+          "text": "A görgetés mondja meg, hol tartanak, egy CSS-animáción keresztül. JavaScript nem fut hozzá."
         },
         {
           "media": "record-sleeve",
           "title": "Csak a helyük változik",
-          "text": "Minden kép külön rétegen csúszik, így a böngészőnek nem kell újraszámolnia az elrendezést."
+          "text": "Minden kép a saját rétegén csúszik, így a böngészőnek nem kell újraszámolnia az elrendezést."
         },
         {
           "media": "paper-stack",
           "title": "Aztán elenged",
-          "text": "A sor lelassul, megáll, és a lap megy tovább."
+          "text": "A sor lelassul és megáll, az oldal pedig megy tovább."
         }
       ],
       "frames": true
@@ -95,13 +95,13 @@
       "heading": "Mitől marad sima?",
       "rows": [
         {
-          "term": "Előbb a HTML",
-          "text": "A szöveg és a fotó érkezik meg először. A shaderek és a 3D kódja akkor töltődik le, amikor a közelükbe érsz.",
+          "term": "Először a HTML",
+          "text": "A szöveg és a fotó ér oda először. A shaderek és a 3D kódja akkor töltődik le, amikor a közelükbe érsz.",
           "ref": "templates/2-astro-vanilla/elements/site-scene.js"
         },
         {
           "term": "Egyszerre egy effekt",
-          "text": "Mindig csak egy jelenet mozog. Amelyik kicsúszik a képernyőről, megáll.",
+          "text": "Mindig csak egy jelenet mozog. Amelyik kimegy a képernyőről, leáll.",
           "ref": "templates/2-astro-vanilla/elements/site-scene.js"
         },
         {
@@ -110,13 +110,13 @@
           "ref": "templates/2-astro-vanilla/motion/ticker.js"
         },
         {
-          "term": "Korlát, amelyen elbukik a build",
-          "text": "Egy teszt végiggörgeti ezt az oldalt, és méri, mennyit dolgozik a kód egy képkockán. A korlát fölött a változtatás nem mehet ki.",
+          "term": "Korlát, amin elbukik a build",
+          "text": "Egy teszt végiggörgeti ezt az oldalt, és méri, mennyit dolgozik a kód egy képkockán. A korlát fölött a módosítás nem mehet ki.",
           "ref": "templates/2-astro-vanilla/tests/e2e/frames.spec.ts"
         },
         {
-          "term": "Kevesebb mozgás, ha azt kérted",
-          "text": "Ha a rendszeredben csökkentett mozgást állítottál be, az effektek nem indulnak el maguktól, és a képek a helyükön maradnak.",
+          "term": "Kevesebb mozgás, ha azt kéred",
+          "text": "Ha a rendszeredben csökkentett mozgást kértél, az effektek nem indulnak el maguktól, és a képek a helyükön maradnak.",
           "ref": "templates/2-astro-vanilla/motion/reduced.js"
         }
       ]

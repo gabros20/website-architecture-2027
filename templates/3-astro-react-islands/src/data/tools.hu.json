@@ -1,0 +1,26 @@
+{
+  "cylinder-press": {
+    "name": "Próbanyomó sajtó",
+    "note": "Egyszerre egy ívet nyom, A3-ig. Fabetűkből szedett plakátokhoz való."
+  },
+  "platen-press": {
+    "name": "Tégelysajtó",
+    "note": "Kártyákhoz és kis ívekhez, A5-ig. Kézzel adagolod."
+  },
+  "screen-table": {
+    "name": "Szitanyomó asztal",
+    "note": "Egyszerre egy szín, papírra vagy textilre, legfeljebb 50 × 70 cm-es méretben."
+  },
+  "duplicator": {
+    "name": "Stencilgép",
+    "note": "Több száz példány egy oldalból, és mindegyik egy kicsit más lesz."
+  },
+  "guillotine": {
+    "name": "Papírvágó gép",
+    "note": "Egyszerre 40 ívet vág át, a hosszabbik oldaluk akár A3-as is lehet."
+  },
+  "book-press": {
+    "name": "Könyvprés",
+    "note": "Éjszakára leszorítja a ragasztott könyveket, hogy síkban maradjanak. Négy A5-ös fér bele."
+  }
+}

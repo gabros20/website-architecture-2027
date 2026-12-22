@@ -119,6 +119,12 @@
   .bar nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
   .bar nav a { display: inline-flex; align-items: center; min-height: var(--measure-control); text-decoration-color: transparent; }
   .bar nav a[aria-current="page"] { text-decoration-color: var(--color-accent); }
+  /* On a phone the buttons stay beside the name. The links go below them when both do not fit. */
+  @media (max-width: 30rem) {
+    .bar { column-gap: var(--space-2); }
+    .bar nav { order: 1; }
+    .bar:has(.button.quiet ~ .button.quiet) nav { flex-basis: 100%; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import tools from "../../from-template/tools.json";
+import { en } from "../../i18n/en.ts";
+import { fill, money } from "../../i18n/format.ts";
 import { AddButton, PlanSummary } from "../client.tsx";
 
 export const metadata: Metadata = {
-  title: "Plan a loan | Print studio",
-  description: "Pick the machines you need, set the days, and see what the loan costs and what you will have to carry.",
+  title: en.planPage.title,
+  description: en.planPage.description,
 };
 
 export default function Plan() {
   return (
     <div className="page section stack">
       <div className="stack">
-        <h1>What do you want to print?</h1>
-        <p className="muted">Pick machines and days. You see the cost and the weight before you come over.</p>
+        <h1>{en.planPage.heading}</h1>
+        <p className="muted">{en.planPage.lead}</p>
       </div>
+      <h2 className="sr">{en.planPage.list}</h2>
       <div className="plan">
         <div className="tools">
           {tools.map((tool) => (
@@ -28,13 +31,13 @@ export default function Plan() {
               </h3>
               <p className="small muted">{tool.note}</p>
               <div className="cluster between">
-                <span>€{tool.day} a day</span>
-                <AddButton id={tool.id} name={tool.name} />
+                <span>{fill(en.perDay, { price: money(en.locale, tool.day) })}</span>
+                <AddButton id={tool.id} name={tool.name} label={en.add} />
               </div>
             </article>
           ))}
         </div>
-        <PlanSummary items={tools.map(({ id, day, weight }) => ({ id, day, weight }))} />
+        <PlanSummary items={tools.map(({ id, day, weight }) => ({ id, day, weight }))} words={en.plan} />
       </div>
     </div>
   );

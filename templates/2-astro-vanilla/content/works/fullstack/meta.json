@@ -17,14 +17,14 @@
         "en": "Framework JavaScript sent"
       },
       "value": {
-        "hu": "114 KB a Next.js tesztünk minden oldalán",
-        "en": "114 KB on every page of our Next.js test"
+        "hu": "A Next.js tesztünkben minden oldalon 114 KB",
+        "en": "114 KB on every page in our Next.js test"
       }
     },
     {
       "label": {
         "hu": "Mit ad hozzá",
-        "en": "Adds"
+        "en": "What it adds"
       },
       "value": {
         "hu": "Kérésenkénti szerveroldali renderelés, hitelesítés, adatbázis, szerveroldali módosítások",

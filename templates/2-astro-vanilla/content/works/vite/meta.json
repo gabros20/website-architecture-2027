@@ -24,10 +24,10 @@
     {
       "label": {
         "hu": "Mit ad hozzá",
-        "en": "Adds"
+        "en": "What it adds"
       },
       "value": {
-        "hu": "npm csomagok, TypeScript, bundling, hash-elt assetek",
+        "hu": "npm-csomagok, TypeScript, bundling, hashelt assetek",
         "en": "npm packages, TypeScript, bundling, hashed assets"
       }
     }

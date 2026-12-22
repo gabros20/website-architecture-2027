@@ -2,22 +2,22 @@
   "slug": "",
   "title": "Home",
   "seo": {
-    "description": "One sentence that says what this site is for and who it is for. Search engines show it under the title."
+    "description": "Say in one sentence what your site is for and who it’s for. Search engines show this under the title."
   },
-  "sourceHash": "23dc83f9c337",
+  "sourceHash": "c44bbd7c6c42",
   "sections": [
     {
       "type": "hero",
       "id": "hero",
       "heading": "Say what this is",
-      "lede": "One or two sentences about what a visitor gets here and what to do first."
+      "lede": "In a sentence or two, say what visitors will find here and where they should start."
     },
     {
       "type": "text",
       "id": "about",
       "heading": "The first section",
       "paragraphs": [
-        "You change this text in content/pages/home/en.json. The Hungarian file, hu.json, is beside it and is the source of the translation.",
+        "You change this text in content/pages/home/en.json. Its Hungarian source, hu.json, sits right beside it.",
         "AGENTS.md lists the other section types."
       ],
       "more": {

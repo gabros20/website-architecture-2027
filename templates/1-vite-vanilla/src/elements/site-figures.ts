@@ -12,7 +12,9 @@ export class SiteFigures extends HTMLElement {
     const scripts = files.filter((file) => new URL(file.name).pathname.endsWith(".js"));
     const bytes = scripts.reduce((sum, file) => sum + file.encodedBodySize, 0);
     const paint = performance.getEntriesByName("first-contentful-paint")[0];
-    this.querySelector("[data-show=script]")!.textContent = `${(bytes / 1024).toFixed(1)} KB`;
+    const digits = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+    const size = new Intl.NumberFormat(document.documentElement.lang, digits).format(bytes / 1024);
+    this.querySelector("[data-show=script]")!.textContent = `${size} KB`;
     if (paint) this.querySelector("[data-show=paint]")!.textContent = `${Math.round(paint.startTime)} ms`;
   }
 }

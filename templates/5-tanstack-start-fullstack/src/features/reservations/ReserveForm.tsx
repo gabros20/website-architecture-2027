@@ -2,6 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useState, type SubmitEvent } from "react";
 import { z } from "../../lib/zod.ts";
 import { Field } from "../../lib/Field.tsx";
+import { problem, useWords } from "../../words/index.ts";
 import { makeReservation } from "./functions.ts";
 import { NewReservation, today } from "./reservation.ts";
 
@@ -9,6 +10,7 @@ type Wrong = Partial<Record<keyof NewReservation, string[]>>;
 
 export function ReserveForm({ toolId }: { toolId: string }) {
   const router = useRouter();
+  const words = useWords();
   const [wrong, setWrong] = useState<Wrong>({});
   const [state, setState] = useState<{ sending?: true; done?: true; error?: string }>({});
 
@@ -27,18 +29,18 @@ export function ReserveForm({ toolId }: { toolId: string }) {
       await makeReservation({ data: result.data });
       setState({ done: true });
     } catch (error) {
-      setState({ error: error instanceof Error ? error.message : "That did not work." });
+      setState({ error: problem(words, error) });
     }
     await router.invalidate();
   }
 
   return (
     <form className="card stack" noValidate onSubmit={(event) => void send(event)}>
-      <h2>Reserve it</h2>
-      <Field label="Collect on" wrong={wrong.from?.[0]}>
+      <h2>{words.form.heading}</h2>
+      <Field label={words.form.from} wrong={wrong.from && problem(words, wrong.from[0])}>
         {(props) => <input className="input" name="from" type="date" min={today()} {...props} />}
       </Field>
-      <Field label="Days" wrong={wrong.days?.[0]}>
+      <Field label={words.form.days} wrong={wrong.days && problem(words, wrong.days[0])}>
         {(props) => <input className="input" name="days" inputMode="numeric" defaultValue="2" {...props} />}
       </Field>
       {state.error && (
@@ -48,11 +50,11 @@ export function ReserveForm({ toolId }: { toolId: string }) {
       )}
       {state.done && (
         <p className="notice success" role="status">
-          Reserved. It is on your list.
+          {words.form.done}
         </p>
       )}
       <button className="button main" disabled={state.sending}>
-        Reserve
+        {words.form.send}
       </button>
     </form>
   );

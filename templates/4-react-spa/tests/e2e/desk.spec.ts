@@ -1,22 +1,5 @@
-import { test as base, expect } from "@playwright/test";
-import { createApi, freshData } from "../../mock/api.ts";
-
-/** Every test gets its own API with its own data, so tests can run at the same time and in any order. */
-const test = base.extend<{ signedIn: boolean; api: void }>({
-  signedIn: [true, { option: true }],
-  api: [
-    async ({ page, signedIn }, use) => {
-      const handle = createApi({ data: freshData(signedIn) });
-      await page.route("**/api/**", async (route) => {
-        const request = route.request();
-        const answer = await handle(new Request(request.url(), { method: request.method(), body: request.postData() }));
-        await route.fulfill({ status: answer.status, contentType: "application/json", body: await answer.text() });
-      });
-      await use();
-    },
-    { auto: true },
-  ],
-});
+import { expect } from "@playwright/test";
+import { test } from "./api.ts";
 
 test("lends a machine and takes it back", async ({ page }) => {
   await page.goto("/loans");
@@ -52,7 +35,8 @@ test("puts a loan back when the server refuses", async ({ page }) => {
   await page.route("**/api/loans/*/return", (route) => route.fulfill({ status: 500, json: { error: "Out of order" } }));
   const row = page.getByRole("row", { name: /Ada Kern/ });
   await row.getByRole("button", { name: "Take back" }).click();
-  await expect(page.getByRole("alert")).toContainText("Out of order");
+  await expect(page.getByRole("alert")).toContainText("Stencil duplicator is still out. The server couldn't do that.");
+  await expect(page.getByRole("alert")).not.toContainText("Out of order");
   await expect(row).toBeVisible();
 });
 
@@ -71,15 +55,19 @@ test("two quick returns do not disturb each other, also when one is refused", as
   await page.waitForTimeout(300);
   await expect(page.getByRole("row", { name: /Bo Lind|Ada Kern/ })).toHaveCount(0);
   answer.resolve();
-  await expect(page.getByRole("alert")).toHaveText("Book press is still out. Out of order");
+  await expect(page.getByRole("alert")).toHaveText(
+    "Book press is still out. The server couldn't do that. Try again in a moment.",
+  );
   await expect(page.getByRole("row", { name: /Bo Lind/ })).toBeVisible();
   await expect(page.getByRole("row", { name: /Ada Kern/ })).toBeHidden();
 });
 
 test("an error on loading can be tried again", async ({ page }) => {
-  await page.route("**/api/loans", (route) => route.fulfill({ status: 503, json: { error: "Closed for a minute" } }));
+  await page.route("**/api/loans", (route) =>
+    route.fulfill({ status: 503, json: { code: "unavailable", error: "Closed for a minute" } }),
+  );
   await page.goto("/loans");
-  await expect(page.getByText("Closed for a minute")).toBeVisible();
+  await expect(page.getByText("The server is away for a moment.")).toBeVisible();
   await page.unroute("**/api/loans");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("heading", { name: "Loans" })).toBeVisible();
@@ -94,7 +82,7 @@ test.describe("signed out", () => {
     await page.getByLabel("Email").fill("desk@example.com");
     await page.getByLabel("Password").fill("wrong");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("alert")).toContainText("do not match");
+    await expect(page.getByRole("alert")).toContainText("don't match");
     await page.getByLabel("Password").fill("studio");
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByRole("heading", { name: "Machines" })).toBeVisible();

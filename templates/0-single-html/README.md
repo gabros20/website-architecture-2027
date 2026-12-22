@@ -9,12 +9,12 @@ bun run check    # after every edit
 ```
 
 **Good for** a landing page, a calculator, a report, an internal tool, an event page.
-**Not for** many pages, several languages, logins or shared data. The `climb` skill says where to go next.
+**Not for** many pages, languages that search engines must find, logins or shared data. The `climb` skill says where to go next.
 
 ## What is inside
 
 - The house design system in light and dark, inlined from `DESIGN.md` and `kit.css`.
-- A page that explains the template and shows it at work: an invitation editor that prints, travels in a link and saves itself as a file. 11 KB compressed. The same page with React weighs 64 KB ([how we measured](https://github.com/gabros20/website-architecture-2027/tree/main/bench/single-html)).
+- A page that explains the template and shows it at work: in English and Hungarian, an invitation editor that prints, travels in a link and saves itself as a file. 16 KB compressed. The same page with React weighs 68 KB ([how we measured](https://github.com/gabros20/website-architecture-2027/tree/main/bench/single-html)).
 - Small helpers: safe templates, state that survives a reload, redraw with focus kept, state inside a link.
 - A strict security policy that allows only this page's own scripts, written for Vercel, Cloudflare and Caddy.
 - Browser tests that use Bun's built-in WebView, so there is no browser to download on a Mac.

@@ -62,8 +62,15 @@ Generated, never edited by hand: `styles/tokens.css`, `styles/themes.css`, `styl
 cover from `shared/` and `media.json`) and both language files; set `"status": "published"`; `pnpm check`.
 Opt out of a language with `"locales": ["hu"]` in `meta.json`.
 
-**Change copy.** Edit the source-language file (`hu`). The English twin becomes *stale*: update it, get it
-approved, run `pnpm i18n:lock content/.../en.json`. Stale translations warn on `dev` and fail releases.
+**Change copy.** Words live in `content/`, one file per language (`pages/<key>/<locale>.json`, `works/<id>/<locale>.mdx`,
+`i18n/<locale>.json` for buttons and labels) or one `{ "hu": …, "en": … }` pair (`shared/`, `media.json`, work
+`meta.json`). Edit the source-language file (`hu`). The English twin becomes *stale*: write it anew from the same
+facts (not sentence by sentence), get it approved, run `pnpm i18n:lock content/.../en.json`. Stale translations warn
+on `dev` and fail releases. Tone: `content/i18n/glossary.json`.
+
+**Add or remove a language.** `locales`, `localeNames` and `segments` in `content/site.json`, then one file per
+language (or one key per pair) everywhere above; `pnpm check` names what is missing. Both languages are under a
+prefix (`/hu/`, `/en/`). `tests/e2e/languages.spec.ts` checks the switch and that no English shows up in Hungarian.
 
 **Add a navigation link.** One entry in `content/shared/nav.json` with a route key (`page:<key>` or `work:<id>`)
 and a label per language. The route map resolves the URL in each language; an unknown key fails the build.

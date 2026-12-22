@@ -2,16 +2,16 @@
   "slug": "ladder",
   "title": "The ladder",
   "seo": {
-    "description": "Six setups from one .html file to a full-stack framework. Start on the lowest rung that covers the job and climb only when a named need forces it."
+    "description": "Six setups from one .html file to a full-stack framework. Start on the lowest rung that will do, and climb only for a real need."
   },
-  "sourceHash": "66718ce83837",
+  "sourceHash": "c217df7100e3",
   "sections": [
     {
       "type": "text",
       "id": "intro",
       "heading": "The ladder",
       "paragraphs": [
-        "Start on the lowest rung that covers the job. Climb only when a need with a name forces you. Each rung adds capability and a cost that stays."
+        "Start on the lowest rung that can carry the job, and climb only when you can name the reason. Each rung does more than the one below, but you keep paying its cost from then on."
       ]
     },
     {
@@ -21,40 +21,40 @@
     {
       "type": "ledger",
       "id": "not-reasons",
-      "heading": "Not reasons to climb",
+      "heading": "These alone don’t call for a step up",
       "rows": [
         {
           "term": "Animations and scroll effects",
-          "text": "CSS view timelines follow the scrollbar. No script runs in the scroll path.",
-          "proof": "Home, “What this is” and “How a change ships”",
+          "text": "CSS view timelines follow the scroll by themselves, with no script running.",
+          "proof": "Home, “In short” and “How does a change go live?”",
           "to": "page:home",
           "anchor": "what"
         },
         {
           "term": "3D and WebGL",
-          "text": "A scene is plain JavaScript on a small engine, loaded for its section only.",
+          "text": "A scene is plain JavaScript on a small engine, and only the section that shows it loads it.",
           "proof": "Home, “Six stepping stones”",
           "to": "page:home",
           "anchor": "stones"
         },
         {
-          "term": "Page transitions",
-          "text": "The browser animates between two static pages. There is no client router.",
+          "term": "Transitions between pages",
+          "text": "The browser animates from one static page to the next, without a client-side router.",
           "proof": "Click any link in the menu"
         },
         {
-          "term": "A contact or newsletter form",
-          "text": "An HTML form and one small function at the edge.",
-          "proof": "Not built in this starter"
+          "term": "A contact form or newsletter",
+          "text": "An HTML form and one small function at the edge are enough.",
+          "proof": "Not in the starter"
         },
         {
           "term": "Site search",
-          "text": "A static index built with the site.",
-          "proof": "Not built in this starter"
+          "text": "The build can make a static search index along with the site.",
+          "proof": "Not in the starter"
         },
         {
-          "term": "Carousels, tabs and modals",
-          "text": "Custom elements, popover and dialog.",
+          "term": "Carousels, tabs and pop-ups",
+          "text": "Custom elements, popover and dialog cover them.",
           "ref": "templates/2-astro-vanilla/elements/"
         },
         {
@@ -63,9 +63,9 @@
           "ref": "templates/2-astro-vanilla/tokens/"
         },
         {
-          "term": "We might need it later",
-          "text": "Then climb later. The move keeps content, tokens, CSS and the kit.",
-          "proof": "“What every rung shares”, below",
+          "term": "It might come in handy later",
+          "text": "Then climb later. Your content, tokens, CSS and the kit come with you.",
+          "proof": "See “What do all rungs share?” below",
           "to": "page:work",
           "anchor": "shared"
         }
@@ -74,82 +74,82 @@
     {
       "type": "ledger",
       "id": "jobs",
-      "heading": "Common jobs",
+      "heading": "Which rung do you need?",
       "rows": [
         {
-          "term": "A Claude artifact, a prototype, a design study in code",
-          "text": "Rung 0. One file fits in one agent context and is shared as it is."
+          "term": "A Claude artifact, a prototype or a design sketch in code",
+          "text": "Rung 0. One file fits in an agent’s context, and you pass it on as it is."
         },
         {
-          "term": "A shareable HTML report or proposal",
-          "text": "Rung 0. Self-contained, opens anywhere, prints to PDF."
+          "term": "An HTML report or proposal you send out",
+          "text": "Rung 0. Everything is inside, it opens anywhere and it prints to PDF."
         },
         {
           "term": "A one-page campaign in one language",
-          "text": "Rung 0, or 1 with npm libraries. Nothing is shared or repeated."
+          "text": "Rung 0, or 1 if you need an npm package. There’s nothing to share or repeat."
         },
         {
-          "term": "An immersive one-off: a WebGL product reveal, a configurator",
-          "text": "Rung 1. It needs npm, TypeScript and bundling, and has little content."
+          "term": "A flashy one-off, say a WebGL product reveal",
+          "text": "Rung 1. It needs npm, TypeScript and bundling, but has little content."
         },
         {
-          "term": "A small site of about five pages, one language, rarely edited",
-          "text": "Rung 1. A few shared parts; copying them is still cheap."
+          "term": "A small site, about five pages, one language, rarely edited",
+          "text": "Rung 1. There’s little to share, and copying it by hand is still cheap."
         },
         {
-          "term": "A studio or company site: many pages, languages, case studies",
+          "term": "A studio or company site with many pages and languages",
           "text": "Rung 2. Content files, languages, layouts and images, with no framework JavaScript."
         },
         {
-          "term": "A site with a few interactive parts: a filter, a calculator, a map",
-          "text": "Rung 2. Custom elements handle these."
+          "term": "A site with a few interactive parts: filter, calculator, map",
+          "text": "Rung 2. A custom element each is enough."
         },
         {
-          "term": "A UI portfolio that presents real React components",
-          "text": "Rung 3. The framework is what is shown; load it only on those pages."
+          "term": "A UI portfolio with real React components",
+          "text": "Rung 3. Here the framework is the thing on show, so load it on those pages only."
         },
         {
           "term": "An internal tool or dashboard behind a login",
-          "text": "Rung 4. App state and API data; search engines don’t matter."
+          "text": "Rung 4. App state and data from an API, and search engines don’t matter."
         },
         {
-          "term": "A web application: accounts, a database, a checkout",
-          "text": "Rung 5. Server rendering, auth and changes on every request."
+          "term": "A web app with accounts, a database and payments",
+          "text": "Rung 5. Server rendering, login and fresh content on every request."
         },
         {
-          "term": "An app whose logic already lives in Go",
-          "text": "Rung 5, with Go, templ and htmx. One language end to end."
+          "term": "An app whose logic is already in Go",
+          "text": "Rung 5, with Go, templ and htmx. One language from end to end."
         }
       ]
     },
     {
       "type": "ledger",
       "id": "shared",
-      "heading": "What every rung shares",
+      "heading": "What do all rungs share?",
       "rows": [
         {
           "term": "Content",
-          "text": "JSON and MDX files. They move unchanged.",
+          "text": "JSON and MDX files. You take them along unchanged.",
           "ref": "templates/2-astro-vanilla/content/"
         },
         {
           "term": "Schemas and logic",
-          "text": "Zod schemas, the route map, translation status. Plain TypeScript.",
+          "text": "Zod schemas, the route map and translation status, in plain TypeScript.",
           "ref": "templates/2-astro-vanilla/schema/, templates/2-astro-vanilla/lib/"
         },
         {
           "term": "Tokens",
-          "text": "Design tokens become CSS custom properties.",
+          "text": "Design tokens turn into CSS custom properties.",
           "ref": "templates/2-astro-vanilla/tokens/"
         },
         {
           "term": "CSS",
-          "text": "Layered stylesheets with no framework in them.",
+          "text": "Stylesheets in layers, with no framework.",
           "ref": "templates/2-astro-vanilla/styles/"
         },
         {
           "term": "The kit",
-          "text": "Light-DOM elements, the one ticker, scenes on engine adapters.",
+          "text": "Light DOM elements, the one ticker and scenes built on engine adapters.",
           "ref": "templates/2-astro-vanilla/elements/, templates/2-astro-vanilla/motion/, templates/2-astro-vanilla/scenes/, templates/2-astro-vanilla/engines/"
         }
       ]
@@ -157,10 +157,10 @@
     {
       "type": "text",
       "id": "combine",
-      "heading": "Rungs combine",
+      "heading": "You can mix rungs",
       "paragraphs": [
-        "A product can run its marketing site on rung 2 and its app on rung 4 or 5 under one domain.",
-        "A CMS is a separate decision. It earns its place when many non-technical people edit daily, when content feeds several apps, or when approvals and audit trails are required."
+        "One product can run its marketing site on rung 2 and its app on rung 4 or 5, all under one domain.",
+        "A CMS is a separate decision. It’s worth it when many colleagues who aren’t developers edit every day, when the same content feeds several apps, or when you have to have approvals and an audit trail."
       ]
     },
     {

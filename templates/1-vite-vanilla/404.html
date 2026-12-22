@@ -1,19 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <!-- include head -->
-    <title>Page not found | Print studio</title>
-    <meta
-      name="description"
-      content="This address does not lead anywhere. Go back to the start and try again from there."
-    />
+    <title>{{lost.pageTitle}}</title>
+    <meta name="description" content="{{lost.description}}" />
   </head>
   <body>
+    <site-lost data-other="{{other.lang}}"></site-lost>
     <!-- include header -->
     <main id="main" class="page section stack">
-      <h1>Nothing printed here</h1>
-      <p class="muted">The page moved or the address has a typo.</p>
-      <a class="button main" href="/">Go to the start</a>
+      <h1>{{lost.title}}</h1>
+      <p class="muted">{{lost.text}}</p>
+      <a class="button main" href="{{home}}">{{lost.home}}</a>
     </main>
     <!-- include footer -->
   </body>

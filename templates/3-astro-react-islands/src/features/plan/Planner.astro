@@ -1,13 +1,15 @@
 ---
 import { getCollection } from "astro:content";
+import { asLang, words } from "../../i18n/index.ts";
 import ToolCard from "../catalogue/ToolCard.astro";
 import { PlanSummary } from "./PlanSummary.tsx";
 
 const tools = (await getCollection("tools")).map((entry) => entry.data);
+const w = words[asLang(Astro.currentLocale)];
 const items = tools.map(({ id, day, weight }) => ({ id, day, weight }));
 ---
 
 <div class="plan">
   <div class="tools">{tools.map((tool) => <ToolCard tool={tool} />)}</div>
-  <PlanSummary client:visible items={items} />
+  <PlanSummary client:visible items={items} words={w.plan} />
 </div>

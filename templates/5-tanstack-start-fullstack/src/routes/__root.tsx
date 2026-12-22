@@ -1,14 +1,23 @@
-import { createRootRoute, HeadContent, Link, Scripts, useRouter } from "@tanstack/react-router";
+import {
+  createRootRouteWithContext,
+  HeadContent,
+  Link,
+  Scripts,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import type { ReactNode } from "react";
 import { callAuth } from "../features/account/account.ts";
 import { getUser } from "../features/account/functions.ts";
 import { env } from "../server/env.server.ts";
+import type { Context } from "../router.tsx";
 import styles from "../styles/index.css?url";
+import { locales, localize, names } from "../words/index.ts";
 
 const getSite = createServerFn().handler(() => env().SITE_URL);
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<Context>()({
   loader: async () => {
     const [site, user] = await Promise.all([getSite(), getUser()]);
     return { site, user };
@@ -47,6 +56,8 @@ const rays = Array.from({ length: 12 }, (_, i) => i * 30);
 function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const user = Route.useLoaderData({ select: (data) => data?.user });
+  const { locale, words } = router.options.context;
+  const here = useRouterState({ select: (state) => state.location.href });
 
   async function leave() {
     await callAuth("sign-out");
@@ -56,13 +67,13 @@ function Shell({ children }: { children: ReactNode }) {
 
   return (
     // theme.js sets data-theme before React starts.
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
         <a className="skip" href="#main">
-          Skip to the content
+          {words.skip}
         </a>
         <header className="page bar">
           <Link className="brand" to="/">
@@ -73,19 +84,26 @@ function Shell({ children }: { children: ReactNode }) {
             </svg>
             Full-stack React
           </Link>
-          <nav aria-label="Main">
-            <Link to="/tools">Machines</Link>
-            {user ? <Link to="/my">My reservations</Link> : <Link to="/sign-in">Sign in</Link>}
+          <nav aria-label={words.nav.label}>
+            <Link to="/tools">{words.nav.machines}</Link>
+            {user ? <Link to="/my">{words.nav.mine}</Link> : <Link to="/sign-in">{words.nav.signIn}</Link>}
           </nav>
           {user && (
             <button className="button quiet" onClick={() => void leave()}>
-              Sign out
+              {words.nav.signOut}
             </button>
           )}
+          {locales
+            .filter((other) => other !== locale)
+            .map((other) => (
+              <a className="button quiet" key={other} href={localize(here, other)} hrefLang={other} lang={other}>
+                {names[other]}
+              </a>
+            ))}
         </header>
         <main id="main">{children}</main>
         <footer className="page section small muted">
-          <p>The print studio is sample content. Replace the words, the data and the tokens.</p>
+          <p>{words.footer}</p>
         </footer>
         <Scripts />
       </body>

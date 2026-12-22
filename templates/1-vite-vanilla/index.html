@@ -1,43 +1,40 @@
 <!doctype html>
 <!-- This page explains the template. A project of your own replaces it. AGENTS.md says how. -->
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <!-- include head -->
-    <title>Vite + vanilla TypeScript</title>
-    <meta
-      name="description"
-      content="A few pages, no framework. A booklet planner shows what plain TypeScript can do, and what it weighs next to React."
-    />
+    <title>{{home.title}}</title>
+    <meta name="description" content="{{home.description}}" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to the content</a>
+    <a class="skip" href="#main">{{skip}}</a>
     <header class="page bar">
-      <a class="brand" href="/"
-        ><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><use href="/icon.svg#mark" /></svg>Vite +
-        TypeScript</a
+      <a class="brand" href="{{home}}"
+        ><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><use href="/icon.svg#mark" /></svg>{{home.brand}}</a
       >
-      <nav aria-label="Main">
-        <a href="/booklet">Plan a booklet</a>
-        <a href="/how-to-fold">How to fold</a>
+      <nav aria-label="{{nav.label}}">
+        <a href="{{at}}/booklet">{{nav.booklet}}</a>
+        <a href="{{at}}/how-to-fold">{{nav.fold}}</a>
       </nav>
-      <site-theme><button class="button quiet">Theme</button></site-theme>
+      <a class="button quiet" href="{{other.url}}" hreflang="{{other.lang}}" lang="{{other.lang}}">{{other.name}}</a>
+      <site-theme><button class="button quiet">{{theme}}</button></site-theme>
     </header>
     <main id="main">
       <section class="page poster">
-        <h1>Vite + vanilla TypeScript</h1>
-        <p class="lead">A few pages, no framework.</p>
+        <h1>{{home.title}}</h1>
+        <p class="lead">{{home.lead}}</p>
         <site-figures>
           <dl class="figures">
             <div>
-              <dt>of JavaScript, measured in your browser</dt>
+              <dt>{{figures.script}}</dt>
               <dd data-show="script">…</dd>
             </div>
             <div>
-              <dt>until you saw something</dt>
+              <dt>{{figures.paint}}</dt>
               <dd data-show="paint">…</dd>
             </div>
             <div>
-              <dt>packages in the browser</dt>
+              <dt>{{figures.packages}}</dt>
               <dd>0</dd>
             </div>
           </dl>
@@ -46,27 +43,24 @@
 
       <section class="page part" id="try">
         <header>
-          <h2>What can it do?</h2>
-          <p>
-            Fold sheets into a booklet and the pages come in a strange order. This works it out. Change the number of
-            pages, turn them, and pick a sheet to see where its four pages end up.
-          </p>
+          <h2>{{try.title}}</h2>
+          <p>{{try.text}}</p>
         </header>
         <!-- include booklet -->
       </section>
 
       <section class="page part" id="why">
         <header>
-          <h2>Why this stack?</h2>
-          <p>You write HTML, CSS and TypeScript. We built the planner again with React to see what that costs you.</p>
+          <h2>{{why.title}}</h2>
+          <p>{{why.text}}</p>
         </header>
         <div class="versus">
           <div>
-            <div class="scroll" role="region" aria-label="The planner with and without React" tabindex="0">
+            <div class="scroll" role="region" aria-label="{{why.label}}" tabindex="0">
               <table class="table">
                 <thead>
                   <tr>
-                    <th>The planner</th>
+                    <th>{{why.planner}}</th>
                     <th>TypeScript</th>
                     <th>React</th>
                   </tr>
@@ -74,102 +68,83 @@
                 <tbody>
                   <tr>
                     <td>JavaScript</td>
-                    <td class="figure">1.3 KB</td>
-                    <td class="figure muted">57.6 KB</td>
+                    <td class="figure">{{why.jsPlain}}</td>
+                    <td class="figure muted">{{why.jsReact}}</td>
                   </tr>
                   <tr>
-                    <td>Lines to write</td>
-                    <td class="figure muted">135</td>
-                    <td class="figure">101</td>
+                    <td>{{why.lines}}</td>
+                    <td class="figure muted">154</td>
+                    <td class="figure">104</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p class="small muted">
-              Measured on 22 December 2026 with Vite 8.4 and React 19.3, compressed. A test did the same clicks in both
-              and found the same page. Both use the same arithmetic, which is not in the lines.
-            </p>
+            <p class="small muted">{{why.method}}</p>
           </div>
           <div class="stack">
-            <h3>Where React wins</h3>
-            <p>
-              It is less to write, and you cannot forget to update a corner of the page. Here you say yourself what
-              changes after a click.
-            </p>
-            <p class="muted">
-              One planner is fine that way. With ten of them that depend on each other, take a step up.
-            </p>
+            <h3>{{why.wins}}</h3>
+            <p>{{why.winsText}}</p>
+            <p class="muted">{{why.winsLimit}}</p>
           </div>
         </div>
       </section>
 
       <section class="page part" id="how">
         <header>
-          <h2>How does it work?</h2>
-          <p>
-            Follow the planner from the page to the turning leaf. This is the code that runs, read from the project.
-          </p>
+          <h2>{{how.title}}</h2>
+          <p>{{how.text}}</p>
         </header>
         <ol class="steps">
           <li>
             <div class="stack">
-              <h3>Write the page</h3>
-              <p>
-                HTML, and nothing hidden behind it. The header, the footer and the planner are parts that several pages
-                use. Vite puts them in when you build.
-              </p>
+              <h3>{{how.page}}</h3>
+              <p>{{how.pageText}}</p>
               <p class="small muted"><code>booklet/index.html</code></p>
             </div>
             <pre
               class="code"
               role="region"
               tabindex="0"
-              aria-label="Write the page"
+              aria-label="{{how.page}}"
             ><!-- code booklet/index.html | <main id="main" --></pre>
           </li>
           <li>
             <div class="stack">
-              <h3>Load what the page has</h3>
-              <p>
-                Every file in the elements folder is a tag of your own. This looks for the tag on the page and loads its
-                file only then. How to fold has no planner, so it does not load one.
-              </p>
+              <h3>{{how.load}}</h3>
+              <p>{{how.loadText}}</p>
               <p class="small muted"><code>src/main.ts</code></p>
             </div>
             <pre
               class="code"
               role="region"
               tabindex="0"
-              aria-label="Load what the page has"
+              aria-label="{{how.load}}"
             ><!-- code src/main.ts | const elements --></pre>
           </li>
           <li>
             <div class="stack">
-              <h3>Keep the thinking apart</h3>
-              <p>
-                Which page goes on which sheet is a plain function. It knows nothing about the page, so a test can try
-                every booklet from 4 to 64 pages in a moment.
-              </p>
+              <h3>{{how.think}}</h3>
+              <p>{{how.thinkText}}</p>
               <p class="small muted"><code>src/lib/booklet.ts</code></p>
             </div>
             <pre
               class="code"
               role="region"
               tabindex="0"
-              aria-label="Keep the thinking apart"
+              aria-label="{{how.think}}"
             ><!-- code src/lib/booklet.ts | export function sheets --></pre>
           </li>
           <li>
             <div class="stack">
-              <h3>Let the element draw</h3>
-              <p>The element listens and changes the page. Turning a leaf is one class. The movement is CSS.</p>
+              <h3>{{how.draw}}</h3>
+              <p>{{how.drawText}}</p>
               <p class="small muted"><code>src/elements/site-booklet.ts</code></p>
             </div>
             <pre
               class="code"
               role="region"
               tabindex="0"
-              aria-label="Let the element draw"
+              aria-label="{{how.draw}}"
             ><!-- code src/elements/site-booklet.ts |   /** Opens the booklet --></pre>
           </li>
         </ol>
@@ -177,37 +152,37 @@
 
       <section class="page part" id="grow">
         <header>
-          <h2>How does it grow?</h2>
-          <p>Find what you need next. The first three stay here. The last two are a reason to move.</p>
+          <h2>{{grow.title}}</h2>
+          <p>{{grow.text}}</p>
         </header>
-        <div class="scroll" role="region" aria-label="What you need and what to do" tabindex="0">
+        <div class="scroll" role="region" aria-label="{{grow.label}}" tabindex="0">
           <table class="table">
             <thead>
               <tr>
-                <th>You need</th>
-                <th>What you do</th>
+                <th>{{grow.need}}</th>
+                <th>{{grow.do}}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>One more page</strong></td>
-                <td>A folder with an index.html, and a link in the header</td>
+                <td><strong>{{grow.page}}</strong></td>
+                <td>{{grow.pageDo}}</td>
               </tr>
               <tr>
-                <td><strong>A package from npm, such as a chart or a 3D scene</strong></td>
-                <td>bun add, then import it inside the element that needs it</td>
+                <td><strong>{{grow.package}}</strong></td>
+                <td>{{grow.packageDo}}</td>
               </tr>
               <tr>
-                <td><strong>A form that sends something</strong></td>
-                <td>A backend or a form service. Its address also goes into the security policy</td>
+                <td><strong>{{grow.form}}</strong></td>
+                <td>{{grow.formDo}}</td>
               </tr>
               <tr>
-                <td><strong>The fifth page that looks the same, or a second language</strong></td>
-                <td>Astro + vanilla JS. The elements and the styles move over as they are</td>
+                <td><strong>{{grow.many}}</strong></td>
+                <td>{{grow.manyDo}}</td>
               </tr>
               <tr>
-                <td><strong>A login, or data that people share</strong></td>
-                <td>The React app or full-stack React. The files in src/lib move over</td>
+                <td><strong>{{grow.login}}</strong></td>
+                <td>{{grow.loginDo}}</td>
               </tr>
             </tbody>
           </table>
@@ -216,61 +191,65 @@
 
       <section class="page part" id="safe">
         <header>
-          <h2>Is it safe?</h2>
-          <p>The result is files. There is no server program and no database to break into. Each line has a test.</p>
+          <h2>{{safe.title}}</h2>
+          <p>{{safe.text}}</p>
         </header>
         <div class="proofs">
           <article>
-            <h3>It works without JavaScript. Then you get a list instead of drawings.</h3>
-            <p class="small muted">Test: the sheets are readable and no dead button shows</p>
+            <h3>{{safe.noScript}}</h3>
+            <p class="small muted">
+              {{safe.test}} <span lang="en">the sheets are readable and no dead button shows</span>
+            </p>
           </article>
           <article>
-            <h3>The browser runs only the scripts of this site.</h3>
-            <p class="small muted">Test: the browser blocks a script that is not ours</p>
+            <h3>{{safe.scripts}}</h3>
+            <p class="small muted">{{safe.test}} <span lang="en">the browser blocks a script that is not ours</span></p>
           </article>
           <article>
-            <h3>A broken address shows a booklet that works.</h3>
-            <p class="small muted">Test: as the booklet it starts with</p>
+            <h3>{{safe.address}}</h3>
+            <p class="small muted">{{safe.test}} <span lang="en">as the booklet it starts with</span></p>
           </article>
           <article>
-            <h3>Every page is on a sheet, once.</h3>
-            <p class="small muted">Test: uses every page once, whatever the length</p>
+            <h3>{{safe.once}}</h3>
+            <p class="small muted">{{safe.test}} <span lang="en">uses every page once, whatever the length</span></p>
           </article>
           <article>
-            <h3>The print has one side per page and nothing else.</h3>
-            <p class="small muted">Test: prints one side of a sheet on each page and nothing else</p>
+            <h3>{{safe.print}}</h3>
+            <p class="small muted">
+              {{safe.test}} <span lang="en">prints one side of a sheet on each page and nothing else</span>
+            </p>
           </article>
           <article>
-            <h3>A page loads only what it uses.</h3>
-            <p class="small muted">Test: a page without the planner does not load it</p>
+            <h3>{{safe.lazy}}</h3>
+            <p class="small muted">{{safe.test}} <span lang="en">a page without the planner does not load it</span></p>
           </article>
         </div>
       </section>
 
       <section class="page part" id="use">
-        <header><h2>Should I use it?</h2></header>
+        <header><h2>{{use.title}}</h2></header>
         <div class="choice">
           <div class="stack">
-            <h3>Yes, for</h3>
+            <h3>{{use.good}}</h3>
             <ul>
-              <li>A site with two to five pages</li>
-              <li>A campaign, a portfolio, an event</li>
-              <li>One interactive piece, such as a calculator or a 3D scene</li>
-              <li>A prototype you may keep</li>
+              <li>{{use.small}}</li>
+              <li>{{use.campaign}}</li>
+              <li>{{use.piece}}</li>
+              <li>{{use.prototype}}</li>
             </ul>
           </div>
           <div class="stack">
-            <h3>No, for</h3>
+            <h3>{{use.bad}}</h3>
             <ul>
-              <li>One page you want to send as a file. The single HTML file does that</li>
-              <li>A blog, a catalogue or several languages. Astro + vanilla JS builds pages from content</li>
-              <li>Anything with a login</li>
+              <li>{{use.file}}</li>
+              <li>{{use.content}}</li>
+              <li>{{use.login}}</li>
             </ul>
           </div>
         </div>
         <div class="command"><code>bun run new vite-vanilla my-site --blank</code></div>
         <p class="small" style="margin-top: var(--space-4)">
-          <a href="https://website-architecture-2027.vercel.app">See all six templates</a>
+          <a href="https://website-architecture-2027.vercel.app">{{use.all}}</a>
         </p>
       </section>
     </main>

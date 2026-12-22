@@ -15,12 +15,10 @@ export const daysOf = (from: string, days: number) => Array.from({ length: days 
 
 export const NewReservation = z.object({
   toolId: z.string().check(z.minLength(1)),
-  from: z.iso.date("Pick the day you want to collect it.").check(
-    z.refine((day) => day >= today(), "That day has passed. Pick today or later."),
-    z.refine((day) => day <= addDays(today(), 365), "At most a year ahead."),
+  from: z.iso.date("date").check(
+    z.refine((day) => day >= today(), "past"),
+    z.refine((day) => day <= addDays(today(), 365), "tooFar"),
   ),
-  days: z.coerce
-    .number("Write a number of days.")
-    .check(z.multipleOf(1, "Whole days only."), z.gte(1, "At least one day."), z.lte(14, "14 days at most.")),
+  days: z.coerce.number("days").check(z.multipleOf(1, "wholeDays"), z.gte(1, "minDays"), z.lte(14, "maxDays")),
 });
 export type NewReservation = z.infer<typeof NewReservation>;

@@ -2,7 +2,7 @@
   "slug": "munkak",
   "title": "Munkák",
   "seo": {
-    "description": "Az összes munka egy helyen. Minden mappa a content/works alatt egy kártya ezen az oldalon és egy saját oldal."
+    "description": "Az összes munka egy helyen. A content/works minden mappájából lesz itt egy kártya és egy saját oldal."
   },
   "sections": [
     {
@@ -10,7 +10,7 @@
       "id": "intro",
       "heading": "Munkák",
       "paragraphs": [
-        "Minden mappa a content/works/ alatt egy kártya itt, és egy saját oldal mindkét nyelven."
+        "A content/works/ minden mappájából lesz itt egy kártya, és mindkét nyelven egy saját oldal."
       ]
     },
     {

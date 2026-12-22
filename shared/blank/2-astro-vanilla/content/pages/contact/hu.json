@@ -2,7 +2,7 @@
   "slug": "kapcsolat",
   "title": "Kapcsolat",
   "seo": {
-    "description": "Itt éred el, aki a webhely mögött áll. Írd át arra, hogyan és mikor válaszoltok."
+    "description": "Itt éred el azt, aki a webhely mögött áll. Írd át arra, hogyan és mikor szoktatok válaszolni."
   },
   "sections": [
     {
@@ -10,7 +10,7 @@
       "id": "contact",
       "heading": "Írj nekünk.",
       "paragraphs": [
-        "Egy mondat arról, mikor válaszoltok."
+        "Írd le egy mondatban, mikor válaszoltok."
       ],
       "email": "hello@your-site.example"
     }

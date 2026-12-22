@@ -2,21 +2,21 @@
 
 **In short:** every template is its own demo. It says what it is, shows what it can do, and proves why this stack was picked. All six use one look, one page order and one set of measurements. An index links them.
 
-Status: 22 December 2026. Done: `0-single-html`, `1-vite-vanilla`, `2-astro-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
+Status: 23 December 2026. All six and the index are in English and Hungarian, each written on its own ([voice](voice.md)). Done: `0-single-html`, `1-vite-vanilla`, `2-astro-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
 
 ## The seven sections
 
-Each answers one question a visitor has. The order is the same everywhere, so two demos can be compared side by side.
+Each answers one question a visitor has. The order is the same everywhere, so two demos can be compared side by side. In Hungarian: Mit tud? Miért pont ez? Hogyan működik? Hogyan nő tovább? or És ha kinövöd? Mennyire biztonságos? Neked való?
 
 | # | Question | What is on the page |
 | --- | --- | --- |
 | 1 | **What is this?** | Name of the stack, one sentence, the step on the ladder, weight of this page as measured in your browser |
 | 2 | **What can it do?** | The showcase. Live and usable, different in every template (below) |
-| 3 | **Why this stack?** | Against the obvious alternative, with our own benchmark, the date and a link to the raw result. Also says where the alternative wins |
+| 3 | **Why this one?** | Against the obvious alternative, with our own benchmark, the date and a link to the raw result. Also says where the alternative wins |
 | 4 | **How does it work?** | The path of one request or one build, the folder tree, and one real change followed from file to screen |
-| 5 | **How does it grow?** | From sample data to live data, from your machine to production, and what an agent changes to reach the next step |
+| 5 | **How does it grow?** or **What if you outgrow it?** | From sample data to live data, from your machine to production, and what an agent changes to reach the next step |
 | 6 | **Is it safe?** | Each protection with the test that proves it |
-| 7 | **Should I use it?** | Use it when, not when, and the start command |
+| 7 | **Is it right for you?** | Use it when, not when, and the start command |
 
 ## The showcases
 

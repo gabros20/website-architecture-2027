@@ -17,14 +17,14 @@
         "en": "Framework JavaScript sent"
       },
       "value": {
-        "hu": "0 KB, mérve",
+        "hu": "Mérve 0 KB",
         "en": "0 KB measured"
       }
     },
     {
       "label": {
         "hu": "Mit ad hozzá",
-        "en": "Adds"
+        "en": "What it adds"
       },
       "value": {
         "hu": "Tartalomfájlok, nyelvek, közös layoutok, képek, fontok, SEO, oldalankénti betöltés",

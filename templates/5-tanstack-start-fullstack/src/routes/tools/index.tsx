@@ -1,26 +1,26 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listTools } from "../../features/catalogue/functions.ts";
 import { seo } from "../../lib/seo.ts";
+import { machine, money, useWords } from "../../words/index.ts";
 
 export const Route = createFileRoute("/tools/")({
   loader: () => listTools(),
-  head: ({ matches }) =>
-    seo({
-      matches,
-      path: "/tools",
-      title: "Machines you can book | Full-stack React",
-      description:
-        "Six machines of a small print studio, by the day. See what is free, pick your days and book online.",
-    }),
+  head: ({ matches, match }) => {
+    const { title, description } = match.context.words.tools;
+    return seo({ matches, match, path: "/tools", title, description });
+  },
   component: Machines,
 });
 
 function Machines() {
-  const tools = Route.useLoaderData();
+  const rows = Route.useLoaderData();
+  const words = useWords();
+  // The database sorts by its own names, so sort again by the ones shown.
+  const tools = rows.map((row) => machine(words, row)).sort((a, b) => a.name.localeCompare(b.name, words.intl));
   return (
     <div className="page section stack">
-      <h1>Book a machine by the day</h1>
-      <p className="muted lead">Pick one, pick your days, collect it at the studio.</p>
+      <h1>{words.tools.heading}</h1>
+      <p className="muted lead">{words.tools.lead}</p>
       <div className="grid machines">
         {tools.map((tool) => (
           <article className="stack" key={tool.id}>
@@ -31,7 +31,7 @@ function Machines() {
               </Link>
             </h2>
             <p className="muted">{tool.note}</p>
-            <p>€{tool.day} a day</p>
+            <p>{words.tool.perDay(money(words, tool.day))}</p>
           </article>
         ))}
       </div>

@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { problem, useWords } from "../../words/index.ts";
 import { race } from "./functions.ts";
 import type { Run } from "./race.server.ts";
 
 const people = Array.from({ length: 50 }, (_, i) => i);
 
 function Crowd({ title, text, run }: { title: string; text: string; run: Run | undefined }) {
+  const { race: t } = useWords().home;
   const winners = run?.won.filter(Boolean).length ?? 0;
   return (
     <article className="stack">
@@ -18,17 +20,20 @@ function Crowd({ title, text, run }: { title: string; text: string; run: Run | u
       <p className="outcome">
         {run ? (
           <>
-            <strong className="figure">{winners}</strong> of 50 got the machine, in {run.ms} ms.
+            <strong className="figure">{winners}</strong> {t.got}
+            {t.took(run.ms)}
           </>
         ) : (
-          "50 people are waiting."
+          t.waiting
         )}
       </p>
     </article>
   );
 }
 
-export function Race({ database }: { database: string }) {
+export function Race({ embedded }: { embedded: boolean }) {
+  const words = useWords();
+  const t = words.home.race;
   const [state, setState] = useState<{ runs?: Awaited<ReturnType<typeof race>>; busy?: true; error?: string }>({});
 
   async function start() {
@@ -36,7 +41,7 @@ export function Race({ database }: { database: string }) {
     try {
       setState({ runs: await race() });
     } catch (error) {
-      setState({ error: error instanceof Error ? error.message : "That did not work." });
+      setState({ error: problem(words, error) });
     }
   }
 
@@ -44,14 +49,11 @@ export function Race({ database }: { database: string }) {
     <div className="race">
       <div className="race-head">
         <div className="stack">
-          <h3>50 people want the same day</h3>
-          <p>
-            Press the button. The server sends 50 bookings to the database at the same moment, twice, each time with
-            different code.
-          </p>
+          <h3>{t.heading}</h3>
+          <p>{t.text}</p>
         </div>
         <button className="button main" disabled={state.busy} onClick={() => void start()}>
-          {state.runs ? "Run it again" : "Let them all click"}
+          {state.runs ? t.again : t.start}
         </button>
       </div>
       {state.error && (
@@ -60,20 +62,10 @@ export function Race({ database }: { database: string }) {
         </p>
       )}
       <div className="two-columns" aria-live="polite">
-        <Crowd
-          title="With a check in the code"
-          text="Is the day free? Then save the booking. It reads right and passes a test with one person."
-          run={state.runs?.checked}
-        />
-        <Crowd
-          title="With a key in the database"
-          text="Save the booking. The database refuses the second one. This is what the template does."
-          run={state.runs?.keyed}
-        />
+        <Crowd title={t.checked.title} text={t.checked.text} run={state.runs?.checked} />
+        <Crowd title={t.keyed.title} text={t.keyed.text} run={state.runs?.keyed} />
       </div>
-      <p className="small muted">
-        This runs live on {database}, with the real tables. The test bookings are deleted right after.
-      </p>
+      <p className="small muted">{t.live(embedded)}</p>
     </div>
   );
 }

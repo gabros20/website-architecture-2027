@@ -11,6 +11,7 @@ A React app behind a login. It talks to an API that already exists; this project
 | `src/lib/http.ts` | The one place that calls the API. Checks every answer against a schema. `createHttp(send)` makes one with another source: a test, sample data |
 | `src/lib/` | Shared pieces: `Field`, the error, missing and waiting pages. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, 14 KB smaller, set up for the security policy |
 | `mock/api.ts` | A stand-in API in memory, for development and tests. Also the contract with the backend. `mock/browser.ts` runs it inside the browser |
+| `src/lib/words/` | Every word of the app, `en.ts` and `hu.ts`, and the language store. The demo page has its own in `features/demo/words.*.ts` |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this app only) |
 | `tests/e2e/` | Browser tests. `pages.spec.ts` checks every page in `package.json` → `config.pages` |
 | `DESIGN.md` | Every design value. See the `brand` skill |
@@ -27,6 +28,13 @@ A React app behind a login. It talks to an API that already exists; this project
 8. A feature imports another feature only through its `api.ts` or its logic file.
 9. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`.
 10. Never edit generated files: `routeTree.gen.ts`, `tokens.css`, `vercel.json`, `wrangler.jsonc`, `public/_headers`, `deploy/Caddyfile`.
+
+## Languages
+
+One address serves both. `?lang=hu` or `?lang=en` wins, then the remembered choice, then English; `?lang` leaves the address once read. A component calls `useWords()`, a route's `head` calls `wordsNow()`. Never write a sentence in a component, a schema or an error: the schema and the API give codes. Dates, numbers and money go through `day`, `number` and `euros`. The app sends `accept-language`, so an API can answer with names in that language.
+
+- **Add a language:** write a words file typed `Words`, then in `lib/words/index.ts` add it to `Lang`, `locales`, `isLang` and `book`, and make `LanguageSwitch` offer it.
+- **Remove Hungarian:** delete the `hu` files and `LanguageSwitch`, make `book` return the English, and delete `language.spec.ts`.
 
 ## Commands
 

@@ -16,3 +16,8 @@ test.each([
 ])("%p is reported under its own field", (change, field) => {
   expect(Object.keys(problems({ ...good, ...change }, today))).toEqual([field]);
 });
+
+test("a missing day and a past day are told apart", () => {
+  expect(problems({ ...good, from: "" }, today).from).toBe("noDay");
+  expect(problems({ ...good, from: "2027-01-09" }, today).from).toBe("past");
+});

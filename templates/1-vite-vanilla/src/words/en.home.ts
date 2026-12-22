@@ -1,0 +1,80 @@
+// The words of the start page, the one that explains the template.
+export default {
+  "home.title": "Vite + vanilla TypeScript",
+  "home.description":
+    "A few pages with no framework. A booklet planner shows what plain TypeScript can do, and what it weighs next to React.",
+  "home.brand": "Vite + TypeScript",
+  "home.lead": "A few pages, no framework.",
+  "figures.script": "of JavaScript, measured in your browser",
+  "figures.paint": "until you saw something",
+  "figures.packages": "packages in the browser",
+  "try.title": "What can it do?",
+  "try.text":
+    "Fold a few sheets into a booklet and the pages land in a strange order, so the planner works it out for you. Change the number of pages, leaf through the booklet, or pick a sheet to see where its four pages end up.",
+  "why.title": "Why this one?",
+  "why.text":
+    "You write plain HTML, CSS and TypeScript. To see what that saves and what it costs, we built the same planner again with React.",
+  "why.label": "The planner with and without React",
+  "why.planner": "The planner",
+  "why.lines": "Lines to write",
+  "why.jsPlain": "1.4 KB",
+  "why.jsReact": "57.6 KB",
+  "why.method":
+    "Measured on 23 December 2026 with Vite 8.4 and React 19.3, compressed. A test made the same clicks in both and found the same page. Both use the same arithmetic, which the line count leaves out.",
+  "why.wins": "Where React wins",
+  "why.winsText":
+    "React is less to write, and you can't forget to update a corner of the page. Here it's up to you to say what changes after a click.",
+  "why.winsLimit": "That's fine for one planner. With ten that depend on each other, take a step up the ladder.",
+  "how.title": "How does it work?",
+  "how.text":
+    "Follow the planner from the page to the turning leaf. The code next to each step is the code that runs, read straight from the project.",
+  "how.page": "Write the page once",
+  "how.pageText":
+    "It's HTML. The header, the footer and the planner are parts that several pages share, and the words sit in one file per language. Vite puts it all together when you build, so visitors get a finished page.",
+  "how.load": "Load only what the page has",
+  "how.loadText":
+    "Every file in the elements folder is a tag of your own. This looks for each tag on the page and loads its file only if it's there, so How to fold never downloads the planner.",
+  "how.think": "Keep the thinking apart",
+  "how.thinkText":
+    "Which page goes on which sheet is a plain function. It knows nothing about the screen, so a test can try every booklet from 4 to 64 pages in a moment.",
+  "how.draw": "Let the element draw",
+  "how.drawText":
+    "The element listens for your clicks and changes the page. Turning a leaf is one class, and CSS does the movement.",
+  "grow.title": "What if you outgrow it?",
+  "grow.text": "Find what you need next. You can do the first three here. The last two are your cue to move.",
+  "grow.label": "What you need and what to do",
+  "grow.need": "You need",
+  "grow.do": "What you do",
+  "grow.page": "One more page",
+  "grow.pageDo": "Add a folder with an index.html for each language, and a link in the header",
+  "grow.package": "A package from npm, such as a chart or a 3D scene",
+  "grow.packageDo": "Run bun add, then import it inside the element that needs it",
+  "grow.form": "A form that sends something",
+  "grow.formDo": "You'll want a backend or a form service, and its address also goes into the security policy",
+  "grow.many": "The fifth page that looks the same, or lots of translated content",
+  "grow.manyDo": "Astro + vanilla JS. Your elements and styles move over as they are",
+  "grow.login": "A login, or data that people share",
+  "grow.loginDo": "The React app or full-stack React. The files in src/lib move over",
+  "safe.title": "Is it safe?",
+  "safe.text":
+    "What you deploy is just files, with no server program or database to break into. Each line below has a test behind it.",
+  "safe.noScript": "Without JavaScript you still get the sheets, as a list instead of drawings.",
+  "safe.scripts": "The browser runs only this site's own scripts.",
+  "safe.address": "A broken address still gives you a working booklet.",
+  "safe.once": "Every page lands on a sheet exactly once.",
+  "safe.print": "The print puts one side of a sheet on each page and nothing else.",
+  "safe.lazy": "A page loads only what it uses.",
+  "safe.test": "Test:",
+  "use.title": "Is it right for you?",
+  "use.good": "A good fit for",
+  "use.small": "A site with two to five pages",
+  "use.campaign": "A campaign, a portfolio or an event",
+  "use.piece": "One interactive piece, such as a calculator or a 3D scene",
+  "use.prototype": "A prototype you may want to keep",
+  "use.bad": "Look elsewhere for",
+  "use.file": "One page you want to send as a file, because the single HTML file does that",
+  "use.content":
+    "A blog, a catalogue or lots of text to translate. Astro + vanilla JS builds pages like these from content",
+  "use.login": "Anything with a login",
+  "use.all": "See all six templates",
+};

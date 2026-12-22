@@ -24,7 +24,13 @@ export async function reserve(db: Db, userId: string, { toolId, from, days }: Ne
 
 export const reservationsOf = (db: Db, userId: string, from: string) =>
   db
-    .select({ id: reservations.id, tool: tools.name, from: reservations.from, days: reservations.days })
+    .select({
+      id: reservations.id,
+      toolId: reservations.toolId,
+      tool: tools.name,
+      from: reservations.from,
+      days: reservations.days,
+    })
     .from(reservations)
     .innerJoin(tools, eq(tools.id, reservations.toolId))
     .where(and(eq(reservations.userId, userId), gte(reservations.from, from)))

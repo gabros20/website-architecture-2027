@@ -1,6 +1,8 @@
-import { defineConfig, devices } from "@playwright/test";
+import { chromium, defineConfig, devices } from "@playwright/test";
+import { existsSync } from "node:fs";
 import pkg from "./package.json" with { type: "json" };
 
+const channel = existsSync(chromium.executablePath()) ? undefined : "chrome";
 const port = Number(process.env.PORT ?? pkg.config.port);
 // Chromium on a phone and a desktop runs every time. BROWSERS=all adds Safari and Firefox: before a release.
 const all = process.env.BROWSERS === "all";
@@ -13,8 +15,8 @@ export default defineConfig({
   timeout: 15_000,
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure", reducedMotion: "reduce" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "phone", use: { ...devices["Pixel 7"] } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], channel } },
+    { name: "phone", use: { ...devices["Pixel 7"], channel } },
     ...(all
       ? [
           { name: "safari", use: { ...devices["iPhone 15"] } },

@@ -17,11 +17,13 @@ For a real Postgres run `DATABASE_URL=... bun run db:migrate` once. `e2e` starts
 
 ## The same as the original
 
-Schema, migrations, seed, queries, checks, login settings and limits, texts, class names, CSS and photos. Every page is made
+Schema, migrations, seed, queries, checks, login settings and limits, class names, CSS and photos. Every page is made
 per request. No page or data cache is switched on. Photos use a plain `<img>`, as in the original.
 
 ## What differs, and why
 
+- **Language:** this one is only in English, with the wording of version 1.1. The original also has Hungarian under `/hu/`.
+  An English visitor of the original downloads no Hungarian, so the English pages can be compared.
 - **Reading:** Server Components call the database directly. `cache()` shares the session and the machine within one request.
 - **Changes:** two Server Actions. They return a message instead of throwing it, because Next.js hides error texts in
   production. The answer to an action already holds the fresh page, so there is no second request.

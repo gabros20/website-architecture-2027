@@ -1,0 +1,8 @@
+---
+import { toolPaths } from "../../../features/catalogue/paths.ts";
+import Tool from "../../tools/[id].astro";
+
+export const getStaticPaths = toolPaths;
+---
+
+<Tool {...Astro.props} />

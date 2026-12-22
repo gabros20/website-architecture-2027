@@ -33,7 +33,11 @@
       "/",
       "/plan",
       "/how-lending-works",
-      "/tools/platen-press"
+      "/tools/platen-press",
+      "/hu",
+      "/hu/plan",
+      "/hu/how-lending-works",
+      "/hu/tools/platen-press"
     ],
     "ci": [
       [

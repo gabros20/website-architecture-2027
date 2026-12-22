@@ -2,16 +2,16 @@
   "slug": "work",
   "title": "Work",
   "seo": {
-    "description": "Every piece of work in one place. Each folder in content/works is a card on this page and a page of its own."
+    "description": "All the work in one place. Each folder in content/works becomes a card here and gets a page of its own."
   },
-  "sourceHash": "c3b8a95d826a",
+  "sourceHash": "65f288892ecb",
   "sections": [
     {
       "type": "text",
       "id": "intro",
       "heading": "Work",
       "paragraphs": [
-        "Each folder in content/works/ is a card here and a page of its own in both languages."
+        "Each folder in content/works/ becomes a card here, with a page of its own in both languages."
       ]
     },
     {

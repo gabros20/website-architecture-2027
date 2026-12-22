@@ -4,7 +4,7 @@
 	root * /srv
 	encode zstd gzip
 	header {
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-8bqeBmx3OXosSreGjBoHqy0iHjQj3mLES9a/kzQnN9c=' 'sha256-Q2BQKmCSbeBSEq9JtStlKhMvg6pApllGfl4+imCfSOY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-8bqeBmx3OXosSreGjBoHqy0iHjQj3mLES9a/kzQnN9c=' 'sha256-yhowLf6llp7Py+I9BOPY6puayPPLegdIajAPcMOZ+D0=' 'sha256-8bqeBmx3OXosSreGjBoHqy0iHjQj3mLES9a/kzQnN9c=' 'sha256-Rz+n2JcS3OCAYJBQ02VREaUkp1miCRHvWENwLnLiobk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
@@ -19,12 +19,33 @@
 	redir /astro-react https://web-templates-astro-react.vercel.app 307
 	redir /react-app https://web-templates-react-app.vercel.app 307
 	redir /full-stack https://web-templates-full-stack.vercel.app 307
-	redir /hu https://web-templates-astro.vercel.app/hu/ 307
-	@moved7 path_regexp rest7 ^/hu/(.*)$
-	redir @moved7 https://web-templates-astro.vercel.app/hu/{re.rest7.1} 307
+	redir /hu/astro https://web-templates-astro.vercel.app/hu/ 307
+	redir /hu/vite https://web-templates-vite.vercel.app/hu/ 307
+	redir /hu/astro-react https://web-templates-astro-react.vercel.app/hu/ 307
+	redir /hu/full-stack https://web-templates-full-stack.vercel.app/hu/ 307
+	redir /hu/single-html https://web-templates-single-html.vercel.app/?lang=hu 307
+	redir /hu/react-app https://web-templates-react-app.vercel.app/?lang=hu 307
+	redir /hu/letra https://web-templates-astro.vercel.app/hu/letra/ 307
+	@moved13 path_regexp rest13 ^/hu/letra/(.*)$
+	redir @moved13 https://web-templates-astro.vercel.app/hu/letra/{re.rest13.1} 307
+	redir /hu/munkak https://web-templates-astro.vercel.app/hu/munkak/ 307
+	@moved15 path_regexp rest15 ^/hu/munkak/(.*)$
+	redir @moved15 https://web-templates-astro.vercel.app/hu/munkak/{re.rest15.1} 307
+	redir /hu/effektek https://web-templates-astro.vercel.app/hu/effektek/ 307
+	@moved17 path_regexp rest17 ^/hu/effektek/(.*)$
+	redir @moved17 https://web-templates-astro.vercel.app/hu/effektek/{re.rest17.1} 307
+	redir /hu/mukodes https://web-templates-astro.vercel.app/hu/mukodes/ 307
+	@moved19 path_regexp rest19 ^/hu/mukodes/(.*)$
+	redir @moved19 https://web-templates-astro.vercel.app/hu/mukodes/{re.rest19.1} 307
+	redir /hu/meresek https://web-templates-astro.vercel.app/hu/meresek/ 307
+	@moved21 path_regexp rest21 ^/hu/meresek/(.*)$
+	redir @moved21 https://web-templates-astro.vercel.app/hu/meresek/{re.rest21.1} 307
+	redir /hu/kapcsolat https://web-templates-astro.vercel.app/hu/kapcsolat/ 307
+	@moved23 path_regexp rest23 ^/hu/kapcsolat/(.*)$
+	redir @moved23 https://web-templates-astro.vercel.app/hu/kapcsolat/{re.rest23.1} 307
 	redir /en https://web-templates-astro.vercel.app/en/ 307
-	@moved9 path_regexp rest9 ^/en/(.*)$
-	redir @moved9 https://web-templates-astro.vercel.app/en/{re.rest9.1} 307
+	@moved25 path_regexp rest25 ^/en/(.*)$
+	redir @moved25 https://web-templates-astro.vercel.app/en/{re.rest25.1} 307
 	try_files {path} {path}.html {path}/index.html
 	file_server
 	handle_errors 404 {

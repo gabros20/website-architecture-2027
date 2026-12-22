@@ -123,7 +123,7 @@ test.describe('without JavaScript', () => {
     await page.goto(bench('en'));
     const section = page.locator('.turntable');
     await section.scrollIntoViewIfNeeded();
-    await expect(section.getByRole('heading')).toHaveText('The test object');
+    await expect(section.getByRole('heading')).toHaveText('What we measured');
     await expect(section.locator('[data-pin-stage]')).toHaveCSS('position', 'relative');
     await expect(section.locator('.turntable-index')).toBeHidden();
     await section.locator('img').evaluate((img: HTMLImageElement) => img.decode());

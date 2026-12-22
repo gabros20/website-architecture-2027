@@ -54,3 +54,7 @@ html:has(.meter) {
 .after {
   margin-top: var(--space-12);
 }
+/* A long Hungarian word breaks before it pushes the page sideways. */
+.part h2 {
+  overflow-wrap: anywhere;
+}

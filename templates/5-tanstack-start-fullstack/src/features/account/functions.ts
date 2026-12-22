@@ -14,6 +14,6 @@ export const getUser = createServerFn().handler(currentUser);
 /** Put this on every server function that needs an account. It is the real guard: a page guard only hides things. */
 export const signedIn = createMiddleware({ type: "function" }).server(async ({ next }) => {
   const user = await currentUser();
-  if (!user) throw new Expected("Sign in first.");
+  if (!user) throw new Expected("signInFirst");
   return next({ context: { user } });
 });

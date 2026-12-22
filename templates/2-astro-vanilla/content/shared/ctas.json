@@ -3,15 +3,15 @@
     {
       "id": "start-project",
       "heading": {
-        "hu": "Kezdd a starterrel.",
-        "en": "Start from the starter."
+        "hu": "Próbáld ki a startert",
+        "en": "Give the starter a try"
       },
       "text": {
-        "hu": "Klónozd, futtasd a pnpm dev parancsot, és cseréld ki a tartalmat.",
-        "en": "Clone it, run pnpm dev and replace the content."
+        "hu": "Klónozd le, indítsd el a pnpm dev paranccsal, és írd át a tartalmat a sajátodra.",
+        "en": "Clone it, run pnpm dev and swap the content for your own."
       },
       "label": {
-        "hu": "Így kezdj hozzá",
+        "hu": "Így kezdj neki",
         "en": "How to start"
       },
       "route": "page:contact"

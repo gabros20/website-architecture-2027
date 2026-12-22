@@ -10,8 +10,7 @@ export const makeReservation = createServerFn({ method: "POST" })
   .middleware([signedIn])
   .validator(NewReservation)
   .handler(async ({ data, context }) => {
-    if (!(await reserve(await getDb(), context.user.id, data)))
-      throw new Expected("One of these days is taken. Pick others.");
+    if (!(await reserve(await getDb(), context.user.id, data))) throw new Expected("daysTaken");
   });
 
 export const myReservations = createServerFn()
@@ -22,6 +21,5 @@ export const cancelReservation = createServerFn({ method: "POST" })
   .middleware([signedIn])
   .validator(z.object({ id: z.uuid() }))
   .handler(async ({ data, context }) => {
-    if (!(await cancel(await getDb(), context.user.id, data.id)))
-      throw new Expected("This reservation is gone already.");
+    if (!(await cancel(await getDb(), context.user.id, data.id))) throw new Expected("gone");
   });

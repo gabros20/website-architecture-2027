@@ -1,38 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <!-- include head -->
-    <title>How to fold a booklet | Print studio</title>
-    <meta
-      name="description"
-      content="Print on both sides, fold every sheet in half, put them into each other and staple the fold. Four steps for a booklet."
-    />
+    <title>{{fold.pageTitle}}</title>
+    <meta name="description" content="{{fold.description}}" />
   </head>
   <body>
     <!-- include header -->
     <main id="main" class="page section stack text">
-      <h1>How to fold a booklet</h1>
-      <p>
-        A booklet is a few sheets folded in the middle and put into each other. This works for up to about 64 pages of
-        ordinary paper. A thicker one does not stay closed.
-      </p>
-      <h2>Print both sides</h2>
-      <p>
-        Set your printer to print on both sides and to turn on the short edge. Print one sheet first and check that page
-        2 is behind page 1.
-      </p>
-      <h2>Fold every sheet alone</h2>
-      <p>
-        Fold it in half and press the fold with the back of a spoon. A sheet folded alone is flatter than ten folded
-        together.
-      </p>
-      <h2>Put them into each other</h2>
-      <p>
-        Sheet 1 is the outside. It has the cover and the last page. The other sheets go into it, one after the other.
-      </p>
-      <h2>Staple the fold</h2>
-      <p>Two staples are enough, from the outside to the inside. Open the booklet in the middle to reach the fold.</p>
-      <a class="button main" href="/booklet">Plan a booklet</a>
+      <h1>{{fold.title}}</h1>
+      <p>{{fold.intro}}</p>
+      <h2>{{fold.print}}</h2>
+      <p>{{fold.printText}}</p>
+      <h2>{{fold.crease}}</h2>
+      <p>{{fold.creaseText}}</p>
+      <h2>{{fold.nest}}</h2>
+      <p>{{fold.nestText}}</p>
+      <h2>{{fold.staple}}</h2>
+      <p>{{fold.stapleText}}</p>
+      <a class="button main" href="{{at}}/booklet">{{nav.booklet}}</a>
     </main>
     <!-- include footer -->
   </body>

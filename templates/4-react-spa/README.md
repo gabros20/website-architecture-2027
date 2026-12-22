@@ -16,6 +16,7 @@ bun run dev                        # works at once, with a stand-in API. The pas
 - React with TanStack Router and Query: typed addresses, data loaded before the page shows, filters that survive a reload.
 - Login, a guarded area, a list with search, a form in a dialog, a change that shows at once and undoes itself on an error.
 - A stand-in API, so you can build and test before the backend is ready. `VITE_SAMPLE_DATA=true` puts it into a build, for a preview without a backend.
+- English and Hungarian, switched in the header. Hungarian loads only for those who choose it.
 - The start page explains the template and lets you try it.
 - The house design system in light and dark. Replace the brand in `DESIGN.md`.
 - Unit tests, browser tests on a phone and a desktop with their own data each, accessibility checks, weight limits.

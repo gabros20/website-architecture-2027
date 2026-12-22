@@ -75,6 +75,71 @@ test("fits a phone, has names on every control and one main heading", async () =
   expect(await js("[...document.querySelectorAll('.input')].filter((e) => !e.labels.length).length")).toBe(0);
 });
 
+// Both languages live in the file. These tests keep them complete and apart.
+type Words = Record<string, unknown>;
+const keys = (o: Words, at = ""): string[] =>
+  Object.entries(o).flatMap(([k, v]) => (typeof v === "object" ? keys(v as Words, `${at}${k}.`) : [`${at}${k}`])).sort();
+const strings = (o: Words): string[] => Object.values(o).flatMap((v) => (typeof v === "object" ? strings(v as Words) : [String(v)]));
+/** Everything a person can read or hear, without the code view, which shows the source as it is. */
+const heard = `(() => { const body = document.body.cloneNode(true); body.querySelectorAll("script, #code").forEach((e) => e.remove());
+  return [document.title, ...[...document.querySelectorAll("meta[content]")].map((e) => e.content), body.textContent,
+    ...[...body.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label"))].join("\\n"); })()`;
+const root = "({ lang: document.documentElement.lang, title: document.title, heading: document.querySelector('h1').textContent })";
+
+test("has the same words in every language, and the HTML says the English ones", async () => {
+  const words = await js<Record<string, Words>>("WORDS");
+  for (const [code, own] of Object.entries(words)) {
+    expect(keys(own)).toEqual(keys(words.en!));
+    expect(strings(own).filter((s) => !s.trim())).toEqual([]);
+    expect((own.pageTitle as string).length, code).toBeLessThanOrEqual(70);
+  }
+  const differ = await js<string[]>(`(() => { const page = new DOMParser().parseFromString(${JSON.stringify(source)}, "text/html"), en = WORDS.en;
+    return [...page.querySelectorAll("[data-t]")].filter((e) => e.textContent !== en[e.dataset.t]).map((e) => e.dataset.t)
+      .concat([...page.querySelectorAll("[data-t-label]")].filter((e) => e.getAttribute("aria-label") !== en[e.dataset.tLabel]).map((e) => e.dataset.tLabel))
+      .concat(page.title === en.pageTitle ? [] : ["pageTitle"], page.querySelector('meta[name="description"]').content === en.description ? [] : ["description"]); })()`);
+  expect(differ).toEqual([]);
+});
+
+test("opens in both languages, and remembers the choice", async () => {
+  await js("localStorage.clear()");
+  await open(server.url.href);
+  expect(await js<{ lang: string }>(root)).toMatchObject({ lang: "en" });
+  await open(`${server.url.href}?lang=hu`);
+  expect(await js<{ lang: string }>(root)).toMatchObject({ lang: "hu", title: await js<string>("WORDS.hu.pageTitle") });
+  await open(server.url.href);
+  expect(await js<{ lang: string }>(root)).toMatchObject({ lang: "hu" });
+  await open(`${server.url.href}?lang=en`);
+  expect(await js<{ lang: string }>(root)).toMatchObject({ lang: "en" });
+  await open(`${server.url.href}?lang=xx`);
+  expect(await js<{ lang: string }>(root)).toMatchObject({ lang: "en" });
+});
+
+test("switches the same page to the other language, and back", async () => {
+  const link = "(({ textContent, lang, hreflang }) => ({ textContent, lang, hreflang, href: document.querySelector('#lang').getAttribute('href') }))(document.querySelector('#lang'))";
+  expect(await js(link)).toEqual({ textContent: "Magyar", lang: "hu", hreflang: "hu", href: "?lang=hu" });
+  await js("(window.stayed = true, document.querySelector('#lang').click())");
+  expect(await js("[document.documentElement.lang, location.search, window.stayed]")).toEqual(["hu", "?lang=hu", true]);
+  expect(await js(link)).toEqual({ textContent: "English", lang: "en", hreflang: "en", href: "?lang=en" });
+  await js("document.querySelector('#lang').click()");
+  expect(await js("[document.documentElement.lang, location.search, window.stayed]")).toEqual(["en", "?lang=en", true]);
+});
+
+test("shows no English sentence on the Hungarian page, and fits a phone there", async () => {
+  await js("localStorage.clear()");
+  await open(`${server.url.href}?lang=hu`);
+  const words = await js<Record<string, Words>>("WORDS");
+  const hungarian = strings(words.hu!);
+  const english = strings(words.en!).filter((s) => s.includes(" ") && !hungarian.includes(s));
+  expect(english.length).toBeGreaterThan(0);
+  const page = await js<string>(heard);
+  expect(english.filter((s) => page.includes(s))).toEqual([]);
+  for (const width of [320, 360, 390]) {
+    await view.resize(width, 844);
+    expect(await js("document.documentElement.scrollWidth - innerWidth")).toBeLessThanOrEqual(0);
+  }
+  expect(await js("[...document.querySelectorAll('.button, .swatch, .input')].filter((e) => !e.hidden && e.offsetHeight < 44).length")).toBe(0);
+});
+
 test("switches theme and logs no errors", async () => {
   const background = "getComputedStyle(document.body).backgroundColor";
   const before = await js(background);

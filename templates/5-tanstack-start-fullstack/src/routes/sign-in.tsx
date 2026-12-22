@@ -4,22 +4,22 @@ import { z } from "../lib/zod.ts";
 import { callAuth, Credentials, NewAccount, NextPage } from "../features/account/account.ts";
 import { Field } from "../lib/Field.tsx";
 import { seo } from "../lib/seo.ts";
+import { problem, useWords } from "../words/index.ts";
 
 export const Route = createFileRoute("/sign-in")({
   validateSearch: NextPage,
-  head: ({ matches }) =>
-    seo({
-      matches,
-      path: "/sign-in",
-      title: "Sign in | Full-stack React",
-      description: "Sign in or create an account to book a machine at the print studio.",
-    }),
+  head: ({ matches, match }) => {
+    const { title, description } = match.context.words.account;
+    return seo({ matches, match, path: "/sign-in", title, description });
+  },
   component: SignIn,
 });
 
 function SignIn() {
   const { next = "/my" } = Route.useSearch();
   const router = useRouter();
+  const words = useWords();
+  const t = words.account;
   const [isNew, setIsNew] = useState(false);
   const [wrong, setWrong] = useState<Partial<Record<"name" | "email" | "password", string[]>>>({});
   const [error, setError] = useState<string | null>(null);
@@ -36,10 +36,10 @@ function SignIn() {
       return;
     }
     setSending(true);
-    const problem = await callAuth(isNew ? "sign-up/email" : "sign-in/email", result.data);
-    setError(problem);
+    const failed = await callAuth(isNew ? "sign-up/email" : "sign-in/email", result.data);
+    setError(failed);
     setSending(false);
-    if (problem) return;
+    if (failed) return;
     await router.invalidate();
     await router.navigate({ href: next });
   }
@@ -47,16 +47,16 @@ function SignIn() {
   return (
     <div className="page section narrow">
       <form className="card stack" noValidate onSubmit={(event) => void send(event)}>
-        <h1>{isNew ? "Create an account" : "Sign in"}</h1>
+        <h1>{isNew ? t.create : t.signIn}</h1>
         {isNew && (
-          <Field label="Name" wrong={wrong.name?.[0]}>
+          <Field label={t.name} wrong={wrong.name && problem(words, wrong.name[0])}>
             {(props) => <input className="input" name="name" autoComplete="name" {...props} />}
           </Field>
         )}
-        <Field label="Email" wrong={wrong.email?.[0]}>
+        <Field label={t.email} wrong={wrong.email && problem(words, wrong.email[0])}>
           {(props) => <input className="input" name="email" type="email" autoComplete="username" {...props} />}
         </Field>
-        <Field label="Password" wrong={wrong.password?.[0]}>
+        <Field label={t.password} wrong={wrong.password && problem(words, wrong.password[0])}>
           {(props) => (
             <input
               className="input"
@@ -69,15 +69,15 @@ function SignIn() {
         </Field>
         {error && (
           <p className="notice danger" role="alert">
-            {error}
+            {problem(words, error)}
           </p>
         )}
         <div className="cluster">
           <button className="button main" disabled={sending}>
-            {isNew ? "Create account" : "Sign in"}
+            {isNew ? t.send : t.signIn}
           </button>
           <button className="button quiet" type="button" onClick={() => setIsNew(!isNew)}>
-            {isNew ? "I have an account" : "I am new here"}
+            {isNew ? t.haveOne : t.isNew}
           </button>
         </div>
       </form>

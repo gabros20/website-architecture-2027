@@ -24,10 +24,10 @@
     {
       "label": {
         "hu": "Mit ad hozzá",
-        "en": "Adds"
+        "en": "What it adds"
       },
       "value": {
-        "hu": "React, Svelte vagy Solid komponensek, ott hidratálva, ahol használják őket",
+        "hu": "React-, Svelte- vagy Solid-komponensek, ott hidratálva, ahol használod őket",
         "en": "React, Svelte or Solid components, hydrated where used"
       }
     }

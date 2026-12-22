@@ -17,7 +17,7 @@ export const explain = createServerFn().handler(async () => {
   return {
     machines: machines!.n,
     booked: booked!.n,
-    database: env().DATABASE_URL.startsWith("pglite:") ? "Postgres inside this server" : "Postgres",
+    embedded: env().DATABASE_URL.startsWith("pglite:"),
     code,
   };
 });

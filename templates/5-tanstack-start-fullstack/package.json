@@ -34,7 +34,11 @@
       "/",
       "/tools",
       "/tools/cylinder-press",
-      "/sign-in"
+      "/sign-in",
+      "/hu/",
+      "/hu/tools",
+      "/hu/tools/cylinder-press",
+      "/hu/sign-in"
     ],
     "ci": [
       [

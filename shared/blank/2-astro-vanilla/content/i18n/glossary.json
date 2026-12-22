@@ -6,7 +6,7 @@
     }
   ],
   "tone": {
-    "hu": "Tegező, fejlesztőknek szól; a starterről többes szám első személyben („mi”). Rövid, kijelentő mondatok. „…” idézőjel, szóközös nagykötőjel (–), tizedesvessző (5,6 KB).",
-    "en": "Plain and direct, short declarative sentences. Curly quotes “…” and the curly apostrophe. No dashes as punctuation."
+    "hu": "Tegező, fejlesztő beszél fejlesztővel, a starterről többes szám első személyben („mi”). Külön írjuk, nem fordítjuk. Változó hosszúságú, összekapcsolt mondatok, „…” idézőjel, tizedesvessző (5,6 KB), gondolatjel nélkül. Lásd docs/voice.md a repó gyökerében.",
+    "en": "A developer talking to a developer: friendly, exact, a little dry. Contractions are fine and sentences connect. Curly quotes “…” and the curly apostrophe. No dashes as punctuation. See docs/voice.md at the repository root."
   }
 }

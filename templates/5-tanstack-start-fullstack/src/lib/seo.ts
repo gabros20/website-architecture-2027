@@ -1,25 +1,38 @@
+import { locales, localize } from "../words/index.ts";
+import type { Context } from "../router.tsx";
+
 interface Page {
   /** From head({ matches }): the root route knows the public address. */
   matches: readonly { loaderData?: unknown }[];
+  /** The match of the page: it knows the language. */
+  match: { context: Context };
+  /** Without a language prefix. */
   path: string;
   title: string;
   description: string;
 }
 
-/** The title, description, canonical link and share tags of one public page. */
-export function seo({ matches, path, title, description }: Page) {
+/** The title, description, canonical link, other languages and share tags of one public page. */
+export function seo({ matches, match, path, title, description }: Page) {
   const site = (matches[0]?.loaderData as { site: string } | undefined)?.site ?? "";
+  const { locale, words } = match.context;
+  const url = site + localize(path, locale);
   return {
     meta: [
       { title },
       { name: "description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: site + path },
+      { property: "og:url", content: url },
+      { property: "og:locale", content: words.intl.replace("-", "_") },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
-      { property: "og:image", content: `${site}/share.png` },
+      { property: "og:image", content: `${site}/share${locale === "en" ? "" : `.${locale}`}.png` },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "canonical", href: site + path }],
+    links: [
+      { rel: "canonical", href: url },
+      ...locales.map((other) => ({ rel: "alternate", hrefLang: other, href: site + localize(path, other) })),
+      { rel: "alternate", hrefLang: "x-default", href: site + path },
+    ],
   };
 }

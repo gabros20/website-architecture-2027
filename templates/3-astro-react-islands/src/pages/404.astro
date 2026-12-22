@@ -1,11 +1,25 @@
 ---
+// Hosts serve this one file for every wrong address, /hu/ ones too, so it speaks both languages.
+import { href, langs, words } from "../i18n/index.ts";
 import Page from "../layouts/Page.astro";
+
+const { title, description } = words.en.notFound;
 ---
 
-<Page title="Page not found | Print studio" description="This address does not lead anywhere. Go back to the planner to find a machine." hidden>
-  <div class="page section stack">
-    <h1>Nothing printed here</h1>
-    <p class="muted">The page moved or the address has a typo.</p>
-    <a class="button main" href="/plan">Go to the planner</a>
-  </div>
+<Page title={title} description={description} hidden>
+  {
+    langs.map((lang, i) => {
+      const w = words[lang].notFound;
+      const Heading = i ? "h2" : "h1";
+      return (
+        <div class="page section stack" lang={lang}>
+          <Heading>{w.heading}</Heading>
+          <p class="muted">{w.text}</p>
+          <a class="button main" href={href(lang, "/plan")}>
+            {w.action}
+          </a>
+        </div>
+      );
+    })
+  }
 </Page>

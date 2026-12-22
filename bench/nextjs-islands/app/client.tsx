@@ -3,7 +3,7 @@
 export { AddButton } from "../from-template/plan/AddButton.tsx";
 export { PlanSummary } from "../from-template/plan/PlanSummary.tsx";
 
-export function Theme() {
+export function Theme({ label }: { label: string }) {
   return (
     <button
       className="button quiet"
@@ -16,7 +16,7 @@ export function Theme() {
         } catch {}
       }}
     >
-      Theme
+      {label}
     </button>
   );
 }

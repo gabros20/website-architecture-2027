@@ -1,11 +1,12 @@
-<a class="skip" href="#main">Skip to the content</a>
+<a class="skip" href="#main">{{skip}}</a>
 <header class="page bar">
-  <a class="brand" href="/"
-    ><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><use href="/icon.svg#mark" /></svg>Print studio</a
+  <a class="brand" href="{{home}}"
+    ><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><use href="/icon.svg#mark" /></svg>{{brand}}</a
   >
-  <nav aria-label="Main">
-    <a href="/booklet">Plan a booklet</a>
-    <a href="/how-to-fold">How to fold</a>
+  <nav aria-label="{{nav.label}}">
+    <a href="{{at}}/booklet">{{nav.booklet}}</a>
+    <a href="{{at}}/how-to-fold">{{nav.fold}}</a>
   </nav>
-  <site-theme><button class="button quiet">Theme</button></site-theme>
+  <a class="button quiet" href="{{other.url}}" hreflang="{{other.lang}}" lang="{{other.lang}}">{{other.name}}</a>
+  <site-theme><button class="button quiet">{{theme}}</button></site-theme>
 </header>

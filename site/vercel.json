@@ -37,13 +37,93 @@
       "permanent": false
     },
     {
-      "source": "/hu",
+      "source": "/hu/astro",
       "destination": "https://web-templates-astro.vercel.app/hu/",
       "permanent": false
     },
     {
-      "source": "/hu/:rest*",
-      "destination": "https://web-templates-astro.vercel.app/hu/:rest*",
+      "source": "/hu/vite",
+      "destination": "https://web-templates-vite.vercel.app/hu/",
+      "permanent": false
+    },
+    {
+      "source": "/hu/astro-react",
+      "destination": "https://web-templates-astro-react.vercel.app/hu/",
+      "permanent": false
+    },
+    {
+      "source": "/hu/full-stack",
+      "destination": "https://web-templates-full-stack.vercel.app/hu/",
+      "permanent": false
+    },
+    {
+      "source": "/hu/single-html",
+      "destination": "https://web-templates-single-html.vercel.app/?lang=hu",
+      "permanent": false
+    },
+    {
+      "source": "/hu/react-app",
+      "destination": "https://web-templates-react-app.vercel.app/?lang=hu",
+      "permanent": false
+    },
+    {
+      "source": "/hu/letra",
+      "destination": "https://web-templates-astro.vercel.app/hu/letra/",
+      "permanent": false
+    },
+    {
+      "source": "/hu/letra/:rest*",
+      "destination": "https://web-templates-astro.vercel.app/hu/letra/:rest*",
+      "permanent": false
+    },
+    {
+      "source": "/hu/munkak",
+      "destination": "https://web-templates-astro.vercel.app/hu/munkak/",
+      "permanent": false
+    },
+    {
+      "source": "/hu/munkak/:rest*",
+      "destination": "https://web-templates-astro.vercel.app/hu/munkak/:rest*",
+      "permanent": false
+    },
+    {
+      "source": "/hu/effektek",
+      "destination": "https://web-templates-astro.vercel.app/hu/effektek/",
+      "permanent": false
+    },
+    {
+      "source": "/hu/effektek/:rest*",
+      "destination": "https://web-templates-astro.vercel.app/hu/effektek/:rest*",
+      "permanent": false
+    },
+    {
+      "source": "/hu/mukodes",
+      "destination": "https://web-templates-astro.vercel.app/hu/mukodes/",
+      "permanent": false
+    },
+    {
+      "source": "/hu/mukodes/:rest*",
+      "destination": "https://web-templates-astro.vercel.app/hu/mukodes/:rest*",
+      "permanent": false
+    },
+    {
+      "source": "/hu/meresek",
+      "destination": "https://web-templates-astro.vercel.app/hu/meresek/",
+      "permanent": false
+    },
+    {
+      "source": "/hu/meresek/:rest*",
+      "destination": "https://web-templates-astro.vercel.app/hu/meresek/:rest*",
+      "permanent": false
+    },
+    {
+      "source": "/hu/kapcsolat",
+      "destination": "https://web-templates-astro.vercel.app/hu/kapcsolat/",
+      "permanent": false
+    },
+    {
+      "source": "/hu/kapcsolat/:rest*",
+      "destination": "https://web-templates-astro.vercel.app/hu/kapcsolat/:rest*",
       "permanent": false
     },
     {
@@ -63,7 +143,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-8bqeBmx3OXosSreGjBoHqy0iHjQj3mLES9a/kzQnN9c=' 'sha256-Q2BQKmCSbeBSEq9JtStlKhMvg6pApllGfl4+imCfSOY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-8bqeBmx3OXosSreGjBoHqy0iHjQj3mLES9a/kzQnN9c=' 'sha256-yhowLf6llp7Py+I9BOPY6puayPPLegdIajAPcMOZ+D0=' 'sha256-8bqeBmx3OXosSreGjBoHqy0iHjQj3mLES9a/kzQnN9c=' 'sha256-Rz+n2JcS3OCAYJBQ02VREaUkp1miCRHvWENwLnLiobk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         },
         {
           "key": "Strict-Transport-Security",

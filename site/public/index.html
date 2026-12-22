@@ -4,10 +4,14 @@
 <meta charset="utf-8">
 <title>Web templates</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Six ways to start a website or an app, from one HTML file to a full-stack app. Open each demo, see what it weighs, and take the smallest one that does the job.">
+<meta name="description" content="Six ways to start, from a single HTML file to a full-stack app. Open each demo, see what it weighs, and take the smallest one that does the job.">
 <meta property="og:title" content="Web templates">
-<meta property="og:description" content="Six ways to start a website or an app, from one HTML file to a full-stack app. Open each demo, see what it weighs, and take the smallest one that does the job.">
+<meta property="og:description" content="Six ways to start, from a single HTML file to a full-stack app. Open each demo, see what it weighs, and take the smallest one that does the job.">
 <meta property="og:type" content="website">
+<link rel="canonical" href="https://website-architecture-2027.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://website-architecture-2027.vercel.app/">
+<link rel="alternate" hreflang="hu" href="https://website-architecture-2027.vercel.app/hu">
+<link rel="alternate" hreflang="x-default" href="https://website-architecture-2027.vercel.app/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='%23ed4021'%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(0 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(30 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(60 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(90 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(120 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(150 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(180 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(210 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(240 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(270 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(300 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(330 24 24)'/%3E%3C/svg%3E">
 <script>
 /* Before first paint: the theme the reader chose last time. */
@@ -230,6 +234,12 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .bar nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
   .bar nav a { display: inline-flex; align-items: center; min-height: var(--measure-control); text-decoration-color: transparent; }
   .bar nav a[aria-current="page"] { text-decoration-color: var(--color-accent); }
+  /* On a phone the buttons stay beside the name. The links go below them when both do not fit. */
+  @media (max-width: 30rem) {
+    .bar { column-gap: var(--space-2); }
+    .bar nav { order: 1; }
+    .bar:has(.button.quiet ~ .button.quiet) nav { flex-basis: 100%; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -288,6 +298,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .demo:nth-child(even) { grid-template-columns: 5fr 7fr; }
   .twice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Two languages make the header longer: on a phone the page links get their own row, under the name and the buttons. */
 @media (max-width: 30rem) { .bar-row { grid-template-columns: 7.5rem 1fr 5rem; } }
 </style>
 </head>
@@ -300,6 +311,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     <a href="#demos">Demos</a>
     <a href="#twice">Compare</a>
   </nav>
+  <a class="button quiet" href="/hu" hreflang="hu" lang="hu">Magyar</a>
   <button class="button quiet" data-do="theme">Theme</button>
 </header>
 
@@ -307,8 +319,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   <section class="page poster">
     <h1>Web templates</h1>
     <p>Six ways to start a website or an app. Take the smallest one that does the job.</p>
-    <!-- stair:start -->
-<nav class="stair" aria-label="The six templates">
+    <nav class="stair" aria-label="The six templates">
   <a href="#single-html" class="tint" style="--light: #181715; --dark: #ecebe6; --step: 0"><b>0</b><span>Single HTML file</span></a>
   <a href="#vite" class="tint" style="--light: #6838a8; --dark: #c3a4f0; --step: 1"><b>1</b><span>Vite + vanilla TypeScript</span></a>
   <a href="#astro" class="tint" style="--light: #bc2408; --dark: #ff7a5c; --step: 2"><b>2</b><span>Astro + vanilla JS</span></a>
@@ -316,131 +327,126 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   <a href="#react-app" class="tint" style="--light: #006761; --dark: #5cc9c0; --step: 4"><b>4</b><span>React app</span></a>
   <a href="#full-stack" class="tint" style="--light: #9c2363; --dark: #f59ac4; --step: 5"><b>5</b><span>Full-stack React</span></a>
 </nav>
-<!-- stair:end -->
   </section>
 
   <section class="page part" id="choose">
     <header>
-      <h2>Which one do I need?</h2>
-      <p>Switch on what you need today. What you may need next year can wait, because every template has a way up to the next.</p>
+      <h2>Which one do you need?</h2>
+      <p>Switch on what you need today. Whatever you might need next year can wait, since every template has a way up to the next one.</p>
     </header>
     <div class="cluster" id="needs"></div>
-    <div class="answer stack" id="answer" aria-live="polite"><p>Without JavaScript this chooser stays quiet. The six demos below say what each one is for.</p></div>
+    <div class="answer stack" id="answer" aria-live="polite"><p>This chooser needs JavaScript, so it stays quiet without it. Each of the six demos below says what it's for.</p></div>
   </section>
 
   <section class="page part" id="demos">
     <header>
       <h2>What can they do?</h2>
-      <p>Every template explains itself on its own page. You try it, see the code that runs, and see what it was compared with.</p>
+      <p>Every template explains itself on its own page. You can try it, read the code that's running and see what we compared it with.</p>
     </header>
     <div class="demos">
-    <!-- demos:start -->
-<article class="demo tint" id="single-html" style="--light: #181715; --dark: #ecebe6" data-step="0" data-name="Single HTML file" data-command="bun run new single-html my-project --blank">
-  <a class="shot" href="/single-html" tabindex="-1" aria-hidden="true"><img src="/shots/0-single-html.webp" width="960" height="720" alt="" loading="lazy"></a>
+    <article class="demo tint" id="single-html" style="--light: #181715; --dark: #ecebe6" data-step="0" data-name="Single HTML file" data-command="bun run new single-html my-project --blank">
+  <a class="shot" href="/single-html" tabindex="-1" aria-hidden="true"><img src="/shots/0-single-html.en.webp" width="960" height="720" alt="" loading="lazy"></a>
   <div class="stack">
     <h3><b>0</b> Single HTML file</h3>
-    <p class="lead">One file, no build. Like a Claude Artifact.</p>
-    <p><strong>For</strong> one page or a small tool in a single file: a landing page, a calculator, a report, an artifact.</p>
-    <p><strong>In the demo</strong> Make an invitation, turn the card over, print it or send it as a link.</p>
-    <div class="cluster between"><a class="button main" href="/single-html">Open the demo</a><p class="small muted"><span class="figure">5 KB</span> of JavaScript</p></div>
+    <p class="lead">One file and no build, like a Claude Artifact.</p>
+    <p><strong>Pick it for</strong> one page or a small tool that fits in a single file, such as a landing page, a calculator, a report or an artifact.</p>
+    <p><strong>In the demo</strong> Make an invitation, turn the card over, then print it or send it as a link.</p>
+    <div class="cluster between"><a class="button main" href="/single-html">Open the demo</a><p class="small muted"><span class="figure">9.7 KB</span> of JavaScript</p></div>
   </div>
 </article>
 <article class="demo tint" id="vite" style="--light: #6838a8; --dark: #c3a4f0" data-step="1" data-name="Vite + vanilla TypeScript" data-command="bun run new vite-vanilla my-project --blank">
-  <a class="shot" href="/vite" tabindex="-1" aria-hidden="true"><img src="/shots/1-vite-vanilla.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <a class="shot" href="/vite" tabindex="-1" aria-hidden="true"><img src="/shots/1-vite-vanilla.en.webp" width="960" height="720" alt="" loading="lazy"></a>
   <div class="stack">
     <h3><b>1</b> Vite + vanilla TypeScript</h3>
-    <p class="lead">A few pages, no framework.</p>
-    <p><strong>For</strong> a few pages written in HTML, with TypeScript, npm packages or WebGL.</p>
+    <p class="lead">A few pages and no framework.</p>
+    <p><strong>Pick it for</strong> a few pages written in HTML that need TypeScript, npm packages or WebGL.</p>
     <p><strong>In the demo</strong> Plan a booklet, turn its pages and print the sheets in the right order.</p>
-    <div class="cluster between"><a class="button main" href="/vite">Open the demo</a><p class="small muted"><span class="figure">2.8 KB</span> of JavaScript</p></div>
+    <div class="cluster between"><a class="button main" href="/vite">Open the demo</a><p class="small muted"><span class="figure">2.9 KB</span> of JavaScript</p></div>
   </div>
 </article>
 <article class="demo tint" id="astro" style="--light: #bc2408; --dark: #ff7a5c" data-step="2" data-name="Astro + vanilla JS" data-command="bun run new astro-vanilla my-project --blank">
-  <a class="shot" href="/astro" tabindex="-1" aria-hidden="true"><img src="/shots/2-astro-vanilla.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <a class="shot" href="/astro" tabindex="-1" aria-hidden="true"><img src="/shots/2-astro-vanilla.en.webp" width="960" height="720" alt="" loading="lazy"></a>
   <div class="stack">
     <h3><b>2</b> Astro + vanilla JS</h3>
-    <p class="lead">Content sites with many pages and languages.</p>
-    <p><strong>For</strong> websites with many pages, several languages, content edited by agents.</p>
-    <p><strong>In the demo</strong> Shaders you can push, a chair in 3D, a pinned scroll, and a graph of every frame.</p>
+    <p class="lead">For content sites with many pages and languages.</p>
+    <p><strong>Pick it for</strong> websites with many pages in several languages, where agents edit the content.</p>
+    <p><strong>In the demo</strong> Push the shaders around, look at a chair in 3D, scroll through a pinned scene and watch a graph of every frame.</p>
     <div class="cluster between"><a class="button main" href="/astro">Open the demo</a><p class="small muted"><span class="figure">48.4 KB</span> of JavaScript</p></div>
   </div>
 </article>
 <article class="demo tint" id="astro-react" style="--light: #204abe; --dark: #93b1ff" data-step="3" data-name="Astro + React islands" data-command="bun run new react-islands my-project --blank">
-  <a class="shot" href="/astro-react" tabindex="-1" aria-hidden="true"><img src="/shots/3-astro-react-islands.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <a class="shot" href="/astro-react" tabindex="-1" aria-hidden="true"><img src="/shots/3-astro-react-islands.en.webp" width="960" height="720" alt="" loading="lazy"></a>
   <div class="stack">
     <h3><b>3</b> Astro + React islands</h3>
     <p class="lead">A static site with a few React parts.</p>
-    <p><strong>For</strong> a content site where a few parts behave like an app: a configurator, a booking form, a dashboard corner.</p>
-    <p><strong>In the demo</strong> Plan a print day. A meter shows the moment React arrives.</p>
-    <div class="cluster between"><a class="button main" href="/astro-react">Open the demo</a><p class="small muted"><span class="figure">2.4 KB</span> of JavaScript</p></div>
+    <p><strong>Pick it for</strong> a content site where a few parts behave like an app, say a configurator, a booking form or a small dashboard.</p>
+    <p><strong>In the demo</strong> Plan a print day. A meter shows you the moment React arrives.</p>
+    <div class="cluster between"><a class="button main" href="/astro-react">Open the demo</a><p class="small muted"><span class="figure">2.7 KB</span> of JavaScript</p></div>
   </div>
 </article>
 <article class="demo tint" id="react-app" style="--light: #006761; --dark: #5cc9c0" data-step="4" data-name="React app" data-command="bun run new react-spa my-project --blank">
-  <a class="shot" href="/react-app" tabindex="-1" aria-hidden="true"><img src="/shots/4-react-spa.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <a class="shot" href="/react-app" tabindex="-1" aria-hidden="true"><img src="/shots/4-react-spa.en.webp" width="960" height="720" alt="" loading="lazy"></a>
   <div class="stack">
     <h3><b>4</b> React app</h3>
-    <p class="lead">Runs in the browser, behind a login, on an API you already have.</p>
-    <p><strong>For</strong> an app behind a login on an API that already exists: a dashboard, an admin, an internal tool.</p>
-    <p><strong>In the demo</strong> Take machines back at the desk. Make the server fail and watch the click undo itself.</p>
-    <div class="cluster between"><a class="button main" href="/react-app">Open the demo</a><p class="small muted"><span class="figure">106 KB</span> of JavaScript</p></div>
+    <p class="lead">It runs in the browser, behind a login, on an API you already have.</p>
+    <p><strong>Pick it for</strong> an app behind a login on an API that already exists, such as a dashboard, an admin or an internal tool.</p>
+    <p><strong>In the demo</strong> Take machines back at the desk. Then make the server fail and watch your click undo itself.</p>
+    <div class="cluster between"><a class="button main" href="/react-app">Open the demo</a><p class="small muted"><span class="figure">108.6 KB</span> of JavaScript</p></div>
   </div>
 </article>
 <article class="demo tint" id="full-stack" style="--light: #9c2363; --dark: #f59ac4" data-step="5" data-name="Full-stack React" data-command="bun run new fullstack my-project --blank">
-  <a class="shot" href="/full-stack" tabindex="-1" aria-hidden="true"><img src="/shots/5-tanstack-start-fullstack.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <a class="shot" href="/full-stack" tabindex="-1" aria-hidden="true"><img src="/shots/5-tanstack-start-fullstack.en.webp" width="960" height="720" alt="" loading="lazy"></a>
   <div class="stack">
     <h3><b>5</b> Full-stack React</h3>
-    <p class="lead">TanStack Start, accounts and a Postgres database.</p>
-    <p><strong>For</strong> public pages, accounts and your own data in one project: a booking site, a member area, a SaaS.</p>
-    <p><strong>In the demo</strong> Make an account and book a machine. Let 50 people race for the same day.</p>
-    <div class="cluster between"><a class="button main" href="/full-stack">Open the demo</a><p class="small muted"><span class="figure">105.8 KB</span> of JavaScript</p></div>
+    <p class="lead">TanStack Start with accounts and a Postgres database.</p>
+    <p><strong>Pick it for</strong> public pages, accounts and your own data in one project, like a booking site, a member area or a SaaS.</p>
+    <p><strong>In the demo</strong> Make an account and book a machine. Then let 50 people race for the same day.</p>
+    <div class="cluster between"><a class="button main" href="/full-stack">Open the demo</a><p class="small muted"><span class="figure">107.9 KB</span> of JavaScript</p></div>
   </div>
 </article>
-<!-- demos:end -->
     </div>
-    <p class="small muted" style="margin-top: var(--space-12)">JavaScript on the first page of each demo, compressed, measured in a browser on <!-- date:start -->22 December 2026<!-- date:end -->. The Astro page draws a glass effect in WebGL. The React app carries its own sample server.</p>
+    <p class="small muted" style="margin-top: var(--space-12)">This is the JavaScript on the first page of each demo, compressed and measured in a browser on 23 December 2026. The single HTML file carries the words of both languages in its script. The Astro page draws a glass effect in WebGL. The React app carries its own sample server.</p>
   </section>
 
   <section class="page part" id="twice">
     <header>
-      <h2>What does more cost?</h2>
-      <p>We built the same thing twice, checked that both do the same, and weighed what the browser downloads.</p>
+      <h2>What does more cost you?</h2>
+      <p>We built the same thing twice, checked that both versions behave the same, and then weighed what your browser has to download.</p>
     </header>
     <div class="twice">
-    <!-- twice:start -->
-<article>
+    <article>
   <h3>An invitation editor, the whole page</h3>
-  <div class="bar-row ours"><span>Single HTML file</span><i style="--w: 6.0%"></i><b>11.1 KB</b></div>
-  <div class="bar-row"><span>React</span><i style="--w: 34.5%"></i><b>63.9 KB</b></div>
+  <div class="bar-row ours"><span>Single HTML file</span><i style="--w: 8.5%"></i><b>15.7 KB</b></div>
+  <div class="bar-row"><span>React</span><i style="--w: 36.9%"></i><b>68.3 KB</b></div>
 </article>
 <article>
   <h3>A booklet planner</h3>
-  <div class="bar-row ours"><span>Vite + TypeScript</span><i style="--w: 0.7%"></i><b>1.3 KB</b></div>
+  <div class="bar-row ours"><span>Vite + TypeScript</span><i style="--w: 0.8%"></i><b>1.4 KB</b></div>
   <div class="bar-row"><span>React</span><i style="--w: 31.1%"></i><b>57.6 KB</b></div>
 </article>
 <article>
   <h3>A page to read</h3>
   <div class="bar-row ours"><span>Astro</span><i style="--w: 0.1%"></i><b>0.1 KB</b></div>
-  <div class="bar-row"><span>Next.js</span><i style="--w: 63.4%"></i><b>117.4 KB</b></div>
+  <div class="bar-row"><span>Next.js</span><i style="--w: 63.5%"></i><b>117.6 KB</b></div>
 </article>
 <article>
   <h3>A page with a planner</h3>
-  <div class="bar-row ours"><span>Astro + React</span><i style="--w: 32.1%"></i><b>59.4 KB</b></div>
-  <div class="bar-row"><span>Next.js</span><i style="--w: 63.4%"></i><b>117.4 KB</b></div>
+  <div class="bar-row ours"><span>Astro + React</span><i style="--w: 32.2%"></i><b>59.6 KB</b></div>
+  <div class="bar-row"><span>Next.js</span><i style="--w: 63.5%"></i><b>117.6 KB</b></div>
 </article>
 <article>
   <h3>A list from a database</h3>
-  <div class="bar-row ours"><span>Full-stack React</span><i style="--w: 55.8%"></i><b>103.2 KB</b></div>
+  <div class="bar-row ours"><span>Full-stack React</span><i style="--w: 57.4%"></i><b>106.2 KB</b></div>
   <div class="bar-row"><span>Next.js</span><i style="--w: 100.0%"></i><b>185.1 KB</b></div>
 </article>
-<!-- twice:end -->
     </div>
-    <p class="small muted" style="margin-top: var(--space-8)">Compressed JavaScript, except in the first pair, which weighs the whole page. The pages of these demos also say where the other one wins.</p>
+    <p class="small muted" style="margin-top: var(--space-8)">These are compressed JavaScript, except the first pair, which weighs the whole page. The demo pages also tell you where the other one wins.</p>
   </section>
 
   <section class="page part" id="start">
     <header>
-      <h2>How do I start?</h2>
-      <p>One command copies a template into a new folder. It stands on its own from there, with tests, hosting files and instructions for coding agents.</p>
+      <h2>How do you start?</h2>
+      <p>One command copies a template into a new folder. From then on it stands on its own, and it comes with tests, hosting files and instructions for your coding agents.</p>
     </header>
     <div class="command"><code id="command">bun run new single-html my-project --blank</code></div>
   </section>
@@ -450,23 +456,9 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 
 <script>
 "use strict";
-/* ── Data. Edit this first. The six templates themselves are in the page, written by scripts/page.ts. ── */
-const NEEDS = [
-  ["pages", "A few pages"],
-  ["packages", "npm packages or heavy 3D"],
-  ["content", "Many pages or languages"],
-  ["parts", "Parts that work like an app"],
-  ["login", "A login"],
-  ["data", "A database of its own"],
-];
-const WHY = [
-  "Nothing you switched on needs more than one file.",
-  "It adds TypeScript, npm packages and shared parts to plain HTML. No framework reaches the browser.",
-  "It builds every page from your content, so page 200 costs you a text file.",
-  "Pages stay static. React loads only for the parts that need it.",
-  "Everything happens behind the login, and the data comes from an API you already have.",
-  "Pages, accounts and the database live in one project, and one type error stops all three.",
-];
+/* ── Data. Edit this first. The words come from words/, the six templates are written into the page by scripts/page.ts. ── */
+const T = {"base":"","needs":{"pages":"A few pages","packages":"npm packages or heavy 3D","content":"Many pages or languages","parts":"Parts that work like an app","login":"A login","data":"A database of its own"},"why":["Nothing you've switched on needs more than one file.","You get TypeScript, npm packages and shared parts on top of plain HTML, and no framework ever reaches the browser.","It builds every page from your content, so page 200 only costs you a text file.","Your pages stay static, and React loads only for the parts that need it.","Everything happens behind the login, and the data comes from an API you already have.","Pages, accounts and the database live in one project, so a single type error stops all three."],"both":"Take both. The website goes on your main address and the app gets its own, such as app.example.com. That way each one stays as small as it can.","and":" and ","open":"Open {name}"};
+const NEEDS = Object.entries(T.needs);
 
 /* ── Engines: small helpers. Keep the ones you use. ── */
 const $ = (selector) => document.querySelector(selector);
@@ -519,10 +511,10 @@ function render() {
   const steps = pick(needs);
   const found = steps.map((step) => $(`[data-step="${step}"]`));
   draw($("#needs"), html`${NEEDS.map(([id, label]) => html`<button class="button need" data-do="need" data-id="${id}" data-key="${id}" aria-pressed="${needs.includes(id)}">${label}</button>`)}`);
-  draw($("#answer"), html`<h3>${found.map((el) => el.dataset.name).join(" and ")}</h3>
-    ${steps.length > 1 ? html`<p>Take both. The website goes on your main address and the app on its own, such as app.example.com. Each stays as small as it can.</p>` : ""}
-    ${steps.map((step, i) => html`<p>${steps.length > 1 ? html`<strong>${found[i].dataset.name}.</strong> ` : ""}${WHY[step]}</p>`)}
-    <div class="cluster">${found.map((el) => html`<a class="button main" href="/${el.id}">Open ${el.dataset.name}</a>`)}</div>`);
+  draw($("#answer"), html`<h3>${found.map((el) => el.dataset.name).join(T.and)}</h3>
+    ${steps.length > 1 ? html`<p>${T.both}</p>` : ""}
+    ${steps.map((step, i) => html`<p>${steps.length > 1 ? html`<strong>${found[i].dataset.name}.</strong> ` : ""}${T.why[step]}</p>`)}
+    <div class="cluster">${found.map((el) => html`<a class="button main" href="${T.base}/${el.id}">${T.open.replace("{name}", el.dataset.name)}</a>`)}</div>`);
   for (const el of document.querySelectorAll(".demo")) el.classList.toggle("fits", needs.length > 0 && found.includes(el));
   draw($("#command"), html`${found.map((el) => el.dataset.command).join("\n")}`);
 }

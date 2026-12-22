@@ -28,7 +28,11 @@
       "/",
       "/loans",
       "/tools",
-      "/login"
+      "/login",
+      "/?lang=hu",
+      "/loans?lang=hu",
+      "/tools?lang=hu",
+      "/login?lang=hu"
     ],
     "ci": [
       [

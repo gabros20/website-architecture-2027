@@ -2,16 +2,16 @@
   "slug": "contact",
   "title": "Contact",
   "seo": {
-    "description": "How to reach the people behind this site. Change it to say how and when you answer."
+    "description": "How to reach the people behind this site. Change it to say how and when you usually answer."
   },
-  "sourceHash": "e36fd36a86d2",
+  "sourceHash": "93dde0715717",
   "sections": [
     {
       "type": "contact",
       "id": "contact",
       "heading": "Write to us.",
       "paragraphs": [
-        "One sentence about when you answer."
+        "Say in one sentence when you’ll answer."
       ],
       "email": "hello@your-site.example"
     }

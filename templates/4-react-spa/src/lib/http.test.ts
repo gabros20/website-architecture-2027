@@ -17,10 +17,10 @@ test("refuses data that does not fit", async () => {
 });
 
 test("passes on what the API said went wrong", async () => {
-  answers('{"error":"Already lent out"}', 409);
+  answers('{"code":"tool_taken","error":"Already lent out"}', 409);
   const error = await http(z.null(), "/loans", { method: "POST", body: {} }).catch((e: unknown) => e);
   expect(error).toBeInstanceOf(HttpError);
-  expect(error).toMatchObject({ status: 409, message: "Already lent out" });
+  expect(error).toMatchObject({ status: 409, code: "tool_taken", message: "Already lent out" });
 });
 
 test("survives an answer that is not JSON", async () => {

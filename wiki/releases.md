@@ -14,6 +14,8 @@ All six templates **1.2.0**
 | What changed | Why | Proof |
 | --- | --- | --- |
 | Every template opens with a page that explains its stack and has something to try: an invitation editor, a booklet planner, a loan planner with React islands, a lending desk, a booking app | the owner wants to check, demo and present each one | [docs/demos.md](../docs/demos.md) |
+| Every demo and the index in English and Hungarian. The Hungarian is written on its own, and the English was rewritten to sound like a person | the owner found the pages robotic | [docs/voice.md](../docs/voice.md); tests check that both languages have the same keys and that the switch keeps your place |
+| The header stays at two rows or fewer on a phone | the language switch pushed one demo to three | shared styles, checked at 360 px in both languages |
 | Six public demos, and an index that helps to choose | the only demo online was the Astro one | `bun run smoke` in `site/` follows every short address |
 | `bun run new <template> <folder> --blank` starts without the demo, now for all six | a new project should not begin by deleting ours | every push checks and builds a blank copy of each template it touches |
 | `2-astro-vanilla`: tests take their samples from the content, not from the demo's ids | with other content the suite broke | a blank copy passes 136 browser tests |
@@ -22,20 +24,20 @@ All six templates **1.2.0**
 
 ### Numbers
 
-Measured as below. The pages grew because they now carry the explanation; `--blank` leaves it out.
+Measured as below. The pages grew because they now carry the explanation, in two languages; `--blank` leaves it out.
 
 | Template | Lines you own | Words for agents | Packages | Heaviest first load |
 | --- | --- | --- | --- | --- |
-| `0-single-html` | 774 | 428 | 17 | whole page 11.2 KB |
-| `1-vite-vanilla` | 1,125 | 476 | 65 | HTML 3.6, CSS 3.7, JS 2.8 KB |
-| `2-astro-vanilla` | 7,633 | 2,304 | 562 | CSS 12.6, JS 8.5 KB |
-| `3-astro-react-islands` | 1,198 | 601 | 393 | HTML 6.9, CSS 3.2, JS 59.4 KB |
-| `4-react-spa` | 1,676 | 765 | 138 | HTML 0.2, CSS 3.2, JS 95.4 KB |
-| `5-tanstack-start-fullstack` | 1,849 | 683 | 277 | HTML 5.0, CSS 3.3, JS 105.8 KB |
+| `0-single-html` | 964 | 586 | 17 | whole page 15.7 KB |
+| `1-vite-vanilla` | 1,427 | 648 | 65 | HTML 4.6, CSS 3.7, JS 2.9 KB |
+| `2-astro-vanilla` | 7,639 | 2,392 | 562 | CSS 12.6, JS 8.5 KB |
+| `3-astro-react-islands` | 1,638 | 777 | 393 | HTML 7.8, CSS 3.3, JS 60.0 KB |
+| `4-react-spa` | 2,243 | 906 | 138 | HTML 0.2, CSS 3.3, JS 98.5 KB |
+| `5-tanstack-start-fullstack` | 2,387 | 918 | 277 | HTML 5.8, CSS 3.3, JS 107.9 KB |
 
-`bun run measure` counts only the scripts named in the page, 1.0 KB for `1-vite-vanilla`. The 2.8 KB is from a browser (`site/demos.json`), with the scripts that load later.
+`bun run measure` counts only the scripts named in the page, 1.1 KB for `1-vite-vanilla`. The 2.9 KB is from a browser (`site/demos.json`), with the scripts that load later.
 
-**Not tested yet:** the new pages in Safari and Firefox, sign-up on the live full-stack demo, response times against Next.js on a quiet machine.
+**Not tested yet:** the new pages in Safari and Firefox (only `2-astro-vanilla` runs there on every push), sign-up on the live full-stack demo, response times against Next.js on a quiet machine.
 
 ## 2026-12-22, new names
 

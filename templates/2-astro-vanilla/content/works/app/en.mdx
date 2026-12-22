@@ -1,36 +1,36 @@
 ---
 slug: framework-app
 title: Framework app
-summary: Rung 4. A client-side app with routing and state, behind a login. The framework runs on every screen, and search engines don’t matter.
+summary: Rung 4. A client-side app with routing and state, behind a login. The framework runs on every screen, and you don’t have to care about search engines.
 seo:
-  description: "Rung 4 of the complexity ladder: a framework app built with Vite, for tools and dashboards behind a login where search does not matter."
-sourceHash: 353e8f1f44eb
+  description: Rung 4 of the ladder is a framework app built with Vite, for tools and dashboards behind a login where search doesn’t matter.
+sourceHash: 69c409dcf3cb
 ---
 
-## What it adds
+## What can it do?
 
-A client router and shared state across screens. The server sends data, the browser builds the page.
+A client-side router and state that all screens share. The server sends data and the browser puts the page together.
 
-## What it costs
+## What does it cost?
 
-The framework and your app code load before the first screen works. React and React DOM alone are 58.0 KB.
+The first screen only works once the framework and your app’s code have arrived. React and React DOM are 58.0 KB on their own.
 
-Our template on this rung downloads 109 KB of JavaScript with its router, data layer and own code.
+Our template for this rung downloads 99 KB of JavaScript, counting its router, data layer and own code.
 
-## Use it when
+## Is it right for you?
 
-The product is an internal tool, a dashboard or an editor in the browser, behind a login.
+Yes, if you’re building an internal tool, a dashboard or an editor in the browser, behind a login.
 
-## Step up when
+## What if you outgrow it?
 
-Public pages need the same data, or changes must run on a server. That is rung 5.
+If public pages need the same data, or changes have to run on a server, it’s time for rung 5.
 
-## What you keep when you move
+## What do you take with you?
 
-Tokens, CSS and scenes. Scenes mount from a ref and dispose in the cleanup of an effect, through the same contract.
+The tokens, CSS and scenes. You mount a scene from a ref and clean it up in an effect, through the same contract.
 
-## In this repository
+## Where can you find it?
 
-A ready template in `templates/4-react-spa/`: a login, a list with filters and loans, on top of an existing API. The marketing site can stay on rung 2.
+The ready template is in `templates/4-react-spa/`, with a login, a list you can filter and lending, on top of an existing API. The marketing site can stay on rung 2.
 
-Sources: spec, “Choosing a setup: the complexity ladder”; spec Appendix A, “Library sizes”.
+The source is the spec, “Choosing a setup: the complexity ladder”, and “Library sizes” in Appendix A.

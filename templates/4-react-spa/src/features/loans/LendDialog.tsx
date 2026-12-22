@@ -2,6 +2,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useRef, useState, type SubmitEvent } from "react";
 import { z } from "../../lib/zod.ts";
 import { Field } from "../../lib/Field.tsx";
+import { problem } from "../../lib/problem.ts";
+import { useWords } from "../../lib/words/index.ts";
 import { toolsQuery } from "../tools/api.ts";
 import { useLend } from "./api.ts";
 import { NewLoan } from "./loans.ts";
@@ -13,6 +15,9 @@ export function LendDialog() {
   const [wrong, setWrong] = useState<Wrong>({});
   const { data: tools } = useSuspenseQuery(toolsQuery);
   const lend = useLend();
+  const words = useWords();
+  const why = (codes?: string[]) =>
+    codes?.[0] ? words.lend.wrong[codes[0] as keyof typeof words.lend.wrong] : undefined;
 
   function send(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,16 +40,16 @@ export function LendDialog() {
   return (
     <>
       <button className="button main" onClick={() => dialog.current?.showModal()}>
-        Lend a machine
+        {words.lend.open}
       </button>
       <dialog className="card" ref={dialog} aria-labelledby="lend-title">
         <form className="stack" noValidate onSubmit={send}>
-          <h2 id="lend-title">Lend a machine</h2>
-          <Field label="Machine" wrong={wrong.tool?.[0]}>
+          <h2 id="lend-title">{words.lend.open}</h2>
+          <Field label={words.lend.machine} wrong={why(wrong.tool)}>
             {(props) => (
               <select className="input" name="tool" defaultValue="" {...props}>
                 <option value="" disabled>
-                  Pick one
+                  {words.lend.pick}
                 </option>
                 {tools
                   .filter((tool) => tool.free)
@@ -56,23 +61,23 @@ export function LendDialog() {
               </select>
             )}
           </Field>
-          <Field label="Member" wrong={wrong.member?.[0]}>
+          <Field label={words.lend.member} wrong={why(wrong.member)}>
             {(props) => <input className="input" name="member" autoComplete="off" {...props} />}
           </Field>
-          <Field label="Days" wrong={wrong.days?.[0]}>
+          <Field label={words.lend.days} wrong={why(wrong.days)}>
             {(props) => <input className="input" name="days" inputMode="numeric" defaultValue="2" {...props} />}
           </Field>
           {lend.isError && (
             <p className="notice danger" role="alert">
-              {lend.error.message}
+              {problem(lend.error, words.errors)}
             </p>
           )}
           <div className="cluster">
             <button className="button main" disabled={lend.isPending}>
-              Lend it
+              {words.lend.send}
             </button>
             <button className="button quiet" type="button" onClick={() => dialog.current?.close()}>
-              Cancel
+              {words.lend.cancel}
             </button>
           </div>
         </form>

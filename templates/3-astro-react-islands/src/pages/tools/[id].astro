@@ -1,42 +1,46 @@
 ---
-import { getCollection } from "astro:content";
+import { toolPaths } from "../../features/catalogue/paths.ts";
 import Photo from "../../features/catalogue/Photo.astro";
 import { ReservationForm } from "../../features/reservation/ReservationForm.tsx";
+import { asLang, textOf, words } from "../../i18n/index.ts";
+import { decimal, fill, money } from "../../i18n/format.ts";
 import Page from "../../layouts/Page.astro";
 
-export async function getStaticPaths() {
-  const tools = await getCollection("tools");
-  return tools.map(({ data }) => ({ params: { id: data.id }, props: data }));
-}
+export const getStaticPaths = toolPaths;
 const tool = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const w = words[lang];
+const { name, note } = textOf(tool, lang);
+const day = money(w.locale, tool.day);
+const deposit = money(w.locale, tool.deposit);
 const endpoint = import.meta.env.PUBLIC_RESERVATIONS_URL ?? "/api/reservations";
 const structured = {
   "@context": "https://schema.org",
   "@type": "Product",
-  name: tool.name,
-  description: tool.note,
+  name,
+  description: note,
   offers: { "@type": "Offer", price: tool.day, priceCurrency: "EUR", businessFunction: "http://purl.org/goodrelations/v1#LeaseOut" },
 };
 ---
 
-<Page title={`Borrow: ${tool.name} | Print studio`} description={`${tool.note} €${tool.day} a day, €${tool.deposit} deposit.`}>
+<Page title={fill(w.tool.title, { name })} description={fill(w.tool.description, { note, price: day, deposit })}>
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(structured).replaceAll("<", "\\u003c")} />
   <div class="page section plan">
     <div class="stack" style="--gap: var(--space-8)">
       <Photo id={tool.id} sizes="(min-width: 64rem) 50vw, 100vw" first />
       <div class="stack">
-        <h1>{tool.name}</h1>
-        <p class="muted">{tool.note}</p>
+        <h1>{name}</h1>
+        <p class="muted">{note}</p>
       </div>
       <dl class="facts">
-        <dt>Price</dt>
-        <dd>€{tool.day} a day</dd>
-        <dt>Deposit</dt>
-        <dd>€{tool.deposit}</dd>
-        <dt>Weight</dt>
-        <dd>{tool.weight} kg</dd>
+        <dt>{w.tool.price}</dt>
+        <dd>{fill(w.perDay, { price: day })}</dd>
+        <dt>{w.tool.deposit}</dt>
+        <dd>{deposit}</dd>
+        <dt>{w.tool.weight}</dt>
+        <dd>{tool.weight === Math.round(tool.weight) ? tool.weight : decimal(w.locale, tool.weight)} kg</dd>
       </dl>
     </div>
-    <ReservationForm client:visible tool={tool.id} endpoint={endpoint} />
+    <ReservationForm client:visible tool={tool.id} endpoint={endpoint} words={w.form} />
   </div>
 </Page>

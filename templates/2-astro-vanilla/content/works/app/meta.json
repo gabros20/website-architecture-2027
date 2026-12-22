@@ -24,10 +24,10 @@
     {
       "label": {
         "hu": "Mit ad hozzá",
-        "en": "Adds"
+        "en": "What it adds"
       },
       "value": {
-        "hu": "Kliensoldali routing és állapot",
+        "hu": "Kliensoldali routing és state",
         "en": "Client routing and state"
       }
     }

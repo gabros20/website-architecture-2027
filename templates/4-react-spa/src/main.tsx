@@ -3,7 +3,11 @@ import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { createRoot } from "react-dom/client";
 import { ErrorPage, MissingPage, WaitingPage } from "./lib/pages.tsx";
 import { routeTree } from "./routeTree.gen.ts";
+import { setLang, startLang } from "./lib/words/index.ts";
 import "./styles/index.css";
+
+// Read before the router: it takes ?lang= out of the address.
+const lang = startLang();
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
 
@@ -30,8 +34,16 @@ declare module "@tanstack/react-router" {
   }
 }
 
-createRoot(document.querySelector("#app")!).render(
-  <QueryClientProvider client={queryClient}>
-    <RouterProvider router={router} />
-  </QueryClientProvider>,
-);
+// Hungarian is loaded before the first render, so nobody who chose it sees English first. Not a top-level await:
+// with one, the bundler splits the first load into many small files that compress worse.
+async function start() {
+  await setLang(lang).catch(() => setLang("en"));
+  // Every route has its own title. The one from index.html would stay in the page behind it, in English.
+  document.querySelector("title")?.remove();
+  createRoot(document.querySelector("#app")!).render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+}
+void start();

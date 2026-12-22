@@ -2,6 +2,7 @@
 // bun compare.ts --speed    also answers per second, waiting time and memory, on a real Postgres in Docker
 // Both apps have to be built. Runs alternate, so a busy moment hits both. Writes results.json.
 import { chromium } from "@playwright/test";
+import { existsSync } from "node:fs";
 import { availableParallelism, cpus, loadavg } from "node:os";
 import { join } from "node:path";
 import { brotliCompressSync } from "node:zlib";
@@ -71,7 +72,7 @@ for (const [i, app] of apps.entries()) {
 }
 
 // Weight. Every file is compressed by us in the same way, so the servers' own settings do not matter.
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: existsSync(chromium.executablePath()) ? undefined : "chrome" });
 const weight: Record<string, Record<string, object>> = {};
 for (const app of apps.slice(0, 2)) {
   weight[app.name] = {};
@@ -162,5 +163,5 @@ if (speed) {
 
 const file = Bun.file(join(here, "results.json"));
 const before = (await file.exists()) ? await file.json() : {};
-await Bun.write(file, `${JSON.stringify({ ...before, date: new Date().toISOString().slice(0, 10), machine: cpus()[0]!.model, bun: Bun.version, weight, ...(measured && { speed: measured }) }, null, 2)}\n`);
+await Bun.write(file, `${JSON.stringify({ ...before, date: new Date().toLocaleDateString("sv-SE"), machine: cpus()[0]!.model, bun: Bun.version, weight, ...(measured && { speed: measured }) }, null, 2)}\n`);
 process.exit(0);

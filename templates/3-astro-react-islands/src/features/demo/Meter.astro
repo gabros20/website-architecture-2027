@@ -1,16 +1,23 @@
 ---
 // Watches this page: how much JavaScript came, and when React took over the planner. A plain script, no React.
+import { asLang, words } from "../../i18n/index.ts";
+import { en, hu } from "./words.ts";
+
+const lang = asLang(Astro.currentLocale);
+const w = { en, hu }[lang].meter;
 ---
 
-<div class="meter">
-  <p class="figure"><span data-kb>0.0</span> KB</p>
+<div class="meter" data-locale={words[lang].locale} data-arrived={w.arrived}>
+  <p class="figure"><span data-kb>0{words[lang].decimal}0</span> KB</p>
   <div>
-    <p><strong>JavaScript so far</strong></p>
-    <p class="small" role="status">React is not here yet. Scroll to the planner.</p>
+    <p><strong>{w.label}</strong></p>
+    <p class="small" role="status">{w.waiting}</p>
   </div>
 </div>
 
 <script>
+  import { decimal, fill } from "../../i18n/format.ts";
+
   const meter = document.querySelector<HTMLElement>(".meter")!;
   const status = meter.querySelector("[role=status]")!;
   const islands = [...document.querySelectorAll("#try astro-island")];
@@ -20,7 +27,7 @@
   new PerformanceObserver((list) => {
     for (const file of list.getEntries() as PerformanceResourceTiming[])
       if (new URL(file.name).pathname.endsWith(".js")) bytes += file.encodedBodySize;
-    meter.querySelector("[data-kb]")!.textContent = (bytes / 1024).toFixed(1);
+    meter.querySelector("[data-kb]")!.textContent = decimal(meter.dataset.locale!, bytes / 1024);
   }).observe({ type: "resource", buffered: true });
 
   // Astro removes the ssr attribute from an island when React has taken it over.
@@ -36,7 +43,7 @@
     const awake = islands.filter((island) => !island.hasAttribute("ssr")).length;
     if (!awake) return;
     took ??= Math.max(1, Math.round(performance.now() - (seen ?? performance.now())));
-    status.textContent = `React arrived ${took} ms after you saw the planner. ${awake} of ${islands.length} parts run it.`;
+    status.textContent = fill(meter.dataset.arrived!, { ms: took, awake, total: islands.length });
   };
   const changes = new MutationObserver(report);
   for (const island of islands) changes.observe(island, { attributeFilter: ["ssr"] });

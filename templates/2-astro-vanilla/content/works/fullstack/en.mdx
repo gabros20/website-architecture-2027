@@ -1,36 +1,36 @@
 ---
 slug: full-stack-framework
 title: Full-stack framework
-summary: Rung 5. Next.js, SvelteKit, Nuxt and their peers. Server rendering per request, accounts and a database, for public pages with live data.
+summary: Rung 5. Next.js, SvelteKit, Nuxt and friends. The server renders every request, with accounts and a database, for public pages that show live data.
 seo:
-  description: "Rung 5 of the complexity ladder: a full-stack framework. What it adds, what every page pays for it, and what we measured with Next.js."
-sourceHash: 9257d536ed46
+  description: Rung 5 of the ladder is a full-stack framework. What it can do, what every page pays for it, and what we measured with Next.js.
+sourceHash: b3de9cad0299
 ---
 
-## What it adds
+## What can it do?
 
-A server that renders each request, knows who is logged in and writes to a database.
+You get a server that renders the page on every request, knows who’s logged in and writes to a database.
 
-## What it costs
+## What does it cost?
 
-The framework and its router load on every page. Our Next.js test page sent 114 KB of framework JavaScript after brotli, 449 KB to parse, before any of our own code ran.
+The framework and its router load on every page. Our Next.js test page sent 114 KB of JavaScript after brotli for the framework alone. The browser has to parse that as 449 KB before any of our own code even starts.
 
-The same scroll-turned 3D section transferred 367.5 KiB of JavaScript in Next.js with React Three Fiber and 43.9 KiB on this stack. Its first 3D draw came at 802 ms against 148 ms. Scrolling was equally smooth on both.
+We measured the same scroll-turned 3D section, too. In Next.js with React Three Fiber it transferred 367.5 KiB of JavaScript, and on this stack 43.9 KiB. The first 3D image appeared at 802 ms there and at 148 ms here. Scrolling felt just as smooth on both.
 
-## Use it when
+## Is it right for you?
 
-The product has accounts, a checkout, or public pages that show live data.
+Yes, if you have user accounts, payments, or public pages that show live data.
 
-## Step up when
+## What if you outgrow it?
 
-This is the top. Step down when a page turns out not to need the framework: it keeps its content and the kit.
+There’s nothing above this. If a page turns out not to need the framework, step back down, and its content and the kit stay with it.
 
-## What you keep when you move
+## What do you take with you?
 
-Everything outside `src/`: content, schemas, the route map, tokens, CSS, elements and scenes. Astro’s CSP hashing, image pipeline and font subsetting need replacements.
+Everything outside `src/`, meaning content, schemas, the route map, tokens, CSS, elements and scenes. You will need replacements for Astro’s CSP hashing, image pipeline and font subsetting.
 
-## In this repository
+## Where can you find it?
 
-A ready template in `templates/5-tanstack-start-fullstack/`, with TanStack Start and Postgres. Its heaviest page downloads 118 KB of JavaScript. `bench/3d-scroll/next` runs this starter’s chair section, unchanged, in a Next.js app.
+The ready template is in `templates/5-tanstack-start-fullstack/`, with TanStack Start and Postgres. Its heaviest page downloads 108 KB of JavaScript. And `bench/3d-scroll/next` runs this starter’s chair section unchanged in a Next.js app.
 
-Sources: spec Appendix A; `docs/benchmarks/3d-scroll.md`; spec, “Climbing the ladder without lock-in”.
+The sources are Appendix A of the spec, `docs/benchmarks/3d-scroll.md` and “Climbing the ladder without lock-in”.

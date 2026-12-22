@@ -1,19 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{lang}}">
   <head>
     <!-- include head -->
-    <title>Your new project</title>
-    <meta
-      name="description"
-      content="One sentence that says what this site is for and who it is for. Search engines show it."
-    />
+    <title>{{home.title}}</title>
+    <meta name="description" content="{{home.description}}" />
   </head>
   <body>
     <!-- include header -->
     <main id="main" class="page section stack">
-      <h1>Your new project</h1>
-      <p class="muted">Say what a visitor can do here, in one sentence.</p>
-      <a class="button main" href="/booklet">Plan a booklet</a>
+      <h1>{{home.title}}</h1>
+      <p class="muted">{{home.lead}}</p>
+      <a class="button main" href="{{at}}/booklet">{{nav.booklet}}</a>
     </main>
     <!-- include footer -->
   </body>

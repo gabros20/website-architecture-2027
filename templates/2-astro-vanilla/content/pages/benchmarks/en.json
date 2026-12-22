@@ -2,23 +2,23 @@
   "slug": "benchmarks",
   "title": "Benchmarks",
   "seo": {
-    "description": "Every number on this site with its source, its method and its limits: page weight, Lighthouse, the same page built three ways and the 3D scroll benchmark."
+    "description": "The measured numbers on this site with sources, methods and limits: page weight, Lighthouse, one page built three ways and the 3D scroll test."
   },
-  "sourceHash": "53425c0c54b1",
+  "sourceHash": "30d10308451d",
   "sections": [
     {
       "type": "text",
       "id": "intro",
       "heading": "Benchmarks",
       "paragraphs": [
-        "Every number on this site, with its source file, its method and its limits. Lab numbers are labelled lab. Live numbers are yours."
+        "Here’s every measured number with its source file, its method and its limits. The ones from the lab are labelled lab, and the live ones are measured by your browser."
       ]
     },
     {
       "type": "figures",
       "id": "templates",
       "heading": "The starter’s templates",
-      "note": "Simulated mobile, median of five Lighthouse runs, served with brotli like a CDN.",
+      "note": "Simulated mobile, median of five Lighthouse runs, compressed with brotli the way a CDN would send it.",
       "items": [
         {
           "label": "Home, JavaScript",
@@ -65,7 +65,7 @@
       "type": "compare",
       "id": "three-ways",
       "heading": "The same page, built three ways",
-      "intro": "One case-study page with the same text, CSS and menu button. Lighthouse on simulated mobile, median of three runs.",
+      "intro": "One case study page with the same text, CSS and menu button. Lighthouse on simulated mobile, median of three runs.",
       "series": [
         {
           "label": "Hand-written .html"
@@ -127,12 +127,12 @@
           ]
         }
       ],
-      "note": "The three test pages are not in this repository. Lab figures, 17 December 2026. Method: the spec, Appendix A."
+      "note": "The three test pages aren’t in this repo. Measured in the lab on 17 December 2026. The spec describes the method in Appendix A."
     },
     {
       "type": "turntable",
       "id": "object",
-      "heading": "The test object",
+      "heading": "What we measured",
       "caption": "One chair: 6,002 triangles, one texture, one draw call",
       "alt": "A lounge chair in bent walnut plywood with a swept back and splayed runners, on a plain studio plate.",
       "meter": true
@@ -256,26 +256,26 @@
     {
       "type": "ledger",
       "id": "fair",
-      "heading": "Where Next.js did as well or better",
+      "heading": "Where did Next.js do as well or better?",
       "rows": [
         {
           "term": "Requests",
-          "text": "14 requests against 16.",
+          "text": "14 requests against Astro’s 16.",
           "ref": "docs/benchmarks/3d-scroll.md"
         },
         {
           "term": "First contentful paint",
-          "text": "The same: 751 ms on mobile.",
+          "text": "The same, 751 ms on mobile.",
           "ref": "docs/benchmarks/3d-scroll.md"
         },
         {
           "term": "Run-to-run spread",
-          "text": "Largest contentful paint stayed within 0.5 ms, against 374.7 ms for Astro. The poster can paint well before the model is ready.",
+          "text": "Largest contentful paint stayed within 0.5 ms from run to run, while Astro’s spread was 374.7 ms. The poster can show up well before the model is ready.",
           "ref": "docs/benchmarks/3d-scroll.md"
         },
         {
           "term": "Frame pacing",
-          "text": "The same: 16.7 ms at the 95th percentile, at native speed and at 4× CPU slowdown.",
+          "text": "The same, 16.7 ms at the 95th percentile, both at native speed and with a 4× CPU slowdown.",
           "ref": "docs/benchmarks/3d-scroll.md"
         }
       ]
@@ -283,8 +283,8 @@
     {
       "type": "ledger",
       "id": "libraries",
-      "heading": "What libraries weigh",
-      "intro": "After brotli.",
+      "heading": "How much do libraries weigh?",
+      "intro": "Compressed with brotli.",
       "rows": [
         {
           "term": "Lenis",
@@ -339,16 +339,16 @@
         },
         {
           "term": "One desktop GPU",
-          "text": "No real phones and no field data."
+          "text": "We didn’t measure on real phones, and we have no field data."
         },
         {
           "term": "Five runs",
-          "text": "They describe this run, not the field.",
+          "text": "They describe this measurement, not real-world use.",
           "ref": "bench/3d-scroll/results/"
         },
         {
           "term": "Small differences",
-          "text": "Differences near one 60 Hz refresh are noise."
+          "text": "Anything around one 60 Hz refresh is noise."
         }
       ]
     },

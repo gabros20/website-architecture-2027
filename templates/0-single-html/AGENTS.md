@@ -13,15 +13,26 @@ sed -n '/\* This page/,$p' public/index.html
 | Part of the file | What to do there |
 | --- | --- |
 | `This page` (CSS) | Layout for this page only. Use tokens: `var(--space-4)`, `var(--color-accent)` |
-| `<main>` | Headings, copy, empty containers with an `id`. The page explains this template and shows an invitation editor: both are sample content |
+| `<main>` | Headings, copy, empty containers with an `id`. `data-t="key"` marks a text, `data-t-label` a screen reader label. The page explains this template and shows an invitation editor: both are sample content |
 | `<script id="start">` | The first state, as JSON. "Save it as a file" writes the visitor's state here |
 | `Data` | Plain arrays. Edit these first |
+| `Words` | `WORDS`: one object per language, the same keys in each, sample invitation included |
+| `Language` | `?lang=hu`, then the remembered choice, then English. `translate()` fills the marked elements |
 | `Engines` | `html` (escapes values), `store` (saved state), `draw`, `toLink` and `fromLink` (state inside an address), `random`. Delete what you don't use |
 | `clean()` | Lets only known fields and values into the state. Everything from a link or from storage goes through it |
 | `render()` | Draws everything from the state, after every change. `renderOnce()` fills the parts that never change |
 | `actions` | One function per `data-do="…"` button |
 
 Ready-made classes: `page section stack cluster between grid scroll card field input button (main, quiet) badge notice table empty figure muted small bar`. See `kit.css`.
+
+## Languages
+
+English and Hungarian live in this one file, at one address, so there is no `hreflang` and search engines see only the English text.
+
+- Change a text in `WORDS` for every language. English text written in the HTML must equal `WORDS.en` (a test checks it).
+- `bench/single-html` in the template collection cuts `const WORDS = {` … `};` out of the page for its React twin, so keep those two lines as they are.
+- Add a language: add one object to `WORDS` with the same keys, its own `name` and `locale`. The header link cycles through them.
+- Remove a language: delete its object. With English only, also delete the `#lang` link.
 
 ## Rules
 

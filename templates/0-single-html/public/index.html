@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <title>Single HTML file: one file, no build</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A whole page in one HTML file, with a working invitation editor. No build, no packages, no server. See what it can do and when to use it.">
+<meta name="description" content="This whole page is one HTML file, invitation editor included. No build, no packages, no server. See what it can do and when to use something else.">
 <meta property="og:title" content="Single HTML file">
-<meta property="og:description" content="One file, no build. Make an invitation in it, print it, send it.">
+<meta property="og:description" content="It's one file and there's nothing to build. Make an invitation in it, then print it or send it.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='%23ed4021'%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(0 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(30 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(60 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(90 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(120 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(150 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(180 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(210 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(240 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(270 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(300 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(330 24 24)'/%3E%3C/svg%3E">
 <script>
@@ -230,6 +230,12 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .bar nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
   .bar nav a { display: inline-flex; align-items: center; min-height: var(--measure-control); text-decoration-color: transparent; }
   .bar nav a[aria-current="page"] { text-decoration-color: var(--color-accent); }
+  /* On a phone the buttons stay beside the name. The links go below them when both do not fit. */
+  @media (max-width: 30rem) {
+    .bar { column-gap: var(--space-2); }
+    .bar nav { order: 1; }
+    .bar:has(.button.quiet ~ .button.quiet) nav { flex-basis: 100%; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -304,7 +310,9 @@ h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacin
 
 /* Phones: tables become lists. */
 @media (width < 40rem) {
-  .bar .button.quiet { margin-inline-start: auto; }
+  .tools { margin-inline-start: auto; }
+  .bar nav { display: none; } /* the sections follow anyway, and the header stays short */
+  .bar .brand { font-size: 1rem; }
   .compare .figure { font-size: var(--step-1); }
 }
 @media (width >= 60rem) {
@@ -328,84 +336,85 @@ h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacin
 </style>
 </head>
 <body>
-<a class="skip" href="#make">Skip to the editor</a>
+<a class="skip" href="#make" data-t="skip">Skip to the editor</a>
 <header class="page bar">
-  <a class="brand" href="#top"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path id="ray" d="M22 0h8l-5 18h-4z"/><use href="#ray" transform="rotate(30 24 24)"/><use href="#ray" transform="rotate(60 24 24)"/><use href="#ray" transform="rotate(90 24 24)"/><use href="#ray" transform="rotate(120 24 24)"/><use href="#ray" transform="rotate(150 24 24)"/><use href="#ray" transform="rotate(180 24 24)"/><use href="#ray" transform="rotate(210 24 24)"/><use href="#ray" transform="rotate(240 24 24)"/><use href="#ray" transform="rotate(270 24 24)"/><use href="#ray" transform="rotate(300 24 24)"/><use href="#ray" transform="rotate(330 24 24)"/></svg>Single HTML file</a>
-  <nav aria-label="Page">
-    <a href="#make">Try it</a>
-    <a href="#why">Why</a>
-    <a href="#how">How</a>
+  <a class="brand" href="#top"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path id="ray" d="M22 0h8l-5 18h-4z"/><use href="#ray" transform="rotate(30 24 24)"/><use href="#ray" transform="rotate(60 24 24)"/><use href="#ray" transform="rotate(90 24 24)"/><use href="#ray" transform="rotate(120 24 24)"/><use href="#ray" transform="rotate(150 24 24)"/><use href="#ray" transform="rotate(180 24 24)"/><use href="#ray" transform="rotate(210 24 24)"/><use href="#ray" transform="rotate(240 24 24)"/><use href="#ray" transform="rotate(270 24 24)"/><use href="#ray" transform="rotate(300 24 24)"/><use href="#ray" transform="rotate(330 24 24)"/></svg><span data-t="brand">Single HTML file</span></a>
+  <nav aria-label="On this page" data-t-label="navLabel">
+    <a href="#make" data-t="navTry">Try it</a>
+    <a href="#why" data-t="navWhy">Why</a>
+    <a href="#how" data-t="navHow">How</a>
   </nav>
-  <button class="button quiet" data-do="theme">Theme</button>
+  <a class="button quiet" id="lang" data-do="lang" data-id="hu" href="?lang=hu" hreflang="hu" lang="hu" hidden>Magyar</a>
+  <button class="button quiet" data-do="theme" data-t="theme">Theme</button>
 </header>
 
 <main id="top">
   <section class="page first">
-    <h1>Single HTML file</h1>
-    <p class="lead">One file, no build. This whole page is that file, including the invitation editor below.</p>
+    <h1 data-t="brand">Single HTML file</h1>
+    <p class="lead" data-t="lead">It's one file and there's nothing to build. The whole page you're reading is that file, invitation editor included.</p>
     <dl class="facts" id="facts"></dl>
   </section>
 
   <section class="page part" id="make">
     <header>
-      <h2>What can it do?</h2>
-      <p>Make an invitation. Change the words and the drawing, turn the card over, print it or send it. There is no server behind any of this.</p>
+      <h2 data-t="makeTitle">What can it do?</h2>
+      <p data-t="makeText">Make an invitation. Change the words or the drawing, turn the card over, then print it or send it to someone. All of that works without a server.</p>
     </header>
     <div class="editor">
       <div class="stage">
         <div class="card3d"><div class="sheet" id="card"></div></div>
         <div class="cluster">
-          <button class="button" data-do="flip" id="flip">Turn it over</button>
-          <button class="button" data-do="redraw">Another drawing</button>
+          <button class="button" data-do="flip" id="flip" data-t="flip">Turn it over</button>
+          <button class="button" data-do="redraw" data-t="redraw">Another drawing</button>
         </div>
       </div>
       <form class="controls" id="form" autocomplete="off">
-        <div class="field"><label for="title">Headline</label><input class="input" id="title" name="title" maxlength="60"></div>
+        <div class="field"><label for="title" data-t="fTitle">Headline</label><input class="input" id="title" name="title" maxlength="60"></div>
         <div class="two">
-          <div class="field"><label for="date">Day</label><input class="input" id="date" name="date" type="date"></div>
-          <div class="field"><label for="time">Time</label><input class="input" id="time" name="time" type="time"></div>
+          <div class="field"><label for="date" data-t="fDay">Day</label><input class="input" id="date" name="date" type="date"></div>
+          <div class="field"><label for="time" data-t="fTime">Time</label><input class="input" id="time" name="time" type="time"></div>
         </div>
-        <div class="field"><label for="place">Place</label><input class="input" id="place" name="place" maxlength="90"></div>
-        <div class="field"><label for="note">Message</label><textarea class="input" id="note" name="note" maxlength="220"></textarea></div>
-        <div class="field"><label for="host">From</label><input class="input" id="host" name="host" maxlength="60"></div>
-        <fieldset><legend>Paper</legend><div class="cluster" id="papers"></div></fieldset>
-        <fieldset><legend>Drawing</legend><div class="cluster" id="drawings"></div></fieldset>
+        <div class="field"><label for="place" data-t="fPlace">Place</label><input class="input" id="place" name="place" maxlength="90"></div>
+        <div class="field"><label for="note" data-t="fNote">Message</label><textarea class="input" id="note" name="note" maxlength="220"></textarea></div>
+        <div class="field"><label for="host" data-t="fHost">From</label><input class="input" id="host" name="host" maxlength="60"></div>
+        <fieldset><legend data-t="fPaper">Paper</legend><div class="cluster" id="papers"></div></fieldset>
+        <fieldset><legend data-t="fDrawing">Drawing</legend><div class="cluster" id="drawings"></div></fieldset>
         <div class="cluster">
-          <button type="button" class="button main" data-do="print">Print the card</button>
-          <button type="button" class="button" data-do="link">Copy a link to it</button>
-          <button type="button" class="button" data-do="save">Save it as a file</button>
+          <button type="button" class="button main" data-do="print" data-t="print">Print the card</button>
+          <button type="button" class="button" data-do="link" data-t="copyLink">Copy a link to it</button>
+          <button type="button" class="button" data-do="save" data-t="saveFile">Save it as a file</button>
         </div>
-        <p class="small muted" id="said" role="status">Your card is saved in this browser as you type.</p>
+        <p class="small muted" id="said" role="status" data-t="said">Your card is saved in this browser while you type.</p>
       </form>
     </div>
   </section>
 
   <section class="page part" id="why">
     <header>
-      <h2>Why this stack?</h2>
-      <p>Because there is no stack. We built the same page with React and compared the two.</p>
+      <h2 data-t="whyTitle">Why this one?</h2>
+      <p data-t="whyText">There isn't really a stack here. We wanted to know what that saves, so we built the same page with React and compared the two.</p>
     </header>
     <div class="compare">
       <div class="stack">
         <div class="scroll" id="compare"></div>
-        <p class="small muted">Measured on 22 December 2026 with Brotli and React 19.3.1. First a test proved that both editors do the same. The React page got every advantage: its code is minified, and only the editor uses React.</p>
+        <p class="small muted" data-t="measured">Measured on 23 December 2026 with Brotli and React 19.3.1. First a test proved that both editors do the same thing, and React got every advantage. Its code is minified, only the editor uses it, and it leaves out the script behind the explanations on this page.</p>
       </div>
       <div class="stack">
-        <h3>Where React wins</h3>
-        <p class="quote">This page redraws a whole block after each change. That is fine for one card. A list with thousands of rows, or five panels that change each other, is easier to keep correct in React.</p>
-        <p class="muted">Then start on a higher step. The weight buys something there.</p>
+        <h3 data-t="winsTitle">Where React wins</h3>
+        <p class="quote" data-t="winsText">After every change, this page redraws a whole block. For one card that's fine. A list with thousands of rows, or five panels that keep changing each other, is easier to keep correct in React.</p>
+        <p class="muted" data-t="winsThen">If that sounds like your project, start with React. There you get something for the weight.</p>
       </div>
     </div>
   </section>
 
   <section class="page part" id="how">
     <header>
-      <h2>How does it work?</h2>
-      <p>Every button names an action. The action changes the data. The page draws itself again from the data. Edit the card and watch the data change.</p>
+      <h2 data-t="howTitle">How does it work?</h2>
+      <p data-t="howText">Click a button and it changes one small piece of data. The page then redraws itself from that data, so what you see and what is stored can't drift apart. Edit the card and watch the data change.</p>
     </header>
     <div class="loop">
-      <div class="stack"><h3>The data right now</h3><pre class="code wrap" id="data" tabindex="0" aria-label="The data of the card"></pre></div>
-      <div class="stack"><div class="cluster" id="tabs" role="group" aria-label="Part of the code"></div><pre class="code" id="code" tabindex="0" aria-label="Code of this page"></pre></div>
+      <div class="stack"><h3 data-t="dataTitle">The data right now</h3><pre class="code wrap" id="data" tabindex="0" aria-label="The data of the card" data-t-label="dataLabel"></pre></div>
+      <div class="stack"><div class="cluster" id="tabs" role="group" aria-label="Part of the code" data-t-label="tabsLabel"></div><pre class="code" id="code" tabindex="0" aria-label="Code of this page" data-t-label="codeLabel"></pre></div>
     </div>
     <div class="layers" id="layers" aria-hidden="true"></div>
     <div class="legend small" id="legend"></div>
@@ -413,32 +422,32 @@ h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacin
 
   <section class="page part" id="grow">
     <header>
-      <h2>How does it grow?</h2>
-      <p>Stay here as long as one page is enough. Move when you need something from this list, not before.</p>
+      <h2 data-t="growTitle">What if you outgrow it?</h2>
+      <p data-t="growText">One page can take you surprisingly far. When you do hit a wall, it will probably be one of these.</p>
     </header>
     <div class="scroll" id="steps"></div>
   </section>
 
   <section class="page part" id="safe">
     <header>
-      <h2>Is it safe?</h2>
-      <p>Each line has a test in the template that fails when it stops being true.</p>
+      <h2 data-t="safeTitle">Is it safe?</h2>
+      <p data-t="safeText">Every claim here has a test in the template, and the test fails as soon as the claim stops being true.</p>
     </header>
     <div class="proofs" id="proofs"></div>
   </section>
 
   <section class="page part" id="use">
-    <header><h2>Should I use it?</h2></header>
+    <header><h2 data-t="useTitle">Is it right for you?</h2></header>
     <div class="choice">
-      <div class="stack"><h3>Yes, for</h3><ul><li>A landing page or an event page</li><li>A calculator, a planner or a report</li><li>A tool you send to someone as an attachment</li><li>Anything you would publish as a Claude Artifact</li></ul></div>
-      <div class="stack"><h3>No, for</h3><ul><li>More than one page that share a header</li><li>Text in several languages</li><li>Accounts, or data that people share</li><li>Text that search engines must read without running the script</li></ul></div>
+      <div class="stack"><h3 data-t="yesTitle">A good fit for</h3><ul><li data-t="yes1">A landing page or an event page</li><li data-t="yes2">A calculator, a planner or a report</li><li data-t="yes3">A tool you send to someone as an attachment</li><li data-t="yes4">Anything you would publish as a Claude Artifact</li></ul></div>
+      <div class="stack"><h3 data-t="noTitle">Look elsewhere for</h3><ul><li data-t="no1">More than one page with a shared header</li><li data-t="no2">Languages people should find by searching. Two fit in the file, but search engines see only one.</li><li data-t="no3">Accounts, or data that people share</li><li data-t="no4">Text that search engines must read without running the script</li></ul></div>
     </div>
-    <div class="command"><code>bun run new single-html my-page --blank</code><button class="button" data-do="command">Copy</button></div>
-    <p class="small" style="margin-top: var(--space-4)"><a href="https://website-architecture-2027.vercel.app">See all six templates</a></p>
+    <div class="command"><code>bun run new single-html my-page --blank</code><button class="button" data-do="command" data-t="copy">Copy</button></div>
+    <p class="small" style="margin-top: var(--space-4)"><a href="https://website-architecture-2027.vercel.app" data-t="all">See all six templates</a></p>
   </section>
 </main>
 
-<footer class="page section small muted"><p>The invitation is sample content. Replace the data, the words and the tokens.</p></footer>
+<footer class="page section small muted"><p data-t="footer">The invitation is sample content. Replace the data, the words and the tokens.</p></footer>
 
 <!-- What the card says at first. "Save it as a file" writes your card here. -->
 <script type="application/json" id="start">{"title":"Come and print with us","date":"2027-03-12","time":"18:00","place":"The print studio, second yard on the left","note":"Bring an apron. We bring the ink, the paper and the soup.","host":"Everyone at the studio","paper":"vermilion","drawing":"rays","seed":7,"side":"front"}</script>
@@ -458,22 +467,145 @@ const PAPERS = {
   teal: ["#006761", "#e6faf7", "#00201e"],
   plain: ["#efece3", "#181715", "#bc2408"],
 };
+/* Label, this file, the React version. "no" and "yes" are looked up in the words. */
 const COMPARE = [
-  ["The page, compressed", "11.1 KB", "63.9 KB"],
-  ["Packages in the page", "0", "3"],
-  ["Build before you publish", "No", "Yes"],
+  ["rowPage", "15.7 KB", "68.3 KB"],
+  ["rowPackages", "0", "3"],
+  ["rowBuild", "no", "yes"],
 ];
 const STEPS = [
-  ["A second page, or an npm package", "Vite + vanilla TypeScript", "The helpers and the data become .ts files. The HTML and the CSS stay."],
-  ["Many pages, or several languages", "Astro + vanilla JS", "The words move to content files. Each block becomes a component."],
-  ["Accounts, or data that people share", "Full-stack React", "The data moves to a database. The CSS and the tokens stay."],
+  ["needPage", "Vite + vanilla TypeScript", "changePage"],
+  ["needPages", "Astro + vanilla JS", "changePages"],
+  ["needData", "Full-stack React", "changeData"],
 ];
+/* The claim, the name of its test, and a button that lets you try it. */
 const PROOFS = [
-  ["What people type is shown as text. It never runs.", "escapes what it prints", "attack", "Try to break it"],
-  ["A link can only fill in the card. Anything else in it is dropped.", "takes only known values from a link", "", ""],
-  ["The browser runs this page's own script and refuses every other one.", "switches theme and logs no errors", "", ""],
-  ["Your words stay with you. In a link they come after the #, which browsers do not send to the server.", "is one complete document that needs nothing else", "", ""],
+  ["safeShown", "escapes what it prints", "attack", "tryIt"],
+  ["safeLink", "takes only known values from a link"],
+  ["safeScript", "switches theme and logs no errors"],
+  ["safeYours", "is one complete document that needs nothing else"],
 ];
+
+/* ── Words: everything the page says, one object per language, the same keys in each. ──
+   The English that is in the HTML is repeated here. A test keeps the two the same. */
+const WORDS = {
+  en: {
+    name: "English", locale: "en-GB",
+    pageTitle: "Single HTML file: one file, no build",
+    description: "This whole page is one HTML file, invitation editor included. No build, no packages, no server. See what it can do and when to use something else.",
+    shareTitle: "Single HTML file",
+    shareText: "It's one file and there's nothing to build. Make an invitation in it, then print it or send it.",
+    brand: "Single HTML file",
+    skip: "Skip to the editor", navLabel: "On this page", navTry: "Try it", navWhy: "Why", navHow: "How", theme: "Theme",
+    lead: "It's one file and there's nothing to build. The whole page you're reading is that file, invitation editor included.",
+    factFile: "file", requestsOne: "request to load it", requestsMany: "requests to load it", factSize: "compressed, measured in your browser", factPackages: "packages in the page",
+    makeTitle: "What can it do?",
+    makeText: "Make an invitation. Change the words or the drawing, turn the card over, then print it or send it to someone. All of that works without a server.",
+    flip: "Turn it over", redraw: "Another drawing",
+    fTitle: "Headline", fDay: "Day", fTime: "Time", fPlace: "Place", fNote: "Message", fHost: "From", fPaper: "Paper", fDrawing: "Drawing",
+    papers: { vermilion: "vermilion", raspberry: "raspberry", violet: "violet", cobalt: "cobalt", teal: "teal", plain: "plain" },
+    drawings: { rays: "Rays", rings: "Rings", dots: "Dots", folds: "Folds" },
+    headline: "Your headline",
+    sample: { title: "Come and print with us", place: "The print studio, second yard on the left", note: "Bring an apron. We bring the ink, the paper and the soup.", host: "Everyone at the studio" },
+    print: "Print the card", copyLink: "Copy a link to it", saveFile: "Save it as a file",
+    said: "Your card is saved in this browser while you type.",
+    linkCopied: "Link copied. The whole card is inside it.",
+    copyThis: "Copy this:",
+    saved: "Saved. The file is this page with your card in it, and it works offline.",
+    fileName: "invitation.html",
+    attacked: "That headline is an attack. The card just shows it as text.",
+    commandCopied: "Command copied.",
+    whyTitle: "Why this one?",
+    whyText: "There isn't really a stack here. We wanted to know what that saves, so we built the same page with React and compared the two.",
+    what: "What we compared", thisFile: "This file", withReact: "With React",
+    rowPage: "The page, compressed", rowPackages: "Packages in the page", rowBuild: "Build before you publish", no: "No", yes: "Yes",
+    measured: "Measured on 23 December 2026 with Brotli and React 19.3.1. First a test proved that both editors do the same thing, and React got every advantage. Its code is minified, only the editor uses it, and it leaves out the script behind the explanations on this page.",
+    winsTitle: "Where React wins",
+    winsText: "After every change, this page redraws a whole block. For one card that's fine. A list with thousands of rows, or five panels that keep changing each other, is easier to keep correct in React.",
+    winsThen: "If that sounds like your project, start with React. There you get something for the weight.",
+    howTitle: "How does it work?",
+    howText: "Click a button and it changes one small piece of data. The page then redraws itself from that data, so what you see and what is stored can't drift apart. Edit the card and watch the data change.",
+    dataTitle: "The data right now", dataLabel: "The data of the card", tabsLabel: "Part of the code", codeLabel: "Code of this page",
+    partTokens: "Design tokens and ready-made styles", partStyles: "Styles of this page", partScript: "Script", partWords: "Words in two languages and the HTML",
+    growTitle: "What if you outgrow it?",
+    growText: "One page can take you surprisingly far. When you do hit a wall, it will probably be one of these.",
+    thNeed: "When you need", thGo: "Go to", thChange: "What an agent changes",
+    needPage: "A second page, or an npm package", changePage: "The helpers and the data become .ts files. The HTML and the CSS stay.",
+    needPages: "Many pages, or languages that search engines can find", changePages: "The words move to content files, and each block becomes a component.",
+    needData: "Accounts, or data that people share", changeData: "The data moves to a database. The CSS and the tokens stay.",
+    safeTitle: "Is it safe?",
+    safeText: "Every claim here has a test in the template, and the test fails as soon as the claim stops being true.",
+    safeShown: "Whatever people type is shown as text. It never runs.",
+    safeLink: "A link can only fill in the card. Anything else in it is dropped.",
+    safeScript: "The browser runs this page's own script and refuses every other one.",
+    safeYours: "Your words stay with you. In a link they come after the #, and browsers don't send that part to the server.",
+    test: "Test:", tryIt: "Try to break it",
+    useTitle: "Is it right for you?", yesTitle: "A good fit for",
+    yes1: "A landing page or an event page", yes2: "A calculator, a planner or a report", yes3: "A tool you send to someone as an attachment", yes4: "Anything you would publish as a Claude Artifact",
+    noTitle: "Look elsewhere for",
+    no1: "More than one page with a shared header", no2: "Languages people should find by searching. Two fit in the file, but search engines see only one.", no3: "Accounts, or data that people share", no4: "Text that search engines must read without running the script",
+    copy: "Copy", all: "See all six templates",
+    footer: "The invitation is sample content. Replace the data, the words and the tokens.",
+  },
+  hu: {
+    name: "Magyar", locale: "hu-HU",
+    pageTitle: "Egyetlen HTML-fájl: build sem kell hozzá",
+    description: "Ez az egész oldal egyetlen HTML-fájl, a meghívószerkesztővel együtt. Se build, se csomag, se szerver. Nézd meg, mit tud, és mikor válassz mást.",
+    shareTitle: "Egyetlen HTML-fájl",
+    shareText: "Egy fájl az egész, buildelni sem kell. Készíts benne meghívót, aztán nyomtasd ki vagy küldd el.",
+    brand: "Egyetlen HTML-fájl",
+    skip: "Ugrás a szerkesztőhöz", navLabel: "Az oldal részei", navTry: "Próbáld ki", navWhy: "Miért", navHow: "Hogyan", theme: "Téma",
+    lead: "Egy fájl az egész, buildelni sem kell. Amit most olvasol, az is benne van, a meghívószerkesztővel együtt.",
+    factFile: "fájl", requestsOne: "kérés a betöltéshez", requestsMany: "kérés a betöltéshez", factSize: "tömörítve, a te böngésződben mérve", factPackages: "csomag az oldalban",
+    makeTitle: "Mit tud?",
+    makeText: "Készíts egy meghívót. Átírhatod a szöveget, lecserélheted a rajzot, megfordíthatod a lapot, aztán kinyomtathatod vagy elküldheted valakinek. Mindehhez nem kell szerver.",
+    flip: "Megfordítás", redraw: "Új rajz",
+    fTitle: "Cím", fDay: "Nap", fTime: "Időpont", fPlace: "Helyszín", fNote: "Üzenet", fHost: "Feladó", fPaper: "Papír", fDrawing: "Rajz",
+    papers: { vermilion: "cinóbervörös", raspberry: "málna", violet: "lila", cobalt: "kobaltkék", teal: "zöldeskék", plain: "natúr" },
+    drawings: { rays: "Sugarak", rings: "Gyűrűk", dots: "Pontok", folds: "Hajtások" },
+    headline: "Ide jön a cím",
+    sample: { title: "Gyere, nyomtass velünk!", place: "A nyomdaműhely, balra a második udvarban", note: "Kötényt hozz magaddal. A festék, a papír és a leves a mi dolgunk.", host: "A műhely csapata" },
+    print: "Nyomtatás", copyLink: "Link másolása", saveFile: "Mentés fájlba",
+    said: "Amíg gépelsz, a böngésződ menti a meghívót.",
+    linkCopied: "Kimásolva. A linkben benne van az egész meghívó.",
+    copyThis: "Másold ki ezt:",
+    saved: "Elmentve. A fájl maga ez az oldal a meghívóddal együtt, és net nélkül is működik.",
+    fileName: "meghivo.html",
+    attacked: "Ebben a címben támadó kód van. A meghívó egyszerűen kiírja, szövegként.",
+    commandCopied: "A parancs a vágólapon van.",
+    whyTitle: "Miért pont ez?",
+    whyText: "Itt nincs is igazi stack. Kíváncsiak voltunk, mennyit nyerünk ezzel, ezért Reacttel is megírtuk ugyanezt az oldalt, és összemértük a kettőt.",
+    what: "Mit mértünk", thisFile: "Ez a fájl", withReact: "Reacttel",
+    rowPage: "Az oldal tömörítve", rowPackages: "Csomag az oldalban", rowBuild: "Kell build a közzététel előtt?", no: "Nem", yes: "Igen",
+    measured: "2026. december 23-i mérés, Brotlival és React 19.3.1-gyel. Előbb teszt igazolta, hogy a két szerkesztő ugyanazt tudja. A React minden előnyt megkapott. Minifikált a kódja, csak a szerkesztő használja, és az oldal magyarázó részeit kitöltő script ki is maradt belőle.",
+    winsTitle: "Amiben a React jobb",
+    winsText: "Ez az oldal minden változás után egy egész blokkot rajzol újra. Egy meghívónál ez bőven elég. Egy több ezer soros listát vagy öt, egymást folyton átíró panelt viszont Reacttel könnyebb kézben tartani.",
+    winsThen: "Ha a te projekted ilyen, kezdj inkább Reacttel. Ott a nagyobb méretért cserébe kapsz is valamit.",
+    howTitle: "Hogyan működik?",
+    howText: "Kattintasz, és átíródik egy kis adat. Az oldal ebből rajzolja újra magát, úgyhogy sosem mutat mást, mint amit eltárolt. Írd át a meghívót, és figyeld, ahogy változik az adat.",
+    dataTitle: "Az adat ebben a pillanatban", dataLabel: "A meghívó adatai", tabsLabel: "A kód részei", codeLabel: "Az oldal kódja",
+    partTokens: "Design tokenek és kész stílusok", partStyles: "Az oldal saját stílusai", partScript: "Script", partWords: "A szövegek két nyelven és a HTML",
+    growTitle: "És ha kinövöd?",
+    growText: "Egy oldallal meglepően messzire lehet jutni. Ha mégis elakadsz, jó eséllyel ezek egyike lesz az oka.",
+    thNeed: "Ha erre van szükséged", thGo: "Válts erre", thChange: "Mit ír át egy agent",
+    needPage: "Második oldal vagy egy npm-csomag", changePage: "A segédfüggvények és az adat .ts fájlokba költöznek. A HTML és a CSS marad.",
+    needPages: "Sok oldal, vagy több nyelv, amelyet a keresők is látnak", changePages: "A szövegek tartalomfájlokba költöznek, és minden blokkból komponens lesz.",
+    needData: "Fiókok vagy közösen használt adatok", changeData: "Az adat adatbázisba költözik. A CSS és a tokenek maradnak.",
+    safeTitle: "Mennyire biztonságos?",
+    safeText: "Minden állítás mögött van egy teszt a sablonban, és az elhasal, amint az állítás már nem igaz.",
+    safeShown: "Amit beírnak, az szövegként jelenik meg, és sosem fut le.",
+    safeLink: "Egy link csak a meghívót tudja kitölteni. Minden mást eldobunk belőle.",
+    safeScript: "A böngésző csak az oldal saját scriptjét futtatja, minden mást visszautasít.",
+    safeYours: "A szöveged nálad marad. A linkben a # után utazik, és ezt a részt a böngésző nem küldi el a szervernek.",
+    test: "Teszt:", tryIt: "Próbáld feltörni",
+    useTitle: "Neked való?", yesTitle: "Jó választás",
+    yes1: "Landing oldalhoz vagy eseményoldalhoz", yes2: "Kalkulátorhoz, tervezőhöz vagy riporthoz", yes3: "Eszközhöz, amit csatolmányként küldesz el valakinek", yes4: "Bármihez, amit Claude Artifactként tennél közzé",
+    noTitle: "Keress mást",
+    no1: "Ha több oldalnak közös fejléc kell", no2: "Ha keresőből is meg kell találni mindkét nyelvet. A fájlban elfér kettő, de a keresők csak az egyiket látják.", no3: "Ha fiókok vagy közösen használt adatok kellenek", no4: "Ha a keresőknek script futtatása nélkül is olvasniuk kell a szöveget",
+    copy: "Másolás", all: "Mind a hat sablon",
+    footer: "A meghívó csak mintaadat. Cseréld le az adatot, a szövegeket és a tokeneket.",
+  },
+};
 
 /* ── Engines: small helpers. Keep the ones you use. ── */
 const $ = (selector) => document.querySelector(selector);
@@ -527,6 +659,50 @@ function random(seed) {
   };
 }
 
+/* ── Language: ?lang= in the address, then the last choice, then English. ── */
+const LANGS = Object.keys(WORDS);
+const remember = (code) => { try { localStorage.setItem("lang", code); } catch {} return code; };
+function chosen() {
+  const asked = new URLSearchParams(location.search).get("lang");
+  if (LANGS.includes(asked)) return remember(asked);
+  try { const kept = localStorage.getItem("lang"); if (LANGS.includes(kept)) return kept; } catch {}
+  return "en";
+}
+let lang = chosen(), t = WORDS[lang];
+
+/* The words that are already in the HTML. data-t names the text, data-t-label the label a screen reader says. */
+function translate() {
+  document.documentElement.lang = lang;
+  document.title = t.pageTitle;
+  for (const [meta, key] of [["name=description", "description"], ["property=\"og:title\"", "shareTitle"], ["property=\"og:description\"", "shareText"]])
+    $(`meta[${meta}]`)?.setAttribute("content", t[key]);
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t[el.dataset.t];
+  for (const el of document.querySelectorAll("[data-t-label]")) el.setAttribute("aria-label", t[el.dataset.tLabel]);
+  const next = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length], to = $("#lang");
+  Object.assign(to, { textContent: WORDS[next].name, lang: next, hreflang: next, hidden: false });
+  to.setAttribute("href", `?lang=${next}`);
+  to.dataset.id = next;
+}
+
+/* The switch redraws the page where it is. That also works offline, in a saved copy and inside an Artifact. */
+function speak(code) {
+  lang = remember(code);
+  t = WORDS[lang];
+  try { history.replaceState(null, "", `?lang=${lang}${location.hash}`); } catch {}
+  translate();
+  localise();
+  render();
+  fill();
+  renderOnce();
+}
+
+/* The sample invitation follows the language until you change its words. */
+function localise() {
+  const s = card.get();
+  const untouched = LANGS.some((code) => Object.entries(WORDS[code].sample).every(([field, value]) => s[field] === value));
+  if (untouched) card.set(WORDS[lang].sample);
+}
+
 /* ── State and logic ── */
 /* Only known fields, known choices and short text get in, wherever the data came from. */
 function clean(given) {
@@ -569,10 +745,11 @@ const DRAWINGS = {
 
 const card = store(`invitation-${START.id ?? "new"}`, START, clean);
 const shown = { code: "clean" };
-const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+const num = (n) => n.toLocaleString(t.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const kb = (bytes) => `${num(bytes / 1024)} KB`;
 const day = (date) => {
   const at = new Date(`${date}T12:00`);
-  return Number.isNaN(at.getTime()) ? "" : at.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  return Number.isNaN(at.getTime()) ? "" : at.toLocaleDateString(t.locale, { weekday: "long", day: "numeric", month: "long" });
 };
 
 /* ── Drawing: one function, called after every change ── */
@@ -583,7 +760,7 @@ function drawCard(s) {
   el.dataset.side = s.side;
   draw(el, html`<div class="face front">
       <svg viewBox="0 0 420 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${DRAWINGS[s.drawing](random(s.seed), PAPERS[s.paper])}</svg>
-      <p>${s.title || "Your headline"}</p>
+      <p>${s.title || t.headline}</p>
     </div>
     <div class="face back">
       <p class="when">${[day(s.date), s.time].filter(Boolean).join(", ")}</p>
@@ -597,9 +774,9 @@ function render() {
   const s = card.get();
   drawCard(s);
   draw($("#papers"), html`${Object.entries(PAPERS).map(([name, [paper]]) =>
-    html`<button type="button" class="swatch" style="--swatch: ${paper}" data-do="paper" data-id="${name}" data-key="p-${name}" aria-pressed="${name === s.paper}" aria-label="${name}"></button>`)}`);
+    html`<button type="button" class="swatch" style="--swatch: ${paper}" data-do="paper" data-id="${name}" data-key="p-${name}" aria-pressed="${name === s.paper}" aria-label="${t.papers[name]}"></button>`)}`);
   draw($("#drawings"), html`${Object.keys(DRAWINGS).map((name) =>
-    html`<button type="button" class="button" data-do="drawing" data-id="${name}" data-key="d-${name}" aria-pressed="${name === s.drawing}">${name[0].toUpperCase() + name.slice(1)}</button>`)}`);
+    html`<button type="button" class="button" data-do="drawing" data-id="${name}" data-key="d-${name}" aria-pressed="${name === s.drawing}">${t.drawings[name]}</button>`)}`);
   draw($("#data"), html`${JSON.stringify(s, null, 2)}`);
   const code = { clean, drawCard, [s.drawing]: DRAWINGS[s.drawing] };
   const open = Object.hasOwn(code, shown.code) ? shown.code : s.drawing;
@@ -612,24 +789,28 @@ function fill() {
   for (const field of Object.keys(LENGTH)) $("#form").elements[field].value = card.get()[field];
 }
 
-/* Parts that never change after the page opens. */
+/* Parts that change only with the language. */
+let zipped;
 async function renderOnce() {
-  const zipped = await new Response(new Blob([SOURCE]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  zipped ??= new Response(new Blob([SOURCE]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  const size = (await zipped).byteLength;
   const requests = 1 + performance.getEntriesByType("resource").length;
   draw($("#facts"), html`${[
-    ["file", "1"], [requests === 1 ? "request to load it" : "requests to load it", requests],
-    ["compressed, measured in your browser", kb(zipped.byteLength)], ["packages in the page", "0"],
+    [t.factFile, "1"], [requests === 1 ? t.requestsOne : t.requestsMany, requests],
+    [t.factSize, kb(size)], [t.factPackages, "0"],
   ].map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}`);
-  draw($("#compare"), html`<table class="table"><thead><tr><th scope="col"><span class="sr">What</span></th><th scope="col">This file</th><th scope="col">With React</th></tr></thead><tbody>
-    ${COMPARE.map(([what, here, react]) => html`<tr><td>${what}</td><td class="figure">${here}</td><td class="figure muted">${react}</td></tr>`)}</tbody></table>`);
-  draw($("#steps"), html`<table class="table"><thead><tr><th scope="col">When you need</th><th scope="col">Go to</th><th scope="col">What an agent changes</th></tr></thead><tbody>
-    ${STEPS.map(([need, to, change]) => html`<tr><td>${need}</td><td><strong>${to}</strong></td><td>${change}</td></tr>`)}</tbody></table>`);
-  draw($("#proofs"), html`${PROOFS.map(([claim, test, act, label]) => html`<article><h3>${claim}</h3><p class="small muted">Test: ${test}</p>
-    ${act && html`<div><button class="button" data-do="${act}">${label}</button></div>`}</article>`)}`);
+  const cell = (value) => t[value] ?? value.replace(/\d+\.\d+/, (n) => num(Number(n)));
+  draw($("#compare"), html`<table class="table"><thead><tr><th scope="col"><span class="sr">${t.what}</span></th><th scope="col">${t.thisFile}</th><th scope="col">${t.withReact}</th></tr></thead><tbody>
+    ${COMPARE.map(([what, here, react]) => html`<tr><td>${t[what]}</td><td class="figure">${cell(here)}</td><td class="figure muted">${cell(react)}</td></tr>`)}</tbody></table>`);
+  draw($("#steps"), html`<table class="table"><thead><tr><th scope="col">${t.thNeed}</th><th scope="col">${t.thGo}</th><th scope="col">${t.thChange}</th></tr></thead><tbody>
+    ${STEPS.map(([need, to, change]) => html`<tr><td>${t[need]}</td><td><strong>${to}</strong></td><td>${t[change]}</td></tr>`)}</tbody></table>`);
+  draw($("#proofs"), html`${PROOFS.map(([claim, test, act, label]) => html`<article><h3>${t[claim]}</h3><p class="small muted">${t.test} <span lang="en">${test}</span></p>
+    ${act && html`<div><button class="button" data-do="${act}">${t[label]}</button></div>`}</article>`)}`);
 
   const cut = (from, to) => SOURCE.slice(SOURCE.indexOf(from), SOURCE.indexOf(to)).length;
   const tokens = cut("/* tokens:start", "/* This page */"), style = cut("/* This page */", "</style>"), script = SCRIPT.length;
-  const parts = [["Design tokens and ready-made styles", tokens], ["Styles of this page", style], ["Script", script], ["Words and structure", SOURCE.length - tokens - style - script]];
+  const words = SCRIPT.indexOf("/* ── Language:") - SCRIPT.indexOf("/* ── Words:");
+  const parts = [[t.partTokens, tokens], [t.partStyles, style], [t.partScript, script - words], [t.partWords, SOURCE.length - tokens - style - script + words]];
   draw($("#layers"), html`${parts.map(([, size]) => html`<i style="flex: ${size}"></i>`)}`);
   draw($("#legend"), html`${parts.map(([name, size]) => html`<p><strong>${kb(size)}</strong><br>${name}</p>`)}`);
 }
@@ -637,31 +818,32 @@ async function renderOnce() {
 /* ── Actions: every button names one with data-do ── */
 const say = (text) => { $("#said").textContent = text; };
 async function copy(text, done) {
-  try { await navigator.clipboard.writeText(text); say(done); } catch { say(`Copy this: ${text}`); }
+  try { await navigator.clipboard.writeText(text); say(done); } catch { say(`${t.copyThis} ${text}`); }
 }
 const actions = {
+  lang: speak,
   flip: () => card.set({ side: card.get().side === "back" ? "front" : "back" }),
   redraw: () => card.set({ seed: card.get().seed + 1, side: "front" }),
   paper: (id) => card.set({ paper: id }),
   drawing: (id) => card.set({ drawing: id, side: "front" }),
   code: (id) => { shown.code = id; render(); },
   print: () => window.print(),
-  link: () => copy(location.href.split("#")[0] + toLink(card.get()), "Link copied. It holds the whole card."),
+  link: () => copy(location.href.split("#")[0] + toLink(card.get()), t.linkCopied),
   save() {
     const mine = JSON.stringify({ ...card.get(), id: Date.now() }).replace(/</g, "\\u003c");
     const file = new Blob([SOURCE.replace(document.getElementById("start").textContent, () => mine)], { type: "text/html" });
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: "invitation.html" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: t.fileName });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    say("Saved. The file is this page with your card in it, and it works offline.");
+    say(t.saved);
   },
   attack() {
     card.set({ title: "<img src=x onerror=steal()>", side: "front" });
     fill();
     $("#make").scrollIntoView();
-    say("That headline is an attack. The card shows it as text.");
+    say(t.attacked);
   },
-  command: () => copy("bun run new single-html my-page", "Command copied."),
+  command: () => copy("bun run new single-html my-page", t.commandCopied),
   theme() {
     const root = document.documentElement;
     const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -671,7 +853,12 @@ const actions = {
 };
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-do]");
-  if (el) actions[el.dataset.do]?.(el.dataset.id);
+  if (!el) return;
+  if (el.tagName === "A") {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // a new tab or window follows the address
+    e.preventDefault();
+  }
+  actions[el.dataset.do]?.(el.dataset.id);
 });
 $("#form").addEventListener("submit", (e) => e.preventDefault());
 $("#form").addEventListener("input", (e) => card.set({ [e.target.name]: e.target.value, side: e.target.name === "title" ? "front" : "back" }));
@@ -693,6 +880,8 @@ function open() {
   if (given) { card.set(given); fill(); }
 }
 addEventListener("hashchange", open);
+translate();
+localise();
 render();
 fill();
 open();

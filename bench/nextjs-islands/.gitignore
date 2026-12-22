@@ -5,3 +5,4 @@ from-template/
 next-env.d.ts
 *.tsbuildinfo
 public/
+i18n/
