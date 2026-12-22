@@ -1,0 +1,7 @@
+[install]
+exact = true
+# Hijacked npm releases are usually found within days, so nothing younger than three days gets installed.
+minimumReleaseAge = 259200
+
+[fmt]
+printWidth = 120
