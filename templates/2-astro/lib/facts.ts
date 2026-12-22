@@ -95,6 +95,9 @@ function sourceExists(repo: string, projectRoot: string, path: string): boolean 
   return existsSync(join(projectRoot, path.replace(/^templates\/[^/]+\//, ''))) || COLLECTION.some((c) => path.startsWith(c));
 }
 
+/** A source path as the page prints it: relative to the template, not to the collection it lives in. */
+export const shownPath = (path: string): string => path.split('#')[0]!.replace(/templates\/2-astro\/(?=\S)/g, '');
+
 /** The repository root: the nearest folder upward with a .git entry (templates/2-astro/ may be a subfolder of it). */
 export function repoRoot(projectRoot: string): string {
   let dir = resolve(projectRoot);

@@ -3,7 +3,7 @@
 // when a budget applies (read from budgets.json, never typed). What the reader's own browser measures goes in a
 // `weigh` section (Weigh.astro), next to references that give the number a scale.
 import { content, t } from '../../lib/site.ts';
-import { resolveFact, budgetValue, formatNumber, formatDate } from '../../../lib/facts.ts';
+import { resolveFact, budgetValue, formatNumber, formatDate, shownPath } from '../../../lib/facts.ts';
 import type { Section } from '../../../schema/page.ts';
 
 interface Props { section: Extract<Section, { type: 'figures' }>; locale: string }
@@ -35,7 +35,7 @@ const tiles = section.items.map((item) => {
           </dd>
         )}
         <dd class="from">
-          <code>{fact.source.split('#')[0]}</code>
+          <code>{shownPath(fact.source)}</code>
           <time datetime={fact.asOf}>{formatDate(fact.asOf, locale)}</time>
         </dd>
       </div>

@@ -4,6 +4,7 @@ import RevealScript from '../scripts/RevealScript.astro';
 // `ref` is a repository path set as code (no link: the repository is private). `to` turns the proof line into a link.
 import { routes } from '../../lib/site.ts';
 import { pathFor } from '../../../lib/routes.ts';
+import { shownPath } from '../../../lib/facts.ts';
 import type { Section } from '../../../schema/page.ts';
 import '../../../elements/site-reveal.css';
 
@@ -25,7 +26,7 @@ const href = (row: Props['section']['rows'][number]) => (row.to ? `${pathFor(rou
           {(row.proof || row.ref) && (
             <dd class="proof">
               {row.proof && (href(row) ? <a href={href(row)}>{row.proof}</a> : <span>{row.proof}</span>)}
-              {row.ref && <code>{row.ref}</code>}
+              {row.ref && <code>{shownPath(row.ref)}</code>}
             </dd>
           )}
         </div>

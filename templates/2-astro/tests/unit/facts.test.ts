@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContentOrThrow, type Content } from '../../lib/content.ts';
 import { FactSchema } from '../../schema/index.ts';
-import { checkFacts, checkFactsMeasured, resolveFact, formatNumber, refPaths, factUses } from '../../lib/facts.ts';
+import { checkFacts, checkFactsMeasured, resolveFact, formatNumber, refPaths, factUses, shownPath } from '../../lib/facts.ts';
 
 const base = loadContentOrThrow();
 const report = { rows: [{ template: 'home', js: 5.6 * 1024, jsLater: 0, css: 0, lcpImage: null }], sharedCss: 0, scenes: {} };
@@ -58,4 +58,9 @@ test('a section naming an unknown fact is an error, and unused facts are one war
 
 test('ledger refs split on commas and semicolons', () => {
   assert.deepEqual(refPaths('`templates/2-astro/schema/`, templates/2-astro/lib/; templates/2-astro/tokens/'), ['templates/2-astro/schema/', 'templates/2-astro/lib/', 'templates/2-astro/tokens/']);
+});
+
+test('a printed source is relative to the template', () => {
+  assert.equal(shownPath('templates/2-astro/budgets.json, templates/2-astro/lib/'), 'budgets.json, lib/');
+  assert.equal(shownPath('docs/architecture-final.md#appendix-a'), 'docs/architecture-final.md');
 });

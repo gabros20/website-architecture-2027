@@ -44,7 +44,8 @@ const { section, first = false, locale } = Astro.props;
   .story .jump { margin-block-start: var(--space-8); }
   section:has(.story):has(+ :global(.section)) { padding-block-end: 0; }
   @container (width >= 47rem) {
-    .intro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* Wider title column: “Benchmarks” fits on one line. */
+    .intro { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
     .intro .stack { padding-block-end: var(--space-2); justify-self: end; }
     .story { grid-template-columns: 1fr 2fr; }
   }
