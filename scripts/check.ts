@@ -20,6 +20,26 @@ for (const doc of docs) {
     if (!existsSync(join(root, dirname(doc), decodeURI(link!)))) errors.push(`${doc}: dead link ${link}`);
 }
 
+// The wiki: every page is listed, dated and opens with its conclusion, and every S and D number exists.
+const wiki = async (f: string) => (await Bun.file(join(root, 'wiki', f)).text()).replace(/```[\s\S]*?```/g, '');
+const index = await wiki('README.md');
+const known = new Set([
+  ...[...(await wiki('sources.md')).matchAll(/^\| (S\d+) \|/gm)].map((m) => m[1]),
+  ...[...(await wiki('decisions.md')).matchAll(/^## (D\d+)\./gm)].map((m) => m[1]),
+]);
+for (const page of new Bun.Glob('**/*.md').scanSync(join(root, 'wiki'))) {
+  const text = await wiki(page);
+  if (page !== 'README.md') {
+    const updated = /^updated: (\d{4}-\d\d-\d\d)$/m.exec(text)?.[1];
+    if (!updated) errors.push(`wiki/${page} has no "updated: YYYY-MM-DD"`);
+    if (!index.split('\n').some((l) => l.includes(`](${page})`) && l.includes(updated ?? '-'))) errors.push(`wiki/README.md does not list ${page} with its date ${updated}`);
+    if (!/^\*\*In short:\*\*/m.test(text)) errors.push(`wiki/${page} does not open with "**In short:**"`);
+    const review = /^review: (\S+)$/m.exec(text)?.[1];
+    if (review && review < new Date().toISOString().slice(0, 10)) console.warn(`! wiki/${page} was due for a review on ${review}`);
+    for (const [id] of text.matchAll(/\b[SD]\d+\b/g)) if (!known.has(id)) errors.push(`wiki/${page}: ${id} does not exist`);
+  }
+}
+
 if (Bun.spawnSync([process.execPath, 'scripts/sync.ts', '--check'], { cwd: root, stderr: 'inherit' }).exitCode) errors.push('shared files drifted');
 
 for (const e of errors) console.error(`✖ ${e}`);

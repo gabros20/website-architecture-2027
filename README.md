@@ -34,6 +34,8 @@ bun run new 2-astro ~/Projects/my-site        # copies the template, starts a fr
 | [`templates.json`](templates.json) | The list: version, purpose and commands of each template |
 | [`shared/`](shared/) | The files several templates carry: `DESIGN.md`, the CSS kit, tooling, hosting. Edit here, then `bun run sync` |
 | [`scripts/`](scripts/) | `check`, `sync`, `gate` (what a push must pass) and `new` |
+| [`wiki/`](wiki/README.md) | Research, decisions, sources and release notes, with dates and numbers |
+| [`skills/web-templates`](skills/web-templates/SKILL.md) | The skill that picks a template, starts a project, and migrates an old one |
 | [`docs/architecture-final.md`](docs/architecture-final.md) | The spec behind `2-astro` and the ladder |
 | [`docs/`](docs/), `bench/`, `context/` | Earlier drafts, research and benchmarks |
 | [`AGENTS.md`](AGENTS.md) | Instructions for coding agents |

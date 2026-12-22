@@ -6,6 +6,9 @@ or measured in the reader's browser (decision 0011). Astro is a replaceable buil
 behaviour lives in a framework-free kit. Read `docs/ARCHITECTURE.md` for the why, `DESIGN.md` for how things
 should look and move. Node 24, pnpm 10.
 
+Skills in `.agents/skills/`: `brand` (start here when you make this into another site), `ship`, `climb`, `astro`
+(what changed in Astro since version 5).
+
 ## Where things live
 
 | Folder | What | May import |

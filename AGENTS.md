@@ -8,6 +8,8 @@ This repository is a collection of web templates, one per stepping stone from a 
 | --- | --- |
 | Choose or start a template | [README.md](README.md), then `bun run new <template> <folder>` |
 | Change a template | its own `templates/<id>/AGENTS.md`. Read it before touching its code |
+| Know why something is this way, or record research | [wiki/README.md](wiki/README.md) |
+| Pick a stack or migrate an existing project | [skills/web-templates/SKILL.md](skills/web-templates/SKILL.md) |
 | Know why the ladder and `2-astro` are built this way | [docs/architecture-final.md](docs/architecture-final.md) |
 
 ## Rules
@@ -17,7 +19,7 @@ This repository is a collection of web templates, one per stepping stone from a 
 3. **Start on the lowest stone that covers the job.** Climb when a named need forces it, never because "we might need it".
 4. **Checks, not promises.** A rule that matters is a check that fails. Run a template's `check` after every edit.
 5. **`main` gets only what was tested.** The pre-push hook runs `scripts/gate.ts`: the CI of each template the push touches. Never skip it with `--no-verify`.
-6. **Commit per milestone, tag per release** (`<template>@<version>`), so any step can be undone.
+6. **Commit per milestone, tag per release** (`<template>@<version>`), so any step can be undone. A release raises the version in `templates.json` and gets an entry in [wiki/releases.md](wiki/releases.md) with numbers from `bun run measure`.
 7. Repo scripts run on the pinned Bun (`bun install`, then `node_modules/.bin/bun`). `2-astro` uses Node 24 and pnpm 10.
 8. In `2-astro`, never edit generated files: `styles/tokens.css`, `styles/fluid/`, `motion/tokens.js`, `public/_headers`, `public/_redirects`, `vercel.json`, `netlify.toml`, `wrangler.jsonc`, `deploy/`.
 

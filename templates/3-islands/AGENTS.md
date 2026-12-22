@@ -39,6 +39,6 @@ A static Astro site where a few parts are React. The page is HTML; each React pa
 | `bun run share` | Redraws the share image |
 | `bun run generate` | After changing `DESIGN.md` or `config.hosting` |
 
-**Skills:** `brand`, `ship`, `climb` in `.agents/skills/`.
+**Skills:** `brand`, `ship`, `climb`, `astro` in `.agents/skills/`.
 **Outgrown?** When most of a page is islands, or people sign in, use `climb`: `4-app` for a private app on an existing API, `5-fullstack` when you own the data.
 **Too much?** No island left after a cleanup means `2-astro` fits, and saves the visitor React.

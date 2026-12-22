@@ -1,0 +1,56 @@
+---
+name: web-templates
+description: Pick, start, grow or migrate a web project with the six ready templates in gabros20/website-architecture-2027 (one HTML file, Vite, Astro, Astro with React, React app, full-stack). Use when starting any website, landing page, report, prototype, dashboard, web app or SaaS; when asked which stack or framework to use; when a project has outgrown its stack or carries one it does not need; or when rebuilding an existing site on a new stack and switching the old one off.
+---
+
+# Web templates
+
+Six starting points, each complete with design system, tests, hosting and instructions for agents. Your job is to pick the lowest one that covers the need, copy it, and let its own `AGENTS.md` take over.
+
+## 1. Pick
+
+Ask from the top. The first yes decides.
+
+| Question | Template |
+| --- | --- |
+| Public pages plus accounts and its own data? | `5-fullstack` TanStack Start, Postgres, Better Auth |
+| An app behind a login, on an API that exists? | `4-app` React, TanStack Router and Query |
+| A website with a few parts that need React? | `3-islands` Astro with React |
+| Many pages of one kind, or several languages? | `2-astro` Astro, no framework in the browser |
+| npm packages, TypeScript, or heavy WebGL on a few pages? | `1-vite` HTML, Vite |
+| None of these: a report, prototype, tool, one page | `0-html` one file, no build |
+
+- Say the pick and the reason in one sentence, then start. Ask only if two answers lead to different templates.
+- Not reasons to go higher: animation, 3D, page transitions, a contact form, search, dark mode, "we might need it later".
+- A website and an app can be two projects: `2-astro` on the main address, `4-app` or `5-fullstack` on `app.`.
+- The user names another framework, or the project already has one that works: use that. Offer the design system and the checks from a template, not the stack.
+
+## 2. Start
+
+```bash
+gh repo clone gabros20/website-architecture-2027 ~/.cache/web-templates -- --depth 1   # later: git -C ~/.cache/web-templates pull
+cd ~/.cache/web-templates && bun install
+bun run new <template> <new folder>
+```
+
+If this repository is already on the machine, use that copy. Then, in the new folder:
+
+1. Read its `AGENTS.md`. From here its rules win over this file.
+2. Install, and run its `ci` once before changing anything. It must pass, so later failures are yours.
+3. Brand it with its `brand` skill: values go into `DESIGN.md` and nowhere else.
+4. Replace the sample content. Search for "Toolshed" (in `2-astro`, "Paperweight") until nothing is left.
+5. Commit, then build the first real page or task, test first.
+
+`template.json` records the template and version, so later improvements can be compared with it.
+
+## 3. Grow or shrink
+
+Every template has a `climb` skill for this. In short: name the need that forces the move, create the next template beside the project, carry over `DESIGN.md`, class names, data, logic and browser tests, then move one page at a time.
+
+## 4. Move an existing project here
+
+Read [references/migrate.md](references/migrate.md) first. It covers recreating a site or app on a template, proving the new one is as good, and switching the old one off.
+
+## Why it is built this way
+
+The repository's `wiki/` has the comparisons, decisions and sources. Read `wiki/README.md` before arguing for another stack, and add what you learn there.

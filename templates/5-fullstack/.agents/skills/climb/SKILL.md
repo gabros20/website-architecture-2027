@@ -22,8 +22,8 @@ First say which need it is and what stays cheaper below. If a small addition cov
 ## How
 
 1. Create the target beside this project: `bun run new <template> <folder>` in the template collection.
-2. Carry over what every stone shares, unchanged: `DESIGN.md`, `kit.css` and its class names, the content data, the plain logic functions and their tests.
-3. Move one page or one task at a time. Keep every public address, or add a redirect. After each move run `bun run check` and compare with the old one side by side.
+2. Carry over what every stone shares, unchanged: `DESIGN.md`, the CSS and its class names, the content data, the plain logic functions and their tests.
+3. Move one page or one task at a time. Keep every public address, or add a redirect. After each move run the project's check and compare with the old one side by side.
 4. Bring the browser tests over first. They describe behaviour, so they should pass on both versions.
 5. Switch over: deploy the new one to a preview address, test it, point the domain at it, keep the old one running for two weeks, then remove it.
 

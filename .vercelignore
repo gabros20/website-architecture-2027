@@ -5,7 +5,16 @@
 .claude
 .codex
 context
-docs
+/docs
+/wiki
+/skills
+/shared
+/scripts
+templates/0-html
+templates/1-vite
+templates/3-islands
+templates/4-app
+templates/5-fullstack
 templates/2-astro/dist
 templates/2-astro/.astro
 templates/2-astro/.lighthouseci

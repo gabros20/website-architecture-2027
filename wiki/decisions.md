@@ -1,0 +1,57 @@
+---
+title: Decisions
+updated: 2026-12-22
+---
+
+# Decisions
+
+**In short:** templates stand alone, share one design system, use Bun, and prove their promises with checks. Each entry says what would change our mind.
+
+## D1. Templates are full copies, not packages
+
+2026-12-22. A template must work after `cp -R`, so it carries its own tooling and lockfile. Files that several templates need live in `shared/` and are copied by `bun run sync`; a check fails when a copy differs.
+**Instead of** a workspace with shared packages, which breaks as soon as one folder leaves the repo.
+**Changes if** the shared part grows beyond what a person can review in one sitting.
+
+## D2. Bun runs types, lint, format and tests
+
+2026-12-22. One pinned tool and one settings file replace four. The quick check takes about a second (measured). `2-astro` keeps Node 24 and pnpm, because its tooling was built and tested there. From S1, S3.
+**Changes if** a rule we need exists only in ESLint.
+
+## D3. Plain CSS with tokens, no Tailwind
+
+2026-12-22. Six templates share about 2.5 KB of CSS (compressed) with the same class names, including the one-file template that has no build. Moving up a stone keeps the markup. From S11, S12.
+**Instead of** Tailwind, which needs a build and gives the one-file template a different language than the rest.
+**Changes if** a project brings a Tailwind design system. Then use it in that project.
+
+## D4. TanStack Start for the full-stack template
+
+2026-12-22. Types from the address to the server function, less JavaScript than Next.js in the comparisons we found (S5, S6, both reported by others), and hosting anywhere through Nitro (S18). Details in [stacks](topics/stacks.md).
+**Instead of** Next.js, still the safer choice when a team knows it or needs its image and cache services on Vercel.
+**Changes if** its releases slow down, or our own load test shows no gain.
+
+## D5. The database prevents double bookings
+
+2026-12-22. One row per tool and day, with a primary key. A check in code can pass twice when two requests arrive together. Measured on Postgres 17: of 50 overlapping requests, one wins.
+
+## D6. Tests run on this machine before a push, not on a hosted service
+
+2026-12-22. The pre-push hook tests every template the push touches. The five light ones take 20 seconds together (measured). A workflow file for GitHub is included in each template for teams. More in [fast-checks](topics/fast-checks.md).
+**Changes if** more than one person pushes here.
+
+## D7. New package versions wait three days
+
+2026-12-22. The attack in S10 reached people who installed on the same day. Waiting gives others time to notice (opinion). Bun refuses younger versions, and versions are pinned exactly.
+
+## D8. Effect and Flashwright are not used
+
+2026-12-22. Effect adds a way of writing code that every reader has to learn, and no template needs it yet. Flashwright (S4) reports 30 to 35% faster browser tests, but it is a fork by one group with access to every test run. Our browser tests take 6 to 17 seconds.
+
+## D9. Zod does not generate code
+
+2026-12-22. Zod speeds itself up with generated code. Our security policy forbids that, and Firefox logs an error on every page. `src/lib/zod.ts` turns it off. Found by running the tests in Firefox, now caught in Chromium too.
+
+## D10. Lighthouse runs three times, and five times after a failure
+
+2026-12-22. In 30 runs, load time within a page varied by 1 to 10% and stayed at least 260 ms under the limit. Three runs settle a pass. A failure is measured again with five, and that result counts.
+**Changes if** a page gets within 10% of a limit.

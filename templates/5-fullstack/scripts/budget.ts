@@ -1,7 +1,8 @@
 // bun run budget: what the first page load costs, compressed, against the limits in package.json → config.budget.
 // With config.budget.server (a script that starts the site) it reads the pages of config.pages from that server.
-// Counts the scripts, module preloads and stylesheets each HTML page names. Lazy chunks are not a first load.
-import { join } from "node:path";
+// Counts the stylesheets and scripts each page names, Astro islands included, and everything those scripts import.
+// What a script loads later with import() is not a first load.
+import { dirname, join } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
 
 const root = join(import.meta.dirname, "..");
@@ -30,21 +31,43 @@ async function page(path: string): Promise<string> {
 const size = (text: string) =>
   brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length / 1024;
 
+const transpiler = new Bun.Transpiler({ loader: "js" });
+const sizes = new Map<string, number>();
+
+/** Adds a file, and for scripts everything it imports, to `found`. Remembers each file's compressed size. */
+async function collect(url: string, found: Set<string>): Promise<void> {
+  if (!url.startsWith("/") || found.has(url)) return;
+  found.add(url);
+  const text = await Bun.file(join(root, dist, url)).text();
+  if (!sizes.has(url)) sizes.set(url, size(text));
+  if (!url.endsWith(".js")) return;
+  for (const { kind, path } of transpiler.scanImports(text))
+    if (kind === "import-statement") await collect(path.startsWith(".") ? join(dirname(url), path) : path, found);
+}
+
 const pages = running ? (config.pages ?? []) : [...new Bun.Glob("**/*.html").scanSync(join(root, dist))].sort();
 const worst = { html: 0, css: 0, js: 0 };
 const over: string[] = [];
 for (const path of pages) {
   const html = await page(path);
   const urls = { css: new Set<string>(), js: new Set<string>() };
-  let [css, js] = ["", ""];
   new HTMLRewriter()
     .on("script[src]", { element: (e) => void urls.js.add(e.getAttribute("src")!) })
     .on("link[rel=modulepreload]", { element: (e) => void urls.js.add(e.getAttribute("href")!) })
+    .on("astro-island", {
+      element: (e) => {
+        for (const name of ["component-url", "renderer-url", "before-hydration-url"])
+          if (e.hasAttribute(name)) urls.js.add(e.getAttribute(name)!);
+      },
+    })
     .on("link[rel=stylesheet]", { element: (e) => void urls.css.add(e.getAttribute("href")!) })
     .transform(html);
-  for (const u of urls.css) if (u.startsWith("/")) css += await Bun.file(join(root, dist, u)).text();
-  for (const u of urls.js) if (u.startsWith("/")) js += await Bun.file(join(root, dist, u)).text();
-  const cost = { html: size(html), css: size(css), js: size(js) };
+  const total = async (named: Set<string>) => {
+    const found = new Set<string>();
+    for (const url of named) await collect(url, found);
+    return [...found].reduce((sum, url) => sum + sizes.get(url)!, 0);
+  };
+  const cost = { html: size(html), css: await total(urls.css), js: await total(urls.js) };
   for (const k of ["html", "css", "js"] as const) {
     worst[k] = Math.max(worst[k], cost[k]);
     if (cost[k] > limits[k]) over.push(`${path}: ${k} ${cost[k].toFixed(1)} KB, limit ${limits[k]} KB`);

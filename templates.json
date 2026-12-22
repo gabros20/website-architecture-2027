@@ -45,7 +45,11 @@
       "setup": "pnpm install --frozen-lockfile",
       "check": "pnpm -s check",
       "ci": "pnpm -s ci:local",
-      "alone": true
+      "alone": true,
+      "shared": [
+        "climb",
+        "astro"
+      ]
     },
     {
       "id": "3-islands",
@@ -63,7 +67,8 @@
         "build",
         "site",
         "e2e",
-        "data"
+        "data",
+        "astro"
       ]
     },
     {
@@ -151,6 +156,13 @@
     "server": {
       "scripts/budget.ts": "scripts/budget.ts",
       "data/tools.json": "src/server/tools.json"
+    },
+    "astro": {
+      ".agents/skills/astro/SKILL.md": ".agents/skills/astro/SKILL.md",
+      ".agents/skills/astro/references/changes-since-v5.md": ".agents/skills/astro/references/changes-since-v5.md"
+    },
+    "climb": {
+      ".agents/skills/climb/SKILL.md": ".agents/skills/climb/SKILL.md"
     }
   }
 }
