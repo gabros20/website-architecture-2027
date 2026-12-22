@@ -13,10 +13,12 @@ sed -n '/\* This page/,$p' public/index.html
 | Part of the file | What to do there |
 | --- | --- |
 | `This page` (CSS) | Layout for this page only. Use tokens: `var(--space-4)`, `var(--color-accent)` |
-| `<main>` | Headings, copy, empty containers with an `id` |
+| `<main>` | Headings, copy, empty containers with an `id`. The page explains this template and shows an invitation editor: both are sample content |
+| `<script id="start">` | The first state, as JSON. "Save it as a file" writes the visitor's state here |
 | `Data` | Plain arrays. Edit these first |
-| `Engines` | `html` (escapes values), `store` (saved state), `draw`, `bars`. Delete what you don't use |
-| `render()` | Draws everything from the state, after every change |
+| `Engines` | `html` (escapes values), `store` (saved state), `draw`, `toLink` and `fromLink` (state inside an address), `random`. Delete what you don't use |
+| `clean()` | Lets only known fields and values into the state. Everything from a link or from storage goes through it |
+| `render()` | Draws everything from the state, after every change. `renderOnce()` fills the parts that never change |
 | `actions` | One function per `data-do="…"` button |
 
 Ready-made classes: `page section stack cluster between grid scroll card field input button (main, quiet) badge notice table empty figure muted small bar`. See `kit.css`.

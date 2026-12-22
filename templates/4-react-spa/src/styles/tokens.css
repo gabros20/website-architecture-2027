@@ -8,8 +8,8 @@
   --color-text-muted: #5c5956;
   --color-border: #d9d7d0;
   --color-border-strong: #85827c;
-  --color-accent: #bc2408;
-  --color-accent-soft: #f8e3dc;
+  --color-accent: #006761;
+  --color-accent-soft: #d9ecea;
   --color-on-accent: #ffffff;
   --color-success: #1f6b3a;
   --color-warning: #8a5200;
@@ -22,7 +22,7 @@
   --weight-display: 650;
   --leading-display: 1.05;
   --tracking-display: -0.03em;
-  --font-figure: ui-serif, "New York", Georgia, serif;
+  --font-figure: ui-serif, "New York", Charter, Cambria, "Times New Roman", serif;
   --weight-figure: 500;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --step-0: clamp(1rem, 0.9792rem + 0.0926vw, 1.0625rem);
@@ -64,9 +64,9 @@
     --color-text-muted: #b0ada7;
     --color-border: #34322f;
     --color-border-strong: #85827c;
-    --color-accent: #ff947b;
-    --color-accent-soft: #3a1c14;
-    --color-on-accent: #1a0d09;
+    --color-accent: #5cc9c0;
+    --color-accent-soft: #0f2f2d;
+    --color-on-accent: #041614;
     --color-success: #7bcf98;
     --color-warning: #f0b45a;
     --color-danger: #ff9a94;
@@ -82,9 +82,9 @@
   --color-text-muted: #b0ada7;
   --color-border: #34322f;
   --color-border-strong: #85827c;
-  --color-accent: #ff947b;
-  --color-accent-soft: #3a1c14;
-  --color-on-accent: #1a0d09;
+  --color-accent: #5cc9c0;
+  --color-accent-soft: #0f2f2d;
+  --color-on-accent: #041614;
   --color-success: #7bcf98;
   --color-warning: #f0b45a;
   --color-danger: #ff9a94;

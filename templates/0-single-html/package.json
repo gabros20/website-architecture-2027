@@ -1,5 +1,5 @@
 {
-  "name": "toolshed",
+  "name": "single-html-file",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.5.0",

@@ -10,6 +10,8 @@ export interface Template {
   alone?: boolean;
   /** File sets copied from shared/ by scripts/sync.ts. */
   shared?: string[];
+  /** [accent, soft, on-accent] in light and dark, written into the DESIGN.md of the template. */
+  accent?: Record<"light" | "dark", [string, string, string]>;
 }
 
 export const templates: Template[] = (await Bun.file(join(root, 'templates.json')).json()).templates;

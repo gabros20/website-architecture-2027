@@ -15,7 +15,11 @@
         "core",
         "static",
         "html"
-      ]
+      ],
+      "accent": {
+        "light": ["#181715", "#e4e1d8", "#ffffff"],
+        "dark": ["#ecebe6", "#34322f", "#121110"]
+      }
     },
     {
       "id": "1-vite-vanilla",
@@ -33,7 +37,11 @@
         "build",
         "site",
         "e2e"
-      ]
+      ],
+      "accent": {
+        "light": ["#6838a8", "#ece4f6", "#ffffff"],
+        "dark": ["#c3a4f0", "#2b2038", "#150c20"]
+      }
     },
     {
       "id": "2-astro-vanilla",
@@ -69,7 +77,11 @@
         "e2e",
         "data",
         "astro"
-      ]
+      ],
+      "accent": {
+        "light": ["#204abe", "#e0e7fa", "#ffffff"],
+        "dark": ["#93b1ff", "#1a2443", "#0a1026"]
+      }
     },
     {
       "id": "4-react-spa",
@@ -88,7 +100,11 @@
         "app",
         "e2e",
         "mock"
-      ]
+      ],
+      "accent": {
+        "light": ["#006761", "#d9ecea", "#ffffff"],
+        "dark": ["#5cc9c0", "#0f2f2d", "#041614"]
+      }
     },
     {
       "id": "5-tanstack-start-fullstack",
@@ -105,7 +121,11 @@
         "server",
         "site",
         "e2e"
-      ]
+      ],
+      "accent": {
+        "light": ["#9c2363", "#f7e1ec", "#ffffff"],
+        "dark": ["#f59ac4", "#3a1628", "#210613"]
+      }
     }
   ],
   "shared": {

@@ -44,7 +44,7 @@ typography:
     lineHeight: 1.05
     letterSpacing: -0.03em
   figure:
-    fontFamily: ui-serif, "New York", Georgia, serif
+    fontFamily: ui-serif, "New York", Charter, Cambria, "Times New Roman", serif
     fontWeight: 500
   mono:
     fontFamily: ui-monospace, "SF Mono", Menlo, Consolas, monospace

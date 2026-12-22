@@ -46,25 +46,67 @@ afterAll(() => {
   server.stop(true);
 });
 
-test("picks tools, counts the cost and keeps the plan after a reload", async () => {
-  await click("jigsaw");
-  await click("tile-cutter");
-  expect(await js("document.querySelector('#cost').textContent")).toBe("€36");
-  await click("more");
-  expect(await js("document.querySelector('#cost').textContent")).toBe("€54");
+const type = (field: string, value: string) =>
+  js(`(() => { const el = document.querySelector('#${field}'); el.value = ${JSON.stringify(value)}; el.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+const text = (selector: string) => js<string>(`document.querySelector('${selector}').textContent`);
+
+test("shows what you type on the card and keeps it after a reload", async () => {
+  await type("title", "Open press night");
+  expect(await text(".front p")).toBe("Open press night");
+  await type("date", "2027-04-02");
+  expect(await text(".back .when")).toMatch(/^Friday,? 2 April, 18:00$/);
+  await Bun.sleep(700);
+  expect(await js("[...document.querySelectorAll('.face')].map((e) => getComputedStyle(e).visibility)")).toEqual(["hidden", "visible"]);
   await view.navigate(server.url.href);
-  expect(await js("document.querySelector('#cost').textContent")).toBe("€54");
+  expect(await text(".front p")).toBe("Open press night");
+  expect(await js("document.querySelector('#title').value")).toBe("Open press night");
 });
 
-test("filters by kind and keeps the focus on the pressed button", async () => {
-  await js(`document.querySelector('[data-key="g-Cutting"]').focus()`);
-  await click("g-Cutting");
-  expect(await js("document.querySelectorAll('.tool').length")).toBe(3);
-  expect(await js("document.activeElement.dataset.key")).toBe("g-Cutting");
+test("changes paper and drawing and keeps the focus on the pressed button", async () => {
+  await js(`document.querySelector('[data-key="d-rings"]').focus()`);
+  await click("d-rings");
+  await click("p-cobalt");
+  expect(await js("document.activeElement.dataset.key")).toBe("d-rings");
+  expect(await js("getComputedStyle(document.querySelector('.front')).backgroundColor")).toBe("rgb(32, 74, 190)");
+  expect(await js<number>("document.querySelectorAll('.front circle').length")).toBeGreaterThan(10);
+});
+
+test("a link carries the whole card, accents included", async () => {
+  await type("title", "Tűzőgép és könyvkötés");
+  const link = await js<string>("toLink(card.get())");
+  await js("localStorage.clear()");
+  await view.navigate("about:blank");
+  await view.navigate(server.url.href + link);
+  expect(await text(".front p")).toBe("Tűzőgép és könyvkötés");
+  expect(await js("location.hash")).toBe("");
+});
+
+test("takes only known values from a link", async () => {
+  const bad = { title: "x".repeat(500), paper: "__proto__", drawing: "constructor", seed: "1", side: "up", extra: 1 };
+  const card = await js<Record<string, unknown>>(`clean(fromLink(toLink(${JSON.stringify(bad)})))`);
+  expect(card).toMatchObject({ paper: "vermilion", drawing: "rays", seed: 7, side: "front" });
+  expect((card.title as string).length).toBe(60);
+  expect(card).not.toHaveProperty("extra");
+  expect(await js("fromLink('#card=%%%')")).toBeNull();
+});
+
+test("saves itself as a file that opens with your card", async () => {
+  await type("title", "</script><b>Mine</b>");
+  await js(`URL.createObjectURL = (blob) => { blob.text().then((t) => { window.saved = t; }); return "#top"; }`);
+  await js(`document.querySelector('[data-do="save"]').click()`);
+  const saved = await js<string>("new Promise((done) => setTimeout(() => done(window.saved), 100))");
+  const other = Bun.serve({ port: 0, fetch: () => new Response(saved, { headers: { "content-type": "text/html" } }) });
+  await view.navigate(other.url.href);
+  expect(await text(".front p")).toBe("</script><b>Mine</b>");
+  await view.navigate(server.url.href);
+  other.stop(true);
 });
 
 test("escapes what it prints", async () => {
   expect(await js("String(html`<b>${'<img onerror=x>'}</b>`)")).toBe("<b>&#60;img onerror=x&#62;</b>");
+  await js(`document.querySelector('[data-do="attack"]').click()`);
+  expect(await text(".front p")).toBe("<img src=x onerror=steal()>");
+  expect(await js("document.querySelectorAll('#card img').length")).toBe(0);
 });
 
 test("fits a phone, has names on every control and one main heading", async () => {
@@ -74,7 +116,8 @@ test("fits a phone, has names on every control and one main heading", async () =
   }
   expect(await js("document.querySelectorAll('h1').length")).toBe(1);
   expect(await js("[...document.querySelectorAll('button, a')].filter((e) => !(e.ariaLabel || e.textContent.trim())).length")).toBe(0);
-  expect(await js("[...document.querySelectorAll('.button')].filter((e) => e.offsetHeight < 44).length")).toBe(0);
+  expect(await js("[...document.querySelectorAll('.button, .swatch, .input')].filter((e) => e.offsetHeight < 44).length")).toBe(0);
+  expect(await js("[...document.querySelectorAll('.input')].filter((e) => !e.labels.length).length")).toBe(0);
 });
 
 test("switches theme and logs no errors", async () => {

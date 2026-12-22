@@ -11,8 +11,8 @@ colors:
     text-muted: "#5c5956"
     border: "#d9d7d0"
     border-strong: "#85827c"
-    accent: "#bc2408"
-    accent-soft: "#f8e3dc"
+    accent: "#181715"
+    accent-soft: "#e4e1d8"
     on-accent: "#ffffff"
     success: "#1f6b3a"
     warning: "#8a5200"
@@ -26,9 +26,9 @@ colors:
     text-muted: "#b0ada7"
     border: "#34322f"
     border-strong: "#85827c"
-    accent: "#ff947b"
-    accent-soft: "#3a1c14"
-    on-accent: "#1a0d09"
+    accent: "#ecebe6"
+    accent-soft: "#34322f"
+    on-accent: "#121110"
     success: "#7bcf98"
     warning: "#f0b45a"
     danger: "#ff9a94"
@@ -44,7 +44,7 @@ typography:
     lineHeight: 1.05
     letterSpacing: -0.03em
   figure:
-    fontFamily: ui-serif, "New York", Georgia, serif
+    fontFamily: ui-serif, "New York", Charter, Cambria, "Times New Roman", serif
     fontWeight: 500
   mono:
     fontFamily: ui-monospace, "SF Mono", Menlo, Consolas, monospace
