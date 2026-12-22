@@ -16,12 +16,12 @@ const MAC_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome
 const chrome = process.env.CHROME_PATH ?? (existsSync(MAC_CHROME) ? MAC_CHROME : chromium.executablePath());
 
 // Three runs per page settle a pass: the medians sit far under the limits. A failure is measured again with the five
-// runs of lighthouserc.json, and that result counts.
+// runs of lighthouserc.json, once the machine is calmer, and that result counts.
 const LIGHTHOUSE = 'pnpm dlx @lhci/cli@0.18.0 autorun';
 const ok = await runSteps('pnpm ci:local', [
   { name: 'verify', cmd: 'node scripts/verify.ts' },
   { name: 'firefox + webkit', cmd: 'pnpm exec playwright test --project=firefox-site --project=firefox-kit --project=webkit-site --project=webkit-kit' },
-  { name: 'lighthouse', cmd: `${LIGHTHOUSE} --collect.numberOfRuns=3 || ${LIGHTHOUSE}`, env: { CHROME_PATH: chrome } },
+  { name: 'lighthouse', cmd: `${LIGHTHOUSE} --collect.numberOfRuns=3 || { node scripts/calm.ts; ${LIGHTHOUSE}; }`, env: { CHROME_PATH: chrome } },
 ], { stopOnFail: true });
 
 if (ok) {
