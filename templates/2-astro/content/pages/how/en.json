@@ -4,7 +4,7 @@
   "seo": {
     "description": "Where content, design tokens, behaviour and the build step live, how code is loaded per section, and which checks fail the build."
   },
-  "sourceHash": "d78587f25e4e",
+  "sourceHash": "fefb662daf46",
   "sections": [
     {
       "type": "text",
@@ -150,7 +150,7 @@
         },
         {
           "term": "Lighthouse",
-          "text": "Simulated mobile, median of five runs, against thresholds.",
+          "text": "Simulated mobile, median of three runs, against thresholds. After a failure five runs decide.",
           "proof": "pnpm ci:local",
           "ref": "templates/2-astro/lighthouserc.json"
         },

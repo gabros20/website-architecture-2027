@@ -132,12 +132,12 @@ Start on the lowest rung that covers the job and climb only when a named need fo
 
 | Rung | Setup | What it adds | Framework JavaScript sent | Use it when | In this repository |
 | --- | --- | --- | --- | --- | --- |
-| 0 | One .html file | Nothing; libraries from a CDN if needed | None | Prototype, report, one-page campaign in one language | Build-free pages load `tokens.css`, `elements/` and `scenes/` through an import map |
-| 1 | HTML + Vite | npm packages, TypeScript, bundling, hashed assets | None | npm packages, TypeScript, heavy WebGL, or a few pages sharing parts | Not used here; experiments live in a separate Vite project that imports the kit |
-| 2 | Vanilla + Astro | Content files, languages, shared layouts, images, fonts, SEO, per-page loading | None (0 KB measured) | Many pages of the same kind, several languages, content edited by others | This site |
-| 3 | Astro + framework islands | React, Svelte or Solid components, hydrated only where used | React + React DOM, 58 KB brotli, only on pages with islands | A component with complex state, or real framework components to show | Allowed per page with a decision record; hydrate with `client:visible` or `client:idle` only; never in shared layouts |
-| 4 | Framework app + Vite | Client routing and state for an app behind a login | The framework on every screen, plus the app | An app behind a login where search engines don't matter | Out of scope; a separate project on its own subdomain |
-| 5 | Full-stack framework (Next.js, React Router, SvelteKit, Nuxt, TanStack Start; Go + templ + htmx when the logic already lives in Go) | Server rendering per request, auth, database, server-side changes | Framework and router on every page (Next.js: 114 KB brotli on our test page) | Public pages plus a logged-in app with server-side data | Out of scope; a separate project |
+| 0 | One .html file | Nothing; libraries from a CDN if needed | None | Prototype, report, one-page campaign in one language | `templates/0-html` |
+| 1 | HTML + Vite | npm packages, TypeScript, bundling, hashed assets | None | npm packages, TypeScript, heavy WebGL, or a few pages sharing parts | `templates/1-vite` |
+| 2 | Vanilla + Astro | Content files, languages, shared layouts, images, fonts, SEO, per-page loading | None (0 KB measured) | Many pages of the same kind, several languages, content edited by others | `templates/2-astro`, this site |
+| 3 | Astro + framework islands | React, Svelte or Solid components, hydrated only where used | React + React DOM, 58 KB brotli, only on pages with islands | A component with complex state, or real framework components to show | `templates/3-islands`. In `2-astro`: allowed per page with a decision record; hydrate with `client:visible` or `client:idle` only; never in shared layouts |
+| 4 | Framework app + Vite | Client routing and state for an app behind a login | The framework on every screen, plus the app | An app behind a login where search engines don't matter | `templates/4-app`, on its own subdomain |
+| 5 | Full-stack framework (Next.js, React Router, SvelteKit, Nuxt, TanStack Start; Go + templ + htmx when the logic already lives in Go) | Server rendering per request, auth, database, server-side changes | Framework and router on every page (Next.js: 114 KB brotli on our test page) | Public pages plus a logged-in app with server-side data | `templates/5-fullstack` (TanStack Start: 118 KB brotli on its heaviest page) |
 
 **Common jobs, from simplest to most complex**
 

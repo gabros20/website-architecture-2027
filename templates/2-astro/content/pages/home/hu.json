@@ -167,7 +167,7 @@
       "type": "path",
       "id": "stones",
       "heading": "Hat lépőkő",
-      "intro": "Hatféleképpen építhetsz webhelyet, egyetlen .html fájltól a full-stack frameworkig. Minden kő többet tud az előzőnél. Csak akkor lépj feljebb, ha a webhelynek olyasmi kell, amit az alsóbb kő nem tud. Egy görgetés, egy kő.",
+      "intro": "Hatféleképpen építhetsz webhelyet, egyetlen .html fájltól a full-stack frameworkig. Mindegyikhez van kész sablon. Csak akkor lépj feljebb, ha a webhelynek olyasmi kell, amit az alsóbb kő nem tud. Egy görgetés, egy kő.",
       "scene": "stepping-stones",
       "steps": [
         {

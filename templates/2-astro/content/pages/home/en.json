@@ -4,7 +4,7 @@
   "seo": {
     "description": "Paperweight is a starter for static websites that agents can edit. Visitors get plain HTML, CSS and JavaScript. This page measures its own cost as you read."
   },
-  "sourceHash": "0088080bdb48",
+  "sourceHash": "4418fe8b535a",
   "sections": [
     {
       "type": "hero",
@@ -168,7 +168,7 @@
       "type": "path",
       "id": "stones",
       "heading": "Six stepping stones",
-      "intro": "Six ways to build a site, from one .html file to a full-stack framework. Each stone does more than the one before. Step up only when the site needs something the lower stone can’t do. One scroll moves one stone.",
+      "intro": "Six ways to build a site, from one .html file to a full-stack framework. Each one is a ready template you can copy. Step up only when the site needs something the lower stone can’t do. One scroll moves one stone.",
       "scene": "stepping-stones",
       "steps": [
         {

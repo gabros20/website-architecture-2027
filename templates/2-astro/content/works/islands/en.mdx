@@ -4,7 +4,7 @@ title: Astro + islands
 summary: Rung 3. The same site, with React, Svelte or Solid components loaded only on the pages that use them. For complex state or real framework demos.
 seo:
   description: "Rung 3 of the complexity ladder: Astro with framework islands. A framework loads only on the pages that use it, and each island is approved."
-sourceHash: ba9ce58cb483
+sourceHash: 6ae23631f396
 ---
 
 ## What it adds
@@ -32,6 +32,6 @@ Shared layouts, navigation, motion and scenes stay vanilla. Islands talk to elem
 
 ## In this repository
 
-Allowed, not used. `scripts/guard.ts` accepts an island only in the files and on the pages that a decision record names. Two fixtures prove the guard fails without one.
+A ready template in `templates/3-islands/`. The page that uses React downloads 59.4 KB of JavaScript, the others next to nothing. This site has no island: `scripts/guard.ts` allows one only where a decision record names it.
 
 Sources: spec Appendix A, “Library sizes”; spec, “Climbing the ladder without lock-in”.

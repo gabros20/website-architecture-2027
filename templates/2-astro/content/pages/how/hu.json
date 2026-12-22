@@ -149,7 +149,7 @@
         },
         {
           "term": "Lighthouse",
-          "text": "Szimulált mobil, öt futás mediánja, rögzített küszöbökkel összevetve.",
+          "text": "Szimulált mobil, három futás mediánja, rögzített küszöbökkel összevetve. Hiba után öt futás dönt.",
           "proof": "pnpm ci:local",
           "ref": "templates/2-astro/lighthouserc.json"
         },

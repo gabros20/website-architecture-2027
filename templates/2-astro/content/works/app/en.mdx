@@ -4,7 +4,7 @@ title: Framework app
 summary: Rung 4. A client-side app with routing and state, behind a login. The framework runs on every screen, and search engines don’t matter.
 seo:
   description: "Rung 4 of the complexity ladder: a framework app built with Vite, for tools and dashboards behind a login where search does not matter."
-sourceHash: 387768fe1b2b
+sourceHash: 20b89978c93b
 ---
 
 ## What it adds
@@ -15,7 +15,7 @@ A client router and shared state across screens. The server sends data, the brow
 
 The framework and your app code load before the first screen works. React and React DOM alone are 58.0 KB.
 
-We have not measured an app on this rung in this repository.
+Our template on this rung downloads 109 KB of JavaScript with its router, data layer and own code.
 
 ## Use it when
 
@@ -31,6 +31,6 @@ Tokens, CSS and scenes. Scenes mount from a ref and dispose in the cleanup of an
 
 ## In this repository
 
-Out of scope. It would be a separate project on its own subdomain. The marketing site can stay on rung 2.
+A ready template in `templates/4-app/`: a login, a list with filters and loans, on top of an existing API. The marketing site can stay on rung 2.
 
 Sources: spec, “Choosing a setup: the complexity ladder”; spec Appendix A, “Library sizes”.
