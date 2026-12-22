@@ -12,7 +12,7 @@ float bayer2(vec2 a) { a = floor(a); return fract(a.x / 2.0 + a.y * a.y * 0.75);
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 float bayer8(vec2 a) { return bayer4(0.5 * a) * 0.25 + bayer2(a); }
 void main() {
-  float block = 3.0 * uDpr;                                   // one dither dot: 3 CSS px
+  float block = max(1.0, floor(3.0 * uDpr / uDetail + 0.5));  // one dither dot: 3 CSS px, in whole device px
   vec2 cellPx = floor(vUv * uRes / block);
   vec2 cellUv = (cellPx + 0.5) * block / uRes;
   float l = clamp(luma(photo(cellUv)) * 1.15 - 0.05, 0.0, 1.0);

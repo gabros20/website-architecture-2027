@@ -51,5 +51,20 @@
   "meterFromCache": "from your cache",
   "meterSizedFromBuild": "your browser hides the size, so it comes from the build",
   "meterNoJs": "JavaScript for this effect: 0 bytes",
-  "rung": "Rung"
+  "rung": "Rung",
+  "labEffect": "Effect",
+  "labDetail": "Size",
+  "labCoarse": "Coarse",
+  "labFine": "Fine",
+  "labSharp": "Sharpness",
+  "labFull": "Full",
+  "labHalf": "Half",
+  "labRepeat": "Draws per frame",
+  "labCode": "Code",
+  "framesTitle": "Your screen, frame by frame",
+  "framesTypical": "Typical frame",
+  "framesSlow": "Slowest 1%",
+  "framesLate": "Late frames",
+  "framesScroll": "Counts while you scroll this section",
+  "framesPlaying": "Counts while the effect runs"
 }

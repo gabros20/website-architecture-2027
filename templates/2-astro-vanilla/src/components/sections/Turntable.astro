@@ -1,4 +1,5 @@
 ---
+import Frames from '../Frames.astro';
 import StudioPin from '../StudioPin.astro';
 import Scene from '../Scene.astro';
 import SceneMeter from '../SceneMeter.astro';
@@ -9,7 +10,7 @@ interface Props { section: Extract<Section, { type: 'turntable' }>; locale: stri
 const { section, locale, eager = false } = Astro.props;
 const domId = `scene-${section.id}`;
 ---
-<section class="turntable" data-theme="paper">
+<section class="turntable" data-theme="paper" id={`${section.id}-run`}>
   <StudioPin>
     <Scene id="chair-turn" load="visible" locale={locale} toggle={false} domId={section.meter ? domId : undefined}>
       <img src="/iv/poster.webp" width="1200" height="1200" alt={section.alt} loading={eager ? 'eager' : 'lazy'} />
@@ -20,5 +21,10 @@ const domId = `scene-${section.id}`;
     </div>
     <span class="turntable-index" aria-hidden="true"><span class="turntable-deg"></span>° / 360°</span>
   </StudioPin>
-  {section.meter && <div class="turntable-meter page"><SceneMeter id="chair-turn" target={domId} locale={locale} stats /></div>}
+  {(section.meter || section.frames) && (
+    <div class="turntable-meter page">
+      {section.frames && <Frames target={`${section.id}-run`} when="scroll" locale={locale} />}
+      {section.meter && <SceneMeter id="chair-turn" target={domId} locale={locale} stats />}
+    </div>
+  )}
 </section>

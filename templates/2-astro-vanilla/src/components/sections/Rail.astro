@@ -7,13 +7,14 @@
 // still for a short dwell so the change is noticed; the row starts slowly, travels, slows into the last step;
 // it holds again; then the page scrolls on. The dwell is part of the runway, so the travel keeps its length.
 // Without view timelines, without JavaScript (no data-motion) or under reduced motion: a horizontal scroller.
+import Frames from '../Frames.astro';
 import MediaImage from '../MediaImage.astro';
 import type { Section } from '../../../schema/page.ts';
 
 interface Props { section: Extract<Section, { type: 'rail' }>; locale: string }
 const { section, locale } = Astro.props;
 ---
-<section class="rail" data-steps={section.steps.length}>
+<section class="rail" id={`${section.id}-run`} data-steps={section.steps.length}>
   <div class="runway">
     <div class="stage">
       <div class="page head">
@@ -33,6 +34,7 @@ const { section, locale } = Astro.props;
         ))}
       </ol>
       <div class="page bar" aria-hidden="true"><span></span></div>
+      {section.frames && <div class="page count-frames"><Frames target={`${section.id}-run`} when="scroll" locale={locale} /></div>}
     </div>
   </div>
 </section>
@@ -82,6 +84,7 @@ const { section, locale } = Astro.props;
   h3 { font-size: var(--step-1); letter-spacing: -0.04em; line-height: 1.1; }
   .text { max-inline-size: 36ch; color: var(--color-text-muted); }
   .bar { display: none; }
+  .count-frames { margin-block-start: var(--space-4); }
 
   @supports (animation-timeline: view()) {
     @media screen and (prefers-reduced-motion: no-preference) {
@@ -120,6 +123,7 @@ const { section, locale } = Astro.props;
         margin-block-start: var(--space-8);
         background: var(--color-border);
       }
+      :global(html[data-motion]) .count-frames { grid-row: 4; align-self: start; }
       :global(html[data-motion]) .bar > span {
         display: block;
         block-size: 100%;

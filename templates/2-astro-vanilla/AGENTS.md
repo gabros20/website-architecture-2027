@@ -114,6 +114,13 @@ and the build figure. A value that can't be measured says why in words. Screensh
 `weigh` chart's own row. On CSS-only sections
 (`statement`, `multiply`, `ladder`) `meter: true` prints the fixed line "JavaScript for this effect: 0 bytes".
 
+**The lab and the frame graph.** `lab` (`media`, `effects[]` with `scene`, `title`, `text` and a weight `fact`) shows one photograph
+through several scenes, with controls (`elements/site-lab.js`). Only the first scene loads by itself. The controls use
+`site-scene`'s `tune({ detail, repeat })`, its `scene` attribute (another scene mounts in place) and `data-max-dpr`.
+`frames: true` on `rail` or `turntable` adds the live frame graph (`elements/site-frames.js`), which counts only while
+the reader scrolls that section. `tests/e2e/frames.spec.ts` holds the Effects page to a limit: milliseconds of
+main-thread work per frame on a slowed processor (`frames` in `budgets.json`).
+
 **Numbers are facts.** A section never types a number: it names an id from `content/shared/facts.json` (`value`,
 `unit`, `asOf`, a repository `source`, labels in every language, optional `check`). `pnpm check` verifies sources,
 ledger `ref` paths and fact ids; `pnpm test:site` compares every fact that has a `check` with the build

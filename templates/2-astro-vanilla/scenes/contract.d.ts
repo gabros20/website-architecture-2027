@@ -19,6 +19,13 @@ export interface SceneMountOptions {
   maxDpr: number;
 }
 
+export interface SceneSettings {
+  /** How fine the effect is: 1 is the scene's own size, 2 twice as fine. */
+  detail?: number;
+  /** Draws per frame. More than 1 only adds load, to find the point where a device starts to miss frames. */
+  repeat?: number;
+}
+
 export interface SceneInstance {
   play(): void;
   pause(): void;
@@ -27,6 +34,8 @@ export interface SceneInstance {
   setReducedMotion(reduced: boolean): void;
   /** One static frame, if the scene supports it. */
   renderStill?(): void;
+  /** Optional settings a page can change while the scene runs (elements/site-lab.js). A paused scene redraws once. */
+  tune?(settings: SceneSettings): void;
   /** Optional counters for elements/site-meter.js: frames drawn since mount (a scene that draws only on change). */
   stats?(): { draws: number };
   /** Idempotent; frees GPU memory, listeners, workers and timers. */

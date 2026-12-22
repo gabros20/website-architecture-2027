@@ -33,9 +33,9 @@ export function createOglEngine(canvas, { maxDpr, signal, model = false, onConte
   return {
     renderer,
     gl,
-    /** @param {number} width @param {number} height @param {number} dpr */
+    /** The caller caps `dpr` (site-scene.js), so a page can change the cap while the scene runs. @param {number} width @param {number} height @param {number} dpr */
     resize(width, height, dpr) {
-      renderer.dpr = Math.min(dpr, maxDpr);
+      renderer.dpr = dpr;
       renderer.setSize(Math.max(1, width), Math.max(1, height));
     },
     /**

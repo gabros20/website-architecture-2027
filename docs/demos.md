@@ -27,11 +27,11 @@ Each answers one question a visitor has. The order is the same everywhere, so tw
 | Astro + vanilla JS | Rich pages that stay light | Effects lab: shaders, a 3D object, a pinned scroll scene. Each has controls, its weight, and a live frame-time graph | The same pages made with Next.js |
 | Astro + React islands | Pay for React only where you use it | A print kit builder on a still page. A panel shows React arriving when the part scrolls into view | The same page as a full React app |
 | React app | Every click answers at once | Stock list: sign in, filter, issue, return. A switch makes the server fail, and the change undoes itself | Next.js, and other ways to fetch data |
-| Full-stack React | Accounts, data and pages in one project | Book a press by the day. A recorded run shows many people trying for one slot and one getting it | The same app made with Next.js |
+| Full-stack React | Accounts, data and pages in one project | Book a press by the day. A live race lets 50 people try for one day, and one gets it | The same app made with Next.js |
 
 ## Smooth scrolling is measured, not claimed
 
-The effects lab records the time of every frame while a script scrolls through each scene, on a fast profile and with the processor slowed four times. The page shows the median, the slowest 1% and dropped frames. A scene that drops more frames than its limit fails the build, like a page that gets too heavy.
+The Effects page of `2-astro-vanilla` measures in two places. In the visitor's browser, a live graph shows the time of every frame, the slowest 1% and the late ones, also when they push an effect to 64 draws per frame. In our tests, a script scrolls through each moving section with the processor slowed four times and measures how long our code works on each frame. Over the limit in `budgets.json`, the build fails. The test does not judge the graphics chip: test browsers draw without one, so its frame times would say nothing about a real device.
 
 ## Benchmarks that decide the stack
 
@@ -70,6 +70,6 @@ The code that uses the data must not change between them. A test runs the same c
 
 1. Benchmarks for the two open questions: the link, and TanStack Start against Next.js. They can change the stack, so they come before the pages.
 2. `0-single-html` and `5-tanstack-start-fullstack` demos, seen by the owner.
-3. The effects lab in `2-astro-vanilla`.
+3. The effects lab in `2-astro-vanilla`: the Effects page (done).
 4. `4-react-spa`, `3-astro-react-islands`, `1-vite-vanilla`.
 5. The index, deployments, and the climb benchmark.

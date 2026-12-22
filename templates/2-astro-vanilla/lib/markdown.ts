@@ -18,6 +18,11 @@ export function pageToMarkdown(page: Page, content: Content, locale: string): st
         out.push('');
         break;
       }
+      case 'lab':
+        out.push(`## ${s.heading}`, '', ...(s.intro ? [s.intro, ''] : []));
+        for (const e of s.effects) out.push(`- **${e.title}.** ${e.text}`);
+        out.push('');
+        break;
       case 'turntable': out.push(`## ${s.heading}`, '', s.caption, '', s.alt, ''); break;
       case 'photograph': {
         const image = content.media.items.find((item) => item.id === s.media);

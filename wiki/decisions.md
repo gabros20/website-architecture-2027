@@ -65,3 +65,8 @@ updated: 2026-12-22
 
 2026-12-22. The same schemas with checks written as functions. Measured in our templates: `4-react-spa` 108.9 to 95.2 KB, `5-tanstack-start-fullstack` 118.0 to 104.1 KB of JavaScript. The small build has no built-in messages, so every check a person can see carries its own text.
 **Changes if** full Zod gets as small, or agents keep writing the long form by habit and the type check has to correct them.
+
+## D13. Smooth motion has a limit on our code, and a live graph for the rest
+
+2026-12-22. A test fails when the main thread works too long per frame on a processor slowed four times. Measured: shader 1.1 ms, 3D chair 3.2 ms, pinned section 1.5 ms, with limits of 4, 8 and 4. Test browsers have no graphics chip, so frame times there would be noise. The page shows those live instead, in the visitor's own browser. A frame counts as late against the screen's fastest steady pace. Against the median, a page that was slow on every frame reported itself as normal.
+**Changes if** the tests get a machine with a real graphics chip. Then dropped frames can have a limit too.

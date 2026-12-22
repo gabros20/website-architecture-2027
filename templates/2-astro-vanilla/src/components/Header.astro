@@ -44,7 +44,7 @@ const current = Astro.url.pathname;
   nav a:is(:hover, [aria-current]) { text-decoration: underline; text-decoration-color: var(--color-mark); }
   @container (width >= 19rem) {
     .brand :global(svg) { inline-size: clamp(var(--space-8), 4cqi, 3rem); }
-    ul { gap: clamp(var(--space-3), 3cqi, var(--space-gutter)); }
+    ul { gap: 0 clamp(var(--space-3), 3cqi, var(--space-gutter)); }
   }
   @container (width >= 32rem) {
     nav { font-size: inherit; }

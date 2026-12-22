@@ -35,6 +35,7 @@
     "page:home": "home",
     "page:work": "content",
     "page:how": "content",
+    "page:effects": "content",
     "page:benchmarks": "content",
     "page:contact": "contact",
     "work": "case-study",

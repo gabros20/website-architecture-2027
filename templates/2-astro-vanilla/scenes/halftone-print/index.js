@@ -8,7 +8,6 @@
 import { mountImagePass, prelude } from '../../engines/ogl/image-pass.js';
 
 const fragment = prelude + /* glsl */ `
-uniform float uCell;
 vec4 toCmyk(vec3 c) {
   float k = 1.0 - max(c.r, max(c.g, c.b));
   return vec4((1.0 - c - k) / max(1.0 - k, 1e-3), k);
@@ -27,7 +26,7 @@ float screen(vec2 px, float angle, float cell, int ch) {
 }
 void main() {
   vec2 px = (vUv - 0.5) * uRes;                     // device px from the centre, so screens stay put on resize
-  float cell = mix(15.0, 7.0, smoothstep(0.15, 0.85, uScroll)) * uDpr;
+  float cell = mix(15.0, 7.0, smoothstep(0.15, 0.85, uScroll)) * uDpr / uDetail;
   float c = screen(px, radians(15.0), cell, 0);
   float m = screen(px, radians(75.0), cell, 1);
   float y = screen(px, radians(0.0), cell, 2);
@@ -52,5 +51,5 @@ void main() {
 
 /** @type {import('../contract').SceneModule['mount']} */
 export function mount(host, opts) {
-  return mountImagePass(host, opts, { fragment, uniforms: { uCell: { value: 10 } }, entrance: 2.2, stillProgress: 1 });
+  return mountImagePass(host, opts, { fragment, entrance: 2.2, stillProgress: 1 });
 }

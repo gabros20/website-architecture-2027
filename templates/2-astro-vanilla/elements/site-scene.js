@@ -11,6 +11,8 @@
  * WebGL 2 first; reveals the canvas only after its first frame has been presented; falls back to the poster on any error or
  * context loss; pauses off-screen, in hidden tabs and on pagehide; resumes from the back-forward cache
  * without a second instance; at most one heavy scene animates at a time.
+ * A page can change it while it runs: another `scene` attribute mounts that scene in its place, `data-max-dpr`
+ * redraws at that pixel ratio, `tune({ detail, repeat })` passes settings on, and `start()` loads it now.
  * State for CSS and tests: data-state (loading | ready | error), data-playing while animating.
  * Events: `site-scene:ready`, `site-scene:error` (bubbling). User Timing, for DevTools and elements/site-meter.js:
  * marks `site-scene:start` (detail { id, trigger }), `site-scene:code` (module evaluated), `site-scene:frame` (first
@@ -73,8 +75,33 @@ export class SiteScene extends HTMLElement {
   /** @type {HTMLCanvasElement | null} */ #canvas = null;
   /** @type {ResizeObserver | null} */ #resize = null;
   /** @type {'idle' | 'loading' | 'ready' | 'error'} */ #state = 'idle';
+  /** @type {import('../scenes/contract').SceneSettings} */ #settings = {};
   #visible = false;
   #paused = false;
+
+  static observedAttributes = ['scene', 'data-max-dpr'];
+
+  /** @param {string} name @param {string | null} before @param {string | null} now */
+  attributeChangedCallback(name, before, now) {
+    // Before a scene has begun to load there is nothing to change: #load reads the attributes then.
+    if (before === now || !this.dataset.state) return;
+    if (name === 'scene') {
+      this.#teardown();
+      this.#state = 'idle';
+      this.#load(true);
+    } else this.#instance?.resize(this.clientWidth, this.clientHeight, maxDpr(this));
+  }
+
+  /** Loads the scene now, whatever its tier: the visitor asked for it. Under reduced motion it draws a still. */
+  start() {
+    return this.#load(true);
+  }
+
+  /** @param {import('../scenes/contract').SceneSettings} settings */
+  tune(settings) {
+    Object.assign(this.#settings, settings);
+    this.#instance?.tune?.(settings);
+  }
 
   connectedCallback() {
     this.#life = new AbortController();
@@ -100,7 +127,7 @@ export class SiteScene extends HTMLElement {
       if (button) {
         button.hidden = false;
         button.disabled = false;
-        button.addEventListener('click', () => this.#load(), { signal });
+        button.addEventListener('click', () => this.#load(true), { signal });
       }
     } else {
       const near = new IntersectionObserver(([e]) => {
@@ -136,7 +163,7 @@ export class SiteScene extends HTMLElement {
     this.#state = 'idle';
   }
 
-  async #load() {
+  async #load(asked = false) {
     const life = this.#life;
     if (this.#state === 'loading' || this.#state === 'ready' || !life) return;
     // Claimed before the first await: a second call (a click and the observer, a motion-setting change) during
@@ -145,7 +172,7 @@ export class SiteScene extends HTMLElement {
     // Not while a view transition runs or while the page is prerendered: after the page has arrived.
     await arrival();
     if (this.#life !== life || life.signal.aborted) return; // removed (or removed and re-added) meanwhile
-    if (this.getAttribute('load') !== 'interaction' && prefersReducedMotion()) {
+    if (!asked && this.getAttribute('load') !== 'interaction' && prefersReducedMotion()) {
       this.#state = 'idle';
       return;
     }
@@ -196,6 +223,7 @@ export class SiteScene extends HTMLElement {
       mark('frame', { id });
       performance.measure('site-scene:load', { start, end: performance.now(), detail: { id } });
       this.#instance = instance;
+      instance.tune?.(this.#settings);
       this.#resize = new ResizeObserver(([e]) => {
         const { width, height } = e.contentRect;
         this.#instance?.resize(width, height, maxDpr(this));
@@ -208,7 +236,8 @@ export class SiteScene extends HTMLElement {
       this.#syncPlayback();
       this.dispatchEvent(new CustomEvent('site-scene:ready', { bubbles: true }));
     } catch (error) {
-      if (!signal.aborted || /** @type {Error} */ (error).name !== 'AbortError') this.#fail(/** @type {Error} */ (error));
+      // An aborted mount belongs to a scene that was removed or swapped: its errors are not the new scene's.
+      if (!signal.aborted) this.#fail(/** @type {Error} */ (error));
     }
   }
 

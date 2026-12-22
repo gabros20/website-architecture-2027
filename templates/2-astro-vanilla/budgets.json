@@ -8,6 +8,7 @@
     "404":        { "js": 10, "css": 30, "lcpImage": 150 }
   },
   "cssOnEveryPage": 10,
+  "frames": { "slowdown": 4, "busyMs": { "shader": 4, "chair": 8, "pinned": 4 } },
   "scenes": {
     "chair-turn":      { "activated": 25 },
     "stepping-stones": { "activated": 25 },

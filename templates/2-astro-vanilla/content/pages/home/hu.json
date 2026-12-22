@@ -8,8 +8,8 @@
     {
       "type": "hero",
       "id": "hero",
-      "heading": "Paperweight",
-      "lede": "Starter olyan weboldalakhoz, amelyek sima HTML-t küldenek a látogatónak. Ez a webhely is erre épül, és minden számát azon az oldalon méri, amelyet éppen olvasol.",
+      "heading": "Astro + vanilla JS",
+      "lede": "Sablon sokoldalas, többnyelvű tartalmi webhelyekhez. A látogató sima HTML-t kap. Ez a webhely is ebből épült, és olvasás közben saját magát méri.",
       "scene": {
         "id": "fluted-glass",
         "load": "visible",

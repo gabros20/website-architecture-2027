@@ -21,6 +21,7 @@ function visibleScenes(key: string, locale: string): string[] {
   return (page?.sections ?? []).flatMap((s) => {
     if (s.type === 'hero') return s.scene?.load === 'visible' ? [s.scene.id] : [];
     if (s.type === 'scene') return s.load === 'visible' ? [s.scene] : [];
+    if (s.type === 'lab') return [s.effects[0].scene]; // the others load when chosen
     if (s.type === 'turntable') return ['chair-turn'];
     if (s.type === 'path') return [s.scene];
     return [];

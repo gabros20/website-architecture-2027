@@ -10,6 +10,7 @@
  *   uPointer (0..1, y up, smoothed), uHover (0→1 while the pointer is over the host), uSpeed (pointer speed, smoothed),
  *   uScroll (0 as the host enters the viewport at the bottom → 1 as it leaves at the top),
  *   uExit (0 while the host's top is in view → 1 once it has scrolled a full height past the top),
+ *   uDetail (how fine the effect is, 1 = the scene's own size; set by tune()),
  *   uInk, uPaper, uAccent (from the theme tokens, so a scene follows data-theme).
  * The first frame is drawn with uProgress = 0; a scene's fragment must then match the poster, so the canvas
  * can fade in over it without a jump.
@@ -27,7 +28,7 @@ precision highp float;
 in vec2 vUv; out vec4 outColor;
 uniform sampler2D uTex; uniform vec2 uRes; uniform vec2 uImg; uniform vec2 uFocus; uniform float uDpr;
 uniform float uTime; uniform float uProgress; uniform vec2 uPointer; uniform float uHover; uniform float uSpeed;
-uniform float uScroll; uniform float uExit;
+uniform float uScroll; uniform float uExit; uniform float uDetail;
 uniform vec3 uInk; uniform vec3 uPaper; uniform vec3 uAccent;
 // object-fit: cover anchored at uFocus, the same maths as object-position (offset = (1 - visible) * focus).
 vec2 cover(vec2 uv) {
@@ -152,6 +153,7 @@ export async function mountImagePass(host, { canvas, assets, ticker, signal, red
       uSpeed: { value: 0 },
       uScroll: { value: 0 },
       uExit: { value: 0 },
+      uDetail: { value: 1 },
       uInk: { value: cssColorToRgb(style.getPropertyValue('--color-text')) },
       uPaper: { value: cssColorToRgb(style.getPropertyValue('--color-surface')) },
       uAccent: { value: cssColorToRgb(style.getPropertyValue('--color-accent')) },
@@ -177,6 +179,7 @@ export async function mountImagePass(host, { canvas, assets, ticker, signal, red
   const target = [0.5, 0.5];
   let hoverTarget = 0;
   let clock = -delay;
+  let repeat = 1;
   let wasActive = true; // a scene that skips idle frames still draws the one that returns it to rest
   let reduced = reducedMotion;
   let playing = false;
@@ -224,7 +227,7 @@ export async function mountImagePass(host, { canvas, assets, ticker, signal, red
     const active = hooks.tick ? hooks.tick(dt) !== false : true;
     if (!active && !wasActive) return;
     wasActive = active;
-    draw();
+    for (let i = 0; i < repeat; i++) draw();
   };
 
   size(rect.width, rect.height, Math.min(window.devicePixelRatio || 1, maxDpr));
@@ -254,6 +257,11 @@ export async function mountImagePass(host, { canvas, assets, ticker, signal, red
     resize(width, height, dpr) {
       size(width, height, dpr);
       draw();
+    },
+    tune(settings) {
+      if (settings.detail) u.uDetail.value = settings.detail;
+      if (settings.repeat) repeat = settings.repeat;
+      if (!playing && !disposed) draw();
     },
     setReducedMotion(value) {
       reduced = value;

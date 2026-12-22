@@ -4,13 +4,13 @@
   "seo": {
     "description": "Paperweight is a starter for static websites that agents can edit. Visitors get plain HTML, CSS and JavaScript. This page measures its own cost as you read."
   },
-  "sourceHash": "048fe03c16dc",
+  "sourceHash": "c5515784dd5a",
   "sections": [
     {
       "type": "hero",
       "id": "hero",
-      "heading": "Paperweight",
-      "lede": "A starter for websites that send visitors plain HTML. This site is built with it, and it measures every number on the page you are reading.",
+      "heading": "Astro + vanilla JS",
+      "lede": "A template for content sites with many pages and languages. Visitors get plain HTML. This site is built with it and measures itself while you read.",
       "scene": {
         "id": "fluted-glass",
         "load": "visible",

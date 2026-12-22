@@ -46,6 +46,7 @@ asks for. On the `interaction` tier the press is the signal, so nothing waits.
 | `resize(w, h, dpr)` | CSS pixels and the capped DPR. |
 | `setReducedMotion(reduced)` | Live change: stop motion and show the still frame, or resume. |
 | `renderStill()` | Optional. One frame that stands for the whole scene. |
+| `tune(settings)` | Optional. Settings a page changes while the scene runs: `detail` (1 is the scene's own size, 2 twice as fine) and `repeat` (draws per frame, only to add load). A paused scene redraws once. `elements/site-lab.js` uses it. Image scenes get it from `engines/ogl/image-pass.js`. |
 | `stats()` | Optional. `{ draws }`: frames drawn since mount, for a scene that draws only when something changes. The scene meter (`elements/site-meter.js`) prints it. Set `"stats": true` in `scene.json` so the meter labels the row "Frames drawn". |
 | `dispose()` | Idempotent. Free GPU memory, listeners, workers, timers; lose the context. |
 

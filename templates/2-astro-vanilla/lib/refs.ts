@@ -45,6 +45,10 @@ export function checkRefs(content: Content, routes: RouteMap): Issue[] {
           for (const id of [...s.questions.map((q) => q.work), s.otherwise]) if (!s.rungs.includes(id)) err(p.file, `section "${s.id}": work "${id}" is not in rungs`);
         }
         if (s.type === 'featured-work') for (const id of s.works ?? []) if (!works.has(id)) err(p.file, `section "${s.id}": unknown work id "${id}"`);
+        if (s.type === 'lab') {
+          if (!media.has(s.media)) err(p.file, `section "${s.id}": unresolved media id "${s.media}"`);
+          for (const e of s.effects) if (!sceneExists(e.scene)) err(p.file, `section "${s.id}": unknown scene id "${e.scene}"`);
+        }
         if (s.type === 'path') {
           if (!sceneExists(s.scene)) err(p.file, `section "${s.id}": unknown scene id "${s.scene}"`);
           for (const step of s.steps) {

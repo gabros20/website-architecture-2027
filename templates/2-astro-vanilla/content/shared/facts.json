@@ -2,7 +2,7 @@
   "items": [
     {
       "id": "home-js",
-      "value": 8.3,
+      "value": 8.5,
       "unit": "KB",
       "asOf": "2026-12-22",
       "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
@@ -26,7 +26,7 @@
     },
     {
       "id": "case-js",
-      "value": 6.8,
+      "value": 6.9,
       "unit": "KB",
       "asOf": "2026-12-22",
       "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
@@ -38,7 +38,7 @@
     },
     {
       "id": "content-js",
-      "value": 7.7,
+      "value": 9.3,
       "unit": "KB",
       "asOf": "2026-12-22",
       "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
@@ -74,7 +74,7 @@
     },
     {
       "id": "page-css",
-      "value": 11.7,
+      "value": 12.6,
       "unit": "KB",
       "asOf": "2026-12-22",
       "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
@@ -168,9 +168,9 @@
     },
     {
       "id": "scene-dither",
-      "value": 15.0,
+      "value": 15.1,
       "unit": "KB",
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-22",
       "source": "templates/2-astro-vanilla/scenes/dither-develop/scene.json",
       "check": "budget:scene.dither-develop",
       "label": {
@@ -179,10 +179,22 @@
       }
     },
     {
-      "id": "scene-glass",
-      "value": 15.4,
+      "id": "scene-halftone",
+      "value": 15.2,
       "unit": "KB",
-      "asOf": "2026-12-21",
+      "asOf": "2026-12-22",
+      "source": "templates/2-astro-vanilla/scenes/halftone-print/scene.json",
+      "check": "budget:scene.halftone-print",
+      "label": {
+        "hu": "A nyomatjelenet súlya aktiváláskor",
+        "en": "Halftone scene, weight when activated"
+      }
+    },
+    {
+      "id": "scene-glass",
+      "value": 15.5,
+      "unit": "KB",
+      "asOf": "2026-12-22",
       "source": "templates/2-astro-vanilla/scenes/fluted-glass/scene.json",
       "check": "budget:scene.fluted-glass",
       "label": {

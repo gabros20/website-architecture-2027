@@ -51,5 +51,20 @@
   "meterFromCache": "a gyorsítótárból",
   "meterSizedFromBuild": "a méretet a böngésző elrejti, a buildből vettük",
   "meterNoJs": "JavaScript ehhez a hatáshoz: 0 bájt",
-  "rung": "Fok"
+  "rung": "Fok",
+  "labEffect": "Effekt",
+  "labDetail": "Méret",
+  "labCoarse": "Durva",
+  "labFine": "Finom",
+  "labSharp": "Élesség",
+  "labFull": "Teljes",
+  "labHalf": "Fele",
+  "labRepeat": "Rajzolás képkockánként",
+  "labCode": "Kód",
+  "framesTitle": "A képernyőd, képkockánként",
+  "framesTypical": "Jellemző idő",
+  "framesSlow": "A leglassabb 1%",
+  "framesLate": "Elkésett képkockák",
+  "framesScroll": "Akkor számol, amikor ezt a szekciót görgeted",
+  "framesPlaying": "Addig számol, amíg az effekt fut"
 }

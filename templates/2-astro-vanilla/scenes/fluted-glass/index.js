@@ -21,7 +21,7 @@ void main() {
   float amt = uProgress * (0.45 + 0.75 * exitK + 0.3 * uEnergy) * (1.0 - lens);
 
   // Straight reeds that drift sideways on a slow swell; more of them as the hero leaves.
-  float reeds = uReeds * (1.0 + exitK * 0.9) / max(0.6, uRes.y / uRes.x * 2.4);
+  float reeds = uReeds * uDetail * (1.0 + exitK * 0.9) / max(0.6, uRes.y / uRes.x * 2.4);
   float sway = (sin(uTime * 0.21) * 0.6 + sin(vUv.y * 1.3 + uTime * 0.17) * 0.06) * amt + uSlide;
   float c = fract(vUv.x * reeds + sway) * 2.0 - 1.0;   // -1..1 across one reed
   float body = sqrt(max(0.0, 1.0 - c * c));            // cylinder profile

@@ -1,0 +1,33 @@
+---
+// The live frame graph (elements/site-frames.js): three figures and a bar per frame, from the reader's own browser.
+// `target` is the id of the element it watches. Without JavaScript there is nothing to count, so it doesn't show.
+import { t } from '../lib/site.ts';
+
+interface Props { target: string; when: 'playing' | 'scroll'; locale: string }
+const { target, when, locale } = Astro.props;
+const figures = [['typical', 'framesTypical'], ['slow', 'framesSlow'], ['late', 'framesLate']] as const;
+---
+<site-frames for={target} when={when} data-live>
+  <canvas aria-hidden="true"></canvas>
+  <dl>
+    {figures.map(([key, label]) => <div><dt>{t(locale, label)}</dt><dd data-frames={key}>–</dd></div>)}
+  </dl>
+  <p>{t(locale, when === 'scroll' ? 'framesScroll' : 'framesPlaying')}</p>
+</site-frames>
+<script>
+  import '../../elements/site-frames.js';
+</script>
+<style>
+  site-frames { display: grid; gap: var(--space-2) var(--space-6); color: var(--color-text-muted); font-size: var(--step--1); line-height: 1.3; }
+  site-frames:not([data-ready]) { display: none; }
+  canvas { inline-size: 100%; block-size: 3rem; border-block-end: var(--border-thin) solid var(--color-border); }
+  dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+  dd { margin: 0; color: var(--color-text); font-size: var(--step-0); font-variant-numeric: tabular-nums; }
+  /* The sentence says when it counts; once there are numbers it has done its job. */
+  p { margin: 0; }
+  site-frames[data-counted] p { visibility: hidden; }
+  @container (width >= 47rem) {
+    site-frames { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; }
+    p { grid-row: 2; }
+  }
+</style>

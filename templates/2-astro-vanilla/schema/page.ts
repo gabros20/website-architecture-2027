@@ -77,6 +77,20 @@ export const SceneSection = z.object({
   meter: z.boolean().optional(),
 }).strict();
 
+/**
+ * One photograph, several effects, and the controls to push them: which effect, how fine, how sharp, how many times
+ * a frame is drawn. The live frame graph beside it comes from the reader's browser (elements/site-lab.js, site-frames.js).
+ */
+export const LabSection = z.object({
+  ...base,
+  type: z.literal('lab'),
+  heading: z.string().min(1).max(90),
+  intro: z.string().max(240).optional(),
+  media: Id,
+  /** The first one loads by itself; the others when chosen. `fact` is the effect's weight. */
+  effects: z.array(z.object({ scene: Id, title: z.string().min(1).max(30), text: z.string().min(1).max(200), fact: Id }).strict()).min(2).max(5),
+}).strict();
+
 export const TurntableSection = z.object({
   ...base,
   type: z.literal('turntable'),
@@ -84,6 +98,8 @@ export const TurntableSection = z.object({
   caption: z.string().min(1).max(90),
   alt: z.string().min(1).max(180),
   meter: z.boolean().optional(),
+  /** Count this browser's frames while the reader scrolls through it (elements/site-frames.js). */
+  frames: z.boolean().optional(),
 }).strict();
 
 /** A pinned rail: vertical scroll moves a row of steps sideways (view timeline); a scrollable row without motion. */
@@ -98,6 +114,8 @@ export const RailSection = z.object({
     title: z.string().min(1).max(60),
     text: z.string().max(160),
   }).strict().refine((s) => s.media || s.code, { error: 'a rail step needs media or code' })).min(3).max(8),
+  /** Count this browser's frames while the reader scrolls through it (elements/site-frames.js). */
+  frames: z.boolean().optional(),
 }).strict();
 
 /** Photographs in columns that drift at different speeds while the section crosses the viewport (CSS only). */
@@ -249,7 +267,7 @@ export const PathSection = z.object({
 /** Adding a section type = a schema here + a component in src/components/sections + a line in AGENTS.md. */
 export const Section = z.discriminatedUnion('type', [
   HeroSection, TextSection, PhotographSection, FeaturedWorkSection, WorkGridSection, CtaSection, ContactSection,
-  MarqueeSection, StatementSection, SceneSection, TurntableSection, RailSection, GallerySection,
+  MarqueeSection, StatementSection, SceneSection, LabSection, TurntableSection, RailSection, GallerySection,
   FiguresSection, WeighSection, CompareSection, LedgerSection, MultiplySection, LadderSection, PathSection,
 ]);
 export type Section = z.infer<typeof Section>;

@@ -15,6 +15,13 @@
       }
     },
     {
+      "route": "page:effects",
+      "label": {
+        "hu": "Effektek",
+        "en": "Effects"
+      }
+    },
+    {
       "route": "page:benchmarks",
       "label": {
         "hu": "Mérések",
