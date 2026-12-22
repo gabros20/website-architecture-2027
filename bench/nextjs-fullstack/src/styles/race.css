@@ -1,0 +1,44 @@
+/* Fifty people, one day. */
+.race {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+.race-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-8);
+}
+.race-head h3 {
+  font-size: var(--step-2);
+  letter-spacing: -0.03em;
+}
+.crowd {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: clamp(3px, 0.6vw, 8px);
+  max-width: 30rem;
+}
+.crowd i {
+  aspect-ratio: 1;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 50%;
+  transition:
+    background var(--duration-md),
+    scale var(--duration-md);
+}
+.crowd .won {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+.crowd .lost {
+  scale: 0.4;
+}
+.outcome {
+  min-height: 3rem;
+}

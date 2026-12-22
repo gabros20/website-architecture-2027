@@ -1,0 +1,30 @@
+import "server-only";
+import { z } from "../lib/zod.ts";
+
+const Env = z.object({
+  DATABASE_URL: z.string().check(z.minLength(1)),
+  SITE_URL: z.pipe(
+    z.url(),
+    z.transform((url: string) => url.replace(/\/$/, "")),
+  ),
+  BETTER_AUTH_SECRET: z.string().check(z.minLength(32)),
+});
+
+const development = {
+  DATABASE_URL: "pglite:.data/db",
+  SITE_URL: "http://localhost:4406",
+  BETTER_AUTH_SECRET: "development-only-secret-not-for-production",
+};
+
+let cached: z.infer<typeof Env> | undefined;
+
+/** The settings, checked once. In production a missing one stops the app with its name instead of failing later. */
+export function env() {
+  if (cached) return cached;
+  const given = Object.fromEntries(Object.entries(process.env).filter(([, value]) => value));
+  const result = Env.safeParse(process.env.NODE_ENV === "production" ? given : { ...development, ...given });
+  if (!result.success)
+    throw new Error(`Missing or wrong settings: ${result.error.issues.map((i) => i.path.join(".")).join(", ")}`);
+  cached = result.data;
+  return cached;
+}
