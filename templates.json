@@ -65,6 +65,25 @@
         "e2e",
         "data"
       ]
+    },
+    {
+      "id": "4-app",
+      "stone": 4,
+      "name": "React app",
+      "version": "1.0.0",
+      "status": "ready",
+      "for": "An app behind a login on an API that already exists: a dashboard, an admin, an internal tool",
+      "setup": "bun install",
+      "check": "bun run check",
+      "ci": "bun run ci",
+      "shared": [
+        "core",
+        "static",
+        "build",
+        "app",
+        "e2e",
+        "mock"
+      ]
     }
   ],
   "shared": {
@@ -105,6 +124,12 @@
     },
     "data": {
       "data/tools.json": "src/data/tools.json"
+    },
+    "app": {
+      "kit.css": "src/styles/kit.css"
+    },
+    "mock": {
+      "data/tools.json": "mock/tools.json"
     }
   }
 }

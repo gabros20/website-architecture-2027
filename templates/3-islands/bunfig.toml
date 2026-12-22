@@ -15,6 +15,11 @@ suspicious = "error"
 "no-empty" = ["error", { allowEmptyCatch = true }]
 "@typescript-eslint/no-unsafe-type-assertion" = "off" # "as" is how JSON gets its type here
 "unicorn/no-array-sort" = "off"
+"import/no-unassigned-import" = "off" # stylesheets
+"@typescript-eslint/only-throw-error" = "off" # throw redirect() is how TanStack Router does it
+"promise/no-callback-in-promise" = "off"
+# A scrolling region has to take focus, or a keyboard cannot scroll it.
+"jsx-a11y/no-noninteractive-tabindex" = ["error", { tags = [], roles = ["tabpanel", "region"] }]
 "jsx-a11y/prefer-tag-over-role" = "off" # role="group" and role="status" are fine
 
 [fmt]

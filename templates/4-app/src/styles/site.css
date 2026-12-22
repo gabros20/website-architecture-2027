@@ -1,0 +1,31 @@
+/* What only this app has. Everything general is in kit.css. */
+h1 {
+  font-size: var(--step-2);
+}
+h2 {
+  font-size: var(--step-1);
+}
+main:focus {
+  outline: none;
+}
+.desk {
+  --gap: var(--space-6);
+  padding-block: var(--space-6) var(--space-section);
+}
+.search {
+  width: min(100%, 18rem);
+}
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: var(--space-gutter);
+}
+.login > form {
+  width: min(100%, 24rem);
+}

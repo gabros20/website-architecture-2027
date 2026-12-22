@@ -1,0 +1,80 @@
+{
+  "name": "toolshed-desk",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "dev": "bun --bun vite",
+    "build": "bun --bun vite build",
+    "preview": "bun scripts/serve.ts",
+    "tokens": "bun scripts/tokens.ts",
+    "hosting": "bun scripts/hosting.ts",
+    "generate": "bun run tokens && bun run hosting",
+    "generated": "bun scripts/tokens.ts --check && bun scripts/hosting.ts --check",
+    "types": "bun check --no-script",
+    "lint": "bun lint --no-script --max-warnings 0",
+    "format": "bun fmt --no-script",
+    "formatted": "bun fmt --no-script --check",
+    "unit": "bun test src --parallel",
+    "budget": "bun scripts/budget.ts",
+    "e2e": "playwright test",
+    "check": "bun scripts/ci.ts --check",
+    "ci": "bun scripts/ci.ts"
+  },
+  "config": {
+    "port": 4404,
+    "mock": "mock/api.ts",
+    "pages": [
+      "/",
+      "/tools",
+      "/login"
+    ],
+    "ci": [
+      [
+        "generated",
+        "types",
+        "lint",
+        "formatted",
+        "unit"
+      ],
+      [
+        "build"
+      ],
+      [
+        "budget",
+        "e2e"
+      ]
+    ],
+    "hosting": {
+      "dist": "dist",
+      "fallback": "spa",
+      "immutable": "/assets/*"
+    },
+    "budget": {
+      "dist": "dist",
+      "limits": {
+        "html": 2,
+        "css": 8,
+        "js": 135
+      }
+    }
+  },
+  "dependencies": {
+    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-router": "1.171.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@tanstack/router-plugin": "1.170.1",
+    "@types/bun": "1.5.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "bun": "1.5.0",
+    "vite": "8.4.4"
+  }
+}

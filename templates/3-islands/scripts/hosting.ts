@@ -7,6 +7,8 @@ interface Hosting {
   dist: string;
   /** spa: unknown paths get index.html. 404: they get 404.html. */
   fallback: "spa" | "404";
+  /** The origin of an existing API. Vercel and Caddy forward /api/* to it, so the browser sees one site and no CORS. */
+  api?: string;
   /** Files with a hash in their name, cached for a year. */
   immutable?: string;
   /** Pages whose inline scripts the policy allows by hash, for single-file sites. */
@@ -72,7 +74,14 @@ const files: Record<string, string> = {
         ? [{ source: h.immutable.replace("*", "(.*)"), headers: list({ "Cache-Control": immutable }) }]
         : []),
     ],
-    ...(h.fallback === "spa" ? { rewrites: [{ source: "/((?!.*\\.).*)", destination: "/index.html" }] } : {}),
+    ...(h.api || h.fallback === "spa"
+      ? {
+          rewrites: [
+            ...(h.api ? [{ source: "/api/:path*", destination: `${h.api}/api/:path*` }] : []),
+            ...(h.fallback === "spa" ? [{ source: "/((?!api/|.*\\.).*)", destination: "/index.html" }] : []),
+          ],
+        }
+      : {}),
   }),
   "public/_headers": `# ${note}\n/*\n${Object.entries(headers)
     .map(([k, v]) => `  ${k}: ${v}`)
@@ -98,9 +107,9 @@ ${Object.entries(headers)
 		?Cache-Control "public, max-age=0, must-revalidate"
 		-Server
 	}
-${h.immutable ? `\t@hashed path ${h.immutable}\n\theader @hashed Cache-Control "${immutable}"\n` : ""}	try_files {path} {path}.html {path}/index.html${h.fallback === "spa" ? " /index.html" : ""}
+${h.immutable ? `\t@hashed path ${h.immutable}\n\theader @hashed Cache-Control "${immutable}"\n` : ""}${h.api ? `	handle /api/* {\n\t\treverse_proxy ${h.api} {\n\t\t\theader_up Host {upstream_hostport}\n\t\t}\n\t}\n	handle {\n` : ""}	try_files {path} {path}.html {path}/index.html${h.fallback === "spa" ? " /index.html" : ""}
 	file_server
-${h.fallback === "404" ? "\thandle_errors 404 {\n\t\trewrite * /404.html\n\t\tfile_server\n\t}\n" : ""}}
+${h.api ? "\t}\n" : ""}${h.fallback === "404" ? "\thandle_errors 404 {\n\t\trewrite * /404.html\n\t\tfile_server\n\t}\n" : ""}}
 `,
 };
 

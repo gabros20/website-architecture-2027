@@ -4,10 +4,14 @@ import { join } from "node:path";
 
 const root = join(import.meta.dirname, "..");
 const { config } = (await Bun.file(join(root, "package.json")).json()) as {
-  config: { port: number; hosting: { dist: string; fallback: "spa" | "404" } };
+  config: { port: number; mock?: string; hosting: { dist: string; fallback: "spa" | "404" } };
 };
 const dist = join(root, config.hosting.dist);
 const port = Number(process.env.PORT ?? config.port);
+
+// config.mock: a (Request) => Response that stands in for the real API under /api/, here and in the dev server only.
+type Handler = (request: Request) => Promise<Response>;
+const mock = config.mock ? ((await import(join(root, config.mock))) as { default: Handler }).default : undefined;
 
 const rules: { path: string; headers: [string, string][] }[] = [];
 for (const line of (await Bun.file(join(dist, "_headers")).text()).split("\n")) {
@@ -21,6 +25,7 @@ Bun.serve({
   port,
   async fetch(request) {
     const path = decodeURIComponent(new URL(request.url).pathname);
+    if (mock && path.startsWith("/api/")) return mock(request);
     const headers = new Headers({ "cache-control": "public, max-age=0, must-revalidate" });
     // HTTPS-only headers would break http://localhost in WebKit.
     for (const r of rules)

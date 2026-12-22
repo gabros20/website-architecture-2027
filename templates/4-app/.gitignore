@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.output/
+.astro/
+.vercel/
+.wrangler/
+.data/
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store
