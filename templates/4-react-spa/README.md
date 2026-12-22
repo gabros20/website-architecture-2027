@@ -5,7 +5,7 @@ Stone 4 of the [template collection](../../README.md). An app behind a login on 
 ```bash
 bun install
 bunx playwright install chromium   # once, for the browser tests
-bun run dev                        # works at once, with a stand-in API. The password is "toolshed"
+bun run dev                        # works at once, with a stand-in API. The password is "studio"
 ```
 
 **Good for** a dashboard, an admin, an internal tool.
@@ -14,8 +14,9 @@ bun run dev                        # works at once, with a stand-in API. The pas
 ## What is inside
 
 - React with TanStack Router and Query: typed addresses, data loaded before the page shows, filters that survive a reload.
-- Login, a guarded area, a list with search, a form in a dialog, a change that shows at once and rolls back on an error.
-- A stand-in API, so you can build and test before the backend is ready.
+- Login, a guarded area, a list with search, a form in a dialog, a change that shows at once and undoes itself on an error.
+- A stand-in API, so you can build and test before the backend is ready. `VITE_SAMPLE_DATA=true` puts it into a build, for a preview without a backend.
+- The start page explains the template and lets you try it.
 - The house design system in light and dark. Replace the brand in `DESIGN.md`.
 - Unit tests, browser tests on a phone and a desktop with their own data each, accessibility checks, weight limits.
 - One hosting policy for Vercel, Cloudflare and your own server ([deploy/VPS.md](deploy/VPS.md)).

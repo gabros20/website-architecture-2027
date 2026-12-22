@@ -14,4 +14,13 @@ export async function weight(link: string, form: boolean): Promise<number> {
   return brotliCompressSync(Buffer.from(await (out.outputs[0] as Blob).arrayBuffer())).length / 1024;
 }
 
-if (import.meta.main) for (const link of ["fetch", "mini", "orpc", "trpc", "effect"]) console.log(link, (await weight(link, false)).toFixed(1), "KB, with a form", (await weight(link, true)).toFixed(1), "KB");
+if (import.meta.main) {
+  const kb: Record<string, { plain: number; form: number }> = {};
+  for (const link of ["fetch", "mini", "orpc", "trpc", "effect"]) {
+    const [plain, form] = [await weight(link, false), await weight(link, true)].map((n) => Number(n.toFixed(1))) as [number, number];
+    kb[link] = { plain, form };
+    console.log(`${link}  ${plain} KB, with a form ${form} KB`);
+  }
+  const { dependencies } = await Bun.file(`${import.meta.dir}/package.json`).json();
+  await Bun.write(`${import.meta.dir}/results.json`, `${JSON.stringify({ measured: new Date().toISOString().slice(0, 10), bun: Bun.version, versions: dependencies, kb }, null, 2)}\n`);
+}

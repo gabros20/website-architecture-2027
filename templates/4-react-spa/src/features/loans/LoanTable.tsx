@@ -1,16 +1,26 @@
-import { useTakeBack } from "./api.ts";
+import { useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import { takeBack } from "./api.ts";
 import { stateOf, type Loan, type LoanState } from "./loans.ts";
 
 const label: Record<LoanState, string> = { out: "Out", late: "Late", back: "Back" };
 const tone: Record<LoanState, string> = { out: "", late: "danger", back: "success" };
 
 export function LoanTable({ loans, today }: { loans: Loan[]; today: string }) {
-  const takeBack = useTakeBack();
+  const { mutateAsync } = useMutation(takeBack());
+  const [refused, setRefused] = useState("");
+
+  // Each call reports its own failure. The state of useMutation only knows about the last one.
+  function back(loan: Loan) {
+    setRefused("");
+    mutateAsync(loan.id).catch((error: Error) => setRefused(`${loan.toolName} is still out. ${error.message}`));
+  }
+
   return (
     <>
-      {takeBack.isError && (
+      {refused && (
         <p className="notice danger" role="alert">
-          {takeBack.error.message}
+          {refused}
         </p>
       )}
       {/* Focusable, so a keyboard can scroll it on a narrow screen. */}
@@ -18,7 +28,7 @@ export function LoanTable({ loans, today }: { loans: Loan[]; today: string }) {
         <table className="table">
           <thead>
             <tr>
-              <th>Tool</th>
+              <th>Machine</th>
               <th>Member</th>
               <th>Due</th>
               <th>State</th>
@@ -42,7 +52,7 @@ export function LoanTable({ loans, today }: { loans: Loan[]; today: string }) {
                   </td>
                   <td className="num">
                     {state !== "back" && (
-                      <button className="button" onClick={() => takeBack.mutate(loan.id)}>
+                      <button className="button" onClick={() => back(loan)}>
                         Take back<span className="sr"> {loan.toolName}</span>
                       </button>
                     )}

@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { Mark } from "../lib/Mark.tsx";
 import { sessionQuery, signOut } from "../features/session/api.ts";
 
 /** Everything under _staff/ needs a login. This only decides what to show: the API checks every request itself. */
@@ -30,11 +31,12 @@ function Staff() {
       </a>
       <header className="page bar">
         <Link className="brand" to="/">
-          Toolshed
+          <Mark />
+          Print studio
         </Link>
         <nav aria-label="Main">
-          <Link to="/">Loans</Link>
-          <Link to="/tools">Tools</Link>
+          <Link to="/loans">Loans</Link>
+          <Link to="/tools">Machines</Link>
         </nav>
         <button className="button quiet" onClick={() => void leave()}>
           Sign out<span className="sr"> {session.name}</span>

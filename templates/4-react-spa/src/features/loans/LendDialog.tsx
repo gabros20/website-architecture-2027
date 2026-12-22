@@ -35,12 +35,12 @@ export function LendDialog() {
   return (
     <>
       <button className="button main" onClick={() => dialog.current?.showModal()}>
-        Lend a tool
+        Lend a machine
       </button>
       <dialog className="card" ref={dialog} aria-labelledby="lend-title">
         <form className="stack" noValidate onSubmit={send}>
-          <h2 id="lend-title">Lend a tool</h2>
-          <Field label="Tool" wrong={wrong.tool?.[0]}>
+          <h2 id="lend-title">Lend a machine</h2>
+          <Field label="Machine" wrong={wrong.tool?.[0]}>
             {(props) => (
               <select className="input" name="tool" defaultValue="" {...props}>
                 <option value="" disabled>

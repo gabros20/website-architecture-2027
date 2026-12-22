@@ -1,6 +1,7 @@
 // bun run preview: serves the built site the way a host does. It applies public/_headers (so the security policy is
-// live in the browser tests), clean addresses, and the 404 or single-page fallback.
+// live in the browser tests), compression, clean addresses, and the 404 or single-page fallback.
 import { join } from "node:path";
+import { brotliCompressSync, constants } from "node:zlib";
 
 const root = join(import.meta.dirname, "..");
 const { config } = (await Bun.file(join(root, "package.json")).json()) as {
@@ -21,6 +22,23 @@ for (const line of (await Bun.file(join(dist, "_headers")).text()).split("\n")) 
 const matches = (rule: string, path: string) =>
   rule.endsWith("*") ? path.startsWith(rule.slice(0, -1)) : path === rule;
 
+/** Compressed like on a host, so a page that measures its own weight says the truth here too. */
+const packed = new Map<string, Uint8Array<ArrayBuffer>>();
+async function send(file: Bun.BunFile, headers: Headers, request: Request, status = 200): Promise<Response> {
+  if (!/text|javascript|json|svg/.test(file.type) || !request.headers.get("accept-encoding")?.includes("br"))
+    return new Response(file, { status, headers });
+  const key = `${file.name} ${file.lastModified}`;
+  if (!packed.has(key))
+    packed.set(
+      key,
+      new Uint8Array(brotliCompressSync(await file.bytes(), { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } })),
+    );
+  headers.set("content-type", file.type);
+  headers.set("content-encoding", "br");
+  headers.set("vary", "accept-encoding");
+  return new Response(packed.get(key), { status, headers });
+}
+
 Bun.serve({
   port,
   async fetch(request) {
@@ -35,10 +53,10 @@ Bun.serve({
     if (!clean.includes("..") && clean !== "/_headers")
       for (const name of [clean, `${clean}.html`, `${clean}/index.html`]) {
         const file = Bun.file(join(dist, name));
-        if (name && (await file.exists())) return new Response(file, { headers });
+        if (name && (await file.exists())) return send(file, headers, request);
       }
     if (config.hosting.fallback === "spa" && !/\.\w+$/.test(path))
-      return new Response(Bun.file(join(dist, "index.html")), { headers });
+      return send(Bun.file(join(dist, "index.html")), headers, request);
     const missing = Bun.file(join(dist, "404.html"));
     return new Response((await missing.exists()) ? missing : "Not found", { status: 404, headers });
   },

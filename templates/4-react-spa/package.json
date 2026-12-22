@@ -1,5 +1,5 @@
 {
-  "name": "toolshed-desk",
+  "name": "print-studio-desk",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.5.0",
@@ -26,6 +26,7 @@
     "mock": "mock/api.ts",
     "pages": [
       "/",
+      "/loans",
       "/tools",
       "/login"
     ],

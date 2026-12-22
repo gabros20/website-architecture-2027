@@ -2,7 +2,7 @@
 
 **In short:** every template is its own demo. It says what it is, shows what it can do, and proves why this stack was picked. All six use one look, one page order and one set of measurements. An index links them.
 
-Status: plan, 22 December 2026. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
+Status: 22 December 2026. Done: `0-single-html`, `2-astro-vanilla`, `4-react-spa`, `5-tanstack-start-fullstack`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
 
 ## The seven sections
 
@@ -54,7 +54,7 @@ Every template with data gets one place that decides where data comes from, and 
 | Environment | `4-react-spa` | `5-tanstack-start-fullstack` |
 | --- | --- | --- |
 | Your machine and tests | mock API in the project | Postgres inside the process, seeded |
-| Preview | mock API or a test server | a throwaway database branch |
+| Preview | mock API inside the browser (`VITE_SAMPLE_DATA=true`) or a test server | a throwaway database branch |
 | Production | your API | your Postgres |
 
 The code that uses the data must not change between them. A test runs the same checks against both sources.
@@ -71,5 +71,5 @@ The code that uses the data must not change between them. A test runs the same c
 1. Benchmarks for the two open questions: the link, and TanStack Start against Next.js. They can change the stack, so they come before the pages.
 2. `0-single-html` and `5-tanstack-start-fullstack` demos, seen by the owner.
 3. The effects lab in `2-astro-vanilla`: the Effects page (done).
-4. `4-react-spa`, `3-astro-react-islands`, `1-vite-vanilla`.
+4. `4-react-spa` (done), `3-astro-react-islands`, `1-vite-vanilla`.
 5. The index, deployments, and the climb benchmark.

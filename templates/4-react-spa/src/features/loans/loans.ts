@@ -13,7 +13,7 @@ export const Loan = z.object({
 export type Loan = z.infer<typeof Loan>;
 
 export const NewLoan = z.object({
-  tool: z.string().check(z.minLength(1, "Pick a tool.")),
+  tool: z.string().check(z.minLength(1, "Pick a machine.")),
   member: z.string().check(z.trim(), z.minLength(2, "Write who takes it.")),
   days: z.coerce
     .number("Write a number of days.")

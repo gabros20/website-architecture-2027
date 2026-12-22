@@ -91,6 +91,7 @@
       "version": "1.1.0",
       "status": "ready",
       "for": "An app behind a login on an API that already exists: a dashboard, an admin, an internal tool",
+      "demo": ["src/features/demo", "src/styles/explain.css", "src/styles/demo.css", "tests/e2e/demo.spec.ts"],
       "setup": "bun install",
       "check": "bun run check",
       "ci": "bun run ci",
@@ -100,7 +101,8 @@
         "build",
         "app",
         "e2e",
-        "mock"
+        "mock",
+        "explain"
       ],
       "accent": {
         "light": ["#006761", "#d9ecea", "#ffffff"],
@@ -174,7 +176,7 @@
       "kit.css": "src/styles/kit.css"
     },
     "mock": {
-      "data/tools.json": "mock/tools.json"
+      "data/machines.json": "mock/tools.json"
     },
     "server": {
       "scripts/budget.ts": "scripts/budget.ts",

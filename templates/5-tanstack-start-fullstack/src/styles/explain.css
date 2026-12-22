@@ -1,20 +1,5 @@
 /* The page that explains a template: poster title, figures, ruled sections, proofs. Sample content, like the page.
    Delete this file together with the page. */
-.mark {
-  width: 1.5rem;
-  height: 1.5rem;
-  flex: none;
-  fill: currentColor;
-  transition: rotate var(--duration-lg) var(--ease-out-expo);
-}
-.bar .brand:has(.mark) {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.brand:hover .mark {
-  rotate: 90deg;
-}
 .poster {
   padding-block: clamp(2rem, 7vw, 6rem) var(--space-section);
 }

@@ -9,11 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as StaffRouteImport } from './routes/_staff'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as StaffIndexRouteImport } from './routes/_staff/index'
+import { Route as StaffLoansRouteImport } from './routes/_staff/loans'
 import { Route as StaffToolsRouteImport } from './routes/_staff/tools'
 
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StaffRoute = StaffRouteImport.update({
   id: '/_staff',
   getParentRoute: () => rootRouteImport,
@@ -23,9 +29,9 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StaffIndexRoute = StaffIndexRouteImport.update({
-  id: '/',
-  path: '/',
+const StaffLoansRoute = StaffLoansRouteImport.update({
+  id: '/loans',
+  path: '/loans',
   getParentRoute: () => StaffRoute,
 } as any)
 const StaffToolsRoute = StaffToolsRouteImport.update({
@@ -35,37 +41,49 @@ const StaffToolsRoute = StaffToolsRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof StaffIndexRoute
+  '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/loans': typeof StaffLoansRoute
   '/tools': typeof StaffToolsRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/loans': typeof StaffLoansRoute
   '/tools': typeof StaffToolsRoute
-  '/': typeof StaffIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/': typeof IndexRoute
   '/_staff': typeof StaffRouteWithChildren
   '/login': typeof LoginRoute
+  '/_staff/loans': typeof StaffLoansRoute
   '/_staff/tools': typeof StaffToolsRoute
-  '/_staff/': typeof StaffIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/tools'
+  fullPaths: '/' | '/login' | '/loans' | '/tools'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/tools' | '/'
-  id: '__root__' | '/_staff' | '/login' | '/_staff/tools' | '/_staff/'
+  to: '/' | '/login' | '/loans' | '/tools'
+  id:
+    '__root__' | '/' | '/_staff' | '/login' | '/_staff/loans' | '/_staff/tools'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  IndexRoute: typeof IndexRoute
   StaffRoute: typeof StaffRouteWithChildren
   LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_staff': {
       id: '/_staff'
       path: ''
@@ -80,11 +98,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_staff/': {
-      id: '/_staff/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof StaffIndexRouteImport
+    '/_staff/loans': {
+      id: '/_staff/loans'
+      path: '/loans'
+      fullPath: '/loans'
+      preLoaderRoute: typeof StaffLoansRouteImport
       parentRoute: typeof StaffRoute
     }
     '/_staff/tools': {
@@ -98,18 +116,19 @@ declare module '@tanstack/react-router' {
 }
 
 interface StaffRouteChildren {
+  StaffLoansRoute: typeof StaffLoansRoute
   StaffToolsRoute: typeof StaffToolsRoute
-  StaffIndexRoute: typeof StaffIndexRoute
 }
 
 const StaffRouteChildren: StaffRouteChildren = {
+  StaffLoansRoute: StaffLoansRoute,
   StaffToolsRoute: StaffToolsRoute,
-  StaffIndexRoute: StaffIndexRoute,
 }
 
 const StaffRouteWithChildren = StaffRoute._addFileChildren(StaffRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
   StaffRoute: StaffRouteWithChildren,
   LoginRoute: LoginRoute,
 }

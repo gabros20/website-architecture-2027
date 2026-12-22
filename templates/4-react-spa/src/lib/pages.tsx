@@ -6,7 +6,7 @@ export function MissingPage() {
     <main className="page section stack" id="main" tabIndex={-1}>
       <h1>Nothing on this hook</h1>
       <p className="muted">The page moved or the address has a typo.</p>
-      <Link className="button main" to="/">
+      <Link className="button main" to="/loans">
         Go to the loans
       </Link>
     </main>

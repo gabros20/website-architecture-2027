@@ -1,0 +1,71 @@
+/* Two lists, one click. Delete this file together with the page. */
+.lab {
+  display: grid;
+  gap: var(--space-8);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+.lab h3 {
+  font-size: var(--step-2);
+  letter-spacing: -0.03em;
+}
+.lab .side h3 {
+  font-size: var(--step-1);
+  letter-spacing: -0.01em;
+}
+/* Next to each other on a phone too: the difference is the point. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 4vw, 3rem);
+}
+.controls {
+  --gap: var(--space-4) var(--space-8);
+}
+.controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--measure-control);
+  cursor: pointer;
+}
+.controls input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-accent);
+}
+.lab .rows {
+  border-top: 1px solid var(--color-text);
+}
+.lab .rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-height: 7.5rem;
+  padding-block: var(--space-2);
+  border-bottom: 1px solid var(--color-border-strong);
+}
+.lab .seen {
+  min-height: calc(var(--space-12) + var(--space-8));
+}
+.lab .seen .figure {
+  display: block;
+  margin-bottom: var(--space-2);
+}
+.lab .late {
+  color: var(--color-danger);
+}
+.lab .rows li .muted {
+  display: block;
+}
+@media (min-width: 48rem) {
+  .lab .rows li .muted {
+    display: inline;
+  }
+  .lab .rows li {
+    min-height: 3.75rem;
+  }
+}

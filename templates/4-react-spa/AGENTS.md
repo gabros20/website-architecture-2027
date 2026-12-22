@@ -6,11 +6,11 @@ A React app behind a login. It talks to an API that already exists; this project
 
 | Path | What it is |
 | --- | --- |
-| `src/routes/` | One file per address (TanStack Router). `_staff.tsx` guards everything in `_staff/` |
+| `src/routes/` | One file per address (TanStack Router). `_staff.tsx` guards everything in `_staff/`. `index.tsx` explains the template: see "Start your own" |
 | `src/features/<name>/` | One feature: `api.ts` (its queries and changes), schemas and logic with tests, its components |
-| `src/lib/http.ts` | The one place that calls the API. Checks every answer against a schema |
+| `src/lib/http.ts` | The one place that calls the API. Checks every answer against a schema. `createHttp(send)` makes one with another source: a test, sample data |
 | `src/lib/` | Shared pieces: `Field`, the error, missing and waiting pages. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, 14 KB smaller, set up for the security policy |
-| `mock/api.ts` | A stand-in API in memory, for development and tests. Also the contract with the backend |
+| `mock/api.ts` | A stand-in API in memory, for development and tests. Also the contract with the backend. `mock/browser.ts` runs it inside the browser |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this app only) |
 | `tests/e2e/` | Browser tests. `pages.spec.ts` checks every page in `package.json` → `config.pages` |
 | `DESIGN.md` | Every design value. See the `brand` skill |
@@ -23,20 +23,36 @@ A React app behind a login. It talks to an API that already exists; this project
 4. **The browser is not a guard.** Hiding a button protects nothing. The API checks every request.
 5. **Logins stay in the API's httpOnly cookie.** Never put a token in `localStorage` or a `VITE_` variable: everything with that prefix is public.
 6. **Change the contract in `mock/api.ts` first**, then write the test, see it fail, then the code.
-7. A feature imports another feature only through its `api.ts` or its logic file.
-8. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`.
-9. Never edit generated files: `routeTree.gen.ts`, `tokens.css`, `vercel.json`, `wrangler.jsonc`, `public/_headers`, `deploy/Caddyfile`.
+7. **A change shows at once** and undoes only itself when the API refuses it. Copy `takeBack` in `features/loans/api.ts`, and catch the error of each `mutateAsync` call: the state of `useMutation` only knows the last one.
+8. A feature imports another feature only through its `api.ts` or its logic file.
+9. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`.
+10. Never edit generated files: `routeTree.gen.ts`, `tokens.css`, `vercel.json`, `wrangler.jsonc`, `public/_headers`, `deploy/Caddyfile`.
 
 ## Commands
 
 | | |
 | --- | --- |
-| `bun run dev` | The app with the stand-in API (password `toolshed`). With `API_URL` in `.env`: your API |
+| `bun run dev` | The app with the stand-in API (password `studio`). With `API_URL` in `.env`: your API |
 | `bun run check` | After every edit: types, lint, format, unit tests, generated files |
 | `bun run ci` | Before a push: check, build, weight limits, browser tests |
 | `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
 | `bun run format` | Fixes formatting |
 | `bun run generate` | After changing `DESIGN.md` or `config.hosting` |
+
+## Where the data comes from
+
+| Where | Data | What you set |
+| --- | --- | --- |
+| Your computer | The sample API, in the dev server | Nothing. `API_URL` in `.env` for a real one |
+| Tests | The sample API, new for every test | Nothing |
+| Preview or demo | The sample API, inside the browser. Each tab has its own data | `VITE_SAMPLE_DATA=true` for the build |
+| Live | Your API | See below |
+
+Never set `VITE_SAMPLE_DATA` for the live site: anyone can sign in to the sample. `CONTRACT_URL=https://… bun test contract` checks that your API gives the answers the schemas expect.
+
+## Start your own
+
+`bun run new react-spa <folder> --blank` in the collection leaves out the page that explains the template. By hand: delete `src/features/demo/`, `src/styles/explain.css`, `src/styles/demo.css` and `tests/e2e/demo.spec.ts`, remove both imports from `src/styles/index.css`, and let `src/routes/index.tsx` redirect to `/loans`.
 
 ## Connect a real API
 

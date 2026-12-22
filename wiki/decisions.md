@@ -70,3 +70,13 @@ updated: 2026-12-22
 
 2026-12-22. A test fails when the main thread works too long per frame on a processor slowed four times. Measured: shader 1.1 ms, 3D chair 3.2 ms, pinned section 1.5 ms, with limits of 4, 8 and 4. Test browsers have no graphics chip, so frame times there would be noise. The page shows those live instead, in the visitor's own browser. A frame counts as late against the screen's fastest steady pace. Against the median, a page that was slow on every frame reported itself as normal.
 **Changes if** the tests get a machine with a real graphics chip. Then dropped frames can have a limit too.
+
+## D14. The React app talks to its API with fetch and a schema
+
+2026-12-22. This template exists for an API somebody else may own, in any language. fetch with Zod Mini works with all of them and costs 5.6 KB. tRPC (10.5) and oRPC (11.7, both with a form check) need a TypeScript server in the same project, and Effect costs 52.7. Raw result in `bench/data-link/results.json`. Speed is not measured yet.
+The app gets its data through `createHttp(send)`, so a test, the sample API and the network are the same to it. `VITE_SAMPLE_DATA=true` puts the sample API into the build, for a preview without a backend.
+**Changes if** the server is ours and in TypeScript. That is `5-tanstack-start-fullstack`, which has a typed call built in.
+
+## D15. A change shows at once and undoes only itself
+
+2026-12-22. The first version of the pattern kept a copy of the whole list and put it back on an error. Two quick changes broke it: the first answer reloaded the list while the second was on its way, so its row jumped back, and one refusal undid both. The error of the first was lost too, because `useMutation` only reports the last call. Now a change marks one row, a refusal unmarks that row, the list reloads after the last answer, and each call catches its own error. A browser test covers it.

@@ -16,4 +16,4 @@ The look lives in `DESIGN.md`. Code only uses token names, so changing values th
 
 Designer's sizes: `[phone, desktop]` in `steps` and `spacing` are the values at 360 and 1440 px. Put the Figma frame's numbers there.
 
-Done when no placeholder name, colour or text is left: search the project for `House style` and for the name in its page titles (`Toolshed`, or the name of the template).
+Done when no placeholder name, colour or text is left: search the project for `House style` and for the name in its page titles (`Toolshed` and `Print studio`, or the name of the template).
