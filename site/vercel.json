@@ -18,7 +18,7 @@
     },
     {
       "source": "/astro",
-      "destination": "https://web-templates-astro.vercel.app",
+      "destination": "https://web-templates-astro.vercel.app/en/",
       "permanent": false
     },
     {

@@ -66,6 +66,7 @@ approved, run `pnpm i18n:lock content/.../en.json`. Stale translations warn on `
 
 **Add a navigation link.** One entry in `content/shared/nav.json` with a route key (`page:<key>` or `work:<id>`)
 and a label per language. The route map resolves the URL in each language; an unknown key fails the build.
+The footer (`footer.json`) also takes links to other sites: `url` with `https://` in place of `route`.
 
 **Photographs.** Use a `photograph` section with a manifest `media` id, optionally `pinned: true` for a print that opens over a short sticky passage.
 

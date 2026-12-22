@@ -14,7 +14,8 @@
     "check": "bun scripts/ci.ts --check",
     "ci": "bun scripts/ci.ts",
     "demos": "bun scripts/demos.ts",
-    "page": "bun scripts/page.ts"
+    "page": "bun scripts/page.ts",
+    "smoke": "bun scripts/smoke.ts"
   },
   "config": {
     "tokens": "public/index.html",
@@ -35,7 +36,7 @@
       "redirects": {
         "/single-html": "https://web-templates-single-html.vercel.app",
         "/vite": "https://web-templates-vite.vercel.app",
-        "/astro": "https://web-templates-astro.vercel.app",
+        "/astro": "https://web-templates-astro.vercel.app/en/",
         "/astro-react": "https://web-templates-astro-react.vercel.app",
         "/react-app": "https://web-templates-react-app.vercel.app",
         "/full-stack": "https://web-templates-full-stack.vercel.app",

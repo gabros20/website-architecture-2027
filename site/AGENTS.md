@@ -14,5 +14,6 @@ The index of the collection: what the six templates are, which one fits, and a w
 | `bun run demos` | A demo changed. `bun run demos astro --built` does one, without building it again |
 | `bun run generate` | After any edit of the page, a figure or a redirect |
 | `bun run check` | After every edit |
+| `bun run smoke` | After a deployment: follows every short address and checks what answers |
 
 The page links to short addresses only (`/astro`). The host forwards them, so a demo can move without a change to the page. The old addresses of the Astro demo, `/hu/` and `/en/`, are forwarded too. Pictures are files here, unlike in the template. Figures are never typed by hand.

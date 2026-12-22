@@ -4,7 +4,9 @@ import { Id, Localized, RouteKey } from './common.ts';
 const Link = z.object({ route: RouteKey, label: Localized }).strict();
 
 export const NavSchema = z.object({ items: z.array(Link) }).strict();
-export const FooterSchema = z.object({ note: Localized, links: z.array(Link) }).strict();
+/** A footer link leads to a page of this site (route) or to another site (url). */
+const Outside = z.object({ url: z.url({ protocol: /^https$/ }), label: Localized }).strict();
+export const FooterSchema = z.object({ note: Localized, links: z.array(z.union([Link, Outside])) }).strict();
 export const CtasSchema = z.object({
   items: z.array(z.object({ id: Id, heading: Localized, text: Localized, label: Localized, route: RouteKey }).strict()),
 }).strict();

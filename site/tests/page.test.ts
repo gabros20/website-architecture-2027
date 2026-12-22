@@ -61,7 +61,7 @@ test("every short address leads somewhere, and the old addresses of the Astro de
   const links = [...source.matchAll(/href="(\/[\w-]+)"/g)].map((m) => m[1]!);
   expect(new Set(links).size).toBe(6);
   for (const link of links) expect(moved[link]).toStartWith("https://");
-  for (const old of ["/hu", "/hu/*", "/en", "/en/*"]) expect(moved[old]).toStartWith(`${moved["/astro"]}/`);
+  for (const old of ["/hu", "/hu/*", "/en", "/en/*"]) expect(moved[old]).toStartWith(new URL(moved["/astro"]!).origin);
 });
 
 test("picks the smallest template for what you need", async () => {

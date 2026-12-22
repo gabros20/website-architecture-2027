@@ -38,6 +38,13 @@
         "hu": "Kapcsolat",
         "en": "Contact"
       }
+    },
+    {
+      "url": "https://website-architecture-2027.vercel.app",
+      "label": {
+        "hu": "Mind a hat sablon",
+        "en": "All six templates"
+      }
     }
   ]
 }

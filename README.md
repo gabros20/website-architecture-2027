@@ -6,6 +6,8 @@
 
 Six starting points for the web, from one HTML file to a full-stack app. Each folder in [`templates/`](templates/) is complete on its own: copy it, give it to a coding agent, build the product. We improve the templates here, once, and every new project starts from the latest version.
 
+**See them live:** [website-architecture-2027.vercel.app](https://website-architecture-2027.vercel.app) shows all six and helps to choose one.
+
 ## Pick one
 
 Ask from the top. The first yes decides.

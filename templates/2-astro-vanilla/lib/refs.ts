@@ -64,7 +64,7 @@ export function checkRefs(content: Content, routes: RouteMap): Issue[] {
 
   const links: Array<{ file: string; route: string }> = [
     ...content.nav.items.map((i) => ({ file: 'content/shared/nav.json', route: i.route })),
-    ...content.footer.links.map((i) => ({ file: 'content/shared/footer.json', route: i.route })),
+    ...content.footer.links.flatMap((i) => ('route' in i ? [{ file: 'content/shared/footer.json', route: i.route }] : [])),
     ...content.ctas.items.map((i) => ({ file: 'content/shared/ctas.json', route: i.route })),
   ];
   for (const { file, route } of links) {

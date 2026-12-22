@@ -250,6 +250,9 @@ function Home() {
           <div className="command">
             <code>bun run new react-spa my-app --blank</code>
           </div>
+          <p className="small" style={{ marginTop: "var(--space-4)" }}>
+            <a href="https://website-architecture-2027.vercel.app">See all six templates</a>
+          </p>
         </section>
       </main>
       <footer className="page section small muted">
