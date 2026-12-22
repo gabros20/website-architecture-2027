@@ -6,8 +6,7 @@ const port = Number(process.env.PORT ?? pkg.config.port);
 // Chromium on a phone and a desktop runs every time. BROWSERS=all adds Safari and Firefox: before a release.
 const all = process.env.BROWSERS === "all";
 // Playwright's own Chromium is a large download. Without it, the tests use the Google Chrome on this computer.
-const own = !!process.env.CI || existsSync(chromium.executablePath());
-const channel = own ? undefined : "chrome";
+const channel = existsSync(chromium.executablePath()) ? undefined : "chrome";
 
 export default defineConfig({
   testDir: "tests/e2e",

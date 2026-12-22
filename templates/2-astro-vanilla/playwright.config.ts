@@ -16,7 +16,7 @@ const reuse = !process.env.CI && !process.env.FIXTURE;
 // The Chromium-only SwiftShader flags are dropped for these engines.
 const ENGINE_SPECS = /(focus)\.spec\.ts$/;
 const engines = ([['firefox', 'Desktop Firefox'], ['webkit', 'Desktop Safari']] as const).flatMap(([name, device]) => [
-  { name: `${name}-site`, testDir: 'tests/e2e', testMatch: ENGINE_SPECS, use: { ...devices[device], channel: undefined, launchOptions: {}, baseURL: SITE } },
+  { name: `${name}-site`, testDir: 'tests/e2e', testMatch: ENGINE_SPECS, use: { ...devices[device], launchOptions: {}, baseURL: SITE } },
   { name: `${name}-kit`, testDir: 'tests/boundary', testMatch: ENGINE_SPECS, use: { ...devices[device], channel: undefined, launchOptions: {}, baseURL: KIT } },
 ]);
 
@@ -24,7 +24,7 @@ const engines = ([['firefox', 'Desktop Firefox'], ['webkit', 'Desktop Safari']] 
 const busy = (loadavg()[0] ?? 0) > availableParallelism() * 1.5;
 
 // Playwright's own Chromium is a large download. Without it, the tests use the Google Chrome on this computer.
-const own = !!process.env.CI || existsSync(chromium.executablePath());
+const channel = existsSync(chromium.executablePath()) ? undefined : 'chrome';
 
 export default defineConfig({
   ...(busy && { workers: 2 }),
@@ -33,7 +33,6 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     ...devices['Desktop Chrome'],
-    channel: own ? undefined : 'chrome',
     // WebGL in headless Chromium runs on SwiftShader
     launchOptions: { args: ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'] },
   },
@@ -42,14 +41,14 @@ export default defineConfig({
     { command: `node scripts/serve.ts . ${KIT_PORT}`, url: `${KIT}/tests/boundary/standalone.html`, reuseExistingServer: reuse },
   ],
   projects: [
-    { name: 'site', testDir: 'tests/e2e', use: { baseURL: SITE } },
-    { name: 'boundary', testDir: 'tests/boundary', use: { baseURL: KIT } },
+    { name: 'site', testDir: 'tests/e2e', use: { baseURL: SITE, channel } },
+    { name: 'boundary', testDir: 'tests/boundary', use: { baseURL: KIT, channel } },
     {
       name: 'shots',
       testDir: 'tests/shots',
       // SwiftShader cannot capture the full 10,296px home in one surface. These
       // static poster baselines need no GPU. Behaviour tests still run WebGL.
-      use: { baseURL: SITE, reducedMotion: 'reduce', launchOptions: { args: ['--disable-gpu'] } },
+      use: { baseURL: SITE, channel, reducedMotion: 'reduce', launchOptions: { args: ['--disable-gpu'] } },
       expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
     },
     ...engines,
