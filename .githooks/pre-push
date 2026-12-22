@@ -3,13 +3,12 @@
 # branches push freely. Skipping it (git push --no-verify) is a deliberate decision, never a habit.
 top="$(git rev-parse --show-toplevel)"; cd "$top" || exit 1
 PATH="$top/node_modules/.bin:$PATH"
+# Git points its own variables at this repository, which would confuse git inside the clean copy.
+unset $(git rev-parse --local-env-vars)
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$remote_ref" = "refs/heads/main" ] || continue
   [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
-  if [ "$local_sha" != "$(git rev-parse HEAD)" ] || [ -n "$(git status --porcelain)" ]; then
-    echo "pre-push: main gets only what was tested. Check out the commit you push and commit or stash every change." >&2
-    exit 1
-  fi
-  bun scripts/gate.ts "$remote_sha" || exit 1
+  # A clean copy of the pushed commit is tested, so unfinished work in this folder cannot change the result.
+  bun scripts/gate.ts "$remote_sha" "--commit=$local_sha" || exit 1
 done
 exit 0

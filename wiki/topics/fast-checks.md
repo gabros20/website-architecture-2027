@@ -39,3 +39,6 @@ review: 2027-06-22
 
 - A team went from 40 to 2 minutes with faster machines, small clones and a cache from main (S2, reported).
 - Useful targets: setup under 15 s, half of all pull requests under 1 minute, 95% under 2 (S1, reported).
+- **A step that reads another step's report must wait for it.** `facts` ran beside `budgets` and passed with the report of an earlier run. It failed only once that old file was deleted (2026-12-22).
+- **The gate tests a clean copy of the pushed commit** (`git worktree`, packages as copy-on-write clones). Work can go on during a push, and unfinished files cannot change the result.
+- **A busy machine fails animation tests.** With other programs at a load of 74 on 11 cores, 4 of 334 tests timed out. The same tests passed with two workers, so the site tests use two when the load is high.

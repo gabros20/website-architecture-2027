@@ -1,6 +1,7 @@
 // Browser tests run against the built output (dist/) served like the host serves it; they never build.
 // Projects: site (behaviour on dist/), boundary (the kit without Astro), shots (visual baselines, reviewed by a person),
 // and firefox-*/webkit-* (cross-engine checks, pnpm test:engines; needs `playwright install firefox webkit`).
+import { availableParallelism, loadavg } from 'node:os';
 import { defineConfig, devices } from '@playwright/test';
 
 // Ports can be moved (the fixture suite runs copies of the project side by side with a dev server).
@@ -18,7 +19,11 @@ const engines = ([['firefox', 'Desktop Firefox'], ['webkit', 'Desktop Safari']] 
   { name: `${name}-kit`, testDir: 'tests/boundary', testMatch: ENGINE_SPECS, use: { ...devices[device], launchOptions: {}, baseURL: KIT } },
 ]);
 
+// Animation tests time out when other programs already use every core. Then two at a time.
+const busy = (loadavg()[0] ?? 0) > availableParallelism() * 1.5;
+
 export default defineConfig({
+  ...(busy && { workers: 2 }),
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',

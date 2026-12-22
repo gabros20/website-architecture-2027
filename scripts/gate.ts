@@ -1,23 +1,47 @@
-// bun run gate [base] [--all]: what must pass before a push reaches main.
+// bun run gate [base] [--all] [--commit=<sha>]: what must pass before a push reaches main.
+// With --commit it tests a clean copy of that commit in the temp folder, so work can go on while a push runs.
 // 1. The repo check. 2. The CI of every template the push touches: light ones side by side, then the ones that
 // measure speed, each alone. A push that touches no template runs only the repo check.
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { affected, changed, root, run, templates } from './lib.ts';
 
 const all = process.argv.includes('--all');
 const base = process.argv.slice(2).find((a) => !a.startsWith('-'));
-const todo = all ? templates : affected(changed(base ?? 'origin/main'));
+const commit = process.argv.find((a) => a.startsWith('--commit='))?.slice(9);
+const todo = all ? templates : affected(changed(base ?? 'origin/main', commit));
 
 const start = performance.now();
-if (!(await run('repo check', 'bun scripts/check.ts'))) process.exit(1);
+const copy = commit && join(tmpdir(), `gate-${commit.slice(0, 12)}-${process.pid}`);
+const at = copy ?? root;
+if (copy) {
+  const made = Bun.spawnSync(['git', 'worktree', 'add', '--detach', '--quiet', copy, commit], { cwd: root, stderr: 'inherit' });
+  if (made.exitCode !== 0) process.exit(1);
+  const remove = () => Bun.spawnSync(['git', 'worktree', 'remove', '--force', copy], { cwd: root });
+  process.on('exit', remove);
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.exit(1));
+  symlinkSync(join(root, 'node_modules'), join(copy, 'node_modules'));
+  // The site tests reuse a server that is already open. Other ports keep them off the one you are working with.
+  process.env.SITE_PORT ??= '4499';
+  process.env.KIT_PORT ??= '4498';
+}
+
+if (!(await run('repo check', 'bun scripts/check.ts', at))) process.exit(1);
 console.log(todo.length ? `templates to test: ${todo.map((t) => t.id).join(', ')}` : 'no template changed');
 
-// Packages are deleted now and then to free the disk. The lockfile brings the same ones back.
-for (const t of todo)
-  if (!existsSync(join(root, 'templates', t.id, 'node_modules')) && !(await run(`${t.id} setup`, t.setup, `templates/${t.id}`))) process.exit(1);
+// Packages come from the working copy when it has the same lockfile, as copy-on-write clones. Otherwise from the lockfile.
+async function packages(t: (typeof todo)[number]): Promise<boolean> {
+  const to = join(at, 'templates', t.id), from = join(root, 'templates', t.id);
+  if (existsSync(join(to, 'node_modules'))) return true;
+  const lock = existsSync(join(to, 'pnpm-lock.yaml')) ? 'pnpm-lock.yaml' : 'bun.lock';
+  const same = existsSync(join(from, 'node_modules')) && existsSync(join(from, lock)) && readFileSync(join(from, lock)).equals(readFileSync(join(to, lock)));
+  if (same && Bun.spawnSync(['cp', '-cR', join(from, 'node_modules'), join(to, 'node_modules')]).exitCode === 0) return true;
+  return run(`${t.id} setup`, t.setup, to);
+}
+if (!(await Promise.all(todo.map(packages))).every(Boolean)) process.exit(1);
 
-const ci = (t: (typeof todo)[number]) => run(`${t.id} ci`, t.ci, `templates/${t.id}`);
+const ci = (t: (typeof todo)[number]) => run(`${t.id} ci`, t.ci, join(at, 'templates', t.id));
 const light = await Promise.all(todo.filter((t) => !t.alone).map(ci));
 let ok = light.every(Boolean);
 for (const t of todo.filter((t) => t.alone)) ok = (await ci(t)) && ok;
