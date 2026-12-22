@@ -1,4 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { loadContentOrThrow } from '../../lib/content.ts';
 import { buildRoutes } from '../../lib/routes.ts';
 
@@ -13,8 +14,12 @@ export function heavyAssets(): Record<string, string> {
 }
 
 export const byTemplate = (template: string) => routes.entries.filter((e) => e.template === template);
+/** The work whose text has a scene behind a button: the scene tests need one. */
+const withScene = content.works.find((w) => Object.values(w.prose).some((p) => readFileSync(join(content.root, p.file), 'utf8').includes('<Scene ')));
 export const sample = (template: string, locale = 'hu') => byTemplate(template).find((e) => e.locale === locale &&
-  (template !== 'content' || e.key === 'page:work') && (template !== 'case-study' || e.key === 'work:astro'))!; // rung 2 carries the interaction-tier scene
+  (template !== 'content' || e.key === 'page:work') && (template !== 'case-study' || !withScene || e.id === withScene.id))!;
+/** Whether the home page has a section of this type: some checks look at one. */
+export const homeHas = (type: string) => content.pages.find((p) => p.key === 'home')!.locales.hu.sections.some((s) => s.type === type);
 
 /** Waits until every finite animation on the page (entrances, reveals) has finished, e.g. before measuring contrast. */
 export async function motionSettled(page: import('@playwright/test').Page) {

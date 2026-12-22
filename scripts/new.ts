@@ -31,6 +31,7 @@ if (blank) {
   const over = join(root, 'shared/blank', t.id);
   for (const f of new Bun.Glob('**/*').scanSync({ cwd: over, dot: true })) {
     const to = join(target, f);
+    if (/\.(png|jpe?g|webp|avif|woff2|glb)$/.test(f)) { await Bun.write(to, Bun.file(join(over, f))); continue; }
     let text = await Bun.file(join(over, f)).text();
     // A single-file page keeps its own head with the tokens. Only what follows this marker is replaced.
     const marker = '/* This page */';
@@ -39,6 +40,14 @@ if (blank) {
       text = head.replace(/(<title>|:title" content=")[^<"]*/g, '$1Your page').replace(/(description" content=")[^"]*/g, '$1One sentence that says what this page is for and who it is for. Search engines show it.') + text;
     }
     await Bun.write(to, text);
+  }
+  // A script that runs a file of the demo has nothing left to run.
+  const pkgFile = join(target, 'package.json');
+  if (existsSync(pkgFile)) {
+    const pkg = await Bun.file(pkgFile).json();
+    const gone = Object.keys(pkg.scripts ?? {}).filter((k) => t.demo!.some((d) => String(pkg.scripts[k]).includes(` ${d}/`)));
+    for (const k of gone) delete pkg.scripts[k];
+    if (gone.length) await Bun.write(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
   }
   // The security policy of a single-file page allows its script by hash, so it follows the new script.
   if (existsSync(join(target, 'scripts/hosting.ts'))) Bun.spawnSync([process.execPath, 'scripts/hosting.ts'], { cwd: target });

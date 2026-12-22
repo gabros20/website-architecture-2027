@@ -5,10 +5,10 @@
 # Open: a collection over content/works/<id>/<locale>.mdx (folder per work) needs view.node and a filename
 # template; decide and test it during the editor trial (spec: "Verify before launch").
 content:
-  - name: forma-hu
-    label: "Case study: Forma (Hungarian)"
+  - name: astro-hu
+    label: "Rung: Vanilla + Astro (Hungarian)"
     type: file
-    path: content/works/forma/hu.mdx
+    path: content/works/astro/hu.mdx
     format: yaml-frontmatter
     fields:
       - { name: slug, label: Slug, type: string, required: true, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
@@ -18,10 +18,10 @@ content:
         label: Search
         type: object
         fields: [{ name: description, label: Description, type: text, required: true }]
-  - name: forma-en
-    label: "Case study: Forma (English)"
+  - name: astro-en
+    label: "Rung: Vanilla + Astro (English)"
     type: file
-    path: content/works/forma/en.mdx
+    path: content/works/astro/en.mdx
     format: yaml-frontmatter
     fields:
       - { name: slug, label: Slug, type: string, required: true, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }

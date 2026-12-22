@@ -5,8 +5,10 @@ import Base from '../layouts/Base.astro';
 import Sections from '../components/Sections.astro';
 import WorkCard from '../components/WorkCard.astro';
 import MediaImage from '../components/MediaImage.astro';
-import { content, includeDrafts } from '../lib/site.ts';
+import { content, includeDrafts, routes } from '../lib/site.ts';
 import type { Section } from '../../schema/page.ts';
+import { checkRefs } from '../../lib/refs.ts';
+import { factUses, findFact } from '../../lib/facts.ts';
 
 export function getStaticPaths() {
   return import.meta.env.DEV || import.meta.env.PUBLIC_PREVIEW === '1' ? [{ params: { specimen: '_specimen' } }] : [];
@@ -71,31 +73,38 @@ const stress: Section[] = [
     { title: 'Keretrendszer-alkalmazás', text: 'Kliensoldali útválasztás és állapot egy bejelentkezés mögötti alkalmazáshoz.', figure: 'Legalább a keretrendszer, minden képernyőn', value: 58, open: true },
     { title: 'Teljes keretrendszer', text: 'Kérésenkénti szerveroldali renderelés, fiókok, adatbázis.', figure: '114 KB a Next.js-próbánk minden oldalán', value: 114 },
   ], caption: 'Minden kő piros része az a keretrendszer-JavaScript, amelyet a látogató alapból letölt. Az első háromnak nincs ilyen.', alt: 'Hat papírfehér lépőkő emelkedik balról jobbra; a negyediktől piros tömb ül rajtuk, a hatodikon a legmagasabb.', more: { route: 'page:work', label: 'A teljes létra' } },
-  { id: 'cta', type: 'cta', cta: content.ctas.items[0].id },
+  ...content.ctas.items.slice(0, 1).map((c): Section => ({ id: 'cta', type: 'cta', cta: c.id })),
   { id: 'contact', type: 'contact', heading: 'Kapcsolat cím nélkül', paragraphs: [], email: 'hello@starter.example' },
 ];
+// A section that names a picture, a fact or a page this project doesn't have is left out.
+const shown = stress.filter((s) => {
+  const only = { ...content, pages: [{ key: '_specimen', locales: { hu: { file: '_specimen', slug: '', title: '', seo: { description: '' }, sections: [s] } } }] };
+  return !checkRefs(only, routes).some((i) => i.file === '_specimen') && factUses(only).every((u) => findFact(content, u.id));
+});
+const crops = [content.media.items[0], content.media.items.at(-1)!].filter((m) => m?.kind === 'image');
 ---
 <Base locale="hu" title="Specimen" description="Fejlesztői mintaoldal: minden szekció terheléses tartalommal, minden témában." noindex>
   <section class="page section stack">
     <h1>Specimen</h1>
     <p>Inline sorozatok, ahol egy elveszett szóköz látszana: egy <a href="#x">link a mondatban</a>, <em>kiemelés</em> és <strong>erős kiemelés</strong> egymás után, <a href="#y">két</a> <a href="#z">link</a> egymás mellett.</p>
-    <p class="muted">Fotó: Paperweight · 2026. december 17.</p>
+    <p class="muted">Fotó: {content.site.name.hu} · 2026. december 17.</p>
     <p><span class="eyebrow">Év</span> 2026 <span class="eyebrow">Szolgáltatások</span> Arculat, Weboldal</p>
   </section>
 
   {themes.map((theme) => (
     <div data-theme={theme} class="specimen-theme">
       <p class="page eyebrow">Téma: {theme}</p>
-      <Sections sections={stress} locale="hu" />
-      <section class="page section">
-        <div class="narrow"><WorkCard work={work} locale="hu" /></div>
-      </section>
+      <Sections sections={shown} locale="hu" />
+      {work && (
+        <section class="page section">
+          <div class="narrow"><WorkCard work={work} locale="hu" /></div>
+        </section>
+      )}
     </div>
   ))}
 
   <section class="page section crops">
-    <MediaImage id="poster-wall" locale="hu" class="crop-tall" loading="eager" widths={[480]} sizes="12rem" />
-    <MediaImage id="chair-catalogue" locale="hu" class="crop-wide" loading="eager" widths={[800]} sizes="40rem" />
+    {crops.map((m, i) => <MediaImage id={m.id} locale="hu" class={i ? 'crop-wide' : 'crop-tall'} loading="eager" widths={[i ? 800 : 480]} sizes={i ? '40rem' : '12rem'} />)}
   </section>
 </Base>
 

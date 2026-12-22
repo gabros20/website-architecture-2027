@@ -1,0 +1,22 @@
+{
+  "note": {
+    "hu": "A webhelyed. Egy mondat arról, kié és mire való.",
+    "en": "Your site. One sentence about whose it is and what it is for."
+  },
+  "links": [
+    {
+      "route": "page:work",
+      "label": {
+        "hu": "Munkák",
+        "en": "Work"
+      }
+    },
+    {
+      "route": "page:contact",
+      "label": {
+        "hu": "Kapcsolat",
+        "en": "Contact"
+      }
+    }
+  ]
+}

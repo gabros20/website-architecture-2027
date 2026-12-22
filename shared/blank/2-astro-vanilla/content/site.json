@@ -1,0 +1,39 @@
+{
+  "name": {
+    "hu": "A webhelyed",
+    "en": "Your site"
+  },
+  "origin": "https://your-site.example",
+  "locales": [
+    "hu",
+    "en"
+  ],
+  "defaultLocale": "hu",
+  "sourceLocale": "hu",
+  "localeNames": {
+    "hu": "Magyar",
+    "en": "English"
+  },
+  "trailingSlash": "always",
+  "segments": {
+    "work": {
+      "hu": "munkak",
+      "en": "work"
+    }
+  },
+  "requiredPages": [
+    "home",
+    "work",
+    "contact"
+  ],
+  "motion": {
+    "arrival": "leave-enter"
+  },
+  "templates": {
+    "page:home": "home",
+    "page:work": "content",
+    "page:contact": "contact",
+    "work": "case-study",
+    "404": "contact"
+  }
+}

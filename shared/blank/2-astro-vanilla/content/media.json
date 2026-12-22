@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "id": "placeholder",
+      "key": "originals/357eca2778b2/placeholder.png",
+      "kind": "image",
+      "width": 2000,
+      "height": 1250,
+      "focal": [
+        0.65,
+        0.45
+      ],
+      "alt": {
+        "hu": "Helykitöltő kép: egy kör és egy téglalap, szürkében.",
+        "en": "A placeholder picture: a circle and a rectangle in grey."
+      }
+    }
+  ]
+}

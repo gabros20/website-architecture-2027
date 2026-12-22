@@ -54,7 +54,7 @@ async function blank(t: (typeof todo)[number]): Promise<boolean> {
 }
 
 const ci = (t: (typeof todo)[number]) => run(`${t.id} ci`, t.ci, join(at, 'templates', t.id));
-const light = await Promise.all(todo.filter((t) => !t.alone).flatMap((t) => [ci(t), blank(t)]));
+const light = await Promise.all(todo.flatMap((t) => (t.alone ? [blank(t)] : [ci(t), blank(t)])));
 let ok = light.every(Boolean);
 for (const t of todo.filter((t) => t.alone)) ok = (await ci(t)) && ok;
 

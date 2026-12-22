@@ -24,9 +24,9 @@ Ask from the top. The first yes decides.
 ## Start a project
 
 ```bash
-bun install                                      # once, in this repo
+npx bun@1.5.0 install                            # once, in this repo; an older Bun can't read the lockfile
 bun run new 2-astro-vanilla ~/Projects/my-site   # copies the template, starts a fresh git history
-# --blank starts without the demo page (not yet for 2)
+# --blank starts without the demo page
 ```
 
 ## What is where
@@ -45,4 +45,4 @@ bun run new 2-astro-vanilla ~/Projects/my-site   # copies the template, starts a
 
 ## Versions
 
-A template has its own version in `templates.json` and a git tag, such as `2-astro-vanilla@1.1.0`. A push to `main` runs the full CI of every template it touches and is refused if anything fails.
+A template has its own version in `templates.json` and a git tag, such as `2-astro-vanilla@1.2.0`. A push to `main` runs the full CI of every template it touches and is refused if anything fails.

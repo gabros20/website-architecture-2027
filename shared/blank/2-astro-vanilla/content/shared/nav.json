@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "route": "page:work",
+      "label": {
+        "hu": "Munkák",
+        "en": "Work"
+      }
+    },
+    {
+      "route": "page:contact",
+      "label": {
+        "hu": "Kapcsolat",
+        "en": "Contact"
+      }
+    }
+  ]
+}

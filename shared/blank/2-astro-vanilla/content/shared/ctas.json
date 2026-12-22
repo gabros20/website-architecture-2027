@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "id": "start-project",
+      "heading": {
+        "hu": "Írj nekünk.",
+        "en": "Write to us."
+      },
+      "text": {
+        "hu": "Egy mondat arról, mi történik, miután írtak.",
+        "en": "One sentence about what happens after they write."
+      },
+      "label": {
+        "hu": "Kapcsolat",
+        "en": "Contact"
+      },
+      "route": "page:contact"
+    }
+  ]
+}

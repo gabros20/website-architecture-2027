@@ -1,0 +1,28 @@
+{
+  "slug": "",
+  "title": "Kezdőlap",
+  "seo": {
+    "description": "Egy mondat arról, mire való ez a webhely és kinek szól. A keresők ezt mutatják a találatok között."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "id": "hero",
+      "heading": "Mondd el, mi ez",
+      "lede": "Egy-két mondat arról, mit kap itt a látogató, és mit tegyen először."
+    },
+    {
+      "type": "text",
+      "id": "about",
+      "heading": "Az első szekció",
+      "paragraphs": [
+        "Ezt a szöveget a content/pages/home/hu.json fájlban írod át. Az angol párja mellette van, az en.json fájlban.",
+        "A többi szekciótípust az AGENTS.md sorolja fel."
+      ],
+      "more": {
+        "route": "page:work",
+        "label": "A munkák"
+      }
+    }
+  ]
+}

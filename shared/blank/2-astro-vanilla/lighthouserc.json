@@ -1,0 +1,97 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "node scripts/serve.ts dist 4400",
+      "startServerReadyPattern": "serving",
+      "url": [
+        "http://127.0.0.1:4400/hu/",
+        "http://127.0.0.1:4400/hu/munkak/",
+        "http://127.0.0.1:4400/hu/munkak/pelda/",
+        "http://127.0.0.1:4400/hu/kapcsolat/",
+        "http://127.0.0.1:4400/en/"
+      ],
+      "numberOfRuns": 5,
+      "settings": {
+        "preset": "perf",
+        "formFactor": "mobile",
+        "throttlingMethod": "simulate",
+        "onlyCategories": [
+          "performance",
+          "accessibility",
+          "seo",
+          "best-practices"
+        ]
+      }
+    },
+    "assert": {
+      "assertMatrix": [
+        {
+          "matchingUrlPattern": ".*",
+          "assertions": {
+            "categories:accessibility": [
+              "error",
+              {
+                "minScore": 1
+              }
+            ],
+            "categories:seo": [
+              "error",
+              {
+                "minScore": 0.95
+              }
+            ],
+            "largest-contentful-paint": [
+              "error",
+              {
+                "maxNumericValue": 2000,
+                "aggregationMethod": "median"
+              }
+            ],
+            "total-blocking-time": [
+              "error",
+              {
+                "maxNumericValue": 150,
+                "aggregationMethod": "median"
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "maxNumericValue": 0.05,
+                "aggregationMethod": "median"
+              }
+            ]
+          }
+        },
+        {
+          "matchingUrlPattern": "/(hu|en)/$",
+          "assertions": {
+            "categories:performance": [
+              "error",
+              {
+                "minScore": 0.9,
+                "aggregationMethod": "median"
+              }
+            ]
+          }
+        },
+        {
+          "matchingUrlPattern": "/(munkak|work|kapcsolat|contact)/",
+          "assertions": {
+            "categories:performance": [
+              "error",
+              {
+                "minScore": 0.95,
+                "aggregationMethod": "median"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": ".lighthouseci"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Vanilla + Astro
 
-Stone 2 of the [template collection](../../README.md). For websites with many pages of the same kind, several languages, and content that agents and people edit as files. Visitors get plain HTML, CSS and JavaScript; Astro is only the build step. The demo content is a fictional brand, "Paperweight".
+Stone 2 of the [template collection](../../README.md). For websites with many pages of the same kind, several languages, and content that agents and people edit as files. Visitors get plain HTML, CSS and JavaScript; Astro is only the build step. The demo content explains the template itself, under the name "Paperweight". `bun run new 2-astro-vanilla my-site --blank` in the collection leaves it out and starts with three short pages and one example work.
 
 **Live demo:** https://web-templates-astro.vercel.app
 

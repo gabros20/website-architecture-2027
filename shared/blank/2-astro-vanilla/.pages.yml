@@ -1,0 +1,43 @@
+# Pages CMS (self-hosted): forms over the same files in content/. Saves are commits on a content branch.
+# Checked against the Pages CMS config schema (content[].type file|collection, format json|yaml-frontmatter)
+# on 17 Dec 2026. The form editor may touch frontmatter and JSON fields; MDX bodies stay with agents and
+# developers (MDX runs code at build time), so no body field is defined for case studies.
+# Open: a collection over content/works/<id>/<locale>.mdx (folder per work) needs view.node and a filename
+# template; decide and test it during the editor trial (spec: "Verify before launch").
+content:
+  - name: example-hu
+    label: "Case study: Example (Hungarian)"
+    type: file
+    path: content/works/example/hu.mdx
+    format: yaml-frontmatter
+    fields:
+      - { name: slug, label: Slug, type: string, required: true, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
+      - { name: title, label: Title, type: string, required: true }
+      - { name: summary, label: Summary, type: text, required: true }
+      - name: seo
+        label: Search
+        type: object
+        fields: [{ name: description, label: Description, type: text, required: true }]
+  - name: example-en
+    label: "Case study: Example (English)"
+    type: file
+    path: content/works/example/en.mdx
+    format: yaml-frontmatter
+    fields:
+      - { name: slug, label: Slug, type: string, required: true, pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }
+      - { name: title, label: Title, type: string, required: true }
+      - { name: summary, label: Summary, type: text, required: true }
+      - name: seo
+        label: Search
+        type: object
+        fields: [{ name: description, label: Description, type: text, required: true }]
+  - name: strings-hu
+    label: Interface strings (Hungarian)
+    type: file
+    path: content/i18n/hu.json
+    format: json
+  - name: strings-en
+    label: Interface strings (English)
+    type: file
+    path: content/i18n/en.json
+    format: json

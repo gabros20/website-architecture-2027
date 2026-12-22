@@ -29,7 +29,7 @@ Ask from the top. The first yes decides.
 
 ```bash
 gh repo clone gabros20/website-architecture-2027 ~/.cache/web-templates -- --depth 1   # later: git -C ~/.cache/web-templates pull
-cd ~/.cache/web-templates && bun install
+cd ~/.cache/web-templates && npx bun@1.5.0 install
 bun run new <template> <new folder> --blank   # without --blank the page that explains the template comes along
 ```
 

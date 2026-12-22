@@ -1,7 +1,7 @@
 // The fixture suite (spec section 14): each case breaks a copy of the project in one small way and names the
 // command that must catch it and the message it must print. A check that never fails proves nothing.
 // Run: pnpm test:fixtures [case-name…]
-import { readFileSync, writeFileSync, cpSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync, cpSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 
 export type Case = {
@@ -27,14 +27,19 @@ const replace = (dir: string, f: string, from: string | RegExp, to: string) => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- fixtures poke at arbitrary JSON
 const json = (dir: string, f: string, fn: (d: any) => void) => { const d = JSON.parse(read(dir, f)); fn(d); write(dir, f, JSON.stringify(d, null, 2)); };
 
-const HU = 'content/works/astro/hu.mdx';
-/** A drafted copy of rung 2: every real rung is linked from the home page, so a draft of one would break the build. */
+/** The work the cases break: the one whose text has a scene. Ids and wording come from the content, so a project can change both. */
+const WORK = readdirSync('content/works').map((id) => `content/works/${id}`)
+  .find((dir) => existsSync(`${dir}/hu.mdx`) && readFileSync(`${dir}/hu.mdx`, 'utf8').includes('<Scene '))!;
+const HU = `${WORK}/hu.mdx`;
+/** The body of a text file, after its frontmatter. */
+const inBody = (pattern: string) => new RegExp(`(\\n---\\n[\\s\\S]*?)${pattern}`);
+/** A drafted copy of that work: other pages can link to the original, so a draft of it would break the build. */
 const draftCopy = (d: string) => {
-  cpSync(join(d, 'content/works/astro'), join(d, 'content/works/piszkozat'), { recursive: true });
+  cpSync(join(d, WORK), join(d, 'content/works/piszkozat'), { recursive: true });
   // By frontmatter key, not by wording: the copy and its quoting change (i18n:lock rewrites the frontmatter).
   replace(d, 'content/works/piszkozat/hu.mdx', /^slug: .*$/m, 'slug: piszkozat');
   replace(d, 'content/works/piszkozat/en.mdx', /^slug: .*$/m, 'slug: draft-copy');
-  for (const f of ['hu', 'en']) replace(d, `content/works/piszkozat/${f}.mdx`, /^title: .*$/m, 'title: Piszkozat fok');
+  for (const f of ['hu', 'en']) replace(d, `content/works/piszkozat/${f}.mdx`, /^title: .*$/m, 'title: Piszkozat');
   json(d, 'content/works/piszkozat/meta.json', (m) => (m.status = 'draft'));
 };
 const BUILD = 'node scripts/tokens.ts && astro build';
@@ -58,25 +63,32 @@ export const cases: Case[] = [
     name: 'duplicate-slug',
     why: 'Two case studies with one Hungarian slug → slug error naming both files',
     apply: (d) => {
-      cpSync(join(d, 'content/works/astro'), join(d, 'content/works/kopia'), { recursive: true });
-      replace(d, 'content/works/kopia/en.mdx', 'slug: vanilla-and-astro', 'slug: vanilla-copy');
+      cpSync(join(d, WORK), join(d, 'content/works/kopia'), { recursive: true });
+      replace(d, 'content/works/kopia/en.mdx', /^slug: .*$/m, 'slug: a-copy');
     },
     cmd: 'node scripts/check-content.ts',
-    output: [/content\/works\/(astro|kopia)\/hu\.mdx: duplicate slug in hu: same URL as content\/works\/(astro|kopia)\/hu\.mdx/],
+    output: [/content\/works\/[a-z0-9-]+\/hu\.mdx: duplicate slug in hu: same URL as content\/works\/[a-z0-9-]+\/hu\.mdx/],
   },
   {
     name: 'slug-with-dots',
     why: 'Slug with a slash or ".." → slug error naming the file',
-    apply: (d) => replace(d, HU, 'slug: vanilla-es-astro', 'slug: "../astro"'),
+    apply: (d) => replace(d, HU, /^slug: .*$/m, 'slug: "../masik"'),
     cmd: 'node scripts/check-content.ts',
-    output: [/content\/works\/astro\/hu\.mdx.*slug/],
+    output: [/content\/works\/[a-z0-9-]+\/hu\.mdx.*slug/],
   },
   {
     name: 'broken-media-id',
     why: 'Unknown media id in a case study → unresolved media id, naming the file and line',
-    apply: (d) => replace(d, HU, /"paper-stack"/, '"nincs-ilyen-kep"'),
+    apply: (d) => replace(d, HU, / media="[^"]+"/, ' media="nincs-ilyen-kep"'),
     cmd: 'node scripts/lint-content.ts',
-    output: [/content\/works\/astro\/hu\.mdx:\d+ +unresolved media id "nincs-ilyen-kep"/],
+    output: [/content\/works\/[a-z0-9-]+\/hu\.mdx:\d+ +unresolved media id "nincs-ilyen-kep"/],
+  },
+  {
+    name: 'broken-gallery-media',
+    why: 'Unknown media id in a gallery section → unresolved media id, naming the page and the section',
+    apply: (d) => json(d, 'content/pages/home/hu.json', (p) => p.sections.push({ type: 'gallery', id: 'kepek', media: ['nincs-ilyen-kep', 'nincs-masik', 'nincs-harmadik'] })),
+    cmd: 'node scripts/check-content.ts',
+    output: [/content\/pages\/home\/hu\.json: section "kepek": unresolved media id "nincs-ilyen-kep"/],
   },
   {
     name: 'section-order',
@@ -88,14 +100,14 @@ export const cases: Case[] = [
   {
     name: 'stale-translation-release',
     why: 'Source changed after i18n:lock → stale translation fails in release mode',
-    apply: (d) => replace(d, 'content/pages/home/hu.json', 'Hat lépőkő', 'Hét lépőkő'),
+    apply: (d) => json(d, 'content/pages/home/hu.json', (p) => { p.title += ' (új)'; }),
     cmd: 'node scripts/check-content.ts --release',
     output: [/✖ content\/pages\/home\/en\.json: stale translation of page:home/],
   },
   {
     name: 'stale-translation-dev',
     why: 'Same change outside a release → a warning only (the check passes)',
-    apply: (d) => replace(d, 'content/pages/home/hu.json', 'Hat lépőkő', 'Hét lépőkő'),
+    apply: (d) => json(d, 'content/pages/home/hu.json', (p) => { p.title += ' (új)'; }),
     cmd: 'node scripts/check-content.ts',
     expect: 'pass',
     output: [/⚠ content\/pages\/home\/en\.json: stale translation/],
@@ -131,7 +143,7 @@ export const cases: Case[] = [
   {
     name: 'straight-quotes-hu',
     why: 'Straight double quotes in a Hungarian body → content lint error suggesting „…”',
-    apply: (d) => replace(d, HU, '„Risks and how we handle them”', '"Risks and how we handle them"'),
+    apply: (d) => replace(d, HU, inBody('„([^”]+)”'), '$1"$2"'),
     cmd: 'node scripts/lint-content.ts',
     output: [/hu\.mdx:\d+ +straight double quote; use „…”/],
   },
@@ -211,7 +223,10 @@ export const cases: Case[] = [
   {
     name: 'stale-fact',
     why: 'A printed number that no longer matches the build → facts check names the fact, the stored and the measured value',
-    apply: (d) => json(d, 'content/shared/facts.json', (f) => { f.items.find((i: { id: string }) => i.id === 'home-js').value = 9.9; }),
+    apply: (d) => json(d, 'content/shared/facts.json', (f) => {
+      const stale = { id: 'home-js', value: 9.9, unit: 'KB', asOf: '2026-12-21', source: 'templates/2-astro-vanilla/budgets.json', check: 'budget:home.js', label: { hu: 'JavaScript', en: 'JavaScript' } };
+      f.items = [...f.items.filter((i: { id: string }) => i.id !== stale.id), stale];
+    }),
     cmd: `${BUILD} && node scripts/budget.ts && node scripts/check-facts.ts --built`,
     output: [/fact "home-js" is stale: stored 9\.9, the build measures \d+\.\d \(budget:home\.js\)/],
   },
@@ -234,9 +249,9 @@ export const cases: Case[] = [
   {
     name: 'media-in-git',
     why: 'An image committed outside tests/fixtures/ → guard error',
-    apply: (d) => cpSync(join(d, 'tests/fixtures/media/chair-catalogue.jpg'), join(d, 'content/works/astro/cover.jpg')),
+    apply: (d) => cpSync(join(d, 'tests/fixtures/media/chair-catalogue.jpg'), join(d, `${WORK}/cover.jpg`)),
     cmd: 'node scripts/guard.ts',
-    output: [/content\/works\/astro\/cover\.jpg: media file in git/],
+    output: [/content\/works\/[a-z0-9-]+\/cover\.jpg: media file in git/],
   },
   {
     name: 'framework-island',

@@ -32,6 +32,7 @@ export function checkRefs(content: Content, routes: RouteMap): Issue[] {
           if (s.scene.media && !media.has(s.scene.media)) err(p.file, `section "${s.id}": unresolved media id "${s.scene.media}"`);
         }
         if (s.type === 'photograph' && !media.has(s.media)) err(p.file, `section "${s.id}": unresolved media id "${s.media}"`);
+        if (s.type === 'gallery') for (const id of s.media) if (!media.has(id)) err(p.file, `section "${s.id}": unresolved media id "${id}"`);
         if (s.type === 'cta' && !ctas.has(s.cta)) err(p.file, `section "${s.id}": unknown CTA id "${s.cta}"`);
         for (const route of s.type === 'ledger' ? s.rows.flatMap((r) => (r.to ? [r.to] : [])) : (s.type === 'compare' || s.type === 'text' || s.type === 'path') && s.more ? [s.more.route] : []) {
           for (const l of routes.locales) if (!hasRoute(routes, route, l)) err(p.file, `section "${s.id}": route "${route}" has no public page in ${l}`);

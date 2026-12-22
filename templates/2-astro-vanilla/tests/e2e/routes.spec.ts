@@ -1,7 +1,8 @@
 // Every route without JavaScript: expected status, language and heading; the root redirects; unknown URLs 404;
 // every internal link on every page resolves.
 import { test, expect } from '@playwright/test';
-import { routes, site } from './helpers.ts';
+import { routes, sample, site } from './helpers.ts';
+import { markdownTwinPath } from '../../lib/routes.ts';
 
 test.use({ javaScriptEnabled: false });
 
@@ -44,7 +45,7 @@ test('every internal link on every page resolves', async ({ page, request }) => 
 });
 
 test('Markdown twins, llms.txt, sitemaps and robots.txt are served and point at real pages', async ({ request }) => {
-  const twin = await request.get('/hu/kapcsolat.md');
+  const twin = await request.get(markdownTwinPath(sample('contact').path));
   expect(twin.status()).toBe(200);
   expect(await twin.text()).toMatch(/^# /);
   const llms = await (await request.get('/llms.txt')).text();

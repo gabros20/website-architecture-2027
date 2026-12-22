@@ -1,0 +1,21 @@
+{
+  "slug": "munkak",
+  "title": "Munkák",
+  "seo": {
+    "description": "Az összes munka egy helyen. Minden mappa a content/works alatt egy kártya ezen az oldalon és egy saját oldal."
+  },
+  "sections": [
+    {
+      "type": "text",
+      "id": "intro",
+      "heading": "Munkák",
+      "paragraphs": [
+        "Minden mappa a content/works/ alatt egy kártya itt, és egy saját oldal mindkét nyelven."
+      ]
+    },
+    {
+      "type": "work-grid",
+      "id": "grid"
+    }
+  ]
+}

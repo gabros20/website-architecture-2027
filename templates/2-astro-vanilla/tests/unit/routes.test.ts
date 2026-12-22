@@ -4,14 +4,16 @@ import { loadContentOrThrow, type Content } from '../../lib/content.ts';
 import { buildRoutes, pathFor, switchTarget, markdownTwinPath, absolute, joinPath } from '../../lib/routes.ts';
 
 const base = loadContentOrThrow();
+const work = base.works.find((w) => w.meta.status === 'published')!;
+const key = `work:${work.id}`;
+const segment = base.site.segments.work;
 const clone = (): Content => ({ ...base, works: base.works.map((w) => ({ ...w, meta: { ...w.meta }, prose: { ...w.prose } })) });
 
 test('every page and case study has a path per language, with trailing slash', () => {
   const routes = buildRoutes(base);
   assert.equal(pathFor(routes, 'page:home', 'hu'), '/hu/');
   assert.equal(pathFor(routes, 'page:contact', 'en'), '/en/contact/');
-  assert.equal(pathFor(routes, 'work:astro', 'hu'), '/hu/letra/vanilla-es-astro/');
-  assert.equal(pathFor(routes, 'work:astro', 'en'), '/en/ladder/vanilla-and-astro/');
+  for (const l of ['hu', 'en']) assert.equal(pathFor(routes, key, l), `/${l}/${segment[l]}/${work.prose[l].slug}/`);
   for (const e of routes.entries) assert.ok(e.path.endsWith('/'), e.path);
 });
 
@@ -33,19 +35,19 @@ test('unknown route keys throw (a broken link fails the build)', () => {
 
 test('a case study opted out of English has no English route, alternate or broken switcher', () => {
   const content = clone();
-  content.works.find((w) => w.id === 'astro')!.meta.locales = ['hu'];
+  content.works.find((w) => w.id === work.id)!.meta.locales = ['hu'];
   const routes = buildRoutes(content);
-  const hu = routes.entries.find((e) => e.key === 'work:astro' && e.locale === 'hu')!;
-  assert.equal(routes.entries.some((e) => e.key === 'work:astro' && e.locale === 'en'), false);
+  const hu = routes.entries.find((e) => e.key === key && e.locale === 'hu')!;
+  assert.equal(routes.entries.some((e) => e.key === key && e.locale === 'en'), false);
   assert.deepEqual(Object.keys(hu.alternates), ['hu']);
-  assert.equal(switchTarget(routes, hu, 'en'), '/en/ladder/', 'switcher goes to the English work index');
+  assert.equal(switchTarget(routes, hu, 'en'), `/en/${segment.en}/`, 'switcher goes to the English work index');
 });
 
 test('drafts are excluded unless preview asks for them', () => {
   const content = clone();
-  content.works.find((w) => w.id === 'astro')!.meta.status = 'draft';
-  assert.equal(buildRoutes(content).entries.some((e) => e.key === 'work:astro'), false);
-  assert.equal(buildRoutes(content, { includeDrafts: true }).entries.some((e) => e.key === 'work:astro'), true);
+  content.works.find((w) => w.id === work.id)!.meta.status = 'draft';
+  assert.equal(buildRoutes(content).entries.some((e) => e.key === key), false);
+  assert.equal(buildRoutes(content, { includeDrafts: true }).entries.some((e) => e.key === key), true);
 });
 
 test('markdown twins and absolute URLs', () => {

@@ -1,6 +1,7 @@
 # AGENTS.md
 
-A bilingual (Hungarian first, English second) static site about the starter itself: the ladder from one HTML
+A bilingual (Hungarian first, English second) static site. A project started with `--blank` has three short pages and
+one example work. Without it, the content is the demo: a site about the starter itself, the ladder from one HTML
 file to a full-stack framework, its checks and its measurements, each number printed from `content/shared/facts.json`
 or measured in the reader's browser (decision 0011). Astro is a replaceable build step; the
 behaviour lives in a framework-free kit. Read `docs/ARCHITECTURE.md` for the why, `DESIGN.md` for how things

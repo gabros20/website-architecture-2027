@@ -1,0 +1,22 @@
+{
+  "slug": "work",
+  "title": "Work",
+  "seo": {
+    "description": "Every piece of work in one place. Each folder in content/works is a card on this page and a page of its own."
+  },
+  "sourceHash": "c3b8a95d826a",
+  "sections": [
+    {
+      "type": "text",
+      "id": "intro",
+      "heading": "Work",
+      "paragraphs": [
+        "Each folder in content/works/ is a card here and a page of its own in both languages."
+      ]
+    },
+    {
+      "type": "work-grid",
+      "id": "grid"
+    }
+  ]
+}

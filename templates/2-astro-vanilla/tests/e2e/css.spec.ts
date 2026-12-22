@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { sample } from './helpers.ts';
+import { homeHas, sample } from './helpers.ts';
 
 // Keep the layer order, media queries and fluid min()/clamp() tier. Remove newer features
 // from the actual minified stylesheets, including inline styles and rules nested in layers.
@@ -29,19 +29,21 @@ for (const template of ['home', 'contact']) {
   test(`${template} stays readable without modern CSS enhancements`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(sample(template).path);
-    if (template === 'home') await expect(page.locator('.path site-pin')).toHaveAttribute('data-ready');
+    if (template === 'home' && homeHas('path')) await expect(page.locator('.path site-pin')).toHaveAttribute('data-ready');
     await page.evaluate(useBaseStyles);
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('.brand svg')).toHaveCSS('width', '24px');
     await expect(page.locator('.site-header ul')).toHaveCSS('gap', '8px');
     if (template === 'home') {
-      await expect(page.locator('.marquee').first()).toHaveCSS('overflow', 'hidden');
-      await expect(page.locator('.path site-pin > [data-pin-stage]')).toHaveCSS('position', 'static');
-      await expect(page.locator('.path site-pin > [data-pin-stage]')).toHaveCSS('clip-path', 'none');
-      await expect(page.locator('.rail .track')).toHaveCSS('overflow-x', 'auto');
-      await expect(page.locator('.invite h2')).toHaveCSS('font-size', '34px');
+      if (homeHas('marquee')) await expect(page.locator('.marquee').first()).toHaveCSS('overflow', 'hidden');
+      if (homeHas('path')) {
+        await expect(page.locator('.path site-pin > [data-pin-stage]')).toHaveCSS('position', 'static');
+        await expect(page.locator('.path site-pin > [data-pin-stage]')).toHaveCSS('clip-path', 'none');
+      }
+      if (homeHas('rail')) await expect(page.locator('.rail .track')).toHaveCSS('overflow-x', 'auto');
+      if (homeHas('cta')) await expect(page.locator('.invite h2')).toHaveCSS('font-size', '34px');
     }
-    for (const selector of template === 'home' ? ['body', '.statement'] : ['body']) {
+    for (const selector of template === 'home' && homeHas('statement') ? ['body', '.statement'] : ['body']) {
       const [ink, paper] = await page.locator(selector).evaluate((el) => {
         const style = getComputedStyle(el);
         return [style.color, style.backgroundColor];

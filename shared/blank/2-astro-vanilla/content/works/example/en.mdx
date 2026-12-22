@@ -1,0 +1,18 @@
+---
+slug: example
+title: Example
+summary: A sample page that shows how a piece of work is built. Copy its folder, or delete it.
+seo:
+  description: A sample page in content/works. Rewrite it for your own work, or delete it once there is real content.
+sourceHash: 56ea773f9bdc
+---
+
+## How it is made
+
+This text is in `content/works/example/en.mdx`. Its Hungarian source is `hu.mdx`, and what both share is in `meta.json`. Start a new one with `pnpm work:new`.
+
+## An effect behind a button
+
+The button under the picture starts a WebGL effect. Its code downloads only when you press it. The browser tests use this page: if you delete it, keep another work with a “Scene” in it, or delete those tests too.
+
+<Scene id="ink-reveal" load="interaction" media="placeholder" />
