@@ -9,6 +9,7 @@ This repository is a collection of web templates, one per stepping stone from a 
 | Choose or start a template | [README.md](README.md), then `bun run new <template> <folder>` |
 | Change the index page of the demos | [site/AGENTS.md](site/AGENTS.md) |
 | Change what a demo shows, or where it runs | [docs/demos.md](docs/demos.md) |
+| Write or change words on a page, in English or Hungarian | [docs/voice.md](docs/voice.md) |
 | Change a template | its own `templates/<id>/AGENTS.md`. Read it before touching its code |
 | Know why something is this way, or record research | [wiki/README.md](wiki/README.md) |
 | Pick a stack or migrate an existing project | [skills/web-templates/SKILL.md](skills/web-templates/SKILL.md) |
