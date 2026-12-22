@@ -10,12 +10,12 @@ review: 2027-06-22
 
 | Stone | JavaScript a visitor gets | Runs a server | Climb when |
 | --- | --- | --- | --- |
-| `0-html` | what you write | no | the file gets hard to work in, or you need a package |
-| `1-vite` | what you write | no | many pages of one kind, or a second language |
-| `2-astro` | what you write | no | a part has state that is hard to do by hand |
-| `3-islands` | 59 KB, only on pages with a React part | no | most of it is behind a login |
-| `4-app` | 109 KB | no, it uses an API | it needs its own accounts and data |
-| `5-fullstack` | 118 KB | yes | |
+| `0-single-html` | what you write | no | the file gets hard to work in, or you need a package |
+| `1-vite-vanilla` | what you write | no | many pages of one kind, or a second language |
+| `2-astro-vanilla` | what you write | no | a part has state that is hard to do by hand |
+| `3-astro-react-islands` | 59 KB, only on pages with a React part | no | most of it is behind a login |
+| `4-react-spa` | 109 KB | no, it uses an API | it needs its own accounts and data |
+| `5-tanstack-start-fullstack` | 118 KB | yes | |
 
 Weights are compressed and measured in our templates.
 

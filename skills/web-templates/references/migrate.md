@@ -16,7 +16,7 @@ Ask the owner which rows can go. Most old projects carry pages and features nobo
 
 ## 2. Pick the template
 
-By the list, not by the old stack. A Next.js site without logins usually fits `2-astro`. A WordPress site with a shop does not: keep the shop where it is and link to it.
+By the list, not by the old stack. A Next.js site without logins usually fits `2-astro-vanilla`. A WordPress site with a shop does not: keep the shop where it is and link to it.
 
 ## 3. Pin the behaviour down
 

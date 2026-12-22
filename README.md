@@ -12,18 +12,18 @@ Ask from the top. The first yes decides.
 
 | Question | Template | Status |
 | --- | --- | --- |
-| Public pages plus a logged-in app with its own data? | [`5-fullstack`](templates/5-fullstack/README.md) | ready |
-| An app behind a login, talking to an API that exists? | [`4-app`](templates/4-app/README.md) | ready |
-| A website with a few parts that need React? | [`3-islands`](templates/3-islands/README.md) | ready |
-| Many pages of the same kind, or several languages? | [`2-astro`](templates/2-astro/README.md) | ready |
-| npm packages, TypeScript or heavy WebGL on a few pages? | [`1-vite`](templates/1-vite/README.md) | ready |
-| None of these | [`0-html`](templates/0-html/README.md) | ready |
+| Public pages plus a logged-in app with its own data? | [`5-tanstack-start-fullstack`](templates/5-tanstack-start-fullstack/README.md) | ready |
+| An app behind a login, talking to an API that exists? | [`4-react-spa`](templates/4-react-spa/README.md) | ready |
+| A website with a few parts that need React? | [`3-astro-react-islands`](templates/3-astro-react-islands/README.md) | ready |
+| Many pages of the same kind, or several languages? | [`2-astro-vanilla`](templates/2-astro-vanilla/README.md) | ready |
+| npm packages, TypeScript or heavy WebGL on a few pages? | [`1-vite-vanilla`](templates/1-vite-vanilla/README.md) | ready |
+| None of these | [`0-single-html`](templates/0-single-html/README.md) | ready |
 
 ## Start a project
 
 ```bash
-bun install                                   # once, in this repo
-bun run new 2-astro ~/Projects/my-site        # copies the template, starts a fresh git history
+bun install                                      # once, in this repo
+bun run new 2-astro-vanilla ~/Projects/my-site   # copies the template, starts a fresh git history
 ```
 
 ## What is where
@@ -36,10 +36,10 @@ bun run new 2-astro ~/Projects/my-site        # copies the template, starts a fr
 | [`scripts/`](scripts/) | `check`, `sync`, `gate` (what a push must pass) and `new` |
 | [`wiki/`](wiki/README.md) | Research, decisions, sources and release notes, with dates and numbers |
 | [`skills/web-templates`](skills/web-templates/SKILL.md) | The skill that picks a template, starts a project, and migrates an old one |
-| [`docs/architecture-final.md`](docs/architecture-final.md) | The spec behind `2-astro` and the ladder |
+| [`docs/architecture-final.md`](docs/architecture-final.md) | The spec behind `2-astro-vanilla` and the ladder |
 | [`docs/`](docs/), `bench/`, `context/` | Earlier drafts, research and benchmarks |
 | [`AGENTS.md`](AGENTS.md) | Instructions for coding agents |
 
 ## Versions
 
-A template has its own version in `templates.json` and a git tag, such as `2-astro@1.0.0`. A push to `main` runs the full CI of every template it touches and is refused if anything fails.
+A template has its own version in `templates.json` and a git tag, such as `2-astro-vanilla@1.1.0`. A push to `main` runs the full CI of every template it touches and is refused if anything fails.

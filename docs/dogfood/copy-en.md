@@ -100,7 +100,7 @@ map, with no build.
 
 **## In this repository**
 
-`templates/2-astro/tests/boundary/standalone.html` mounts a scene from the kit with no build step. A test runs it on every
+`templates/2-astro-vanilla/tests/boundary/standalone.html` mounts a scene from the kit with no build step. A test runs it on every
 release.
 
 Sources: spec, “Measured: the same page built three ways” and “Climbing the ladder without lock-in”.
@@ -192,7 +192,7 @@ rewriting `src/` and the config.
 
 **## In this repository**
 
-Everything under `templates/2-astro/`. This page is built from `content/works/astro/en.mdx`.
+Everything under `templates/2-astro-vanilla/`. This page is built from `content/works/astro/en.mdx`.
 
 Sources: spec, “Measured: the same page built three ways” and “Risks and how we handle them”.
 
@@ -369,8 +369,8 @@ Sources: spec Appendix A; `docs/benchmarks/3d-scroll.md`; spec, “Climbing the 
 | Page transitions | The browser animates between two static pages. There is no client router. | Click any link in the menu |
 | A contact or newsletter form | An HTML form and one small function at the edge. | Not built in this starter |
 | Site search | A static index built with the site. | Not built in this starter |
-| Carousels, tabs and modals | Custom elements, `popover` and `dialog`. | `templates/2-astro/elements/` |
-| Dark mode | Two themes from the same tokens. | `templates/2-astro/tokens/` |
+| Carousels, tabs and modals | Custom elements, `popover` and `dialog`. | `templates/2-astro-vanilla/elements/` |
+| Dark mode | Two themes from the same tokens. | `templates/2-astro-vanilla/tokens/` |
 | We might need it later | Then climb later. The move keeps content, tokens, CSS and the kit. | “What every rung shares”, below |
 
 ### L4 “Common jobs” (term = job · text = rung and why)
@@ -393,11 +393,11 @@ Sources: spec Appendix A; `docs/benchmarks/3d-scroll.md`; spec, “Climbing the 
 
 | Term | Text | Ref |
 | --- | --- | --- |
-| Content | JSON and MDX files. They move unchanged. | `templates/2-astro/content/` |
-| Schemas and logic | Zod schemas, the route map, translation status. Plain TypeScript. | `templates/2-astro/schema/`, `templates/2-astro/lib/` |
-| Tokens | Design tokens become CSS custom properties. | `templates/2-astro/tokens/` |
-| CSS | Layered stylesheets with no framework in them. | `templates/2-astro/styles/` |
-| The kit | Light-DOM elements, the one ticker, scenes on engine adapters. | `templates/2-astro/elements/`, `templates/2-astro/motion/`, `templates/2-astro/scenes/`, `templates/2-astro/engines/` |
+| Content | JSON and MDX files. They move unchanged. | `templates/2-astro-vanilla/content/` |
+| Schemas and logic | Zod schemas, the route map, translation status. Plain TypeScript. | `templates/2-astro-vanilla/schema/`, `templates/2-astro-vanilla/lib/` |
+| Tokens | Design tokens become CSS custom properties. | `templates/2-astro-vanilla/tokens/` |
+| CSS | Layered stylesheets with no framework in them. | `templates/2-astro-vanilla/styles/` |
+| The kit | Light-DOM elements, the one ticker, scenes on engine adapters. | `templates/2-astro-vanilla/elements/`, `templates/2-astro-vanilla/motion/`, `templates/2-astro-vanilla/scenes/`, `templates/2-astro-vanilla/engines/` |
 
 ---
 
@@ -416,11 +416,11 @@ Sources: spec Appendix A; `docs/benchmarks/3d-scroll.md`; spec, “Climbing the 
 
 | Risk (term) | Structural answer (text) | Enforced by (ref) |
 | --- | --- | --- |
-| Astro changes direction | Only one folder may import Astro. The version is pinned and upgraded once a year behind screenshot comparisons. | ESLint import rules; `templates/2-astro/tests/boundary/standalone.html` |
-| “You rebuilt a CMS anyway” | Yes, on purpose. Typed schemas, each shared fact stored once, and a document that explains the structure. | `templates/2-astro/schema/`; `templates/2-astro/docs/ARCHITECTURE.md` |
+| Astro changes direction | Only one folder may import Astro. The version is pinned and upgraded once a year behind screenshot comparisons. | ESLint import rules; `templates/2-astro-vanilla/tests/boundary/standalone.html` |
+| “You rebuilt a CMS anyway” | Yes, on purpose. Typed schemas, each shared fact stored once, and a document that explains the structure. | `templates/2-astro-vanilla/schema/`; `templates/2-astro-vanilla/docs/ARCHITECTURE.md` |
 | Colleagues who don't use git can't edit | A git-backed form editor can write to the same files. Anyone can also ask an agent in plain language. | Not shipped in the starter; see “People who don't use git” |
-| Agent-written code drifts | Lint enforces the boundaries. Schema, translation, weight, accessibility and screenshot checks run before every push to main. A person merges. | `pnpm ci:local`; `templates/2-astro/docs/decisions/0010-local-ci.md` |
-| Effects slow the site down | Scenes load per section, never before first paint. A page over its budget fails the build. | `templates/2-astro/budgets.json`; `templates/2-astro/tests/e2e/isolation.spec.ts` |
+| Agent-written code drifts | Lint enforces the boundaries. Schema, translation, weight, accessibility and screenshot checks run before every push to main. A person merges. | `pnpm ci:local`; `templates/2-astro-vanilla/docs/decisions/0010-local-ci.md` |
+| Effects slow the site down | Scenes load per section, never before first paint. A page over its budget fails the build. | `templates/2-astro-vanilla/budgets.json`; `templates/2-astro-vanilla/tests/e2e/isolation.spec.ts` |
 | Features a CMS gave us: drafts, preview, scheduling | A draft is a branch. A preview is a deployment per pull request. Scheduling is a timed merge. | `status: "draft"` in `meta.json`; the `draft-excluded` fixture |
 
 Source for all six rows: spec, “Risks and how we handle them”.
@@ -451,7 +451,7 @@ in task C3.
 | `lighthouse-perf` | 99–100 ↻ | – (Lighthouse CI) |
 | `meter-js` | to be measured in task B4 | `tests/unit/meter-size.test.ts` |
 
-**Scenes** (source: `pnpm budget`; today `templates/2-astro/scenes/chair-turn/README.md`, `templates/2-astro/scenes/ink-reveal/README.md`)
+**Scenes** (source: `pnpm budget`; today `templates/2-astro-vanilla/scenes/chair-turn/README.md`, `templates/2-astro-vanilla/scenes/ink-reveal/README.md`)
 
 | Id | Value | Check |
 | --- | --- | --- |
@@ -460,7 +460,7 @@ in task C3.
 | `scene-dither` | to be read from `pnpm budget` (README range 13.7–15.5 KB; cap 45) | `budget:scene.dither-develop` |
 | `scene-glass` | to be read from `pnpm budget` (cap 45) | `budget:scene.fluted-glass` |
 | `scene-stones` | to be measured in task B5 (cap 25) | `budget:scene.stepping-stones` |
-| `chair-triangles` | 6,002 | – (`templates/2-astro/scenes/chair-turn/README.md`) |
+| `chair-triangles` | 6,002 | – (`templates/2-astro-vanilla/scenes/chair-turn/README.md`) |
 | `chair-triangles-benchmarked` | 9,176 | – (`docs/benchmarks/3d-scroll.md`, “Method”) |
 
 **The same page built three ways** (source: `docs/architecture-final.md`, “Measured: the same page built three
@@ -482,7 +482,7 @@ To put these under a machine check later: add the three test pages as `bench/thr
 writes a JSON file, and point the facts at it with a `bench:` check.
 
 **The 3D scroll benchmark** (source: `docs/benchmarks/3d-scroll.md`; check `bench:` against
-`templates/2-astro/src/lab/benchmarks/3d-scroll.json`; 19 December 2026)
+`templates/2-astro-vanilla/src/lab/benchmarks/3d-scroll.json`; 19 December 2026)
 
 | Id | Astro + OGL | Next.js + R3F |
 | --- | --- | --- |
@@ -506,7 +506,7 @@ CSS 1 / 3.0 and 1 / 3.8; GLB 1 / 59.9 both; texture 1 / 43.6 both; poster 1 / 67
 
 `lib-lenis` 5.5 KB · `lib-gsap-core` 24.6 KB · `lib-react` 58.0 KB · `lib-three-min` 107.8 KB ·
 `lib-rive-lite` 355.9 KB · `lib-spline` 1,760.2 KB. `lib-ogl-parts` 11,679 bytes (source:
-`templates/2-astro/docs/decisions/0009-chair-turn.md`, “JavaScript cost”).
+`templates/2-astro-vanilla/docs/decisions/0009-chair-turn.md`, “JavaScript cost”).
 
 **The 80 files** (source: `docs/architecture-final.md`, “Where single .html files work and where they break”)
 
@@ -520,12 +520,12 @@ CSS 1 / 3.0 and 1 / 3.8; GLB 1 / 59.9 both; texture 1 / 43.6 both; poster 1 / 67
 
 | Id | Counted from | Today |
 | --- | --- | --- |
-| `fixtures` | `templates/2-astro/tests/fixtures/cases.ts` | 28 in the spec (Appendix D); recount |
+| `fixtures` | `templates/2-astro-vanilla/tests/fixtures/cases.ts` | 28 in the spec (Appendix D); recount |
 | `site-pages` | `lib/routes.ts` route entries | 22 after the rebuild |
-| `section-types` | `SECTION_TYPES` in `templates/2-astro/schema/page.ts` | 13 today, 19 after the rebuild |
-| `scenes` | `templates/2-astro/scenes/registry.js` | 5 today, 6 after the rebuild |
+| `section-types` | `SECTION_TYPES` in `templates/2-astro-vanilla/schema/page.ts` | 13 today, 19 after the rebuild |
+| `scenes` | `templates/2-astro-vanilla/scenes/registry.js` | 5 today, 6 after the rebuild |
 
-**Budgets** are never facts. They are read from `templates/2-astro/budgets.json` at build through `BudgetRef`.
+**Budgets** are never facts. They are read from `templates/2-astro-vanilla/budgets.json` at build through `BudgetRef`.
 
 **Numbers that would be good to have and do not exist yet**
 

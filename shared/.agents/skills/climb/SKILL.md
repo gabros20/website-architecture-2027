@@ -5,17 +5,17 @@ description: Decide whether this project has outgrown its template and move it o
 
 # Climb one stone
 
-The templates form a ladder: `0-html` → `1-vite` → `2-astro` → `3-islands` → `4-app` → `5-fullstack`. `template.json` says which one this project came from.
+The templates form a ladder: `0-single-html` → `1-vite-vanilla` → `2-astro-vanilla` → `3-astro-react-islands` → `4-react-spa` → `5-tanstack-start-fullstack`. `template.json` says which one this project came from.
 
 **Climb only when a named need forces it.**
 
 | The need | Go to |
 | --- | --- |
-| npm packages, TypeScript, or the one file is hard to work in | 1-vite |
-| Many pages of a kind, several languages, content as files | 2-astro |
-| A few parts with complex state on a content site | 3-islands |
-| Mostly behind a login, talking to an API that exists | 4-app |
-| Its own accounts and data, plus public pages | 5-fullstack |
+| npm packages, TypeScript, or the one file is hard to work in | 1-vite-vanilla |
+| Many pages of a kind, several languages, content as files | 2-astro-vanilla |
+| A few parts with complex state on a content site | 3-astro-react-islands |
+| Mostly behind a login, talking to an API that exists | 4-react-spa |
+| Its own accounts and data, plus public pages | 5-tanstack-start-fullstack |
 
 First say which need it is and what stays cheaper below. If a small addition covers the need, do that instead.
 

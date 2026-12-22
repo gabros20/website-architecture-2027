@@ -13,16 +13,16 @@ Ask from the top. The first yes decides.
 
 | Question | Template |
 | --- | --- |
-| Public pages plus accounts and its own data? | `5-fullstack` TanStack Start, Postgres, Better Auth |
-| An app behind a login, on an API that exists? | `4-app` React, TanStack Router and Query |
-| A website with a few parts that need React? | `3-islands` Astro with React |
-| Many pages of one kind, or several languages? | `2-astro` Astro, no framework in the browser |
-| npm packages, TypeScript, or heavy WebGL on a few pages? | `1-vite` HTML, Vite |
-| None of these: a report, prototype, tool, one page | `0-html` one file, no build |
+| Public pages plus accounts and its own data? | `5-tanstack-start-fullstack` TanStack Start, Postgres, Better Auth |
+| An app behind a login, on an API that exists? | `4-react-spa` React, TanStack Router and Query |
+| A website with a few parts that need React? | `3-astro-react-islands` Astro with React |
+| Many pages of one kind, or several languages? | `2-astro-vanilla` Astro, no framework in the browser |
+| npm packages, TypeScript, or heavy WebGL on a few pages? | `1-vite-vanilla` HTML, Vite |
+| None of these: a report, prototype, tool, one page | `0-single-html` one file, no build |
 
 - Say the pick and the reason in one sentence, then start. Ask only if two answers lead to different templates.
 - Not reasons to go higher: animation, 3D, page transitions, a contact form, search, dark mode, "we might need it later".
-- A website and an app can be two projects: `2-astro` on the main address, `4-app` or `5-fullstack` on `app.`.
+- A website and an app can be two projects: `2-astro-vanilla` on the main address, `4-react-spa` or `5-tanstack-start-fullstack` on `app.`.
 - The user names another framework, or the project already has one that works: use that. Offer the design system and the checks from a template, not the stack.
 
 ## 2. Start
@@ -38,7 +38,7 @@ If this repository is already on the machine, use that copy. Then, in the new fo
 1. Read its `AGENTS.md`. From here its rules win over this file.
 2. Install, and run its `ci` once before changing anything. It must pass, so later failures are yours.
 3. Brand it with its `brand` skill: values go into `DESIGN.md` and nowhere else.
-4. Replace the sample content. Search for "Toolshed" (in `2-astro`, "Paperweight") until nothing is left.
+4. Replace the sample content. Search for "Toolshed" (in `2-astro-vanilla`, "Paperweight") until nothing is left.
 5. Commit, then build the first real page or task, test first.
 
 `template.json` records the template and version, so later improvements can be compared with it.

@@ -27,8 +27,8 @@ for (const t of templates) {
 
   const report = () => Bun.spawnSync(['node', '--run', 'budget'], { cwd: dir }).stdout.toString();
   let weight = '';
-  if (t.id === '0-html') weight = `everything ${(brotliCompressSync(await Bun.file(join(dir, 'public/index.html')).bytes()).length / 1024).toFixed(1)} KB`;
-  else if (t.id === '2-astro') weight = report().replace(/[\s\S]*\n\/en\/ +home +(\S+) +\S+ +(\S+)[\s\S]*/, 'css $2 KB, js $1 KB');
+  if (t.id === '0-single-html') weight = `everything ${(brotliCompressSync(await Bun.file(join(dir, 'public/index.html')).bytes()).length / 1024).toFixed(1)} KB`;
+  else if (t.id === '2-astro-vanilla') weight = report().replace(/[\s\S]*\n\/en\/ +home +(\S+) +\S+ +(\S+)[\s\S]*/, 'css $2 KB, js $1 KB');
   else weight = (/Heaviest: (.*)/.exec(report())?.[1] ?? 'not built').replace(/\/\d+ KB/g, ' KB');
   console.log(`| \`${t.id}\` | ${t.version} | ${files.length} | ${lines} | ${words} | ${packages} | ${weight} |`);
 }

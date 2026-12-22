@@ -4,13 +4,13 @@ Status: built through C4 on branch `feat/dogfood-site` (21 December 2026), not y
 owner: the screenshot baselines (C4) and the Hungarian review and lock (C5).
 Companion file: [`copy-en.md`](copy-en.md) holds the long copy (rung pages, shared strings, the facts list).
 
-This document replaces the fictional studio content of the starter in `templates/2-astro/` with a site about the starter itself.
+This document replaces the fictional studio content of the starter in `templates/2-astro-vanilla/` with a site about the starter itself.
 The site is the website, the code and the test at once. Every claim on it is either a number from a file in this
 repository (the file is named) or a number measured in the visitor's browser while they read.
 
 Conventions used below:
 
-- **KB** means KiB of brotli-compressed bytes, as everywhere in this repository (`templates/2-astro/budgets.json`).
+- **KB** means KiB of brotli-compressed bytes, as everywhere in this repository (`templates/2-astro-vanilla/budgets.json`).
 - **Spec** means `docs/architecture-final.md`. **Bench** means `docs/benchmarks/3d-scroll.md`.
 - **Fact id** (`fact:home-js`) is an entry in the new `content/shared/facts.json` (section 4.1). Sections never
   type a number; they point at a fact.
@@ -86,7 +86,7 @@ links to the four pages above.
 | `content/i18n/glossary.json` | Studio terms out; ladder terms in (section 10) |
 | Home sections `featured`, `process` (photo rail), `about`, `iv`, `table`, `clients`, `inside` | Gone from the page. The section types stay in the kit and in `/_specimen` |
 | Media used only by the studio story (`forma-*`, `tempo*`, `soma*`, `atelier`, `process-*`, `type-blocks`, `tools`) | Delete in the last task (C4), after the specimen, scene manifests and fixtures stop naming them |
-| `templates/2-astro/docs/studio-studies.md` | Cut to the images that remain (`fold`, `ink-bloom`, `paper-stack`) |
+| `templates/2-astro-vanilla/docs/studio-studies.md` | Cut to the images that remain (`fold`, `ink-bloom`, `paper-stack`) |
 | Screenshot baselines `soma-*`, `tempo-*`, `studio-*` | Delete. All others are regenerated (section 8) |
 
 **What is kept unchanged:** the hero layout and its `fluted-glass` effect, the type (Inter Variable, Fraunces
@@ -124,7 +124,7 @@ Sixteen sections. Order and ids are the same in both languages.
 - **Built from:** `Hero.astro`, `scenes/fluted-glass`. No change.
 - **Numbers:** none.
 - **Fallback:** poster image in the HTML; no entrance on history traversal, under reduced motion or without JS
-  (`templates/2-astro/ANIMATION.md`).
+  (`templates/2-astro-vanilla/ANIMATION.md`).
 - **Proof:** the next section reports when the hero's scene code arrived relative to first paint.
 
 #### H2 · `bill` (type `weigh`, live)
@@ -198,7 +198,7 @@ Sixteen sections. Order and ids are the same in both languages.
 - **Visual:** a grid of 80 small page glyphs (8 rows of 10; the first 40 marked HU, the last 40 EN). Each glyph is
   a rectangle with a header line. While the section crosses the viewport, a vermilion mark lands on each header
   line in reading order: the edit being repeated 80 times. Beside the grid sits one larger glyph, “1 template”,
-  with two small labels, marked once at the start. Small boxes only (the Safari rule in `templates/2-astro/AGENTS.md`).
+  with two small labels, marked once at the start. Small boxes only (the Safari rule in `templates/2-astro-vanilla/AGENTS.md`).
 - **Built from:** new `multiply` section. CSS only: one named view timeline on the section; each glyph's
   `animation-range` is computed from two custom properties set by `:nth-child` rules (row and column), because
   the CSP blocks inline `style` attributes. About 0.5 KB of CSS, 0 KB of JavaScript.
@@ -221,7 +221,7 @@ Sixteen sections. Order and ids are the same in both languages.
   of each bar. Bars grow from zero as the group enters the viewport (CSS view timeline, `scale` on small boxes).
   The same data as a real `<table>` below the bars for screen readers and for copying.
 - **Built from:** new `compare` section, modelled on the bar markup of
-  `templates/2-astro/src/pages/lab/benchmarks/[name].astro` (`<svg><rect width="N%">`, which the CSP allows).
+  `templates/2-astro-vanilla/src/pages/lab/benchmarks/[name].astro` (`<svg><rect width="N%">`, which the CSP allows).
 - **Numbers:** `fact:tw-html-js` 0 KB, `fact:tw-astro-js` 0 KB, `fact:tw-next-js` 136 KB; totals 3.3 / 2.6 / 143 KB;
   requests 3 / 2 / 9; TBT 23 / 6 / 185 ms. All from spec, “Measured: the same page built three ways”, method in
   spec Appendix A. The three test pages are not in this repository: the note on the Benchmarks page says so.
@@ -309,9 +309,9 @@ Sixteen sections. Order and ids are the same in both languages.
   fills. Each card shows its command or path in a code block where the photograph used to be. Only commands and
   paths are shown, never invented terminal output.
 - **Built from:** `Rail.astro` with `media` optional and a new optional `code` per step (task B2).
-- **Numbers:** none. Commands from `templates/2-astro/AGENTS.md`; the hook from `templates/2-astro/docs/decisions/0010-local-ci.md`.
+- **Numbers:** none. Commands from `templates/2-astro-vanilla/AGENTS.md`; the hook from `templates/2-astro-vanilla/docs/decisions/0010-local-ci.md`.
 - **Fallback:** a horizontal scroller with scroll snap (the rail's existing rest state).
-- **Proof:** every command on the cards exists in `templates/2-astro/package.json`. A unit test asserts that each `code`
+- **Proof:** every command on the cards exists in `templates/2-astro-vanilla/package.json`. A unit test asserts that each `code`
   value starting with `pnpm ` names a real script (task B2).
 
 #### H11 · `checks` (type `marquee`)
@@ -320,7 +320,7 @@ Sixteen sections. Order and ids are the same in both languages.
 - **Copy:** items: “Budgets”, “Translations”, “Accessibility”, “Content Security Policy”, “Screenshots”,
   “Lighthouse”, “Import boundaries”, “Asset isolation”, “Valid HTML”, “Fonts”. `reverse: false`.
 - **Visual / Built from:** existing `site-marquee` with its pause button. No change.
-- **Numbers:** none. Names from `templates/2-astro/AGENTS.md` (“Commands”) and `README.md`.
+- **Numbers:** none. Names from `templates/2-astro-vanilla/AGENTS.md` (“Commands”) and `README.md`.
 - **Fallback:** first row still, button hidden.
 - **Proof:** each word is a step of `pnpm verify` or `pnpm ci:local`. The How it works page lists the command
   behind each one (W4).
@@ -334,7 +334,7 @@ Sixteen sections. Order and ids are the same in both languages.
   as it rises through the viewport; the pointer develops a patch. Existing pause button.
 - **Built from:** `SceneBlock.astro` + `scenes/dither-develop`, plus `meter: true` (section 4.3).
 - **Numbers:** build fallback `fact:scene-dither` (activated weight from `pnpm budget`; today the README gives the
-  range 13.7–15.5 KB per scene) against its 45 KB cap in `templates/2-astro/budgets.json`.
+  range 13.7–15.5 KB per scene) against its 45 KB cap in `templates/2-astro-vanilla/budgets.json`.
 - **Fallback:** the poster. Visible-tier scenes do not load under reduced motion (`elements/site-scene.js`).
 - **Proof:** the scene meter: time of load relative to first paint, bytes over the network, time to first frame,
   frame pacing while it plays. If the hero already loaded OGL, the meter shows the engine at 0 bytes “already
@@ -353,7 +353,7 @@ Sixteen sections. Order and ids are the same in both languages.
 - **Built from:** `compare`.
 - **Numbers:** 148 / 802 ms; 43.9 / 367.5 KiB; 268.0 / 591.9 KiB; 16.7 / 16.7 ms; requests 16 / 14. All from
   Bench (tables “Loading” and “Scroll”). `scripts/check-facts.ts` compares them with
-  `templates/2-astro/src/lab/benchmarks/3d-scroll.json`.
+  `templates/2-astro-vanilla/src/lab/benchmarks/3d-scroll.json`.
 - **Fallback:** as H7.
 - **Proof:** the H8 meter is the live half of this comparison on the reader's own device. The chair itself runs
   on the Benchmarks page (M4).
@@ -365,7 +365,7 @@ Sixteen sections. Order and ids are the same in both languages.
 - **Visual:** a ruled list. Each row: a numbered term on the left, one or two sentences in Fraunces on the right,
   and a small “Proof” line that links to a section of this page or to a file path.
 - **Built from:** new `ledger` section; rows reveal once with `site-reveal`.
-- **Numbers:** `fact:fixtures` (number of fixtures, counted at build from `templates/2-astro/tests/fixtures/cases.ts`).
+- **Numbers:** `fact:fixtures` (number of fixtures, counted at build from `templates/2-astro-vanilla/tests/fixtures/cases.ts`).
 - **Fallback:** visible in normal flow.
 - **Proof:** each row names its own.
 
@@ -426,10 +426,10 @@ Six items on the case-study template. Body copy for all six is in `copy-en.md` �
 
 | id | Title (EN) | Framework JavaScript fact | Source of the number | In this repository |
 | --- | --- | --- | --- | --- |
-| `html` | One .html file | None | by definition; three-ways: 0 KB JS, 3.3 KB total (spec) | `templates/2-astro/tests/boundary/standalone.html` runs the kit with no build |
+| `html` | One .html file | None | by definition; three-ways: 0 KB JS, 3.3 KB total (spec) | `templates/2-astro-vanilla/tests/boundary/standalone.html` runs the kit with no build |
 | `vite` | HTML + Vite | None. Not measured here | none; the page says so | “Not used here; experiments live in a separate Vite project” (spec, ladder table) |
-| `astro` | Vanilla + Astro | 0 KB measured | spec three-ways; `fact:home-js`, `fact:contact-js` | this site; `templates/2-astro/src/` is the only folder that imports Astro |
-| `islands` | Astro + islands | 58 KB (React + React DOM), only on island pages | spec Appendix A, “Library sizes” | `templates/2-astro/scripts/guard.ts` allows islands only where a decision record names them |
+| `astro` | Vanilla + Astro | 0 KB measured | spec three-ways; `fact:home-js`, `fact:contact-js` | this site; `templates/2-astro-vanilla/src/` is the only folder that imports Astro |
+| `islands` | Astro + islands | 58 KB (React + React DOM), only on island pages | spec Appendix A, “Library sizes” | `templates/2-astro-vanilla/scripts/guard.ts` allows islands only where a decision record names them |
 | `app` | Framework app | The framework on every screen. Not measured here | none; the page says so | out of scope; a separate project |
 | `fullstack` | Full-stack framework | 114 KB on every page of our Next.js test | spec Appendix A; Bench for the 3D case | `bench/3d-scroll/next` runs the chair section unchanged in Next.js |
 
@@ -452,7 +452,7 @@ per section, and which checks fail the build.”
 | # | id | Type | Job and copy |
 | --- | --- | --- | --- |
 | W1 | `intro` | `text` (first) | h1 “How it works”. Lede: “Content, design and behaviour are plain files. One folder knows about Astro. Checks decide what ships.” |
-| W2 | `folders` | `ledger` | Heading “Where things live”. Ten rows from `templates/2-astro/AGENTS.md` (“Where things live”): `content/`, `schema/`, `lib/`, `tokens/`, `styles/`, `elements/`, `motion/`, `scenes/`, `engines/`, `src/`. The proof line of `src/` reads “The only folder that may import Astro. ESLint enforces it.” |
+| W2 | `folders` | `ledger` | Heading “Where things live”. Ten rows from `templates/2-astro-vanilla/AGENTS.md` (“Where things live”): `content/`, `schema/`, `lib/`, `tokens/`, `styles/`, `elements/`, `motion/`, `scenes/`, `engines/`, `src/`. The proof line of `src/` reads “The only folder that may import Astro. ESLint enforces it.” |
 | W3 | `tiers` | `ledger` | Heading “When code loads”. Four rows from spec “Loading tiers”: Shell, Page, Near viewport, On interaction. Text in `copy-en.md` §5 |
 | W4 | `checks` | `ledger` | Heading “What fails the build”. One row per check with its command: budgets (`pnpm budget`), translations (`pnpm i18n:status`), import boundaries (`eslint`), asset isolation (`tests/e2e/isolation.spec.ts`), accessibility (`tests/e2e/a11y.spec.ts`), CSP (`tests/e2e/csp.spec.ts`), screenshots (`pnpm shots`), Lighthouse (`pnpm ci:local`), valid HTML, fonts, facts (`scripts/check-facts.ts`). Last row: “Every check has a fixture that proves it fails on broken input.” with `fact:fixtures` |
 | W5 | `risks` | `ledger` | Heading “Risks, and the structure that answers each”. Six rows, text in `copy-en.md` §6. Each row: risk → structural answer → the file or check that enforces it |
@@ -480,13 +480,13 @@ Lighthouse, the same page built three ways and the 3D scroll benchmark.”
 | M5 | `load` | `compare` | Heading “One chair, two stacks: loading”. Rows from Bench “Loading”: JS, HTML, CSS, GLB, texture, poster, font, total (transferred KiB), requests, first draw |
 | M6 | `motion` | `compare` | Heading “In motion”. Rows from Bench “Scroll”: p95 frame interval at 1× and 4× CPU, script time, heap, missed slots |
 | M7 | `fair` | `ledger` | Heading “Where Next.js did as well or better”. Rows: 14 requests against 16; the same first contentful paint (751 ms on mobile); a run-to-run LCP spread of 0.5 ms against 374.7 ms; the same frame pacing. All from Bench |
-| M8 | `libraries` | `ledger` | Heading “What libraries weigh”. Rows from spec Appendix A “Library sizes”: Lenis 5.5 KB, GSAP core 24.6 KB, React + React DOM 58.0 KB, Three.js minimal scene 107.8 KB, Rive canvas-lite 355.9 KB, Spline runtime 1,760.2 KB; and from `templates/2-astro/docs/decisions/0009-chair-turn.md`: OGL parts used 11,679 bytes |
+| M8 | `libraries` | `ledger` | Heading “What libraries weigh”. Rows from spec Appendix A “Library sizes”: Lenis 5.5 KB, GSAP core 24.6 KB, React + React DOM 58.0 KB, Three.js minimal scene 107.8 KB, Rive canvas-lite 355.9 KB, Spline runtime 1,760.2 KB; and from `templates/2-astro-vanilla/docs/decisions/0009-chair-turn.md`: OGL parts used 11,679 bytes |
 | M9 | `limits` | `ledger` | Heading “Method and limits”. Rows: machine and versions (Bench “Method”); “Lab figures with sample content”; “One desktop GPU; no real phones, no field data”; “Five runs describe this run, not the field”; “Small differences near one 60 Hz refresh are noise”. Proof line: paths to `bench/3d-scroll/README.md` and `bench/3d-scroll/results/` |
 | M10 | `cta` | `cta` | `start-project` |
 
 - **Fallback:** tables and build facts without JS; the chair's poster in flow under reduced motion (existing).
 - **Proof:** M2 values are compared with `.astro/budget-report.json` on every `pnpm test:site`; M5 and M6 values
-  with `templates/2-astro/src/lab/benchmarks/3d-scroll.json`. The page is the one `content` page with a scene: the isolation
+  with `templates/2-astro-vanilla/src/lab/benchmarks/3d-scroll.json`. The page is the one `content` page with a scene: the isolation
   test learns that from the content (section 8).
 
 ### 3.6 Contact (`content/pages/contact/{hu,en}.json`)
@@ -494,7 +494,7 @@ Lighthouse, the same page built three ways and the 3D scroll benchmark.”
 One `contact` section (unchanged type). No meter, no scene.
 
 - Heading: “Start here.”
-- Paragraphs: “The starter is the templates/2-astro/ folder of the repository. You need Node 24 and pnpm 10.” and “Run pnpm
+- Paragraphs: “The starter is the templates/2-astro-vanilla/ folder of the repository. You need Node 24 and pnpm 10.” and “Run pnpm
   install, then pnpm dev. Replace the files in content/ with your own.”
 - Email: **owner to supply** (question Q3). `address`: omit.
 - SEO: “How to start a site from the Paperweight starter, and where to write if you have a question about it.”
@@ -503,9 +503,9 @@ One `contact` section (unchanged type). No meter, no scene.
 
 ### 3.7 New section types (spec for the builder)
 
-All six are static HTML plus scoped CSS, added by the recipe in `templates/2-astro/AGENTS.md` (“Add a section type”): schema in
+All six are static HTML plus scoped CSS, added by the recipe in `templates/2-astro-vanilla/AGENTS.md` (“Add a section type”): schema in
 `schema/page.ts`, component in `src/components/sections/`, a case in `Sections.astro`, a case in
-`lib/markdown.ts`, an entry in `/_specimen`, a line in `templates/2-astro/AGENTS.md`. All sizes are estimates in brotli KB.
+`lib/markdown.ts`, an entry in `/_specimen`, a line in `templates/2-astro-vanilla/AGENTS.md`. All sizes are estimates in brotli KB.
 
 | Type | Schema (strict) | Renders | JS | CSS | Why it is worth it |
 | --- | --- | --- | --- | --- | --- |
@@ -538,7 +538,7 @@ Existing types that change (task B2):
 - **Motion:** subscribes to `site-pin:progress` on its nearest pin while playing; reads the inline `--p` on
   resume. Camera path: overview at 0, then one stop per stone, eased between stops, a slight orbit. Draws only
   when progress or size changes. No private loop, no damping, no autoplay.
-- **Contract:** as `templates/2-astro/docs/engine-contract.md`. `scene.json`: `engine: "ogl"`, `assets: {}`, `poster: null`
+- **Contract:** as `templates/2-astro-vanilla/docs/engine-contract.md`. `scene.json`: `engine: "ogl"`, `assets: {}`, `poster: null`
   (the poster is slot markup, as with the chair), `reducedMotion: "poster"`, `heavy: true`. Implements the new
   optional `stats()` (section 4.3).
 - **Poster:** `public/stones/poster.webp`, 1600 × 900, captured from the scene's own first draw at progress 0
@@ -717,9 +717,9 @@ Six values. Each is stated on the home page (H14) in one or two sentences and pr
 | 1 | Platform first | HTML and CSS do the job before a library does. A library comes before a framework. | Four effects on this page run on 0 bytes of JavaScript → `#what`, `#eighty`, `#questions`, `#ship` |
 | 2 | Files are the source | Content, tokens and behaviour are files in git. Agents and people edit the same files, and each fact is stored once. | Every page has a Markdown twin at the same URL plus .md; every number on this site lives in `content/shared/facts.json` |
 | 3 | Pay per section | A page loads the code its sections use, when they need it. Heavy code never loads before first paint. | The bills under the stones and the shader → `#stones`, `#effect`; `tests/e2e/isolation.spec.ts` |
-| 4 | Checks, not promises | A budget, a missing translation or a broken boundary fails the build. Every check has a fixture that proves it fails. | `fact:fixtures` fixtures in `templates/2-astro/tests/fixtures/cases.ts`; `templates/2-astro/budgets.json` |
-| 5 | Climb for a named need | Start on the lowest rung that covers the job. A step up needs a reason someone wrote down. | `#stones`, `#questions`; `templates/2-astro/docs/decisions/` |
-| 6 | Stay replaceable | Only one folder knows the build tool. The kit runs with no build at all. | `templates/2-astro/tests/boundary/standalone.html`; `bench/3d-scroll/next` |
+| 4 | Checks, not promises | A budget, a missing translation or a broken boundary fails the build. Every check has a fixture that proves it fails. | `fact:fixtures` fixtures in `templates/2-astro-vanilla/tests/fixtures/cases.ts`; `templates/2-astro-vanilla/budgets.json` |
+| 5 | Climb for a named need | Start on the lowest rung that covers the job. A step up needs a reason someone wrote down. | `#stones`, `#questions`; `templates/2-astro-vanilla/docs/decisions/` |
+| 6 | Stay replaceable | Only one folder knows the build tool. The kit runs with no build at all. | `templates/2-astro-vanilla/tests/boundary/standalone.html`; `bench/3d-scroll/next` |
 
 The site's own rule, stated once on the Benchmarks page (M1) and applied everywhere: **measured, never staged.**
 
@@ -729,7 +729,7 @@ The site's own rule, stated once on the Benchmarks page (M1) and applied everywh
 
 No budget is raised. One scene cap is added.
 
-| Budget (`templates/2-astro/budgets.json`) | Today (spec Appendix A) | Estimate after the rebuild | Limit |
+| Budget (`templates/2-astro-vanilla/budgets.json`) | Today (spec Appendix A) | Estimate after the rebuild | Limit |
 | --- | --- | --- | --- |
 | Home, JavaScript before interaction | 5.6 KB | about 8 KB (+ meter ≤ 3 KB; no other new page script) | 60 KB |
 | Home, CSS | 8.5 KB | about 12 KB (six new section types, about 3.3 KB) | 30 KB |
@@ -743,7 +743,7 @@ No budget is raised. One scene cap is added.
 | Scenes `fluted-glass`, `dither-develop`, `ink-reveal`, `chair-turn` | 13.7–15.5 KB | unchanged | 45, 45, 45, 25 KB |
 | Scene `halftone-print` | in the registry | no page uses it; it stays in the kit and the shader lab | 45 KB |
 
-Decision record: write `templates/2-astro/docs/decisions/0011-dogfood-site.md` (the demo content is the site about the
+Decision record: write `templates/2-astro-vanilla/docs/decisions/0011-dogfood-site.md` (the demo content is the site about the
 starter; facts file and check; live meter; the `stepping-stones` scene and its cap). A new scene cap is not a
 budget increase, but the record keeps the reasons in one place.
 
@@ -764,7 +764,7 @@ rule in `site-scene`).
 | R4 | Numbers go stale after the rebuild changes the weights | `check-facts.ts` fails `test:site`; task C3 re-measures and updates `facts.json`, `README.md` and nothing in the spec's dated tables |
 | R5 | The benchmark describes a chair that no longer matches the one shown (9,176 against 6,002 triangles) | The page says so (M4). Task C3 re-runs `bench/3d-scroll` on the current chair; then the line goes |
 | R6 | Four navigation items overflow the header at 320 px, worse in Hungarian | The a11y overflow test runs at 320, 768, 1280 and 1920 px. If it fails, shorten labels (“Mérések” → keep; “How it works” → “How”) before changing the header |
-| R7 | `:has()` and view-timeline CSS in three new sections behave differently in Firefox and WebKit | `pnpm ci:local` runs both. Each section's rest state is the no-timeline state, already the rule in `templates/2-astro/AGENTS.md` |
+| R7 | `:has()` and view-timeline CSS in three new sections behave differently in Firefox and WebKit | `pnpm ci:local` runs both. Each section's rest state is the no-timeline state, already the rule in `templates/2-astro-vanilla/AGENTS.md` |
 | R8 | The stones scene generates geometry on the main thread and makes a long frame | Build it in chunks across frames (engine contract: no frame over 50 ms). The scene meter prints the longest frame, so a regression is visible on the page |
 | R9 | Hungarian is the source language, but this copy was written in English | Write `hu` first from this EN, then `en` with its `sourceHash`; lock after the owner approves (section 10) |
 | R10 | Old demo URLs (`/hu/munkak/…`, `/hu/studio/`…) stop resolving | Optional: add redirects in `lib/hosting.ts`, run `pnpm hosting` (task C4). It is a demo; a 404 per language already exists |
@@ -809,17 +809,17 @@ Every task ends with `pnpm check`. Tasks that say **build** also run `PUBLIC_PRE
 
 | # | Task | Files | Done when |
 | --- | --- | --- | --- |
-| A1 | Decision record 0011 | `templates/2-astro/docs/decisions/0011-dogfood-site.md` | It names the facts file, the meter, the new scene and its cap; `pnpm check` |
+| A1 | Decision record 0011 | `templates/2-astro-vanilla/docs/decisions/0011-dogfood-site.md` | It names the facts file, the meter, the new scene and its cap; `pnpm check` |
 | A2 | Facts: schema, loader, check, fixture | `schema/shared.ts`, `schema/index.ts`, `lib/content.ts`, new `lib/facts.ts`, new `content/shared/facts.json` (first entries from `copy-en.md` §7), new `scripts/check-facts.ts`, `scripts/check.ts`, `scripts/test-site.ts`, `tests/fixtures/cases.ts` (`stale-fact`), `tests/unit/facts.test.ts` | `pnpm check`; `pnpm test:fixtures stale-fact` fails the planted number and passes clean |
-| B1 | Section types `ledger`, `figures` (static), `compare` | `schema/page.ts`, new `src/components/sections/{Ledger,Figures,Compare}.astro`, `Sections.astro`, `lib/markdown.ts`, `src/pages/[specimen].astro`, `templates/2-astro/AGENTS.md` | **build**; specimen shows each type on both themes with long Hungarian words; axe clean on the specimen |
+| B1 | Section types `ledger`, `figures` (static), `compare` | `schema/page.ts`, new `src/components/sections/{Ledger,Figures,Compare}.astro`, `Sections.astro`, `lib/markdown.ts`, `src/pages/[specimen].astro`, `templates/2-astro-vanilla/AGENTS.md` | **build**; specimen shows each type on both themes with long Hungarian words; axe clean on the specimen |
 | B2 | Changes to existing types: rail `code`, text `more`, work `facts` / `rung` / optional `cover`, `RungCover` | `schema/page.ts`, `schema/work.ts`, `Rail.astro`, `Text.astro`, `WorkCard.astro`, `layouts/CaseStudy.astro`, new `src/components/RungCover.astro`, `lib/markdown.ts`, `scripts/new-work.ts`, `content/i18n/*.json` (replace `studioLink`), current `content/pages/home/*.json` (`studioLink` → `more`), unit test for `pnpm` commands in rail `code` | **site** still green on the current content |
-| B3 | Section types `multiply`, `ladder` | `schema/page.ts`, new `Multiply.astro`, `Ladder.astro`, `Sections.astro`, `lib/markdown.ts`, specimen, `templates/2-astro/AGENTS.md`, new `tests/e2e/ladder.spec.ts` (against the specimen in a preview build, or held until C1) | **build**; ladder works with the keyboard and with JS off |
+| B3 | Section types `multiply`, `ladder` | `schema/page.ts`, new `Multiply.astro`, `Ladder.astro`, `Sections.astro`, `lib/markdown.ts`, specimen, `templates/2-astro-vanilla/AGENTS.md`, new `tests/e2e/ladder.spec.ts` (against the specimen in a preview build, or held until C1) | **build**; ladder works with the keyboard and with JS off |
 | B4 | The meter | new `motion/probe.js`, `elements/site-meter.js`, `elements/site-meter.css`; `elements/site-scene.js` (marks); `scenes/contract.d.ts`, `docs/engine-contract.md` (`stats`); `scenes/chair-turn/index.js` (`stats`); `Figures.astro`, `SceneBlock.astro`, `Turntable.astro`, `src/components/mdx/SceneEmbed.astro` (`meter`); `schema/page.ts`; `content/i18n/*.json` (meter strings, `copy-en.md` §3); `tests/unit/meter-size.test.ts` | `pnpm check`; meter ≤ 3 KB; **site** green on the current content with one `meter: true` added to the current home's chair as a smoke test |
-| B5 | Scene `stepping-stones` and section `path` | `pnpm scene:new stepping-stones --engine=ogl`; `scenes/stepping-stones/{index.js,look.js,scene.json,README.md}`, `scenes/registry.js`, `budgets.json` (cap 25), new `scripts/stones-poster.mjs`, `public/stones/poster.webp`, `schema/page.ts`, new `Path.astro`, `styles/path.css`, `Sections.astro`, `lib/markdown.ts`, specimen, `tests/boundary/standalone.html`, `templates/2-astro/AGENTS.md` | **build**; `pnpm budget` shows the scene under 25 KB; the README records the measured weight; the specimen shows poster, pin, six stops, reduced-motion rest |
+| B5 | Scene `stepping-stones` and section `path` | `pnpm scene:new stepping-stones --engine=ogl`; `scenes/stepping-stones/{index.js,look.js,scene.json,README.md}`, `scenes/registry.js`, `budgets.json` (cap 25), new `scripts/stones-poster.mjs`, `public/stones/poster.webp`, `schema/page.ts`, new `Path.astro`, `styles/path.css`, `Sections.astro`, `lib/markdown.ts`, specimen, `tests/boundary/standalone.html`, `templates/2-astro-vanilla/AGENTS.md` | **build**; `pnpm budget` shows the scene under 25 KB; the README records the measured weight; the specimen shows poster, pin, six stops, reduced-motion rest |
 | C1 | Content swap, both languages | `content/site.json` (segments, `requiredPages`, `templates`); `content/pages/{home,work,contact}/*`; new `content/pages/{how,benchmarks}/*`; delete `content/pages/studio`; new `content/works/{html,vite,astro,islands,app,fullstack}/*`; delete `forma`, `soma`, `tempo`; `content/shared/{nav,footer,ctas,clients,services,facts}.json`; `content/i18n/*`; `content/media.json` (alt text only if needed); `src/pages/[specimen].astro` (it names `content.works[0]`). Write `hu` first, then `en`; run `pnpm i18n:status` | `pnpm check` and `pnpm build` pass. `test:site` is expected to fail until C2 |
 | C2 | Tests, fixtures, Lighthouse URLs | Every file in the “Tests that change” table; new `path.spec.ts`, `meter.spec.ts` | `pnpm build && pnpm test:site` green except screenshots; `pnpm test:fixtures` green |
 | C3 | Re-measure and settle the numbers | `pnpm verify`, then `pnpm ci:local` for Lighthouse; update `content/shared/facts.json`, the “What you get” table in `README.md`, scene READMEs. Optional, on the owner's machine: re-run `bench/3d-scroll` on the current chair and regenerate `docs/benchmarks/3d-scroll.{md,html}` and `src/lab/benchmarks/3d-scroll.json`; then remove the 9,176 line from M4 | `pnpm ci:local` green; no fact fails `check-facts`; README numbers equal `facts.json` |
-| C4 | Baselines, docs, clean-up | `pnpm shots --update-snapshots` (a person reviews); `templates/2-astro/DESIGN.md` (art direction, copy lengths), `templates/2-astro/ANIMATION.md` (ledger rows), `templates/2-astro/AGENTS.md`, root `AGENTS.md` and `README.md` (the starter is no longer “a bilingual studio site”), `templates/2-astro/docs/studio-studies.md`; remove unused media from `content/media.json` after pointing `scenes/*/scene.json` defaults and fixtures at kept images; optional redirects in `lib/hosting.ts` + `pnpm hosting` | `pnpm verify` green; `git grep -i -E "forma|soma|tempo|atelier"` finds nothing in `templates/2-astro/content`, `templates/2-astro/src` and `templates/2-astro/tests` |
+| C4 | Baselines, docs, clean-up | `pnpm shots --update-snapshots` (a person reviews); `templates/2-astro-vanilla/DESIGN.md` (art direction, copy lengths), `templates/2-astro-vanilla/ANIMATION.md` (ledger rows), `templates/2-astro-vanilla/AGENTS.md`, root `AGENTS.md` and `README.md` (the starter is no longer “a bilingual studio site”), `templates/2-astro-vanilla/docs/studio-studies.md`; remove unused media from `content/media.json` after pointing `scenes/*/scene.json` defaults and fixtures at kept images; optional redirects in `lib/hosting.ts` + `pnpm hosting` | `pnpm verify` green; `git grep -i -E "forma|soma|tempo|atelier"` finds nothing in `templates/2-astro-vanilla/content`, `templates/2-astro-vanilla/src` and `templates/2-astro-vanilla/tests` |
 | C5 | Hungarian review and lock | Owner reads every `hu` file; then `pnpm i18n:lock` for each `en` file | `pnpm i18n:status` clean; `pnpm check --release` passes |
 
 Parallel work: A2 and B1 can start together; B3, B4 and B5 are independent of each other once B1 has landed; C1

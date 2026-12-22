@@ -12,7 +12,7 @@ What we learned, what we decided because of it, and what each release changed. W
 | [agent-files](topics/agent-files.md) | Write files agents read: AGENTS.md, skills, DESIGN.md, this wiki | 2026-12-22 |
 | [sources](sources.md) | Check where a claim comes from | 2026-12-22 |
 
-Older, longer research stays where it was: [fluid sizing](../docs/research/fluid-sizing.md), [motion](../docs/research/motion-orchestration.md), [3D scroll benchmark](../docs/benchmarks/3d-scroll.md), and the [spec behind 2-astro](../docs/architecture-final.md).
+Older, longer research stays where it was: [fluid sizing](../docs/research/fluid-sizing.md), [motion](../docs/research/motion-orchestration.md), [3D scroll benchmark](../docs/benchmarks/3d-scroll.md), and the [spec behind 2-astro-vanilla](../docs/architecture-final.md).
 
 ## How it works
 

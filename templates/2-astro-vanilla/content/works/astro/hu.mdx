@@ -1,0 +1,40 @@
+---
+slug: vanilla-es-astro
+title: "Vanilla + Astro"
+summary: "2. fok, ezen áll ez a webhely. Tartalomfájlok, nyelvek, közös layoutok, képek és fontok, a böngészőbe pedig sima HTML jut, framework nélkül."
+seo:
+  description: "A komplexitási létra 2. foka, és ez a webhely is így készül: a tartalom fájlokban él, az Astro cserélhető build lépés, a látogató sima HTML-t kap."
+---
+
+## Mit kapsz
+
+A tartalom fájlokban él: az oldalak JSON-ban, a hosszú szövegek MDX-ben, minden elem a saját mappájában. Minden fájlt séma ellenőriz. Egyetlen útvonaltérkép alapján készül el minden oldal magyarul és angolul. A layoutokat és a szekciókat egyszer írod meg.
+
+## Mi az ára
+
+A látogatónak semmi. A mérésünkben az Astro build összesen 2,6 KB-ot küldött, ebből 0 KB JavaScriptet. Ez kevesebb, mint a kézzel írt fájlé, mert a kis CSS-t és a szkriptet közvetlenül az oldalba írta.
+
+A csapatnak egy függőség. Az Astro gyakran ad ki új főverziót. Csak a `src/` és az `astro.config.ts` tud róla, és ezt a linter is őrzi.
+
+Ezen az oldalon a 3D-s rész csak akkor töltődik be, amikor megnyomod a gombot.
+
+<Scene id="ink-reveal" load="interaction" media="paper-stack" meter />
+
+## Mikor válaszd
+
+- Sok hasonló oldalad van, több nyelven, vagy mások is szerkesztik a tartalmat.
+- Van néhány interaktív rész: szűrő, kalkulátor, térkép. Ezekhez elég egy-egy custom element.
+
+## Mikor lépj tovább
+
+Ha egy komponens állapota túl bonyolult egy custom elementhez, vagy épp egy framework komponensét akarod bemutatni. Ez a 3. fok: oldalanként, döntési jegyzőkönyvvel.
+
+## Mit viszel tovább
+
+A tartalmat, a sémákat, az útvonal- és fordítási logikát, a tokeneket, a CSS-t, a custom elementeket, a mozgást és a jeleneteket. Ha elhagyod az Astrót, a `src/` mappát és a configot kell újraírnod.
+
+## Ebben a repóban
+
+Minden, ami a `templates/2-astro-vanilla/` alatt van. Ez az oldal a `content/works/astro/hu.mdx` fájlból készül.
+
+Források: a specifikáció „Measured: the same page built three ways” és „Risks and how we handle them” című fejezete.

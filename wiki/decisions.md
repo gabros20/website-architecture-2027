@@ -15,7 +15,7 @@ updated: 2026-12-22
 
 ## D2. Bun runs types, lint, format and tests
 
-2026-12-22. One pinned tool and one settings file replace four. The quick check takes about a second (measured). `2-astro` keeps Node 24 and pnpm, because its tooling was built and tested there. From S1, S3.
+2026-12-22. One pinned tool and one settings file replace four. The quick check takes about a second (measured). `2-astro-vanilla` keeps Node 24 and pnpm, because its tooling was built and tested there. From S1, S3.
 **Changes if** a rule we need exists only in ESLint.
 
 ## D3. Plain CSS with tokens, no Tailwind
@@ -55,3 +55,8 @@ updated: 2026-12-22
 
 2026-12-22. In 30 runs, load time within a page varied by 1 to 10% and stayed at least 260 ms under the limit. Three runs settle a pass. A failure is measured again with five, and that result counts.
 **Changes if** a page gets within 10% of a limit.
+
+## D11. A folder name says which stack is inside
+
+2026-12-22. The number is the stepping stone, the words are the stack: `4-react-spa`, not `4-app`. Demo titles follow the same rule. Object names such as "Postcard" or "Ledger" were proposed and turned down by the owner, because a person who gets the link would not know what they are looking at.
+**Changes if** a template changes its stack. Then its folder name changes too.
