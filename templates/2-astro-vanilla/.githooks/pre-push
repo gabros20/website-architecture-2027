@@ -15,4 +15,9 @@ if [ "$pushed" != "$(git rev-parse HEAD)" ] || [ -n "$(git status --porcelain)" 
   exit 1
 fi
 echo "pre-push: running pnpm ci:local before updating main (a few minutes)…"
-cd "$code_dir" && pnpm ci:local
+cd "$code_dir" && pnpm ci:local || exit 1
+# Over HTTPS git looks the branch up again after this hook, so a commit made meanwhile would go along untested.
+if [ "$(git rev-parse HEAD)" != "$pushed" ]; then
+  echo "pre-push: HEAD moved while the tests ran. Push again, or push the exact commit: git push origin <hash>:main" >&2
+  exit 1
+fi

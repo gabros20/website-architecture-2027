@@ -10,5 +10,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
   # A clean copy of the pushed commit is tested, so unfinished work in this folder cannot change the result.
   bun scripts/gate.ts "$remote_sha" "--commit=$local_sha" || exit 1
+  # Over HTTPS git looks the branch up again after this hook, so a commit made meanwhile would go along untested.
+  if [ "$(git rev-parse "$local_ref")" != "$local_sha" ]; then
+    echo "✖ $local_ref moved while the tests ran. Push the exact commit instead: bun run push" >&2
+    exit 1
+  fi
 done
 exit 0
