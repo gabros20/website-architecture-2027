@@ -12,7 +12,7 @@ export const listTools = createServerFn().handler(async () =>
 );
 
 export const getTool = createServerFn()
-  .validator(z.object({ id: z.string().max(80) }))
+  .validator(z.object({ id: z.string().check(z.maxLength(80)) }))
   .handler(async ({ data }) => {
     const db = await getDb();
     const [tool] = await db.select().from(tools).where(eq(tools.id, data.id));

@@ -9,7 +9,7 @@ A React app behind a login. It talks to an API that already exists; this project
 | `src/routes/` | One file per address (TanStack Router). `_staff.tsx` guards everything in `_staff/` |
 | `src/features/<name>/` | One feature: `api.ts` (its queries and changes), schemas and logic with tests, its components |
 | `src/lib/http.ts` | The one place that calls the API. Checks every answer against a schema |
-| `src/lib/` | Shared pieces: `Field`, the error, missing and waiting pages. Import `z` from `zod.ts` here, never from the package: it keeps Zod within the security policy |
+| `src/lib/` | Shared pieces: `Field`, the error, missing and waiting pages. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, 14 KB smaller, set up for the security policy |
 | `mock/api.ts` | A stand-in API in memory, for development and tests. Also the contract with the backend |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this app only) |
 | `tests/e2e/` | Browser tests. `pages.spec.ts` checks every page in `package.json` → `config.pages` |

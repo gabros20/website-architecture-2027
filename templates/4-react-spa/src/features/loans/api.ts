@@ -1,11 +1,12 @@
 import { queryOptions, useMutation } from "@tanstack/react-query";
 import { http } from "../../lib/http.ts";
 import { toolsQuery } from "../tools/api.ts";
+import { z } from "../../lib/zod.ts";
 import { dayFromNow, Loan, type NewLoan } from "./loans.ts";
 
 export const loansQuery = queryOptions({
   queryKey: ["loans"],
-  queryFn: () => http(Loan.array(), "/loans"),
+  queryFn: () => http(z.array(Loan), "/loans"),
 });
 
 export const useLend = () =>

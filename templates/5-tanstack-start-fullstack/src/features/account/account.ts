@@ -1,18 +1,16 @@
-import { z } from "../../lib/zod.ts";
+import { fallback, z } from "../../lib/zod.ts";
 
 export const Credentials = z.object({
   email: z.email("This address looks incomplete. Example: ada@example.com"),
-  password: z.string().min(10, "At least 10 characters."),
+  password: z.string().check(z.minLength(10, "At least 10 characters.")),
 });
-export const NewAccount = Credentials.extend({ name: z.string().trim().min(2, "Write your name.") });
+export const NewAccount = z.extend(Credentials, {
+  name: z.string().check(z.trim(), z.minLength(2, "Write your name.")),
+});
 
 /** An address on this site, or the start page. "//evil.example" and "https://…" never pass. */
 export const NextPage = z.object({
-  next: z
-    .string()
-    .regex(/^\/(?![/\\])/)
-    .optional()
-    .catch(undefined),
+  next: fallback(z.optional(z.string().check(z.regex(/^\/(?![/\\])/))), undefined),
 });
 
 /** Calls the login endpoints directly, so their rate limit applies. Returns a message when it did not work. */

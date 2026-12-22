@@ -1,0 +1,75 @@
+# Demo pages
+
+**In short:** every template is its own demo. It says what it is, shows what it can do, and proves why this stack was picked. All six use one look, one page order and one set of measurements. An index links them.
+
+Status: plan, 22 December 2026. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
+
+## The seven sections
+
+Each answers one question a visitor has. The order is the same everywhere, so two demos can be compared side by side.
+
+| # | Question | What is on the page |
+| --- | --- | --- |
+| 1 | **What is this?** | Name of the stack, one sentence, the step on the ladder, weight of this page as measured in your browser |
+| 2 | **What can it do?** | The showcase. Live and usable, different in every template (below) |
+| 3 | **Why this stack?** | Against the obvious alternative, with our own benchmark, the date and a link to the raw result. Also says where the alternative wins |
+| 4 | **How does it work?** | The path of one request or one build, the folder tree, and one real change followed from file to screen |
+| 5 | **How does it grow?** | From sample data to live data, from your machine to production, and what an agent changes to reach the next step |
+| 6 | **Is it safe?** | Each protection with the test that proves it |
+| 7 | **Should I use it?** | Use it when, not when, and the start command |
+
+## The showcases
+
+| Template | Tell | Show | Compared with |
+| --- | --- | --- | --- |
+| Single HTML file | One file does more than you think | An invitation editor: type, pick a colour, flip the card, print it. Works offline. The whole source is one click away | The same page made with React |
+| Vite + vanilla TypeScript | Packages and types, still no framework | A booklet planner: pages in, sheets and folds out, drawn live. Pages turn between addresses | The same page made with React |
+| Astro + vanilla JS | Rich pages that stay light | Effects lab: shaders, a 3D object, a pinned scroll scene. Each has controls, its weight, and a live frame-time graph | The same pages made with Next.js |
+| Astro + React islands | Pay for React only where you use it | A print kit builder on a still page. A panel shows React arriving when the part scrolls into view | The same page as a full React app |
+| React app | Every click answers at once | Stock list: sign in, filter, issue, return. A switch makes the server fail, and the change undoes itself | Next.js, and other ways to fetch data |
+| Full-stack React | Accounts, data and pages in one project | Book a press by the day. A recorded run shows many people trying for one slot and one getting it | The same app made with Next.js |
+
+## Smooth scrolling is measured, not claimed
+
+The effects lab records the time of every frame while a script scrolls through each scene, on a fast profile and with the processor slowed four times. The page shows the median, the slowest 1% and dropped frames. A scene that drops more frames than its limit fails the build, like a page that gets too heavy.
+
+## Benchmarks that decide the stack
+
+A result can change a template. Each benchmark lives in `bench/`, runs with one command and stores its raw result.
+
+| Question | Compared | Decides |
+| --- | --- | --- |
+| How should the browser talk to the server? | fetch + Zod, oRPC, tRPC, Effect RPC, server functions | `4-react-spa`, `5-tanstack-start-fullstack` |
+| Is TanStack Query still needed? | With and without, same screens: weight, code, behaviour when the server fails | `4-react-spa` |
+| TanStack Start or Next.js? | The same app twice: weight, server speed, build time, memory, code | `5-tanstack-start-fullstack` |
+| Astro or Next.js for content? | The same pages twice (exists for one page) | `2-astro-vanilla` |
+| Can an agent climb a step? | An agent moves a feature up one step: files kept, files changed, tests passed, tokens | all, and the `climb` skill |
+
+Rules: same behaviour is proven by a test before anything is measured. Runs alternate. We publish medians, ranges, versions and the machine. We say when the alternative wins.
+
+## From sample data to live data
+
+Every template with data gets one place that decides where data comes from, and one setting that switches it.
+
+| Environment | `4-react-spa` | `5-tanstack-start-fullstack` |
+| --- | --- | --- |
+| Your machine and tests | mock API in the project | Postgres inside the process, seeded |
+| Preview | mock API or a test server | a throwaway database branch |
+| Production | your API | your Postgres |
+
+The code that uses the data must not change between them. A test runs the same checks against both sources.
+
+## The look
+
+- Paperweight's paper colours, type, grid and logo, for all six. One accent each: ink `#181715`, violet `#6838A8`, vermilion `#BC2408`, cobalt `#204ABE`, teal `#006761`, raspberry `#9C2363`. All pass 4.5:1 on the paper colour.
+- Titles name the stack. The print studio is only sample content.
+- Photos and 3D objects belong to the Astro demo. The others use drawings, type and a few photos within their weight limit.
+- `bun run new <template> <folder> --blank` starts without the demo content. A test builds every blank copy.
+
+## Order
+
+1. Benchmarks for the two open questions: the link, and TanStack Start against Next.js. They can change the stack, so they come before the pages.
+2. `0-single-html` and `5-tanstack-start-fullstack` demos, seen by the owner.
+3. The effects lab in `2-astro-vanilla`.
+4. `4-react-spa`, `3-astro-react-islands`, `1-vite-vanilla`.
+5. The index, deployments, and the climb benchmark.

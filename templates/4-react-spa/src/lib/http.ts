@@ -1,4 +1,4 @@
-import type { ZodType } from "zod";
+import type { ZodMiniType } from "zod/mini";
 
 const base = import.meta.env.VITE_API_URL ?? "";
 
@@ -12,7 +12,7 @@ export class HttpError extends Error {
 }
 
 /** The one place that talks to the API. Every answer is checked against a schema before the app sees it. */
-export async function http<T>(schema: ZodType<T>, path: string, options: { method?: string; body?: unknown } = {}) {
+export async function http<T>(schema: ZodMiniType<T>, path: string, options: { method?: string; body?: unknown } = {}) {
   const answer = await fetch(`${base}/api${path}`, {
     method: options.method ?? "GET",
     credentials: base ? "include" : "same-origin",

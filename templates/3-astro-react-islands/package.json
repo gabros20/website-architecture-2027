@@ -14,7 +14,7 @@
     "generate": "bun run tokens && bun run hosting",
     "generated": "bun scripts/tokens.ts --check && bun scripts/hosting.ts --check",
     "types": "astro check --minimumFailingSeverity warning",
-    "lint": "bun lint --no-script --max-warnings 0",
+    "lint": "test -f .astro/types.d.ts || astro sync && bun lint --no-script --max-warnings 0",
     "format": "bun fmt --no-script",
     "formatted": "bun fmt --no-script --check",
     "unit": "bun test src --parallel",

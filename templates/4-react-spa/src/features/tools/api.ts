@@ -12,4 +12,4 @@ export const Tool = z.object({
 });
 export type Tool = z.infer<typeof Tool>;
 
-export const toolsQuery = queryOptions({ queryKey: ["tools"], queryFn: () => http(Tool.array(), "/tools") });
+export const toolsQuery = queryOptions({ queryKey: ["tools"], queryFn: () => http(z.array(Tool), "/tools") });

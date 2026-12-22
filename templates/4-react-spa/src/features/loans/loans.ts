@@ -1,4 +1,4 @@
-import { z } from "../../lib/zod.ts";
+import { fallback, z } from "../../lib/zod.ts";
 
 export const Loan = z.object({
   id: z.string(),
@@ -8,21 +8,23 @@ export const Loan = z.object({
   /** Calendar days, YYYY-MM-DD. */
   out: z.iso.date(),
   due: z.iso.date(),
-  back: z.iso.date().nullable(),
+  back: z.nullable(z.iso.date()),
 });
 export type Loan = z.infer<typeof Loan>;
 
 export const NewLoan = z.object({
-  tool: z.string().min(1, "Pick a tool."),
-  member: z.string().trim().min(2, "Write who takes it."),
-  days: z.coerce.number("Write a number of days.").int().min(1, "At least one day.").max(30, "30 days at most."),
+  tool: z.string().check(z.minLength(1, "Pick a tool.")),
+  member: z.string().check(z.trim(), z.minLength(2, "Write who takes it.")),
+  days: z.coerce
+    .number("Write a number of days.")
+    .check(z.multipleOf(1, "Whole days only."), z.gte(1, "At least one day."), z.lte(30, "30 days at most.")),
 });
 export type NewLoan = z.infer<typeof NewLoan>;
 
 /** What the address bar can filter by: /?show=late&q=saw */
 export const LoanSearch = z.object({
-  show: z.enum(["out", "late", "all"]).default("out").catch("out"),
-  q: z.string().default("").catch(""),
+  show: fallback(z.prefault(z.enum(["out", "late", "all"]), "out"), "out"),
+  q: fallback(z.prefault(z.string(), ""), ""),
 });
 export type LoanSearch = z.infer<typeof LoanSearch>;
 

@@ -10,7 +10,7 @@ Public pages, accounts and a database in one project. The server renders each pa
 | `src/features/<name>/` | One feature: `functions.ts` (what the browser may call), `store.server.ts` (its queries), logic with tests, components |
 | `src/server/` | Database, schema, login and settings. Never reaches the browser |
 | `src/start.ts` | Runs around every request: security headers, the cross-site check, hiding internal errors |
-| `src/lib/` | Shared pieces: `Field`, `seo`, `Expected`, the error and missing pages. Import `z` from `zod.ts` here, never from the package: it keeps Zod within the security policy |
+| `src/lib/` | Shared pieces: `Field`, `seo`, `Expected`, the error and missing pages. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, 14 KB smaller, set up for the security policy |
 | `drizzle/` | Database migrations, made by `bun run db:generate` |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this site only) |
 | `tests/e2e/` | Browser tests against the built server. `pages.spec.ts` checks every page in `config.pages` |

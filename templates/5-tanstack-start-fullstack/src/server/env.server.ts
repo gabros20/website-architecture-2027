@@ -1,9 +1,12 @@
 import { z } from "../lib/zod.ts";
 
 const Env = z.object({
-  DATABASE_URL: z.string().min(1),
-  SITE_URL: z.url().transform((url) => url.replace(/\/$/, "")),
-  BETTER_AUTH_SECRET: z.string().min(32),
+  DATABASE_URL: z.string().check(z.minLength(1)),
+  SITE_URL: z.pipe(
+    z.url(),
+    z.transform((url: string) => url.replace(/\/$/, "")),
+  ),
+  BETTER_AUTH_SECRET: z.string().check(z.minLength(32)),
 });
 
 const development = {

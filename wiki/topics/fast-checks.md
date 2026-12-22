@@ -42,3 +42,4 @@ review: 2027-06-22
 - **A step that reads another step's report must wait for it.** `facts` ran beside `budgets` and passed with the report of an earlier run. It failed only once that old file was deleted (2026-12-22).
 - **The gate tests a clean copy of the pushed commit** (`git worktree`, packages as copy-on-write clones). Work can go on during a push, and unfinished files cannot change the result.
 - **A busy machine fails animation tests.** With other programs at a load of 74 on 11 cores, 4 of 334 tests timed out. The same tests passed with two workers, so the site tests use two when the load is high.
+- **Test from a truly clean copy.** `3-astro-react-islands` failed its own lint in a new folder, because Astro had not written its types yet. Our folder always had them (2026-12-22).

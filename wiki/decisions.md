@@ -60,3 +60,8 @@ updated: 2026-12-22
 
 2026-12-22. The number is the stepping stone, the words are the stack: `4-react-spa`, not `4-app`. Demo titles follow the same rule. Object names such as "Postcard" or "Ledger" were proposed and turned down by the owner, because a person who gets the link would not know what they are looking at.
 **Changes if** a template changes its stack. Then its folder name changes too.
+
+## D12. Schemas use Zod Mini
+
+2026-12-22. The same schemas with checks written as functions. Measured in our templates: `4-react-spa` 108.9 to 95.2 KB, `5-tanstack-start-fullstack` 118.0 to 104.1 KB of JavaScript. The small build has no built-in messages, so every check a person can see carries its own text.
+**Changes if** full Zod gets as small, or agents keep writing the long form by habit and the type check has to correct them.
