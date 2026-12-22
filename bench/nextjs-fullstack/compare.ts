@@ -11,8 +11,10 @@ const speed = process.argv.includes("--speed");
 const start = join(here, "../../templates/5-tanstack-start-fullstack");
 const apps = [
   { name: "TanStack Start", dir: start, port: 4426, serve: [process.execPath, ".output/server/index.mjs"] },
-  { name: "Next.js", dir: here, port: 4406, serve: [process.execPath, "scripts/start.ts"] },
-] as const;
+  { name: "Next.js", dir: here, port: 4406, serve: [process.execPath, "--bun", "node_modules/next/dist/bin/next", "start", "--port", "4406"] },
+  // Most people run Next.js on Node, so its speed counts there too. The pages are the same, so they are weighed once.
+  ...(speed ? [{ name: "Next.js on Node", dir: here, port: 4407, serve: ["node", "node_modules/next/dist/bin/next", "start", "--port", "4407"] }] : []),
+];
 const pages = ["/tools", "/tools/platen-press", "/sign-in"];
 const median = (xs: number[]) => xs.toSorted((a, b) => a - b)[Math.floor(xs.length / 2)]!;
 const kb = (n: number) => Math.round(n / 102.4) / 10;
@@ -38,7 +40,7 @@ if (speed) {
   const password = crypto.randomUUID();
   sh(["docker", "run", "-d", "--rm", "--pull=never", "--name", box, "-p", "127.0.0.1:55439:5432", "-e", "POSTGRES_PASSWORD", "postgres:17-alpine"], { POSTGRES_PASSWORD: password });
   while (Bun.spawnSync(["docker", "exec", box, "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]).exitCode) await Bun.sleep(200);
-  for (const i of [0, 1]) Bun.spawnSync(["docker", "exec", box, "createdb", "-U", "postgres", `app${i}`]);
+  for (const i of apps.keys()) Bun.spawnSync(["docker", "exec", box, "createdb", "-U", "postgres", `app${i}`]);
   database = (i) => `postgres://postgres:${password}@127.0.0.1:55439/app${i}`;
   for (const [i, app] of apps.entries()) {
     const r = Bun.spawnSync([process.execPath, "run", "db:migrate"], { cwd: app.dir, env: { ...process.env, DATABASE_URL: database(i) } });
@@ -71,7 +73,7 @@ for (const [i, app] of apps.entries()) {
 // Weight. Every file is compressed by us in the same way, so the servers' own settings do not matter.
 const browser = await chromium.launch();
 const weight: Record<string, Record<string, object>> = {};
-for (const app of apps) {
+for (const app of apps.slice(0, 2)) {
   weight[app.name] = {};
   for (const path of pages) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -98,8 +100,19 @@ for (const app of apps) {
     await page.close();
   }
 }
+let race: string[] | undefined;
+if (speed) {
+  // The live race of the home page, on this Postgres instead of the one in memory.
+  const page = await browser.newPage();
+  await page.goto(`http://localhost:${apps[0]!.port}/`);
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Let them all click" }).click();
+  await page.locator(".outcome strong").nth(1).waitFor();
+  race = await page.locator(".outcome").allTextContents();
+  console.log("race:", race);
+}
 await browser.close();
-for (const path of pages) console.log(path, apps.map((a) => `${a.name} ${JSON.stringify(weight[a.name]![path])}`).join("\n        "));
+for (const path of pages) console.log(path, apps.slice(0, 2).map((a) => `${a.name} ${JSON.stringify(weight[a.name]![path])}`).join("\n        "));
 
 let measured: object | undefined;
 if (speed) {
@@ -120,13 +133,15 @@ if (speed) {
     await Promise.all(Array.from({ length: lanes }, async () => { while (performance.now() - from < 1000) { await hit(port, path); n++; } }));
     return n / ((performance.now() - from) / 1000);
   };
+  /** Every app goes first equally often. */
+  const order = (i: number) => [...apps.keys()].map((k) => (k + i) % apps.length);
   for (const a of apps) for (const p of pages) await second(a.port, p, 10); // warm up
   const out: Record<string, Record<string, object>> = {};
   for (const path of pages) {
     const waits = apps.map(() => [] as number[]);
     const rates = apps.map(() => [] as number[]);
-    for (let i = 0; i < 200; i++) for (const k of i % 2 ? [0, 1] : [1, 0]) waits[k]!.push(await hit(apps[k]!.port, path));
-    for (let i = 0; i < 6; i++) for (const k of i % 2 ? [0, 1] : [1, 0]) rates[k]!.push(await second(apps[k]!.port, path, 20));
+    for (let i = 0; i < 150; i++) for (const k of order(i)) waits[k]!.push(await hit(apps[k]!.port, path));
+    for (let i = 0; i < 5; i++) for (const k of order(i)) rates[k]!.push(await second(apps[k]!.port, path, 20));
     for (const [k, a] of apps.entries())
       (out[a.name] ??= {})[path] = {
         oneVisitorMs: +median(waits[k]!).toFixed(2),
@@ -141,8 +156,8 @@ if (speed) {
     const own = (id: number): number => rows.reduce((n, [p, pp, rss]) => n + (p === id ? rss! : 0) + (pp === id ? own(p!) : 0), 0);
     return Math.round(own(pid) / 1024);
   };
-  measured = { load: +load.toFixed(1), loadAfter: +loadavg()[0]!.toFixed(1), pages: out, memoryMB: Object.fromEntries(apps.map((a, i) => [a.name, memory(servers[i]!.pid)])) };
-  console.log(measured);
+  measured = { load: +load.toFixed(1), loadAfter: +loadavg()[0]!.toFixed(1), pages: out, race, memoryMB: Object.fromEntries(apps.map((a, i) => [a.name, memory(servers[i]!.pid)])) };
+  console.log(JSON.stringify(measured));
 }
 
 const file = Bun.file(join(here, "results.json"));

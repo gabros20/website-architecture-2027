@@ -49,5 +49,98 @@
         "requests": 17
       }
     }
+  },
+  "speed": {
+    "load": 15.4,
+    "loadAfter": 14.4,
+    "pages": {
+      "TanStack Start": {
+        "/tools": {
+          "oneVisitorMs": 2.52,
+          "perSecond": 1200,
+          "perSecondRange": [
+            517,
+            1960
+          ]
+        },
+        "/tools/platen-press": {
+          "oneVisitorMs": 4.2,
+          "perSecond": 856,
+          "perSecondRange": [
+            571,
+            1072
+          ]
+        },
+        "/sign-in": {
+          "oneVisitorMs": 1.03,
+          "perSecond": 3149,
+          "perSecondRange": [
+            989,
+            4627
+          ]
+        }
+      },
+      "Next.js": {
+        "/tools": {
+          "oneVisitorMs": 4.41,
+          "perSecond": 373,
+          "perSecondRange": [
+            321,
+            578
+          ]
+        },
+        "/tools/platen-press": {
+          "oneVisitorMs": 6.17,
+          "perSecond": 264,
+          "perSecondRange": [
+            104,
+            359
+          ]
+        },
+        "/sign-in": {
+          "oneVisitorMs": 3.02,
+          "perSecond": 498,
+          "perSecondRange": [
+            190,
+            726
+          ]
+        }
+      },
+      "Next.js on Node": {
+        "/tools": {
+          "oneVisitorMs": 5.63,
+          "perSecond": 276,
+          "perSecondRange": [
+            88,
+            290
+          ]
+        },
+        "/tools/platen-press": {
+          "oneVisitorMs": 7.88,
+          "perSecond": 187,
+          "perSecondRange": [
+            148,
+            255
+          ]
+        },
+        "/sign-in": {
+          "oneVisitorMs": 4.64,
+          "perSecond": 307,
+          "perSecondRange": [
+            159,
+            464
+          ]
+        }
+      }
+    },
+    "race": [
+      "30 of 50 got the machine, in 131 ms.",
+      "1 of 50 got the machine, in 93 ms."
+    ],
+    "memoryMB": {
+      "TanStack Start": 118,
+      "Next.js": 153,
+      "Next.js on Node": 184
+    }
   }
 }

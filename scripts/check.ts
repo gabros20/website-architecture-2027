@@ -45,6 +45,18 @@ for (const f of Bun.spawnSync(['git', 'grep', '-lE', 'bun run new [a-z0-9]', '--
   for (const [, name] of (await Bun.file(join(root, f)).text()).matchAll(/bun run new ([a-z0-9][\w-]*)/g))
     if (!named(name)) errors.push(`${f}: "bun run new ${name}" does not name one template`);
 
+// Figures of our own benchmarks on a page have to be the measured ones.
+const bench = (id: string) => Bun.file(join(root, 'bench', id, 'results.json')).json();
+const [single, next] = await Promise.all([bench('single-html'), bench('nextjs-fullstack')]);
+const [start, twin] = ['TanStack Start', 'Next.js'].map((app) => next.weight[app]['/tools']);
+for (const [page, row] of [
+  ['0-single-html/public/index.html', `"${single.page.plain.brotli} KB", "${single.page.react.brotli} KB"`],
+  ['5-tanstack-start-fullstack/src/routes/index.tsx', `"${Math.round(start.js)} KB", "${Math.round(twin.js)} KB"`],
+  ['5-tanstack-start-fullstack/src/routes/index.tsx', `"${start.requests}", "${twin.requests}"`],
+  ['5-tanstack-start-fullstack/src/routes/index.tsx', `more than ${Math.round(twin.js) - Math.round(start.js)} KB`],
+] as const)
+  if (!(await Bun.file(join(root, 'templates', page)).text()).includes(row)) errors.push(`templates/${page} should say ${row}: that is what bench/ measured`);
+
 if (Bun.spawnSync([process.execPath, 'scripts/sync.ts', '--check'], { cwd: root, stderr: 'inherit' }).exitCode) errors.push('shared files drifted');
 
 for (const e of errors) console.error(`✖ ${e}`);

@@ -26,7 +26,7 @@ updated: 2026-12-22
 
 ## D4. TanStack Start for the full-stack template
 
-2026-12-22. Types from the address to the server function, less JavaScript than Next.js in the comparisons we found (S5, S6, both reported by others), and hosting anywhere through Nitro (S18). Details in [stacks](topics/stacks.md).
+2026-12-22. Types from the address to the server function, 103 KB of JavaScript where the same app in Next.js sends 185 KB (measured, `bench/nextjs-fullstack`; S5 and S6 point the same way), and hosting anywhere through Nitro (S18). Details in [stacks](topics/stacks.md).
 **Instead of** Next.js, still the safer choice when a team knows it or needs its image and cache services on Vercel.
 **Changes if** its releases slow down, or our own load test shows no gain.
 

@@ -49,6 +49,12 @@ const steps = [
   },
 ] as const;
 
+// The repository checks these against bench/nextjs-fullstack/results.json.
+const versus = [
+  ["JavaScript", "103 KB", "185 KB"],
+  ["Requests to open it", "11", "28"],
+] as const;
+
 const places = [
   ["Your computer", "Postgres runs inside the dev server, with six sample machines", "Nothing to install or start"],
   ["Tests", "The same Postgres, new and empty for every run", "Nothing to set"],
@@ -102,6 +108,50 @@ function Home() {
           ))}
         </div>
         <Race database={facts.database} />
+      </section>
+
+      <section className="page part" id="why">
+        <header>
+          <h2>Why this stack?</h2>
+          <p>We built the same print studio with Next.js. Both pass the same booking tests.</p>
+        </header>
+        <div className="versus">
+          <div>
+            <div className="scroll" role="region" aria-label="This app and Next.js" tabIndex={0}>
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>The list of machines</th>
+                    <th>This app</th>
+                    <th>Next.js</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {versus.map(([what, here, next]) => (
+                    <tr key={what}>
+                      <td>{what}</td>
+                      <td className="figure">{here}</td>
+                      <td className="figure muted">{next}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="small muted">
+              Measured on 22 December 2026 with Next.js 16.5.3 and TanStack Start 1.170.1. Every file was compressed the
+              same way.
+            </p>
+          </div>
+          <div className="stack">
+            <h3>Where Next.js wins</h3>
+            <p>
+              It loads the pages behind the links you can see, so the next click has less to wait for. That is most of
+              its extra requests. A booking and the updated page come back in one answer. This app asks for the update
+              separately.
+            </p>
+            <p className="muted">If your team already knows Next.js, that can be worth more than 82 KB.</p>
+          </div>
+        </div>
       </section>
 
       <section className="page part" id="how">
