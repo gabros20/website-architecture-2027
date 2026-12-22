@@ -40,7 +40,7 @@ beforeAll(async () => {
     console: (type: string, ...args: unknown[]) => void (type === "error" && logs.push(args.join(" "))),
   });
   await view.navigate(server.url.href);
-});
+}, 30_000); // opening a browser on a busy machine can take longer than a test may
 afterAll(() => {
   view.close();
   server.stop(true);
