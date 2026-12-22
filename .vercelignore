@@ -1,8 +1,19 @@
+# Never upload secrets.
+.env*
+**/.env*
+!**/.env.example
+
 # Every folder in templates/, and site/, is a Vercel project of its own (Root Directory). None of them needs these.
 /.agents
 /.agent
 /.claude
+/.codex
+/context
 /bench
 /docs
 /wiki
 /skills
+node_modules
+dist
+.output
+test-results
