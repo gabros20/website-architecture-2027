@@ -24,6 +24,7 @@ Ask from the top. The first yes decides.
 ```bash
 bun install                                      # once, in this repo
 bun run new 2-astro-vanilla ~/Projects/my-site   # copies the template, starts a fresh git history
+# --blank starts without the demo page (0 and 5 so far)
 ```
 
 ## What is where

@@ -10,6 +10,8 @@ export interface Template {
   alone?: boolean;
   /** File sets copied from shared/ by scripts/sync.ts. */
   shared?: string[];
+  /** Paths of the demo content. bun run new --blank leaves them out and adds shared/blank/<id>/. */
+  demo?: string[];
   /** [accent, soft, on-accent] in light and dark, written into the DESIGN.md of the template. */
   accent?: Record<"light" | "dark", [string, string, string]>;
 }
@@ -37,5 +39,5 @@ export function changed(base: string | undefined, head = 'HEAD'): string[] {
 
 /** The templates a set of changed files can affect. */
 export function affected(files: string[]): Template[] {
-  return templates.filter((t) => files.some((f) => f.startsWith(`templates/${t.id}/`)));
+  return templates.filter((t) => files.some((f) => f.startsWith(`templates/${t.id}/`) || f.startsWith(`shared/blank/${t.id}/`)));
 }

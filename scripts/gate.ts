@@ -2,7 +2,7 @@
 // With --commit it tests a clean copy of that commit in the temp folder, so work can go on while a push runs.
 // 1. The repo check. 2. The CI of every template the push touches: light ones side by side, then the ones that
 // measure speed, each alone. A push that touches no template runs only the repo check.
-import { existsSync, readFileSync, symlinkSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { affected, changed, root, run, templates } from './lib.ts';
@@ -41,8 +41,20 @@ async function packages(t: (typeof todo)[number]): Promise<boolean> {
 }
 if (!(await Promise.all(todo.map(packages))).every(Boolean)) process.exit(1);
 
+/** A project made with --blank has to pass its check and build too. No servers, so nothing fights over a port. */
+async function blank(t: (typeof todo)[number]): Promise<boolean> {
+  if (!t.demo) return true;
+  const to = join(tmpdir(), `blank-${t.id}-${process.pid}`);
+  const build = readFileSync(join(at, 'templates', t.id, 'package.json'), 'utf8').includes('"build":') ? ' && bun run build' : '';
+  try {
+    return await run(`${t.id} --blank`, `bun scripts/new.ts ${t.id} ${to} --blank && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && bun run check${build}`, at);
+  } finally {
+    rmSync(to, { recursive: true, force: true });
+  }
+}
+
 const ci = (t: (typeof todo)[number]) => run(`${t.id} ci`, t.ci, join(at, 'templates', t.id));
-const light = await Promise.all(todo.filter((t) => !t.alone).map(ci));
+const light = await Promise.all(todo.filter((t) => !t.alone).flatMap((t) => [ci(t), blank(t)]));
 let ok = light.every(Boolean);
 for (const t of todo.filter((t) => t.alone)) ok = (await ci(t)) && ok;
 

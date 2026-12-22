@@ -101,11 +101,3 @@ test("the server protects itself", async ({ request, page }) => {
   });
   expect(foreign.status()).toBe(403);
 });
-
-test("fifty people race for one day and the key lets in one", async ({ page }) => {
-  await open(page, "/");
-  await page.getByRole("button", { name: "Let them all click" }).click();
-  const results = page.locator(".outcome");
-  await expect(results.nth(1)).toHaveText(/^1 of 50 got the machine/);
-  await expect(results.nth(0)).not.toHaveText(/^[01] of 50/);
-});

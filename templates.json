@@ -1,5 +1,5 @@
 {
-  "$comment": "The one list of templates. Scripts, the skill and the README read it. shared: file sets that scripts/sync.ts copies from shared/ into a template.",
+  "$comment": "The one list of templates. demo: what bun run new --blank leaves out; shared/blank/<id>/ holds the files that replace the rest. Scripts, the skill and the README read it. shared: file sets that scripts/sync.ts copies from shared/ into a template.",
   "templates": [
     {
       "id": "0-single-html",
@@ -8,6 +8,7 @@
       "version": "1.1.0",
       "status": "ready",
       "for": "One page or a small tool in a single file: a landing page, a calculator, a report, an artifact",
+      "demo": [],
       "setup": "bun install",
       "check": "bun run check",
       "ci": "bun run ci",
@@ -113,6 +114,7 @@
       "version": "1.1.0",
       "status": "ready",
       "for": "Public pages, accounts and your own data in one project: a booking site, a member area, a SaaS",
+      "demo": ["src/features/demo", "src/styles/explain.css", "src/styles/race.css", "tests/e2e/race.spec.ts"],
       "setup": "bun install",
       "check": "bun run check",
       "ci": "bun run ci",

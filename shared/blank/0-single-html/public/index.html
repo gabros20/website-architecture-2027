@@ -1,0 +1,81 @@
+/* This page */
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Skip to the content</a>
+<header class="page bar">
+  <a class="brand" href="#top">Your page</a>
+  <button class="button quiet" data-do="theme">Theme</button>
+</header>
+
+<main id="top" class="page section stack">
+  <h1>Your page</h1>
+  <p class="muted">Say what a visitor can do here, in one sentence.</p>
+  <div class="card stack" id="counter"></div>
+</main>
+
+<script>
+"use strict";
+/* ── Data. Edit this first: everything on the page is drawn from it. ── */
+const STEP = 1;
+
+/* ── Engines: small helpers. Keep the ones you use. ── */
+const $ = (selector) => document.querySelector(selector);
+
+/* html`<p>${value}</p>`: every value is escaped, nested html`` and arrays pass through. */
+class Safe { constructor(text) { this.text = text; } toString() { return this.text; } }
+const escape = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const put = (v) => (v instanceof Safe ? v.text : Array.isArray(v) ? v.map(put).join("") : v === false || v == null ? "" : escape(v));
+const html = (parts, ...values) => new Safe(parts.reduce((out, part, i) => out + put(values[i - 1]) + part));
+
+/* store("key", start, clean): state that survives a reload. set() merges, saves and draws again. */
+function store(key, start, clean = (state) => state) {
+  let state = clean(start);
+  try { state = clean({ ...start, ...JSON.parse(localStorage.getItem(key)) }); } catch {}
+  return {
+    get: () => state,
+    set(change) {
+      state = clean({ ...state, ...change });
+      try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+      render();
+    },
+  };
+}
+
+/* draw(element, html``): replaces the content if it changed and keeps keyboard focus on the same control. */
+const drawn = new WeakMap();
+function draw(el, content) {
+  if (drawn.get(el) === content.text) return;
+  drawn.set(el, content.text);
+  const key = el.contains(document.activeElement) && document.activeElement.dataset.key;
+  el.innerHTML = content.text;
+  if (key) el.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
+}
+
+/* ── State and logic ── */
+const state = store("my-page", { count: 0 });
+
+/* ── Drawing: one function, called after every change ── */
+function render() {
+  draw($("#counter"), html`<p class="figure" id="count">${state.get().count}</p>
+    <button class="button main" data-do="add" data-key="add">Add one</button>`);
+}
+
+/* ── Actions: every button names one with data-do ── */
+const actions = {
+  add: () => state.set({ count: state.get().count + STEP }),
+  theme() {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+  },
+};
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-do]");
+  if (el) actions[el.dataset.do]?.(el.dataset.id);
+});
+render();
+</script>
+</body>
+</html>
