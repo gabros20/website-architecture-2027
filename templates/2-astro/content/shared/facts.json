@@ -1,0 +1,950 @@
+{
+  "items": [
+    {
+      "id": "home-js",
+      "value": 8.3,
+      "unit": "KB",
+      "asOf": "2026-12-22",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "check": "budget:home.js",
+      "label": {
+        "hu": "JavaScript, mielőtt bármi megmozdul – kezdőlap",
+        "en": "JavaScript before first interaction, home"
+      }
+    },
+    {
+      "id": "home-js-later",
+      "value": 48.2,
+      "unit": "KB",
+      "asOf": "2026-12-22",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "check": "budget:home.jsLater",
+      "label": {
+        "hu": "Később betöltődő JavaScript – kezdőlap",
+        "en": "JavaScript loaded later, home"
+      }
+    },
+    {
+      "id": "case-js",
+      "value": 6.8,
+      "unit": "KB",
+      "asOf": "2026-12-22",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "check": "budget:case-study.js",
+      "label": {
+        "hu": "JavaScript az első interakció előtt, esettanulmány",
+        "en": "JavaScript before first interaction, case study"
+      }
+    },
+    {
+      "id": "content-js",
+      "value": 7.7,
+      "unit": "KB",
+      "asOf": "2026-12-22",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "check": "budget:content.js",
+      "label": {
+        "hu": "JavaScript az első interakció előtt, tartalmi oldal",
+        "en": "JavaScript before first interaction, content page"
+      }
+    },
+    {
+      "id": "contact-js",
+      "value": 1,
+      "unit": "KB",
+      "asOf": "2026-12-21",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "check": "budget:contact.js",
+      "label": {
+        "hu": "JavaScript az első interakció előtt, kapcsolati oldal",
+        "en": "JavaScript before first interaction, contact page"
+      }
+    },
+    {
+      "id": "shared-css",
+      "value": 3.7,
+      "unit": "KB",
+      "asOf": "2026-12-21",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "check": "budget:sharedCss",
+      "label": {
+        "hu": "Minden oldalon betöltődő CSS",
+        "en": "CSS loaded on every page"
+      }
+    },
+    {
+      "id": "page-css",
+      "value": 11.7,
+      "unit": "KB",
+      "asOf": "2026-12-22",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "check": "budget:home.css",
+      "label": {
+        "hu": "A kezdőlap saját CSS-e",
+        "en": "CSS of one page, home"
+      }
+    },
+    {
+      "id": "home-first-image",
+      "value": 50.3,
+      "unit": "KB",
+      "asOf": "2026-12-21",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "check": "budget:home.lcpImage",
+      "label": {
+        "hu": "Az első kép, kezdőlap",
+        "en": "First image, home"
+      }
+    },
+    {
+      "id": "home-fcp-lab",
+      "value": 0.9,
+      "unit": "s",
+      "asOf": "2026-12-21",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "label": {
+        "hu": "Első tartalom megjelenése, kezdőlap (labor, szimulált mobil)",
+        "en": "First contentful paint, home (lab, simulated mobile)"
+      }
+    },
+    {
+      "id": "home-lcp",
+      "value": 1.58,
+      "unit": "s",
+      "asOf": "2026-12-21",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "label": {
+        "hu": "Legnagyobb vizuális elem megjelenése, kezdőlap (labor, szimulált mobil)",
+        "en": "Largest contentful paint, home (lab, simulated mobile)"
+      }
+    },
+    {
+      "id": "lighthouse-perf",
+      "value": 100,
+      "text": "99–100",
+      "unit": "score",
+      "asOf": "2026-12-21",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "label": {
+        "hu": "Lighthouse teljesítmény, minden sablon",
+        "en": "Lighthouse performance, every template"
+      }
+    },
+    {
+      "id": "scene-chair",
+      "value": 13.8,
+      "unit": "KB",
+      "asOf": "2026-12-21",
+      "source": "templates/2-astro/scenes/chair-turn/README.md",
+      "check": "budget:scene.chair-turn",
+      "label": {
+        "hu": "A székjelenet súlya aktiváláskor",
+        "en": "Chair scene, weight when activated"
+      }
+    },
+    {
+      "id": "scene-stones",
+      "value": 15.5,
+      "unit": "KB",
+      "asOf": "2026-12-21",
+      "source": "templates/2-astro/scenes/stepping-stones/README.md",
+      "check": "budget:scene.stepping-stones",
+      "label": {
+        "hu": "A lépőkőjelenet súlya aktiváláskor",
+        "en": "Stepping-stones scene, weight when activated"
+      }
+    },
+    {
+      "id": "scene-ink",
+      "value": 13.8,
+      "unit": "KB",
+      "asOf": "2026-12-21",
+      "source": "templates/2-astro/scenes/ink-reveal/README.md",
+      "check": "budget:scene.ink-reveal",
+      "label": {
+        "hu": "A tintajelenet súlya aktiváláskor",
+        "en": "Ink scene, weight when activated"
+      }
+    },
+    {
+      "id": "scene-dither",
+      "value": 15.0,
+      "unit": "KB",
+      "asOf": "2026-12-21",
+      "source": "templates/2-astro/scenes/dither-develop/scene.json",
+      "check": "budget:scene.dither-develop",
+      "label": {
+        "hu": "A raszterjelenet súlya aktiváláskor",
+        "en": "Dither scene, weight when activated"
+      }
+    },
+    {
+      "id": "scene-glass",
+      "value": 15.4,
+      "unit": "KB",
+      "asOf": "2026-12-21",
+      "source": "templates/2-astro/scenes/fluted-glass/scene.json",
+      "check": "budget:scene.fluted-glass",
+      "label": {
+        "hu": "A bordázottüveg-jelenet súlya aktiváláskor",
+        "en": "Fluted-glass scene, weight when activated"
+      }
+    },
+    {
+      "id": "chair-triangles",
+      "value": 6002,
+      "unit": "count",
+      "asOf": "2026-12-19",
+      "source": "templates/2-astro/scenes/chair-turn/README.md",
+      "label": {
+        "hu": "A székmodell háromszögeinek száma",
+        "en": "Triangles in the chair model"
+      }
+    },
+    {
+      "id": "chair-triangles-benchmarked",
+      "value": 9176,
+      "unit": "count",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "label": {
+        "hu": "A mérésben használt székmodell háromszögeinek száma",
+        "en": "Triangles in the chair the benchmark measured"
+      }
+    },
+    {
+      "id": "tw-hand-js",
+      "value": 0,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Letöltött JavaScript, kézzel írt HTML",
+        "en": "JavaScript downloaded, hand-written HTML"
+      }
+    },
+    {
+      "id": "tw-astro-js",
+      "value": 0,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Letöltött JavaScript, Astro 7.5.2",
+        "en": "JavaScript downloaded, Astro 7.5.2"
+      }
+    },
+    {
+      "id": "tw-next-js",
+      "value": 136,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Letöltött JavaScript, Next.js 16.5.3",
+        "en": "JavaScript downloaded, Next.js 16.5.3"
+      }
+    },
+    {
+      "id": "tw-hand-total",
+      "value": 3.3,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Összes letöltött adat, kézzel írt HTML",
+        "en": "Total downloaded, hand-written HTML"
+      }
+    },
+    {
+      "id": "tw-astro-total",
+      "value": 2.6,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Összes letöltött adat, Astro 7.5.2",
+        "en": "Total downloaded, Astro 7.5.2"
+      }
+    },
+    {
+      "id": "tw-next-total",
+      "value": 143,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Összes letöltött adat, Next.js 16.5.3",
+        "en": "Total downloaded, Next.js 16.5.3"
+      }
+    },
+    {
+      "id": "tw-hand-requests",
+      "value": 3,
+      "unit": "count",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Kérések száma, kézzel írt HTML",
+        "en": "Requests, hand-written HTML"
+      }
+    },
+    {
+      "id": "tw-astro-requests",
+      "value": 2,
+      "unit": "count",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Kérések száma, Astro 7.5.2",
+        "en": "Requests, Astro 7.5.2"
+      }
+    },
+    {
+      "id": "tw-next-requests",
+      "value": 9,
+      "unit": "count",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Kérések száma, Next.js 16.5.3",
+        "en": "Requests, Next.js 16.5.3"
+      }
+    },
+    {
+      "id": "tw-hand-perf",
+      "value": 100,
+      "unit": "score",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Lighthouse teljesítmény, kézzel írt HTML",
+        "en": "Lighthouse performance, hand-written HTML"
+      }
+    },
+    {
+      "id": "tw-astro-perf",
+      "value": 100,
+      "unit": "score",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Lighthouse teljesítmény, Astro 7.5.2",
+        "en": "Lighthouse performance, Astro 7.5.2"
+      }
+    },
+    {
+      "id": "tw-next-perf",
+      "value": 97,
+      "unit": "score",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Lighthouse teljesítmény, Next.js 16.5.3",
+        "en": "Lighthouse performance, Next.js 16.5.3"
+      }
+    },
+    {
+      "id": "tw-hand-tbt",
+      "value": 23,
+      "unit": "ms",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Teljes blokkolási idő, kézzel írt HTML",
+        "en": "Total blocking time, hand-written HTML"
+      }
+    },
+    {
+      "id": "tw-astro-tbt",
+      "value": 6,
+      "unit": "ms",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Teljes blokkolási idő, Astro 7.5.2",
+        "en": "Total blocking time, Astro 7.5.2"
+      }
+    },
+    {
+      "id": "tw-next-tbt",
+      "value": 185,
+      "unit": "ms",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Teljes blokkolási idő, Next.js 16.5.3",
+        "en": "Total blocking time, Next.js 16.5.3"
+      }
+    },
+    {
+      "id": "tw-hand-lcp",
+      "value": 0.76,
+      "unit": "s",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Legnagyobb vizuális elem megjelenése, kézzel írt HTML",
+        "en": "Largest contentful paint, hand-written HTML"
+      }
+    },
+    {
+      "id": "tw-astro-lcp",
+      "value": 0.63,
+      "unit": "s",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Legnagyobb vizuális elem megjelenése, Astro 7.5.2",
+        "en": "Largest contentful paint, Astro 7.5.2"
+      }
+    },
+    {
+      "id": "tw-next-lcp",
+      "value": 0.77,
+      "unit": "s",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#measured-the-same-page-built-three-ways",
+      "label": {
+        "hu": "Legnagyobb vizuális elem megjelenése, Next.js 16.5.3",
+        "en": "Largest contentful paint, Next.js 16.5.3"
+      }
+    },
+    {
+      "id": "next-framework-js",
+      "value": 114,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "label": {
+        "hu": "A Next.js keretrendszer JavaScriptje, amit a próbaoldal letöltött (116 489 bájt brotli)",
+        "en": "Next.js framework JavaScript the test page downloaded (116,489 bytes brotli)"
+      }
+    },
+    {
+      "id": "next-framework-parse",
+      "value": 449,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "label": {
+        "hu": "A Next.js keretrendszer feldolgozandó JavaScriptje (459 862 bájt)",
+        "en": "Next.js framework JavaScript to parse (459,862 bytes)"
+      }
+    },
+    {
+      "id": "bench-astro-first-draw",
+      "value": 147.75,
+      "text": "148",
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:bars.load[0].values[0].value",
+      "label": {
+        "hu": "Az első modellrajzolás, Astro + OGL",
+        "en": "First model draw, Astro + OGL"
+      }
+    },
+    {
+      "id": "bench-next-first-draw",
+      "value": 802.0500000715256,
+      "text": "802",
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:bars.load[0].values[1].value",
+      "label": {
+        "hu": "Az első modellrajzolás, Next.js + R3F",
+        "en": "First model draw, Next.js + R3F"
+      }
+    },
+    {
+      "id": "bench-astro-js",
+      "value": 43.94921875,
+      "text": "43.9",
+      "unit": "KiB",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:bars.load[1].values[0].value",
+      "label": {
+        "hu": "Átvitt JavaScript, Astro + OGL",
+        "en": "JavaScript transferred, Astro + OGL"
+      }
+    },
+    {
+      "id": "bench-next-js",
+      "value": 367.546875,
+      "text": "367.5",
+      "unit": "KiB",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:bars.load[1].values[1].value",
+      "label": {
+        "hu": "Átvitt JavaScript, Next.js + R3F",
+        "en": "JavaScript transferred, Next.js + R3F"
+      }
+    },
+    {
+      "id": "bench-astro-total",
+      "value": 268.0,
+      "unit": "KiB",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "label": {
+        "hu": "Összes átvitt adat, Astro + OGL",
+        "en": "Total transferred, Astro + OGL"
+      }
+    },
+    {
+      "id": "bench-next-total",
+      "value": 591.9,
+      "unit": "KiB",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "label": {
+        "hu": "Összes átvitt adat, Next.js + R3F",
+        "en": "Total transferred, Next.js + R3F"
+      }
+    },
+    {
+      "id": "bench-astro-requests",
+      "value": 16,
+      "unit": "count",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:loading.rows[7][1]",
+      "label": {
+        "hu": "Kérések száma, Astro + OGL",
+        "en": "Requests, Astro + OGL"
+      }
+    },
+    {
+      "id": "bench-next-requests",
+      "value": 14,
+      "unit": "count",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:loading.rows[7][2]",
+      "label": {
+        "hu": "Kérések száma, Next.js + R3F",
+        "en": "Requests, Next.js + R3F"
+      }
+    },
+    {
+      "id": "bench-astro-fcp-mobile",
+      "value": 751,
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:paint[0].rows[5][1]",
+      "label": {
+        "hu": "Első tartalom megjelenése, mobil, Astro + OGL",
+        "en": "First contentful paint, mobile, Astro + OGL"
+      }
+    },
+    {
+      "id": "bench-next-fcp-mobile",
+      "value": 751,
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:paint[0].rows[5][2]",
+      "label": {
+        "hu": "Első tartalom megjelenése, mobil, Next.js + R3F",
+        "en": "First contentful paint, mobile, Next.js + R3F"
+      }
+    },
+    {
+      "id": "bench-astro-lcp-mobile",
+      "value": 1635,
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:paint[0].rows[1][1]",
+      "label": {
+        "hu": "Legnagyobb vizuális elem megjelenése, mobil, Astro + OGL",
+        "en": "Largest contentful paint, mobile, Astro + OGL"
+      }
+    },
+    {
+      "id": "bench-next-lcp-mobile",
+      "value": 1726,
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:paint[0].rows[1][2]",
+      "label": {
+        "hu": "Legnagyobb vizuális elem megjelenése, mobil, Next.js + R3F",
+        "en": "Largest contentful paint, mobile, Next.js + R3F"
+      }
+    },
+    {
+      "id": "bench-astro-lcp-spread",
+      "value": 374.7,
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "label": {
+        "hu": "A leggyorsabb és a leglassabb LCP-futás közti különbség, Astro + OGL",
+        "en": "Spread between the fastest and slowest LCP run, Astro + OGL"
+      }
+    },
+    {
+      "id": "bench-next-lcp-spread",
+      "value": 0.5,
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "label": {
+        "hu": "A leggyorsabb és a leglassabb LCP-futás közti különbség, Next.js + R3F",
+        "en": "Spread between the fastest and slowest LCP run, Next.js + R3F"
+      }
+    },
+    {
+      "id": "bench-astro-tbt-mobile",
+      "value": 0,
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:paint[0].rows[2][1]",
+      "label": {
+        "hu": "Teljes blokkolási idő, mobil, Astro + OGL",
+        "en": "Total blocking time, mobile, Astro + OGL"
+      }
+    },
+    {
+      "id": "bench-next-tbt-mobile",
+      "value": 36.5,
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:paint[0].rows[2][2]",
+      "label": {
+        "hu": "Teljes blokkolási idő, mobil, Next.js + R3F",
+        "en": "Total blocking time, mobile, Next.js + R3F"
+      }
+    },
+    {
+      "id": "bench-astro-p95-1x",
+      "value": 16.7,
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:scroll.rows[1][1]",
+      "label": {
+        "hu": "Képkockák közti idő, 95. percentilis, natív sebességgel – Astro + OGL",
+        "en": "95th-percentile frame interval, native speed, Astro + OGL"
+      }
+    },
+    {
+      "id": "bench-next-p95-1x",
+      "value": 16.7,
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:scroll.rows[1][2]",
+      "label": {
+        "hu": "Képkockák közti idő, 95. percentilis, natív sebességgel – Next.js + R3F",
+        "en": "95th-percentile frame interval, native speed, Next.js + R3F"
+      }
+    },
+    {
+      "id": "bench-astro-p95-4x",
+      "value": 16.7,
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:scroll.rows[1][3]",
+      "label": {
+        "hu": "Képkockák közti idő, 95. percentilis, 4× lassított CPU-val – Astro + OGL",
+        "en": "95th-percentile frame interval, 4× CPU slowdown, Astro + OGL"
+      }
+    },
+    {
+      "id": "bench-next-p95-4x",
+      "value": 16.7,
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:scroll.rows[1][4]",
+      "label": {
+        "hu": "Képkockák közti idő, 95. percentilis, 4× lassított CPU-val – Next.js + R3F",
+        "en": "95th-percentile frame interval, 4× CPU slowdown, Next.js + R3F"
+      }
+    },
+    {
+      "id": "bench-astro-script-4x",
+      "value": 83.706,
+      "text": "83.7",
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:bars.motion[0].values[0].value",
+      "label": {
+        "hu": "Script futásideje görgetés közben, 4× CPU-lassításnál, Astro + OGL",
+        "en": "Script time during the scroll, 4× CPU slowdown, Astro + OGL"
+      }
+    },
+    {
+      "id": "bench-next-script-4x",
+      "value": 112.743,
+      "text": "112.7",
+      "unit": "ms",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:bars.motion[0].values[1].value",
+      "label": {
+        "hu": "Script futásideje görgetés közben, 4× CPU-lassításnál, Next.js + R3F",
+        "en": "Script time during the scroll, 4× CPU slowdown, Next.js + R3F"
+      }
+    },
+    {
+      "id": "bench-astro-heap-4x",
+      "value": 3.983001708984375,
+      "text": "4.0",
+      "unit": "MiB",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:bars.motion[1].values[0].value",
+      "label": {
+        "hu": "JS heap, 4× CPU-lassításnál, Astro + OGL",
+        "en": "JS heap, 4× CPU slowdown, Astro + OGL"
+      }
+    },
+    {
+      "id": "bench-next-heap-4x",
+      "value": 8.908348083496094,
+      "text": "8.9",
+      "unit": "MiB",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:bars.motion[1].values[1].value",
+      "label": {
+        "hu": "JS heap, 4× CPU-lassításnál, Next.js + R3F",
+        "en": "JS heap, 4× CPU slowdown, Next.js + R3F"
+      }
+    },
+    {
+      "id": "bench-astro-missed",
+      "value": 0,
+      "unit": "count",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:scroll.rows[3][3]",
+      "label": {
+        "hu": "Kihagyott 60 Hz-es frissítések, Astro + OGL",
+        "en": "Missed 60 Hz refresh slots, Astro + OGL"
+      }
+    },
+    {
+      "id": "bench-next-missed",
+      "value": 0,
+      "unit": "count",
+      "asOf": "2026-12-19",
+      "source": "docs/benchmarks/3d-scroll.md",
+      "check": "bench:scroll.rows[3][4]",
+      "label": {
+        "hu": "Kihagyott 60 Hz-es frissítések, Next.js + R3F",
+        "en": "Missed 60 Hz refresh slots, Next.js + R3F"
+      }
+    },
+    {
+      "id": "lib-lenis",
+      "value": 5.5,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "label": {
+        "hu": "Lenis, brotli",
+        "en": "Lenis, brotli"
+      }
+    },
+    {
+      "id": "lib-gsap-core",
+      "value": 24.6,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "label": {
+        "hu": "GSAP core, brotli",
+        "en": "GSAP core, brotli"
+      }
+    },
+    {
+      "id": "lib-react",
+      "value": 58.0,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "label": {
+        "hu": "React és React DOM, brotli",
+        "en": "React and React DOM, brotli"
+      }
+    },
+    {
+      "id": "lib-three-min",
+      "value": 107.8,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "label": {
+        "hu": "Three.js, minimális jelenet, brotli",
+        "en": "Three.js, minimal scene, brotli"
+      }
+    },
+    {
+      "id": "lib-rive-lite",
+      "value": 355.9,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "label": {
+        "hu": "Rive, canvas-lite futtatókörnyezet, brotli",
+        "en": "Rive, canvas-lite runtime, brotli"
+      }
+    },
+    {
+      "id": "lib-spline",
+      "value": 1760.2,
+      "unit": "KB",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md#appendix-a-measurements-and-browser-support",
+      "label": {
+        "hu": "Spline futtatókörnyezet, brotli",
+        "en": "Spline runtime, brotli"
+      }
+    },
+    {
+      "id": "lib-ogl-parts",
+      "value": 11679,
+      "unit": "bytes",
+      "asOf": "2026-12-19",
+      "source": "templates/2-astro/docs/decisions/0009-chair-turn.md",
+      "label": {
+        "hu": "Az OGL-nek a szék jelenet által használt részei, brotli",
+        "en": "OGL parts the chair scene uses, brotli"
+      }
+    },
+    {
+      "id": "eighty-case-studies",
+      "value": 30,
+      "unit": "count",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md",
+      "label": {
+        "hu": "Esettanulmányok a 80 fájlos példában",
+        "en": "Case studies in the 80-files example"
+      }
+    },
+    {
+      "id": "eighty-core-pages",
+      "value": 10,
+      "unit": "count",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md",
+      "label": {
+        "hu": "Alapoldalak a 80 fájlos példában",
+        "en": "Core pages in the 80-files example"
+      }
+    },
+    {
+      "id": "eighty-languages",
+      "value": 2,
+      "unit": "count",
+      "asOf": "2026-12-17",
+      "source": "docs/architecture-final.md",
+      "label": {
+        "hu": "Nyelvek a 80 fájlos példában",
+        "en": "Languages in the 80-files example"
+      }
+    },
+    {
+      "id": "fixtures",
+      "unit": "count",
+      "asOf": "2026-12-21",
+      "source": "templates/2-astro/tests/fixtures/cases.ts",
+      "check": "count:fixtures",
+      "label": {
+        "hu": "Fixture-ök, amelyek bizonyítják, hogy egy ellenőrzés elbukik",
+        "en": "Fixtures that prove a check fails"
+      }
+    },
+    {
+      "id": "site-pages",
+      "unit": "count",
+      "asOf": "2026-12-21",
+      "source": "templates/2-astro/lib/routes.ts",
+      "check": "count:routes",
+      "label": {
+        "hu": "A build által közzétett oldalak, mindkét nyelven",
+        "en": "Pages the build publishes, both languages"
+      }
+    },
+    {
+      "id": "section-types",
+      "unit": "count",
+      "asOf": "2026-12-21",
+      "source": "templates/2-astro/schema/page.ts",
+      "check": "count:sectionTypes",
+      "label": {
+        "hu": "Szekciótípusok",
+        "en": "Section types"
+      }
+    },
+    {
+      "id": "scenes",
+      "unit": "count",
+      "asOf": "2026-12-21",
+      "source": "templates/2-astro/scenes/registry.js",
+      "check": "count:scenes",
+      "label": {
+        "hu": "Jelenetek a regiszterben",
+        "en": "Scenes in the registry"
+      }
+    },
+    {
+      "id": "web-median-js",
+      "value": 646,
+      "unit": "KB",
+      "asOf": "2025-07-01",
+      "source": "docs/architecture-final.md#outside-references",
+      "label": {
+        "hu": "JavaScript a medián mobilos weboldalon (Web Almanac 2025)",
+        "en": "JavaScript on the median mobile page (Web Almanac 2025)"
+      }
+    },
+    {
+      "id": "web-median-page",
+      "value": 2560,
+      "unit": "KB",
+      "asOf": "2025-07-01",
+      "source": "docs/architecture-final.md#outside-references",
+      "label": {
+        "hu": "A medián mobilos kezdőlap teljes súlya (Web Almanac 2025)",
+        "en": "Total weight of the median mobile home page (Web Almanac 2025)"
+      }
+    },
+    {
+      "id": "net-slow-mobile",
+      "value": 1.6,
+      "unit": "Mbit/s",
+      "asOf": "2026-12-22",
+      "source": "docs/architecture-final.md#outside-references",
+      "label": {
+        "hu": "A Lighthouse mobilos tesztjének letöltési sebessége",
+        "en": "Download speed of Lighthouse's mobile test"
+      }
+    },
+    {
+      "id": "fcp-good",
+      "value": 1.8,
+      "unit": "s",
+      "asOf": "2026-12-22",
+      "source": "docs/architecture-final.md#outside-references",
+      "label": {
+        "hu": "A jó első tartalommegjelenés felső határa (web.dev)",
+        "en": "Upper limit of a good first contentful paint (web.dev)"
+      }
+    }
+  ]
+}

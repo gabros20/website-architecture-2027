@@ -1,50 +1,26 @@
 # AGENTS.md
 
-This repository holds the plan and a working starter for static, agent-editable websites:
+This repository is a collection of web templates, one per stepping stone from a single HTML file to a full-stack app. People and agents copy a template and build on it; we keep improving the templates here.
 
-- **the spec:** `docs/architecture-final.md`;
-- **the starter:** `code/`, a bilingual site under the fictional brand "Paperweight" that demonstrates, measures and tests the starter itself (decision 0011).
+## Find your way
 
-Read this file first. Then read `code/AGENTS.md` before touching code.
-
-## Start here
-
-**The idea, in five rules** (the spec explains each one):
-
-1. **Visitors get plain HTML, CSS and JavaScript.** No client framework, no hydration. JavaScript loads per section and only where it earns its place. Heavy 3D loads near its section or on click, never before first paint.
-2. **Content is files in git** (`code/content/`, JSON and MDX, Hungarian first, English second), validated by Zod schemas. Agents edit files; a person reviews and merges.
-3. **Astro is a replaceable build step.** Only `code/src/` and `code/astro.config.ts` know about Astro. The kit (`styles/`, `elements/`, `motion/`, `scenes/`, `engines/`) is framework-free and runs without a build (`tests/boundary/standalone.html`).
-4. **Climb the complexity ladder only when a named need forces it** (spec section 4). Going from HTML to Astro, to Astro with React islands, or to Next.js keeps content, schemas, tokens, CSS and the kit. The section "Climbing the ladder without lock-in" lists what each step costs.
-5. **Checks, not promises.** Budgets, translations, boundaries, accessibility, CSP, screenshots and Lighthouse fail the build. Every check has a fixture that proves it fails. CI runs locally: `pnpm ci:local`, which the `pre-push` hook runs before `main`.
-
-**Read in this order**, stopping when you know enough for the task:
-
-| For | Read |
+| You want to | Go to |
 | --- | --- |
-| Any change in `code/` | `code/AGENTS.md`: folders, commands, recipes, content and code rules |
-| Why things are the way they are | `code/docs/ARCHITECTURE.md` (condensed), then the matching section of `docs/architecture-final.md` |
-| Look, type, colour, layout | `code/DESIGN.md` and `code/tokens/` |
-| Motion, scroll, arrival, scenes | `code/ANIMATION.md`, `code/docs/engine-contract.md`, the scene's `README.md` |
-| A decision already taken | `code/docs/decisions/0001`–`0012` (for example 0007 hosting, 0010 local CI, 0011 the dogfood site, 0012 the Hungarian font subset) |
-| Hosting and deploys | `code/lib/hosting.ts` (the policy) and decision record 0007 |
-| Measurements | spec Appendix A, `docs/benchmarks/3d-scroll.md` |
+| Choose or start a template | [README.md](README.md), then `bun run new <template> <folder>` |
+| Change a template | its own `templates/<id>/AGENTS.md`. Read it before touching its code |
+| Know why the ladder and `2-astro` are built this way | [docs/architecture-final.md](docs/architecture-final.md) |
 
-**Driving the starter** (all commands run in `code/`, with Node 24 and pnpm 10):
+## Rules
 
-- `pnpm dev` runs the local site.
-- `pnpm check` takes seconds. Run it after every edit.
-- `pnpm verify` runs the release gate, in about two minutes.
-- `pnpm ci:local` runs the whole pipeline before `main`.
-- After a deploy, run `pnpm smoke <origin>`.
-- Never edit generated files: `styles/tokens.css`, `styles/fluid/`, `motion/tokens.js`, `public/_headers`, `public/_redirects`, `vercel.json`, `netlify.toml`, `wrangler.jsonc` and `deploy/`. Change their source (`tokens/`, `fluid.config.json`, `lib/hosting.ts`) and run `pnpm tokens` or `pnpm hosting`.
+1. **Every template stands alone.** It must work after `cp -R`. No imports from other folders, no shared workspace, its own lockfile.
+2. **Start on the lowest stone that covers the job.** Climb when a named need forces it, never because "we might need it".
+3. **Checks, not promises.** A rule that matters is a check that fails. Run a template's `check` after every edit.
+4. **`main` gets only what was tested.** The pre-push hook runs `scripts/gate.ts`: the CI of each template the push touches. Never skip it with `--no-verify`.
+5. **Commit per milestone, tag per release** (`<template>@<version>`), so any step can be undone.
+6. Repo scripts run on the pinned Bun (`bun install`, then `node_modules/.bin/bun`). `2-astro` uses Node 24 and pnpm 10.
+7. In `2-astro`, never edit generated files: `styles/tokens.css`, `styles/fluid/`, `motion/tokens.js`, `public/_headers`, `public/_redirects`, `vercel.json`, `netlify.toml`, `wrangler.jsonc`, `deploy/`.
 
-**Recommended user-level skills** for work this starter invites. The spec and `code/` win where a skill disagrees.
-
-| Skill | Use it for |
-| --- | --- |
-| `fluid-design` | Sizing from a design frame: fluid type and space, one-screen heroes, `@supports` fallbacks. The starter's `fluid.config.json` and `fluid generate` / `fluid check` come from its CLI |
-| `scroll-animation` | Pinned sections, scroll-driven CSS, view transitions, arrival. Keep light DOM, the one ticker, and Lenis off by default |
-| `3d` | Models, GLB pipelines, Blender, scroll-linked 3D. Scenes follow `code/docs/engine-contract.md`, on OGL unless a decision record says otherwise |
+Where a skill disagrees with a template or the spec, the template and the spec win.
 
 <!-- project-context:begin -->
 ## Shared project context

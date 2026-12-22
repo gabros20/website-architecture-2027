@@ -1,0 +1,10 @@
+#!/bin/sh
+# Fast checks only. The full CI of every touched template runs in pre-push.
+top="$(git rev-parse --show-toplevel)"; cd "$top" || exit 1
+PATH="$top/node_modules/.bin:$PATH"
+bun scripts/check.ts || exit 1
+for t in $(git diff --cached --name-only --diff-filter=d | sed -n 's#^templates/\([^/]*\)/.*#\1#p' | sort -u); do
+  hook="templates/$t/.githooks/pre-commit"
+  [ -x "$hook" ] && { "$hook" > /tmp/pre-commit-$$.log 2>&1 || { cat /tmp/pre-commit-$$.log; rm -f /tmp/pre-commit-$$.log; echo "pre-commit: $t failed" >&2; exit 1; }; rm -f /tmp/pre-commit-$$.log; }
+done
+exit 0

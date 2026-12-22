@@ -1,4 +1,4 @@
-# Upload only what `pnpm build` in code/ needs.
+# Upload only what `pnpm build` in templates/2-astro/ needs.
 .env*
 **/.env*
 .agents
@@ -6,14 +6,14 @@
 .codex
 context
 docs
-code/dist
-code/.astro
-code/.lighthouseci
-code/test-results
-code/playwright-report
-code/tests/shots
-code/tests/bench
-code/tests/e2e
-code/tests/boundary
+templates/2-astro/dist
+templates/2-astro/.astro
+templates/2-astro/.lighthouseci
+templates/2-astro/test-results
+templates/2-astro/playwright-report
+templates/2-astro/tests/shots
+templates/2-astro/tests/bench
+templates/2-astro/tests/e2e
+templates/2-astro/tests/boundary
 
 bench

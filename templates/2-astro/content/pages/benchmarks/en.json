@@ -1,0 +1,361 @@
+{
+  "slug": "benchmarks",
+  "title": "Benchmarks",
+  "seo": {
+    "description": "Every number on this site with its source, its method and its limits: page weight, Lighthouse, the same page built three ways and the 3D scroll benchmark."
+  },
+  "sourceHash": "ca195b410107",
+  "sections": [
+    {
+      "type": "text",
+      "id": "intro",
+      "heading": "Benchmarks",
+      "paragraphs": [
+        "Every number on this site, with its source file, its method and its limits. Lab numbers are labelled lab. Live numbers are yours."
+      ]
+    },
+    {
+      "type": "figures",
+      "id": "templates",
+      "heading": "The starter’s templates",
+      "note": "Simulated mobile, median of five Lighthouse runs, served with brotli like a CDN.",
+      "items": [
+        {
+          "label": "Home, JavaScript",
+          "fact": "home-js",
+          "budget": "home.js"
+        },
+        {
+          "label": "Case study, JavaScript",
+          "fact": "case-js",
+          "budget": "case-study.js"
+        },
+        {
+          "label": "Content page, JavaScript",
+          "fact": "content-js",
+          "budget": "content.js"
+        },
+        {
+          "label": "Contact, JavaScript",
+          "fact": "contact-js",
+          "budget": "contact.js"
+        },
+        {
+          "label": "CSS on every page",
+          "fact": "shared-css",
+          "budget": "sharedCss"
+        },
+        {
+          "label": "CSS per page",
+          "fact": "page-css",
+          "budget": "css"
+        },
+        {
+          "label": "First image",
+          "fact": "home-first-image",
+          "budget": "lcpImage"
+        },
+        {
+          "label": "Lighthouse performance",
+          "fact": "lighthouse-perf"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "id": "three-ways",
+      "heading": "The same page, built three ways",
+      "intro": "One case-study page with the same text, CSS and menu button. Lighthouse on simulated mobile, median of three runs.",
+      "series": [
+        {
+          "label": "Hand-written .html"
+        },
+        {
+          "label": "Astro"
+        },
+        {
+          "label": "Next.js"
+        }
+      ],
+      "rows": [
+        {
+          "label": "JavaScript downloaded",
+          "facts": [
+            "tw-hand-js",
+            "tw-astro-js",
+            "tw-next-js"
+          ]
+        },
+        {
+          "label": "Total downloaded",
+          "facts": [
+            "tw-hand-total",
+            "tw-astro-total",
+            "tw-next-total"
+          ]
+        },
+        {
+          "label": "Requests",
+          "facts": [
+            "tw-hand-requests",
+            "tw-astro-requests",
+            "tw-next-requests"
+          ]
+        },
+        {
+          "label": "Lighthouse performance",
+          "facts": [
+            "tw-hand-perf",
+            "tw-astro-perf",
+            "tw-next-perf"
+          ]
+        },
+        {
+          "label": "Total Blocking Time",
+          "facts": [
+            "tw-hand-tbt",
+            "tw-astro-tbt",
+            "tw-next-tbt"
+          ]
+        },
+        {
+          "label": "Largest contentful paint",
+          "facts": [
+            "tw-hand-lcp",
+            "tw-astro-lcp",
+            "tw-next-lcp"
+          ]
+        }
+      ],
+      "note": "The three test pages are not in this repository. Lab figures, 17 December 2026. Method: the spec, Appendix A."
+    },
+    {
+      "type": "turntable",
+      "id": "object",
+      "heading": "The test object",
+      "caption": "One chair: 6,002 triangles, one texture, one draw call",
+      "alt": "A lounge chair in bent walnut plywood with a swept back and splayed runners, on a plain studio plate.",
+      "meter": true
+    },
+    {
+      "type": "compare",
+      "id": "load",
+      "heading": "One chair, two stacks: loading",
+      "intro": "The published benchmark measured the first version of this chair, with 9,176 triangles.",
+      "series": [
+        {
+          "label": "Astro + OGL"
+        },
+        {
+          "label": "Next.js + R3F"
+        }
+      ],
+      "rows": [
+        {
+          "label": "First 3D draw",
+          "facts": [
+            "bench-astro-first-draw",
+            "bench-next-first-draw"
+          ]
+        },
+        {
+          "label": "JavaScript transferred",
+          "facts": [
+            "bench-astro-js",
+            "bench-next-js"
+          ]
+        },
+        {
+          "label": "Whole page transferred",
+          "facts": [
+            "bench-astro-total",
+            "bench-next-total"
+          ]
+        },
+        {
+          "label": "Requests",
+          "facts": [
+            "bench-astro-requests",
+            "bench-next-requests"
+          ]
+        },
+        {
+          "label": "First contentful paint, mobile",
+          "facts": [
+            "bench-astro-fcp-mobile",
+            "bench-next-fcp-mobile"
+          ]
+        },
+        {
+          "label": "Largest contentful paint, mobile",
+          "facts": [
+            "bench-astro-lcp-mobile",
+            "bench-next-lcp-mobile"
+          ]
+        },
+        {
+          "label": "Total Blocking Time, mobile",
+          "facts": [
+            "bench-astro-tbt-mobile",
+            "bench-next-tbt-mobile"
+          ]
+        }
+      ],
+      "note": "Median of five runs on one machine, 19 December 2026. The GLB, texture, poster and font are the same on both sides."
+    },
+    {
+      "type": "compare",
+      "id": "motion",
+      "heading": "In motion",
+      "series": [
+        {
+          "label": "Astro + OGL"
+        },
+        {
+          "label": "Next.js + R3F"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Frame interval, 95th percentile, 1×",
+          "facts": [
+            "bench-astro-p95-1x",
+            "bench-next-p95-1x"
+          ]
+        },
+        {
+          "label": "Frame interval, 95th percentile, 4× CPU",
+          "facts": [
+            "bench-astro-p95-4x",
+            "bench-next-p95-4x"
+          ]
+        },
+        {
+          "label": "Script time, 4× CPU",
+          "facts": [
+            "bench-astro-script-4x",
+            "bench-next-script-4x"
+          ]
+        },
+        {
+          "label": "JavaScript heap, 4× CPU",
+          "facts": [
+            "bench-astro-heap-4x",
+            "bench-next-heap-4x"
+          ]
+        },
+        {
+          "label": "Missed refresh slots",
+          "facts": [
+            "bench-astro-missed",
+            "bench-next-missed"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ledger",
+      "id": "fair",
+      "heading": "Where Next.js did as well or better",
+      "rows": [
+        {
+          "term": "Requests",
+          "text": "14 requests against 16.",
+          "ref": "docs/benchmarks/3d-scroll.md"
+        },
+        {
+          "term": "First contentful paint",
+          "text": "The same: 751 ms on mobile.",
+          "ref": "docs/benchmarks/3d-scroll.md"
+        },
+        {
+          "term": "Run-to-run spread",
+          "text": "Largest contentful paint stayed within 0.5 ms, against 374.7 ms for Astro. The poster can paint well before the model is ready.",
+          "ref": "docs/benchmarks/3d-scroll.md"
+        },
+        {
+          "term": "Frame pacing",
+          "text": "The same: 16.7 ms at the 95th percentile, at native speed and at 4× CPU slowdown.",
+          "ref": "docs/benchmarks/3d-scroll.md"
+        }
+      ]
+    },
+    {
+      "type": "ledger",
+      "id": "libraries",
+      "heading": "What libraries weigh",
+      "intro": "After brotli.",
+      "rows": [
+        {
+          "term": "Lenis",
+          "text": "5.5 KB",
+          "ref": "docs/architecture-final.md"
+        },
+        {
+          "term": "GSAP core",
+          "text": "24.6 KB",
+          "ref": "docs/architecture-final.md"
+        },
+        {
+          "term": "React + React DOM",
+          "text": "58.0 KB",
+          "ref": "docs/architecture-final.md"
+        },
+        {
+          "term": "Three.js, a minimal scene",
+          "text": "107.8 KB",
+          "ref": "docs/architecture-final.md"
+        },
+        {
+          "term": "Rive canvas-lite",
+          "text": "355.9 KB",
+          "ref": "docs/architecture-final.md"
+        },
+        {
+          "term": "Spline runtime",
+          "text": "1,760.2 KB",
+          "ref": "docs/architecture-final.md"
+        },
+        {
+          "term": "OGL, the parts in use",
+          "text": "11,679 bytes",
+          "ref": "templates/2-astro/docs/decisions/0009-chair-turn.md"
+        }
+      ]
+    },
+    {
+      "type": "ledger",
+      "id": "limits",
+      "heading": "Method and limits",
+      "rows": [
+        {
+          "term": "Machine and versions",
+          "text": "Apple M3 Pro, macOS 27.2.1, headless Chromium 160. Astro 7.5.2 and OGL 1.0.11 against Next.js 16.5.3, React 19.3.1 and Three.js 0.187.0.",
+          "ref": "bench/3d-scroll/README.md"
+        },
+        {
+          "term": "Lab figures with sample content",
+          "text": "The numbers describe a test page, not a live site."
+        },
+        {
+          "term": "One desktop GPU",
+          "text": "No real phones and no field data."
+        },
+        {
+          "term": "Five runs",
+          "text": "They describe this run, not the field.",
+          "ref": "bench/3d-scroll/results/"
+        },
+        {
+          "term": "Small differences",
+          "text": "Differences near one 60 Hz refresh are noise."
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "id": "cta",
+      "cta": "start-project"
+    }
+  ]
+}

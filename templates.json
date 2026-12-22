@@ -1,0 +1,6 @@
+{
+  "$comment": "The one list of templates. Scripts, the skill and the README read it. Status: ready | building.",
+  "templates": [
+    { "id": "2-astro", "stone": 2, "name": "Vanilla + Astro", "version": "1.0.0", "status": "ready", "for": "Websites with many pages, several languages, content edited by agents", "setup": "pnpm install --frozen-lockfile", "check": "pnpm -s check", "ci": "pnpm -s ci:local", "alone": true }
+  ]
+}

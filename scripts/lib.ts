@@ -1,0 +1,37 @@
+// Shared by the repo scripts: the manifest, and a runner that keeps output quiet unless something fails.
+import { join } from 'node:path';
+
+export const root = join(import.meta.dirname, '..');
+
+export interface Template {
+  id: string; stone: number; name: string; version: string; status: 'ready' | 'building';
+  for: string; setup: string; check: string; ci: string;
+  /** Measures speed, or is heavy: runs with nothing beside it. */
+  alone?: boolean;
+}
+
+export const templates: Template[] = (await Bun.file(join(root, 'templates.json')).json()).templates;
+
+/** Runs a shell command. Prints one line when it passes, and the whole output when it fails. */
+export async function run(name: string, cmd: string, cwd = root): Promise<boolean> {
+  const start = performance.now();
+  const p = Bun.spawn(['sh', '-c', cmd], { cwd, stdout: 'pipe', stderr: 'pipe', env: { ...process.env, PATH: `${root}/node_modules/.bin:${process.env.PATH}`, FORCE_COLOR: '0' } });
+  const [out, err, code] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text(), p.exited]);
+  const time = `${((performance.now() - start) / 1000).toFixed(1)}s`;
+  if (code === 0) console.log(`✔ ${name}  ${time}`);
+  else console.error(`${out}${err}\n✖ ${name}  ${time}  (${cmd})`);
+  return code === 0;
+}
+
+/** Files changed between two commits; everything counts as changed when there is no base. */
+export function changed(base: string | undefined, head = 'HEAD'): string[] {
+  const args = base && !/^0+$/.test(base) ? ['diff', '--name-only', base, head] : ['ls-files'];
+  const r = Bun.spawnSync(['git', ...args], { cwd: root });
+  if (r.exitCode !== 0) return changed(undefined);
+  return r.stdout.toString().split('\n').filter(Boolean);
+}
+
+/** The templates a set of changed files can affect. */
+export function affected(files: string[]): Template[] {
+  return templates.filter((t) => files.some((f) => f.startsWith(`templates/${t.id}/`)));
+}

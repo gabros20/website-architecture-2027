@@ -1,0 +1,14 @@
+{
+  "name": "web-templates",
+  "private": true,
+  "type": "module",
+  "description": "Six web templates, from one HTML file to a full-stack app, with one shared design system and a sourced wiki.",
+  "scripts": {
+    "check": "bun scripts/check.ts",
+    "gate": "bun scripts/gate.ts",
+    "new": "bun scripts/new.ts",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "devDependencies": { "bun": "1.5.0" },
+  "packageManager": "bun@1.5.0"
+}

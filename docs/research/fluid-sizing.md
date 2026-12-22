@@ -7,7 +7,7 @@ How should the starter size type and spacing? It needs to:
 - keep working in older browsers;
 - not cost render performance.
 
-Measured on 18 December 2026 in Chromium 161, WebKit 27.2 and Firefox 162. The harness is in `code/tests/bench/sizing/`; see [Rerun](#rerun).
+Measured on 18 December 2026 in Chromium 161, WebKit 27.2 and Firefox 162. The harness is in `templates/2-astro/tests/bench/sizing/`; see [Rerun](#rerun).
 
 ## Short answer
 
@@ -273,7 +273,7 @@ rebuilt as version 3 on this bench, and the starter uses it as its size generato
 
 ## Rerun
 
-From `code/`:
+From `templates/2-astro/`:
 
 ```bash
 pnpm bench:sizing          # writes out/, then prints every table above

@@ -2,7 +2,7 @@
 
 17 December 2026, updated 21 December 2026 · Tamas · Status: the starter is complete and released; the studio rebuild awaits approval. Tested by building the starter (see [Appendix D](#appendix-d-what-building-the-starter-changed)) · Supersedes `architecture-by-opus.md` and `architecture-by-astra.md`
 
-This is the spec the starter in `code/` is built from, and then the rebuild of a real studio site. It takes the Opus spec as its base (decision, complexity ladder, measured numbers, repository boundary, engine contract, enforcement) and folds in the parts of the Astra spec that were sharper: shared facts kept apart from translated prose, scenes named by creative intent, a stricter scene lifecycle, loading tiers including click-to-activate, per-template budgets, tests that prove each check fails when it should, build-once-ship-that-artifact, immutable media for rollback, and a vertical slice before migration. [Appendix C](#appendix-c-synthesis-notes) lists every change from the Opus base and the Astra ideas that were not adopted, with reasons. [Appendix D](#appendix-d-what-building-the-starter-changed) lists what building the starter in `code/` corrected, with the measurements from the real templates.
+This is the spec the starter in `templates/2-astro/` is built from, and then the rebuild of a real studio site. It takes the Opus spec as its base (decision, complexity ladder, measured numbers, repository boundary, engine contract, enforcement) and folds in the parts of the Astra spec that were sharper: shared facts kept apart from translated prose, scenes named by creative intent, a stricter scene lifecycle, loading tiers including click-to-activate, per-template budgets, tests that prove each check fails when it should, build-once-ship-that-artifact, immutable media for rollback, and a vertical slice before migration. [Appendix C](#appendix-c-synthesis-notes) lists every change from the Opus base and the Astra ideas that were not adopted, with reasons. [Appendix D](#appendix-d-what-building-the-starter-changed) lists what building the starter in `templates/2-astro/` corrected, with the measurements from the real templates.
 
 **Contents**
 
@@ -20,7 +20,7 @@ This is the spec the starter in `code/` is built from, and then the rebuild of a
 12. [Build, CI/CD, environments and hosting](#build-cicd-environments-and-hosting)
 13. [Enforcement rules and decision records](#enforcement-rules-and-decision-records)
 14. [Test fixtures: proving the checks work](#test-fixtures-proving-the-checks-work)
-15. [The starter (`code/`)](#the-starter-code)
+15. [The starter (`templates/2-astro/`)](#the-starter-code)
 16. [Migration from Payload](#migration-from-payload)
 17. [Risks and how we handle them](#risks-and-how-we-handle-them)
 18. [Open decisions](#open-decisions)
@@ -37,7 +37,7 @@ Build the new client site as a documented vanilla architecture, with Astro used 
 - **In the browser:** no framework, no React, no hydration. A page loads its HTML plus only the CSS and scripts it uses. Heavy 3D and animation runtimes load per section, never before first paint.
 - **At build time:** Astro assembles languages, shared layouts, images and fonts into those HTML files. Only one folder depends on it, so it can be swapped out without touching content, design tokens, scenes or animation code.
 - **For editing:** agents work in the repository through pull requests; colleagues who don't use git get a simple form editor that writes to the same files. A person reviews a preview and merges.
-- **Before migrating:** a starter in `code/` proves the whole system on a vertical slice (home, one case study, contact; Hungarian and English; one 3D scene) with every check green and every check shown to fail on broken input.
+- **Before migrating:** a starter in `templates/2-astro/` proves the whole system on a vertical slice (home, one case study, contact; Hungarian and English; one 3D scene) with every check green and every check shown to fail on broken input.
 
 This is the single-.html-file idea made production-grade: visitors still receive plain .html, but it is generated from shared, reusable parts instead of copied by hand into every page and language.
 
@@ -665,7 +665,7 @@ Agents work through git, a small CLI and written conventions; there is no custom
   - **`3d`:** models, GLB pipelines, Blender and scroll-linked 3D. Use it with `docs/engine-contract.md`.
 
   Where a skill and this spec, `DESIGN.md` or `ANIMATION.md` disagree, the spec and the repository win: for example, light DOM only, no React, Lenis off by default, OGL before Three.js for light scenes.
-- **Internal skills, to write when the rebuild starts:** `add-case-study`, `translate-content`, `new-section-type`, `new-scene`, `engine-adapter`, `motion-house-style` and `release-checklist`. Until then, the recipes in `code/AGENTS.md` cover these.
+- **Internal skills, to write when the rebuild starts:** `add-case-study`, `translate-content`, `new-section-type`, `new-scene`, `engine-adapter`, `motion-house-style` and `release-checklist`. Until then, the recipes in `templates/2-astro/AGENTS.md` cover these.
 
 **CLI** (`scripts/`, run with `pnpm`)
 
@@ -966,7 +966,7 @@ And the behaviour tests that run on every build:
 | The home page with motion allowed | The marquee's pause button stops its loop and boost, is remembered for the visit, and hides under reduced motion; statement words pass contrast in their starting state |
 | Any deployment (`pnpm smoke <origin>`) | Root redirect, slash redirects, a 404 per language with HTTP 404, security and cache headers, the Markdown type, compression |
 
-## The starter (`code/`)
+## The starter (`templates/2-astro/`)
 
 The starter is the system in miniature, built before any real client content moves.
 
@@ -1040,7 +1040,7 @@ The migration runs in phases, each with an exit check; the current site stays li
 
 0. **Decisions.** The blocking open decisions are made; decision records 0001–0008 drafted.
    - Exit: direction, hosting, repository and trailing-slash policy approved.
-1. **Starter.** Built in `code/` as described in section 15.
+1. **Starter.** Built in `templates/2-astro/` as described in section 15.
    - Exit: the starter's acceptance list passes.
 2. **Inventory and export.** First an immutable backup of the Payload database export and all media. Then an inventory: every live URL per language, SEO tags, existing redirects, social cards, form destinations, analytics and consent behaviour, third-party embeds, and who owns externally hosted assets. Then an idempotent script reads a read-only copy of production content through Payload's API, maps each collection and block type to the new schemas (Payload blocks become sections or allow-listed MDX components one to one), writes `meta.json` and per-language files, uploads media to R2 under immutable keys with manifest entries, and keeps every slug.
    - Exit: all content validates; item counts per collection and language match Payload; every inventoried URL maps to a new URL or a redirect.
@@ -1192,7 +1192,7 @@ Where support is missing, the site falls back: WebGPU scenes render with WebGL 2
 
 ### Outside references
 
-The home page sets its own numbers next to these, so a visitor can tell whether a number is small. Each is a fact in `code/content/shared/facts.json` that points here.
+The home page sets its own numbers next to these, so a visitor can tell whether a number is small. Each is a fact in `templates/2-astro/content/shared/facts.json` that points here.
 
 | Fact | Value | Source |
 | --- | --- | --- |
@@ -1308,7 +1308,7 @@ gsap.ticker.lagSmoothing(0);                                   // no drift in sc
 
 ## Appendix D: what building the starter changed
 
-The starter in `code/` was built from this spec on 17 December 2026, finished on 21 December 2026, and passes `pnpm ci:local`. Building it confirmed the architecture and corrected details. Every correction is now in the body of the spec; this list says where and why.
+The starter in `templates/2-astro/` was built from this spec on 17 December 2026, finished on 21 December 2026, and passes `pnpm ci:local`. Building it confirmed the architecture and corrected details. Every correction is now in the body of the spec; this list says where and why.
 
 **Confirmed by measurement or by a failing-then-passing check**
 
