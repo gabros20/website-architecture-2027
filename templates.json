@@ -46,6 +46,25 @@
       "check": "pnpm -s check",
       "ci": "pnpm -s ci:local",
       "alone": true
+    },
+    {
+      "id": "3-islands",
+      "stone": 3,
+      "name": "Astro + islands",
+      "version": "1.0.0",
+      "status": "ready",
+      "for": "A content site where a few parts behave like an app: a configurator, a booking form, a dashboard corner",
+      "setup": "bun install",
+      "check": "bun run check",
+      "ci": "bun run ci",
+      "shared": [
+        "core",
+        "static",
+        "build",
+        "site",
+        "e2e",
+        "data"
+      ]
     }
   ],
   "shared": {
@@ -83,6 +102,9 @@
     "e2e": {
       "playwright.config.ts": "playwright.config.ts",
       "tests/e2e/pages.spec.ts": "tests/e2e/pages.spec.ts"
+    },
+    "data": {
+      "data/tools.json": "src/data/tools.json"
     }
   }
 }

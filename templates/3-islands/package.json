@@ -1,0 +1,85 @@
+{
+  "name": "toolshed",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "bun scripts/serve.ts",
+    "prepare": "astro sync",
+    "tokens": "bun scripts/tokens.ts",
+    "hosting": "bun scripts/hosting.ts",
+    "share": "bun scripts/share.ts",
+    "generate": "bun run tokens && bun run hosting",
+    "generated": "bun scripts/tokens.ts --check && bun scripts/hosting.ts --check",
+    "types": "astro check --minimumFailingSeverity warning",
+    "lint": "bun lint --no-script --max-warnings 0",
+    "format": "bun fmt --no-script",
+    "formatted": "bun fmt --no-script --check",
+    "unit": "bun test src --parallel",
+    "budget": "bun scripts/budget.ts",
+    "e2e": "playwright test",
+    "check": "bun scripts/ci.ts --check",
+    "ci": "bun scripts/ci.ts"
+  },
+  "config": {
+    "share": {
+      "brand": "Toolshed",
+      "headline": "Borrow the tool. Skip the clutter."
+    },
+    "port": 4403,
+    "pages": [
+      "/",
+      "/tools/track-saw"
+    ],
+    "ci": [
+      [
+        "generated",
+        "types",
+        "lint",
+        "formatted",
+        "unit"
+      ],
+      [
+        "build"
+      ],
+      [
+        "budget",
+        "e2e"
+      ]
+    ],
+    "hosting": {
+      "dist": "dist",
+      "fallback": "404",
+      "immutable": "/_astro/*",
+      "csp": {
+        "script-src": "'unsafe-inline'"
+      }
+    },
+    "budget": {
+      "dist": "dist",
+      "limits": {
+        "html": 10,
+        "css": 8,
+        "js": 75
+      }
+    }
+  },
+  "dependencies": {
+    "@astrojs/react": "7.1.10",
+    "astro": "7.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "@types/bun": "1.5.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "bun": "1.5.0",
+    "typescript": "6.0.3"
+  }
+}

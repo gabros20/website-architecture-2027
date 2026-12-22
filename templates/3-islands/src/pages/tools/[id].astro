@@ -1,0 +1,40 @@
+---
+import { getCollection } from "astro:content";
+import { ReservationForm } from "../../features/reservation/ReservationForm.tsx";
+import Page from "../../layouts/Page.astro";
+
+export async function getStaticPaths() {
+  const tools = await getCollection("tools");
+  return tools.map(({ data }) => ({ params: { id: data.id }, props: data }));
+}
+const tool = Astro.props;
+const endpoint = import.meta.env.PUBLIC_RESERVATIONS_URL ?? "/api/reservations";
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: tool.name,
+  description: tool.note,
+  offers: { "@type": "Offer", price: tool.day, priceCurrency: "EUR", businessFunction: "http://purl.org/goodrelations/v1#LeaseOut" },
+};
+---
+
+<Page title={`Borrow: ${tool.name} | Toolshed`} description={`${tool.note} €${tool.day} a day, €${tool.deposit} deposit.`}>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(structured).replaceAll("<", "\\u003c")} />
+  <div class="page section plan">
+    <div class="stack" style="--gap: var(--space-8)">
+      <div class="stack">
+        <h1>{tool.name}</h1>
+        <p class="muted">{tool.note}</p>
+      </div>
+      <dl class="facts">
+        <dt>Price</dt>
+        <dd>€{tool.day} a day</dd>
+        <dt>Deposit</dt>
+        <dd>€{tool.deposit}</dd>
+        <dt>Weight</dt>
+        <dd>{tool.weight} kg</dd>
+      </dl>
+    </div>
+    <ReservationForm client:visible tool={tool.id} endpoint={endpoint} />
+  </div>
+</Page>

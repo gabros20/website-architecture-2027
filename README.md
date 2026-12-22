@@ -14,7 +14,7 @@ Ask from the top. The first yes decides.
 | --- | --- | --- |
 | Public pages plus a logged-in app with its own data? | `5-fullstack` | next |
 | An app behind a login, talking to an API that exists? | `4-app` | next |
-| A website with a few parts that need React? | `3-islands` | next |
+| A website with a few parts that need React? | [`3-islands`](templates/3-islands/README.md) | ready |
 | Many pages of the same kind, or several languages? | [`2-astro`](templates/2-astro/README.md) | ready |
 | npm packages, TypeScript or heavy WebGL on a few pages? | [`1-vite`](templates/1-vite/README.md) | ready |
 | None of these | [`0-html`](templates/0-html/README.md) | ready |

@@ -1,0 +1,59 @@
+/* What only this site has. Everything general is in kit.css. */
+.first {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+  padding-block: var(--space-8) var(--space-section);
+}
+.first p {
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+.board {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken) radial-gradient(var(--color-border-strong) 1.5px, transparent 2px) 0 0 / 22px
+    22px;
+}
+.board .hot {
+  color: var(--color-accent);
+}
+.plan {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+}
+.tool {
+  display: grid;
+  gap: var(--space-2);
+}
+.tool .cluster {
+  align-self: end;
+  padding-top: var(--space-2);
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-6);
+}
+.facts dt {
+  color: var(--color-text-muted);
+}
+.facts dd {
+  margin: 0;
+}
+.sum dd {
+  text-align: end;
+}
+@media (min-width: 64rem) {
+  .first {
+    grid-template-columns: 5fr 6fr;
+  }
+  .plan {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+  .sum {
+    position: sticky;
+    top: var(--space-4);
+  }
+}

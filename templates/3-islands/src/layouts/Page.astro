@@ -1,0 +1,71 @@
+---
+import "../styles/index.css";
+
+interface Props {
+  title: string;
+  description: string;
+  /** For pages that should stay out of search results. */
+  hidden?: boolean;
+}
+const { title, description, hidden = false } = Astro.props;
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, "") || "/";
+const url = new URL(path, Astro.site).href;
+const share = new URL("/share.png", Astro.site).href;
+const links = [
+  ["/", "Plan a loan"],
+  ["/tools/track-saw", "Track saw"],
+] as const;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script is:inline src="/theme.js"></script>
+    {
+      hidden ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <link rel="canonical" href={url} />
+          <meta property="og:type" content="website" />
+          <meta property="og:url" content={url} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:image" content={share} />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="page bar">
+      <a class="brand" href="/">Toolshed</a>
+      <nav aria-label="Main">
+        {links.map(([href, text]) => <a href={href} aria-current={href === path ? "page" : undefined}>{text}</a>)}
+      </nav>
+      <button class="button quiet" id="theme">Theme</button>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="page section small muted">
+      <p>Toolshed is a sample. Replace the copy, the data and the tokens.</p>
+    </footer>
+    <script>
+      // Too small for an island: a plain script, bundled by Astro.
+      document.querySelector("#theme")?.addEventListener("click", () => {
+        const root = document.documentElement;
+        const now = root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        root.dataset.theme = now === "dark" ? "light" : "dark";
+        try {
+          localStorage.setItem("theme", root.dataset.theme);
+        } catch {}
+      });
+    </script>
+  </body>
+</html>

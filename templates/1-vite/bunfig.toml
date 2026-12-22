@@ -15,6 +15,7 @@ suspicious = "error"
 "no-empty" = ["error", { allowEmptyCatch = true }]
 "@typescript-eslint/no-unsafe-type-assertion" = "off" # "as" is how JSON gets its type here
 "unicorn/no-array-sort" = "off"
+"jsx-a11y/prefer-tag-over-role" = "off" # role="group" and role="status" are fine
 
 [fmt]
 printWidth = 120

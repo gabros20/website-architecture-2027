@@ -1,0 +1,32 @@
+---
+import { getCollection } from "astro:content";
+import Board from "../features/catalogue/Board.astro";
+import ToolCard from "../features/catalogue/ToolCard.astro";
+import { PlanSummary } from "../features/plan/PlanSummary.tsx";
+import Page from "../layouts/Page.astro";
+
+const tools = (await getCollection("tools")).map((entry) => entry.data);
+const items = tools.map(({ id, day, weight }) => ({ id, day, weight }));
+---
+
+<Page
+  title="Toolshed: borrow the tool, not the clutter"
+  description="Plan what to borrow from the tool library: pick tools, set the days, see the cost and the weight you will carry."
+>
+  <section class="page first">
+    <div class="stack">
+      <h1>Borrow the tool. Skip the clutter.</h1>
+      <p class="muted">Pick what the job needs and see what it costs before you walk over.</p>
+      <a class="button main" href="#plan">Plan a loan</a>
+    </div>
+    <Board />
+  </section>
+
+  <section class="page section stack" id="plan" style="--gap: var(--space-6)">
+    <h2>What does the job need?</h2>
+    <div class="plan">
+      <div class="grid">{tools.map((tool) => <ToolCard tool={tool} />)}</div>
+      <PlanSummary client:idle items={items} />
+    </div>
+  </section>
+</Page>
