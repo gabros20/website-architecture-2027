@@ -13,8 +13,8 @@
 /hu/react-app https://web-templates-react-app.vercel.app/?lang=hu 307
 /hu/letra https://web-templates-astro.vercel.app/hu/letra/ 307
 /hu/letra/* https://web-templates-astro.vercel.app/hu/letra/:splat 307
-/hu/munkak https://web-templates-astro.vercel.app/hu/munkak/ 307
-/hu/munkak/* https://web-templates-astro.vercel.app/hu/munkak/:splat 307
+/hu/munkak https://web-templates-astro.vercel.app/hu/letra/ 307
+/hu/munkak/* https://web-templates-astro.vercel.app/hu/letra/ 307
 /hu/effektek https://web-templates-astro.vercel.app/hu/effektek/ 307
 /hu/effektek/* https://web-templates-astro.vercel.app/hu/effektek/:splat 307
 /hu/mukodes https://web-templates-astro.vercel.app/hu/mukodes/ 307
@@ -23,5 +23,7 @@
 /hu/meresek/* https://web-templates-astro.vercel.app/hu/meresek/:splat 307
 /hu/kapcsolat https://web-templates-astro.vercel.app/hu/kapcsolat/ 307
 /hu/kapcsolat/* https://web-templates-astro.vercel.app/hu/kapcsolat/:splat 307
+/en/work https://web-templates-astro.vercel.app/en/ladder/ 307
+/en/work/* https://web-templates-astro.vercel.app/en/ladder/ 307
 /en https://web-templates-astro.vercel.app/en/ 307
 /en/* https://web-templates-astro.vercel.app/en/:splat 307

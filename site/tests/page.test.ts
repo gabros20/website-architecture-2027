@@ -114,7 +114,12 @@ test("/hu is the Hungarian index, and the old addresses of the Astro demo still 
   const astro = new URL(moved["/astro"]!).origin;
   // A wildcard right under /hu would catch /hu/ itself, so the old sections are named one by one.
   for (const taken of ["/hu", "/hu/", "/hu/*"]) expect(moved[taken]).toBeUndefined();
-  for (const section of ["letra", "munkak", "effektek", "mukodes", "meresek", "kapcsolat"]) {
+  // These two sections became the ladder, and their pages are gone.
+  for (const [old, now] of [["/hu/munkak", "/hu/letra/"], ["/en/work", "/en/ladder/"]] as const)
+    for (const from of [old, `${old}/*`]) expect(moved[from]).toBe(`${astro}${now}`);
+  const order = Object.keys(moved);
+  expect(order.indexOf("/en/work/*")).toBeLessThan(order.indexOf("/en/*"));
+  for (const section of ["letra", "effektek", "mukodes", "meresek", "kapcsolat"]) {
     expect(moved[`/hu/${section}`]).toBe(`${astro}/hu/${section}/`);
     expect(moved[`/hu/${section}/*`]).toBe(`${astro}/hu/${section}/*`);
   }

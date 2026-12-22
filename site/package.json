@@ -50,8 +50,8 @@
         "/hu/react-app": "https://web-templates-react-app.vercel.app/?lang=hu",
         "/hu/letra": "https://web-templates-astro.vercel.app/hu/letra/",
         "/hu/letra/*": "https://web-templates-astro.vercel.app/hu/letra/*",
-        "/hu/munkak": "https://web-templates-astro.vercel.app/hu/munkak/",
-        "/hu/munkak/*": "https://web-templates-astro.vercel.app/hu/munkak/*",
+        "/hu/munkak": "https://web-templates-astro.vercel.app/hu/letra/",
+        "/hu/munkak/*": "https://web-templates-astro.vercel.app/hu/letra/",
         "/hu/effektek": "https://web-templates-astro.vercel.app/hu/effektek/",
         "/hu/effektek/*": "https://web-templates-astro.vercel.app/hu/effektek/*",
         "/hu/mukodes": "https://web-templates-astro.vercel.app/hu/mukodes/",
@@ -60,6 +60,8 @@
         "/hu/meresek/*": "https://web-templates-astro.vercel.app/hu/meresek/*",
         "/hu/kapcsolat": "https://web-templates-astro.vercel.app/hu/kapcsolat/",
         "/hu/kapcsolat/*": "https://web-templates-astro.vercel.app/hu/kapcsolat/*",
+        "/en/work": "https://web-templates-astro.vercel.app/en/ladder/",
+        "/en/work/*": "https://web-templates-astro.vercel.app/en/ladder/",
         "/en": "https://web-templates-astro.vercel.app/en/",
         "/en/*": "https://web-templates-astro.vercel.app/en/*"
       }

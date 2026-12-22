@@ -16,6 +16,8 @@ const EXPECT: Record<string, { title?: string; lang?: string; here?: true }> = {
   "/react-app": { title: "React app" },
   "/full-stack": { title: "Full-stack React" },
   "/en/effects/": { title: "Paperweight" },
+  "/en/work/astro/": { title: "Paperweight", lang: "en" },
+  "/hu/munkak/astro/": { title: "Paperweight", lang: "hu" },
   "/hu/letra/": { title: "Paperweight", lang: "hu" },
   "/hu/effektek/": { title: "Paperweight", lang: "hu" },
   "/hu/mukodes/": { title: "Paperweight", lang: "hu" },
@@ -27,8 +29,7 @@ for (const [from, to] of Object.entries(moved))
   if (from.startsWith("/hu/") && !from.includes("*") && /\/hu\/$|\?lang=hu$/.test(to))
     EXPECT[from] ??= to.endsWith("?lang=hu") ? {} : { lang: "hu" };
 const NEEDS = ["content-security-policy", "strict-transport-security", "x-content-type-options", "referrer-policy"];
-// "/hu/munkak" is the older name of "/hu/letra". It is still forwarded, but the demo has no page there to check.
-const missing = Object.keys(moved).filter((from) => !from.includes("*") && from !== "/hu/munkak" && !(from in EXPECT) && !Object.keys(EXPECT).some((path) => path.startsWith(`${from}/`)));
+const missing = Object.keys(moved).filter((from) => !from.includes("*") && !(from in EXPECT) && !Object.keys(EXPECT).some((path) => path.startsWith(`${from}/`)));
 if (missing.length) console.warn(`! nothing expected for ${missing.join(", ")}`);
 
 const problems = await Promise.all(

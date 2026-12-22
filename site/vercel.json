@@ -78,12 +78,12 @@
     },
     {
       "source": "/hu/munkak",
-      "destination": "https://web-templates-astro.vercel.app/hu/munkak/",
+      "destination": "https://web-templates-astro.vercel.app/hu/letra/",
       "permanent": false
     },
     {
       "source": "/hu/munkak/:rest*",
-      "destination": "https://web-templates-astro.vercel.app/hu/munkak/:rest*",
+      "destination": "https://web-templates-astro.vercel.app/hu/letra/",
       "permanent": false
     },
     {
@@ -124,6 +124,16 @@
     {
       "source": "/hu/kapcsolat/:rest*",
       "destination": "https://web-templates-astro.vercel.app/hu/kapcsolat/:rest*",
+      "permanent": false
+    },
+    {
+      "source": "/en/work",
+      "destination": "https://web-templates-astro.vercel.app/en/ladder/",
+      "permanent": false
+    },
+    {
+      "source": "/en/work/:rest*",
+      "destination": "https://web-templates-astro.vercel.app/en/ladder/",
       "permanent": false
     },
     {

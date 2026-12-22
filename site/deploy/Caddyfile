@@ -28,9 +28,9 @@
 	redir /hu/letra https://web-templates-astro.vercel.app/hu/letra/ 307
 	@moved13 path_regexp rest13 ^/hu/letra/(.*)$
 	redir @moved13 https://web-templates-astro.vercel.app/hu/letra/{re.rest13.1} 307
-	redir /hu/munkak https://web-templates-astro.vercel.app/hu/munkak/ 307
+	redir /hu/munkak https://web-templates-astro.vercel.app/hu/letra/ 307
 	@moved15 path_regexp rest15 ^/hu/munkak/(.*)$
-	redir @moved15 https://web-templates-astro.vercel.app/hu/munkak/{re.rest15.1} 307
+	redir @moved15 https://web-templates-astro.vercel.app/hu/letra/ 307
 	redir /hu/effektek https://web-templates-astro.vercel.app/hu/effektek/ 307
 	@moved17 path_regexp rest17 ^/hu/effektek/(.*)$
 	redir @moved17 https://web-templates-astro.vercel.app/hu/effektek/{re.rest17.1} 307
@@ -43,9 +43,12 @@
 	redir /hu/kapcsolat https://web-templates-astro.vercel.app/hu/kapcsolat/ 307
 	@moved23 path_regexp rest23 ^/hu/kapcsolat/(.*)$
 	redir @moved23 https://web-templates-astro.vercel.app/hu/kapcsolat/{re.rest23.1} 307
+	redir /en/work https://web-templates-astro.vercel.app/en/ladder/ 307
+	@moved25 path_regexp rest25 ^/en/work/(.*)$
+	redir @moved25 https://web-templates-astro.vercel.app/en/ladder/ 307
 	redir /en https://web-templates-astro.vercel.app/en/ 307
-	@moved25 path_regexp rest25 ^/en/(.*)$
-	redir @moved25 https://web-templates-astro.vercel.app/en/{re.rest25.1} 307
+	@moved27 path_regexp rest27 ^/en/(.*)$
+	redir @moved27 https://web-templates-astro.vercel.app/en/{re.rest27.1} 307
 	try_files {path} {path}.html {path}/index.html
 	file_server
 	handle_errors 404 {
