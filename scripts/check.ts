@@ -47,7 +47,7 @@ for (const f of Bun.spawnSync(['git', 'grep', '-lE', 'bun run new [a-z0-9]', '--
 
 // Figures of our own benchmarks on a page have to be the measured ones.
 const bench = (id: string) => Bun.file(join(root, 'bench', id, 'results.json')).json();
-const [single, next, link] = await Promise.all([bench('single-html'), bench('nextjs-fullstack'), bench('data-link')]);
+const [single, next, link, islands] = await Promise.all(['single-html', 'nextjs-fullstack', 'data-link', 'nextjs-islands'].map(bench));
 const [start, twin] = ['TanStack Start', 'Next.js'].map((app) => next.weight[app]['/tools']);
 for (const [page, row] of [
   ['0-single-html/public/index.html', `"${single.page.plain.brotli} KB", "${single.page.react.brotli} KB"`],
@@ -55,6 +55,10 @@ for (const [page, row] of [
   ['5-tanstack-start-fullstack/src/routes/index.tsx', `"${start.requests}", "${twin.requests}"`],
   ['5-tanstack-start-fullstack/src/routes/index.tsx', `more than ${Math.round(twin.js) - Math.round(start.js)} KB`],
   ...['mini', 'trpc', 'orpc', 'effect'].map((id) => ['4-react-spa/src/routes/index.tsx', `"${link.kb[id].form} KB"`]),
+  ...(['/how-lending-works', '/plan'] as const).map((path) => {
+    const [ours, theirs] = ['Astro', 'Next.js'].map((app) => islands.weight[app][path].js);
+    return ['3-astro-react-islands/src/pages/index.astro', `ours: "${ours < 1 ? ours : Math.round(ours)} KB", next: "${Math.round(theirs)} KB"`];
+  }),
 ] as [string, string][])
   if (!(await Bun.file(join(root, 'templates', page)).text()).includes(row)) errors.push(`templates/${page} should say ${row}: that is what bench/ measured`);
 

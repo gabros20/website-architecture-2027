@@ -1,0 +1,42 @@
+{
+  "measured": "2026-12-22",
+  "versions": {
+    "astro": "7.5.2",
+    "next": "16.5.3",
+    "react": "19.3.1"
+  },
+  "weight": {
+    "Astro": {
+      "/how-lending-works": {
+        "js": 0.1,
+        "html": 1.3,
+        "css": 3,
+        "other": 0,
+        "requests": 3
+      },
+      "/plan": {
+        "js": 59.4,
+        "html": 4.3,
+        "css": 3,
+        "other": 0,
+        "requests": 10
+      }
+    },
+    "Next.js": {
+      "/how-lending-works": {
+        "js": 117.4,
+        "html": 2.6,
+        "css": 3.1,
+        "other": 4.2,
+        "requests": 15
+      },
+      "/plan": {
+        "js": 117.4,
+        "html": 3.4,
+        "css": 3.1,
+        "other": 4.2,
+        "requests": 15
+      }
+    }
+  }
+}

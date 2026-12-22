@@ -1,0 +1,7 @@
+node_modules/
+.next/
+out/
+from-template/
+next-env.d.ts
+*.tsbuildinfo
+public/

@@ -19,7 +19,7 @@ export function PlanSummary({ items }: { items: Item[] }) {
         </button>
       </div>
       <dl className="facts">
-        <dt>Tools</dt>
+        <dt>Machines</dt>
         <dd className="figure">{sum.count}</dd>
         <dt>Weight</dt>
         <dd className="figure">{sum.weight.toFixed(1)} kg</dd>

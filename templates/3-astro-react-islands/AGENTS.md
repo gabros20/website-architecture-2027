@@ -6,9 +6,10 @@ A static Astro site where a few parts are React. The page is HTML; each React pa
 
 | Path | What it is |
 | --- | --- |
-| `src/pages/` | One file per address. `tools/[id].astro` makes a page for every tool |
+| `src/pages/` | One file per address. `tools/[id].astro` makes a page for every machine |
 | `src/layouts/Page.astro` | Head, share tags, header, footer |
 | `src/features/<name>/` | Everything about one feature: `.astro` parts, `.tsx` islands, logic and its tests |
+| `src/features/demo/` | The page that explains the template, at `/`. Not part of your project |
 | `src/content.config.ts`, `src/data/` | Content with a schema. A wrong value stops the build |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this site only) |
 | `tests/e2e/` | Browser tests. `pages.spec.ts` checks every page in `package.json` → `config.pages` |
@@ -26,6 +27,17 @@ A static Astro site where a few parts are React. The page is HTML; each React pa
 8. Never edit generated files: `tokens.css`, `vercel.json`, `wrangler.jsonc`, `public/_headers`, `deploy/Caddyfile`.
 
 **Security policy.** Each page carries the hashes of its own inline scripts, written by Astro. The header allows inline scripts, and the browser applies the stricter of the two. Do not remove `security.csp` from `astro.config.ts`.
+
+## Sample data and live data
+
+| What | Sample | Live |
+| --- | --- | --- |
+| The machines | `src/data/tools.json` | Change the loader in `src/content.config.ts`, keep the schema |
+| The reservation form | `PUBLIC_SAMPLE_DATA=true` for the build: it sends nothing and says so | `PUBLIC_RESERVATIONS_URL`. Another origin also goes into `config.hosting.csp` as `connect-src` |
+
+## Start without the explaining page
+
+`bun run new astro-react-islands <folder> --blank` in the collection leaves it out. By hand: delete `src/features/demo/`, `src/styles/explain.css`, `src/styles/demo.css` and `tests/e2e/demo.spec.ts`, remove both imports from `src/styles/index.css`, and write your own `src/pages/index.astro`.
 
 ## Commands
 

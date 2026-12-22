@@ -2,7 +2,7 @@ import react from "@astrojs/react";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: process.env.SITE_URL ?? "https://toolshed.example",
+  site: process.env.SITE_URL ?? "https://print-studio.example",
   trailingSlash: "never",
   build: { format: "file" },
   integrations: [react()],

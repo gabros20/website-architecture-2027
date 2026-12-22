@@ -1,4 +1,4 @@
-# Astro + islands
+# Astro + React islands
 
 Stone 3 of the [template collection](../../README.md). A content site in Astro with a few React parts. The pages are static HTML, and React loads only where something has state.
 
@@ -14,8 +14,9 @@ bun run dev
 
 ## What is inside
 
+- A start page that explains the stack: a meter shows when React arrives, and a switch marks the React parts. `--blank` leaves it out.
 - A catalogue from a checked JSON file, one page per item, sitemap, share tags and structured data.
-- Two islands that share one plan, and a reservation form that posts to any backend.
+- Two islands that share one plan, and a reservation form that posts to any backend, or to none with `PUBLIC_SAMPLE_DATA=true`.
 - A strict security policy with a hash for every inline script.
 - The house design system in light and dark. Replace the brand in `DESIGN.md`.
 - Unit tests, browser tests on a phone and a desktop, accessibility checks, weight limits.

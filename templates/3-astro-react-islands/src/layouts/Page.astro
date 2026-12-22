@@ -1,4 +1,5 @@
 ---
+import Mark from "./Mark.astro";
 import "../styles/index.css";
 
 interface Props {
@@ -6,14 +7,16 @@ interface Props {
   description: string;
   /** For pages that should stay out of search results. */
   hidden?: boolean;
+  /** The name in the header. */
+  brand?: string;
 }
-const { title, description, hidden = false } = Astro.props;
+const { title, description, hidden = false, brand = "Print studio" } = Astro.props;
 const path = Astro.url.pathname.replace(/(\/index)?\.html$/, "") || "/";
 const url = new URL(path, Astro.site).href;
 const share = new URL("/share.png", Astro.site).href;
 const links = [
-  ["/", "Plan a loan"],
-  ["/tools/track-saw", "Track saw"],
+  ["/plan", "Plan a loan"],
+  ["/how-lending-works", "How lending works"],
 ] as const;
 ---
 
@@ -46,7 +49,7 @@ const links = [
   <body>
     <a class="skip" href="#main">Skip to the content</a>
     <header class="page bar">
-      <a class="brand" href="/">Toolshed</a>
+      <a class="brand" href="/"><Mark />{brand}</a>
       <nav aria-label="Main">
         {links.map(([href, text]) => <a href={href} aria-current={href === path ? "page" : undefined}>{text}</a>)}
       </nav>
@@ -54,7 +57,7 @@ const links = [
     </header>
     <main id="main"><slot /></main>
     <footer class="page section small muted">
-      <p>Toolshed is a sample. Replace the copy, the data and the tokens.</p>
+      <p>The print studio is sample content. Replace the words, the data and the tokens.</p>
     </footer>
     <script>
       // Too small for an island: a plain script, bundled by Astro.

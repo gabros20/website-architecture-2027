@@ -1,5 +1,5 @@
 {
-  "name": "toolshed",
+  "name": "print-studio-site",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.5.0",
@@ -25,13 +25,15 @@
   },
   "config": {
     "share": {
-      "brand": "Toolshed",
-      "headline": "Borrow the tool. Skip the clutter."
+      "brand": "Astro + React islands",
+      "headline": "React only where you use it."
     },
     "port": 4403,
     "pages": [
       "/",
-      "/tools/track-saw"
+      "/plan",
+      "/how-lending-works",
+      "/tools/platen-press"
     ],
     "ci": [
       [

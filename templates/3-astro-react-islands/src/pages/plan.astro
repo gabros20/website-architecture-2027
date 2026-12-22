@@ -1,0 +1,18 @@
+---
+import Planner from "../features/plan/Planner.astro";
+import Page from "../layouts/Page.astro";
+---
+
+<Page
+  title="Plan a loan | Print studio"
+  description="Pick the machines you need, set the days, and see what the loan costs and what you will have to carry."
+>
+  <div class="page section stack" style="--gap: var(--space-8)">
+    <div class="stack">
+      <h1>What do you want to print?</h1>
+      <p class="muted">Pick machines and days. You see the cost and the weight before you come over.</p>
+    </div>
+    <h2 class="sr">The machines and your plan</h2>
+    <Planner />
+  </div>
+</Page>

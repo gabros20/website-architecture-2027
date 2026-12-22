@@ -6,6 +6,21 @@ export interface Reservation {
   from: string;
 }
 
+/** True in a build without a backend: a demo or a preview. The form works, and says that nothing was sent. */
+export const usesSampleData = import.meta.env.PUBLIC_SAMPLE_DATA === "true";
+
+/** Sends the reservation as JSON. True when the backend took it. */
+export async function send(endpoint: string, reservation: Reservation): Promise<boolean> {
+  if (usesSampleData) return true;
+  const answer = await fetch(endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(reservation),
+    signal: AbortSignal.timeout(10_000),
+  });
+  return answer.ok;
+}
+
 export type Problems = Partial<Record<keyof Reservation, string>>;
 
 /** What is wrong with a reservation, in words a visitor can act on. Empty when it can be sent. */

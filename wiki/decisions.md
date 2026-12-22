@@ -80,3 +80,8 @@ The app gets its data through `createHttp(send)`, so a test, the sample API and 
 ## D15. A change shows at once and undoes only itself
 
 2026-12-22. The first version of the pattern kept a copy of the whole list and put it back on an error. Two quick changes broke it: the first answer reloaded the list while the second was on its way, so its row jumped back, and one refusal undid both. The error of the first was lost too, because `useMutation` only reports the last call. Now a change marks one row, a refusal unmarks that row, the list reloads after the last answer, and each call catches its own error. A browser test covers it.
+
+## D16. A site with a few React parts stays on Astro
+
+2026-12-22. Two pages of `3-astro-react-islands` built again with Next.js 16.5, with the same React files, styles and words. JavaScript for a page to read: 0.1 KB with Astro, 117.4 with Next.js. For the planner: 59.4 and 117.4. Both exported as static files, compressed the same way, and both had to add a machine and a day correctly before the number counted. Run it with `bun run.ts` in `bench/nextjs-islands`. Next.js keeps the layout alive between pages and loads the next one in advance, which this does not weigh.
+**Changes if** most pages of a site become interactive. Then `4-react-spa` or `5-tanstack-start-fullstack` fits, and the React files can move there: they ran in Next.js without a change.

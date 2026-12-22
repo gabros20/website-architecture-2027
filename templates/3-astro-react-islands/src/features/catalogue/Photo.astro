@@ -1,0 +1,26 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+interface Props {
+  id: string;
+  sizes: string;
+  /** On the first screen: load it at once. */
+  first?: boolean;
+}
+const { id, sizes, first = false } = Astro.props;
+const photos = import.meta.glob<ImageMetadata>("/src/assets/photos/*.webp", { eager: true, import: "default" });
+const photo = photos[`/src/assets/photos/${id}.webp`];
+// A machine without a photo stops the build.
+if (!photo) throw new Error(`src/assets/photos/${id}.webp is missing`);
+---
+
+<Image
+  class="photo"
+  src={photo}
+  alt=""
+  widths={[320, 480, 640, 960]}
+  sizes={sizes}
+  loading={first ? "eager" : "lazy"}
+  fetchpriority={first ? "high" : "auto"}
+/>

@@ -1,32 +1,233 @@
 ---
-import { getCollection } from "astro:content";
-import Board from "../features/catalogue/Board.astro";
-import ToolCard from "../features/catalogue/ToolCard.astro";
-import { PlanSummary } from "../features/plan/PlanSummary.tsx";
+import { code, tested } from "../features/demo/code.ts";
+import Meter from "../features/demo/Meter.astro";
+import Planner from "../features/plan/Planner.astro";
 import Page from "../layouts/Page.astro";
 
-const tools = (await getCollection("tools")).map((entry) => entry.data);
-const items = tools.map(({ id, day, weight }) => ({ id, day, weight }));
+// This page explains the template. A project of your own replaces it. AGENTS.md says how.
+
+// The repository checks these against bench/nextjs-islands/results.json.
+const pages = [
+  { page: "A page to read", ours: "0.1 KB", next: "117 KB" },
+  { page: "The planner", ours: "59 KB", next: "117 KB" },
+];
+
+const steps = [
+  {
+    title: "Describe the content",
+    file: "content.config.ts",
+    text: "The machines are a list in a file. The schema says what each one needs. A missing price stops the build, so it never reaches a visitor.",
+    code: code.schema,
+  },
+  {
+    title: "Write the page in Astro",
+    file: "features/catalogue/ToolCard.astro",
+    text: "Photo, name and text become HTML when you build. One line is a React part. client:visible tells Astro to load it when it comes on the screen.",
+    code: code.card,
+  },
+  {
+    title: "Use React for what changes",
+    file: "features/plan/AddButton.tsx",
+    text: "An ordinary React component. It is also in the HTML from the start, so the button is there before React is.",
+    code: code.button,
+  },
+  {
+    title: "Let the parts share",
+    file: "features/plan/plan-store.ts",
+    text: "The buttons and the summary are separate React parts. They read the same small file, which also keeps your plan after a reload.",
+    code: code.store,
+  },
+];
+
+const places = [
+  ["The machines", "A JSON file in the project", "Your CMS", "The loader in content.config.ts"],
+  ["The reservation form", "Sends nothing, and says so", "Your backend", "PUBLIC_RESERVATIONS_URL"],
+];
+
+const proofs = [
+  { claim: "A page to read gets no React at all.", test: tested("a page without React parts loads no React") },
+  { claim: "The browser runs only scripts that this site wrote.", test: tested("the browser blocks a script that is not ours") },
+  { claim: "Your plan is still there after a reload.", test: tested("two islands share one plan, and it survives a reload") },
+  { claim: "The form checks what you typed before it sends.", test: tested("a reservation is checked, sent and confirmed") },
+  { claim: "When the backend is down, the form says so and keeps your words.", test: tested("a failed reservation says so and can be sent again") },
+  { claim: "A wrong address gets a page that helps.", test: tested("a wrong address gets a helpful page") },
+];
 ---
 
 <Page
-  title="Toolshed: borrow the tool, not the clutter"
-  description="Plan what to borrow from the tool library: pick tools, set the days, see the cost and the weight you will carry."
+  title="Astro + React islands"
+  description="A static site with a few React parts. See how much JavaScript each page loads, and when React arrives."
+  brand="Astro + React"
 >
-  <section class="page first">
-    <div class="stack">
-      <h1>Borrow the tool. Skip the clutter.</h1>
-      <p class="muted">Pick what the job needs and see what it costs before you walk over.</p>
-      <a class="button main" href="#plan">Plan a loan</a>
+  <div class="watched">
+    <section class="page poster">
+      <h1>Astro + React islands</h1>
+      <p class="lead">A static site with a few React parts. React loads only where you use it.</p>
+    </section>
+
+    <section class="page part" id="try">
+      <header>
+        <h2>What can it do?</h2>
+        <p>
+          A print studio lends its machines. The photos and the words are plain HTML. The buttons and the plan are React.
+          Watch the number below when you get to them.
+        </p>
+      </header>
+      <label class="mark-parts"><input type="checkbox" id="mark" /> Show me which parts are React</label>
+      <Planner />
+    </section>
+    <Meter />
+  </div>
+
+  <section class="page part" id="why">
+    <header>
+      <h2>Why this stack?</h2>
+      <p>
+        We built two of these pages again with Next.js. Same words, same styles, and the same React files, copied
+        without a change.
+      </p>
+    </header>
+    <div class="versus">
+      <div>
+        <div class="scroll" role="region" aria-label="JavaScript per page" tabindex="0">
+          <table class="table">
+            <thead><tr><th>JavaScript for</th><th>Astro</th><th>Next.js</th></tr></thead>
+            <tbody>
+              {
+                pages.map(({ page, ours, next }) => (
+                  <tr>
+                    <td>{page}</td>
+                    <td class="figure">{ours}</td>
+                    <td class="figure muted">{next}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">
+          Measured on 22 December 2026 in Chrome, compressed, after scrolling to the end. Astro 7.5 and Next.js 16.5, both
+          exported as static files. The meter above shows a little more, because a server compresses in a hurry.
+        </p>
+      </div>
+      <div class="stack">
+        <h3>Where Next.js wins</h3>
+        <p>
+          Next.js has already loaded what the next page needs, so a click changes the page without a full load. State in
+          the layout stays alive. Here every link opens a new page.
+        </p>
+        <p class="muted">
+          If most of your pages are interactive, that is worth the JavaScript. If most are to read, it is not.
+        </p>
+      </div>
     </div>
-    <Board />
   </section>
 
-  <section class="page section stack" id="plan" style="--gap: var(--space-6)">
-    <h2>What does the job need?</h2>
-    <div class="plan">
-      <div class="grid">{tools.map((tool) => <ToolCard tool={tool} />)}</div>
-      <PlanSummary client:idle items={items} />
+  <section class="page part" id="how">
+    <header>
+      <h2>How does it work?</h2>
+      <p>Follow one machine from the list to your plan. This is the code that runs, read from the project.</p>
+    </header>
+    <ol class="steps">
+      {
+        steps.map((step) => (
+          <li>
+            <div class="stack">
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+              <p class="small muted">
+                <code>{step.file}</code>
+              </p>
+            </div>
+            <pre class="code" role="region" tabindex="0" aria-label={step.title}>{step.code}</pre>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="page part" id="grow">
+    <header>
+      <h2>How does it grow?</h2>
+      <p>Start with sample data and connect the real sources later. The pages and the React parts stay as they are.</p>
+    </header>
+    <div class="scroll" role="region" aria-label="From sample data to live data" tabindex="0">
+      <table class="table">
+        <thead><tr><th>What</th><th>Sample</th><th>Live</th><th>What you change</th></tr></thead>
+        <tbody>
+          {
+            places.map(([what, today, live, change]) => (
+              <tr>
+                <td>
+                  <strong>{what}</strong>
+                </td>
+                <td>{today}</td>
+                <td>{live}</td>
+                <td>
+                  <code>{change}</code>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
     </div>
+    <div class="two-columns after">
+      <div class="stack">
+        <h3>When people have to sign in</h3>
+        <p>
+          Move to the React app or to full-stack React. The React parts can come along. Ours ran in Next.js without a
+          change, so they do not depend on Astro.
+        </p>
+      </div>
+      <div class="stack">
+        <h3>When no React part is left</h3>
+        <p>Go one step down to Astro with vanilla JS. The pages stay, and nobody downloads React.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="page part" id="safe">
+    <header>
+      <h2>Is it safe?</h2>
+      <p>
+        There is no server and no database here, so there is little to attack. What is left is the browser and the form.
+        Each line has a test.
+      </p>
+    </header>
+    <div class="proofs">
+      {
+        proofs.map(({ claim, test }) => (
+          <article>
+            <h3>{claim}</h3>
+            <p class="small muted">Test: {test}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="page part" id="use">
+    <header><h2>Should I use it?</h2></header>
+    <div class="choice">
+      <div class="stack">
+        <h3>Yes, for</h3>
+        <ul>
+          <li>A catalogue with a planner or a configurator</li>
+          <li>A company site with a booking form</li>
+          <li>Documentation with examples that run</li>
+          <li>A site that should use React parts you already have</li>
+        </ul>
+      </div>
+      <div class="stack">
+        <h3>No, for</h3>
+        <ul>
+          <li>A site where a menu and a slider are all that moves. Astro with vanilla JS sends no React</li>
+          <li>An app behind a login. The React app fits better</li>
+          <li>Data of your own that visitors change. Full-stack React brings the database</li>
+        </ul>
+      </div>
+    </div>
+    <div class="command"><code>bun run new astro-react-islands my-site --blank</code></div>
   </section>
 </Page>

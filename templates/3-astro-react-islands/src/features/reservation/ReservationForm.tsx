@@ -1,5 +1,5 @@
 import { useId, useState, type SubmitEvent } from "react";
-import { problems, type Problems } from "./reservation.ts";
+import { problems, send, usesSampleData, type Problems } from "./reservation.ts";
 
 type State = "ready" | "sending" | "sent" | "failed";
 
@@ -8,7 +8,7 @@ export function ReservationForm({ tool, endpoint }: { tool: string; endpoint: st
   const [state, setState] = useState<State>("ready");
   const [wrong, setWrong] = useState<Problems>({});
 
-  async function send(event: SubmitEvent<HTMLFormElement>) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
@@ -24,13 +24,7 @@ export function ReservationForm({ tool, endpoint }: { tool: string; endpoint: st
 
     setState("sending");
     try {
-      const answer = await fetch(endpoint, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(reservation),
-        signal: AbortSignal.timeout(10_000),
-      });
-      setState(answer.ok ? "sent" : "failed");
+      setState((await send(endpoint, reservation)) ? "sent" : "failed");
     } catch {
       setState("failed");
     }
@@ -39,12 +33,14 @@ export function ReservationForm({ tool, endpoint }: { tool: string; endpoint: st
   if (state === "sent")
     return (
       <p className="notice success" role="status">
-        Reserved. We wrote to you with the pick-up time.
+        {usesSampleData
+          ? "This is a sample, so nothing was sent. On a live site the studio has your reservation now."
+          : "Reserved. We wrote to you with the pick-up time."}
       </p>
     );
 
   return (
-    <form className="card stack" noValidate onSubmit={(event) => void send(event)}>
+    <form className="card stack" noValidate onSubmit={(event) => void submit(event)}>
       <h2>Reserve it</h2>
       <Field name="name" label="Name" autoComplete="name" wrong={wrong.name} />
       <Field name="email" label="Email" type="email" autoComplete="email" wrong={wrong.email} />

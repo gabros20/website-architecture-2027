@@ -67,6 +67,7 @@
       "version": "1.1.0",
       "status": "ready",
       "for": "A content site where a few parts behave like an app: a configurator, a booking form, a dashboard corner",
+      "demo": ["src/features/demo", "src/styles/explain.css", "src/styles/demo.css", "tests/e2e/demo.spec.ts"],
       "setup": "bun install",
       "check": "bun run check",
       "ci": "bun run ci",
@@ -77,7 +78,8 @@
         "site",
         "e2e",
         "data",
-        "astro"
+        "astro",
+        "explain"
       ],
       "accent": {
         "light": ["#204abe", "#e0e7fa", "#ffffff"],
@@ -170,7 +172,7 @@
       "tests/e2e/pages.spec.ts": "tests/e2e/pages.spec.ts"
     },
     "data": {
-      "data/tools.json": "src/data/tools.json"
+      "data/machines.json": "src/data/tools.json"
     },
     "app": {
       "kit.css": "src/styles/kit.css"

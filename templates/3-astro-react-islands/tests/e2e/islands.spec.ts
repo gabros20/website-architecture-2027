@@ -5,15 +5,15 @@ const ready = (page: Page, name: string) =>
   expect(page.locator(`astro-island[component-export=${name}]`).first()).not.toHaveAttribute("ssr");
 
 test("two islands share one plan, and it survives a reload", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Add Track saw" }).scrollIntoViewIfNeeded();
-  await expect(page.locator("astro-island:has(button:has-text('Track saw'))")).not.toHaveAttribute("ssr");
+  await page.goto("/plan");
+  await page.getByRole("button", { name: "Add Platen press" }).scrollIntoViewIfNeeded();
+  await expect(page.locator("astro-island:has(button:has-text('Platen press'))")).not.toHaveAttribute("ssr");
   await ready(page, "PlanSummary");
-  await page.getByRole("button", { name: "Add Track saw" }).click();
+  await page.getByRole("button", { name: "Add Platen press" }).click();
   await page.getByRole("button", { name: "One day more" }).click();
-  await expect(page.getByTestId("cost")).toHaveText("€48");
+  await expect(page.getByTestId("cost")).toHaveText("€96");
   await page.reload();
-  await expect(page.getByTestId("cost")).toHaveText("€48");
+  await expect(page.getByTestId("cost")).toHaveText("€96");
 });
 
 test("a reservation is checked, sent and confirmed", async ({ page }) => {
@@ -22,7 +22,7 @@ test("a reservation is checked, sent and confirmed", async ({ page }) => {
     sent = route.request().postDataJSON();
     return route.fulfill({ status: 201 });
   });
-  await page.goto("/tools/track-saw");
+  await page.goto("/tools/platen-press");
   await page.getByRole("button", { name: "Reserve" }).scrollIntoViewIfNeeded();
   await ready(page, "ReservationForm");
   await page.getByRole("button", { name: "Reserve" }).click();
@@ -32,12 +32,12 @@ test("a reservation is checked, sent and confirmed", async ({ page }) => {
   await page.getByLabel("Collect on").fill("2099-01-10");
   await page.getByRole("button", { name: "Reserve" }).click();
   await expect(page.getByRole("status")).toContainText("Reserved");
-  expect(sent).toEqual({ tool: "track-saw", name: "Ada", email: "ada@example.com", from: "2099-01-10" });
+  expect(sent).toEqual({ tool: "platen-press", name: "Ada", email: "ada@example.com", from: "2099-01-10" });
 });
 
 test("a failed reservation says so and can be sent again", async ({ page }) => {
   await page.route("**/api/reservations", (route) => route.abort());
-  await page.goto("/tools/track-saw");
+  await page.goto("/tools/platen-press");
   await page.getByRole("button", { name: "Reserve" }).scrollIntoViewIfNeeded();
   await ready(page, "ReservationForm");
   await page.getByLabel("Name").fill("Ada");
@@ -46,4 +46,24 @@ test("a failed reservation says so and can be sent again", async ({ page }) => {
   await page.getByRole("button", { name: "Reserve" }).click();
   await expect(page.getByRole("alert")).toContainText("did not go through");
   await expect(page.getByRole("button", { name: "Reserve" })).toBeEnabled();
+});
+
+test("a page without React parts loads no React", async ({ page }) => {
+  const scripts: string[] = [];
+  page.on("request", (r) => r.resourceType() === "script" && scripts.push(new URL(r.url()).pathname));
+  await page.goto("/how-lending-works");
+  await page.mouse.wheel(0, 5000);
+  await page.waitForLoadState("networkidle");
+  expect(scripts).toEqual(["/theme.js"]);
+});
+
+test("the browser blocks a script that is not ours", async ({ page }) => {
+  await page.goto("/plan");
+  const ran = await page.evaluate(() => {
+    const script = document.createElement("script");
+    script.textContent = "window.stranger = true";
+    document.body.append(script);
+    return "stranger" in window;
+  });
+  expect(ran).toBe(false);
 });

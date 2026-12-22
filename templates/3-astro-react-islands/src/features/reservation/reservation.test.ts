@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { problems } from "./reservation.ts";
 
 const today = "2027-01-10";
-const good = { tool: "track-saw", name: "Ada", email: "ada@example.com", from: "2027-01-10" };
+const good = { tool: "platen-press", name: "Ada", email: "ada@example.com", from: "2027-01-10" };
 
 test("a complete reservation has no problems, also for today", () => {
   expect(problems(good, today)).toEqual({});

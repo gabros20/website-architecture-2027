@@ -1,22 +1,17 @@
 /* What only this site has. Everything general is in kit.css. */
-.first {
-  display: grid;
-  gap: var(--space-8);
-  align-items: center;
-  padding-block: var(--space-8) var(--space-section);
-}
-.first p {
-  font-size: var(--step-1);
-  line-height: 1.4;
-}
-.board {
+.photo {
   width: 100%;
   border-radius: var(--radius-lg);
-  background: var(--color-surface-sunken) radial-gradient(var(--color-border-strong) 1.5px, transparent 2px) 0 0 / 22px
-    22px;
+  background: var(--color-surface-sunken);
 }
-.board .hot {
-  color: var(--color-accent);
+.text h2 {
+  margin-top: var(--space-6);
+  font-size: var(--step-1);
+}
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(8.5rem, 40vw, 15rem), 1fr));
+  gap: var(--space-8) var(--space-4);
 }
 .plan {
   display: grid;
@@ -25,6 +20,7 @@
 }
 .tool {
   display: grid;
+  grid-template-rows: auto auto 1fr auto;
   gap: var(--space-2);
 }
 .tool .cluster {
@@ -46,9 +42,6 @@
   text-align: end;
 }
 @media (min-width: 64rem) {
-  .first {
-    grid-template-columns: 5fr 6fr;
-  }
   .plan {
     grid-template-columns: minmax(0, 1fr) 21rem;
   }

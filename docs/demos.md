@@ -2,7 +2,7 @@
 
 **In short:** every template is its own demo. It says what it is, shows what it can do, and proves why this stack was picked. All six use one look, one page order and one set of measurements. An index links them.
 
-Status: 22 December 2026. Done: `0-single-html`, `2-astro-vanilla`, `4-react-spa`, `5-tanstack-start-fullstack`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
+Status: 22 December 2026. Done: `0-single-html`, `2-astro-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
 
 ## The seven sections
 
@@ -25,7 +25,7 @@ Each answers one question a visitor has. The order is the same everywhere, so tw
 | Single HTML file | One file does more than you think | An invitation editor: type, pick a colour, flip the card, print it. Works offline. The whole source is one click away | The same page made with React |
 | Vite + vanilla TypeScript | Packages and types, still no framework | A booklet planner: pages in, sheets and folds out, drawn live. Pages turn between addresses | The same page made with React |
 | Astro + vanilla JS | Rich pages that stay light | Effects lab: shaders, a 3D object, a pinned scroll scene. Each has controls, its weight, and a live frame-time graph | The same pages made with Next.js |
-| Astro + React islands | Pay for React only where you use it | A print kit builder on a still page. A panel shows React arriving when the part scrolls into view | The same page as a full React app |
+| Astro + React islands | Pay for React only where you use it | A loan planner on a still page. A meter shows React arriving when the planner scrolls into view, and a switch marks the React parts | The same two pages made with Next.js |
 | React app | Every click answers at once | Stock list: sign in, filter, issue, return. A switch makes the server fail, and the change undoes itself | Next.js, and other ways to fetch data |
 | Full-stack React | Accounts, data and pages in one project | Book a press by the day. A live race lets 50 people try for one day, and one gets it | The same app made with Next.js |
 
@@ -43,6 +43,7 @@ A result can change a template. Each benchmark lives in `bench/`, runs with one 
 | Is TanStack Query still needed? | With and without, same screens: weight, code, behaviour when the server fails | `4-react-spa` |
 | TanStack Start or Next.js? | The same app twice: weight, server speed, build time, memory, code | `5-tanstack-start-fullstack` |
 | Astro or Next.js for content? | The same pages twice (exists for one page) | `2-astro-vanilla` |
+| Astro or Next.js for a site with a few React parts? | A page to read and a planner, same React files (done, `bench/nextjs-islands`) | `3-astro-react-islands` |
 | Can an agent climb a step? | An agent moves a feature up one step: files kept, files changed, tests passed, tokens | all, and the `climb` skill |
 
 Rules: same behaviour is proven by a test before anything is measured. Runs alternate. We publish medians, ranges, versions and the machine. We say when the alternative wins.
@@ -71,5 +72,5 @@ The code that uses the data must not change between them. A test runs the same c
 1. Benchmarks for the two open questions: the link, and TanStack Start against Next.js. They can change the stack, so they come before the pages.
 2. `0-single-html` and `5-tanstack-start-fullstack` demos, seen by the owner.
 3. The effects lab in `2-astro-vanilla`: the Effects page (done).
-4. `4-react-spa` (done), `3-astro-react-islands`, `1-vite-vanilla`.
+4. `4-react-spa` (done), `3-astro-react-islands` (done), `1-vite-vanilla`.
 5. The index, deployments, and the climb benchmark.

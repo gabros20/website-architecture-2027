@@ -1,0 +1,47 @@
+---
+// Watches this page: how much JavaScript came, and when React took over the planner. A plain script, no React.
+---
+
+<div class="meter">
+  <p class="figure"><span data-kb>0.0</span> KB</p>
+  <div>
+    <p><strong>JavaScript so far</strong></p>
+    <p class="small" role="status">React is not here yet. Scroll to the planner.</p>
+  </div>
+</div>
+
+<script>
+  const meter = document.querySelector<HTMLElement>(".meter")!;
+  const status = meter.querySelector("[role=status]")!;
+  const islands = [...document.querySelectorAll("#try astro-island")];
+
+  // Every file the browser fetched, with its size on the way here.
+  let bytes = 0;
+  new PerformanceObserver((list) => {
+    for (const file of list.getEntries() as PerformanceResourceTiming[])
+      if (new URL(file.name).pathname.endsWith(".js")) bytes += file.encodedBodySize;
+    meter.querySelector("[data-kb]")!.textContent = (bytes / 1024).toFixed(1);
+  }).observe({ type: "resource", buffered: true });
+
+  // Astro removes the ssr attribute from an island when React has taken it over.
+  let seen: number | undefined;
+  let took: number | undefined;
+  const sight = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    seen = performance.now();
+    sight.disconnect();
+  });
+  for (const island of islands) for (const part of island.children) sight.observe(part);
+  const report = () => {
+    const awake = islands.filter((island) => !island.hasAttribute("ssr")).length;
+    if (!awake) return;
+    took ??= Math.max(1, Math.round(performance.now() - (seen ?? performance.now())));
+    status.textContent = `React arrived ${took} ms after you saw the planner. ${awake} of ${islands.length} parts run it.`;
+  };
+  const changes = new MutationObserver(report);
+  for (const island of islands) changes.observe(island, { attributeFilter: ["ssr"] });
+  report();
+
+  const mark = document.querySelector<HTMLInputElement>("#mark");
+  mark?.addEventListener("change", () => document.querySelector("#try")!.classList.toggle("marked", mark.checked));
+</script>
