@@ -4,20 +4,22 @@ import { join } from "node:path";
 
 type Tree = { [key: string]: string | number | string[] | Tree };
 const root = join(import.meta.dirname, "..");
-const pkg = await Bun.file(join(root, "package.json")).json();
-const out: string = pkg.config?.tokens ?? "src/styles/tokens.css";
+const pkg = (await Bun.file(join(root, "package.json")).json()) as { config: { tokens?: string; kit?: string } };
+const out = pkg.config.tokens ?? "src/styles/tokens.css";
 
 const [, yaml] = (await Bun.file(join(root, "DESIGN.md")).text()).split(/^---$/m);
 const design = Bun.YAML.parse(yaml!) as Tree;
 const get = (path: string) => path.split(".").reduce((t, k) => t[k] as Tree, design);
 
+const round = (n: number) => Number(n.toFixed(4));
+
 /** [phone, desktop] becomes a clamp() that grows from 360px to 1440px. rem stays in it, so browser zoom works. */
 function size(value: Tree[string]): string {
-  if (!Array.isArray(value)) return String(value);
+  if (typeof value === "string" || typeof value === "number") return String(value);
+  if (!Array.isArray(value)) throw new Error("DESIGN.md: a size must be one value or [phone, desktop]");
   const [min, max] = value.map((v) => Number.parseFloat(v)) as [number, number];
   if (min === max) return `${min}rem`;
   const slope = (max - min) / (90 - 22.5);
-  const round = (n: number) => Number(n.toFixed(4));
   return `clamp(${min}rem, ${round(min - slope * 22.5)}rem + ${round(slope * 100)}vw, ${max}rem)`;
 }
 
@@ -95,15 +97,20 @@ for (const theme of ["light", "dark"]) {
 }
 
 const file = Bun.file(join(root, out));
-const START = "/* tokens:start */\n";
-const END = "/* tokens:end */";
 const current = (await file.exists()) ? await file.text() : "";
 let next = css;
-// A single-file page keeps its tokens between two markers.
+// A single-file page carries the tokens and the kit inside it, each between two markers.
 if (out.endsWith(".html")) {
-  const [a, b] = [current.indexOf(START), current.indexOf(END)];
-  if (a < 0 || b < 0) errors.push(`${out} has no tokens:start and tokens:end markers`);
-  else next = current.slice(0, a + START.length) + css + current.slice(b);
+  next = current;
+  for (const [name, text] of [
+    ["tokens", css],
+    ["kit", await Bun.file(join(root, pkg.config.kit!)).text()],
+  ] as const) {
+    const start = `/* ${name}:start */\n`;
+    const [a, b] = [next.indexOf(start), next.indexOf(`/* ${name}:end */`)];
+    if (a < 0 || b < 0) errors.push(`${out} has no ${name}:start and ${name}:end markers`);
+    else next = next.slice(0, a + start.length) + text + next.slice(b);
+  }
 }
 if (process.argv.includes("--check")) {
   if (current !== next) errors.push(`${out} is out of date. Run: bun run tokens`);

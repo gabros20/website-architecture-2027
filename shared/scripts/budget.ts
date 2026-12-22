@@ -4,9 +4,12 @@ import { join } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
 
 const root = join(import.meta.dirname, "..");
-const { config } = await Bun.file(join(root, "package.json")).json();
-const { dist, limits } = config.budget as { dist: string; limits: Record<"html" | "css" | "js", number> };
-const size = (text: string) => brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length / 1024;
+const { config } = (await Bun.file(join(root, "package.json")).json()) as {
+  config: { budget: { dist: string; limits: Record<"html" | "css" | "js", number> } };
+};
+const { dist, limits } = config.budget;
+const size = (text: string) =>
+  brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length / 1024;
 
 const pages = [...new Bun.Glob("**/*.html").scanSync(join(root, dist))].sort();
 const worst = { html: 0, css: 0, js: 0 };
@@ -31,4 +34,8 @@ for (const page of pages) {
 if (!pages.length) over.push(`no pages in ${dist}. Run: bun run build`);
 for (const o of over) console.error(`✖ ${o}`);
 if (over.length) process.exit(1);
-console.log(`✔ budget: ${pages.length} pages. Heaviest: ${Object.entries(worst).map(([k, v]) => `${k} ${v.toFixed(1)}/${limits[k as "js"]} KB`).join(", ")}`);
+console.log(
+  `✔ budget: ${pages.length} pages. Heaviest: ${Object.entries(worst)
+    .map(([k, v]) => `${k} ${v.toFixed(1)}/${limits[k as "js"]} KB`)
+    .join(", ")}`,
+);

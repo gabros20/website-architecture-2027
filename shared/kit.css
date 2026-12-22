@@ -3,6 +3,10 @@
    any rule you write outside a layer wins without a fight. */
 @layer reset, base, kit;
 
+/* Set on one element, never inherited by the ones inside it. */
+@property --gap { syntax: "*"; inherits: false; }
+@property --min { syntax: "*"; inherits: false; }
+
 @layer reset {
   *, *::before, *::after { box-sizing: border-box; }
   * { margin: 0; }
@@ -39,8 +43,9 @@
   /* Layout */
   .page { width: min(100% - 2 * var(--space-gutter), var(--measure-page)); margin-inline: auto; }
   .section { padding-block: var(--space-section); }
-  .stack { display: grid; gap: var(--gap, var(--space-4)); align-content: start; justify-items: start; }
-  .stack > :where(form, table, ul, ol, dl, section, .card, .field, .scroll, .grid) { width: 100%; }
+  .stack { display: grid; gap: var(--gap, var(--space-4)); align-content: start; }
+  .stack > :where(.button, .badge) { justify-self: start; }
+  .stack > *, .grid > * { min-width: 0; }
   .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, var(--space-3)); }
   .between { justify-content: space-between; }
   .grid { display: grid; gap: var(--gap, var(--space-6)); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 17rem)), 1fr)); }
@@ -48,7 +53,7 @@
   .muted { color: var(--color-text-muted); }
   .figure { font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); font-variant-numeric: tabular-nums; }
   .skip { position: absolute; inset: var(--space-2) auto auto var(--space-2); z-index: 9; padding: var(--space-3); background: var(--color-surface-raised); }
-  .skip:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; white-space: nowrap; }
+  .sr, .skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; white-space: nowrap; }
 
   /* Buttons. A link that acts like a button takes .button too. */
   .button {
@@ -104,8 +109,9 @@
   dialog::backdrop { background: rgb(0 0 0 / 0.45); }
 
   /* The site bar */
-  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); min-height: 4rem; padding-block: var(--space-2); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); min-height: 4rem; padding-block: var(--space-2); }
   .bar .brand { margin-inline-end: auto; font-weight: 650; letter-spacing: -0.02em; text-decoration: none; font-size: var(--step-1); }
+  .bar .button.quiet { padding-inline: var(--space-2); margin-inline-end: calc(-1 * var(--space-2)); }
   .bar nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
   .bar nav a { display: inline-flex; align-items: center; min-height: var(--measure-control); text-decoration-color: transparent; }
   .bar nav a[aria-current="page"] { text-decoration-color: var(--color-accent); }

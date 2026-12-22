@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toolshed: borrow the tool, not the clutter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Plan what to borrow from the tool library: pick tools, set the days, see the cost and the weight you will carry.">
+<meta property="og:title" content="Toolshed">
+<meta property="og:description" content="Pick tools, set the days, see the cost and the weight you will carry.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23bc2408'/%3E%3Cpath d='M8 9h16v5h-5.500v11h-5V14H8z' fill='%23fff'/%3E%3C/svg%3E">
+<script>
+/* Before first paint: the theme the reader chose last time. */
+try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+<style>
+/* tokens:start */
+/* Generated from DESIGN.md by scripts/tokens.ts. Do not edit: change DESIGN.md, run bun run tokens. */
+:root {
+  color-scheme: light dark;
+  --color-surface: #f9f8f4;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #efede7;
+  --color-text: #181715;
+  --color-text-muted: #5c5956;
+  --color-border: #d9d7d0;
+  --color-border-strong: #85827c;
+  --color-accent: #bc2408;
+  --color-accent-soft: #f8e3dc;
+  --color-on-accent: #ffffff;
+  --color-success: #1f6b3a;
+  --color-warning: #8a5200;
+  --color-danger: #b3151d;
+  --color-focus: #0053cb;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --weight-text: 400;
+  --leading-text: 1.55;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --weight-display: 650;
+  --leading-display: 1.05;
+  --tracking-display: -0.03em;
+  --font-figure: ui-serif, "New York", Georgia, serif;
+  --weight-figure: 500;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --step-0: clamp(1rem, 0.9792rem + 0.0926vw, 1.0625rem);
+  --step-1: clamp(1.1875rem, 1.125rem + 0.2778vw, 1.375rem);
+  --step-2: clamp(1.625rem, 1.4167rem + 0.9259vw, 2.25rem);
+  --step-3: clamp(2.5rem, 1.6667rem + 3.7037vw, 5rem);
+  --step--1: 0.875rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-section: clamp(3rem, 2rem + 4.4444vw, 6rem);
+  --space-gutter: clamp(1.125rem, 0.6667rem + 2.037vw, 2.5rem);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+  --measure-text: 62ch;
+  --measure-page: 76rem;
+  --measure-control: 2.75rem;
+  --duration-sm: 140ms;
+  --duration-md: 240ms;
+  --duration-lg: 600ms;
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-surface: #121110;
+    --color-surface-raised: #1c1b19;
+    --color-surface-sunken: #0a0a09;
+    --color-text: #ecebe6;
+    --color-text-muted: #b0ada7;
+    --color-border: #34322f;
+    --color-border-strong: #85827c;
+    --color-accent: #ff947b;
+    --color-accent-soft: #3a1c14;
+    --color-on-accent: #1a0d09;
+    --color-success: #7bcf98;
+    --color-warning: #f0b45a;
+    --color-danger: #ff9a94;
+    --color-focus: #8ab8ff;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #121110;
+  --color-surface-raised: #1c1b19;
+  --color-surface-sunken: #0a0a09;
+  --color-text: #ecebe6;
+  --color-text-muted: #b0ada7;
+  --color-border: #34322f;
+  --color-border-strong: #85827c;
+  --color-accent: #ff947b;
+  --color-accent-soft: #3a1c14;
+  --color-on-accent: #1a0d09;
+  --color-success: #7bcf98;
+  --color-warning: #f0b45a;
+  --color-danger: #ff9a94;
+  --color-focus: #8ab8ff;
+}
+/* tokens:end */
+/* kit:start */
+/* The kit: a reset, the elements, a few layout helpers and the controls, all from tokens.css.
+   The same file on every template, so markup moves between them unchanged. Everything sits in layers:
+   any rule you write outside a layer wins without a fight. */
+@layer reset, base, kit;
+
+/* Set on one element, never inherited by the ones inside it. */
+@property --gap { syntax: "*"; inherits: false; }
+@property --min { syntax: "*"; inherits: false; }
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { -webkit-text-size-adjust: none; text-size-adjust: none; scrollbar-gutter: stable; }
+  body { min-height: 100vh; min-height: 100dvh; }
+  img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
+  button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  ul[class], ol[class] { padding: 0; list-style: none; }
+  [hidden] { display: none !important; }
+}
+
+@layer base {
+  body {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: var(--weight-text) var(--step-0) / var(--leading-text) var(--font-text);
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: var(--weight-display); text-wrap: balance; }
+  h1 { font-size: var(--step-3); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }
+  h2 { font-size: var(--step-2); line-height: 1.15; letter-spacing: -0.02em; }
+  h3 { font-size: var(--step-1); line-height: 1.3; letter-spacing: -0.01em; }
+  p, li { max-width: var(--measure-text); text-wrap: pretty; }
+  small, .small { font-size: var(--step--1); }
+  a { color: inherit; text-decoration-color: var(--color-accent); text-underline-offset: 0.2em; }
+  a:hover { color: var(--color-accent); }
+  code { font: 0.9em var(--font-mono); }
+  hr { border: 0; border-top: 1px solid var(--color-border); }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  ::selection { background: var(--color-accent-soft); }
+}
+
+@layer kit {
+  /* Layout */
+  .page { width: min(100% - 2 * var(--space-gutter), var(--measure-page)); margin-inline: auto; }
+  .section { padding-block: var(--space-section); }
+  .stack { display: grid; gap: var(--gap, var(--space-4)); align-content: start; }
+  .stack > :where(.button, .badge) { justify-self: start; }
+  .stack > *, .grid > * { min-width: 0; }
+  .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, var(--space-3)); }
+  .between { justify-content: space-between; }
+  .grid { display: grid; gap: var(--gap, var(--space-6)); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 17rem)), 1fr)); }
+  .scroll { overflow-x: auto; }
+  .muted { color: var(--color-text-muted); }
+  .figure { font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); font-variant-numeric: tabular-nums; }
+  .skip { position: absolute; inset: var(--space-2) auto auto var(--space-2); z-index: 9; padding: var(--space-3); background: var(--color-surface-raised); }
+  .sr, .skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; white-space: nowrap; }
+
+  /* Buttons. A link that acts like a button takes .button too. */
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    min-height: var(--measure-control); padding: 0 var(--space-4);
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+    background: var(--color-surface-raised); color: var(--color-text);
+    font-weight: 550; line-height: 1.2; text-decoration: none; cursor: pointer;
+    transition: background var(--duration-sm) var(--ease-out), scale var(--duration-sm) var(--ease-out);
+  }
+  .button:hover { background: var(--color-surface-sunken); color: var(--color-text); }
+  .button:active { scale: 0.98; }
+  .button.main { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+  .button.main:hover { background: color-mix(in oklab, var(--color-accent) 88%, var(--color-text)); }
+  .button.quiet { border-color: transparent; background: transparent; }
+  .button.quiet:hover { background: var(--color-surface-sunken); }
+  .button:disabled, .button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+  .button[aria-pressed="true"], .button[aria-current="page"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }
+
+  /* Forms: label, control, then .hint or .error inside a .field */
+  .field { display: grid; gap: var(--space-2); }
+  .field > label { font-weight: 550; }
+  .field .hint { color: var(--color-text-muted); font-size: var(--step--1); }
+  .field .error { color: var(--color-danger); font-size: var(--step--1); }
+  .input {
+    width: 100%; min-height: var(--measure-control); padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+    background: var(--color-surface-raised); font-size: max(1rem, var(--step-0));
+  }
+  .input[aria-invalid="true"] { border-color: var(--color-danger); }
+
+  /* Panels and data */
+  .card { padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
+  .badge {
+    display: inline-flex; align-items: center; gap: var(--space-1); padding: 0.15em 0.65em; border-radius: var(--radius-full);
+    background: var(--color-surface-sunken); color: var(--color-text-muted); font-size: var(--step--1); font-weight: 550; white-space: nowrap;
+  }
+  .badge::before { content: ""; width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; }
+  .badge.success { color: var(--color-success); }
+  .badge.warning { color: var(--color-warning); }
+  .badge.danger { color: var(--color-danger); }
+  .table { width: 100%; border-collapse: collapse; }
+  .table :is(th, td) { padding: var(--space-3) var(--space-4) var(--space-3) 0; border-bottom: 1px solid var(--color-border); text-align: start; vertical-align: baseline; }
+  .table th { color: var(--color-text-muted); font-size: var(--step--1); font-weight: 550; white-space: nowrap; }
+  .table .num { text-align: end; font-variant-numeric: tabular-nums; }
+  .empty { padding: var(--space-12) var(--space-6); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-lg); text-align: center; justify-items: center; }
+  .notice { padding: var(--space-3) var(--space-4); border-inline-start: 3px solid currentColor; background: var(--color-surface-sunken); }
+  .notice.danger { color: var(--color-danger); }
+  .notice.success { color: var(--color-success); }
+  .skeleton { border-radius: var(--radius-sm); background: var(--color-surface-sunken); animation: pulse 1.2s ease-in-out infinite alternate; }
+  @keyframes pulse { to { opacity: 0.45; } }
+  dialog.card { width: min(100% - 2rem, 30rem); margin: auto; color: inherit; box-shadow: 0 24px 64px rgb(0 0 0 / 0.28); }
+  dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+
+  /* The site bar */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); min-height: 4rem; padding-block: var(--space-2); }
+  .bar .brand { margin-inline-end: auto; font-weight: 650; letter-spacing: -0.02em; text-decoration: none; font-size: var(--step-1); }
+  .bar .button.quiet { padding-inline: var(--space-2); margin-inline-end: calc(-1 * var(--space-2)); }
+  .bar nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+  .bar nav a { display: inline-flex; align-items: center; min-height: var(--measure-control); text-decoration-color: transparent; }
+  .bar nav a[aria-current="page"] { text-decoration-color: var(--color-accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+/* kit:end */
+
+/* This page */
+.first { display: grid; gap: var(--space-8); align-items: center; padding-block: var(--space-8) var(--space-section); }
+.first p { font-size: var(--step-1); line-height: 1.4; }
+.board { width: 100%; border-radius: var(--radius-lg); background: var(--color-surface-sunken) radial-gradient(var(--color-border-strong) 1.5px, transparent 2px) 0 0 / 22px 22px; color: var(--color-text); }
+.board .hot { color: var(--color-accent); }
+.plan { display: grid; gap: var(--space-8); align-items: start; }
+.tool { display: grid; gap: var(--space-2); align-content: start; }
+.tool p { flex: 1; }
+.tool .cluster { margin-top: auto; padding-top: var(--space-2); }
+.tool.picked { border-color: var(--color-accent); }
+.total dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: var(--space-1) var(--space-8); }
+.total dt { grid-row: 1; color: var(--color-text-muted); font-size: var(--step--1); }
+.total dd { margin: 0; }
+@media (width >= 64rem) {
+  .first { grid-template-columns: 5fr 6fr; }
+  .plan { grid-template-columns: minmax(0, 1fr) 21rem; }
+  .total { position: sticky; top: var(--space-4); }
+  .total dl { grid-template-columns: 1fr auto; gap: var(--space-3); width: 100%; }
+  .total dt { grid-row: auto; align-self: end; }
+  .total dd { text-align: end; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#plan">Skip to the planner</a>
+<header class="page bar">
+  <a class="brand" href="#top">Toolshed</a>
+  <nav aria-label="Page">
+    <a href="#plan">Plan</a>
+    <a href="#costs">Costs</a>
+  </nav>
+  <button class="button quiet" data-do="theme">Theme</button>
+</header>
+
+<main id="top">
+  <section class="page first">
+    <div class="stack">
+      <h1>Borrow the tool. Skip the clutter.</h1>
+      <p class="muted">Pick what the job needs and see what it costs before you walk over.</p>
+      <a class="button main" href="#plan">Plan a loan</a>
+    </div>
+    <svg class="board" viewBox="0 0 640 400" role="img" aria-label="A pegboard with a hammer, a saw, a level and one empty outline">
+      <g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M92 92h96v34h-26v190a14 14 0 0 1-28 0V126H92z"/>
+        <path d="M250 96h58a26 26 0 0 1 26 26v26h-84zM250 148l22 176 62-176M262 122h38"/>
+        <g class="hot"><path d="M392 268h188v56H392z"/><path d="M456 284h60a12 12 0 0 1 0 24h-60a12 12 0 0 1 0-24zM486 284v24"/></g>
+        <path d="M92 92h96v34h-26v190a14 14 0 0 1-28 0V126H92z" transform="translate(682 10) rotate(90)" stroke-width="6" stroke-dasharray="1 14" opacity=".7"/>
+      </g>
+    </svg>
+  </section>
+
+  <section class="page section stack" id="plan" style="--gap: var(--space-6)">
+    <h2>What does the job need?</h2>
+    <div class="cluster" id="groups" role="group" aria-label="Filter by kind"></div>
+    <div class="plan">
+      <div class="grid" id="tools"></div>
+      <aside class="card total stack" aria-live="polite" id="total"></aside>
+    </div>
+  </section>
+
+  <section class="page section stack" id="costs">
+    <h2>What each tool costs a day</h2>
+    <div class="scroll" id="chart"></div>
+  </section>
+</main>
+
+<footer class="page section small muted"><p>Toolshed is a sample. Replace the data, the copy and the tokens. Your plan is saved only in this browser.</p></footer>
+
+<script>
+"use strict";
+/* ── Data. Edit this first: everything on the page is drawn from it. ── */
+const TOOLS = [
+  ["hammer-drill", "Hammer drill", "Drilling", 9, 2.8, "Concrete and brick, up to 16 mm. Comes with a bit set."],
+  ["track-saw", "Track saw", "Cutting", 16, 4.5, "Straight cuts in sheet material. 1.4 m rail included."],
+  ["random-orbit-sander", "Random orbit sander", "Finishing", 7, 1.4, "125 mm pads. Bring a mask."],
+  ["tile-cutter", "Tile cutter", "Cutting", 11, 8.2, "Porcelain up to 900 mm. Cuts dry, needs no water."],
+  ["wallpaper-steamer", "Wallpaper steamer", "Finishing", 6, 3.1, "Runs 70 minutes on one fill."],
+  ["laser-level", "Laser level", "Measuring", 8, 0.6, "Three green lines, 30 m range, tripod included."],
+  ["demolition-hammer", "Demolition hammer", "Drilling", 24, 11.5, "Two people to carry it. Ear protection is in the case."],
+  ["moisture-meter", "Moisture meter", "Measuring", 4, 0.2, "Wood and plaster. Check a wall before you paint it."],
+  ["jigsaw", "Jigsaw", "Cutting", 7, 2.4, "Curves in wood up to 65 mm, metal up to 8 mm."],
+].map(([id, name, group, day, weight, note]) => ({ id, name, group, day, weight, note }));
+
+/* ── Engines: four small helpers. Keep the ones you use. ── */
+const $ = (selector) => document.querySelector(selector);
+
+/* html`<p>${value}</p>`: every value is escaped, nested html`` and arrays pass through. */
+class Safe { constructor(text) { this.text = text; } toString() { return this.text; } }
+const escape = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const put = (v) => (v instanceof Safe ? v.text : Array.isArray(v) ? v.map(put).join("") : v === false || v == null ? "" : escape(v));
+const html = (parts, ...values) => new Safe(parts.reduce((out, part, i) => out + put(values[i - 1]) + part));
+
+/* store("key", start): state that survives a reload. set() merges, saves and draws again. */
+function store(key, start) {
+  let state = start;
+  try { state = { ...start, ...JSON.parse(localStorage.getItem(key)) }; } catch {}
+  return {
+    get: () => state,
+    set(change) {
+      state = { ...state, ...change };
+      try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+      render();
+    },
+  };
+}
+
+/* draw(element, html``): replaces the content and keeps keyboard focus on the same control. */
+function draw(el, content) {
+  const key = el.contains(document.activeElement) && document.activeElement.dataset.key;
+  el.innerHTML = content;
+  if (key) el.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
+}
+
+/* bars(rows): a chart from [{ label, value }], readable as text by a screen reader. */
+function bars(rows, unit) {
+  const max = Math.max(...rows.map((r) => r.value)), h = 34;
+  return html`<svg viewBox="0 0 640 ${rows.length * h}" style="min-width: 30rem; width: 100%; max-width: 48rem" role="img" aria-label="${rows.map((r) => `${r.label}: ${unit(r.value)}`).join(", ")}">
+    ${rows.map((r, i) => html`<g transform="translate(0 ${i * h})" font-size="15" fill="currentColor">
+      <text y="21">${r.label}</text>
+      <rect x="190" y="6" width="${((r.value / max) * 380).toFixed(1)}" height="20" rx="4" fill="var(--color-${r.hot ? "accent" : "border-strong"})"/>
+      <text x="${(198 + (r.value / max) * 380).toFixed(1)}" y="21">${unit(r.value)}</text>
+    </g>`)}
+  </svg>`;
+}
+
+/* ── State and logic ── */
+const plan = store("toolshed", { picked: [], days: 2, group: "All" });
+const euro = (n) => `€${n}`;
+function totals({ picked, days }) {
+  const chosen = TOOLS.filter((t) => picked.includes(t.id));
+  return { count: chosen.length, cost: chosen.reduce((sum, t) => sum + t.day, 0) * days, weight: chosen.reduce((sum, t) => sum + t.weight, 0) };
+}
+
+/* ── Drawing: one function, called after every change ── */
+function render() {
+  const s = plan.get(), t = totals(s);
+  draw($("#groups"), html`${["All", ...new Set(TOOLS.map((x) => x.group))].map((g) =>
+    html`<button class="button" data-do="group" data-key="g-${g}" data-id="${g}" aria-pressed="${g === s.group}">${g}</button>`)}`);
+  draw($("#tools"), html`${TOOLS.filter((x) => s.group === "All" || x.group === s.group).map((x) => {
+    const on = s.picked.includes(x.id);
+    return html`<article class="card tool ${on ? "picked" : ""}">
+      <h3>${x.name}</h3>
+      <p class="small muted">${x.note}</p>
+      <div class="cluster between"><span>${euro(x.day)} a day</span>
+        <button class="button" data-do="pick" data-key="${x.id}" data-id="${x.id}" aria-pressed="${on}">${on ? "Added" : "Add"}<span class="sr"> ${x.name}</span></button></div>
+    </article>`;
+  })}`);
+  draw($("#total"), t.count ? html`<h3>Your plan</h3>
+    <div class="cluster" role="group" aria-label="Days">
+      <button class="button" data-do="days" data-key="less" data-id="-1" aria-label="One day less" ${s.days === 1 ? new Safe("disabled") : ""}>−</button>
+      <strong>${s.days} ${s.days === 1 ? "day" : "days"}</strong>
+      <button class="button" data-do="days" data-key="more" data-id="1" aria-label="One day more">+</button>
+    </div>
+    <dl><dt>Tools</dt><dd class="figure">${t.count}</dd><dt>Weight</dt><dd class="figure">${t.weight.toFixed(1)} kg</dd><dt>Cost</dt><dd class="figure" id="cost">${euro(t.cost)}</dd></dl>
+    <button class="button quiet" data-do="clear">Clear the plan</button>`
+    : html`<h3>Your plan is empty</h3><p class="muted">Add a tool to see the cost and the weight.</p>`);
+  draw($("#chart"), bars([...TOOLS].sort((a, b) => b.day - a.day).map((x) => ({ label: x.name, value: x.day, hot: s.picked.includes(x.id) })), euro));
+}
+
+/* ── Actions: every button names one with data-do ── */
+const actions = {
+  group: (id) => plan.set({ group: id }),
+  days: (id) => plan.set({ days: Math.max(1, plan.get().days + Number(id)) }),
+  clear: () => plan.set({ picked: [] }),
+  pick(id) {
+    const { picked } = plan.get();
+    plan.set({ picked: picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id] });
+  },
+  theme() {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+  },
+};
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-do]");
+  if (el) actions[el.dataset.do]?.(el.dataset.id);
+});
+render();
+</script>
+</body>
+</html>

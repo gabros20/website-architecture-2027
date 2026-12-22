@@ -1,6 +1,88 @@
 {
-  "$comment": "The one list of templates. Scripts, the skill and the README read it. Status: ready | building.",
+  "$comment": "The one list of templates. Scripts, the skill and the README read it. shared: file sets that scripts/sync.ts copies from shared/ into a template.",
   "templates": [
-    { "id": "2-astro", "stone": 2, "name": "Vanilla + Astro", "version": "1.0.0", "status": "ready", "for": "Websites with many pages, several languages, content edited by agents", "setup": "pnpm install --frozen-lockfile", "check": "pnpm -s check", "ci": "pnpm -s ci:local", "alone": true }
-  ]
+    {
+      "id": "0-html",
+      "stone": 0,
+      "name": "One HTML file",
+      "version": "1.0.0",
+      "status": "ready",
+      "for": "One page or a small tool in a single file: a landing page, a calculator, a report, an artifact",
+      "setup": "bun install",
+      "check": "bun run check",
+      "ci": "bun run ci",
+      "shared": [
+        "core",
+        "static",
+        "html"
+      ]
+    },
+    {
+      "id": "1-vite",
+      "stone": 1,
+      "name": "HTML + Vite",
+      "version": "1.0.0",
+      "status": "ready",
+      "for": "A few pages written in HTML, with TypeScript, npm packages or WebGL",
+      "setup": "bun install",
+      "check": "bun run check",
+      "ci": "bun run ci",
+      "shared": [
+        "core",
+        "static",
+        "build",
+        "site",
+        "e2e"
+      ]
+    },
+    {
+      "id": "2-astro",
+      "stone": 2,
+      "name": "Vanilla + Astro",
+      "version": "1.0.0",
+      "status": "ready",
+      "for": "Websites with many pages, several languages, content edited by agents",
+      "setup": "pnpm install --frozen-lockfile",
+      "check": "pnpm -s check",
+      "ci": "pnpm -s ci:local",
+      "alone": true
+    }
+  ],
+  "shared": {
+    "core": {
+      "DESIGN.md": "DESIGN.md",
+      "bunfig.toml": "bunfig.toml",
+      "gitignore": ".gitignore",
+      "scripts/tokens.ts": "scripts/tokens.ts",
+      "scripts/ci.ts": "scripts/ci.ts",
+      ".github/workflows/ci.yml": ".github/workflows/ci.yml",
+      "deploy/VPS.md": "deploy/VPS.md",
+      "deploy/harden.sh": "deploy/harden.sh",
+      ".agents/skills/brand/SKILL.md": ".agents/skills/brand/SKILL.md",
+      ".agents/skills/ship/SKILL.md": ".agents/skills/ship/SKILL.md",
+      ".agents/skills/climb/SKILL.md": ".agents/skills/climb/SKILL.md",
+      "CLAUDE.md": "CLAUDE.md"
+    },
+    "static": {
+      "scripts/hosting.ts": "scripts/hosting.ts",
+      "deploy/static.compose.yml": "deploy/compose.yml"
+    },
+    "html": {
+      "kit.css": "kit.css",
+      "tsconfig.json": "tsconfig.json"
+    },
+    "build": {
+      "scripts/serve.ts": "scripts/serve.ts",
+      "scripts/budget.ts": "scripts/budget.ts",
+      "deploy/static.Dockerfile": "deploy/Dockerfile"
+    },
+    "site": {
+      "kit.css": "src/styles/kit.css",
+      "scripts/share.ts": "scripts/share.ts"
+    },
+    "e2e": {
+      "playwright.config.ts": "playwright.config.ts",
+      "tests/e2e/pages.spec.ts": "tests/e2e/pages.spec.ts"
+    }
+  }
 }

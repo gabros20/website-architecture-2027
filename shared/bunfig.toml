@@ -3,5 +3,29 @@ exact = true
 # Hijacked npm releases are usually found within days, so nothing younger than three days gets installed.
 minimumReleaseAge = 259200
 
+[lint]
+typeAware = true
+ignorePatterns = ["src/routeTree.gen.ts"]
+
+[lint.categories]
+correctness = "error"
+suspicious = "error"
+
+[lint.rules]
+"no-empty" = ["error", { allowEmptyCatch = true }]
+"@typescript-eslint/no-unsafe-type-assertion" = "off" # "as" is how JSON gets its type here
+"unicorn/no-array-sort" = "off"
+
 [fmt]
 printWidth = 120
+# Hand-set or generated files.
+ignorePatterns = [
+  "**/kit.css",
+  "**/tokens.css",
+  "**/*.gen.ts",
+  "*.md",
+  "vercel.json",
+  "wrangler.jsonc",
+  "drizzle",
+  "public",
+]

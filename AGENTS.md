@@ -13,12 +13,13 @@ This repository is a collection of web templates, one per stepping stone from a 
 ## Rules
 
 1. **Every template stands alone.** It must work after `cp -R`. No imports from other folders, no shared workspace, its own lockfile.
-2. **Start on the lowest stone that covers the job.** Climb when a named need forces it, never because "we might need it".
-3. **Checks, not promises.** A rule that matters is a check that fails. Run a template's `check` after every edit.
-4. **`main` gets only what was tested.** The pre-push hook runs `scripts/gate.ts`: the CI of each template the push touches. Never skip it with `--no-verify`.
-5. **Commit per milestone, tag per release** (`<template>@<version>`), so any step can be undone.
-6. Repo scripts run on the pinned Bun (`bun install`, then `node_modules/.bin/bun`). `2-astro` uses Node 24 and pnpm 10.
-7. In `2-astro`, never edit generated files: `styles/tokens.css`, `styles/fluid/`, `motion/tokens.js`, `public/_headers`, `public/_redirects`, `vercel.json`, `netlify.toml`, `wrangler.jsonc`, `deploy/`.
+2. **Shared files live in `shared/`.** Templates own identical copies. Edit `shared/`, then `bun run sync`; the check fails on drift.
+3. **Start on the lowest stone that covers the job.** Climb when a named need forces it, never because "we might need it".
+4. **Checks, not promises.** A rule that matters is a check that fails. Run a template's `check` after every edit.
+5. **`main` gets only what was tested.** The pre-push hook runs `scripts/gate.ts`: the CI of each template the push touches. Never skip it with `--no-verify`.
+6. **Commit per milestone, tag per release** (`<template>@<version>`), so any step can be undone.
+7. Repo scripts run on the pinned Bun (`bun install`, then `node_modules/.bin/bun`). `2-astro` uses Node 24 and pnpm 10.
+8. In `2-astro`, never edit generated files: `styles/tokens.css`, `styles/fluid/`, `motion/tokens.js`, `public/_headers`, `public/_redirects`, `vercel.json`, `netlify.toml`, `wrangler.jsonc`, `deploy/`.
 
 Where a skill disagrees with a template or the spec, the template and the spec win.
 

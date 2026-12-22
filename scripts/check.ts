@@ -20,6 +20,8 @@ for (const doc of docs) {
     if (!existsSync(join(root, dirname(doc), decodeURI(link!)))) errors.push(`${doc}: dead link ${link}`);
 }
 
+if (Bun.spawnSync([process.execPath, 'scripts/sync.ts', '--check'], { cwd: root, stderr: 'inherit' }).exitCode) errors.push('shared files drifted');
+
 for (const e of errors) console.error(`✖ ${e}`);
 if (errors.length) process.exit(1);
 console.log(`✔ repo: ${templates.length} templates, ${docs.length} documents`);

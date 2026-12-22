@@ -6,6 +6,7 @@
   "scripts": {
     "check": "bun scripts/check.ts",
     "gate": "bun scripts/gate.ts",
+    "sync": "bun scripts/sync.ts",
     "new": "bun scripts/new.ts",
     "prepare": "git config core.hooksPath .githooks || true"
   },

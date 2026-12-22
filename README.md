@@ -16,8 +16,8 @@ Ask from the top. The first yes decides.
 | An app behind a login, talking to an API that exists? | `4-app` | next |
 | A website with a few parts that need React? | `3-islands` | next |
 | Many pages of the same kind, or several languages? | [`2-astro`](templates/2-astro/README.md) | ready |
-| npm packages, TypeScript or heavy WebGL on a few pages? | `1-vite` | next |
-| None of these | `0-html` | next |
+| npm packages, TypeScript or heavy WebGL on a few pages? | [`1-vite`](templates/1-vite/README.md) | ready |
+| None of these | [`0-html`](templates/0-html/README.md) | ready |
 
 ## Start a project
 
@@ -32,7 +32,8 @@ bun run new 2-astro ~/Projects/my-site        # copies the template, starts a fr
 | --- | --- |
 | [`templates/`](templates/) | The templates. Nothing in one folder needs another |
 | [`templates.json`](templates.json) | The list: version, purpose and commands of each template |
-| [`scripts/`](scripts/) | `check`, `gate` (what a push must pass) and `new` |
+| [`shared/`](shared/) | The files several templates carry: `DESIGN.md`, the CSS kit, tooling, hosting. Edit here, then `bun run sync` |
+| [`scripts/`](scripts/) | `check`, `sync`, `gate` (what a push must pass) and `new` |
 | [`docs/architecture-final.md`](docs/architecture-final.md) | The spec behind `2-astro` and the ladder |
 | [`docs/`](docs/), `bench/`, `context/` | Earlier drafts, research and benchmarks |
 | [`AGENTS.md`](AGENTS.md) | Instructions for coding agents |

@@ -4,9 +4,9 @@
 import { join } from "node:path";
 
 const root = join(import.meta.dirname, "..");
-const pkg = await Bun.file(join(root, "package.json")).json();
+const { config } = (await Bun.file(join(root, "package.json")).json()) as { config: { ci: string[][] } };
 const only = process.argv.includes("--check");
-const stages: string[][] = only ? pkg.config.ci.slice(0, 1) : pkg.config.ci;
+const stages = only ? config.ci.slice(0, 1) : config.ci;
 
 async function step(script: string): Promise<boolean> {
   const start = performance.now();

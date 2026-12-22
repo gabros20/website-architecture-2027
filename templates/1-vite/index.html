@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- include head -->
+    <title>Toolshed: borrow the tool, not the clutter</title>
+    <meta
+      name="description"
+      content="Plan what to borrow from the tool library: pick tools, set the days, see the cost and the weight you will carry."
+    />
+  </head>
+  <body>
+    <!-- include header -->
+    <main id="main">
+      <section class="page first">
+        <div class="stack">
+          <h1>Borrow the tool. Skip the clutter.</h1>
+          <p class="muted">Pick what the job needs and see what it costs before you walk over.</p>
+          <a class="button main" href="#plan">Plan a loan</a>
+        </div>
+        <svg
+          class="board"
+          viewBox="0 0 640 400"
+          role="img"
+          aria-label="A pegboard with a hammer, a saw, a level and one empty outline"
+        >
+          <g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M92 92h96v34h-26v190a14 14 0 0 1-28 0V126H92z" />
+            <path d="M250 96h58a26 26 0 0 1 26 26v26h-84zM250 148l22 176 62-176M262 122h38" />
+            <path class="hot" d="M392 268h188v56H392zM456 284h60a12 12 0 0 1 0 24h-60a12 12 0 0 1 0-24zM486 284v24" />
+            <path
+              d="M92 92h96v34h-26v190a14 14 0 0 1-28 0V126H92z"
+              transform="translate(682 10) rotate(90)"
+              stroke-width="6"
+              stroke-dasharray="1 14"
+              opacity=".7"
+            />
+          </g>
+        </svg>
+      </section>
+
+      <section class="page section" id="plan">
+        <site-planner>
+          <div class="stack" style="--gap: var(--space-6)">
+            <h2>What does the job need?</h2>
+            <div class="plan">
+              <div class="grid">
+                <article class="card tool" data-tool="hammer-drill" data-day="9" data-weight="2.8">
+                  <h3>Hammer drill</h3>
+                  <p class="small muted">Concrete and brick, up to 16 mm. Comes with a bit set.</p>
+                  <div class="cluster between">
+                    <span>€9 a day</span>
+                    <button class="button" data-add="hammer-drill" data-needs-js hidden>
+                      Add<span class="sr"> Hammer drill</span>
+                    </button>
+                  </div>
+                </article>
+                <article class="card tool" data-tool="track-saw" data-day="16" data-weight="4.5">
+                  <h3><a href="/tools/track-saw">Track saw</a></h3>
+                  <p class="small muted">Straight cuts in sheet material. 1.4 m rail included.</p>
+                  <div class="cluster between">
+                    <span>€16 a day</span>
+                    <button class="button" data-add="track-saw" data-needs-js hidden>
+                      Add<span class="sr"> Track saw</span>
+                    </button>
+                  </div>
+                </article>
+                <article class="card tool" data-tool="random-orbit-sander" data-day="7" data-weight="1.4">
+                  <h3>Random orbit sander</h3>
+                  <p class="small muted">125 mm pads. Bring a mask or borrow the extractor.</p>
+                  <div class="cluster between">
+                    <span>€7 a day</span>
+                    <button class="button" data-add="random-orbit-sander" data-needs-js hidden>
+                      Add<span class="sr"> Random orbit sander</span>
+                    </button>
+                  </div>
+                </article>
+                <article class="card tool" data-tool="tile-cutter" data-day="11" data-weight="8.2">
+                  <h3>Tile cutter</h3>
+                  <p class="small muted">Porcelain up to 900 mm. Cuts dry, needs no water.</p>
+                  <div class="cluster between">
+                    <span>€11 a day</span>
+                    <button class="button" data-add="tile-cutter" data-needs-js hidden>
+                      Add<span class="sr"> Tile cutter</span>
+                    </button>
+                  </div>
+                </article>
+                <article class="card tool" data-tool="wallpaper-steamer" data-day="6" data-weight="3.1">
+                  <h3>Wallpaper steamer</h3>
+                  <p class="small muted">Runs 70 minutes on one fill.</p>
+                  <div class="cluster between">
+                    <span>€6 a day</span>
+                    <button class="button" data-add="wallpaper-steamer" data-needs-js hidden>
+                      Add<span class="sr"> Wallpaper steamer</span>
+                    </button>
+                  </div>
+                </article>
+                <article class="card tool" data-tool="laser-level" data-day="8" data-weight="0.6">
+                  <h3>Laser level</h3>
+                  <p class="small muted">Three green lines, 30 m range, tripod included.</p>
+                  <div class="cluster between">
+                    <span>€8 a day</span>
+                    <button class="button" data-add="laser-level" data-needs-js hidden>
+                      Add<span class="sr"> Laser level</span>
+                    </button>
+                  </div>
+                </article>
+              </div>
+              <aside class="card stack sum" data-needs-js hidden aria-live="polite">
+                <h3>Your plan</h3>
+                <div class="cluster" role="group" aria-label="Days">
+                  <button class="button" data-days="-1" aria-label="One day less">−</button>
+                  <strong data-show="days"></strong>
+                  <button class="button" data-days="1" aria-label="One day more">+</button>
+                </div>
+                <dl class="facts">
+                  <dt>Tools</dt>
+                  <dd class="figure" data-show="count"></dd>
+                  <dt>Weight</dt>
+                  <dd class="figure" data-show="weight"></dd>
+                  <dt>Cost</dt>
+                  <dd class="figure" data-show="cost"></dd>
+                </dl>
+                <button class="button quiet" data-clear>Clear the plan</button>
+              </aside>
+            </div>
+          </div>
+        </site-planner>
+      </section>
+    </main>
+    <!-- include footer -->
+  </body>
+</html>

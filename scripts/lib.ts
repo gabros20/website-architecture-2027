@@ -8,6 +8,8 @@ export interface Template {
   for: string; setup: string; check: string; ci: string;
   /** Measures speed, or is heavy: runs with nothing beside it. */
   alone?: boolean;
+  /** File sets copied from shared/ by scripts/sync.ts. */
+  shared?: string[];
 }
 
 export const templates: Template[] = (await Bun.file(join(root, 'templates.json')).json()).templates;
