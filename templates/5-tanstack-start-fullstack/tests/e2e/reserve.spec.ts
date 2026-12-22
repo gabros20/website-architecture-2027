@@ -30,10 +30,10 @@ async function signUp(page: Page, person: { name: string; email: string; passwor
 const someDay = () => new Date(Date.now() + (20 + Math.floor(Math.random() * 330)) * 864e5).toISOString().slice(0, 10);
 
 test("a visitor signs up, reserves, sees it and cancels it", async ({ page, person }) => {
-  await open(page, "/tools/hammer-drill");
+  await open(page, "/tools/platen-press");
   await page.getByRole("link", { name: "Sign in to reserve" }).click();
   await signUp(page, person);
-  await expect(page).toHaveURL("/tools/hammer-drill");
+  await expect(page).toHaveURL("/tools/platen-press");
 
   const day = someDay();
   await page.getByLabel("Collect on").fill(day);
@@ -44,7 +44,7 @@ test("a visitor signs up, reserves, sees it and cancels it", async ({ page, pers
   await expect(page.getByRole("alert")).toHaveText("One of these days is taken. Pick others.");
 
   await page.getByRole("link", { name: "My reservations" }).click();
-  const row = page.getByRole("row", { name: /Hammer drill/ });
+  const row = page.getByRole("row", { name: /Platen press/ });
   await expect(row).toContainText(day);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await row.getByRole("button", { name: "Cancel" }).click();
@@ -93,11 +93,19 @@ test("the server protects itself", async ({ request, page }) => {
   page.on("request", (r) => {
     if (r.url().includes("_serverFn")) address = r.url();
   });
-  await open(page, "/");
-  await page.getByRole("link", { name: "Track saw" }).click();
-  await expect(page.getByRole("heading", { name: "Track saw" })).toBeVisible();
+  await open(page, "/tools");
+  await page.getByRole("link", { name: "Proof press" }).click();
+  await expect(page.getByRole("heading", { name: "Proof press" })).toBeVisible();
   const foreign = await request.get(address, {
     headers: { origin: "https://evil.example", "sec-fetch-site": "cross-site" },
   });
   expect(foreign.status()).toBe(403);
+});
+
+test("fifty people race for one day and the key lets in one", async ({ page }) => {
+  await open(page, "/");
+  await page.getByRole("button", { name: "Let them all click" }).click();
+  const results = page.locator(".outcome");
+  await expect(results.nth(1)).toHaveText(/^1 of 50 got the machine/);
+  await expect(results.nth(0)).not.toHaveText(/^[01] of 50/);
 });

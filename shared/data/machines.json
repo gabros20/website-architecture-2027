@@ -1,0 +1,56 @@
+[
+  {
+    "id": "cylinder-press",
+    "name": "Proof press",
+    "group": "Printing",
+    "day": 38,
+    "deposit": 300,
+    "weight": 64,
+    "note": "One sheet at a time, up to A3. Made for posters set in wood type."
+  },
+  {
+    "id": "platen-press",
+    "name": "Platen press",
+    "group": "Printing",
+    "day": 32,
+    "deposit": 250,
+    "weight": 41,
+    "note": "Cards and small sheets up to A5. You feed it by hand."
+  },
+  {
+    "id": "screen-table",
+    "name": "Screen printing table",
+    "group": "Printing",
+    "day": 24,
+    "deposit": 150,
+    "weight": 27,
+    "note": "One colour at a time, on paper or cloth up to 50 by 70 cm."
+  },
+  {
+    "id": "duplicator",
+    "name": "Stencil duplicator",
+    "group": "Printing",
+    "day": 28,
+    "deposit": 200,
+    "weight": 34,
+    "note": "Hundreds of copies of a page, each a little different."
+  },
+  {
+    "id": "guillotine",
+    "name": "Guillotine",
+    "group": "Cutting",
+    "day": 14,
+    "deposit": 120,
+    "weight": 22,
+    "note": "Cuts a stack of 40 sheets at once, A3 on the long side."
+  },
+  {
+    "id": "book-press",
+    "name": "Book press",
+    "group": "Binding",
+    "day": 9,
+    "deposit": 80,
+    "weight": 19,
+    "note": "Holds glued books flat overnight. Fits four A5 books."
+  }
+]

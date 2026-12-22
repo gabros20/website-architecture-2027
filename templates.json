@@ -120,7 +120,8 @@
         "core",
         "server",
         "site",
-        "e2e"
+        "e2e",
+        "explain"
       ],
       "accent": {
         "light": ["#9c2363", "#f7e1ec", "#ffffff"],
@@ -175,7 +176,10 @@
     },
     "server": {
       "scripts/budget.ts": "scripts/budget.ts",
-      "data/tools.json": "src/server/tools.json"
+      "data/machines.json": "src/server/tools.json"
+    },
+    "explain": {
+      "explain.css": "src/styles/explain.css"
     },
     "astro": {
       ".agents/skills/astro/SKILL.md": ".agents/skills/astro/SKILL.md",

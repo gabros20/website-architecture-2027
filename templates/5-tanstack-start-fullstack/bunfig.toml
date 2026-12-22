@@ -15,6 +15,7 @@ suspicious = "error"
 "no-empty" = ["error", { allowEmptyCatch = true }]
 "@typescript-eslint/no-unsafe-type-assertion" = "off" # "as" is how JSON gets its type here
 "unicorn/no-array-sort" = "off"
+"import/default" = "off" # TypeScript checks this, and the linter cannot follow "file?raw"
 "import/no-unassigned-import" = "off" # stylesheets
 "@typescript-eslint/only-throw-error" = "off" # throw redirect() is how TanStack Router does it
 "promise/no-callback-in-promise" = "off"

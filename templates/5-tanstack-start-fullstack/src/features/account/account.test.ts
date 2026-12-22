@@ -7,7 +7,7 @@ test.each(["//evil.example", "https://evil.example", "/\\evil.example", "javascr
 );
 
 test("a page on this site is", () => {
-  expect(NextPage.parse({ next: "/tools/track-saw?x=1" })).toEqual({ next: "/tools/track-saw?x=1" });
+  expect(NextPage.parse({ next: "/tools/cylinder-press?x=1" })).toEqual({ next: "/tools/cylinder-press?x=1" });
 });
 
 test("a short password is refused", () => {

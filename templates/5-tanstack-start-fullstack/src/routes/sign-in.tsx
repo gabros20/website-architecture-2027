@@ -11,8 +11,8 @@ export const Route = createFileRoute("/sign-in")({
     seo({
       matches,
       path: "/sign-in",
-      title: "Sign in | Toolshed",
-      description: "Sign in or create an account to reserve tools at the library.",
+      title: "Sign in | Full-stack React",
+      description: "Sign in or create an account to book a machine at the print studio.",
     }),
   component: SignIn,
 });

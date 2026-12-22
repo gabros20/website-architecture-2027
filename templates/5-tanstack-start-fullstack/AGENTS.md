@@ -8,6 +8,7 @@ Public pages, accounts and a database in one project. The server renders each pa
 | --- | --- |
 | `src/routes/` | One file per address (TanStack Start). `routes/api/` answers with data instead of a page |
 | `src/features/<name>/` | One feature: `functions.ts` (what the browser may call), `store.server.ts` (its queries), logic with tests, components |
+| `src/routes/index.tsx`, `src/features/demo/`, `styles/explain.css` | The page that explains this template, with a live booking race. Delete all three when you start your own, and write a new `index.tsx` |
 | `src/server/` | Database, schema, login and settings. Never reaches the browser |
 | `src/start.ts` | Runs around every request: security headers, the cross-site check, hiding internal errors |
 | `src/lib/` | Shared pieces: `Field`, `seo`, `Expected`, the error and missing pages. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, 14 KB smaller, set up for the security policy |

@@ -42,6 +42,8 @@ export const Route = createRootRoute({
   shellComponent: Shell,
 });
 
+const rays = Array.from({ length: 12 }, (_, i) => i * 30);
+
 function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const user = Route.useLoaderData({ select: (data) => data?.user });
@@ -64,12 +66,15 @@ function Shell({ children }: { children: ReactNode }) {
         </a>
         <header className="page bar">
           <Link className="brand" to="/">
-            Toolshed
+            <svg className="mark" viewBox="0 0 48 48" aria-hidden="true">
+              {rays.map((angle) => (
+                <path key={angle} d="M22 0h8l-5 18h-4z" transform={`rotate(${angle} 24 24)`} />
+              ))}
+            </svg>
+            Full-stack React
           </Link>
           <nav aria-label="Main">
-            <Link to="/" activeOptions={{ exact: true }}>
-              Tools
-            </Link>
+            <Link to="/tools">Machines</Link>
             {user ? <Link to="/my">My reservations</Link> : <Link to="/sign-in">Sign in</Link>}
           </nav>
           {user && (
@@ -80,7 +85,7 @@ function Shell({ children }: { children: ReactNode }) {
         </header>
         <main id="main">{children}</main>
         <footer className="page section small muted">
-          <p>Toolshed is a sample. Replace the copy, the data and the tokens.</p>
+          <p>The print studio is sample content. Replace the words, the data and the tokens.</p>
         </footer>
         <Scripts />
       </body>

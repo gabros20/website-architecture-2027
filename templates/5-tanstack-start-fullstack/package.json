@@ -1,5 +1,5 @@
 {
-  "name": "toolshed",
+  "name": "full-stack-react",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.5.0",
@@ -26,13 +26,14 @@
   },
   "config": {
     "share": {
-      "brand": "Toolshed",
-      "headline": "Borrow the tool. Skip the clutter."
+      "brand": "Full-stack React",
+      "headline": "Accounts, data and pages in one project."
     },
     "port": 4405,
     "pages": [
       "/",
-      "/tools/track-saw",
+      "/tools",
+      "/tools/cylinder-press",
       "/sign-in"
     ],
     "ci": [

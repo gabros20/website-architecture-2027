@@ -8,7 +8,7 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const rows = await (await getDb()).select({ id: tools.id }).from(tools);
-        const urls = ["/", ...rows.map(({ id }) => `/tools/${id}`)]
+        const urls = ["/", "/tools", ...rows.map(({ id }) => `/tools/${id}`)]
           .map((path) => `  <url><loc>${env().SITE_URL}${path}</loc></url>`)
           .join("\n");
         return new Response(

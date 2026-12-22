@@ -1,83 +1,56 @@
 [
   {
-    "id": "hammer-drill",
-    "name": "Hammer drill",
-    "group": "Drilling",
-    "day": 9,
-    "deposit": 60,
-    "weight": 2.8,
-    "note": "Concrete and brick, up to 16 mm. Comes with a bit set."
+    "id": "cylinder-press",
+    "name": "Proof press",
+    "group": "Printing",
+    "day": 38,
+    "deposit": 300,
+    "weight": 64,
+    "note": "One sheet at a time, up to A3. Made for posters set in wood type."
   },
   {
-    "id": "track-saw",
-    "name": "Track saw",
-    "group": "Cutting",
-    "day": 16,
-    "deposit": 150,
-    "weight": 4.5,
-    "note": "Straight cuts in sheet material. 1.4 m rail included."
+    "id": "platen-press",
+    "name": "Platen press",
+    "group": "Printing",
+    "day": 32,
+    "deposit": 250,
+    "weight": 41,
+    "note": "Cards and small sheets up to A5. You feed it by hand."
   },
   {
-    "id": "random-orbit-sander",
-    "name": "Random orbit sander",
-    "group": "Finishing",
-    "day": 7,
-    "deposit": 40,
-    "weight": 1.4,
-    "note": "125 mm pads. Bring a mask or borrow the extractor."
-  },
-  {
-    "id": "tile-cutter",
-    "name": "Tile cutter",
-    "group": "Cutting",
-    "day": 11,
-    "deposit": 80,
-    "weight": 8.2,
-    "note": "Porcelain up to 900 mm. Cuts dry, needs no water."
-  },
-  {
-    "id": "wallpaper-steamer",
-    "name": "Wallpaper steamer",
-    "group": "Finishing",
-    "day": 6,
-    "deposit": 30,
-    "weight": 3.1,
-    "note": "Runs 70 minutes on one fill."
-  },
-  {
-    "id": "laser-level",
-    "name": "Laser level",
-    "group": "Measuring",
-    "day": 8,
-    "deposit": 90,
-    "weight": 0.6,
-    "note": "Three green lines, 30 m range, tripod included."
-  },
-  {
-    "id": "demolition-hammer",
-    "name": "Demolition hammer",
-    "group": "Drilling",
+    "id": "screen-table",
+    "name": "Screen printing table",
+    "group": "Printing",
     "day": 24,
+    "deposit": 150,
+    "weight": 27,
+    "note": "One colour at a time, on paper or cloth up to 50 by 70 cm."
+  },
+  {
+    "id": "duplicator",
+    "name": "Stencil duplicator",
+    "group": "Printing",
+    "day": 28,
     "deposit": 200,
-    "weight": 11.5,
-    "note": "Two people to carry it. Ear protection is in the case."
+    "weight": 34,
+    "note": "Hundreds of copies of a page, each a little different."
   },
   {
-    "id": "moisture-meter",
-    "name": "Moisture meter",
-    "group": "Measuring",
-    "day": 4,
-    "deposit": 25,
-    "weight": 0.2,
-    "note": "Wood and plaster. Check a wall before you paint it."
-  },
-  {
-    "id": "jigsaw",
-    "name": "Jigsaw",
+    "id": "guillotine",
+    "name": "Guillotine",
     "group": "Cutting",
-    "day": 7,
-    "deposit": 45,
-    "weight": 2.4,
-    "note": "Curves in wood up to 65 mm, metal up to 8 mm."
+    "day": 14,
+    "deposit": 120,
+    "weight": 22,
+    "note": "Cuts a stack of 40 sheets at once, A3 on the long side."
+  },
+  {
+    "id": "book-press",
+    "name": "Book press",
+    "group": "Binding",
+    "day": 9,
+    "deposit": 80,
+    "weight": 19,
+    "note": "Holds glued books flat overnight. Fits four A5 books."
   }
 ]

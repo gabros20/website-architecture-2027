@@ -9,7 +9,7 @@ export const Route = createFileRoute("/my")({
     if (!(await getUser())) throw redirect({ to: "/sign-in", search: { next: location.href } });
   },
   loader: () => myReservations(),
-  head: () => ({ meta: [{ title: "My reservations | Toolshed" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "My reservations | Full-stack React" }, { name: "robots", content: "noindex" }] }),
   component: MyReservations,
 });
 
@@ -39,8 +39,8 @@ function MyReservations() {
       {reservations.length === 0 ? (
         <div className="empty stack">
           <h2>Nothing reserved</h2>
-          <Link className="button main" to="/">
-            See all tools
+          <Link className="button main" to="/tools">
+            See the machines
           </Link>
         </div>
       ) : (
@@ -48,7 +48,7 @@ function MyReservations() {
           <table className="table">
             <thead>
               <tr>
-                <th>Tool</th>
+                <th>Machine</th>
                 <th>Collect on</th>
                 <th>Days</th>
                 <th>
