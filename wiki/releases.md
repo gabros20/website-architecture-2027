@@ -16,7 +16,7 @@ updated: 2026-12-22
 | Zod no longer generates code (D9) | full test run in Firefox | 12 failed tests | 0 of 160 |
 | Page tests fail on anything the security policy blocks | Chromium kept the same problem quiet | not seen | seen on every push |
 | The weight check counts Astro islands and imported scripts | `bun run measure` showed 0.1 KB | 0.1 KB | 59.4 KB of 75 |
-| Independent steps of `2-astro` run together, fewer Lighthouse runs (D10) | S1, S2, own timing in [fast-checks](topics/fast-checks.md) | 473 s | 212 s |
+| Independent steps of `2-astro` run together, fewer Lighthouse runs (D10) | S1, S2, own timing in [fast-checks](topics/fast-checks.md) | 473 s | 212 to 220 s, 300 s once with other work running |
 | The backup waits for the tables | a restore test | empty backup | 9 of 9 rows restored |
 | `2-astro` has its own `brand`, `ship`, `climb` and `astro` skills, `3-islands` has `astro` | every folder must work alone | 0 | 4 |
 

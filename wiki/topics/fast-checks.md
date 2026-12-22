@@ -32,6 +32,7 @@ review: 2027-06-22
 - **Chromium is not enough.** Firefox showed an error on every page that Chromium kept quiet (D9).
 - **A limit that reads 0.1 of 75 KB guards nothing.** The weight check of `3-islands` did not see how Astro loads React. The real number is 59 KB. Look at what a passing check reports, not only at the tick.
 - **Two builds writing to one cache** give random failures. Each copy of the project needs its own Astro cache.
+- **Scanning the disk during a gate** cost 80 seconds. Leave the machine alone while it measures.
 - **Two runs of one template at once** fight for the same port.
 
 ## From others
