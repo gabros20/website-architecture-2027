@@ -32,6 +32,11 @@ const logs: string[] = [];
 let view: Bun.WebView;
 const js = <T>(code: string) => view.evaluate(code) as Promise<T>;
 const click = (key: string) => js(`document.querySelector('[data-key="${key}"]').click()`);
+/** Opens an address and waits until its script has drawn everything. On a busy machine navigate() can return earlier. */
+async function open(url: string) {
+  await view.navigate(url);
+  await js("new Promise((done) => (document.readyState === 'complete' ? done(1) : addEventListener('load', () => done(1))))");
+}
 
 beforeAll(async () => {
   view = new Bun.WebView({
@@ -39,7 +44,7 @@ beforeAll(async () => {
     height: 844,
     console: (type: string, ...args: unknown[]) => void (type === "error" && logs.push(args.join(" "))),
   });
-  await view.navigate(server.url.href);
+  await open(server.url.href);
 }, 30_000); // opening a browser on a busy machine can take longer than a test may
 afterAll(() => {
   view.close();
@@ -51,7 +56,7 @@ test("counts, keeps the number after a reload and keeps the focus", async () => 
   await click("add");
   await click("add");
   expect(await js("document.activeElement.dataset.key")).toBe("add");
-  await view.navigate(server.url.href);
+  await open(server.url.href);
   expect(await js("document.querySelector('#count').textContent")).toBe("2");
 });
 

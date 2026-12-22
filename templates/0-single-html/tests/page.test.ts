@@ -32,6 +32,11 @@ const logs: string[] = [];
 let view: Bun.WebView;
 const js = <T>(code: string) => view.evaluate(code) as Promise<T>;
 const click = (key: string) => js(`document.querySelector('[data-key="${key}"]').click()`);
+/** Opens an address and waits until its script has drawn everything. On a busy machine navigate() can return earlier. */
+async function open(url: string) {
+  await view.navigate(url);
+  await js("new Promise((done) => (document.readyState === 'complete' ? done(1) : addEventListener('load', () => done(1))))");
+}
 
 beforeAll(async () => {
   view = new Bun.WebView({
@@ -39,7 +44,7 @@ beforeAll(async () => {
     height: 844,
     console: (type: string, ...args: unknown[]) => void (type === "error" && logs.push(args.join(" "))),
   });
-  await view.navigate(server.url.href);
+  await open(server.url.href);
 }, 30_000); // opening a browser on a busy machine can take longer than a test may
 afterAll(() => {
   view.close();
@@ -57,7 +62,7 @@ test("shows what you type on the card and keeps it after a reload", async () => 
   expect(await text(".back .when")).toMatch(/^Friday,? 2 April, 18:00$/);
   await Bun.sleep(700);
   expect(await js("[...document.querySelectorAll('.face')].map((e) => getComputedStyle(e).visibility)")).toEqual(["hidden", "visible"]);
-  await view.navigate(server.url.href);
+  await open(server.url.href);
   expect(await text(".front p")).toBe("Open press night");
   expect(await js("document.querySelector('#title').value")).toBe("Open press night");
 });
@@ -75,8 +80,8 @@ test("a link carries the whole card, accents included", async () => {
   await type("title", "Tűzőgép és könyvkötés");
   const link = await js<string>("toLink(card.get())");
   await js("localStorage.clear()");
-  await view.navigate("about:blank");
-  await view.navigate(server.url.href + link);
+  await open("about:blank");
+  await open(server.url.href + link);
   expect(await text(".front p")).toBe("Tűzőgép és könyvkötés");
   expect(await js("location.hash")).toBe("");
 });
@@ -96,9 +101,9 @@ test("saves itself as a file that opens with your card", async () => {
   await js(`document.querySelector('[data-do="save"]').click()`);
   const saved = await js<string>("new Promise((done) => setTimeout(() => done(window.saved), 100))");
   const other = Bun.serve({ port: 0, fetch: () => new Response(saved, { headers: { "content-type": "text/html" } }) });
-  await view.navigate(other.url.href);
+  await open(other.url.href);
   expect(await text(".front p")).toBe("</script><b>Mine</b>");
-  await view.navigate(server.url.href);
+  await open(server.url.href);
   other.stop(true);
 });
 
