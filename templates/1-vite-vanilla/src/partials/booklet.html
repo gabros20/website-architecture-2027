@@ -1,0 +1,44 @@
+<site-booklet>
+  <form class="choices" data-needs-js hidden>
+    <div class="field">
+      <label for="pages">Pages <output class="figure" data-show="pages">16</output></label>
+      <input id="pages" name="pages" type="range" min="4" max="64" value="16" />
+    </div>
+    <div class="field">
+      <label for="open">Turn the pages <span class="muted" data-show="spread" role="status"></span></label>
+      <input id="open" name="open" type="range" min="0" max="8" value="1" />
+    </div>
+    <div class="field">
+      <label for="paper">Paper</label>
+      <select class="input" id="paper" name="paper">
+        <option value="a4">A4, folds to A5</option>
+        <option value="a3">A3, folds to A4</option>
+      </select>
+    </div>
+  </form>
+  <div class="table-top" data-needs-js hidden><div class="book" aria-hidden="true"></div></div>
+  <dl class="needs">
+    <div>
+      <dt>sheets of paper</dt>
+      <dd class="figure" data-show="sheets">4</dd>
+    </div>
+    <div>
+      <dt>pages stay empty</dt>
+      <dd class="figure" data-show="empty">0</dd>
+    </div>
+    <div>
+      <dt>is the size of a page</dt>
+      <dd class="figure" data-show="size">A5</dd>
+    </div>
+  </dl>
+  <ol class="sheets">
+    <li>Sheet 1 has 16 and 1 in front, 2 and 15 on the back.</li>
+    <li>Sheet 2 has 14 and 3 in front, 4 and 13 on the back.</li>
+    <li>Sheet 3 has 12 and 5 in front, 6 and 11 on the back.</li>
+    <li>Sheet 4 has 10 and 7 in front, 8 and 9 on the back.</li>
+  </ol>
+  <div class="cluster" data-needs-js hidden>
+    <button class="button main" data-print>Print the sheets</button>
+    <span class="small muted">Both sides, turn on the short edge. Then fold them into each other.</span>
+  </div>
+</site-booklet>

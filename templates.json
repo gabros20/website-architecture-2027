@@ -29,6 +29,7 @@
       "version": "1.1.0",
       "status": "ready",
       "for": "A few pages written in HTML, with TypeScript, npm packages or WebGL",
+      "demo": ["src/elements/site-figures.ts", "src/styles/explain.css", "tests/e2e/demo.spec.ts"],
       "setup": "bun install",
       "check": "bun run check",
       "ci": "bun run ci",
@@ -37,7 +38,8 @@
         "static",
         "build",
         "site",
-        "e2e"
+        "e2e",
+        "explain"
       ],
       "accent": {
         "light": ["#6838a8", "#ece4f6", "#ffffff"],

@@ -1,59 +1,227 @@
 /* What only this site has. Everything general is in kit.css. */
-.first {
-  display: grid;
-  gap: var(--space-8);
-  align-items: center;
-  padding-block: var(--space-8) var(--space-section);
+.text {
+  max-width: calc(44rem + 2 * var(--space-gutter));
 }
-.first p {
+.text h2 {
+  margin-top: var(--space-6);
   font-size: var(--step-1);
-  line-height: 1.4;
 }
-.board {
-  width: 100%;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-sunken) radial-gradient(var(--color-border-strong) 1.5px, transparent 2px) 0 0 / 22px
-    22px;
-}
-.board .hot {
-  color: var(--color-accent);
-}
-.plan {
+
+/* The booklet planner */
+site-booklet {
   display: grid;
   gap: var(--space-8);
-  align-items: start;
 }
-.tool {
+.choices {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-6) var(--space-8);
+  align-items: end;
 }
-.tool .cluster {
-  align-self: end;
-  padding-top: var(--space-2);
+.choices .field > label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
-.facts {
+.choices [type="range"] {
+  width: 100%;
+  height: var(--measure-control);
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+.table-top {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-2) var(--space-6);
+  place-items: center;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
 }
-.facts dt {
-  color: var(--color-text-muted);
+.book {
+  position: relative;
+  width: min(100%, 44rem);
+  aspect-ratio: 297 / 210;
+  perspective: 120rem;
+  transform-style: preserve-3d;
+  transition: translate 700ms var(--ease-out);
 }
-.facts dd {
+/* A closed booklet has only one half, so it moves to the middle. */
+.book.closed {
+  translate: -25%;
+}
+.book.over {
+  translate: 25%;
+}
+.leaf {
+  position: absolute;
+  inset: 0 0 0 50%;
+  cursor: pointer;
+  transform: translateZ(calc(var(--from-back) * 0.5px));
+  transform-origin: left;
+  transform-style: preserve-3d;
+  transition: transform 700ms var(--ease-out);
+}
+.leaf.turned {
+  transform: translateZ(calc(var(--i) * 0.5px)) rotateY(-180deg);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-raised);
+  backface-visibility: hidden;
+  font: var(--weight-figure) clamp(2.5rem, 12vw, 7rem) / 1 var(--font-figure);
+}
+.face.back {
+  transform: rotateY(180deg);
+}
+.face.picked {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.needs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
   margin: 0;
 }
-.sum dd {
-  text-align: end;
+.needs > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-text);
 }
-@media (min-width: 64rem) {
-  .first {
-    grid-template-columns: 5fr 6fr;
+.needs dt {
+  color: var(--color-text-muted);
+  font-size: var(--step--1);
+}
+.needs dd {
+  margin: 0;
+}
+.sheets {
+  display: grid;
+  gap: var(--space-6) var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+.sheet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2) var(--space-3);
+}
+.sheet .button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.sheet svg {
+  display: block;
+  width: 100%;
+}
+.sheet rect {
+  fill: var(--color-surface-raised);
+  stroke: var(--color-border-strong);
+}
+.sheet .none {
+  fill: var(--color-surface-sunken);
+}
+.sheet text {
+  fill: currentColor;
+  font: var(--weight-figure) 72px var(--font-figure);
+  text-anchor: middle;
+}
+.sheet .none + text {
+  fill: var(--color-text-muted);
+  font: 20px var(--font-text);
+}
+.sheet path {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-dasharray: 6 6;
+}
+.sheet.picked rect:not(.none) {
+  fill: var(--color-accent);
+}
+.sheet.picked rect:not(.none) + text {
+  fill: var(--color-on-accent);
+}
+@media (min-width: 40rem) {
+  .sheets {
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
   }
-  .plan {
-    grid-template-columns: minmax(0, 1fr) 21rem;
+}
+@media (min-width: 60rem) {
+  .choices {
+    grid-template-columns: 1fr 1fr 16rem;
   }
-  .sum {
-    position: sticky;
-    top: var(--space-4);
+}
+
+/* The next address turns in like a page. A browser without view transitions just opens it. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root) {
+    z-index: 1;
+    mix-blend-mode: normal;
+    transform-origin: left;
+    animation: turn-away 500ms var(--ease-out) both;
+  }
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: none;
+  }
+  @keyframes turn-away {
+    to {
+      transform: perspective(2400px) rotateY(-90deg);
+    }
+  }
+}
+
+/* On paper only the sheets: one side on each page, in the size you chose. */
+@page a4 {
+  size: A4 landscape;
+  margin: 0;
+}
+@page a3 {
+  size: A3 landscape;
+  margin: 0;
+}
+@media print {
+  body:has(site-booklet) :not(:has(.sheets), .sheets, .sheets *),
+  .sheet .button {
+    display: none;
+  }
+  body:has(site-booklet) :is(main, .part, site-booklet, .sheets, .sheet) {
+    display: block;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .sheet svg {
+    height: 100vh;
+    break-after: page;
+  }
+  .sheet.a4 svg {
+    page: a4;
+  }
+  .sheet.a3 svg {
+    page: a3;
+  }
+  .sheet:last-child svg:last-child {
+    break-after: auto;
+  }
+  .sheet rect,
+  .sheet.picked rect:not(.none) {
+    fill: none;
+    stroke: none;
+  }
+  .sheet text,
+  .sheet.picked rect:not(.none) + text {
+    fill: #000;
   }
 }

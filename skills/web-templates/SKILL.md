@@ -38,7 +38,7 @@ If this repository is already on the machine, use that copy. Then, in the new fo
 1. Read its `AGENTS.md`. From here its rules win over this file.
 2. Install, and run its `ci` once before changing anything. It must pass, so later failures are yours.
 3. Brand it with its `brand` skill: values go into `DESIGN.md` and nowhere else.
-4. Replace the sample content. Search for "Toolshed", "Paperweight" and the print studio until nothing is left.
+4. Replace the sample content. Search for "Paperweight" and the print studio until nothing is left.
 5. Commit, then build the first real page or task, test first.
 
 `template.json` records the template and version, so later improvements can be compared with it.

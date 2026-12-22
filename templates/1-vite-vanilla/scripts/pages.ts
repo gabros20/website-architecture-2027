@@ -1,5 +1,6 @@
 // The two things plain HTML lacks when a site has a few pages:
 //   <!-- include header -->   inserts src/partials/header.html and marks the current page in its links
+//   <!-- code src/lib/x.ts | export function y -->   quotes code from a file, from that line to the next empty one
 //   canonical, share tags, sitemap.xml and robots.txt, from SITE_URL and each page's own title and description
 import { join } from "node:path";
 import type { Plugin } from "vite";
@@ -17,6 +18,17 @@ export function pages({ site, files }: { site: string; files: string[] }): Plugi
         for (const [mark, name] of html.matchAll(/<!-- include ([\w-]+) -->/g)) {
           const part = await Bun.file(join(root, `src/partials/${name}.html`)).text();
           html = html.replace(mark, part.replaceAll(`href="${url}"`, `href="${url}" aria-current="page"`));
+        }
+        for (const [mark, file, from] of html.matchAll(/<!-- code (\S+) \| (.+?) -->/g)) {
+          const text = await Bun.file(join(root, file!)).text();
+          const found = text.indexOf(from!);
+          if (found < 0) throw new Error(`${path} quotes "${from}", which is no longer in ${file}`);
+          const block = text
+            .slice(text.lastIndexOf("\n", found) + 1)
+            .split("\n\n")[0]!
+            .trimEnd();
+          const indent = /^ */.exec(block)![0];
+          html = html.replace(mark, () => Bun.escapeHTML(block.replaceAll(new RegExp(`^${indent}`, "gm"), "")));
         }
         const pick = (pattern: RegExp) => pattern.exec(html)?.[1];
         const title = pick(/<title>(.*?)<\/title>/);

@@ -1,130 +1,274 @@
 <!doctype html>
+<!-- This page explains the template. A project of your own replaces it. AGENTS.md says how. -->
 <html lang="en">
   <head>
     <!-- include head -->
-    <title>Toolshed: borrow the tool, not the clutter</title>
+    <title>Vite + vanilla TypeScript</title>
     <meta
       name="description"
-      content="Plan what to borrow from the tool library: pick tools, set the days, see the cost and the weight you will carry."
+      content="A few pages, no framework. A booklet planner shows what plain TypeScript can do, and what it weighs next to React."
     />
   </head>
   <body>
-    <!-- include header -->
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="page bar">
+      <a class="brand" href="/"
+        ><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><use href="/icon.svg#mark" /></svg>Vite +
+        TypeScript</a
+      >
+      <nav aria-label="Main">
+        <a href="/booklet">Plan a booklet</a>
+        <a href="/how-to-fold">How to fold</a>
+      </nav>
+      <site-theme><button class="button quiet">Theme</button></site-theme>
+    </header>
     <main id="main">
-      <section class="page first">
-        <div class="stack">
-          <h1>Borrow the tool. Skip the clutter.</h1>
-          <p class="muted">Pick what the job needs and see what it costs before you walk over.</p>
-          <a class="button main" href="#plan">Plan a loan</a>
-        </div>
-        <svg
-          class="board"
-          viewBox="0 0 640 400"
-          role="img"
-          aria-label="A pegboard with a hammer, a saw, a level and one empty outline"
-        >
-          <g fill="none" stroke="currentColor" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
-            <path d="M92 92h96v34h-26v190a14 14 0 0 1-28 0V126H92z" />
-            <path d="M250 96h58a26 26 0 0 1 26 26v26h-84zM250 148l22 176 62-176M262 122h38" />
-            <path class="hot" d="M392 268h188v56H392zM456 284h60a12 12 0 0 1 0 24h-60a12 12 0 0 1 0-24zM486 284v24" />
-            <path
-              d="M92 92h96v34h-26v190a14 14 0 0 1-28 0V126H92z"
-              transform="translate(682 10) rotate(90)"
-              stroke-width="6"
-              stroke-dasharray="1 14"
-              opacity=".7"
-            />
-          </g>
-        </svg>
+      <section class="page poster">
+        <h1>Vite + vanilla TypeScript</h1>
+        <p class="lead">A few pages, no framework.</p>
+        <site-figures>
+          <dl class="figures">
+            <div>
+              <dt>of JavaScript, measured in your browser</dt>
+              <dd data-show="script">…</dd>
+            </div>
+            <div>
+              <dt>until you saw something</dt>
+              <dd data-show="paint">…</dd>
+            </div>
+            <div>
+              <dt>packages in the browser</dt>
+              <dd>0</dd>
+            </div>
+          </dl>
+        </site-figures>
       </section>
 
-      <section class="page section" id="plan">
-        <site-planner>
-          <div class="stack" style="--gap: var(--space-6)">
-            <h2>What does the job need?</h2>
-            <div class="plan">
-              <div class="grid">
-                <article class="card tool" data-tool="hammer-drill" data-day="9" data-weight="2.8">
-                  <h3>Hammer drill</h3>
-                  <p class="small muted">Concrete and brick, up to 16 mm. Comes with a bit set.</p>
-                  <div class="cluster between">
-                    <span>€9 a day</span>
-                    <button class="button" data-add="hammer-drill" data-needs-js hidden>
-                      Add<span class="sr"> Hammer drill</span>
-                    </button>
-                  </div>
-                </article>
-                <article class="card tool" data-tool="track-saw" data-day="16" data-weight="4.5">
-                  <h3><a href="/tools/track-saw">Track saw</a></h3>
-                  <p class="small muted">Straight cuts in sheet material. 1.4 m rail included.</p>
-                  <div class="cluster between">
-                    <span>€16 a day</span>
-                    <button class="button" data-add="track-saw" data-needs-js hidden>
-                      Add<span class="sr"> Track saw</span>
-                    </button>
-                  </div>
-                </article>
-                <article class="card tool" data-tool="random-orbit-sander" data-day="7" data-weight="1.4">
-                  <h3>Random orbit sander</h3>
-                  <p class="small muted">125 mm pads. Bring a mask or borrow the extractor.</p>
-                  <div class="cluster between">
-                    <span>€7 a day</span>
-                    <button class="button" data-add="random-orbit-sander" data-needs-js hidden>
-                      Add<span class="sr"> Random orbit sander</span>
-                    </button>
-                  </div>
-                </article>
-                <article class="card tool" data-tool="tile-cutter" data-day="11" data-weight="8.2">
-                  <h3>Tile cutter</h3>
-                  <p class="small muted">Porcelain up to 900 mm. Cuts dry, needs no water.</p>
-                  <div class="cluster between">
-                    <span>€11 a day</span>
-                    <button class="button" data-add="tile-cutter" data-needs-js hidden>
-                      Add<span class="sr"> Tile cutter</span>
-                    </button>
-                  </div>
-                </article>
-                <article class="card tool" data-tool="wallpaper-steamer" data-day="6" data-weight="3.1">
-                  <h3>Wallpaper steamer</h3>
-                  <p class="small muted">Runs 70 minutes on one fill.</p>
-                  <div class="cluster between">
-                    <span>€6 a day</span>
-                    <button class="button" data-add="wallpaper-steamer" data-needs-js hidden>
-                      Add<span class="sr"> Wallpaper steamer</span>
-                    </button>
-                  </div>
-                </article>
-                <article class="card tool" data-tool="laser-level" data-day="8" data-weight="0.6">
-                  <h3>Laser level</h3>
-                  <p class="small muted">Three green lines, 30 m range, tripod included.</p>
-                  <div class="cluster between">
-                    <span>€8 a day</span>
-                    <button class="button" data-add="laser-level" data-needs-js hidden>
-                      Add<span class="sr"> Laser level</span>
-                    </button>
-                  </div>
-                </article>
-              </div>
-              <aside class="card stack sum" data-needs-js hidden aria-live="polite">
-                <h3>Your plan</h3>
-                <div class="cluster" role="group" aria-label="Days">
-                  <button class="button" data-days="-1" aria-label="One day less">−</button>
-                  <strong data-show="days"></strong>
-                  <button class="button" data-days="1" aria-label="One day more">+</button>
-                </div>
-                <dl class="facts">
-                  <dt>Tools</dt>
-                  <dd class="figure" data-show="count"></dd>
-                  <dt>Weight</dt>
-                  <dd class="figure" data-show="weight"></dd>
-                  <dt>Cost</dt>
-                  <dd class="figure" data-show="cost"></dd>
-                </dl>
-                <button class="button quiet" data-clear>Clear the plan</button>
-              </aside>
+      <section class="page part" id="try">
+        <header>
+          <h2>What can it do?</h2>
+          <p>
+            Fold sheets into a booklet and the pages come in a strange order. This works it out. Change the number of
+            pages, turn them, and pick a sheet to see where its four pages end up.
+          </p>
+        </header>
+        <!-- include booklet -->
+      </section>
+
+      <section class="page part" id="why">
+        <header>
+          <h2>Why this stack?</h2>
+          <p>You write HTML, CSS and TypeScript. We built the planner again with React to see what that costs you.</p>
+        </header>
+        <div class="versus">
+          <div>
+            <div class="scroll" role="region" aria-label="The planner with and without React" tabindex="0">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>The planner</th>
+                    <th>TypeScript</th>
+                    <th>React</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>JavaScript</td>
+                    <td class="figure">1.3 KB</td>
+                    <td class="figure muted">57.6 KB</td>
+                  </tr>
+                  <tr>
+                    <td>Lines to write</td>
+                    <td class="figure muted">135</td>
+                    <td class="figure">101</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
+            <p class="small muted">
+              Measured on 22 December 2026 with Vite 8.4 and React 19.3, compressed. A test did the same clicks in both
+              and found the same page. Both use the same arithmetic, which is not in the lines.
+            </p>
           </div>
-        </site-planner>
+          <div class="stack">
+            <h3>Where React wins</h3>
+            <p>
+              It is less to write, and you cannot forget to update a corner of the page. Here you say yourself what
+              changes after a click.
+            </p>
+            <p class="muted">
+              One planner is fine that way. With ten of them that depend on each other, take a step up.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page part" id="how">
+        <header>
+          <h2>How does it work?</h2>
+          <p>
+            Follow the planner from the page to the turning leaf. This is the code that runs, read from the project.
+          </p>
+        </header>
+        <ol class="steps">
+          <li>
+            <div class="stack">
+              <h3>Write the page</h3>
+              <p>
+                HTML, and nothing hidden behind it. The header, the footer and the planner are parts that several pages
+                use. Vite puts them in when you build.
+              </p>
+              <p class="small muted"><code>booklet/index.html</code></p>
+            </div>
+            <pre
+              class="code"
+              role="region"
+              tabindex="0"
+              aria-label="Write the page"
+            ><!-- code booklet/index.html | <main id="main" --></pre>
+          </li>
+          <li>
+            <div class="stack">
+              <h3>Load what the page has</h3>
+              <p>
+                Every file in the elements folder is a tag of your own. This looks for the tag on the page and loads its
+                file only then. How to fold has no planner, so it does not load one.
+              </p>
+              <p class="small muted"><code>src/main.ts</code></p>
+            </div>
+            <pre
+              class="code"
+              role="region"
+              tabindex="0"
+              aria-label="Load what the page has"
+            ><!-- code src/main.ts | const elements --></pre>
+          </li>
+          <li>
+            <div class="stack">
+              <h3>Keep the thinking apart</h3>
+              <p>
+                Which page goes on which sheet is a plain function. It knows nothing about the page, so a test can try
+                every booklet from 4 to 64 pages in a moment.
+              </p>
+              <p class="small muted"><code>src/lib/booklet.ts</code></p>
+            </div>
+            <pre
+              class="code"
+              role="region"
+              tabindex="0"
+              aria-label="Keep the thinking apart"
+            ><!-- code src/lib/booklet.ts | export function sheets --></pre>
+          </li>
+          <li>
+            <div class="stack">
+              <h3>Let the element draw</h3>
+              <p>The element listens and changes the page. Turning a leaf is one class. The movement is CSS.</p>
+              <p class="small muted"><code>src/elements/site-booklet.ts</code></p>
+            </div>
+            <pre
+              class="code"
+              role="region"
+              tabindex="0"
+              aria-label="Let the element draw"
+            ><!-- code src/elements/site-booklet.ts |   /** Opens the booklet --></pre>
+          </li>
+        </ol>
+      </section>
+
+      <section class="page part" id="grow">
+        <header>
+          <h2>How does it grow?</h2>
+          <p>Find what you need next. The first three stay here. The last two are a reason to move.</p>
+        </header>
+        <div class="scroll" role="region" aria-label="What you need and what to do" tabindex="0">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>You need</th>
+                <th>What you do</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>One more page</strong></td>
+                <td>A folder with an index.html, and a link in the header</td>
+              </tr>
+              <tr>
+                <td><strong>A package from npm, such as a chart or a 3D scene</strong></td>
+                <td>bun add, then import it inside the element that needs it</td>
+              </tr>
+              <tr>
+                <td><strong>A form that sends something</strong></td>
+                <td>A backend or a form service. Its address also goes into the security policy</td>
+              </tr>
+              <tr>
+                <td><strong>The fifth page that looks the same, or a second language</strong></td>
+                <td>Astro + vanilla JS. The elements and the styles move over as they are</td>
+              </tr>
+              <tr>
+                <td><strong>A login, or data that people share</strong></td>
+                <td>The React app or full-stack React. The files in src/lib move over</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="page part" id="safe">
+        <header>
+          <h2>Is it safe?</h2>
+          <p>The result is files. There is no server program and no database to break into. Each line has a test.</p>
+        </header>
+        <div class="proofs">
+          <article>
+            <h3>It works without JavaScript. Then you get a list instead of drawings.</h3>
+            <p class="small muted">Test: the sheets are readable and no dead button shows</p>
+          </article>
+          <article>
+            <h3>The browser runs only the scripts of this site.</h3>
+            <p class="small muted">Test: the browser blocks a script that is not ours</p>
+          </article>
+          <article>
+            <h3>A broken address shows a booklet that works.</h3>
+            <p class="small muted">Test: as the booklet it starts with</p>
+          </article>
+          <article>
+            <h3>Every page is on a sheet, once.</h3>
+            <p class="small muted">Test: uses every page once, whatever the length</p>
+          </article>
+          <article>
+            <h3>The print has one side per page and nothing else.</h3>
+            <p class="small muted">Test: prints one side of a sheet on each page and nothing else</p>
+          </article>
+          <article>
+            <h3>A page loads only what it uses.</h3>
+            <p class="small muted">Test: a page without the planner does not load it</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="page part" id="use">
+        <header><h2>Should I use it?</h2></header>
+        <div class="choice">
+          <div class="stack">
+            <h3>Yes, for</h3>
+            <ul>
+              <li>A site with two to five pages</li>
+              <li>A campaign, a portfolio, an event</li>
+              <li>One interactive piece, such as a calculator or a 3D scene</li>
+              <li>A prototype you may keep</li>
+            </ul>
+          </div>
+          <div class="stack">
+            <h3>No, for</h3>
+            <ul>
+              <li>One page you want to send as a file. The single HTML file does that</li>
+              <li>A blog, a catalogue or several languages. Astro + vanilla JS builds pages from content</li>
+              <li>Anything with a login</li>
+            </ul>
+          </div>
+        </div>
+        <div class="command"><code>bun run new vite-vanilla my-site --blank</code></div>
       </section>
     </main>
     <!-- include footer -->

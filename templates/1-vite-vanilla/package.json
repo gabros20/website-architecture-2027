@@ -1,5 +1,5 @@
 {
-  "name": "toolshed",
+  "name": "print-studio-pages",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.5.0",
@@ -24,13 +24,14 @@
   },
   "config": {
     "share": {
-      "brand": "Toolshed",
-      "headline": "Borrow the tool. Skip the clutter."
+      "brand": "Vite + vanilla TypeScript",
+      "headline": "A few pages, no framework."
     },
     "port": 4401,
     "pages": [
       "/",
-      "/tools/track-saw"
+      "/booklet",
+      "/how-to-fold"
     ],
     "ci": [
       [

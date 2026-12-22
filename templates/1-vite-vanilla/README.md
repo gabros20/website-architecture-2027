@@ -1,4 +1,4 @@
-# HTML + Vite
+# Vite + vanilla TypeScript
 
 Stone 1 of the [template collection](../../README.md). A few pages in plain HTML with TypeScript, npm packages and hot reload. The result is static files.
 
@@ -14,6 +14,8 @@ bun run dev
 
 ## What is inside
 
+- A start page that explains the stack with a working booklet planner: sheets drawn live, a booklet that turns its pages, and a print of every sheet. `--blank` leaves the explanation out.
+- Pages that turn into each other, with a few lines of CSS.
 - Shared header, footer and share tags without a framework, plus a sitemap and robots file.
 - Custom elements that load only on the pages that use them.
 - The house design system in light and dark. Replace the brand in `DESIGN.md`.

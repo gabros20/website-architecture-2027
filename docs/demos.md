@@ -2,7 +2,7 @@
 
 **In short:** every template is its own demo. It says what it is, shows what it can do, and proves why this stack was picked. All six use one look, one page order and one set of measurements. An index links them.
 
-Status: 22 December 2026. Done: `0-single-html`, `2-astro-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
+Status: 22 December 2026. Done: `0-single-html`, `1-vite-vanilla`, `2-astro-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
 
 ## The seven sections
 
@@ -23,7 +23,7 @@ Each answers one question a visitor has. The order is the same everywhere, so tw
 | Template | Tell | Show | Compared with |
 | --- | --- | --- | --- |
 | Single HTML file | One file does more than you think | An invitation editor: type, pick a colour, flip the card, print it. Works offline. The whole source is one click away | The same page made with React |
-| Vite + vanilla TypeScript | Packages and types, still no framework | A booklet planner: pages in, sheets and folds out, drawn live. Pages turn between addresses | The same page made with React |
+| Vite + vanilla TypeScript | Packages and types, still no framework | A booklet planner: choose the pages, see every sheet, turn the booklet, print it. Pages turn between addresses | The same planner made with React (`bench/vite-react`) |
 | Astro + vanilla JS | Rich pages that stay light | Effects lab: shaders, a 3D object, a pinned scroll scene. Each has controls, its weight, and a live frame-time graph | The same pages made with Next.js |
 | Astro + React islands | Pay for React only where you use it | A loan planner on a still page. A meter shows React arriving when the planner scrolls into view, and a switch marks the React parts | The same two pages made with Next.js |
 | React app | Every click answers at once | Stock list: sign in, filter, issue, return. A switch makes the server fail, and the change undoes itself | Next.js, and other ways to fetch data |
@@ -72,5 +72,5 @@ The code that uses the data must not change between them. A test runs the same c
 1. Benchmarks for the two open questions: the link, and TanStack Start against Next.js. They can change the stack, so they come before the pages.
 2. `0-single-html` and `5-tanstack-start-fullstack` demos, seen by the owner.
 3. The effects lab in `2-astro-vanilla`: the Effects page (done).
-4. `4-react-spa` (done), `3-astro-react-islands` (done), `1-vite-vanilla`.
+4. `4-react-spa` (done), `3-astro-react-islands` (done), `1-vite-vanilla` (done).
 5. The index, deployments, and the climb benchmark.

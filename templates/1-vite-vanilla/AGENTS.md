@@ -6,12 +6,12 @@ A small site written in HTML, built by Vite, with TypeScript only where somethin
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `tools/track-saw/index.html`, `404.html` | The pages. A folder with an `index.html` is a new address |
+| `index.html`, `booklet/`, `how-to-fold/`, `404.html` | The pages. A folder with an `index.html` is a new address |
 | `src/partials/` | Shared parts: `<!-- include header -->` |
-| `src/elements/site-*.ts` | Custom elements. Each loads only on pages that contain its tag |
+| `src/elements/site-*.ts` | Custom elements, named after their file. A new file is enough: each loads only on pages that contain its tag |
 | `src/lib/` | Plain functions with their tests beside them. No DOM |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this site only) |
-| `scripts/pages.ts` | Partials, share tags, sitemap and robots |
+| `scripts/pages.ts` | Partials, quoted code (`<!-- code file \| first line -->`), share tags, sitemap and robots |
 | `tests/e2e/` | Browser tests. `pages.spec.ts` checks every page in `package.json` → `config.pages` |
 | `DESIGN.md` | Every design value. See the `brand` skill |
 
@@ -35,6 +35,10 @@ A small site written in HTML, built by Vite, with TypeScript only where somethin
 | `bun run format` | Fixes formatting |
 | `bun run share` | Redraws the share image |
 | `bun run generate` | After changing `DESIGN.md` or `config.hosting` |
+
+## Start without the explaining page
+
+`index.html` explains the template. `bun run new vite-vanilla <folder> --blank` in the collection leaves it out. By hand: delete `src/elements/site-figures.ts`, `src/styles/explain.css` and `tests/e2e/demo.spec.ts`, remove the import from `src/styles/index.css`, and write your own `index.html`.
 
 ## A new page
 

@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
   );
   return {
     appType: "mpa",
-    plugins: [pages({ site: env.SITE_URL ?? "https://toolshed.example", files })],
+    plugins: [pages({ site: env.SITE_URL ?? "https://print-studio.example", files })],
     build: { rolldownOptions: { input: files }, assetsInlineLimit: 0, modulePreload: { polyfill: false } },
   };
 });

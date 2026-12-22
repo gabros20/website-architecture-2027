@@ -85,3 +85,8 @@ The app gets its data through `createHttp(send)`, so a test, the sample API and 
 
 2026-12-22. Two pages of `3-astro-react-islands` built again with Next.js 16.5, with the same React files, styles and words. JavaScript for a page to read: 0.1 KB with Astro, 117.4 with Next.js. For the planner: 59.4 and 117.4. Both exported as static files, compressed the same way, and both had to add a machine and a day correctly before the number counted. Run it with `bun run.ts` in `bench/nextjs-islands`. Next.js keeps the layout alive between pages and loads the next one in advance, which this does not weigh.
 **Changes if** most pages of a site become interactive. Then `4-react-spa` or `5-tanstack-start-fullstack` fits, and the React files can move there: they ran in Next.js without a change.
+
+## D17. A few pages with one interactive piece need no framework
+
+2026-12-22. The booklet planner of `1-vite-vanilla` written twice, built by the same Vite: 1.3 KB of JavaScript as a custom element, 57.6 KB with React 19.3. The same clicks gave the same page in both. React needs less code, 101 lines against 135, and it cannot forget to update a corner of the page. Run it with `bun run bench` in `bench/vite-react`.
+**Changes if** several pieces on a page depend on each other. Then the lines saved are worth the weight, and `3-astro-react-islands` keeps the rest of the site light.
