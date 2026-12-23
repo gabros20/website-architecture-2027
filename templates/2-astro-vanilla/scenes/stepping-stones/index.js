@@ -217,7 +217,8 @@ export async function mount(host, { canvas, signal, maxDpr, ticker }) {
       if (!dirty && shown === last) return;
       dirty = false;
       last = shown;
-      stage.style.setProperty('--s', shown.toFixed(3));
+      // Unrounded: rounded, it would name the stop while the last frames are still easing in.
+      stage.style.setProperty('--s', String(shown));
       program.uniforms.focus.value = shown;
       const k = Math.min(count - 1, Math.floor(shown));
       const t = ease(shown - k);

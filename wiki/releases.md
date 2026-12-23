@@ -20,6 +20,7 @@ All six templates **1.2.0**
 | `bun run new <template> <folder> --blank` starts without the demo, now for all six | a new project should not begin by deleting ours | every push checks and builds a blank copy of each template it touches |
 | `2-astro-vanilla`: tests take their samples from the content, not from the demo's ids | with other content the suite broke | a blank copy passes 136 browser tests |
 | `2-astro-vanilla`: an unknown picture in a gallery section fails the check | the sample page crashed where the check had passed | broken-input case `broken-gallery-media` |
+| `2-astro-vanilla`: the stone scene reports a stop only once it stands still | it rounded its position, so for about 50 ms it was still drawing | the scene's tests pass 12 times in a row |
 | The comparisons behind the choices are in `bench/`: data link, Next.js twice, React in Vite, one HTML file | figures on the pages must come from a saved run | `scripts/check.ts` compares them |
 
 ### Numbers
