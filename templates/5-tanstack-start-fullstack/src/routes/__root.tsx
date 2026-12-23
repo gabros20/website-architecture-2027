@@ -87,7 +87,7 @@ function Shell({ children }: { children: ReactNode }) {
                 <path key={angle} d="M22 0h8l-5 18h-4z" transform={`rotate(${angle} 24 24)`} />
               ))}
             </svg>
-            Full-stack React
+            Full-stack TanStack
           </Link>
           <nav aria-label={words.nav.label}>
             <Link to="/tools">{words.nav.machines}</Link>

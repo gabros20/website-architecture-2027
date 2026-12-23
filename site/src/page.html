@@ -283,7 +283,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .answer { margin-top: var(--space-8); padding: var(--space-8); border-radius: var(--radius-lg); background: var(--color-surface-sunken); }
 .answer h3 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem); line-height: 1.05; letter-spacing: -0.04em; }
 .command code { overflow-wrap: anywhere; white-space: pre-wrap; }
-/* The six */
+/* The templates */
 .demos { display: grid; gap: var(--space-section); }
 .demo { display: grid; gap: var(--space-6) var(--space-12); align-items: center; scroll-margin-top: var(--space-8); }
 .shot { overflow: hidden; border: 1px solid var(--color-border); border-top: 0.5rem solid var(--tint); border-radius: var(--radius-lg); background: #f9f8f4; }
@@ -303,7 +303,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .bar-row.ours i { background: var(--color-text); }
 .command { padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-text); color: var(--color-surface); font-size: var(--step-1); }
 @media (min-width: 60rem) {
-  .stair { grid-template-columns: repeat(6, 1fr); align-items: end; }
+  .stair { grid-template-columns: repeat(7, 1fr); align-items: end; }
   .stair a { flex-direction: column; align-items: start; width: auto; min-height: calc(6.5rem + var(--step) * 2.75rem); transition: translate var(--duration-md) var(--ease-out); }
   .stair b { order: 0; }
   .stair a:hover { translate: 0 -0.5rem; }
@@ -381,7 +381,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 
 <script>
 "use strict";
-/* ── Data. Edit this first. The words come from words/, the six templates are written into the page by scripts/page.ts. ── */
+/* ── Data. Edit this first. The words come from words/, the templates are written into the page by scripts/page.ts. ── */
 const T = {{client}};
 const NEEDS = Object.entries(T.needs);
 

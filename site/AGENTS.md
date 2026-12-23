@@ -1,6 +1,6 @@
 # AGENTS.md
 
-The index of the collection: what the six templates are, which one fits, and a way into each demo. Made with `bun run new single-html site --blank`, so everything in [its instructions](../templates/0-single-html/AGENTS.md) holds here. This file has only the differences.
+The index of the collection: what the seven templates are, which one fits, and a way into each demo. Made with `bun run new single-html site --blank`, so everything in [its instructions](../templates/0-single-html/AGENTS.md) holds here. This file has only the differences.
 
 | File | What is in it |
 | --- | --- |
@@ -8,7 +8,7 @@ The index of the collection: what the six templates are, which one fits, and a w
 | `src/page.html` | The page itself, once: markup, styles, script, and `{{key}}` where a word goes. Edit styles only below `/* This page */`, never between `:start` and `:end` marks |
 | `scripts/page.ts` | Writes both finished pages. Steps and colours come from `../templates.json`, figures from `demos.json` and `../bench/` |
 | `public/index.html`, `public/hu/index.html` | Generated, English at `/` and Hungarian at `/hu`. Do not edit |
-| `scripts/demos.ts` | Builds and opens all six demos, weighs their first page and takes the pictures in `public/shots/` |
+| `scripts/demos.ts` | Builds and opens all seven demos, weighs their first page and takes the pictures in `public/shots/` |
 | `package.json` → `config.hosting.redirects` | Where `/astro`, `/hu/astro` and the other short addresses lead. The only place with the addresses of the demos |
 
 To add a language, add its words file and a line in `LANGUAGES` (`scripts/page.ts`, `tests/page.test.ts`) and `NAMES`, list its page in `config.hosting.inline`, and give it short addresses. The switch in the header shows one other language, so a third one needs a second link there. To remove one, take the same things out.

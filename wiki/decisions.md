@@ -97,10 +97,11 @@ The app gets its data through `createHttp(send)`, so a test, the sample API and 
 Each app template now has a table "Change a part" in its `AGENTS.md`. We name the one place where a part lives. We do not add interfaces for parts nobody has swapped yet, because a wrong guess costs more than the change.
 **Changes if** the same part is swapped in two real projects and the table turned out wrong.
 
-## D19. Next.js: what a template of it would look like
+## D19. A Next.js template beside TanStack Start
 
-2026-12-23. Proposed, not built. Next.js would stand beside `5-tanstack-start-fullstack`, for teams that know it, and Start stays the default (D4).
-- **Cache Components on.** New projects have it on, and the docs say the next major version removes the option. `dynamic = "force-dynamic"`, used in `bench/nextjs-fullstack`, is a build error with it.
-- **Reads** in Server Components through functions of the feature (`getMyReservations()`), which check the user themselves and return only the public fields. **Changes** in thin Server Actions that call the same store.
-- **Script policy.** Tested in a converted copy: a nonce with a prerendered shell blocks a script on each page, and hashes alone blocked 6 to 11. A nonce works when the whole page waits for the request (`await connection()` in a `<Suspense>` around the document). That gives up the prerendered shell, which is right for an app behind a login. A public site that wants the shell has to allow `'unsafe-inline'`.
-**Changes if** Next.js supports a nonce together with a prerendered shell.
+2026-12-23. Built as `5-nextjs-fullstack`: the same app, database code, words and tests as `5-tanstack-start-fullstack`, for teams and hosts that work with Next.js. Start stays the default (D4). What both need is shared (`shared/fullstack`), so a fix reaches both.
+- **Reads** in Server Components through functions of the feature, which find out themselves who asks and return only public fields. **Changes** in Server Actions made by one function, `change(schema, work)`, that checks the person and the input first and calls the same store.
+- **Every page is made for its request.** The security policy allows only scripts that carry the random value of that answer. Tested before: with a prepared page part it blocks a script on each page, and hashes alone blocked 6 to 11.
+- **`cacheComponents` stays off**, although new projects have it on. With it a page starts to stream at once, so a missing machine answers 200 instead of 404, and it brings nothing to pages that wait for the visitor anyway. GPT Astra 6.3 was asked separately and came to the same answer.
+- **Languages** without a package: `proxy.ts` picks the language, pages read it from the address.
+**Changes if** Next.js supports a random value in the policy together with prepared pages, or makes `cacheComponents` the only way.

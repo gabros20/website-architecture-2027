@@ -5,7 +5,7 @@ minimumReleaseAge = 259200
 
 [lint]
 typeAware = true
-ignorePatterns = ["src/routeTree.gen.ts", ".output"]
+ignorePatterns = ["src/routeTree.gen.ts", ".output", ".next"]
 
 [lint.categories]
 correctness = "error"
@@ -21,6 +21,8 @@ suspicious = "error"
 "promise/no-callback-in-promise" = "off"
 # A scrolling region has to take focus, or a keyboard cannot scroll it.
 "jsx-a11y/no-noninteractive-tabindex" = ["error", { tags = [], roles = ["tabpanel", "region"] }]
+"@next/next/no-img-element" = "off" # the photos are ready-made files, and the image service is switched off
+"@next/next/no-sync-scripts" = "off" # theme.js has to run before the first paint
 "jsx-a11y/prefer-tag-over-role" = "off" # role="group" and role="status" are fine
 
 [fmt]
@@ -35,4 +37,6 @@ ignorePatterns = [
   "wrangler.jsonc",
   "drizzle",
   "public",
+  ".next",
+  "next-env.d.ts",
 ]

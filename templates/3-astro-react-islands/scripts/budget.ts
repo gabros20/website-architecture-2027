@@ -1,5 +1,6 @@
 // bun run budget: what the first page load costs, compressed, against the limits in package.json → config.budget.
-// With config.budget.server (a script that starts the site) it reads the pages of config.pages from that server.
+// With config.budget.server (a script that starts the site) it reads the pages of config.pages, and their files, from
+// that server.
 // Counts the stylesheets and scripts each page names, Astro islands included, and everything those scripts import.
 // What a script loads later with import() is not a first load.
 import { dirname, join } from "node:path";
@@ -10,18 +11,22 @@ const { config } = (await Bun.file(join(root, "package.json")).json()) as {
   config: {
     port?: number;
     pages?: string[];
-    budget: { dist: string; server?: string; limits: Record<"html" | "css" | "js", number> };
+    budget: { dist?: string; server?: string; limits: Record<"html" | "css" | "js", number> };
   };
 };
-const { dist, server, limits } = config.budget;
+const { dist = "", server, limits } = config.budget;
 const port = String((config.port ?? 4400) + 100);
 const running = server
   ? Bun.spawn([process.execPath, "run", server], { cwd: root, env: { ...process.env, PORT: port }, stdout: "ignore" })
   : undefined;
+process.on("exit", () => running?.kill()); // also after a crash
 
-async function page(path: string): Promise<string> {
+/** The text of a page or of a file it names. */
+async function read(path: string): Promise<string> {
   if (!running) return Bun.file(join(root, dist, path)).text();
   for (let tries = 0; tries < 100; tries++) {
+    // Without this, a server left over from another run would be weighed.
+    if (running.exitCode !== null) throw new Error(`The server stopped. Is port ${port} in use?`);
     const answer = await fetch(`http://localhost:${port}${path}`).catch(() => undefined);
     if (answer?.ok) return answer.text();
     await Bun.sleep(100);
@@ -38,7 +43,7 @@ const sizes = new Map<string, number>();
 async function collect(url: string, found: Set<string>): Promise<void> {
   if (!url.startsWith("/") || found.has(url)) return;
   found.add(url);
-  const text = await Bun.file(join(root, dist, url)).text();
+  const text = await read(url);
   if (!sizes.has(url)) sizes.set(url, size(text));
   if (!url.endsWith(".js")) return;
   for (const { kind, path } of transpiler.scanImports(text))
@@ -49,10 +54,11 @@ const pages = running ? (config.pages ?? []) : [...new Bun.Glob("**/*.html").sca
 const worst = { html: 0, css: 0, js: 0 };
 const over: string[] = [];
 for (const path of pages) {
-  const html = await page(path);
+  const html = await read(path);
   const urls = { css: new Set<string>(), js: new Set<string>() };
   new HTMLRewriter()
-    .on("script[src]", { element: (e) => void urls.js.add(e.getAttribute("src")!) })
+    // A browser from the last ten years skips nomodule scripts.
+    .on("script[src]:not([nomodule])", { element: (e) => void urls.js.add(e.getAttribute("src")!) })
     .on("link[rel=modulepreload]", { element: (e) => void urls.js.add(e.getAttribute("href")!) })
     .on("astro-island", {
       element: (e) => {
@@ -73,7 +79,7 @@ for (const path of pages) {
     if (cost[k] > limits[k]) over.push(`${path}: ${k} ${cost[k].toFixed(1)} KB, limit ${limits[k]} KB`);
   }
 }
-if (!pages.length) over.push(`no pages in ${dist}. Run: bun run build`);
+if (!pages.length) over.push(`no pages in ${dist || "config.pages"}. Run: bun run build`);
 running?.kill();
 for (const o of over) console.error(`✖ ${o}`);
 if (over.length) process.exit(1);

@@ -87,7 +87,7 @@ export const en = {
     "An app behind a login, which the React app fits better",
     "Data of your own that visitors change. Full-stack React brings the database",
   ],
-  all: "See all six templates",
+  all: "See all the templates",
   allAt: "https://website-architecture-2027.vercel.app",
 };
 
@@ -180,6 +180,6 @@ export const hu: typeof en = {
     "Bejelentkezés mögötti alkalmazáshoz, arra a React-alkalmazás jobb",
     "Ha a saját adataidat a látogatók módosítják. A Full-stack React adatbázist is hoz",
   ],
-  all: "Mind a hat sablon",
+  all: "Az összes sablon",
   allAt: "https://website-architecture-2027.vercel.app/hu/",
 };

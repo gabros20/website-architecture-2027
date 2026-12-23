@@ -2,7 +2,7 @@
   "name": "web-templates",
   "private": true,
   "type": "module",
-  "description": "Six web templates, from one HTML file to a full-stack app, with one shared design system and a sourced wiki.",
+  "description": "Seven web templates, from one HTML file to a full-stack app, with one shared design system and a sourced wiki.",
   "scripts": {
     "check": "bun scripts/check.ts",
     "measure": "bun scripts/measure.ts",

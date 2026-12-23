@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <title>Websablonok</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Hat kiindulópont, egyetlen HTML-fájltól a full-stack alkalmazásig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.">
+<meta name="description" content="Hét kiindulópont, egyetlen HTML-fájltól a full-stack alkalmazásig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.">
 <meta property="og:title" content="Websablonok">
-<meta property="og:description" content="Hat kiindulópont, egyetlen HTML-fájltól a full-stack alkalmazásig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.">
+<meta property="og:description" content="Hét kiindulópont, egyetlen HTML-fájltól a full-stack alkalmazásig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://website-architecture-2027.vercel.app/hu">
 <link rel="alternate" hreflang="en" href="https://website-architecture-2027.vercel.app/">
@@ -286,7 +286,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .answer { margin-top: var(--space-8); padding: var(--space-8); border-radius: var(--radius-lg); background: var(--color-surface-sunken); }
 .answer h3 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem); line-height: 1.05; letter-spacing: -0.04em; }
 .command code { overflow-wrap: anywhere; white-space: pre-wrap; }
-/* The six */
+/* The templates */
 .demos { display: grid; gap: var(--space-section); }
 .demo { display: grid; gap: var(--space-6) var(--space-12); align-items: center; scroll-margin-top: var(--space-8); }
 .shot { overflow: hidden; border: 1px solid var(--color-border); border-top: 0.5rem solid var(--tint); border-radius: var(--radius-lg); background: #f9f8f4; }
@@ -306,7 +306,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .bar-row.ours i { background: var(--color-text); }
 .command { padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-text); color: var(--color-surface); font-size: var(--step-1); }
 @media (min-width: 60rem) {
-  .stair { grid-template-columns: repeat(6, 1fr); align-items: end; }
+  .stair { grid-template-columns: repeat(7, 1fr); align-items: end; }
   .stair a { flex-direction: column; align-items: start; width: auto; min-height: calc(6.5rem + var(--step) * 2.75rem); transition: translate var(--duration-md) var(--ease-out); }
   .stair b { order: 0; }
   .stair a:hover { translate: 0 -0.5rem; }
@@ -336,14 +336,15 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 <main id="top">
   <section class="page poster">
     <h1>Websablonok</h1>
-    <p>Hatféleképpen vághatsz bele egy weboldalba vagy alkalmazásba. Válaszd a legkisebbet, amelyik még elbírja a feladatot.</p>
-    <nav class="stair" aria-label="A hat sablon">
+    <p>Hétféleképpen vághatsz bele egy weboldalba vagy alkalmazásba. Válaszd a legkisebbet, amelyik még elbírja a feladatot.</p>
+    <nav class="stair" aria-label="A hét sablon">
   <a href="#single-html" class="tint" style="--light: #181715; --dark: #ecebe6; --step: 0"><b>0</b><span>Egyetlen HTML-fájl</span></a>
   <a href="#vite" class="tint" style="--light: #6838a8; --dark: #c3a4f0; --step: 1"><b>1</b><span>Vite + vanilla TypeScript</span></a>
   <a href="#astro" class="tint" style="--light: #bc2408; --dark: #ff7a5c; --step: 2"><b>2</b><span>Astro + vanilla JS</span></a>
   <a href="#astro-react" class="tint" style="--light: #204abe; --dark: #93b1ff; --step: 3"><b>3</b><span>Astro + React-szigetek</span></a>
   <a href="#react-app" class="tint" style="--light: #006761; --dark: #5cc9c0; --step: 4"><b>4</b><span>React-alkalmazás</span></a>
-  <a href="#full-stack" class="tint" style="--light: #9c2363; --dark: #f59ac4; --step: 5"><b>5</b><span>Full-stack React</span></a>
+  <a href="#full-stack" class="tint" style="--light: #9c2363; --dark: #f59ac4; --step: 5"><b>5</b><span>Full-stack TanStack</span></a>
+  <a href="#nextjs" class="tint" style="--light: #8a4b00; --dark: #f2ae5e; --step: 5"><b>5</b><span>Full-stack Next.js</span></a>
 </nav>
   </section>
 
@@ -353,7 +354,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
       <p>Kapcsold be, amire ma szükséged van. Ami talán jövőre jön elő, az ráér, mert mindegyik sablonról fel lehet lépni a következőre.</p>
     </header>
     <div class="cluster" id="needs"></div>
-    <div class="answer stack" id="answer" aria-live="polite"><p>Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a hat demónál ott van, mire való.</p></div>
+    <div class="answer stack" id="answer" aria-live="polite"><p>Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a hét demónál ott van, mire való.</p></div>
   </section>
 
   <section class="page part" id="demos">
@@ -412,14 +413,24 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     <div class="cluster between"><a class="button main" href="/hu/react-app">Nyisd meg a demót</a><p class="small muted"><span class="figure">109,3 KB</span> JavaScript</p></div>
   </div>
 </article>
-<article class="demo tint" id="full-stack" style="--light: #9c2363; --dark: #f59ac4" data-step="5" data-name="Full-stack React" data-command="bun run new fullstack my-project --blank">
+<article class="demo tint" id="full-stack" style="--light: #9c2363; --dark: #f59ac4" data-step="5" data-name="Full-stack TanStack" data-command="bun run new tanstack my-project --blank">
   <a class="shot" href="/hu/full-stack" tabindex="-1" aria-hidden="true"><img src="/shots/5-tanstack-start-fullstack.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
   <div class="stack">
-    <h3><b>5</b> Full-stack React</h3>
+    <h3><b>5</b> Full-stack TanStack</h3>
     <p class="lead">TanStack Start, fiókokkal és Postgres-adatbázissal.</p>
     <p><strong>Neked való, ha</strong> nyilvános oldalak, fiókok és saját adatok kellenek egy projektben, például foglalási oldalhoz, tagi felülethez vagy SaaS-hoz.</p>
     <p><strong>A demóban</strong> Regisztrálj, és foglalj le egy gépet. Utána engedj rá 50 embert ugyanarra a napra.</p>
-    <div class="cluster between"><a class="button main" href="/hu/full-stack">Nyisd meg a demót</a><p class="small muted"><span class="figure">108,6 KB</span> JavaScript</p></div>
+    <div class="cluster between"><a class="button main" href="/hu/full-stack">Nyisd meg a demót</a><p class="small muted"><span class="figure">108,7 KB</span> JavaScript</p></div>
+  </div>
+</article>
+<article class="demo tint" id="nextjs" style="--light: #8a4b00; --dark: #f2ae5e" data-step="5" data-name="Full-stack Next.js" data-command="bun run new nextjs my-project --blank">
+  <a class="shot" href="/hu/nextjs" tabindex="-1" aria-hidden="true"><img src="/shots/5-nextjs-fullstack.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <div class="stack">
+    <h3><b>5</b> Full-stack Next.js</h3>
+    <p class="lead">Ugyanaz az alkalmazás Next.js-szel, ugyanazzal az adatbázissal és tesztekkel.</p>
+    <p><strong>Neked való, ha</strong> ugyanaz kell, mint a TanStackes változatnál, de a csapatod a Next.js-t ismeri, vagy a tárhelyedet ahhoz szabták.</p>
+    <p><strong>A demóban</strong> Foglalj le egy gépet, aztán nézd meg, mit kapsz a több JavaScriptért.</p>
+    <div class="cluster between"><a class="button main" href="/hu/nextjs">Nyisd meg a demót</a><p class="small muted"><span class="figure">193,1 KB</span> JavaScript</p></div>
   </div>
 </article>
     </div>
@@ -435,7 +446,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     <article>
   <h3>Meghívószerkesztő, a teljes oldal</h3>
   <div class="bar-row ours"><span>Egyetlen HTML-fájl</span><i style="--w: 8.8%"></i><b>16,3 KB</b></div>
-  <div class="bar-row"><span>React</span><i style="--w: 37.0%"></i><b>68,5 KB</b></div>
+  <div class="bar-row"><span>React</span><i style="--w: 36.9%"></i><b>68,5 KB</b></div>
 </article>
 <article>
   <h3>Füzettervező</h3>
@@ -445,17 +456,17 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 <article>
   <h3>Egy oldal olvasnivalóval</h3>
   <div class="bar-row ours"><span>Astro</span><i style="--w: 0.1%"></i><b>0,1 KB</b></div>
-  <div class="bar-row"><span>Next.js</span><i style="--w: 63.5%"></i><b>117,6 KB</b></div>
+  <div class="bar-row"><span>Next.js</span><i style="--w: 63.4%"></i><b>117,6 KB</b></div>
 </article>
 <article>
   <h3>Egy oldal tervezővel</h3>
-  <div class="bar-row ours"><span>Astro + React</span><i style="--w: 32.2%"></i><b>59,6 KB</b></div>
-  <div class="bar-row"><span>Next.js</span><i style="--w: 63.5%"></i><b>117,6 KB</b></div>
+  <div class="bar-row ours"><span>Astro + React</span><i style="--w: 32.1%"></i><b>59,6 KB</b></div>
+  <div class="bar-row"><span>Next.js</span><i style="--w: 63.4%"></i><b>117,6 KB</b></div>
 </article>
 <article>
   <h3>Lista adatbázisból</h3>
-  <div class="bar-row ours"><span>Full-stack React</span><i style="--w: 57.4%"></i><b>106,2 KB</b></div>
-  <div class="bar-row"><span>Next.js</span><i style="--w: 100.0%"></i><b>185,1 KB</b></div>
+  <div class="bar-row ours"><span>Full-stack TanStack</span><i style="--w: 57.3%"></i><b>106,2 KB</b></div>
+  <div class="bar-row"><span>Next.js</span><i style="--w: 100.0%"></i><b>185,5 KB</b></div>
 </article>
     </div>
     <p class="small muted" style="margin-top: var(--space-8)">Ezek tömörített JavaScript-méretek, kivéve az első párt, ott a teljes oldalt mértük. A demók oldalain azt is megírjuk, miben jobb a másik.</p>
@@ -474,8 +485,8 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 
 <script>
 "use strict";
-/* ── Data. Edit this first. The words come from words/, the six templates are written into the page by scripts/page.ts. ── */
-const T = {"base":"/hu","needs":{"pages":"Néhány oldal","packages":"npm-csomagok vagy nehéz 3D","content":"Sok oldal vagy több nyelv","parts":"Alkalmazásszerű részek","login":"Bejelentkezés","data":"Saját adatbázis"},"why":["Eddig semmi olyat nem kapcsoltál be, amihez egy fájlnál több kellene.","A sima HTML mellé TypeScriptet, npm-csomagokat és közös elemeket kapsz, a böngészőhöz pedig semmilyen framework nem jut el.","Minden oldalt a tartalmadból épít fel, úgyhogy a 200. oldalhoz is elég megírnod egy szövegfájlt.","Az oldalak statikusak maradnak, a React pedig csak azokhoz a részekhez töltődik be, amelyeknek tényleg kell.","Minden a bejelentkezés mögött történik, az adatok pedig egy meglévő API-ból jönnek.","Az oldalak, a fiókok és az adatbázis egy projektben vannak, úgyhogy egyetlen típushiba mindhármat megállítja."],"both":"Vidd mindkettőt. A weboldal megy a fő címedre, az alkalmazás pedig sajátot kap, például app.example.com. Így mindkettő olyan kicsi maradhat, amilyen csak lehet.","and":" és ","open":"Nyisd meg: {name}"};
+/* ── Data. Edit this first. The words come from words/, the templates are written into the page by scripts/page.ts. ── */
+const T = {"base":"/hu","needs":{"pages":"Néhány oldal","packages":"npm-csomagok vagy nehéz 3D","content":"Sok oldal vagy több nyelv","parts":"Alkalmazásszerű részek","login":"Bejelentkezés","data":"Saját adatbázis"},"why":["Eddig semmi olyat nem kapcsoltál be, amihez egy fájlnál több kellene.","A sima HTML mellé TypeScriptet, npm-csomagokat és közös elemeket kapsz, a böngészőhöz pedig semmilyen framework nem jut el.","Minden oldalt a tartalmadból épít fel, úgyhogy a 200. oldalhoz is elég megírnod egy szövegfájlt.","Az oldalak statikusak maradnak, a React pedig csak azokhoz a részekhez töltődik be, amelyeknek tényleg kell.","Minden a bejelentkezés mögött történik, az adatok pedig egy meglévő API-ból jönnek.","Az oldalak, a fiókok és az adatbázis egy projektben vannak, úgyhogy egyetlen típushiba mindhármat megállítja. Ha a csapatod Next.js-ben dolgozik, abból is van változat."],"both":"Vidd mindkettőt. A weboldal megy a fő címedre, az alkalmazás pedig sajátot kap, például app.example.com. Így mindkettő olyan kicsi maradhat, amilyen csak lehet.","and":" és ","open":"Nyisd meg: {name}"};
 const NEEDS = Object.entries(T.needs);
 
 /* ── Engines: small helpers. Keep the ones you use. ── */

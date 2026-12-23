@@ -1,0 +1,101 @@
+# AGENTS.md
+
+Public pages, accounts and a database in one Next.js project (App Router). Pages read the database on the server. Changes are Server Actions.
+
+Next.js changes fast. Its docs for the installed version are in `node_modules/next/dist/docs/`: read the page you need there before you write code.
+
+## Where things are
+
+| Path | What it is |
+| --- | --- |
+| `src/app/[lang]/` | The pages and the layout. `app/api/` answers with data instead of a page |
+| `src/features/<name>/` | One feature: `read.server.ts` (what a page may read), `actions.ts` (what the browser may call), `store.server.ts` (its queries, with the columns a visitor may see), logic with tests, components |
+| `src/app/[lang]/page.tsx`, `src/features/demo/`, `styles/explain.css`, `styles/race.css` | The page that explains this template, with a live booking race. A project made with `--blank` starts without it |
+| `src/words/` | Every sentence a visitor reads, one file per language. `home.*.ts` is the front page. See Languages |
+| `src/server/` | Database, schema, login and settings. Never reaches the browser |
+| `src/proxy.ts` | Runs before every page: the language, the security policy, the cross-site check |
+| `next.config.ts` | The other security headers, size limits, what goes into the server's folder |
+| `src/lib/` | Shared pieces: `Link`, `Field`, `seo`, `Expected`. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, smaller and set up for the security policy |
+| `drizzle/` | Database migrations, made by `bun run db:generate` |
+| `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this site only) |
+| `tests/e2e/` | Browser tests against the built server. `pages.spec.ts` checks every page in `config.pages` |
+| `DESIGN.md` | Every design value. See the `brand` skill |
+
+## Rules
+
+1. **Every Server Action is a public address.** Anyone can call it with anything. Make it with `change(schema, work)` from `features/account/change.server.ts`: it checks the person and the input first. An action without an account needs both checks written by hand.
+2. **A read or a change for one person finds out by itself who asks** (`signedIn()`), and filters by that id in the query. `proxy.ts`, a layout and a `redirect` in a page only decide what to show.
+3. **Files that touch the database or a secret end in `.server.ts` and import `server-only`.** The build stops when the browser would load one. Give a client component only the fields it shows: every prop is in the page's source.
+4. **Let the database keep the promise.** A rule that must hold when two people click at once is a key or a constraint, not an `if`. See `bookedDays`.
+5. **`throw new Expected("code")` for problems a visitor can fix**, and add the sentence for that code to `problems` in every words file. Any other error is logged, and the visitor sees a general sentence. Zod messages are codes too.
+6. **Nothing is cached until you say so.** Every page is made for its request, see Caching. `change` refreshes all pages, also those the browser has loaded before.
+7. **Read data before the first `<Suspense>` or `loading.tsx` when it decides the status.** Once a page has started to stream, `notFound()` answers 200 and `redirect()` runs in the browser.
+8. **Write the test first and see it fail.** Logic gets a unit test, queries a test on the in-memory Postgres, behaviour a browser test.
+9. A migration must work with the version that is still running: add first, remove one release later. Never edit one that was released.
+10. Every form has `method="post"`, or a click before the scripts have loaded puts its fields into the address.
+11. A new file in `public/` goes into the `matcher` of `proxy.ts`, or it is taken for a page.
+12. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`. Never edit `tokens.css`: it is generated.
+
+## Languages
+
+English has no prefix, Hungarian is under `/hu`, with the same paths. All pages live in `app/[lang]`: `proxy.ts` shows `/tools` from `/en/tools`, and `/en/tools` itself is not an address.
+
+- **Links:** `Link` from `lib/Link.tsx` with `href="/tools"`. It adds the language. For an address you build yourself use `localize(path, locale)`.
+- **Words:** `await getWords()` in a page, a layout or `generateMetadata`. A client component gets the sentences it shows as props, and never a function. `en.ts` sets the shape, so a key missing elsewhere fails `check`.
+- **Errors:** actions and Better Auth send codes, `useProblem()` turns them into sentences. An unknown code gets the general one.
+- **Sample machines:** the database is English. `machines` in `hu.ts` translates them by id and falls back to the database.
+- **Add a language:** write `xx.ts` and `home.xx.ts`, add it to `words/locales.ts`, `words/index.ts` and `app/global-error.tsx`, draw `public/share.xx.png` and add it to the `matcher`, add it to `more` in `app/[lang]/page.tsx`, and add its pages to `config.pages`.
+- **Remove one:** undo the same places. With only English the switch disappears by itself. Delete `tests/e2e/languages.spec.ts` and the Hungarian tests.
+- **Share picture:** `bun run share` writes `public/share.png`. For another language run it with that headline, rename the result to `share.xx.png` and run it again for English.
+
+## Commands
+
+| | |
+| --- | --- |
+| `bun run dev` | Local site with its own database in `.data/`. Nothing to install or start |
+| `bun run check` | After every edit: types, lint, format, unit and database tests, generated files |
+| `bun run ci` | Before a push: check, build, weight limits, browser tests |
+| `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
+| `bun run db:generate` | After changing `src/server/schema.ts`. Read the SQL it writes |
+| `bun run db:migrate` | Updates the database in `DATABASE_URL`. Every deployment runs it |
+| `bun run db:seed` | Puts the sample machines into it. Once, by hand, if you want them |
+| `bun run format`, `share`, `generate` | Formatting, the share image, the tokens |
+
+## Hosts
+
+- **Vercel:** set the three settings from `.env.example`. A deployment builds first, then updates the database. Give previews a database of their own, or a branch changes the live one.
+- **Your server:** `deploy/compose.yml` runs the app, Postgres, Caddy and a daily backup. See `deploy/VPS.md`. `bun run build` puts the whole app into `.next/standalone`.
+- **Several servers:** run the same image on all of them. The key that protects the actions is made by the build, so two builds of the same code do not understand each other. Old tabs keep calling the old build after a deployment: they get the general sentence until a reload.
+- **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Without `advanced.ipAddress.trustedProxies` in `auth.server.ts`, everybody shares one counter.
+- **Connections:** each running server opens up to ten. Many servers need the pooler address of the database.
+
+## Caching
+
+`await connection()` in the layout makes every page wait for its visitor. The header shows their name, and the security policy allows only scripts that carry the random value of this one answer. A page prepared at build time has no such value, so its scripts would not run.
+
+- **Data that is the same for everyone and slow to read:** cache the read with `unstable_cache` and a tag, and call `revalidateTag` after a change. Never cache anything that depends on who asks.
+- **Public pages that must come from a CDN:** put them into a layout of their own without `connection()` and without the header's account part, and give them a policy without a random value.
+- **`cacheComponents`** (the successor of all this) stays off. With it every page starts to stream at once, so a missing machine answers 200 instead of 404, and Next.js says that a policy with random values does not work with prepared page parts. Look at it again when Next.js makes it the only way.
+
+## Change a part
+
+Each part has one place. Change it there and keep the rest. Do not add a layer "to be able to swap later".
+
+| Part | Where | What stays |
+| --- | --- | --- |
+| Postgres host (Neon, Supabase, RDS, your own) | `DATABASE_URL` | All code |
+| Drizzle → Kysely, Prisma, SQL | `store.server.ts` files, `server/schema.ts`, `server/db.server.ts`, `drizzle/`, both `db:` scripts, the adapter in `auth.server.ts` | Actions, pages, components, the tests' cases |
+| Better Auth → Clerk, WorkOS, Supabase Auth | `server/auth.server.ts`, `app/api/auth/`, `features/account/` (`user.server.ts` answers who is asking). Move the accounts, and the key from reservations to them | `signedIn`, `change` and everything that uses them |
+| Actions → a public API, also for a phone app | Add a file in `app/api/`. Check the user with `signedIn()`, the input with the same schema, and call the same `store.server.ts` | Both can exist side by side |
+| Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check its scripts and styles against the policy in `proxy.ts` | Data, pages, logic |
+| Own words → next-intl | `src/words/`, `lib/Link.tsx`, `proxy.ts`. Worth it with translators or many languages | Pages and features, apart from the words |
+| Plain `<img>` → `next/image` | `images` in `next.config.ts`, and `sharp` out of `outputFileTracingExcludes`. Name the exact hosts, never a wildcard | |
+| Logging → Sentry, Axiom | `change.server.ts` and `instrumentation.ts` (server), `error.tsx` (browser), `connect-src` in the policy | |
+| Mail | `sendResetPassword` and `emailVerification` in `auth.server.ts` | |
+| Slow or repeated work (mail after a booking, imports) | A job table written in the same transaction, read by a worker, or the queue of your host. `after()` loses its work when the server stops | The change itself |
+| Files | Store them outside (S3, R2), keep only the key in the database. The browser uploads with a signed address | |
+| Roles | A column on the account, read in `getUser()`, checked beside `signedIn()` | |
+
+**Before a real launch:** connect a mail provider in `auth.server.ts` for password resets and address checks, and delete `features/demo/`: its race writes to the database for anybody.
+
+**Skills:** `brand`, `ship`, `climb` in `.agents/skills/`.

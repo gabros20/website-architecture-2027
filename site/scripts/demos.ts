@@ -53,8 +53,10 @@ const demos: Demo[] = [
     } },
   { id: "4-react-spa", build: "VITE_SAMPLE_DATA=true bun run build", dist: "dist", shot: { en: "/", hu: "/?lang=hu", at: below } },
   { id: "5-tanstack-start-fullstack", build: "bun run build", server: ["bun", "run", "preview"], shot: { en: "/", hu: "/hu", at: below } },
+  { id: "5-nextjs-fullstack", build: "bun run build", server: ["bun", "run", "preview"], shot: { en: "/", hu: "/hu", at: below } },
 ];
 const only = process.argv.slice(2).filter((a) => !a.startsWith("-"));
+/** The first one. Each demo with a server gets its own. */
 const PORT = 4440;
 
 /** Serves a built folder like a host: clean addresses, then index.html for an app or 404. */
@@ -72,7 +74,7 @@ function serve(dir: string) {
   });
 }
 
-const env = { ...process.env, PATH: `${root}/node_modules/.bin:${process.env.PATH}`, PORT: String(PORT) };
+const env = { ...process.env, PATH: `${root}/node_modules/.bin:${process.env.PATH}`, };
 const todo = demos.filter((d) => !only.length || only.some((o) => d.id.includes(o)));
 if (!process.argv.includes("--built"))
   for (const d of todo.filter((d) => d.build)) {
@@ -89,9 +91,10 @@ const kb = (bytes: number) => Math.round((bytes / 1024) * 10) / 10;
 
 await Promise.all(
   todo.map(async (d) => {
-    const running = d.server ? Bun.spawn(d.server, { cwd: template(d.id), env, stdout: "ignore", stderr: "ignore" }) : undefined;
+    const port = PORT + demos.indexOf(d);
+    const running = d.server ? Bun.spawn(d.server, { cwd: template(d.id), env: { ...env, PORT: String(port) }, stdout: "ignore", stderr: "ignore" }) : undefined;
     const folder = d.dist ? serve(template(d.id, d.dist)) : undefined;
-    const origin = folder ? folder.url.origin : `http://localhost:${PORT}`;
+    const origin = folder ? folder.url.origin : `http://localhost:${port}`;
     try {
       for (let i = 0; running && i < 60 && !(await fetch(origin).catch(() => undefined))?.ok; i++) await Bun.sleep(250);
       // Weight: every script of the first page until the network is quiet, nothing scrolled or clicked.

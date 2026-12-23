@@ -14,14 +14,14 @@ export const hu: Words = {
   },
   broken: { title: "Ez az oldal nem töltődött be", again: "Újrapróbálás" },
   tools: {
-    title: "Lefoglalható gépek | Full-stack React",
+    title: "Lefoglalható gépek | Full-stack TanStack",
     description:
       "Egy kis nyomdaműhely hat gépét lehet napokra kikölcsönözni. Nézd meg, mikor szabadok, válaszd ki a napokat, és foglalj online.",
     heading: "Foglalj gépet napokra",
     lead: "Válassz gépet és napokat, aztán vedd át a műhelyben.",
   },
   tool: {
-    title: (name) => `${name}, napi bérlés | Full-stack React`,
+    title: (name) => `${name}, napi bérlés | Full-stack TanStack`,
     description: (note, price, deposit) => `${note} A napi díj ${price}, a kaució ${deposit}.`,
     price: "Ár",
     perDay: (price) => `${price} naponta`,
@@ -41,7 +41,7 @@ export const hu: Words = {
     send: "Lefoglalás",
   },
   account: {
-    title: "Belépés | Full-stack React",
+    title: "Belépés | Full-stack TanStack",
     description: "Lépj be vagy hozz létre fiókot, és foglalj gépet a nyomdaműhelyben.",
     signIn: "Belépés",
     create: "Új fiók",
@@ -53,7 +53,7 @@ export const hu: Words = {
     isNew: "Még nincs fiókom",
   },
   mine: {
-    title: "Foglalásaim | Full-stack React",
+    title: "Foglalásaim | Full-stack TanStack",
     heading: "Foglalásaim",
     empty: "Még semmit sem foglaltál",
     see: "Nézd meg a gépeket",

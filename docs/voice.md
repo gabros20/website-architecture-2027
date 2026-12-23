@@ -54,7 +54,7 @@ Read the facts of a section, close the English, then write it as you would tell 
 | Is it right for you? | Neked való? |
 | A good fit for / Look elsewhere for | Jó választás / Keress mást |
 | Where React wins | Amiben a React jobb |
-| See all six templates | Mind a hat sablon |
+| See all the templates | Az összes sablon |
 | Copy / Copied | Másolás / Kimásolva |
 | Theme | Téma |
 | Skip to the content | Ugrás a tartalomhoz |
@@ -63,7 +63,7 @@ Read the facts of a section, close the English, then write it as you would tell 
 | template, step (of the ladder) | sablon, fok |
 | sample data, live data | mintaadat, éles adat |
 | Single HTML file | Egyetlen HTML-fájl |
-| Vite + vanilla TypeScript, Astro + vanilla JS, Full-stack React | the same |
+| Vite + vanilla TypeScript, Astro + vanilla JS, Full-stack TanStack, Full-stack Next.js | the same |
 | Astro + React islands, React app | Astro + React-szigetek, React-alkalmazás |
 | print studio, machine | nyomdaműhely, gép |
 | invitation, booklet, sheet, page of a booklet | meghívó, füzet, ív, oldal |

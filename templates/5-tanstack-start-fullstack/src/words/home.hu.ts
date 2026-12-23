@@ -36,7 +36,7 @@ export const home: typeof en = {
   },
   why: {
     heading: "Miért pont ez?",
-    text: "Ugyanezt a nyomdaműhelyt Next.js-szel is megépítettük, és mindkettő átmegy ugyanazokon a foglalási teszteken.",
+    text: "Ugyanezt a nyomdaműhelyt Next.js-szel is megépítettük, és mindkettő átmegy ugyanazokon a foglalási teszteken. Az is sablon, úgyhogy bármelyiket viheted.",
     table: "Ez az alkalmazás és a Next.js",
     list: "A gépek listája",
     ours: "Ez az alkalmazás",
@@ -107,9 +107,9 @@ export const home: typeof en = {
     noList: [
       "Ha a weboldal csak tartalmat mutat. Az Astro jóval kevesebb kódot küld",
       "Ha egy meglévő API-hoz kell felület. A React-alkalmazás egyszerűbb",
-      "Ha a csapat jól ismeri a Next.js-t, és elégedett vele",
+      "Ha a csapat jól ismeri a Next.js-t. Nekik ott a sablon Next.js-es változata",
     ],
-    all: "Mind a hat sablon",
+    all: "Az összes sablon",
     index: "https://website-architecture-2027.vercel.app/hu/",
   },
 };

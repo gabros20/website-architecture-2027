@@ -79,6 +79,6 @@ export default {
   "use.content":
     "Blog, katalógus vagy sok fordítandó szöveg. Az ilyen oldalakat az Astro + vanilla JS építi meg a tartalomból",
   "use.login": "Bármi, amihez be kell jelentkezni",
-  "use.all": "Mind a hat sablon",
+  "use.all": "Az összes sablon",
   "use.allUrl": "https://website-architecture-2027.vercel.app/hu",
 } satisfies Record<keyof typeof en, string>;

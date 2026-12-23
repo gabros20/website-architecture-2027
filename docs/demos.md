@@ -1,8 +1,8 @@
 # Demo pages
 
-**In short:** every template is its own demo. It says what it is, shows what it can do, and proves why this stack was picked. All six use one look, one page order and one set of measurements. An index links them.
+**In short:** every template is its own demo. It says what it is, shows what it can do, and proves why this stack was picked. All seven use one look, one page order and one set of measurements. An index links them.
 
-Status: 23 December 2026. All six and the index are in English and Hungarian, each written on its own ([voice](voice.md)). Done: `0-single-html`, `1-vite-vanilla`, `2-astro-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
+Status: 23 December 2026. All seven and the index are in English and Hungarian, each written on its own ([voice](voice.md)). Done: `0-single-html`, `1-vite-vanilla`, `2-astro-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack`, `5-nextjs-fullstack`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
 
 ## The seven sections
 
@@ -27,7 +27,8 @@ Each answers one question a visitor has. The order is the same everywhere, so tw
 | Astro + vanilla JS | Rich pages that stay light | Effects lab: shaders, a 3D object, a pinned scroll scene. Each has controls, its weight, and a live frame-time graph | The same pages made with Next.js |
 | Astro + React islands | Pay for React only where you use it | A loan planner on a still page. A meter shows React arriving when the planner scrolls into view, and a switch marks the React parts | The same two pages made with Next.js |
 | React app | Every click answers at once | Stock list: sign in, filter, issue, return. A switch makes the server fail, and the change undoes itself | Next.js, and other ways to fetch data |
-| Full-stack React | Accounts, data and pages in one project | Book a press by the day. A live race lets 50 people try for one day, and one gets it | The same app made with Next.js |
+| Full-stack TanStack | Accounts, data and pages in one project | Book a press by the day. A live race lets 50 people try for one day, and one gets it | The same app made with Next.js |
+| Full-stack Next.js | The same, for a team that knows Next.js | The same app, with the path of a Server Action instead of a server function | The same app made with TanStack Start |
 
 ## Smooth scrolling is measured, not claimed
 
@@ -52,7 +53,7 @@ Rules: same behaviour is proven by a test before anything is measured. Runs alte
 
 Every template with data gets one place that decides where data comes from, and one setting that switches it.
 
-| Environment | `4-react-spa` | `5-tanstack-start-fullstack` |
+| Environment | `4-react-spa` | both full-stack templates |
 | --- | --- | --- |
 | Your machine and tests | mock API in the project | Postgres inside the process, seeded |
 | Preview | mock API inside the browser (`VITE_SAMPLE_DATA=true`) or a test server | a throwaway database branch |
@@ -62,7 +63,7 @@ The code that uses the data must not change between them. A test runs the same c
 
 ## The look
 
-- Paperweight's paper colours, type, grid and logo, for all six. One accent each: ink `#181715`, violet `#6838A8`, vermilion `#BC2408`, cobalt `#204ABE`, teal `#006761`, raspberry `#9C2363`. All pass 4.5:1 on the paper colour.
+- Paperweight's paper colours, type, grid and logo, for all seven. One accent each: ink `#181715`, violet `#6838A8`, vermilion `#BC2408`, cobalt `#204ABE`, teal `#006761`, raspberry `#9C2363`, amber `#8A4B00`. All pass 4.5:1 on the paper colour.
 - Titles name the stack. The print studio is only sample content.
 - Photos and 3D objects belong to the Astro demo. The others use drawings, type and a few photos within their weight limit.
 - `bun run new <template> <folder> --blank` starts without the demo content. A test builds every blank copy.
@@ -77,7 +78,7 @@ The code that uses the data must not change between them. A test runs the same c
 
 ## Where they run
 
-Seven Vercel projects from this one repository. Each has its folder as Root Directory and builds only when something in that folder changed (`git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- . || exit 1`). A push to `main` updates them.
+Eight Vercel projects from this one repository. Each has its folder as Root Directory and builds only when something in that folder changed (`git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- . || exit 1`). A push to `main` updates them.
 
 | Project | Folder | Settings |
 | --- | --- | --- |
@@ -88,5 +89,6 @@ Seven Vercel projects from this one repository. Each has its folder as Root Dire
 | `web-templates-astro-react` | `templates/3-astro-react-islands` | `SITE_URL`, `PUBLIC_SAMPLE_DATA=true` |
 | `web-templates-react-app` | `templates/4-react-spa` | `SITE_URL`, `VITE_SAMPLE_DATA=true` |
 | `web-templates-full-stack` | `templates/5-tanstack-start-fullstack` | `SITE_URL`, `BETTER_AUTH_SECRET`, `DATABASE_URL` from a Neon database (free plan, Frankfurt) |
+| `web-templates-nextjs` | `templates/5-nextjs-fullstack` | the same three, with a Neon database of its own |
 
 The addresses are `https://<project>.vercel.app`. The index forwards its short addresses there, see `site/package.json`.

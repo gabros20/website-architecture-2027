@@ -29,7 +29,7 @@ const steps = [
 
 // The repository checks these three figures against bench/nextjs-fullstack/results.json, so they stay here.
 const versus = [
-  ["JavaScript", "106 KB", "185 KB"],
+  ["JavaScript", "106 KB", "186 KB"],
   ["requests", "12", "29"],
 ] as const;
 const saved = { en: "about 79 KB", hu: "nagyjából 79 KB" };
@@ -59,7 +59,7 @@ function Home() {
   return (
     <>
       <section className="page poster">
-        <h1>Full-stack React</h1>
+        <h1>Full-stack TanStack</h1>
         <p className="lead">{t.lead}</p>
         <Figures machines={facts.machines} booked={facts.booked} />
       </section>
@@ -214,7 +214,7 @@ function Home() {
           </div>
         </div>
         <div className="command">
-          <code>bun run new fullstack my-app --blank</code>
+          <code>bun run new tanstack my-app --blank</code>
         </div>
         <p className="small" style={{ marginTop: "var(--space-4)" }}>
           <a href={t.use.index}>{t.use.all}</a>

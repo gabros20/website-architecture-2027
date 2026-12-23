@@ -15,14 +15,14 @@ export const en = {
   },
   broken: { title: "This page didn't load", again: "Try again" },
   tools: {
-    title: "Machines you can book | Full-stack React",
+    title: "Machines you can book | Full-stack TanStack",
     description:
       "A small print studio lends six machines by the day. See which days are free, pick yours and book online.",
     heading: "Book a machine by the day",
     lead: "Pick a machine and your days, then collect it at the studio.",
   },
   tool: {
-    title: (name: string) => `${name}, by the day | Full-stack React`,
+    title: (name: string) => `${name}, by the day | Full-stack TanStack`,
     description: (note: string, price: string, deposit: string) => `${note} ${price} a day, ${deposit} deposit.`,
     price: "Price",
     perDay: (price: string) => `${price} a day`,
@@ -42,7 +42,7 @@ export const en = {
     send: "Reserve",
   },
   account: {
-    title: "Sign in | Full-stack React",
+    title: "Sign in | Full-stack TanStack",
     description: "Sign in or create an account, then book a machine at the print studio.",
     signIn: "Sign in",
     create: "Create an account",
@@ -54,7 +54,7 @@ export const en = {
     isNew: "I'm new here",
   },
   mine: {
-    title: "My reservations | Full-stack React",
+    title: "My reservations | Full-stack TanStack",
     heading: "My reservations",
     empty: "Nothing reserved yet",
     see: "See the machines",

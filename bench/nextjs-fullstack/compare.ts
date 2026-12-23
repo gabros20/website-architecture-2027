@@ -1,7 +1,6 @@
 // bun compare.ts            page weight of both apps, in a browser
 // bun compare.ts --speed    also answers per second, waiting time and memory, on a real Postgres in Docker
 // Both apps have to be built. Runs alternate, so a busy moment hits both. Writes results.json.
-import { chromium } from "@playwright/test";
 import { existsSync } from "node:fs";
 import { availableParallelism, cpus, loadavg } from "node:os";
 import { join } from "node:path";
@@ -9,12 +8,12 @@ import { brotliCompressSync } from "node:zlib";
 
 const here = import.meta.dirname;
 const speed = process.argv.includes("--speed");
-const start = join(here, "../../templates/5-tanstack-start-fullstack");
+const [start, next] = ["5-tanstack-start-fullstack", "5-nextjs-fullstack"].map((id) => join(here, "../../templates", id)) as [string, string];
+const { chromium } = (await import(join(start, "node_modules/@playwright/test/index.mjs"))) as typeof import("@playwright/test");
+// Each on the runtime its template uses on a server: Bun and Node.
 const apps = [
   { name: "TanStack Start", dir: start, port: 4426, serve: [process.execPath, ".output/server/index.mjs"] },
-  { name: "Next.js", dir: here, port: 4406, serve: [process.execPath, "--bun", "node_modules/next/dist/bin/next", "start", "--port", "4406"] },
-  // Most people run Next.js on Node, so its speed counts there too. The pages are the same, so they are weighed once.
-  ...(speed ? [{ name: "Next.js on Node", dir: here, port: 4407, serve: ["node", "node_modules/next/dist/bin/next", "start", "--port", "4407"] }] : []),
+  { name: "Next.js", dir: next, port: 4406, serve: ["node", ".next/standalone/server.js"] },
 ];
 const pages = ["/tools", "/tools/platen-press", "/sign-in"];
 const median = (xs: number[]) => xs.toSorted((a, b) => a - b)[Math.floor(xs.length / 2)]!;
@@ -76,7 +75,7 @@ for (const [i, app] of apps.entries()) {
 // Weight. Every file is compressed by us in the same way, so the servers' own settings do not matter.
 const browser = await chromium.launch({ channel: existsSync(chromium.executablePath()) ? undefined : "chrome" });
 const weight: Record<string, Record<string, object>> = {};
-for (const app of apps.slice(0, 2)) {
+for (const app of apps) {
   weight[app.name] = {};
   for (const path of pages) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
@@ -115,7 +114,7 @@ if (speed) {
   console.log("race:", race);
 }
 await browser.close();
-for (const path of pages) console.log(path, apps.slice(0, 2).map((a) => `${a.name} ${JSON.stringify(weight[a.name]![path])}`).join("\n        "));
+for (const path of pages) console.log(path, apps.map((a) => `${a.name} ${JSON.stringify(weight[a.name]![path])}`).join("\n        "));
 
 let measured: object | undefined;
 if (speed) {

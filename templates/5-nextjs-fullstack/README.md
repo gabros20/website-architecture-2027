@@ -1,0 +1,33 @@
+# Full stack with Next.js
+
+Stone 5 of the [template collection](../../README.md), next to the TanStack Start version. Public pages, accounts and your own data in one project.
+
+```bash
+bun install
+bunx playwright install chromium   # once, for the browser tests
+bun run dev                        # http://localhost:4406, with its own database. No Docker, no account
+```
+
+You need Node 24 beside Bun: Next.js runs on Node, here and on the server.
+
+**Good for** a booking site, a member area, a SaaS, in a team or on a host that works with Next.js.
+**Not for** an app on an API that already exists (`4-react-spa`), or a site without accounts (`2-astro-vanilla`, `3-astro-react-islands`).
+**Every kilobyte counts?** `5-tanstack-start-fullstack` does the same with about 80 KB less JavaScript.
+
+## What is inside
+
+- Next.js with the App Router: pages read the database on the server, changes are Server Actions.
+- Accounts with email and password (Better Auth), with a limit on login tries.
+- Postgres through Drizzle, with migrations. Development and tests use a Postgres inside the process.
+- A catalogue, reservations that cannot be double-booked, and a personal list.
+- A new security code for the scripts of every page, a cross-site check, and no internal error in the browser.
+- English and Hungarian (`/hu`), with `hreflang`, a sitemap in both and no extra package. `AGENTS.md` says how to add or remove one.
+- Sitemap, share tags and a health check.
+- The house design system in light and dark. Replace the brand in `DESIGN.md`.
+- Unit, database and browser tests, accessibility checks, weight limits.
+
+## Put it online
+
+Copy `.env.example` and fill in the three settings. Then Vercel, or your own server with Postgres, HTTPS and daily backups from one file ([deploy/VPS.md](deploy/VPS.md)).
+
+`AGENTS.md` has the folder map, the rules and the commands.

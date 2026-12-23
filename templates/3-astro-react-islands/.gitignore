@@ -6,6 +6,8 @@ dist/
 .wrangler/
 .data/
 .tanstack/
+.next/
+next-env.d.ts
 deploy/backups/
 .env
 .env.*

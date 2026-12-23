@@ -25,14 +25,14 @@ Weights are compressed and measured in our templates.
 | --- | --- | --- |
 | List pages a second (reported, S5) | 637 | 220 |
 | JavaScript in a small app (reported, S6) | 109 KB | 135 KB |
-| JavaScript, our app built twice (measured) | 106 KB | 185 KB |
+| JavaScript, our app built twice (measured) | 106 KB | 186 KB |
 | Requests to open the list page (measured) | 12 | 29 |
 | Hosting | Bun, Node, Vercel, Cloudflare from one build | best on Vercel, elsewhere with extra work |
 | Community | smaller, younger | largest |
 
-S5 and S6 come from one author each. Our own pair is `templates/5-tanstack-start-fullstack` and `bench/nextjs-fullstack`, compared by `bun compare.ts` there. Next.js loads the pages behind visible links in advance, which explains most of its extra requests. Its App Router runs a React of its own, not the one in `package.json`.
+S5 and S6 come from one author each. Our own pair is `templates/5-tanstack-start-fullstack` and `templates/5-nextjs-fullstack`, compared by `bun compare.ts` in `bench/nextjs-fullstack`. Next.js loads the pages behind visible links in advance, which explains most of its extra requests. Its App Router runs a React of its own, not the one in `package.json`.
 
-Speed is not settled. Two trial runs on a busy machine, on Postgres, gave Start at least three times as many answers a second, and Next.js was no faster on Node than on Bun. The runs varied too much to publish a number. We chose Start (D4).
+Speed is not settled. Two trial runs on a busy machine, on Postgres, gave Start at least three times as many answers a second, and Next.js was no faster on Node than on Bun. The runs varied too much to publish a number. We chose Start as the default (D4) and keep a Next.js template beside it (D19).
 
 ## Parts worth knowing
 

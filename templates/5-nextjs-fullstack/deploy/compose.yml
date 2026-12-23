@@ -1,0 +1,69 @@
+# Settings come from deploy/.env: SITE_ADDRESS (the domain), POSTGRES_PASSWORD, BETTER_AUTH_SECRET.
+# Create both secrets with: openssl rand -hex 32
+x-app: &app
+  environment:
+    SITE_URL: https://${SITE_ADDRESS:?Set SITE_ADDRESS to the domain}
+    DATABASE_URL: postgres://toolshed:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/toolshed
+    BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET}
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  web:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment: { SITE_ADDRESS: "${SITE_ADDRESS}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    networks: [front]
+    depends_on: { app: { condition: service_healthy } }
+
+  app:
+    <<: *app
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    networks: [front, back]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  # Runs once for every deploy. The new version starts only after it succeeded.
+  migrate:
+    <<: *app
+    build: { context: .., dockerfile: deploy/Dockerfile, target: build }
+    command: bun run db:migrate
+    networks: [back]
+    depends_on: { db: { condition: service_healthy } }
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: toolshed, POSTGRES_DB: toolshed, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: ["data:/var/lib/postgresql/data"]
+    networks: [back]
+    healthcheck: { test: [CMD, pg_isready, -U, toolshed], interval: 5s, retries: 10 }
+
+  # One dump a day in deploy/backups, named after the weekday, so a week is kept. Copy that folder off the server.
+  # Restore: docker compose exec backup pg_restore -h db -U toolshed -d toolshed --clean --if-exists /backups/Mon.dump
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { PGPASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: ["./backups:/backups"]
+    networks: [back]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    command:
+      - sh
+      - -c
+      - |
+        while :; do
+          pg_dump -h db -U toolshed -Fc toolshed > /backups/new && mv /backups/new "/backups/$$(date +%a).dump"
+          sleep 86400
+        done
+
+networks:
+  front:
+  back: { internal: true } # The database has no way out, and no way in from the internet.
+volumes:
+  caddy:
+  data:

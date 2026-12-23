@@ -2,18 +2,18 @@
 export const en = {
   meta: {
     title: "Web templates",
-    description: "Six ways to start, from a single HTML file to a full-stack app. Open each demo, see what it weighs, and take the smallest one that does the job.",
+    description: "Seven ways to start, from a single HTML file to a full-stack app. Open each demo, see what it weighs, and take the smallest one that does the job.",
   },
   skip: "Skip to the content",
   brand: "Web templates",
   nav: { label: "Page", choose: "Choose", demos: "Demos", compare: "Compare" },
   theme: "Theme",
-  hero: "Six ways to start a website or an app. Take the smallest one that does the job.",
-  stair: "The six templates",
+  hero: "Seven ways to start a website or an app. Take the smallest one that does the job.",
+  stair: "The seven templates",
   choose: {
     title: "Which one do you need?",
     intro: "Switch on what you need today. Whatever you might need next year can wait, since every template has a way up to the next one.",
-    noScript: "This chooser needs JavaScript, so it stays quiet without it. Each of the six demos below says what it's for.",
+    noScript: "This chooser needs JavaScript, so it stays quiet without it. Each of the seven demos below says what it's for.",
     needs: {
       pages: "A few pages",
       packages: "npm packages or heavy 3D",
@@ -28,7 +28,7 @@ export const en = {
       "It builds every page from your content, so page 200 only costs you a text file.",
       "Your pages stay static, and React loads only for the parts that need it.",
       "Everything happens behind the login, and the data comes from an API you already have.",
-      "Pages, accounts and the database live in one project, so a single type error stops all three.",
+      "Pages, accounts and the database live in one project, so a single type error stops all three. There's a second version for teams that work with Next.js.",
     ],
     both: "Take both. The website goes on your main address and the app gets its own, such as app.example.com. That way each one stays as small as it can.",
     and: " and ",
@@ -76,10 +76,16 @@ export const en = {
       show: "Take machines back at the desk. Then make the server fail and watch your click undo itself.",
     },
     "5-tanstack-start-fullstack": {
-      name: "Full-stack React",
+      name: "Full-stack TanStack",
       line: "TanStack Start with accounts and a Postgres database.",
       for: "public pages, accounts and your own data in one project, like a booking site, a member area or a SaaS.",
       show: "Make an account and book a machine. Then let 50 people race for the same day.",
+    },
+    "5-nextjs-fullstack": {
+      name: "Full-stack Next.js",
+      line: "The same app on Next.js, with the same database and tests.",
+      for: "the same job as the TanStack version, when your team knows Next.js or your host is made for it.",
+      show: "Book a machine, then read what you get for the extra JavaScript.",
     },
   },
   twice: {

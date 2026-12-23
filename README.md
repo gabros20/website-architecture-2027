@@ -4,9 +4,9 @@
 
 # Web templates
 
-Six starting points for the web, from one HTML file to a full-stack app. Each folder in [`templates/`](templates/) is complete on its own: copy it, give it to a coding agent, build the product. We improve the templates here, once, and every new project starts from the latest version.
+Seven starting points for the web, from one HTML file to a full-stack app. Each folder in [`templates/`](templates/) is complete on its own: copy it, give it to a coding agent, build the product. We improve the templates here, once, and every new project starts from the latest version.
 
-**See them live:** [website-architecture-2027.vercel.app](https://website-architecture-2027.vercel.app) shows all six and helps to choose one.
+**See them live:** [website-architecture-2027.vercel.app](https://website-architecture-2027.vercel.app) shows all seven and helps to choose one.
 
 ## Pick one
 
@@ -15,6 +15,7 @@ Ask from the top. The first yes decides.
 | Question | Template | Status |
 | --- | --- | --- |
 | Public pages plus a logged-in app with its own data? | [`5-tanstack-start-fullstack`](templates/5-tanstack-start-fullstack/README.md) | ready |
+| The same, for a team or a host that works with Next.js? | [`5-nextjs-fullstack`](templates/5-nextjs-fullstack/README.md) | ready |
 | An app behind a login, talking to an API that exists? | [`4-react-spa`](templates/4-react-spa/README.md) | ready |
 | A website with a few parts that need React? | [`3-astro-react-islands`](templates/3-astro-react-islands/README.md) | ready |
 | Many pages of the same kind, or several languages? | [`2-astro-vanilla`](templates/2-astro-vanilla/README.md) | ready |

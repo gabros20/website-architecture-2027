@@ -1,11 +1,11 @@
 ---
 name: web-templates
-description: Pick, start, grow or migrate a web project with the six ready templates in gabros20/website-architecture-2027 (one HTML file, Vite, Astro, Astro with React, React app, full-stack). Use when starting any website, landing page, report, prototype, dashboard, web app or SaaS; when asked which stack or framework to use; when a project has outgrown its stack or carries one it does not need; or when rebuilding an existing site on a new stack and switching the old one off.
+description: Pick, start, grow or migrate a web project with the seven ready templates in gabros20/website-architecture-2027 (one HTML file, Vite, Astro, Astro with React, React app, full-stack with TanStack Start or Next.js). Use when starting any website, landing page, report, prototype, dashboard, web app or SaaS; when asked which stack or framework to use; when a project has outgrown its stack or carries one it does not need; or when rebuilding an existing site on a new stack and switching the old one off.
 ---
 
 # Web templates
 
-Six starting points, each complete with design system, tests, hosting and instructions for agents. Your job is to pick the lowest one that covers the need, copy it, and let its own `AGENTS.md` take over.
+Seven starting points, each complete with design system, tests, hosting and instructions for agents. Your job is to pick the lowest one that covers the need, copy it, and let its own `AGENTS.md` take over.
 
 ## 1. Pick
 
@@ -14,6 +14,7 @@ Ask from the top. The first yes decides.
 | Question | Template |
 | --- | --- |
 | Public pages plus accounts and its own data? | `5-tanstack-start-fullstack` TanStack Start, Postgres, Better Auth |
+| The same, and the team knows Next.js or the host is made for it? | `5-nextjs-fullstack` Next.js, Postgres, Better Auth |
 | An app behind a login, on an API that exists? | `4-react-spa` React, TanStack Router and Query |
 | A website with a few parts that need React? | `3-astro-react-islands` Astro with React |
 | Many pages of one kind, or several languages? | `2-astro-vanilla` Astro, no framework in the browser |
@@ -22,7 +23,7 @@ Ask from the top. The first yes decides.
 
 - Say the pick and the reason in one sentence, then start. Ask only if two answers lead to different templates.
 - Not reasons to go higher: animation, 3D, page transitions, a contact form, search, dark mode, "we might need it later".
-- A website and an app can be two projects: `2-astro-vanilla` on the main address, `4-react-spa` or `5-tanstack-start-fullstack` on `app.`.
+- A website and an app can be two projects: `2-astro-vanilla` on the main address, `4-react-spa` or a full-stack one on `app.`.
 - The user names another framework, or the project already has one that works: use that. Offer the design system and the checks from a template, not the stack.
 
 ## 2. Start

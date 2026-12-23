@@ -101,10 +101,10 @@ test("every short address leads somewhere, in the language of its page", () => {
   const moved: Record<string, string> = pkg.config.hosting.redirects;
   for (const { lang, base } of LANGUAGES) {
     const links = [...sources[lang]!.matchAll(new RegExp(`href="(${base}/[\\w-]+)"(?! hreflang)`, "g"))].map((m) => m[1]!);
-    expect(new Set(links).size).toBe(6);
+    expect(new Set(links).size).toBe(7);
     for (const link of links) {
       expect(moved[link]).toStartWith("https://");
-      if (lang === "hu") expect(moved[link]).toMatch(/\/hu\/$|\?lang=hu$/);
+      if (lang === "hu") expect(moved[link]).toMatch(/\/hu\/?$|\?lang=hu$/);
     }
   }
 });

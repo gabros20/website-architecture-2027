@@ -35,7 +35,7 @@ export const home = {
   },
   why: {
     heading: "Why this one?",
-    text: "We built the same print studio with Next.js too, and both pass the same booking tests.",
+    text: "We built the same print studio with Next.js too, and both pass the same booking tests. That one is a template as well, so you can take either.",
     table: "This app and Next.js",
     list: "The list of machines",
     ours: "This app",
@@ -106,9 +106,9 @@ export const home = {
     noList: [
       "A website that only shows content. Astro sends far less code",
       "A screen on top of an API you already have. The React app is simpler",
-      "A team that knows Next.js well and is happy with it",
+      "A team that knows Next.js well. The Next.js version of this template is for them",
     ],
-    all: "See all six templates",
+    all: "See all the templates",
     index: "https://website-architecture-2027.vercel.app",
   },
 };

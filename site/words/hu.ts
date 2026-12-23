@@ -4,18 +4,18 @@ import type { Words } from "./en.ts";
 export const hu: Words = {
   meta: {
     title: "Websablonok",
-    description: "Hat kiindulópont, egyetlen HTML-fájltól a full-stack alkalmazásig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.",
+    description: "Hét kiindulópont, egyetlen HTML-fájltól a full-stack alkalmazásig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.",
   },
   skip: "Ugrás a tartalomhoz",
   brand: "Websablonok",
   nav: { label: "Az oldal részei", choose: "Választó", demos: "Demók", compare: "Összevetés" },
   theme: "Téma",
-  hero: "Hatféleképpen vághatsz bele egy weboldalba vagy alkalmazásba. Válaszd a legkisebbet, amelyik még elbírja a feladatot.",
-  stair: "A hat sablon",
+  hero: "Hétféleképpen vághatsz bele egy weboldalba vagy alkalmazásba. Válaszd a legkisebbet, amelyik még elbírja a feladatot.",
+  stair: "A hét sablon",
   choose: {
     title: "Neked melyik kell?",
     intro: "Kapcsold be, amire ma szükséged van. Ami talán jövőre jön elő, az ráér, mert mindegyik sablonról fel lehet lépni a következőre.",
-    noScript: "Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a hat demónál ott van, mire való.",
+    noScript: "Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a hét demónál ott van, mire való.",
     needs: {
       pages: "Néhány oldal",
       packages: "npm-csomagok vagy nehéz 3D",
@@ -30,7 +30,7 @@ export const hu: Words = {
       "Minden oldalt a tartalmadból épít fel, úgyhogy a 200. oldalhoz is elég megírnod egy szövegfájlt.",
       "Az oldalak statikusak maradnak, a React pedig csak azokhoz a részekhez töltődik be, amelyeknek tényleg kell.",
       "Minden a bejelentkezés mögött történik, az adatok pedig egy meglévő API-ból jönnek.",
-      "Az oldalak, a fiókok és az adatbázis egy projektben vannak, úgyhogy egyetlen típushiba mindhármat megállítja.",
+      "Az oldalak, a fiókok és az adatbázis egy projektben vannak, úgyhogy egyetlen típushiba mindhármat megállítja. Ha a csapatod Next.js-ben dolgozik, abból is van változat.",
     ],
     both: "Vidd mindkettőt. A weboldal megy a fő címedre, az alkalmazás pedig sajátot kap, például app.example.com. Így mindkettő olyan kicsi maradhat, amilyen csak lehet.",
     and: " és ",
@@ -77,10 +77,16 @@ export const hu: Words = {
       show: "Vedd vissza a gépeket a pultnál. Aztán rontsd el a szervert, és nézd meg, hogyan vonja vissza magát a kattintásod.",
     },
     "5-tanstack-start-fullstack": {
-      name: "Full-stack React",
+      name: "Full-stack TanStack",
       line: "TanStack Start, fiókokkal és Postgres-adatbázissal.",
       for: "nyilvános oldalak, fiókok és saját adatok kellenek egy projektben, például foglalási oldalhoz, tagi felülethez vagy SaaS-hoz.",
       show: "Regisztrálj, és foglalj le egy gépet. Utána engedj rá 50 embert ugyanarra a napra.",
+    },
+    "5-nextjs-fullstack": {
+      name: "Full-stack Next.js",
+      line: "Ugyanaz az alkalmazás Next.js-szel, ugyanazzal az adatbázissal és tesztekkel.",
+      for: "ugyanaz kell, mint a TanStackes változatnál, de a csapatod a Next.js-t ismeri, vagy a tárhelyedet ahhoz szabták.",
+      show: "Foglalj le egy gépet, aztán nézd meg, mit kapsz a több JavaScriptért.",
     },
   },
   twice: {

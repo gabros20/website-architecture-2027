@@ -14,7 +14,8 @@ const EXPECT: Record<string, { title?: string; lang?: string; here?: true }> = {
   "/astro": { title: "Paperweight" },
   "/astro-react": { title: "Astro + React islands" },
   "/react-app": { title: "React app" },
-  "/full-stack": { title: "Full-stack React" },
+  "/full-stack": { title: "TanStack Start" },
+  "/nextjs": { title: "Next.js" },
   "/en/effects/": { title: "Paperweight" },
   "/en/work/astro/": { title: "Paperweight", lang: "en" },
   "/hu/munkak/astro/": { title: "Paperweight", lang: "hu" },
@@ -26,7 +27,7 @@ const EXPECT: Record<string, { title?: string; lang?: string; here?: true }> = {
 };
 // The Hungarian side of each demo. A demo with ?lang=hu changes its language in the browser, so only the address is checked.
 for (const [from, to] of Object.entries(moved))
-  if (from.startsWith("/hu/") && !from.includes("*") && /\/hu\/$|\?lang=hu$/.test(to))
+  if (from.startsWith("/hu/") && !from.includes("*") && /\/hu\/?$|\?lang=hu$/.test(to))
     EXPECT[from] ??= to.endsWith("?lang=hu") ? {} : { lang: "hu" };
 const NEEDS = ["content-security-policy", "strict-transport-security", "x-content-type-options", "referrer-policy"];
 const missing = Object.keys(moved).filter((from) => !from.includes("*") && !(from in EXPECT) && !Object.keys(EXPECT).some((path) => path.startsWith(`${from}/`)));

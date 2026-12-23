@@ -54,6 +54,9 @@ for (const [page, row] of [
   ['5-tanstack-start-fullstack/src/routes/index.tsx', `"${Math.round(start.js)} KB", "${Math.round(twin.js)} KB"`],
   ['5-tanstack-start-fullstack/src/routes/index.tsx', `"${start.requests}", "${twin.requests}"`],
   ['5-tanstack-start-fullstack/src/routes/index.tsx', `about ${Math.round(twin.js - start.js)} KB`],
+  ['5-nextjs-fullstack/src/app/[lang]/page.tsx', `"${Math.round(twin.js)} KB", "${Math.round(start.js)} KB"`],
+  ['5-nextjs-fullstack/src/app/[lang]/page.tsx', `"${twin.requests}", "${start.requests}"`],
+  ['5-nextjs-fullstack/src/app/[lang]/page.tsx', `about ${Math.round(twin.js - start.js)} KB`],
   ...['mini', 'trpc', 'orpc', 'effect'].map((id) => ['4-react-spa/src/routes/index.tsx', `"${link.kb[id].form} KB"`]),
   ...(['/how-lending-works', '/plan'] as const).map((path) => {
     const [ours, theirs] = ['Astro', 'Next.js'].map((app) => islands.weight[app][path].js);
@@ -73,6 +76,7 @@ const claims: [string, RegExp][] = [
   ['3-astro-react-islands/src/pages/index.astro', /^ *tested\("([^"]+)"\)/gm],
   ['4-react-spa/src/routes/index.tsx', /^ *\["\w+", "([^"]+)"\],?$/gm],
   ['5-tanstack-start-fullstack/src/routes/index.tsx', /^ *\["\w+", "([^"]+)"\],?$/gm],
+  ['5-nextjs-fullstack/src/app/[lang]/page.tsx', /^ *\["\w+", "([^"]+)"\],?$/gm],
 ];
 for (const [page, line] of claims) {
   const dir = join(root, 'templates', page.split('/')[0]!);

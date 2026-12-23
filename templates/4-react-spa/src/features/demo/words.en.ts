@@ -116,7 +116,7 @@ export const en = {
       "A project where the data is yours too. Full-stack React brings the database",
       "A website with a few interactive parts, where Astro with React islands sends less",
     ] as [string, string, string],
-    all: "See all six templates",
+    all: "See all the templates",
     allAt: "https://website-architecture-2027.vercel.app/",
   },
   footer: "The print studio is sample content. Swap in your own words, data and tokens.",

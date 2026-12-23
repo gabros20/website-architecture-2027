@@ -76,6 +76,6 @@ export default {
   "use.content":
     "A blog, a catalogue or lots of text to translate. Astro + vanilla JS builds pages like these from content",
   "use.login": "Anything with a login",
-  "use.all": "See all six templates",
+  "use.all": "See all the templates",
   "use.allUrl": "https://website-architecture-2027.vercel.app",
 };

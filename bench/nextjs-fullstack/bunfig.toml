@@ -1,8 +1,0 @@
-[install]
-exact = true
-# The same three-day wait for new releases as the original.
-minimumReleaseAge = 259200
-
-[fmt]
-printWidth = 120
-ignorePatterns = ["**/kit.css", "**/tokens.css", "*.md", "drizzle", "public", ".next", "next-env.d.ts"]

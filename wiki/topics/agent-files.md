@@ -19,7 +19,7 @@ review: 2027-06-22
 ## What works
 
 - **Say where things are before what to do.** Most wasted steps are searching.
-- **One name for one thing.** The same class names, commands and folders in all six templates.
+- **One name for one thing.** The same class names, commands and folders in all templates.
 - **Give the reason in half a sentence.** Then an agent can judge the case the rule did not foresee.
 - **Two layers of tokens** (S12): raw values, and meanings that point to them. A new brand changes the raw layer.
 - **One file** covers reports, prototypes and small tools (S14). It fits into one read.

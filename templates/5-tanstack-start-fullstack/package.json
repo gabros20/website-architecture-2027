@@ -27,7 +27,7 @@
   },
   "config": {
     "share": {
-      "brand": "Full-stack React",
+      "brand": "Full-stack TanStack",
       "headline": "Accounts, data and pages in one project."
     },
     "port": 4405,
@@ -58,7 +58,6 @@
       ]
     ],
     "budget": {
-      "dist": ".output/public",
       "server": "preview",
       "limits": {
         "html": 10,

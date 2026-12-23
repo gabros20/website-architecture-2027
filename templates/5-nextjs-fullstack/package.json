@@ -1,0 +1,93 @@
+{
+  "name": "full-stack-nextjs",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "dev": "next dev --port 4406",
+    "build": "next build && bun scripts/standalone.ts",
+    "start": "node .next/standalone/server.js",
+    "preview": "bun scripts/preview.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "bun scripts/migrate.ts",
+    "db:seed": "bun scripts/seed.ts",
+    "tokens": "bun scripts/tokens.ts",
+    "share": "bun scripts/share.ts",
+    "generate": "bun run tokens",
+    "generated": "bun scripts/tokens.ts --check",
+    "types": "next typegen && tsc --noEmit",
+    "lint": "bun lint --no-script --max-warnings 0",
+    "format": "bun fmt --no-script",
+    "formatted": "bun fmt --no-script --check",
+    "unit": "bun test src --parallel --conditions react-server",
+    "budget": "bun scripts/budget.ts",
+    "e2e": "playwright test",
+    "check": "bun scripts/ci.ts --check",
+    "ci": "bun scripts/ci.ts"
+  },
+  "config": {
+    "share": {
+      "brand": "Full-stack Next.js",
+      "headline": "Accounts, data and pages in one project."
+    },
+    "port": 4406,
+    "pages": [
+      "/",
+      "/tools",
+      "/tools/cylinder-press",
+      "/sign-in",
+      "/hu",
+      "/hu/tools",
+      "/hu/tools/cylinder-press",
+      "/hu/sign-in"
+    ],
+    "ci": [
+      [
+        "generated",
+        "types",
+        "lint",
+        "formatted",
+        "unit"
+      ],
+      [
+        "build"
+      ],
+      [
+        "budget",
+        "e2e"
+      ]
+    ],
+    "budget": {
+      "server": "preview",
+      "limits": {
+        "html": 25,
+        "css": 8,
+        "js": 195
+      }
+    }
+  },
+  "dependencies": {
+    "better-auth": "1.7.31",
+    "drizzle-orm": "0.45.4",
+    "next": "16.5.3",
+    "postgres": "4.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@electric-sql/pglite": "0.6.3",
+    "@playwright/test": "1.66.0",
+    "@types/bun": "1.5.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "bun": "1.5.0",
+    "drizzle-kit": "0.31.11",
+    "typescript": "7.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

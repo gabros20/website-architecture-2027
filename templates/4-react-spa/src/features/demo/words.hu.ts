@@ -120,7 +120,7 @@ export const hu: DemoWords = {
       "Olyan projekt, ahol az adat is a tiéd. Ahhoz ott a Full-stack React, adatbázissal együtt",
       "Weboldal néhány interaktív résszel, mert az Astro + React-szigetek kevesebbet küld a böngészőnek",
     ],
-    all: "Mind a hat sablon",
+    all: "Az összes sablon",
     allAt: "https://website-architecture-2027.vercel.app/hu/",
   },
   footer: "A nyomdaműhely csak mintatartalom. Írd át a szövegeket, az adatokat és a tokeneket a sajátodra.",

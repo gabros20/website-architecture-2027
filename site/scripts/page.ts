@@ -18,7 +18,8 @@ const OWN: Record<string, { go: string; start: string }> = {
   "2-astro-vanilla": { go: "astro", start: "astro-vanilla" },
   "3-astro-react-islands": { go: "astro-react", start: "react-islands" },
   "4-react-spa": { go: "react-app", start: "react-spa" },
-  "5-tanstack-start-fullstack": { go: "full-stack", start: "fullstack" },
+  "5-tanstack-start-fullstack": { go: "full-stack", start: "tanstack" },
+  "5-nextjs-fullstack": { go: "nextjs", start: "nextjs" },
 };
 
 /** Every language: its words, its address, where its short links start and how it writes numbers. */
