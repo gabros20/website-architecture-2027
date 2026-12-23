@@ -1,12 +1,12 @@
 import { useId, useState, type SubmitEvent } from "react";
-import type { Words } from "../../i18n/en.ts";
+import type { StudioWords } from "../../words/studio.en.ts";
 import { useReady } from "../../lib/ready.ts";
 import { problems, send, usesSampleData, type Problems } from "./reservation.ts";
 
 type State = "ready" | "sending" | "sent" | "failed";
 
 /** Sends the reservation as JSON to PUBLIC_RESERVATIONS_URL. Any backend that answers 2xx will do. */
-export function ReservationForm(props: { tool: string; endpoint: string; words: Words["form"] }) {
+export function ReservationForm(props: { tool: string; endpoint: string; words: StudioWords["form"] }) {
   const { tool, endpoint, words } = props;
   const ready = useReady();
   const [state, setState] = useState<State>("ready");

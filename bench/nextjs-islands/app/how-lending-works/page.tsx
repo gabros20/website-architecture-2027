@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { en } from "../../i18n/en.ts";
+import { en } from "../../words/en.ts";
 
 const w = en.lending;
 export const metadata: Metadata = { title: w.title, description: w.description };

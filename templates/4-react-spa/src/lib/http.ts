@@ -1,6 +1,6 @@
 import type { ZodMiniType } from "zod/mini";
 import { fallback, z } from "./zod.ts";
-import { getLang } from "./words/index.ts";
+import { getLang } from "../words/index.ts";
 
 const base = import.meta.env.VITE_API_URL ?? "";
 

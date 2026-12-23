@@ -1,7 +1,7 @@
 // The two things plain HTML lacks when a site has a few pages:
 //   <!-- include header -->   inserts src/partials/header.html and marks the current page in its links
-//   {{booklet.title}}         a word from src/words/, in the language of the address
-//   <!-- page booklet/index.html -->   the whole file of hu/booklet/index.html: the same page, with Hungarian words
+//   {{about.title}}           a word from src/words/, in the language of the address
+//   <!-- page about/index.html -->   the whole file of hu/about/index.html: the same page, with Hungarian words
 //   <!-- code src/lib/x.ts | export function y -->   quotes code from a file, from that line to the next empty one
 //   canonical, hreflang, share tags, sitemap.xml and robots.txt, from SITE_URL and each page's own title and description
 import { join } from "node:path";
@@ -10,7 +10,7 @@ import { highlight } from "./highlight.ts";
 import { languages, words, type Lang } from "../src/words/index.ts";
 
 const root = join(import.meta.dirname, "..");
-/** hu/booklet/index.html is the page /booklet in the language hu. English has no folder of its own. */
+/** hu/about/index.html is the page /about in the language hu. English has no folder of its own. */
 function read(file: string): { lang: Lang; page: string } {
   const lang = languages.find((l) => l !== "en" && file.startsWith(`${l}/`)) ?? "en";
   const rest = lang === "en" ? file : file.slice(lang.length + 1);
@@ -22,7 +22,7 @@ const prefix = (lang: Lang) => (lang === "en" ? "" : `/${lang}`);
 const address = (lang: Lang, page: string) => (page === "/" ? prefix(lang) || "/" : prefix(lang) + page);
 
 /** Puts the words of one language into a page. */
-export function fill(html: string, lang: Lang, page = "/booklet"): string {
+export function fill(html: string, lang: Lang, page = "/"): string {
   const other = languages[(languages.indexOf(lang) + 1) % languages.length]!;
   const all: Record<string, string> = {
     ...words[lang],
@@ -44,7 +44,7 @@ export function fill(html: string, lang: Lang, page = "/booklet"): string {
 export function pages({ site, files }: { site: string; files: string[] }): Plugin {
   return {
     name: "pages",
-    // In dev, /booklet and /hu answer without a slash at the end, as they do on a host.
+    // In dev, /about and /hu answer without a slash at the end, as they do on a host.
     configureServer(server) {
       server.middlewares.use((request, _response, next) => {
         const [path = "", query] = request.url!.split("?");

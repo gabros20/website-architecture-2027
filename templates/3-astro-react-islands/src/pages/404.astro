@@ -1,6 +1,6 @@
 ---
 // Hosts serve this one file for every wrong address, /hu/ ones too, so it speaks both languages.
-import { href, langs, words } from "../i18n/index.ts";
+import { href, langs, words } from "../words/index.ts";
 import Page from "../layouts/Page.astro";
 
 const { title, description } = words.en.notFound;
@@ -13,9 +13,9 @@ const { title, description } = words.en.notFound;
       const Heading = i ? "h2" : "h1";
       return (
         <div class="page section stack" lang={lang}>
-          <Heading>{w.heading}</Heading>
+          <Heading>{w.title}</Heading>
           <p class="muted">{w.text}</p>
-          <a class="button main" href={href(lang, "/plan")}>
+          <a class="button main" href={href(lang, "/")}>
             {w.action}
           </a>
         </div>

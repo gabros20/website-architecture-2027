@@ -2,8 +2,8 @@
 import { expect, test } from "@playwright/test";
 import { en } from "../../src/features/demo/words.en.ts";
 import { hu } from "../../src/features/demo/words.hu.ts";
-import { en as app } from "../../src/lib/words/en.ts";
-import { hu as appHu } from "../../src/lib/words/hu.ts";
+import { en as app } from "../../src/words/en.ts";
+import { hu as appHu } from "../../src/words/hu.ts";
 import { sentences } from "./english.ts";
 
 test("the same click: one list waits for the server, the other shows it at once", async ({ page }) => {

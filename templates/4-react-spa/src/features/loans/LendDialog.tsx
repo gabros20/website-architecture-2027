@@ -3,7 +3,7 @@ import { useRef, useState, type SubmitEvent } from "react";
 import { z } from "../../lib/zod.ts";
 import { Field } from "../../lib/Field.tsx";
 import { problem } from "../../lib/problem.ts";
-import { useWords } from "../../lib/words/index.ts";
+import { useWords } from "../../words/index.ts";
 import { toolsQuery } from "../tools/api.ts";
 import { useLend } from "./api.ts";
 import { NewLoan } from "./loans.ts";

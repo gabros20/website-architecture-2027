@@ -1,7 +1,7 @@
 // The print studio, the example of this template.
 import { expect } from "@playwright/test";
-import { en } from "../../src/lib/words/en.ts";
-import { hu } from "../../src/lib/words/hu.ts";
+import { en } from "../../src/words/en.ts";
+import { hu } from "../../src/words/hu.ts";
 import { test } from "./api.ts";
 import { sentences } from "./english.ts";
 

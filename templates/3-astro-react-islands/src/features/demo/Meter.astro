@@ -1,6 +1,6 @@
 ---
 // Watches this page: how much JavaScript came, and when React took over the planner. A plain script, no React.
-import { asLang, words } from "../../i18n/index.ts";
+import { asLang, words } from "../../words/index.ts";
 import { en, hu } from "./words.ts";
 
 const lang = asLang(Astro.currentLocale);
@@ -16,7 +16,7 @@ const w = { en, hu }[lang].meter;
 </div>
 
 <script>
-  import { decimal, fill } from "../../i18n/format.ts";
+  import { decimal, fill } from "../../words/format.ts";
 
   const meter = document.querySelector<HTMLElement>(".meter")!;
   const status = meter.querySelector("[role=status]")!;

@@ -4,7 +4,7 @@ import { home } from "../lib/home.ts";
 import { LanguageSwitch } from "../lib/LanguageSwitch.tsx";
 import { Mark } from "../lib/Mark.tsx";
 import { problem } from "../lib/problem.ts";
-import { useWords } from "../lib/words/index.ts";
+import { useWords } from "../words/index.ts";
 import { sessionQuery, signOut } from "../features/session/api.ts";
 
 /** Everything under _signed-in/ needs a login. This only decides what to show: the API checks every request itself. */

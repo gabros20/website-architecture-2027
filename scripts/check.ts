@@ -64,7 +64,7 @@ for (const [page, row] of [
   }),
   ...[vite.lines.plain, vite.lines.react].map((lines) => ['1-vite-vanilla/index.html', `>${lines}</td>`]),
   ...['en', 'hu'].flatMap((lang) =>
-    [['why.jsPlain', vite.js.plain], ['why.jsReact', vite.js.react]].map(([key, kb]) => [`1-vite-vanilla/src/words/${lang}.home.ts`, `"${key}": "${lang === 'hu' ? String(kb).replace('.', ',') : kb} KB"`]),
+    [['why.jsPlain', vite.js.plain], ['why.jsReact', vite.js.react]].map(([key, kb]) => [`1-vite-vanilla/src/words/home.${lang}.ts`, `"${key}": "${lang === 'hu' ? String(kb).replace('.', ',') : kb} KB"`]),
   ),
 ] as [string, string][])
   if (!(await Bun.file(join(root, 'templates', page)).text()).includes(row)) errors.push(`templates/${page} should say ${row}: that is what bench/ measured`);

@@ -2,7 +2,7 @@ import { mutationOptions, QueryClient, useMutation, useMutationState, useQuery }
 import { useEffect, useRef, useState } from "react";
 import { createApi } from "../../../mock/api.ts";
 import { createHttp, type Http } from "../../lib/http.ts";
-import { getLang, number, useLang, type Lang } from "../../lib/words/index.ts";
+import { getLang, number, useLang, type Lang } from "../../words/index.ts";
 import { useDemo } from "./words.ts";
 import { z } from "../../lib/zod.ts";
 import { loansQuery, takeBack } from "../loans/api.ts";

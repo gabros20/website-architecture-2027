@@ -1,3 +1,4 @@
+// The print studio, the example of this template.
 import { expect, test, type Page } from "@playwright/test";
 
 /** Astro removes the ssr attribute from an island when React has taken it over. */
@@ -57,17 +58,6 @@ test("a page without React parts loads no React", async ({ page }) => {
   expect(scripts).toEqual(["/theme.js"]);
 });
 
-test("the browser blocks a script that is not ours", async ({ page }) => {
-  await page.goto("/plan");
-  const ran = await page.evaluate(() => {
-    const script = document.createElement("script");
-    script.textContent = "window.stranger = true";
-    document.body.append(script);
-    return "stranger" in window;
-  });
-  expect(ran).toBe(false);
-});
-
 test("a form sent before React has arrived is not lost, and never ends up in the address", async ({ page }) => {
   await page.route(/\.js(\?|$)/, async (route) => {
     await new Promise((later) => setTimeout(later, 1500));
@@ -80,4 +70,25 @@ test("a form sent before React has arrived is not lost, and never ends up in the
   await expect(page.getByText("Pick the day you want to collect it.")).toBeVisible();
   await expect(page.getByLabel("Name")).toHaveValue("Ada Kern");
   expect(page.url()).not.toContain("ada");
+});
+
+test("the form speaks Hungarian when something is missing", async ({ page }) => {
+  await page.goto("/hu/tools/platen-press");
+  const button = page.getByRole("button", { name: "Foglalás" });
+  await button.scrollIntoViewIfNeeded();
+  await expect(page.locator("astro-island[component-export=ReservationForm]")).not.toHaveAttribute("ssr");
+  await button.click();
+  await expect(page.getByText("Írd be a neved, hogy tudjuk, kinek adjuk oda.")).toBeVisible();
+});
+
+test("one plan for both languages", async ({ page }) => {
+  await page.goto("/plan");
+  const add = page.getByRole("button", { name: "Add Platen press" });
+  await add.scrollIntoViewIfNeeded();
+  await expect(page.locator("astro-island:has(button:has-text('Platen press'))")).not.toHaveAttribute("ssr");
+  await add.click();
+  await expect(page.getByTestId("cost")).toHaveText("€64");
+  await page.goto("/hu/plan");
+  await page.getByTestId("cost").scrollIntoViewIfNeeded();
+  await expect(page.getByTestId("cost")).toHaveText(/^64\s€$/);
 });

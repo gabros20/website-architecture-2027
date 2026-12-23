@@ -1,5 +1,5 @@
 // A kezdőlap szövegei, azé, amelyik a sablont mutatja be.
-import type en from "./en.home.ts";
+import type en from "./home.en.ts";
 
 export default {
   "home.title": "Vite + vanilla TypeScript",

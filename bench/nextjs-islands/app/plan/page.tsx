@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import tools from "../../from-template/tools.json";
-import { en } from "../../i18n/en.ts";
-import { fill, money } from "../../i18n/format.ts";
+import { en } from "../../words/en.ts";
+import { fill, money } from "../../words/format.ts";
 import { AddButton, PlanSummary } from "../client.tsx";
 
 export const metadata: Metadata = {

@@ -1,4 +1,4 @@
-import { day, useWords } from "../../lib/words/index.ts";
+import { day, useWords } from "../../words/index.ts";
 import { stateOf, type Loan, type LoanState } from "./loans.ts";
 
 const tone: Record<LoanState, string> = { out: "", late: "danger", back: "success" };

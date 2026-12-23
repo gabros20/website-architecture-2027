@@ -5,7 +5,7 @@ import { LendDialog } from "../../features/loans/LendDialog.tsx";
 import { dayFromNow, LoanSearch, pick, stateOf } from "../../features/loans/loans.ts";
 import { LoanTable } from "../../features/loans/LoanTable.tsx";
 import { problem } from "../../lib/problem.ts";
-import { useWords, wordsNow } from "../../lib/words/index.ts";
+import { useWords, wordsNow } from "../../words/index.ts";
 import { toolsQuery } from "../../features/tools/api.ts";
 
 export const Route = createFileRoute("/_signed-in/loans")({

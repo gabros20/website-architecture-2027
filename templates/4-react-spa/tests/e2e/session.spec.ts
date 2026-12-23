@@ -1,7 +1,7 @@
 // The login: every project keeps these. home is the page after it.
 import { expect } from "@playwright/test";
 import { home } from "../../src/lib/home.ts";
-import { en } from "../../src/lib/words/en.ts";
+import { en } from "../../src/words/en.ts";
 import { test } from "./api.ts";
 
 test("signing out in one tab empties the others", async ({ page, context }) => {

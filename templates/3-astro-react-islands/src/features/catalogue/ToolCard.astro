@@ -1,9 +1,10 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { asLang, href, textOf, words } from "../../i18n/index.ts";
-import { fill, money } from "../../i18n/format.ts";
+import { asLang, href, words } from "../../words/index.ts";
+import { fill, money } from "../../words/format.ts";
 import { AddButton } from "../plan/AddButton.tsx";
 import Photo from "./Photo.astro";
+import { textOf } from "./text.ts";
 
 interface Props {
   tool: CollectionEntry<"tools">["data"];

@@ -13,8 +13,7 @@ rmSync(copy, { recursive: true, force: true });
 mkdirSync(join(here, "public/photos"), { recursive: true });
 for (const [from, to] of [
   ["src/features/plan", "plan"],
-  ["src/i18n/en.ts", "../i18n/en.ts"],
-  ["src/i18n/format.ts", "../i18n/format.ts"],
+  ...["en.ts", "product.en.ts", "studio.en.ts", "format.ts"].map((file) => [`src/words/${file}`, `../words/${file}`] as const),
   ["src/styles", "."],
   ["src/data/tools.json", "tools.json"],
   ["src/assets/photos", "../public/photos"],

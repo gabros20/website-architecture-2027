@@ -12,7 +12,7 @@ export const Loan = z.object({
 });
 export type Loan = z.infer<typeof Loan>;
 
-// The checks answer with a code. The words for it are in lib/words/.
+// The checks answer with a code. The words for it are in words/.
 export const NewLoan = z.object({
   tool: z.string("tool").check(z.minLength(1, "tool")),
   member: z.string().check(z.trim(), z.minLength(2, "member")),

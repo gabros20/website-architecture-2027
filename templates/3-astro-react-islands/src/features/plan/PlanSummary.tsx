@@ -1,9 +1,9 @@
-import type { Words } from "../../i18n/en.ts";
-import { decimal, money } from "../../i18n/format.ts";
+import type { StudioWords } from "../../words/studio.en.ts";
+import { decimal, money } from "../../words/format.ts";
 import { changeDays, totals, type Item } from "./plan.ts";
 import { changePlan, usePlan } from "./plan-store.ts";
 
-export function PlanSummary({ items, words }: { items: Item[]; words: Words["plan"] }) {
+export function PlanSummary({ items, words }: { items: Item[]; words: StudioWords["plan"] }) {
   const plan = usePlan();
   const sum = totals(plan, items);
   return (

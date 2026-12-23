@@ -1,14 +1,7 @@
-import type { Words } from "./en.ts";
+import type { StudioWords } from "./studio.en.ts";
 
-export const hu: Words = {
-  locale: "hu-HU",
-  decimal: ",",
-  language: "Magyar",
-  brand: "Nyomdaműhely",
-  skip: "Ugrás a tartalomhoz",
-  nav: { label: "Főmenü", plan: "Tervező", lending: "Tudnivalók" },
-  theme: "Téma",
-  footer: "A nyomdaműhely csak mintatartalom. Cseréld le a szövegeket, az adatokat és a tokeneket a sajátodra.",
+export const studio: StudioWords = {
+  pages: { plan: "Tervező", lending: "Tudnivalók" },
   perDay: "{price} naponta",
   add: "Hozzáadás",
   plan: {
@@ -42,14 +35,14 @@ export const hu: Words = {
     },
   },
   planPage: {
-    title: "Kölcsönzés tervezése | Nyomdaműhely",
+    title: "Kölcsönzés tervezése",
     description: "Válaszd ki a gépeket és a napok számát, és nézd meg, mennyibe kerül és mennyit kell majd cipelned.",
     heading: "Mit szeretnél nyomtatni?",
     lead: "Válaszd ki a gépeket, és add meg, hány napra kellenek. Még indulás előtt látod, mennyibe kerül és mennyit nyom.",
     list: "A gépek és a terved",
   },
   lending: {
-    title: "Így működik a kölcsönzés | Nyomdaműhely",
+    title: "Így működik a kölcsönzés",
     description:
       "Foglalj le egy gépet, vedd át reggel tíztől, és az utolsó napon este hatig hozd vissza. A kauciót ekkor visszakapod.",
     heading: "Így működik a kölcsönzés",
@@ -66,17 +59,10 @@ export const hu: Words = {
     action: "Kölcsönzés tervezése",
   },
   tool: {
-    title: "Kölcsönözhető: {name} | Nyomdaműhely",
+    title: "Kölcsönözhető: {name}",
     description: "{note} {price} naponta, {deposit} kaució.",
     price: "Ár",
     deposit: "Kaució",
     weight: "Súly",
-  },
-  notFound: {
-    title: "Nincs ilyen oldal | Nyomdaműhely",
-    description: "Ez a cím nem vezet sehova. Menj vissza a tervezőbe, és keress egy gépet.",
-    heading: "Ide nem nyomtattunk semmit",
-    text: "Vagy elköltözött az oldal, vagy elírás van a címben.",
-    action: "Irány a tervező",
   },
 };

@@ -6,7 +6,7 @@ import { TwoLists } from "../features/demo/TwoLists.tsx";
 import { demoNow, useDemo } from "../features/demo/words.ts";
 import { LanguageSwitch } from "../lib/LanguageSwitch.tsx";
 import { Mark } from "../lib/Mark.tsx";
-import { useLang, useWords } from "../lib/words/index.ts";
+import { useLang, useWords } from "../words/index.ts";
 
 // This page explains the template. A project of your own replaces it. AGENTS.md says how.
 export const Route = createFileRoute("/")({

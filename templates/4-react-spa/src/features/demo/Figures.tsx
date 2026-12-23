@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { number } from "../../lib/words/index.ts";
+import { number } from "../../words/index.ts";
 import { useDemo } from "./words.ts";
 
 /** What this visit cost, from the browser's own records. Empty until the page has loaded. */

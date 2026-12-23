@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useWords, wordsNow } from "../../lib/words/index.ts";
+import { useWords, wordsNow } from "../../words/index.ts";
 
 export const Route = createFileRoute("/_signed-in/")({
   head: () => ({ meta: [{ title: `${wordsNow().start} | ${wordsNow().title}` }] }),

@@ -1,5 +1,5 @@
 {
-  "name": "print-studio-site",
+  "name": "content-site",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.5.0",

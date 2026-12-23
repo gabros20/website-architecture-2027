@@ -1,29 +1,14 @@
 ---
-import { asLang, href } from "../i18n/index.ts";
 import Page from "../layouts/Page.astro";
+import { asLang, words } from "../words/index.ts";
 
 // Your first page. src/pages/hu/index.astro shows it in Hungarian.
-const en = {
-  title: "Your new project",
-  description: "One sentence that says what this site is for and who it is for. Search engines show it.",
-  lead: "Say in one sentence what a visitor can do here.",
-  action: "Plan a loan",
-};
-const hu: typeof en = {
-  title: "Az új projekted",
-  description: "Egy mondat arról, mire való az oldal és kinek szól. A keresők ezt mutatják.",
-  lead: "Írd le egy mondatban, mit csinálhat itt a látogató.",
-  action: "Kölcsönzés tervezése",
-};
-
-const lang = asLang(Astro.currentLocale);
-const w = { en, hu }[lang];
+const w = words[asLang(Astro.currentLocale)].home;
 ---
 
 <Page title={w.title} description={w.description}>
   <div class="page section stack">
     <h1>{w.title}</h1>
     <p class="muted">{w.lead}</p>
-    <a class="button main" href={href(lang, "/plan")}>{w.action}</a>
   </div>
 </Page>

@@ -1,3 +1,4 @@
+// The booklet planner, the example of this template.
 import { expect, test, type Page } from "@playwright/test";
 
 /** Moves a slider the way a person does with the keyboard, but in one step. */
@@ -59,23 +60,15 @@ test("a page without the planner does not load it", async ({ page }) => {
   expect(scripts.some((url) => url.includes("site-booklet"))).toBe(false);
 });
 
-test("remembers the theme", async ({ page }) => {
-  await page.goto("/booklet");
-  await page.getByRole("button", { name: "Theme" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.goto("/how-to-fold");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-});
-
-test("the browser blocks a script that is not ours", async ({ page }) => {
-  await page.goto("/booklet");
-  const ran = await page.evaluate(() => {
-    const script = document.createElement("script");
-    script.textContent = "window.stranger = true";
-    document.body.append(script);
-    return "stranger" in window;
-  });
-  expect(ran).toBe(false);
+test("the Hungarian planner speaks Hungarian while you use it", async ({ page }) => {
+  await page.goto("/hu/booklet");
+  await page.getByRole("slider", { name: /^Oldalszám/ }).fill("22");
+  await expect(page.getByRole("img", { name: "1. ív eleje: üres és 1" })).toBeVisible();
+  await page.getByRole("slider", { name: /^Lapozás/ }).fill("3");
+  await expect(page.locator("[data-show=spread]")).toHaveText("6. és 7. oldal");
+  await expect(page.getByRole("button", { name: "2. ív" })).toBeVisible();
+  const planner = await page.locator("site-booklet").evaluate((el) => el.innerHTML);
+  expect(planner).not.toMatch(/>[^<]*\b(Sheet|Pages|empty|cover)\b|="(Sheet|Pages|The) /);
 });
 
 test.describe("without JavaScript", () => {

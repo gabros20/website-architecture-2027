@@ -1,0 +1,48 @@
+/* The print studio, the example of this template. */
+.photo {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(8.5rem, 40vw, 15rem), 1fr));
+  gap: var(--space-8) var(--space-4);
+}
+.plan {
+  display: grid;
+  gap: var(--space-8);
+  align-items: start;
+}
+.tool {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: var(--space-2);
+}
+.tool .cluster {
+  align-self: end;
+  padding-top: var(--space-2);
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-6);
+}
+.facts dt {
+  color: var(--color-text-muted);
+}
+.facts dd {
+  margin: 0;
+}
+.sum dd {
+  text-align: end;
+}
+@media (min-width: 64rem) {
+  .plan {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+  }
+  .sum {
+    position: sticky;
+    top: var(--space-4);
+  }
+}

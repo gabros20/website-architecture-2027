@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "toolshed-desk",
+      "name": "react-app",
       "dependencies": {
         "@tanstack/react-query": "5.108.9",
         "@tanstack/react-router": "1.171.0",

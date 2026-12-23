@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import type { MouseEvent } from "react";
-import { remember, setLang, useLang } from "./words/index.ts";
+import { remember, setLang, useLang } from "../words/index.ts";
 
 /** A link to the same page in the other language, named in that language. */
 export function LanguageSwitch() {

@@ -6,16 +6,19 @@ A small site written in HTML, built by Vite, with TypeScript only where somethin
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `booklet/`, `how-to-fold/`, `404.html` | The pages. A folder with an `index.html` is a new address |
-| `src/words/` | Every word a visitor can read: `en.ts` and `hu.ts`, the start page in `*.home.ts` |
-| `hu/` | One line per page: `<!-- page booklet/index.html -->`, the same page with Hungarian words |
+| `index.html`, `404.html` | The pages. A folder with an `index.html` is a new address: `about/index.html` is `/about` |
+| `src/words/` | Every word a visitor can read, one file per language. `product.*.ts` has the name of your product: change it first. `home.*.ts` is the start page |
+| `hu/` | One line per page: `<!-- page about/index.html -->`, the same page with Hungarian words |
 | `src/partials/` | Shared parts: `<!-- include header -->` |
 | `src/elements/site-*.ts` | Custom elements, named after their file. A new file is enough: each loads only on pages that contain its tag |
 | `src/lib/` | Plain functions with their tests beside them. No DOM |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this site only) |
+| `scripts/address.ts` | The public address: `SITE_URL`, or the one Vercel gives |
 | `scripts/pages.ts` | Words, partials, quoted code (`<!-- code file \| first line -->`), hreflang and share tags, sitemap and robots. `highlight.ts` colours the quoted code |
 | `tests/e2e/` | Browser tests. `pages.spec.ts` checks every page in `package.json` → `config.pages` |
 | `DESIGN.md` | Every design value. See the `brand` skill |
+
+The booklet planner is the example: its two pages, `site-booklet.ts`, `lib/booklet.ts`, `words/studio.*.ts`, `studio.css` and `studio.spec.ts`. The start page explains the template. A project made with `--blank` has neither. <!-- example -->
 
 ## Rules
 
@@ -24,7 +27,7 @@ A small site written in HTML, built by Vite, with TypeScript only where somethin
 3. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`.
 4. No inline `<script>` and no `onclick`: the security policy blocks both.
 5. A heavy library (Three.js, a chart) loads with `import()` inside its element, when it scrolls into view.
-6. No words in the HTML or in an element. A page says `{{booklet.title}}`; an element reads a `data-` attribute that the page filled. Put each word in both languages (`docs/voice.md` of the collection says how they sound).
+6. No words in the HTML or in an element. A page says `{{about.title}}`; an element reads a `data-` attribute that the page filled. Put each word in both languages (`docs/voice.md` of the collection says how they sound).
 7. Never edit generated files: `tokens.css`, `vercel.json`, `wrangler.jsonc`, `public/_headers`, `deploy/Caddyfile`.
 
 ## Commands
@@ -39,20 +42,28 @@ A small site written in HTML, built by Vite, with TypeScript only where somethin
 | `bun run share` | Redraws the share image |
 | `bun run generate` | After changing `DESIGN.md` or `config.hosting` |
 
-## Start without the explaining page
-
-`index.html` explains the template. `bun run new vite-vanilla <folder> --blank` in the collection leaves it out. By hand: delete `src/elements/site-figures.ts`, `src/styles/explain.css` and `tests/e2e/demo.spec.ts`, remove the import from `src/styles/index.css`, and write your own `index.html`.
-
 ## A new page
 
-1. Create `name/index.html` from an existing page, with its words in `src/words/en.ts` and `hu.ts`. Title and description are required: the build stops without them.
+1. Create `name/index.html` from an existing page, with its words in `src/words/en.ts` and `hu.ts`, or in files of its own like `home.*.ts`. Title and description are required: the build stops without them.
 2. Create `hu/name/index.html` with one line, `<!-- page name/index.html -->`.
 3. Add both addresses to `config.pages` in `package.json`, and a link `{{at}}/name` in `src/partials/header.html` if it belongs there.
 4. `bun run ci`.
 
+## Something from another site
+
+The security policy allows only your own address. List the other one in `package.json` → `config.hosting.csp`, then `bun run generate`:
+
+| What | Entries |
+| --- | --- |
+| A form service, an API | `connect-src`, and `form-action` when the form also works without JavaScript |
+| Analytics, a tag manager, a chat bubble | `script-src` and `connect-src`, often `img-src` and `frame-src` too |
+| A video, a map, a booking calendar | `frame-src` |
+
+`"connect-src": "https://api.example.com"` is enough, your own address is always allowed. If the key is there already, add to it. Whatever is still blocked shows in the console of the browser. Test it with `bun run build && bun run preview`, the dev server has no policy.
+
 ## Add or remove a language
 
-To add one, write `src/words/<lang>.ts` like `hu.ts`, list it in `src/words/index.ts`, and copy the `hu/` folder to `<lang>/`. The header has one link, to the next language in that list, so a third language needs a second link there. To remove Hungarian, delete `hu/`, `hu*.ts`, its entry in the list, the switch link in `src/partials/header.html` and `index.html`, `<site-lost>` with its file, and `tests/e2e/languages.spec.ts`.
+To add one, write `src/words/<lang>.ts` like `hu.ts`, list it in `src/words/index.ts`, and copy the `hu/` folder to `<lang>/`. The header has one link, to the next language in that list, so a third language needs a second link there. To remove Hungarian, delete `hu/`, the `*hu.ts` files, its entry in the list, the switch link in `src/partials/header.html` and `index.html`, `<site-lost>` with its file, and `tests/e2e/languages.spec.ts`.
 
 **Skills:** `brand`, `ship`, `climb` in `.agents/skills/`.
 **Outgrown?** Copying the same page a fifth time, lots of translated text, or content other people edit: use `climb` to go to `2-astro-vanilla`.

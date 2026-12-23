@@ -1,9 +1,20 @@
-import { getCollection } from "astro:content";
+import { getCollection } from "astro:content"; // example
 import type { APIRoute } from "astro";
-import { href, langs } from "../i18n/index.ts";
+import { href, langs } from "../words/index.ts";
+
+/** The pages in this folder. The other languages, the 404 and pages with a [parameter] are not one address each. */
+const pages = Object.keys(import.meta.glob("./**/*.astro"))
+  .map((file) => file.slice(1).replace(/(\/index)?\.astro$/, "") || "/")
+  .filter(
+    (path) => path !== "/404" && !path.includes("[") && !langs.some((lang) => `${path}/`.startsWith(`/${lang}/`)),
+  );
+
+/** The pages with a [parameter]: one line for each collection. A test fails when one is missing. */
+const entries: Promise<string[]>[] = [];
+entries.push(getCollection("tools").then((tools) => tools.map(({ id }) => `/tools/${id}`))); // example
 
 export const GET: APIRoute = async ({ site }) => {
-  const paths = ["/", "/plan", "/how-lending-works", ...(await getCollection("tools")).map(({ id }) => `/tools/${id}`)];
+  const paths = [...pages, ...(await Promise.all(entries)).flat()];
   const address = (lang: (typeof langs)[number], path: string) => new URL(href(lang, path), site).href;
   // Each page once per language, and each entry names all of them.
   const urls = paths

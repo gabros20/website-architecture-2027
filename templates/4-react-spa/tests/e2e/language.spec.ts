@@ -1,8 +1,8 @@
 // Two languages at one address: ?lang=, then the remembered choice, then English.
 import { expect } from "@playwright/test";
 import { home } from "../../src/lib/home.ts";
-import { en } from "../../src/lib/words/en.ts";
-import { hu } from "../../src/lib/words/hu.ts";
+import { en } from "../../src/words/en.ts";
+import { hu } from "../../src/words/hu.ts";
 import { test } from "./api.ts";
 import { sentences } from "./english.ts";
 

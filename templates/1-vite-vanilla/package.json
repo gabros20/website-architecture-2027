@@ -1,5 +1,5 @@
 {
-  "name": "print-studio-pages",
+  "name": "static-pages",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.5.0",

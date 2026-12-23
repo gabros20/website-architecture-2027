@@ -1,8 +1,9 @@
 // Both languages: the right lang, a switch that leads to the same page, and no English left on the Hungarian one.
 import { expect, test } from "@playwright/test";
 import pkg from "../../package.json" with { type: "json" };
-import tools from "../../src/data/tools.json" with { type: "json" };
-import { en } from "../../src/i18n/en.ts";
+import tools from "../../src/data/tools.json" with { type: "json" }; // example
+import { en } from "../../src/words/en.ts";
+import { hu } from "../../src/words/hu.ts";
 
 const pages = pkg.config.pages.filter((path) => !/^\/hu(\/|$)/.test(path));
 const hungarian = (path: string) => (path === "/" ? "/hu" : `/hu${path}`);
@@ -14,7 +15,8 @@ function sentences(words: object): string[] {
     return value.includes(" ") && !value.includes("{") ? [value] : [];
   });
 }
-const english = [...sentences(en), ...tools.flatMap((tool) => [tool.name, tool.note])];
+const english = sentences(en);
+english.push(...tools.flatMap((tool) => [tool.name, tool.note])); // example
 
 for (const path of pages)
   test(`${path} is there in both languages, and the switch keeps the page`, async ({ page }) => {
@@ -44,28 +46,7 @@ for (const path of pages)
     expect(english.filter((text) => heard.includes(text))).toEqual([]);
   });
 
-test("the form speaks Hungarian when something is missing", async ({ page }) => {
-  await page.goto("/hu/tools/platen-press");
-  const button = page.getByRole("button", { name: "Foglalás" });
-  await button.scrollIntoViewIfNeeded();
-  await expect(page.locator("astro-island[component-export=ReservationForm]")).not.toHaveAttribute("ssr");
-  await button.click();
-  await expect(page.getByText("Írd be a neved, hogy tudjuk, kinek adjuk oda.")).toBeVisible();
-});
-
-test("one plan for both languages", async ({ page }) => {
-  await page.goto("/plan");
-  const add = page.getByRole("button", { name: "Add Platen press" });
-  await add.scrollIntoViewIfNeeded();
-  await expect(page.locator("astro-island:has(button:has-text('Platen press'))")).not.toHaveAttribute("ssr");
-  await add.click();
-  await expect(page.getByTestId("cost")).toHaveText("€64");
-  await page.goto("/hu/plan");
-  await page.getByTestId("cost").scrollIntoViewIfNeeded();
-  await expect(page.getByTestId("cost")).toHaveText(/^64\s€$/);
-});
-
 test("a wrong Hungarian address gets help in Hungarian", async ({ page }) => {
   await page.goto("/hu/nincs-ilyen");
-  await expect(page.locator("main [lang=hu]").getByRole("link", { name: "Irány a tervező" })).toBeVisible();
+  await expect(page.locator("main [lang=hu]").getByRole("link", { name: hu.notFound.action })).toBeVisible();
 });

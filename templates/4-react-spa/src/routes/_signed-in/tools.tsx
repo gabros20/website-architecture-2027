@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { euros, number, useWords, wordsNow } from "../../lib/words/index.ts";
+import { euros, number, useWords, wordsNow } from "../../words/index.ts";
 import { toolsQuery } from "../../features/tools/api.ts";
 
 export const Route = createFileRoute("/_signed-in/tools")({

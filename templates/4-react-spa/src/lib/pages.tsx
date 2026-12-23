@@ -3,7 +3,7 @@ import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-route
 import { home } from "./home.ts";
 import { LanguageSwitch } from "./LanguageSwitch.tsx";
 import { problem } from "./problem.ts";
-import { useWords } from "./words/index.ts";
+import { useWords } from "../words/index.ts";
 
 export function MissingPage() {
   const words = useWords();

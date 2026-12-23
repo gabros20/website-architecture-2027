@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "toolshed",
+      "name": "content-site",
       "dependencies": {
         "@astrojs/react": "7.1.10",
         "astro": "7.5.2",

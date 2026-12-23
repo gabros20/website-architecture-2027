@@ -3,7 +3,7 @@
 // --blank leaves out the example: its files (`demo` in templates.json), its addresses, and what is marked `example` inside
 // other files. An empty first page comes from shared/blank/.
 import { existsSync, mkdirSync, readdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { named, root, templates } from './lib.ts';
 
 const args = process.argv.slice(2);
@@ -44,26 +44,38 @@ if (blank) {
     await Bun.write(to, text);
   }
   // One line that ends with the mark, or everything between a start and an end.
-  for (const f of new Bun.Glob('**/*.{ts,tsx,css,md}').scanSync({ cwd: target, dot: true })) {
+  for (const f of new Bun.Glob('**/{*.{ts,tsx,astro,css,md},.env.example}').scanSync({ cwd: target, dot: true })) {
     const text = await Bun.file(join(target, f)).text();
     const rest = text
       .replace(/^.*\bexample:start\b.*\n[^]*?^.*\bexample:end\b.*\n/gm, '')
       .replace(/^.*(?:\/\/ example|\/\* example \*\/|<!-- example -->)\n/gm, '');
     if (rest !== text) await Bun.write(join(target, f), rest);
   }
-  // A script that runs a file of the demo has nothing left to run, and no check opens a page of the demo.
-  const pkgFile = join(target, 'package.json');
-  if (existsSync(pkgFile)) {
-    const pkg = await Bun.file(pkgFile).json();
-    const gone = Object.keys(pkg.scripts ?? {}).filter((k) => t.demo!.some((d) => `${pkg.scripts[k]} `.includes(` ${d}/`) || `${pkg.scripts[k]} `.includes(` ${d} `)));
-    for (const k of gone) delete pkg.scripts[k];
-    const pages = (pkg.config?.pages ?? []) as string[];
-    const left = pages.filter((p) => !t.demoPages?.some((d) => p.replace(/^\/[a-z]{2}(?=\/)/, '').startsWith(d)));
-    if (pages.length) pkg.config.pages = left;
-    if (gone.length || left.length < pages.length) await Bun.write(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
+  // Our picture and our words must not stand for your project when somebody shares a link.
+  for (const picture of ['share.png', 'share.hu.png'].map((f) => join(target, 'public', f)))
+    if (existsSync(picture)) await Bun.write(picture, Bun.file(join(root, 'shared/blank/share.png')));
+}
+const pkgFile = join(target, 'package.json');
+if (existsSync(pkgFile)) {
+  const pkg = await Bun.file(pkgFile).json();
+  // The project is called after its folder, also on the hosts that read the name.
+  const words = basename(target).toLowerCase().match(/[a-z0-9]+/g) ?? [t.id];
+  const name = pkg.name = words.join('-').slice(0, 60);
+  for (const f of ['bun.lock', 'wrangler.jsonc']) {
+    const file = Bun.file(join(target, f));
+    // The first name in either file is the project's own.
+    if (await file.exists()) await Bun.write(file, (await file.text()).replace(/"name": "[^"]*"/, `"name": "${name}"`));
   }
+  if (blank) {
+    if (pkg.config?.share) pkg.config.share = { brand: words.join(' ').replace(/^./, (c) => c.toUpperCase()), headline: 'Say what it does.' };
+    // A script that runs a file of the demo has nothing left to run, and no check opens a page of the demo.
+    for (const [k, script] of Object.entries<string>(pkg.scripts ?? {}))
+      if (t.demo!.some((d) => `${script} `.includes(` ${d}/`) || `${script} `.includes(` ${d} `))) delete pkg.scripts[k];
+    if (pkg.config?.pages) pkg.config.pages = pkg.config.pages.filter((p: string) => !t.demoPages?.some((d) => p.replace(/^\/[a-z]{2}(?=\/)/, '').startsWith(d)));
+  }
+  await Bun.write(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
   // The security policy of a single-file page allows its script by hash, so it follows the new script.
-  if (existsSync(join(target, 'scripts/hosting.ts'))) Bun.spawnSync([process.execPath, 'scripts/hosting.ts'], { cwd: target });
+  if (blank && existsSync(join(target, 'scripts/hosting.ts'))) Bun.spawnSync([process.execPath, 'scripts/hosting.ts'], { cwd: target });
 }
 const commit = Bun.spawnSync(['git', 'rev-parse', '--short', 'HEAD'], { cwd: root }).stdout.toString().trim();
 // The template's README links back to this repo with a relative path, which a copy no longer has.

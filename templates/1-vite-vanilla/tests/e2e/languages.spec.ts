@@ -1,14 +1,14 @@
 // Both languages of every page: they open, say which language they are, lead to each other, and no English word
 // of src/words/ is left on a Hungarian page.
 import { expect, test, type Page } from "@playwright/test";
+import pkg from "../../package.json" with { type: "json" };
 import en from "../../src/words/en.ts";
 import hu from "../../src/words/hu.ts";
 
-const pages = [
-  ["/", "/hu"],
-  ["/booklet", "/hu/booklet"],
-  ["/how-to-fold", "/hu/how-to-fold"],
-] as const;
+/** [English, Hungarian] for every page in package.json → config.pages. */
+const pages = pkg.config.pages
+  .filter((path) => !/^\/hu(\/|$)/.test(path))
+  .map((path) => [path, path === "/" ? "/hu" : `/hu${path}`] as const);
 
 /** Everything a person can read or hear: text outside quoted code and test names, labels, title, description. */
 const heard = (page: Page) =>
@@ -58,16 +58,6 @@ for (const [, path] of pages)
     );
     expect(left).toEqual([]);
   });
-
-test("the Hungarian planner speaks Hungarian while you use it", async ({ page }) => {
-  await page.goto("/hu/booklet");
-  await page.getByRole("slider", { name: /^Oldalszám/ }).fill("22");
-  await expect(page.getByRole("img", { name: "1. ív eleje: üres és 1" })).toBeVisible();
-  await page.getByRole("slider", { name: /^Lapozás/ }).fill("3");
-  await expect(page.locator("[data-show=spread]")).toHaveText("6. és 7. oldal");
-  await expect(page.getByRole("button", { name: "2. ív" })).toBeVisible();
-  expect((await heard(page)).filter((text) => /\b(Sheet|Pages|empty|cover)\b/.test(text))).toEqual([]);
-});
 
 test("a wrong address under /hu/ gets the Hungarian page", async ({ page }) => {
   await page.goto("/hu/nincs-ilyen");

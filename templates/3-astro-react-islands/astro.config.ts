@@ -1,8 +1,17 @@
 import react from "@astrojs/react";
 import { defineConfig } from "astro/config";
+import pkg from "./package.json" with { type: "json" };
+import { address } from "./scripts/address.ts";
+
+// Other sites that may send scripts or styles are listed once, in package.json → config.hosting.csp.
+const allowed: Record<string, string | undefined> = pkg.config.hosting.csp;
+const sources = (name: string) => [
+  "'self'",
+  ...(allowed[name] ?? "").split(" ").filter((source) => source && source !== "'unsafe-inline'"),
+];
 
 export default defineConfig({
-  site: process.env.SITE_URL ?? "https://print-studio.example",
+  site: address(),
   trailingSlash: "never",
   build: { format: "file" },
   integrations: [react()],
@@ -12,7 +21,8 @@ export default defineConfig({
   // inline scripts, and this stricter one wins, because a browser applies both.
   security: {
     csp: {
-      styleDirective: { resources: ["'self'", { resource: "'unsafe-inline'", kind: "attribute" }] },
+      scriptDirective: { resources: sources("script-src") },
+      styleDirective: { resources: [...sources("style-src"), { resource: "'unsafe-inline'", kind: "attribute" }] },
     },
   },
 });

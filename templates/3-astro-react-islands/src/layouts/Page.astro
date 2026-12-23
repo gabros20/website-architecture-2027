@@ -1,5 +1,5 @@
 ---
-import { asLang, href, langs, words } from "../i18n/index.ts";
+import { asLang, href, langs, words } from "../words/index.ts";
 import Mark from "./Mark.astro";
 import "../styles/index.css";
 
@@ -21,10 +21,13 @@ const address = (to: typeof lang) => new URL(href(to, page), Astro.site).href;
 const url = address(lang);
 const share = new URL("/share.png", Astro.site).href;
 const others = langs.filter((other) => other !== lang);
-const links = [
-  [href(lang, "/plan"), w.nav.plan],
-  [href(lang, "/how-lending-works"), w.nav.lending],
-] as const;
+// The start page says what the site is, so its title stands alone.
+const full = page === "/" ? title : `${title} | ${w.brand}`;
+/** [address, words] for every link in the header. */
+const links: [string, string][] = [
+  [href(lang, "/plan"), w.pages.plan], // example
+  [href(lang, "/how-lending-works"), w.pages.lending], // example
+];
 ---
 
 <!doctype html>
@@ -32,7 +35,7 @@ const links = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{full}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <script is:inline src="/theme.js"></script>
@@ -60,7 +63,7 @@ const links = [
     <a class="skip" href="#main">{w.skip}</a>
     <header class="page bar">
       <a class="brand" href={href(lang, "/")}><Mark />{brand}</a>
-      <nav aria-label={w.nav.label}>
+      <nav aria-label={w.nav}>
         {links.map(([to, text]) => <a href={to} aria-current={to === path ? "page" : undefined}>{text}</a>)}
       </nav>
       {

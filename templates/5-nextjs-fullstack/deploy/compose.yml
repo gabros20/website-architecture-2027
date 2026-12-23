@@ -31,7 +31,7 @@ services:
     restart: unless-stopped
     environment:
       SITE_URL: https://${SITE_ADDRESS:?Set SITE_ADDRESS to the domain}
-      DATABASE_URL: &database postgres://toolshed:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/toolshed
+      DATABASE_URL: &database postgres://app:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/app
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET}
       MAIL_KEY: ${MAIL_KEY:-}
       MAIL_FROM: ${MAIL_FROM:-}
@@ -54,23 +54,23 @@ services:
     depends_on: { db: { condition: service_healthy } }
 
   # The administrator has no password, so it can only be reached from inside this container:
-  # docker compose -f deploy/compose.yml exec db psql -U postgres toolshed
+  # docker compose -f deploy/compose.yml exec db psql -U postgres app
   db:
     <<: *locked
     image: postgres:17-alpine
     restart: unless-stopped
-    environment: { POSTGRES_DB: toolshed, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    environment: { POSTGRES_DB: app, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
     configs: [{ source: roles, target: /docker-entrypoint-initdb.d/roles.sql }]
     volumes: ["data:/var/lib/postgresql/data"]
     networks: [back]
     # Asked over the network: during its very first start Postgres answers only inside the container.
-    healthcheck: { test: [CMD, pg_isready, -h, 127.0.0.1, -U, toolshed], interval: 5s, retries: 12 }
+    healthcheck: { test: [CMD, pg_isready, -h, 127.0.0.1, -U, app], interval: 5s, retries: 12 }
 
   # One dump a day, named after the weekday, so a week is kept. Copy them off the server:
   #   docker compose -f deploy/compose.yml cp backup:/backups deploy/
   # Restore one:
   #   docker compose -f deploy/compose.yml exec backup \
-  #     pg_restore -h db -U toolshed -d toolshed --clean --if-exists --single-transaction /backups/Mon.dump
+  #     pg_restore -h db -U app -d app --clean --if-exists --single-transaction /backups/Mon.dump
   backup:
     <<: *locked
     image: postgres:17-alpine
@@ -86,7 +86,7 @@ services:
       - |
         umask 077
         while :; do
-          pg_dump -h db -U toolshed -Fc toolshed > /backups/new && mv /backups/new "/backups/$$(date +%a).dump"
+          pg_dump -h db -U app -Fc app > /backups/new && mv /backups/new "/backups/$$(date +%a).dump"
           sleep 86400
         done
 
@@ -103,6 +103,6 @@ configs:
   roles:
     content: |
       \getenv password POSTGRES_PASSWORD
-      create role toolshed login password :'password';
-      alter database toolshed owner to toolshed;
+      create role app login password :'password';
+      alter database app owner to app;
       alter role postgres password null;

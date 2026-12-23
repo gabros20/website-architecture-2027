@@ -5,7 +5,7 @@ import { sessionEnded, whenSessionChanges } from "./features/session/api.ts";
 import { HttpError } from "./lib/http.ts";
 import { ErrorPage, MissingPage, WaitingPage } from "./lib/pages.tsx";
 import { routeTree } from "./routeTree.gen.ts";
-import { setLang, startLang } from "./lib/words/index.ts";
+import { setLang, startLang } from "./words/index.ts";
 import "./styles/index.css";
 
 // Read before the router: it takes ?lang= out of the address.

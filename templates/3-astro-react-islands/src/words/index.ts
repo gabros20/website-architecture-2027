@@ -9,11 +9,5 @@ export const langs = Object.keys(words) as Lang[];
 /** Astro.currentLocale as a language we have words for. */
 export const asLang = (locale: string | undefined): Lang => langs.find((lang) => lang === locale) ?? "en";
 
-/** The address of a page in one language: href("hu", "/plan") is "/hu/plan". */
+/** The address of a page in one language: href("hu", "/about") is "/hu/about". */
 export const href = (lang: Lang, path: string) => getRelativeLocaleUrl(lang, path.replace(/^\//, ""));
-
-type Text = { name: string; note: string };
-
-/** A machine's name and note. English is at the top of each entry, the other languages sit under their code. */
-export const textOf = (tool: Text & Record<Exclude<Lang, "en">, Text>, lang: Lang): Text =>
-  lang === "en" ? tool : tool[lang];

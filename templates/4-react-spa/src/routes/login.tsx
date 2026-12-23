@@ -8,7 +8,7 @@ import { signIn, welcome } from "../features/session/api.ts";
 import { Field } from "../lib/Field.tsx";
 import { LanguageSwitch } from "../lib/LanguageSwitch.tsx";
 import { problem } from "../lib/problem.ts";
-import { useWords, wordsNow } from "../lib/words/index.ts";
+import { useWords, wordsNow } from "../words/index.ts";
 
 export const Route = createFileRoute("/login")({
   // Only an address on this site: "//evil.example" and "https://…" fall back to the start page. So does one with a

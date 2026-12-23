@@ -1,16 +1,6 @@
-// Every word of the site in English. hu.ts has the same keys, and `bun run check` fails when one is missing.
-// The page that explains the template keeps its own words in features/demo/words.ts.
-
-export const en = {
-  locale: "en-GB",
-  decimal: ".",
-  /** The name of this language, as the switch on the other one shows it. */
-  language: "English",
-  brand: "Print studio",
-  skip: "Skip to the content",
-  nav: { label: "Main", plan: "Planner", lending: "How it works" },
-  theme: "Theme",
-  footer: "The print studio is only sample content. Swap in your own words, data and tokens.",
+// The words of the print studio, the example of this template. A project made with --blank has none of them.
+export const studio = {
+  pages: { plan: "Planner", lending: "How it works" },
   perDay: "{price} a day",
   add: "Add",
   plan: {
@@ -44,7 +34,7 @@ export const en = {
     },
   },
   planPage: {
-    title: "Plan a loan | Print studio",
+    title: "Plan a loan",
     description:
       "Pick the machines you need, set the days, and see what the loan costs and how much you’ll have to carry.",
     heading: "What do you want to print?",
@@ -52,7 +42,7 @@ export const en = {
     list: "The machines and your plan",
   },
   lending: {
-    title: "How lending works | Print studio",
+    title: "How lending works",
     description:
       "Reserve a machine, collect it from ten in the morning, and bring it back by six on your last day. You get the deposit back then.",
     heading: "How lending works",
@@ -69,19 +59,12 @@ export const en = {
     action: "Plan a loan",
   },
   tool: {
-    title: "Borrow: {name} | Print studio",
+    title: "Borrow: {name}",
     description: "{note} {price} a day, {deposit} deposit.",
     price: "Price",
     deposit: "Deposit",
     weight: "Weight",
   },
-  notFound: {
-    title: "Page not found | Print studio",
-    description: "This address doesn’t lead anywhere. Go back to the planner to find a machine.",
-    heading: "Nothing printed here",
-    text: "The page has moved, or there’s a typo in the address.",
-    action: "Go to the planner",
-  },
 };
 
-export type Words = typeof en;
+export type StudioWords = typeof studio;

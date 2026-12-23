@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import "../from-template/index.css";
-import { en } from "../i18n/en.ts";
+import { en } from "../words/en.ts";
 import { Theme } from "./client.tsx";
 
-export const metadata: Metadata = { metadataBase: new URL("https://print-studio.example"), openGraph: { type: "website", images: "/share.png" } };
+export const metadata: Metadata = { title: { template: `%s | ${en.brand}`, default: en.brand }, metadataBase: new URL("https://your-site.example"), openGraph: { type: "website", images: "/share.png" } };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
@@ -26,9 +26,9 @@ export default function Layout({ children }: { children: ReactNode }) {
             </svg>
             {en.brand}
           </Link>
-          <nav aria-label={en.nav.label}>
-            <Link href="/plan">{en.nav.plan}</Link>
-            <Link href="/how-lending-works">{en.nav.lending}</Link>
+          <nav aria-label={en.nav}>
+            <Link href="/plan">{en.pages.plan}</Link>
+            <Link href="/how-lending-works">{en.pages.lending}</Link>
           </nav>
           {/* The Hungarian pages are not part of this comparison, only the link to them. */}
           <a className="button quiet" href="/hu" hrefLang="hu" lang="hu">
