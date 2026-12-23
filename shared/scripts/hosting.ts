@@ -90,7 +90,8 @@ const files: Record<string, string> = {
       ? {
           rewrites: [
             ...(h.api ? [{ source: "/api/:path*", destination: `${h.api}/api/:path*` }] : []),
-            ...(h.fallback === "spa" ? [{ source: "/((?!api/|.*\\.).*)", destination: "/index.html" }] : []),
+            // "/" and not "/index.html": cleanUrls takes that name away, and the answer would be 404.
+            ...(h.fallback === "spa" ? [{ source: "/((?!api/|.*\\.).*)", destination: "/" }] : []),
           ],
         }
       : {}),

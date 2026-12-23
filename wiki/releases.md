@@ -7,6 +7,16 @@ updated: 2026-12-23
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-23, inner pages of the React app on Vercel
+
+`4-react-spa` **1.4.1**
+
+| What changed | Why | Proof |
+| --- | --- | --- |
+| On Vercel, unknown addresses lead to `/` instead of `/index.html` | opening or reloading `/login` or `/loans` on the live demo answered 404: `cleanUrls` takes the name `index.html` away | `bun run smoke` in `site/` opens `/login` on the live demo |
+
+Nothing else changed, so the numbers of 1.4.0 hold. If you deployed this template to Vercel before, take over the last line of `vercel.json`.
+
 ## 2026-12-23, the app templates reviewed as foundations
 
 `4-react-spa`, `5-tanstack-start-fullstack` **1.4.0**, `0-single-html`, `1-vite-vanilla`, `3-astro-react-islands` **1.3.2**

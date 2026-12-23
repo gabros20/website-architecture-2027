@@ -95,7 +95,7 @@
       "id": "4-react-spa",
       "stone": 4,
       "name": "React app",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "status": "ready",
       "for": "An app behind a login on an API that already exists: a dashboard, an admin, an internal tool",
       "demo": ["src/features/demo", "src/styles/explain.css", "src/styles/demo.css", "tests/e2e/demo.spec.ts"],

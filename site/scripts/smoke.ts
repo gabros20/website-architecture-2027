@@ -55,4 +55,9 @@ const problems = await Promise.all(
     return wrong.length ? path : undefined;
   }),
 );
+// An address inside the React app has to work when somebody opens or reloads it. Only the live host can show that.
+const inside = `${moved["/react-app"]!.replace(/\/$/, "")}/login`;
+const { status } = await fetch(inside);
+console.log(`${status === 200 ? "✔" : "✖"} ${inside}  ${status === 200 ? "" : `status ${status}`}`);
+if (status !== 200) problems.push(inside);
 process.exit(problems.some(Boolean) ? 1 : 0);
