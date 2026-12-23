@@ -2,7 +2,7 @@
 // With --commit it tests a clean copy of that commit in the temp folder, so work can go on while a push runs.
 // 1. The repo check. 2. The CI of every template the push touches: light ones a few at a time, then the ones that
 // measure speed, each alone. A push that touches no template runs only the repo check.
-import { existsSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { affected, changed, root, run, templates } from './lib.ts';
@@ -41,6 +41,17 @@ async function packages(t: (typeof todo)[number]): Promise<boolean> {
 }
 if (!(await Promise.all(todo.map(packages))).every(Boolean)) process.exit(1);
 
+/** The copies are deleted, so the pictures and traces of a failed browser test move out first. */
+const failures = join(tmpdir(), 'gate-failed');
+rmSync(failures, { recursive: true, force: true });
+function keep(name: string, from: string): false {
+  if (existsSync(join(from, 'test-results'))) {
+    cpSync(join(from, 'test-results'), join(failures, name), { recursive: true });
+    console.log(`  what the browser saw: ${join(failures, name)}`);
+  }
+  return false;
+}
+
 /** A project made with --blank has to pass everything too, in a real browser. It gets ports of its own. */
 async function blank(t: (typeof todo)[number]): Promise<boolean> {
   if (!t.demo) return true;
@@ -51,13 +62,13 @@ async function blank(t: (typeof todo)[number]): Promise<boolean> {
   // The recipes promise that their code works in a new project, so they are put into one.
   const recipes = t.shared?.includes('fullstack') ? ` && bun ${join(at, 'scripts/recipes.ts')} . && ${t.check}` : '';
   try {
-    return await run(`${t.id} --blank`, `bun scripts/new.ts ${t.id} ${to} --blank && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && ${test}${recipes}`, at);
+    return (await run(`${t.id} --blank`, `bun scripts/new.ts ${t.id} ${to} --blank && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && ${test}${recipes}`, at)) || keep(`${t.id}-blank`, to);
   } finally {
     rmSync(to, { recursive: true, force: true });
   }
 }
 
-const ci = (t: (typeof todo)[number]) => run(`${t.id} ci`, t.ci, join(at, 'templates', t.id));
+const ci = async (t: (typeof todo)[number]) => (await run(`${t.id} ci`, t.ci, join(at, 'templates', t.id))) || keep(t.id, join(at, 'templates', t.id));
 
 /** Runs the jobs a few at a time. Each one starts browsers or a build that use several cores, and with all of them at
  * once correct pages miss their time limits. */

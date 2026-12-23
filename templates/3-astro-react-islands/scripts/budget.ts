@@ -2,7 +2,8 @@
 // With config.budget.server (a script that starts the site) it reads the pages of config.pages, and their files, from
 // that server.
 // Counts the stylesheets and scripts each page names, Astro islands included, and everything those scripts import.
-// What a script loads later with import() is not a first load.
+// What a script loads later with import(), such as the next screen, is not a first load. `later` is the limit for one of
+// those: the file and what it needs, without what the page already has.
 import { dirname, join } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
 
@@ -11,7 +12,7 @@ const { config } = (await Bun.file(join(root, "package.json")).json()) as {
   config: {
     port?: number;
     pages?: string[];
-    budget: { dist?: string; server?: string; limits: Record<"html" | "css" | "js", number> };
+    budget: { dist?: string; server?: string; limits: Record<"html" | "css" | "js", number> & { later?: number } };
   };
 };
 const { dist = "", server, limits } = config.budget;
@@ -38,20 +39,45 @@ const size = (text: string) =>
 
 const transpiler = new Bun.Transpiler({ loader: "js" });
 const sizes = new Map<string, number>();
+const opens = new Map<string, string[]>();
 
-/** Adds a file, and for scripts everything it imports, to `found`. Remembers each file's compressed size. */
+/** Adds a file, and for scripts everything it imports, to `found`. Remembers its compressed size and what it opens later. */
 async function collect(url: string, found: Set<string>): Promise<void> {
   if (!url.startsWith("/") || found.has(url)) return;
   found.add(url);
   const text = await read(url);
   if (!sizes.has(url)) sizes.set(url, size(text));
   if (!url.endsWith(".js")) return;
-  for (const { kind, path } of transpiler.scanImports(text))
-    if (kind === "import-statement") await collect(path.startsWith(".") ? join(dirname(url), path) : path, found);
+  const later: string[] = [];
+  for (const { kind, path } of transpiler.scanImports(text)) {
+    const file = path.startsWith(".") ? join(dirname(url), path) : path;
+    if (kind === "import-statement") await collect(file, found);
+    else if (kind === "dynamic-import" && file.startsWith("/")) later.push(file);
+  }
+  opens.set(url, later);
+}
+const sum = (files: Iterable<string>) => [...files].reduce((all, url) => all + sizes.get(url)!, 0);
+
+/** The heaviest thing that opens later from these files, or from something that opened later itself. */
+async function heaviest(first: Set<string>): Promise<{ url: string; kb: number }> {
+  let most = { url: "", kb: 0 };
+  const seen = new Set<string>();
+  const queue = [...first];
+  for (const from of queue)
+    for (const url of opens.get(from) ?? []) {
+      if (seen.has(url) || first.has(url)) continue;
+      seen.add(url);
+      const found = new Set(first);
+      await collect(url, found);
+      const added = [...found].filter((file) => !first.has(file));
+      queue.push(...added);
+      if (sum(added) > most.kb) most = { url, kb: sum(added) };
+    }
+  return most;
 }
 
 const pages = running ? (config.pages ?? []) : [...new Bun.Glob("**/*.html").scanSync(join(root, dist))].sort();
-const worst = { html: 0, css: 0, js: 0 };
+const worst = { html: 0, css: 0, js: 0, later: 0 };
 const over: string[] = [];
 for (const path of pages) {
   const html = await read(path);
@@ -71,9 +97,14 @@ for (const path of pages) {
   const total = async (named: Set<string>) => {
     const found = new Set<string>();
     for (const url of named) await collect(url, found);
-    return [...found].reduce((sum, url) => sum + sizes.get(url)!, 0);
+    return found;
   };
-  const cost = { html: size(html), css: await total(urls.css), js: await total(urls.js) };
+  const scripts = await total(urls.js);
+  const cost = { html: size(html), css: sum(await total(urls.css)), js: sum(scripts) };
+  const later = await heaviest(scripts);
+  worst.later = Math.max(worst.later, later.kb);
+  if (limits.later !== undefined && later.kb > limits.later)
+    over.push(`${path} → ${later.url}: later ${later.kb.toFixed(1)} KB, limit ${limits.later} KB`);
   for (const k of ["html", "css", "js"] as const) {
     worst[k] = Math.max(worst[k], cost[k]);
     if (cost[k] > limits[k]) over.push(`${path}: ${k} ${cost[k].toFixed(1)} KB, limit ${limits[k]} KB`);
@@ -85,6 +116,7 @@ for (const o of over) console.error(`✖ ${o}`);
 if (over.length) process.exit(1);
 console.log(
   `✔ budget: ${pages.length} pages. Heaviest: ${Object.entries(worst)
+    .filter(([k]) => k in limits)
     .map(([k, v]) => `${k} ${v.toFixed(1)}/${limits[k as "js"]} KB`)
     .join(", ")}`,
 );

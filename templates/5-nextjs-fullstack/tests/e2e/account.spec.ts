@@ -21,7 +21,8 @@ test("somebody new confirms their address and sees their own account", async ({ 
   await expect(alert(page)).toContainText("Confirm your address first");
   await open(page, await linkFor(page, person, 2));
   await page.getByRole("button", { name: "Confirm my address" }).click();
-  await page.getByRole("link", { name: "Sign in" }).last().click();
+  // The link in the page, which comes with the answer. The one in the header is there before.
+  await page.getByRole("main").getByRole("link", { name: "Sign in" }).click();
   await signIn(page, person);
   await expect(page.getByRole("heading", { name: "Your account", exact: true })).toBeVisible();
   await expect(page).toHaveURL("/account");

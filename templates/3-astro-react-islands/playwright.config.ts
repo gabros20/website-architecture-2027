@@ -13,6 +13,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: "line",
+  // No retries: a test that needs a second try has found a bug, in the site or in itself.
   timeout: 15_000,
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure", reducedMotion: "reduce" },
   projects: [
