@@ -1,4 +1,7 @@
 /* This page */
+#list form { align-items: end; }
+#list li { flex-wrap: nowrap; }
+#list span { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -14,13 +17,13 @@
 <main id="top" class="page section stack">
   <h1 data-t="heading">Your page</h1>
   <p class="muted" data-t="lead">Say what a visitor can do here, in one sentence.</p>
-  <div class="card stack" id="counter"></div>
+  <div class="card stack" id="list"></div>
 </main>
 
 <script>
 "use strict";
 /* ── Data. Edit this first: everything on the page is drawn from it. ── */
-const STEP = 1;
+const START = { text: "", items: [] };
 
 /* ── Words: everything the page says, one object per language, the same keys in each.
    The English that is in the HTML is repeated here. A test keeps the two the same. ── */
@@ -34,7 +37,7 @@ const WORDS = {
     skip: "Skip to the content", theme: "Theme",
     heading: "Your page",
     lead: "Say what a visitor can do here, in one sentence.",
-    add: "Add one",
+    field: "New entry", add: "Add", remove: "Remove", empty: "Nothing here yet.",
   },
   hu: {
     name: "Magyar",
@@ -45,7 +48,7 @@ const WORDS = {
     skip: "Ugrás a tartalomhoz", theme: "Téma",
     heading: "Az oldalad",
     lead: "Írd le egy mondatban, mit csinálhat itt a látogató.",
-    add: "Plusz egy",
+    field: "Új tétel", add: "Hozzáadás", remove: "Törlés", empty: "Még nincs itt semmi.",
   },
 };
 
@@ -58,10 +61,13 @@ const escape = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCode
 const put = (v) => (v instanceof Safe ? v.text : Array.isArray(v) ? v.map(put).join("") : v === false || v == null ? "" : escape(v));
 const html = (parts, ...values) => new Safe(parts.reduce((out, part, i) => out + put(values[i - 1]) + part));
 
-/* store("key", start, clean): state that survives a reload. set() merges, saves and draws again. */
-function store(key, start, clean = (state) => state) {
-  let state = clean(start);
-  try { state = clean({ ...start, ...JSON.parse(localStorage.getItem(key)) }); } catch {}
+/* store("key", start, clean): state that survives a reload. set() merges, saves and draws again. clean() decides what gets in,
+   because anything can be in the storage: an older version of this page, or something edited by hand. */
+function store(key, start, clean) {
+  const read = () => { try { return clean({ ...start, ...JSON.parse(localStorage.getItem(key)) }); } catch { return clean(start); } };
+  let state = read();
+  // The same page in another tab. Without this the tab that saves last wipes what the other one added.
+  addEventListener("storage", (e) => { if (e.key === key) { state = read(); render(); } });
   return {
     get: () => state,
     set(change) {
@@ -72,14 +78,34 @@ function store(key, start, clean = (state) => state) {
   };
 }
 
-/* draw(element, html``): replaces the content if it changed and keeps keyboard focus on the same control. */
-const drawn = new WeakMap();
+/* draw(element, html``): makes the element look like this and leaves alone what is right already. So the field you type in
+   keeps its cursor, a film plays on and an open <details> stays open. Give every item of a list its own data-key. */
 function draw(el, content) {
-  if (drawn.get(el) === content.text) return;
-  drawn.set(el, content.text);
-  const key = el.contains(document.activeElement) && document.activeElement.dataset.key;
-  el.innerHTML = content.text;
-  if (key) el.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
+  const next = document.createElement("template"), focus = document.activeElement;
+  next.innerHTML = content;
+  match(el, next.content);
+  if (focus !== document.activeElement && el.contains(focus)) focus.focus(); // sorting a list moves the field out and in
+}
+function match(old, next) {
+  const key = (node) => node?.dataset?.key, wanted = new Set([...next.children].map(key)), kept = new Map();
+  for (const node of [...old.children]) if (key(node)) wanted.has(key(node)) ? kept.set(key(node), node) : node.remove();
+  let at = old.firstChild;
+  for (const want of [...next.childNodes]) {
+    const have = key(want) ? kept.get(key(want)) : key(at) ? null : at;
+    kept.delete(key(want));
+    if (have?.nodeName !== want.nodeName) { old.insertBefore(want, at); continue; }
+    if (have === at) at = at.nextSibling; else old.insertBefore(have, at);
+    if (want.nodeType !== 1) { if (have.data !== want.data) have.data = want.data; continue; }
+    const before = have.defaultValue;
+    for (const { name } of [...have.attributes]) if (name !== "open" && !want.hasAttribute(name)) have.removeAttribute(name);
+    for (const { name, value } of want.attributes) if (have.getAttribute(name) !== value) have.setAttribute(name, value);
+    match(have, want);
+    // What a field holds is not in its HTML. A field without a value there belongs to the visitor.
+    if (have.matches("select")) { if (want.querySelector("[selected]")) have.value = want.value; }
+    else if (have.matches("[type=checkbox], [type=radio]")) have.checked = want.checked;
+    else if (have.matches("input, textarea") && have.value !== want.defaultValue && (want.defaultValue || before)) have.value = want.defaultValue;
+  }
+  while (at) { const rest = at.nextSibling; at.remove(); at = rest; }
 }
 
 /* ── Language: ?lang= in the address, then the last choice, then English. ── */
@@ -117,18 +143,34 @@ function speak(code) {
 }
 
 /* ── State and logic ── */
-const state = store("my-page", { count: 0 });
+/* Only what belongs into the state gets in, wherever it came from. */
+function clean(given) {
+  const text = (value) => (typeof value === "string" ? value.slice(0, 200) : "");
+  const items = Array.isArray(given.items) ? given.items : [];
+  return { text: text(given.text), items: items.map((one) => ({ id: text(one?.id), text: text(one?.text) })).filter((one) => one.id && one.text) };
+}
+const state = store("my-page", START, clean);
 
-/* ── Drawing: one function, called after every change ── */
+/* ── Drawing: one function, called after every change. A field with data-set writes into the state under that name. ── */
 function render() {
-  draw($("#counter"), html`<p class="figure" id="count">${state.get().count}</p>
-    <button class="button main" data-do="add" data-key="add">${t.add}</button>`);
+  const { text, items } = state.get();
+  draw($("#list"), html`<form class="cluster" data-do="add">
+      <label class="field">${t.field}<input class="input" data-set="text" value="${text}" maxlength="200" autocomplete="off"></label>
+      <button class="button main">${t.add}</button>
+    </form>
+    ${items.length ? html`<ul class="stack">${items.map((one) => html`<li class="cluster between" data-key="${one.id}"><span>${one.text}</span>
+      <button class="button quiet" data-do="remove" data-id="${one.id}" aria-label="${t.remove}: ${one.text}">${t.remove}</button></li>`)}</ul>`
+      : html`<p class="muted">${t.empty}</p>`}`);
 }
 
-/* ── Actions: every button names one with data-do ── */
+/* ── Actions: every button and every form names one with data-do ── */
 const actions = {
   lang: speak,
-  add: () => state.set({ count: state.get().count + STEP }),
+  add() {
+    const { text, items } = state.get();
+    if (text.trim()) state.set({ text: "", items: [...items, { id: `${Date.now()}-${items.length}`, text: text.trim() }] });
+  },
+  remove: (id) => state.set({ items: state.get().items.filter((one) => one.id !== id) }),
   theme() {
     const root = document.documentElement;
     const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -138,12 +180,17 @@ const actions = {
 };
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-do]");
-  if (!el) return;
+  if (!el || el.tagName === "FORM") return;
   if (el.tagName === "A") {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return; // a new tab or window follows the address
     e.preventDefault();
   }
   actions[el.dataset.do]?.(el.dataset.id);
+});
+document.addEventListener("submit", (e) => { e.preventDefault(); actions[e.target.dataset.do]?.(); });
+document.addEventListener("input", (e) => {
+  const { dataset, type, checked, value } = e.target;
+  if (dataset.set) state.set({ [dataset.set]: type === "checkbox" ? checked : value });
 });
 translate();
 render();

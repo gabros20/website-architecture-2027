@@ -652,10 +652,13 @@ function paint(code) {
   return html`${parts}${code.slice(end)}`;
 }
 
-/* store("key", start, clean): state that survives a reload. set() merges, saves and draws again. */
-function store(key, start, clean = (state) => state) {
-  let state = clean(start);
-  try { state = clean({ ...start, ...JSON.parse(localStorage.getItem(key)) }); } catch {}
+/* store("key", start, clean): state that survives a reload. set() merges, saves and draws again. clean() decides what gets in,
+   because anything can be in the storage: an older version of this page, or something edited by hand. */
+function store(key, start, clean) {
+  const read = () => { try { return clean({ ...start, ...JSON.parse(localStorage.getItem(key)) }); } catch { return clean(start); } };
+  let state = read();
+  // The same page in another tab. Without this the tab that saves last wipes what the other one added.
+  addEventListener("storage", (e) => { if (e.key === key) { state = read(); render(); } });
   return {
     get: () => state,
     set(change) {
@@ -666,14 +669,34 @@ function store(key, start, clean = (state) => state) {
   };
 }
 
-/* draw(element, html``): replaces the content if it changed and keeps keyboard focus on the same control. */
-const drawn = new WeakMap();
+/* draw(element, html``): makes the element look like this and leaves alone what is right already. So the field you type in
+   keeps its cursor, a film plays on and an open <details> stays open. Give every item of a list its own data-key. */
 function draw(el, content) {
-  if (drawn.get(el) === content.text) return;
-  drawn.set(el, content.text);
-  const key = el.contains(document.activeElement) && document.activeElement.dataset.key;
-  el.innerHTML = content.text;
-  if (key) el.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
+  const next = document.createElement("template"), focus = document.activeElement;
+  next.innerHTML = content;
+  match(el, next.content);
+  if (focus !== document.activeElement && el.contains(focus)) focus.focus(); // sorting a list moves the field out and in
+}
+function match(old, next) {
+  const key = (node) => node?.dataset?.key, wanted = new Set([...next.children].map(key)), kept = new Map();
+  for (const node of [...old.children]) if (key(node)) wanted.has(key(node)) ? kept.set(key(node), node) : node.remove();
+  let at = old.firstChild;
+  for (const want of [...next.childNodes]) {
+    const have = key(want) ? kept.get(key(want)) : key(at) ? null : at;
+    kept.delete(key(want));
+    if (have?.nodeName !== want.nodeName) { old.insertBefore(want, at); continue; }
+    if (have === at) at = at.nextSibling; else old.insertBefore(have, at);
+    if (want.nodeType !== 1) { if (have.data !== want.data) have.data = want.data; continue; }
+    const before = have.defaultValue;
+    for (const { name } of [...have.attributes]) if (name !== "open" && !want.hasAttribute(name)) have.removeAttribute(name);
+    for (const { name, value } of want.attributes) if (have.getAttribute(name) !== value) have.setAttribute(name, value);
+    match(have, want);
+    // What a field holds is not in its HTML. A field without a value there belongs to the visitor.
+    if (have.matches("select")) { if (want.querySelector("[selected]")) have.value = want.value; }
+    else if (have.matches("[type=checkbox], [type=radio]")) have.checked = want.checked;
+    else if (have.matches("input, textarea") && have.value !== want.defaultValue && (want.defaultValue || before)) have.value = want.defaultValue;
+  }
+  while (at) { const rest = at.nextSibling; at.remove(); at = rest; }
 }
 
 /* toLink(state) and fromLink(hash): the whole state inside an address, so sharing needs no server. */

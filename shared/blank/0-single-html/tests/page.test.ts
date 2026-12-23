@@ -51,17 +51,120 @@ afterAll(() => {
   server.stop(true);
 });
 
-test("counts, keeps the number after a reload and keeps the focus", async () => {
-  await js(`document.querySelector('[data-key="add"]').focus()`);
-  await click("add");
-  await click("add");
-  expect(await js("document.activeElement.dataset.key")).toBe("add");
+/** Types like a person: into the field that has the focus, one sign after the other. */
+const type = (text: string) => js(`(() => { for (const sign of ${JSON.stringify(text)}) { const field = document.activeElement;
+  field.setRangeText(sign, field.selectionStart, field.selectionEnd, "end"); field.dispatchEvent(new InputEvent("input", { bubbles: true })); } })()`);
+const shown = "[...document.querySelectorAll('#list li span')].map((e) => e.textContent)";
+
+test("adds what you type, keeps it after a reload and removes it", async () => {
+  await js("document.querySelector('[data-set=text]').focus()");
+  for (const text of ["Paper", " <b>Ink</b>", "   "]) {
+    await type(text);
+    await js("document.querySelector('#list form').requestSubmit()");
+    if (text.trim()) expect(await js("[document.activeElement.dataset.set, document.activeElement.value]")).toEqual(["text", ""]);
+  }
+  expect(await js(shown)).toEqual(["Paper", "<b>Ink</b>"]);
   await open(server.url.href);
-  expect(await js("document.querySelector('#count').textContent")).toBe("2");
+  expect(await js(shown)).toEqual(["Paper", "<b>Ink</b>"]);
+  await js("document.querySelector('#list li button').click()");
+  expect(await js(shown)).toEqual(["<b>Ink</b>"]);
+});
+
+test("opens whatever is in the storage", async () => {
+  for (const kept of ["null", "7", "{", '{"items":7}', '{"text":{},"items":[null,3,{"id":"a"},{"id":"b","text":"Good"}]}']) {
+    await js(`localStorage.setItem("my-page", ${JSON.stringify(kept)})`);
+    await open(server.url.href);
+    expect(await js(shown)).toEqual(kept.includes("Good") ? ["Good"] : []);
+  }
+});
+
+test("follows the same page in another tab", async () => {
+  await js(`(localStorage.setItem("my-page", '{"items":[{"id":"c","text":"Theirs"}]}'), dispatchEvent(new StorageEvent("storage", { key: "my-page" })))`);
+  expect(await js(shown)).toEqual(["Theirs"]);
+  await js("document.querySelector('#list li button').click()");
 });
 
 test("escapes what it prints", async () => {
   expect(await js("String(html`<b>${'<img onerror=x>'}</b>`)")).toBe("<b>&#60;img onerror=x&#62;</b>");
+});
+
+// The drawing engine. Every tool with a field or a list stands on these.
+const on = (steps: string) => js(`(() => { const box = document.body.appendChild(document.createElement("div")); try { ${steps} } finally { box.remove(); } })()`);
+
+test("a field that is drawn from the state keeps its cursor and its half-written text", async () => {
+  expect(
+    await on(`
+      const field = (text) => draw(box, html\`<label>Name <input value="\${text}"></label><p>\${text.length} signs</p>\`);
+      field("Ada Lace");
+      const input = box.querySelector("input");
+      input.focus();
+      input.setRangeText("X", 3, 3, "end"); // typed in the middle
+      field(input.value);
+      const typed = [box.querySelector("input") === input, document.activeElement === input, input.selectionStart, box.textContent];
+      field("");
+      return [...typed, input.value];`),
+  ).toEqual([true, true, 4, "Name 9 signs", ""]);
+});
+
+test("what a visitor wrote into a field that is not in the state stays", async () => {
+  expect(
+    await on(`
+      const note = (n) => draw(box, html\`<p>\${n}</p><input><textarea></textarea><details><summary>More</summary></details>\`);
+      note(1);
+      box.querySelector("input").value = "mine";
+      box.querySelector("textarea").value = "too";
+      box.querySelector("details").open = true;
+      note(2);
+      return [box.querySelector("p").textContent, box.querySelector("input").value, box.querySelector("textarea").value, box.querySelector("details").open];`),
+  ).toEqual(["2", "mine", "too", true]);
+});
+
+test("choices show what the state says, whatever was clicked", async () => {
+  expect(
+    await on(`
+      const form = (yes, size) => draw(box, html\`<input type="checkbox" \${yes && html\`checked\`}><select>\${["s", "m", "l"].map((one) => html\`<option \${one === size && html\`selected\`}>\${one}</option>\`)}</select>\`);
+      const now = () => [box.querySelector("input").checked, box.querySelector("select").value];
+      form(false, "m");
+      const first = now();
+      box.querySelector("input").click();
+      box.querySelector("select").value = "l";
+      form(false, "m");
+      const refused = now();
+      form(true, "s");
+      return [first, refused, now()];`),
+  ).toEqual([
+    [false, "m"],
+    [false, "m"],
+    [true, "s"],
+  ]);
+});
+
+test("a list with keys keeps its items through adding, removing and sorting", async () => {
+  expect(
+    await on(`
+      const list = (...ids) => draw(box, html\`<ul>\${ids.map((id) => html\`<li data-key="\${id}"><input aria-label="\${id}"></li>\`)}</ul>\`);
+      const items = () => [...box.querySelectorAll("li")];
+      list("a", "b", "c");
+      const [a, b, c] = items();
+      c.firstChild.focus();
+      c.firstChild.value = "mine";
+      list("b", "c", "d");
+      const removed = items()[0] === b && items()[1] === c && document.activeElement === c.firstChild;
+      list("d", "c", "b");
+      const sorted = items().map((li) => li.dataset.key).join("");
+      list("x", "x", "c"); // a mistake, but nothing may get lost
+      return [removed, sorted, items()[2] === c, c.firstChild.value, document.activeElement === c.firstChild, items().length, a.isConnected];`),
+  ).toEqual([true, "dcb", true, "mine", true, 3, false]);
+});
+
+test("draws a thousand rows again while somebody types", async () => {
+  const ms = await on(`
+      const rows = (n) => draw(box, html\`\${Array.from({ length: 1000 }, (_, i) => html\`<p data-key="\${i}">Row \${i} <b>\${i === 500 ? n : "same"}</b></p>\`)}\`);
+      rows(0);
+      const start = performance.now();
+      for (let n = 1; n <= 10; n++) rows(n);
+      return (performance.now() - start) / 10;`);
+  expect(ms).toBeLessThan(100); // far above what it takes, so only a real slowdown fails
 });
 
 test("fits a phone, has names on every control and one main heading", async () => {

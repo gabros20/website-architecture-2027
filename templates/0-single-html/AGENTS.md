@@ -18,10 +18,10 @@ sed -n '/\* This page/,$p' public/index.html
 | `Data` | Plain arrays. Edit these first |
 | `Words` | `WORDS`: one object per language, the same keys in each, sample invitation included |
 | `Language` | `?lang=hu`, then the remembered choice, then English. `translate()` fills the marked elements |
-| `Engines` | `html` (escapes values), `store` (saved state), `draw`, `toLink` and `fromLink` (state inside an address), `random`. Delete what you don't use |
+| `Engines` | `html` (escapes values), `store` (saved state, in step with other tabs), `draw` (changes only what differs, so a field keeps its cursor), `toLink` and `fromLink` (state inside an address), `random`. Delete what you don't use |
 | `clean()` | Lets only known fields and values into the state. Everything from a link or from storage goes through it |
-| `render()` | Draws everything from the state, after every change. `renderOnce()` fills the parts that never change |
-| `actions` | One function per `data-do="…"` button |
+| `render()` | Draws everything from the state, after every change. Give each item of a list a `data-key`. `renderOnce()` fills the parts that never change |
+| `actions` | One function per `data-do="…"` button. In a blank project also for forms, and a field with `data-set="name"` writes into the state. Keep a number as the text that was typed, and calculate with `Number()` |
 
 Ready-made classes: `page section stack cluster between grid scroll card field input button (main, quiet) badge notice table empty figure muted small bar`. See `kit.css`.
 

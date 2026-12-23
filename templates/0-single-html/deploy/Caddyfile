@@ -4,7 +4,7 @@
 	root * /srv
 	encode zstd gzip
 	header {
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-8bqeBmx3OXosSreGjBoHqy0iHjQj3mLES9a/kzQnN9c=' 'sha256-TxqtgY4t3ydDy6Oob88xoaeE5b0JWU0v7lP2lyoOY38='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-8bqeBmx3OXosSreGjBoHqy0iHjQj3mLES9a/kzQnN9c=' 'sha256-FWP8RTd5UeRLQ4K9SrWGmyam1ofjA3W+zSww/BImGiU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"

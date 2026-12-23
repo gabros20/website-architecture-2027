@@ -114,6 +114,85 @@ test("escapes what it prints", async () => {
   expect(await js("document.querySelectorAll('#card img').length")).toBe(0);
 });
 
+// The drawing engine. Every tool with a field or a list stands on these.
+const on = (steps: string) => js(`(() => { const box = document.body.appendChild(document.createElement("div")); try { ${steps} } finally { box.remove(); } })()`);
+
+test("a field that is drawn from the state keeps its cursor and its half-written text", async () => {
+  expect(
+    await on(`
+      const field = (text) => draw(box, html\`<label>Name <input value="\${text}"></label><p>\${text.length} signs</p>\`);
+      field("Ada Lace");
+      const input = box.querySelector("input");
+      input.focus();
+      input.setRangeText("X", 3, 3, "end"); // typed in the middle
+      field(input.value);
+      const typed = [box.querySelector("input") === input, document.activeElement === input, input.selectionStart, box.textContent];
+      field("");
+      return [...typed, input.value];`),
+  ).toEqual([true, true, 4, "Name 9 signs", ""]);
+});
+
+test("what a visitor wrote into a field that is not in the state stays", async () => {
+  expect(
+    await on(`
+      const note = (n) => draw(box, html\`<p>\${n}</p><input><textarea></textarea><details><summary>More</summary></details>\`);
+      note(1);
+      box.querySelector("input").value = "mine";
+      box.querySelector("textarea").value = "too";
+      box.querySelector("details").open = true;
+      note(2);
+      return [box.querySelector("p").textContent, box.querySelector("input").value, box.querySelector("textarea").value, box.querySelector("details").open];`),
+  ).toEqual(["2", "mine", "too", true]);
+});
+
+test("choices show what the state says, whatever was clicked", async () => {
+  expect(
+    await on(`
+      const form = (yes, size) => draw(box, html\`<input type="checkbox" \${yes && html\`checked\`}><select>\${["s", "m", "l"].map((one) => html\`<option \${one === size && html\`selected\`}>\${one}</option>\`)}</select>\`);
+      const now = () => [box.querySelector("input").checked, box.querySelector("select").value];
+      form(false, "m");
+      const first = now();
+      box.querySelector("input").click();
+      box.querySelector("select").value = "l";
+      form(false, "m");
+      const refused = now();
+      form(true, "s");
+      return [first, refused, now()];`),
+  ).toEqual([
+    [false, "m"],
+    [false, "m"],
+    [true, "s"],
+  ]);
+});
+
+test("a list with keys keeps its items through adding, removing and sorting", async () => {
+  expect(
+    await on(`
+      const list = (...ids) => draw(box, html\`<ul>\${ids.map((id) => html\`<li data-key="\${id}"><input aria-label="\${id}"></li>\`)}</ul>\`);
+      const items = () => [...box.querySelectorAll("li")];
+      list("a", "b", "c");
+      const [a, b, c] = items();
+      c.firstChild.focus();
+      c.firstChild.value = "mine";
+      list("b", "c", "d");
+      const removed = items()[0] === b && items()[1] === c && document.activeElement === c.firstChild;
+      list("d", "c", "b");
+      const sorted = items().map((li) => li.dataset.key).join("");
+      list("x", "x", "c"); // a mistake, but nothing may get lost
+      return [removed, sorted, items()[2] === c, c.firstChild.value, document.activeElement === c.firstChild, items().length, a.isConnected];`),
+  ).toEqual([true, "dcb", true, "mine", true, 3, false]);
+});
+
+test("draws a thousand rows again while somebody types", async () => {
+  const ms = await on(`
+      const rows = (n) => draw(box, html\`\${Array.from({ length: 1000 }, (_, i) => html\`<p data-key="\${i}">Row \${i} <b>\${i === 500 ? n : "same"}</b></p>\`)}\`);
+      rows(0);
+      const start = performance.now();
+      for (let n = 1; n <= 10; n++) rows(n);
+      return (performance.now() - start) / 10;`);
+  expect(ms).toBeLessThan(100); // far above what it takes, so only a real slowdown fails
+});
+
 test("fits a phone, has names on every control and one main heading", async () => {
   for (const width of [320, 390, 1280]) {
     await view.resize(width, 844);
