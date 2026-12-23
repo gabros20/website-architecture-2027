@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "bun scripts/serve.ts",
-    "prepare": "astro sync",
+    "prepare": "test -e .git && git config core.hooksPath .githooks || true; astro sync",
     "tokens": "bun scripts/tokens.ts",
     "hosting": "bun scripts/hosting.ts",
     "share": "bun scripts/share.ts",

@@ -68,7 +68,7 @@ English has no prefix, every other language is under its code, such as `/de/abou
 | --- | --- |
 | `bun run dev` | Local site with its own database in `.data/`. Nothing to install or start |
 | `bun run check` | After every edit: types, lint, format, unit and database tests, generated files |
-| `bun run ci` | Before a push: check, build, weight limits, browser tests |
+| `bun run ci` | Check, build, weight limits, browser tests. Runs by itself when you push `main` (`.githooks/pre-push`), and nowhere else: GitHub tests nothing |
 | `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
 | `bun run db:generate` | After changing a table. Read the SQL it writes |
 | `bun run db:migrate` | Updates the database in `DATABASE_URL`. Every deployment runs it |

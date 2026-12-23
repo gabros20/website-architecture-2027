@@ -36,8 +36,8 @@ updated: 2026-12-23
 
 ## D6. Tests run on this machine before a push, not on a hosted service
 
-2026-12-22. The pre-push hook tests every template the push touches. The five light ones take 20 seconds together (measured). A workflow file for GitHub is included in each template for teams. More in [fast-checks](topics/fast-checks.md).
-**Changes if** more than one person pushes here.
+2026-12-22. The pre-push hook tests every template the push touches. The five light ones take 20 seconds together (measured). A project made from a template does the same with its own `.githooks/pre-push`, so no GitHub Actions minutes are used anywhere (the user's decision, 2026-12-23; before that the templates came with a workflow file). More in [fast-checks](topics/fast-checks.md).
+**Changes if** more than one person pushes here. Pull requests merged on GitHub are not tested by a hook.
 
 ## D7. New package versions wait three days
 

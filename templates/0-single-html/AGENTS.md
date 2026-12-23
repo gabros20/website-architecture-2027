@@ -49,6 +49,7 @@ English and Hungarian live in this one file, at one address, so there is no `hre
 | --- | --- |
 | `bun run dev` | Opens the page and reloads on save |
 | `bun run check` | After every edit. Generated parts, types, and the page in a real browser, about 1 second |
+| `bun run ci` | The same. Runs by itself when you push `main` (`.githooks/pre-push`), and nowhere else: GitHub tests nothing |
 | `bun run generate` | Writes tokens, kit and hosting files |
 
 Write the test first: add the behaviour to `tests/page.test.ts`, see it fail, make it pass.

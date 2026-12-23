@@ -5,7 +5,7 @@ description: Put this project online or update it, on Vercel, Cloudflare or your
 
 # Ship
 
-1. `bun run ci` must pass on a clean, committed tree. Ship what was tested.
+1. Commit, then push `main`. The push runs `bun run ci` on this computer first and stops when it fails. No remote yet? Run it yourself. GitHub runs no tests, so test a branch before you merge it there.
 2. Pick the host.
 
 | Host | Pick it when | Command |

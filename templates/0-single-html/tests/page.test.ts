@@ -60,7 +60,8 @@ test("shows what you type on the card and keeps it after a reload", async () => 
   expect(await text(".front p")).toBe("Open press night");
   await type("date", "2027-04-02");
   expect(await text(".back .when")).toMatch(/^Friday,? 2 April, 18:00$/);
-  await Bun.sleep(700);
+  // The card takes a moment to turn.
+  await js("Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished))");
   expect(await js("[...document.querySelectorAll('.face')].map((e) => getComputedStyle(e).visibility)")).toEqual(["hidden", "visible"]);
   await open(server.url.href);
   expect(await text(".front p")).toBe("Open press night");
@@ -97,9 +98,9 @@ test("takes only known values from a link", async () => {
 
 test("saves itself as a file that opens with your card", async () => {
   await type("title", "</script><b>Mine</b>");
-  await js(`URL.createObjectURL = (blob) => { blob.text().then((t) => { window.saved = t; }); return "#top"; }`);
+  await js(`URL.createObjectURL = (blob) => { window.saved = blob.text(); return "#top"; }`);
   await js(`document.querySelector('[data-do="save"]').click()`);
-  const saved = await js<string>("new Promise((done) => setTimeout(() => done(window.saved), 100))");
+  const saved = await js<string>("window.saved");
   const other = Bun.serve({ port: 0, fetch: () => new Response(saved, { headers: { "content-type": "text/html" } }) });
   await open(other.url.href);
   expect(await text(".front p")).toBe("</script><b>Mine</b>");
@@ -292,9 +293,9 @@ test("redraws the sample card in the chosen language, but never words you change
 test("switches language in a saved copy too", async () => {
   await js("localStorage.clear()");
   await open(`${server.url.href}?lang=hu`);
-  await js(`URL.createObjectURL = (blob) => { blob.text().then((t) => { window.saved = t; }); return "#top"; }`);
+  await js(`URL.createObjectURL = (blob) => { window.saved = blob.text(); return "#top"; }`);
   await js(`document.querySelector('[data-do="save"]').click()`);
-  const saved = await js<string>("new Promise((done) => setTimeout(() => done(window.saved), 100))");
+  const saved = await js<string>("window.saved");
   const other = Bun.serve({ port: 0, fetch: () => new Response(saved, { headers: { "content-type": "text/html" } }) });
   await open(`${other.url.href}?lang=en`);
   expect(await text(".front p")).toBe(await js<string>("WORDS.en.sample.title"));

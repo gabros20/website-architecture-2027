@@ -35,4 +35,4 @@ review: 2027-06-22
 
 ## Packages
 
-In May 2026 attackers published harmful versions of TanStack packages (S10). We pin exact versions, commit lockfiles, and wait three days (D7). The one action in the CI that is not from GitHub is fixed by its commit.
+In May 2026 attackers published harmful versions of TanStack packages (S10). We pin exact versions, commit lockfiles, and wait three days (D7).

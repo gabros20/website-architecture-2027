@@ -291,7 +291,7 @@
       "gitignore": ".gitignore",
       "scripts/tokens.ts": "scripts/tokens.ts",
       "scripts/ci.ts": "scripts/ci.ts",
-      ".github/workflows/ci.yml": ".github/workflows/ci.yml",
+      ".githooks/pre-push": ".githooks/pre-push",
       "deploy/VPS.md": "deploy/VPS.md",
       "deploy/harden.sh": "deploy/harden.sh",
       ".agents/skills/brand/SKILL.md": ".agents/skills/brand/SKILL.md",

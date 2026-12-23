@@ -20,7 +20,8 @@
     "budget": "bun scripts/budget.ts",
     "e2e": "playwright test",
     "check": "bun scripts/ci.ts --check",
-    "ci": "bun scripts/ci.ts"
+    "ci": "bun scripts/ci.ts",
+    "prepare": "test -e .git && git config core.hooksPath .githooks || true"
   },
   "config": {
     "share": {

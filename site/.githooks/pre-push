@@ -1,0 +1,25 @@
+#!/bin/sh
+# All tests run here, on your computer, before main leaves it. Nothing runs on GitHub, so it costs no Actions minutes.
+# `bun install` turns this on (the prepare script). Tags and other branches push freely.
+pushed=""
+while read -r _ local_sha remote_ref _; do
+  case "$remote_ref/$local_sha" in
+    refs/heads/main/*[!0]*) pushed="$local_sha" ;;
+  esac
+done
+[ -n "$pushed" ] || exit 0
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+# The tests read the files in this folder, so they have to be exactly what is pushed.
+same() { [ "$pushed" = "$(git rev-parse HEAD)" ] && [ -z "$(git status --porcelain)" ]; }
+if ! same; then
+  echo "✖ main gets only what was tested. Commit or stash your changes, and push the commit you are on." >&2
+  exit 1
+fi
+# Git points its own variables at this repository, which would confuse a test that uses git.
+unset $(git rev-parse --local-env-vars)
+PATH="$PWD/node_modules/.bin:$PATH" bun run ci </dev/null || exit 1
+if ! same; then
+  echo "✖ Something changed while the tests ran. Look at git status, then push again." >&2
+  exit 1
+fi

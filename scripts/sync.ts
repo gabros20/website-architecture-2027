@@ -32,7 +32,7 @@ for (const t of targets) {
       if (check) { console.error(`✖ ${t.dir}/${to} differs from shared/${from}. Edit shared/, then bun run sync`); drifted++; continue; }
       mkdirSync(dirname(path), { recursive: true });
       await Bun.write(path, text);
-      if (to.endsWith('.sh')) Bun.spawnSync(['chmod', '+x', path]);
+      if (to.endsWith('.sh') || to.startsWith('.githooks/')) Bun.spawnSync(['chmod', '+x', path]);
       copied++;
     }
   }

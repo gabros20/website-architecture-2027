@@ -82,7 +82,7 @@ The security policy allows only your own address. List the other one in `package
 | --- | --- |
 | `bun run dev` | Local site |
 | `bun run check` | After every edit: types, lint, format, unit tests, generated files |
-| `bun run ci` | Before a push: check, build, weight limits, browser tests |
+| `bun run ci` | Check, build, weight limits, browser tests. Runs by itself when you push `main` (`.githooks/pre-push`), and nowhere else: GitHub tests nothing |
 | `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
 | `bun run format` | Fixes formatting |
 | `bun run share` | Redraws the share image |

@@ -12,7 +12,8 @@
     "types": "bun check --no-script",
     "generated": "bun scripts/tokens.ts --check && bun scripts/hosting.ts --check",
     "check": "bun scripts/ci.ts --check",
-    "ci": "bun scripts/ci.ts"
+    "ci": "bun scripts/ci.ts",
+    "prepare": "test -e .git && git config core.hooksPath .githooks || true"
   },
   "config": {
     "tokens": "public/index.html",

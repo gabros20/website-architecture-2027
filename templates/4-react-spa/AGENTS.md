@@ -56,7 +56,7 @@ One address serves every language. `?lang=en` wins, then the remembered choice, 
 | --- | --- |
 | `bun run dev` | The app with the stand-in API (password `sample`). With `API_URL` in `.env`: your API |
 | `bun run check` | After every edit: types, lint, format, unit tests, generated files |
-| `bun run ci` | Before a push: check, build, weight limits, browser tests |
+| `bun run ci` | Check, build, weight limits, browser tests. Runs by itself when you push `main` (`.githooks/pre-push`), and nowhere else: GitHub tests nothing |
 | `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
 | `bun run format` | Fixes formatting |
 | `bun run generate` | After changing `DESIGN.md` or `config.hosting` |

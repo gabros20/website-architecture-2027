@@ -1,7 +1,7 @@
 // bun test scripts: a project made with --blank is yours from the start. It has its own name, pages without a trace of the
 // example, no picture of ours, and the logins or languages it needs.
 import { afterAll, describe, expect, test } from 'bun:test';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { address } from '../shared/scripts/address.ts';
@@ -37,6 +37,13 @@ for (const { id } of templates.filter((t) => !t.alone && t.stone > 0))
       expect(named).toEqual([]);
       expect((await Bun.file(join(to, 'package.json')).json()).name).toBe('my-shop');
       expect(await Bun.file(join(to, 'bun.lock')).text()).toContain('"name": "my-shop"');
+    });
+
+    test('it tests itself before a push, on this computer and never on GitHub', () => {
+      expect(existsSync(join(to, '.github/workflows'))).toBe(false);
+      expect(statSync(join(to, '.githooks/pre-push')).mode & 0o111).toBeGreaterThan(0);
+      Bun.spawnSync(['bun', 'run', 'prepare'], { cwd: to });
+      expect(Bun.spawnSync(['git', 'config', 'core.hooksPath'], { cwd: to }).stdout.toString().trim()).toBe('.githooks');
     });
 
     test('a shared link does not show our picture', async () => {
