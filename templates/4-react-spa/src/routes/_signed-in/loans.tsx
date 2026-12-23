@@ -8,10 +8,10 @@ import { problem } from "../../lib/problem.ts";
 import { useWords, wordsNow } from "../../lib/words/index.ts";
 import { toolsQuery } from "../../features/tools/api.ts";
 
-export const Route = createFileRoute("/_staff/loans")({
+export const Route = createFileRoute("/_signed-in/loans")({
   validateSearch: LoanSearch,
   search: { middlewares: [stripSearchParams({ show: "out", q: "" })] },
-  head: () => ({ meta: [{ title: `${wordsNow().loans.title} | ${wordsNow().desk}` }] }),
+  head: () => ({ meta: [{ title: `${wordsNow().loans.title} | ${wordsNow().title}` }] }),
   loader: ({ context: { queryClient } }) =>
     Promise.all([queryClient.ensureQueryData(loansQuery), queryClient.ensureQueryData(toolsQuery)]),
   component: Loans,

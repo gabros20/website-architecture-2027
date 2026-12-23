@@ -11,7 +11,7 @@ import "./styles/index.css";
 // Read before the router: it takes ?lang= out of the address.
 const lang = startLang();
 
-/** The login ran out: the guard in _staff.tsx sends this tab to the login, and back here afterwards. */
+/** The login ran out: the guard in _signed-in.tsx sends this tab to the login, and back here afterwards. */
 async function checkLogin() {
   try {
     if (await sessionEnded(queryClient)) await router.invalidate();

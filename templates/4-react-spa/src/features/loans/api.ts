@@ -7,7 +7,7 @@ import { dayFromNow, Loan, type NewLoan } from "./loans.ts";
 
 export const loansQuery = queryOptions({
   queryKey: ["loans"],
-  queryFn: () => http(z.array(Loan), "/loans"),
+  queryFn: ({ signal }) => http(z.array(Loan), "/loans", { signal }),
 });
 
 export const useLend = () =>

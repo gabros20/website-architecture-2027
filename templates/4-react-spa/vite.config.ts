@@ -12,12 +12,12 @@ function mockApi(): Plugin {
           const { default: handle } = (await server.ssrLoadModule("/mock/api.ts")) as typeof import("./mock/api.ts");
           const chunks: Buffer[] = [];
           for await (const chunk of req) chunks.push(chunk as Buffer);
-          const body = chunks.length ? Buffer.concat(chunks).toString() : null;
-          const headers = { "accept-language": req.headers["accept-language"] ?? "" };
+          const body = chunks.length ? Buffer.concat(chunks) : null;
+          const headers = new Headers(Object.entries(req.headers).map(([name, value]) => [name, String(value)]));
           const url = `http://localhost${req.url}`;
           const reply = await handle(new Request(url, { method: req.method ?? "GET", headers, body }));
-          res.writeHead(reply.status, { "content-type": "application/json" });
-          res.end(await reply.text());
+          res.writeHead(reply.status, Object.fromEntries(reply.headers));
+          res.end(await reply.bytes());
         };
         if (req.url?.startsWith("/api/")) answer().catch(next);
         else next();

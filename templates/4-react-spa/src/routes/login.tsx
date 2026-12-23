@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import type { SubmitEvent } from "react";
 import { fallback, z } from "../lib/zod.ts";
+import { home } from "../lib/home.ts";
 import { usesSampleData } from "../lib/http.ts";
 import { signIn, welcome } from "../features/session/api.ts";
 import { Field } from "../lib/Field.tsx";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/login")({
   validateSearch: z.object({
     next: fallback(z.optional(z.string().check(z.regex(/^\/(?!\/)[^\\\s]*$/))), undefined),
   }),
-  head: () => ({ meta: [{ title: `${wordsNow().login.title} | ${wordsNow().desk}` }] }),
+  head: () => ({ meta: [{ title: `${wordsNow().login.title} | ${wordsNow().title}` }] }),
   component: Login,
 });
 
@@ -27,7 +28,7 @@ function Login() {
     mutationFn: signIn,
     onSuccess: async (session, _input, _result, { client }) => {
       welcome(client, session);
-      await router.navigate({ href: next ?? "/loans" });
+      await router.navigate({ href: next ?? home });
     },
   });
 
@@ -53,7 +54,7 @@ function Login() {
               type="email"
               autoComplete="username"
               required
-              defaultValue={usesSampleData ? "desk@example.com" : ""}
+              defaultValue={usesSampleData ? "ada@example.com" : ""}
               {...props}
             />
           )}
@@ -66,7 +67,7 @@ function Login() {
               type="password"
               autoComplete="current-password"
               required
-              defaultValue={usesSampleData ? "studio" : ""}
+              defaultValue={usesSampleData ? "sample" : ""}
               {...props}
             />
           )}

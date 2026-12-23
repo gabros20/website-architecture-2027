@@ -13,10 +13,11 @@ export const test = base.extend<{ signedIn: boolean; api: void }>({
           new Request(request.url(), {
             method: request.method(),
             headers: request.headers(),
-            body: request.postData(),
+            body: request.postDataBuffer() as Uint8Array<ArrayBuffer> | null,
           }),
         );
-        await route.fulfill({ status: answer.status, contentType: "application/json", body: await answer.text() });
+        const body = Buffer.from(await answer.arrayBuffer());
+        await route.fulfill({ status: answer.status, headers: Object.fromEntries(answer.headers), body });
       });
       await use();
     },

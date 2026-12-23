@@ -8,7 +8,7 @@ h2 {
 main:focus {
   outline: none;
 }
-.desk {
+.app {
   --gap: var(--space-6);
   padding-block: var(--space-6) var(--space-section);
 }

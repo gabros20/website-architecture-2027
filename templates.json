@@ -130,10 +130,21 @@
       "for": "An app behind a login on an API that already exists: a dashboard, an admin, an internal tool",
       "demo": [
         "src/features/demo",
+        "src/features/loans",
+        "src/features/tools",
+        "src/routes/index.tsx",
+        "src/routes/_signed-in/loans.tsx",
+        "src/routes/_signed-in/tools.tsx",
+        "src/lib/words/studio.en.ts",
+        "src/lib/words/studio.hu.ts",
+        "mock/studio.ts",
+        "mock/tools.json",
         "src/styles/explain.css",
         "src/styles/demo.css",
-        "tests/e2e/demo.spec.ts"
+        "tests/e2e/demo.spec.ts",
+        "tests/e2e/studio.spec.ts"
       ],
+      "demoPages": ["/loans", "/tools"],
       "setup": "bun install",
       "check": "bun run check",
       "ci": "bun run ci",

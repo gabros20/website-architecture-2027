@@ -27,7 +27,7 @@ const links = [
 const steps = [
   ["schema", "features/loans/loans.ts", code.schema],
   ["check", "lib/http.ts", code.http],
-  ["load", "routes/_staff/loans.tsx", code.route],
+  ["load", "routes/_signed-in/loans.tsx", code.route],
   ["undo", "features/loans/api.ts", code.change],
 ] as const;
 
@@ -43,7 +43,7 @@ const proofs = [
   ["redirect", "never sends a visitor to another site after the login"],
   ["shape", "refuses data that does not fit"],
   ["undo", "two quick returns do not disturb each other, also when one is refused"],
-  ["login", "signs in and lands on the page that was asked for"],
+  ["login", "the login leads to the page that was asked for, in its language"],
   ["policy", "every page, in light and dark, with the security policy on"],
   ["address", "a broken address falls back to the default view"],
 ] as const;

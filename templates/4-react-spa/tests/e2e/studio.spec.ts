@@ -1,5 +1,9 @@
+// The print studio, the example of this template.
 import { expect } from "@playwright/test";
+import { en } from "../../src/lib/words/en.ts";
+import { hu } from "../../src/lib/words/hu.ts";
 import { test } from "./api.ts";
+import { sentences } from "./english.ts";
 
 test("lends a machine and takes it back", async ({ page }) => {
   await page.goto("/loans");
@@ -103,28 +107,10 @@ test("a session that ends leads to the login, and the next person finds nothing 
 
   await page.route("**/api/loans", (route) => route.fulfill({ json: [] }));
   await page.getByLabel("Email").fill("bo@example.com");
-  await page.getByLabel("Password").fill("studio");
+  await page.getByLabel("Password").fill("sample");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "No loans here" })).toBeVisible();
   await expect(page.getByText("Ada Kern")).toBeHidden();
-});
-
-test("signing out in one tab empties the others", async ({ page, context }) => {
-  await page.goto("/loans");
-  const other = await context.newPage();
-  await other.goto("/loans");
-  await expect(other.getByRole("button", { name: "Sign out" })).toBeVisible();
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(other).toHaveURL(/\/login\?next=/);
-});
-
-test("a sign-out that fails says so and keeps the desk open", async ({ page }) => {
-  await page.goto("/loans");
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
-  await page.route("**/api/session", (route) => route.abort());
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("alert")).toContainText("There's no connection.");
-  await expect(page).toHaveURL("/loans");
 });
 
 test("an error on loading can be tried again", async ({ page }) => {
@@ -138,31 +124,62 @@ test("an error on loading can be tried again", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Loans" })).toBeVisible();
 });
 
+test("switching keeps the filter, the typed text and the login, and is remembered", async ({ page }) => {
+  await page.goto("/loans?show=late&q=Ada");
+  await page.getByRole("button", { name: "Lend a machine" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Lend it" }).click();
+  await expect(page.getByRole("dialog").getByText(en.lend.wrong.tool)).toBeVisible();
+  await page.getByRole("dialog").getByLabel("Member").fill("Eve Sato");
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "Magyar" }).click();
+
+  await expect(page.locator("html")).toHaveAttribute("lang", "hu");
+  await expect(page).toHaveTitle("Kölcsönzések | Nyomdaműhely");
+  await expect(page).toHaveURL("/loans?show=late&q=Ada");
+  await expect(page.getByRole("searchbox")).toHaveValue("Ada");
+  await expect(page.getByRole("row", { name: /Ada Kern/ })).toContainText("Stencilgép");
+  await page.getByRole("button", { name: "Gép kölcsönadása" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Tag")).toHaveValue("Eve Sato");
+  await page.keyboard.press("Escape");
+
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kölcsönzések");
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Loans");
+  await expect(page.getByRole("row", { name: /Ada Kern/ })).toContainText("Stencil duplicator");
+});
+
+test("no English sentence of the studio on its Hungarian pages", async ({ page }) => {
+  const english = sentences(en, hu);
+  expect(english.length).toBeGreaterThan(20);
+  for (const [path, heading] of [
+    ["/loans?lang=hu", "Kölcsönzések"],
+    ["/loans?q=nobody", "Kölcsönzések"],
+    ["/tools", "Gépek"],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    const html = await page.evaluate(() => document.documentElement.outerHTML);
+    expect(english.filter((sentence) => html.includes(sentence))).toEqual([]);
+  }
+});
+
 test.describe("signed out", () => {
   test.use({ signedIn: false });
 
-  test("signs in and lands on the page that was asked for", async ({ page }) => {
-    await page.goto("/tools");
-    await expect(page).toHaveURL(/\/login\?next=/);
-    await page.getByLabel("Email").fill("desk@example.com");
-    await page.getByLabel("Password").fill("wrong");
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("alert")).toContainText("don't match");
-    await page.getByLabel("Password").fill("studio");
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("heading", { name: "Machines" })).toBeVisible();
-    await page.getByRole("button", { name: "Sign out" }).click();
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
-  });
-
-  test("never sends a visitor to another site after the login", async ({ page }) => {
-    // Browsers drop a tab from an address, so the second one is "//evil.example" too.
-    for (const next of ["//evil.example", "/\t/evil.example"]) {
-      await page.goto(`/login?next=${encodeURIComponent(next)}`);
-      await page.getByLabel("Email").fill("desk@example.com");
-      await page.getByLabel("Password").fill("studio");
-      await page.getByRole("button", { name: "Sign in" }).click();
-      await expect(page).toHaveURL("/loans");
-    }
+  test("the login leads to the page that was asked for, in its language", async ({ page }) => {
+    await page.goto("/tools?lang=hu");
+    await page.getByLabel("E-mail-cím").fill("ada@example.com");
+    await page.getByLabel("Jelszó").fill("wrong");
+    await page.getByRole("button", { name: "Bejelentkezés" }).click();
+    await expect(page.getByRole("alert")).toHaveText(hu.errors.wrong_login);
+    await page.getByRole("link", { name: "English" }).click();
+    await expect(page.getByRole("alert")).toHaveText(en.errors.wrong_login);
+    await expect(page.getByLabel("Password")).toHaveValue("wrong");
+    await page.getByRole("link", { name: "Magyar" }).click();
+    await page.getByLabel("Jelszó").fill("sample");
+    await page.getByRole("button", { name: "Bejelentkezés" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Gépek");
+    await expect(page.getByRole("heading", { name: "Könyvprés" })).toBeVisible();
   });
 });

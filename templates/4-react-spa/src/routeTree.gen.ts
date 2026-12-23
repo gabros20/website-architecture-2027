@@ -10,18 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as StaffRouteImport } from './routes/_staff'
+import { Route as SignedInRouteImport } from './routes/_signed-in'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as StaffLoansRouteImport } from './routes/_staff/loans'
-import { Route as StaffToolsRouteImport } from './routes/_staff/tools'
+import { Route as SignedInLoansRouteImport } from './routes/_signed-in/loans'
+import { Route as SignedInToolsRouteImport } from './routes/_signed-in/tools'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StaffRoute = StaffRouteImport.update({
-  id: '/_staff',
+const SignedInRoute = SignedInRouteImport.update({
+  id: '/_signed-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -29,36 +29,36 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StaffLoansRoute = StaffLoansRouteImport.update({
+const SignedInLoansRoute = SignedInLoansRouteImport.update({
   id: '/loans',
   path: '/loans',
-  getParentRoute: () => StaffRoute,
+  getParentRoute: () => SignedInRoute,
 } as any)
-const StaffToolsRoute = StaffToolsRouteImport.update({
+const SignedInToolsRoute = SignedInToolsRouteImport.update({
   id: '/tools',
   path: '/tools',
-  getParentRoute: () => StaffRoute,
+  getParentRoute: () => SignedInRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/loans': typeof StaffLoansRoute
-  '/tools': typeof StaffToolsRoute
+  '/loans': typeof SignedInLoansRoute
+  '/tools': typeof SignedInToolsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/loans': typeof StaffLoansRoute
-  '/tools': typeof StaffToolsRoute
+  '/loans': typeof SignedInLoansRoute
+  '/tools': typeof SignedInToolsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_staff': typeof StaffRouteWithChildren
+  '/_signed-in': typeof SignedInRouteWithChildren
   '/login': typeof LoginRoute
-  '/_staff/loans': typeof StaffLoansRoute
-  '/_staff/tools': typeof StaffToolsRoute
+  '/_signed-in/loans': typeof SignedInLoansRoute
+  '/_signed-in/tools': typeof SignedInToolsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -66,12 +66,17 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/login' | '/loans' | '/tools'
   id:
-    '__root__' | '/' | '/_staff' | '/login' | '/_staff/loans' | '/_staff/tools'
+    | '__root__'
+    | '/'
+    | '/_signed-in'
+    | '/login'
+    | '/_signed-in/loans'
+    | '/_signed-in/tools'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  StaffRoute: typeof StaffRouteWithChildren
+  SignedInRoute: typeof SignedInRouteWithChildren
   LoginRoute: typeof LoginRoute
 }
 
@@ -84,11 +89,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_staff': {
-      id: '/_staff'
+    '/_signed-in': {
+      id: '/_signed-in'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof StaffRouteImport
+      preLoaderRoute: typeof SignedInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -98,38 +103,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_staff/loans': {
-      id: '/_staff/loans'
+    '/_signed-in/loans': {
+      id: '/_signed-in/loans'
       path: '/loans'
       fullPath: '/loans'
-      preLoaderRoute: typeof StaffLoansRouteImport
-      parentRoute: typeof StaffRoute
+      preLoaderRoute: typeof SignedInLoansRouteImport
+      parentRoute: typeof SignedInRoute
     }
-    '/_staff/tools': {
-      id: '/_staff/tools'
+    '/_signed-in/tools': {
+      id: '/_signed-in/tools'
       path: '/tools'
       fullPath: '/tools'
-      preLoaderRoute: typeof StaffToolsRouteImport
-      parentRoute: typeof StaffRoute
+      preLoaderRoute: typeof SignedInToolsRouteImport
+      parentRoute: typeof SignedInRoute
     }
   }
 }
 
-interface StaffRouteChildren {
-  StaffLoansRoute: typeof StaffLoansRoute
-  StaffToolsRoute: typeof StaffToolsRoute
+interface SignedInRouteChildren {
+  SignedInLoansRoute: typeof SignedInLoansRoute
+  SignedInToolsRoute: typeof SignedInToolsRoute
 }
 
-const StaffRouteChildren: StaffRouteChildren = {
-  StaffLoansRoute: StaffLoansRoute,
-  StaffToolsRoute: StaffToolsRoute,
+const SignedInRouteChildren: SignedInRouteChildren = {
+  SignedInLoansRoute: SignedInLoansRoute,
+  SignedInToolsRoute: SignedInToolsRoute,
 }
 
-const StaffRouteWithChildren = StaffRoute._addFileChildren(StaffRouteChildren)
+const SignedInRouteWithChildren = SignedInRoute._addFileChildren(
+  SignedInRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  StaffRoute: StaffRouteWithChildren,
+  SignedInRoute: SignedInRouteWithChildren,
   LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport

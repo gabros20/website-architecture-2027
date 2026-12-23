@@ -1,22 +1,23 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { home } from "../lib/home.ts";
 import { LanguageSwitch } from "../lib/LanguageSwitch.tsx";
 import { Mark } from "../lib/Mark.tsx";
 import { problem } from "../lib/problem.ts";
 import { useWords } from "../lib/words/index.ts";
 import { sessionQuery, signOut } from "../features/session/api.ts";
 
-/** Everything under _staff/ needs a login. This only decides what to show: the API checks every request itself. */
-export const Route = createFileRoute("/_staff")({
+/** Everything under _signed-in/ needs a login. This only decides what to show: the API checks every request itself. */
+export const Route = createFileRoute("/_signed-in")({
   beforeLoad: async ({ context, location }) => {
     const session = await context.queryClient.ensureQueryData({ ...sessionQuery, revalidateIfStale: true });
     if (!session) throw redirect({ to: "/login", search: { next: location.href } });
     return { session };
   },
-  component: Staff,
+  component: SignedIn,
 });
 
-function Staff() {
+function SignedIn() {
   const { session } = Route.useRouteContext();
   const navigate = useNavigate();
   const words = useWords();
@@ -40,8 +41,10 @@ function Staff() {
           {words.brand}
         </Link>
         <nav aria-label={words.menu}>
-          <Link to="/loans">{words.loans.title}</Link>
+          <Link to={home}>{words.start}</Link>
+          {/* example:start */}
           <Link to="/tools">{words.tools.title}</Link>
+          {/* example:end */}
         </nav>
         <button className="button quiet" disabled={leave.isPending} onClick={() => leave.mutate()}>
           {words.signOut}
@@ -49,13 +52,13 @@ function Staff() {
         </button>
         <LanguageSwitch />
       </header>
-      {/* Somebody at a shared computer has to know that the desk is still open. */}
+      {/* Somebody at a shared computer has to know that they are still signed in. */}
       {leave.isError && (
         <p className="page notice danger" role="alert">
           {problem(leave.error, words.errors)}
         </p>
       )}
-      <main className="page desk stack" id="main" tabIndex={-1}>
+      <main className="page app stack" id="main" tabIndex={-1}>
         <Outlet />
       </main>
     </>

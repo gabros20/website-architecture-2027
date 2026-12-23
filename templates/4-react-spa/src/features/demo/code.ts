@@ -1,6 +1,6 @@
 // The page shows the code that runs, read from the files at build time. It cannot be out of date.
 import http from "../../lib/http.ts?raw";
-import route from "../../routes/_staff/loans.tsx?raw";
+import route from "../../routes/_signed-in/loans.tsx?raw";
 import api from "../loans/api.ts?raw";
 import loans from "../loans/loans.ts?raw";
 

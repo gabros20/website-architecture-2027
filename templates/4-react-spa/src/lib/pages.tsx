@@ -1,5 +1,6 @@
 import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
+import { home } from "./home.ts";
 import { LanguageSwitch } from "./LanguageSwitch.tsx";
 import { problem } from "./problem.ts";
 import { useWords } from "./words/index.ts";
@@ -10,7 +11,7 @@ export function MissingPage() {
     <main className="page section stack" id="main" tabIndex={-1}>
       <h1>{words.missing.title}</h1>
       <p className="muted">{words.missing.text}</p>
-      <Link className="button main" to="/loans">
+      <Link className="button main" to={home}>
         {words.missing.back}
       </Link>
       <LanguageSwitch />

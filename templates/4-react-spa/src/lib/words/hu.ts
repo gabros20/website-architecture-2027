@@ -1,9 +1,9 @@
 import type { Words } from "./en.ts";
+import { product } from "./product.hu.ts";
+import { studio, studioErrors } from "./studio.hu.ts"; // example
 
 export const hu: Words = {
-  desk: "Nyomdaműhely",
-  brand: "Nyomdaműhely",
-  description: "Egy gépeket kölcsönadó nyomdaműhely pultja. Be kell jelentkezned hozzá.",
+  ...product,
   skip: "Ugrás a tartalomhoz",
   menu: "Főmenü",
   signOut: "Kijelentkezés",
@@ -14,59 +14,18 @@ export const hu: Words = {
     email: "E-mail-cím",
     password: "Jelszó",
   },
-  loans: {
-    title: "Kölcsönzések",
-    late: (count) => (count === 0 ? "Semmi sem késik." : `${count} gép késik.`),
-    show: "Szűrő",
-    views: { out: "Kint lévők", late: "Késők", all: "Mind" },
-    search: "Keresés a kölcsönzések között",
-    placeholder: "Gép vagy tag",
-    emptyTitle: "Itt nincs kölcsönzés",
-    nothingMatches: "Erre a keresésre nincs találat.",
-    empty: "Adj kölcsön egy gépet, és itt megjelenik.",
-    machine: "Gép",
-    member: "Tag",
-    due: "Határidő",
-    state: "Állapot",
-    action: "Művelet",
-    states: { out: "Kint", late: "Késik", back: "Visszajött" },
-    takeBack: "Visszavétel",
-    stillOut: (tool, why) => `${tool}: még kint van. ${why}`,
-  },
-  lend: {
-    open: "Gép kölcsönadása",
-    machine: "Gép",
-    pick: "Válassz egyet",
-    member: "Tag",
-    days: "Hány napra",
-    send: "Kölcsönadás",
-    cancel: "Mégse",
-    wrong: {
-      tool: "Válassz gépet.",
-      member: "Írd be, ki viszi el.",
-      number: "Számmal írd be a napokat.",
-      whole: "Csak egész napot adhatsz meg.",
-      least: "Legalább egy napra add kölcsön.",
-      most: "Legfeljebb 30 napra adhatod ki.",
-    },
-  },
-  tools: {
-    title: "Gépek",
-    terms: (price, kilos) => `napi ${price}, ${kilos} kg`,
-    free: "A polcon",
-    lent: "Kiadva",
-  },
+  ...studio, // example
   missing: {
-    title: "Ezen a polcon nincs semmi",
+    title: "Nincs ilyen oldal",
     text: "Az oldal elköltözött, vagy elírás van a címben.",
-    back: "Irány a kölcsönzések",
+    back: "Vissza a kezdőoldalra",
   },
   failed: { title: "Ez az oldal nem töltődött be", again: "Újrapróbálás" },
   loading: "Betöltés",
   errors: {
     wrong_login: "Nem stimmel az e-mail-cím vagy a jelszó.",
     signed_out: "Előbb jelentkezz be.",
-    tool_taken: "Ezt épp most vitte el valaki. Válassz másik gépet.",
+    ...studioErrors, // example
     not_found: "Nincs ilyen cím.",
     unavailable: "A szerver most nem érhető el. Próbáld újra kicsit később.",
     offline: "Nincs kapcsolat. Nézd meg a hálózatot, és próbáld újra.",

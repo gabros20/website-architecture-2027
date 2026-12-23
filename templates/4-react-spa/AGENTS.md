@@ -6,16 +6,28 @@ A React app behind a login. It talks to an API that already exists; this project
 
 | Path | What it is |
 | --- | --- |
-| `src/routes/` | One file per address (TanStack Router). `_staff.tsx` guards everything in `_staff/`. `index.tsx` explains the template: see "Start your own" |
+| `src/routes/` | One file per address (TanStack Router). `_signed-in.tsx` guards everything in `_signed-in/`, the folder is not part of the address |
+| `src/routes/index.tsx`, `src/features/demo/`, `styles/explain.css`, `styles/demo.css` | The page that explains this template | <!-- example -->
+| `src/lib/home.ts` | The page after the login |
 | `src/features/<name>/` | One feature: `api.ts` (its queries and changes), schemas and logic with tests, its components |
-| `src/lib/http.ts` | The one place that calls the API. Checks every answer against a schema. `createHttp(send)` makes one with another source: a test, sample data |
+| `src/lib/http.ts` | The one place that calls the API. Checks every answer against a schema. A form gets the refused fields in `error.fields`. FormData goes as it is, so files work. `createHttp(send)` makes one with another source: a test, sample data |
 | `src/main.tsx` | Query and router. `failed` sees every error of the API once: a 401 leads to the login, and an error service goes there |
 | `src/lib/` | Shared pieces: `Field`, the error, missing and waiting pages. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, 14 KB smaller, set up for the security policy |
-| `mock/api.ts` | A stand-in API in memory, for development and tests. Also the contract with the backend. `mock/browser.ts` runs it inside the browser |
-| `src/lib/words/` | Every word of the app, `en.ts` and `hu.ts`, and the language store. The demo page has its own in `features/demo/words.*.ts` |
+| `mock/api.ts` | A stand-in API in memory, for development and tests. Also the contract with the backend. It has the login, and each feature adds a file beside it. `mock/browser.ts` runs it inside the browser |
+| `src/lib/words/` | Every word of the app, `en.ts` and `hu.ts`, and the language store. `product.*.ts` has the name and the description: change it first |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this app only) |
 | `tests/e2e/` | Browser tests. `pages.spec.ts` checks every page in `package.json` → `config.pages` |
 | `DESIGN.md` | Every design value. See the `brand` skill |
+
+The print studio is the example: `features/loans`, `features/tools`, their two pages, `words/studio.*.ts`, `mock/studio.ts` and `tests/e2e/studio.spec.ts`. Lines in other files that belong to it end with `example`. A project made with `--blank` has none of it. <!-- example -->
+
+## Add a feature
+
+1. `mock/<name>.ts` answers its addresses, like the login in `mock/api.ts`, and gets a line there. That is the contract: agree on it with the backend.
+2. `features/<name>/`: the schema of its data, `api.ts` with `queryOptions` and changes, logic with tests. Pass the `signal` of a `queryFn` on to `http`.
+3. A page in `routes/_signed-in/`, a link in `_signed-in.tsx`, its address in `config.pages`, where every check finds it.
+4. Its words in every language, and a browser test for the one path that must never break.
+5. One line in `lib/contract.test.ts`, so the real API is held to the same schema.
 
 ## Rules
 
@@ -25,7 +37,8 @@ A React app behind a login. It talks to an API that already exists; this project
 4. **The browser is not a guard.** Hiding a button protects nothing. The API checks every request.
 5. **Logins stay in the API's httpOnly cookie.** Never put a token in `localStorage` or a `VITE_` variable: everything with that prefix is public.
 6. **Change the contract in `mock/api.ts` first**, then write the test, see it fail, then the code.
-7. **A change shows at once** and undoes only itself when the API refuses it. Copy `takeBack` and `useTakeBack` in `features/loans/api.ts`. The refusal is kept in the page, by id, because the row may be gone when it comes.
+7. **A change shows at once** and undoes only itself when the API refuses it. Write it into the query in `onMutate`, take only that back in `onError`, and ask again in `onSettled`, unless another change is still on its way. Keep the refusal in the page, by id: the row may be gone when it comes.
+   `takeBack` and `useTakeBack` in `features/loans/api.ts` do all of it. <!-- example -->
 8. A feature imports another feature only through its `api.ts` or its logic file.
 9. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`.
 10. Never edit generated files: `routeTree.gen.ts`, `tokens.css`, `vercel.json`, `wrangler.jsonc`, `public/_headers`, `deploy/Caddyfile`.
@@ -41,7 +54,7 @@ One address serves both. `?lang=hu` or `?lang=en` wins, then the remembered choi
 
 | | |
 | --- | --- |
-| `bun run dev` | The app with the stand-in API (password `studio`). With `API_URL` in `.env`: your API |
+| `bun run dev` | The app with the stand-in API (password `sample`). With `API_URL` in `.env`: your API |
 | `bun run check` | After every edit: types, lint, format, unit tests, generated files |
 | `bun run ci` | Before a push: check, build, weight limits, browser tests |
 | `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
@@ -59,10 +72,6 @@ One address serves both. `?lang=hu` or `?lang=en` wins, then the remembered choi
 
 Never set `VITE_SAMPLE_DATA` for the live site: anyone can sign in to the sample. `CONTRACT_URL=https://… bun test contract` checks that your API gives the answers the schemas expect.
 
-## Start your own
-
-`bun run new react-spa <folder> --blank` in the collection leaves out the page that explains the template. By hand: delete `src/features/demo/`, `src/styles/explain.css`, `src/styles/demo.css` and `tests/e2e/demo.spec.ts`, remove both imports from `src/styles/index.css`, and let `src/routes/index.tsx` redirect to `/loans`.
-
 ## Connect a real API
 
 - **Same domain (best):** set `config.hosting.api` to the API's origin and run `bun run hosting`. Vercel and Caddy forward `/api/*`. On Cloudflare, put a Worker route on `/api/*`. The API checks every request, counts login tries and refuses changes from other sites: this app can do none of that.
@@ -76,10 +85,11 @@ Each part has one place. Change it there and keep the rest.
 | Part | Where | What stays |
 | --- | --- | --- |
 | `fetch` → GraphQL, tRPC, a generated client | `lib/http.ts` and the `api.ts` files. Keep `HttpError`, `main.tsx` reads its status | Query, routes, components |
-| Cookie login → Clerk, Auth0 | `features/session/api.ts`, `routes/login.tsx`. With tokens: added in `lib/http.ts`, kept in memory | The guard in `_staff.tsx` |
+| Cookie login → Clerk, Auth0 | `features/session/api.ts`, `routes/login.tsx`. With tokens: added in `lib/http.ts`, kept in memory | The guard in `_signed-in.tsx` |
 | Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check it against `config.hosting.csp` | Data, routes, logic |
 | Long forms → TanStack Form, React Hook Form | The component. Its Zod schema works in both | The schema and its messages |
-| Thousands of rows | Page, search and sorting in the address, in `loaderDeps` and in the query key, done by the API. It also sends the counts, because the browser no longer has every row. The router keeps the old page on the screen until the new one is there. `mark()` then changes the row in every loaded page: `setQueriesData` | The table |
+| A download from the API | A plain link: `<a href="/api/export" download>`. The browser sends the cookie and shows the progress | |
+| Thousands of rows | Page, search and sorting in the address, in `loaderDeps` and in the query key, done by the API. It also sends the counts, because the browser no longer has every row. The router keeps the old page on the screen until the new one is there. A change that shows at once then goes into every loaded page: `setQueriesData` | The table |
 | Live updates | A socket or `EventSource` that calls `invalidateQueries`. Not a second store | Every component |
 | Errors → Sentry | `failed` in `main.tsx`, `lib/pages.tsx`, `connect-src` in `config.hosting.csp` | |
 | Phone app | It uses the same API. Schemas and `api.ts` can move into a shared package once that app exists | |
