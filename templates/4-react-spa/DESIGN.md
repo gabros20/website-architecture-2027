@@ -18,6 +18,12 @@ colors:
     warning: "#8a5200"
     danger: "#b3151d"
     focus: "#0053cb"
+    code-key: "#ff7b72"
+    code-string: "#79c0ff"
+    code-call: "#d2a8ff"
+    code-tag: "#7ee787"
+    code-value: "#ffa657"
+    code-comment: "#9198a1"
   dark:
     surface: "#121110"
     surface-raised: "#1c1b19"
@@ -33,6 +39,12 @@ colors:
     warning: "#f0b45a"
     danger: "#ff9a94"
     focus: "#8ab8ff"
+    code-key: "#ca1625"
+    code-string: "#0560d6"
+    code-call: "#8335e9"
+    code-tag: "#03772a"
+    code-value: "#ae4304"
+    code-comment: "#59636e"
 typography:
   text:
     fontFamily: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
@@ -103,6 +115,7 @@ Use the roles, never a raw value.
 | `accent`, `accent-soft`, `on-accent` | One main action per screen, the selected state, text on accent |
 | `success`, `warning`, `danger` | State, always together with a word or an icon |
 | `focus` | The focus ring, nothing else |
+| `code-*` | Quoted code, after GitHub's syntax theme. A code block has the `text` colour behind it, so it is dark on a light page and the other way round |
 
 `bun run tokens` fails when a text pair falls under 4.5:1 or a control edge under 3:1, in either theme.
 

@@ -7,6 +7,18 @@ updated: 2026-12-23
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-23, code colours you can see
+
+`0-single-html`, `1-vite-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack` **1.3.1**
+
+| What changed | Why | Proof |
+| --- | --- | --- |
+| Quoted code follows GitHub's theme: red keywords, blue strings, purple calls, green tags, orange values, grey comments | the owner could barely see the mixed colours of 1.3.0 | `bun run tokens` fails when one falls under 4.5:1 on the code block |
+| The colours are `code-*` tokens in `DESIGN.md`, plain values without `color-mix()` | browsers from before 2023 showed bold and grey only | |
+| Calls, numbers, constants, attributes, operators and text in backticks get a colour too | most of a block was plain | unit tests in `highlight.test.ts` |
+
+On the pale block of the dark theme GitHub's own colours are deep, so ours are brighter there. The highlighter is 74 lines, 1.0 KB compressed. The whole page of `0-single-html` is 16.3 KB.
+
 ## 2026-12-23, code in colour
 
 `0-single-html`, `1-vite-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack` **1.3.0**

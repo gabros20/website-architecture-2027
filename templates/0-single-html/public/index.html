@@ -32,6 +32,12 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   --color-warning: #8a5200;
   --color-danger: #b3151d;
   --color-focus: #0053cb;
+  --color-code-key: #ff7b72;
+  --color-code-string: #79c0ff;
+  --color-code-call: #d2a8ff;
+  --color-code-tag: #7ee787;
+  --color-code-value: #ffa657;
+  --color-code-comment: #9198a1;
   --font-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --weight-text: 400;
   --leading-text: 1.55;
@@ -88,6 +94,12 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     --color-warning: #f0b45a;
     --color-danger: #ff9a94;
     --color-focus: #8ab8ff;
+    --color-code-key: #ca1625;
+    --color-code-string: #0560d6;
+    --color-code-call: #8335e9;
+    --color-code-tag: #03772a;
+    --color-code-value: #ae4304;
+    --color-code-comment: #59636e;
   }
 }
 :root[data-theme="dark"] {
@@ -106,6 +118,12 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   --color-warning: #f0b45a;
   --color-danger: #ff9a94;
   --color-focus: #8ab8ff;
+  --color-code-key: #ca1625;
+  --color-code-string: #0560d6;
+  --color-code-call: #8335e9;
+  --color-code-tag: #03772a;
+  --color-code-value: #ae4304;
+  --color-code-comment: #59636e;
 }
 /* tokens:end */
 /* kit:start */
@@ -293,12 +311,12 @@ h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacin
 .loop { display: grid; gap: var(--space-6); }
 .code { max-height: 30rem; margin: 0; padding: var(--space-6); overflow: auto; border-radius: var(--radius-lg); background: var(--color-text); color: var(--color-surface); font: 0.8125rem / 1.6 var(--font-mono); tab-size: 2; white-space: pre; }
 .wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
-.code .key { font-weight: 650; }
-.code .comment { opacity: 0.65; }
-@supports (color: color-mix(in oklab, red, blue)) {
-  .code .key { color: color-mix(in oklab, var(--color-focus), var(--color-surface)); }
-  .code .string { color: color-mix(in oklab, var(--color-warning), var(--color-surface)); }
-}
+.code .key { color: var(--color-code-key); }
+.code .string { color: var(--color-code-string); }
+.code .call { color: var(--color-code-call); }
+.code .tag { color: var(--color-code-tag); }
+.code .value { color: var(--color-code-value); }
+.code .comment { color: var(--color-code-comment); }
 .layers { display: flex; height: 4.5rem; margin-block: var(--space-12) var(--space-4); gap: 2px; }
 .layers i { min-width: 2px; background: var(--color-text); }
 .layers i:nth-child(2) { opacity: 0.62; }
@@ -475,7 +493,7 @@ const PAPERS = {
 };
 /* Label, this file, the React version. "no" and "yes" are looked up in the words. */
 const COMPARE = [
-  ["rowPage", "16.1 KB", "68.4 KB"],
+  ["rowPage", "16.3 KB", "68.5 KB"],
   ["rowPackages", "0", "3"],
   ["rowBuild", "no", "yes"],
 ];
@@ -622,12 +640,12 @@ const escape = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCode
 const put = (v) => (v instanceof Safe ? v.text : Array.isArray(v) ? v.map(put).join("") : v === false || v == null ? "" : escape(v));
 const html = (parts, ...values) => new Safe(parts.reduce((out, part, i) => out + put(values[i - 1]) + part));
 
-/* paint(code): comments, strings, tags and keywords in colour. Enough for a short excerpt, not a parser. */
-const TOKEN = /(\/\/.*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*")|(<\/?[a-z]\w*|\b(?:const|let|if|else|for|of|in|new|return|function|typeof|true|false|null)\b)|[\w$]+/g;
+/* paint(code): colours for a short excerpt, not a parser. In data, the names before a colon are green. */
+const TOKEN = /(?<comment>\/\/.*|\/\*[\s\S]*?\*\/)|(?<tag>"\w+"(?=:)|<\/?[a-z]\w*)|(?<string>"(?:\\.|[^"\\\n])*")|(?<value>\b(?:\d[\d.]*|true|false|null|[A-Z][A-Z_]+)\b|[a-z][\w-]*(?=="))|(?<key>=>|===?|=(?=\s)|&&|\|\||\?\?|\.{3}|\b(?:const|let|if|else|for|of|in|new|return|function|typeof)\b)|(?<call>[\w$]+(?=\())|[\w$]+/g;
 function paint(code) {
   let end = 0;
   const parts = [...code.matchAll(TOKEN)].map((m) => {
-    const before = code.slice(end, m.index), kind = m[1] ? "comment" : m[2] ? "string" : m[3] ? "key" : "";
+    const before = code.slice(end, m.index), kind = Object.keys(m.groups).find((k) => m.groups[k]);
     end = m.index + m[0].length;
     return html`${before}${kind ? html`<span class="${kind}">${m[0]}</span>` : m[0]}`;
   });

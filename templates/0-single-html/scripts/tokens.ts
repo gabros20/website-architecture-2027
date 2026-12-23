@@ -83,6 +83,11 @@ const pairs: [string, string[], number][] = [
   ["warning", surfaces, 4.5],
   ["danger", surfaces, 4.5],
   ["on-accent", ["accent"], 4.5],
+  ...["key", "string", "call", "tag", "value", "comment"].map((k): [string, string[], number] => [
+    `code-${k}`,
+    ["text"],
+    4.5,
+  ]),
   ["border-strong", surfaces, 3],
   ["focus", surfaces, 3],
 ];

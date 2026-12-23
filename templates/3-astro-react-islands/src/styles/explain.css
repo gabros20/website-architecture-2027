@@ -107,20 +107,23 @@
   tab-size: 2;
   white-space: pre;
 }
-/* Quoted code. A browser without color-mix() (before 2023) still shows bold keywords and pale comments. */
 .code .key {
-  font-weight: 650;
+  color: var(--color-code-key);
+}
+.code .string {
+  color: var(--color-code-string);
+}
+.code .call {
+  color: var(--color-code-call);
+}
+.code .tag {
+  color: var(--color-code-tag);
+}
+.code .value {
+  color: var(--color-code-value);
 }
 .code .comment {
-  opacity: 0.65;
-}
-@supports (color: color-mix(in oklab, red, blue)) {
-  .code .key {
-    color: color-mix(in oklab, var(--color-accent), var(--color-surface));
-  }
-  .code .string {
-    color: color-mix(in oklab, var(--color-warning), var(--color-surface));
-  }
+  color: var(--color-code-comment);
 }
 .steps {
   display: grid;
