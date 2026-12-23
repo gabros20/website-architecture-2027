@@ -5,7 +5,7 @@ description: Decide whether this project has outgrown its template and move it o
 
 # Climb one stone
 
-The templates form a ladder: `0-single-html` → `1-vite-vanilla` → `2-astro-vanilla` → `3-astro-react-islands` → `4-react-spa` → `5-tanstack-start-fullstack`. `template.json` says which one this project came from.
+The templates form a ladder: `0-single-html` → `1-vite-vanilla` → `2-astro-vanilla` → `3-astro-react-islands` → `4-react-spa` → `5-tanstack-start-fullstack` or `5-nextjs-fullstack`. `template.json` says which one this project came from.
 
 **Climb only when a named need forces it.**
 
@@ -16,6 +16,7 @@ The templates form a ladder: `0-single-html` → `1-vite-vanilla` → `2-astro-v
 | A few parts with complex state on a content site | 3-astro-react-islands |
 | Mostly behind a login, talking to an API that exists | 4-react-spa |
 | Its own accounts and data, plus public pages | 5-tanstack-start-fullstack |
+| The same, and the team or the host works with Next.js | 5-nextjs-fullstack |
 
 First say which need it is and what stays cheaper below. If a small addition covers the need, do that instead.
 
