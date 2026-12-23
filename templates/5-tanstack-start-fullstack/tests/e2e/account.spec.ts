@@ -166,14 +166,18 @@ test("the server protects itself", async ({ request, page, person }) => {
   await page.locator(".brand").click();
   await page.getByRole("link", { name: "Account", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Your account", exact: true })).toBeVisible();
+  // Every page sends this. Without it the framework can't answer a plain true or null.
+  const call = { "x-tsr-serverfn": "true" };
   const foreign = await request.get(address, {
-    headers: { origin: "https://evil.example", "sec-fetch-site": "cross-site" },
+    headers: { ...call, origin: "https://evil.example", "sec-fetch-site": "cross-site" },
   });
   expect(foreign.status()).toBe(403);
-  const own = await page.request.get(address, { headers: { "sec-fetch-site": "same-origin" } });
+  const own = await page.request.get(address, { headers: { ...call, "sec-fetch-site": "same-origin" } });
   expect(own.headers()["cache-control"]).toBe("private, no-store");
   // Safari before 16.4 says only its origin, and behind a proxy that takes care of HTTPS the app itself runs on HTTP.
-  const older = await page.request.get(address, { headers: { origin: `https://${new URL(address).host}` } });
+  const older = await page.request.get(address, {
+    headers: { ...call, origin: `https://${new URL(address).host}` },
+  });
   expect(older.status()).toBe(200);
 });
 

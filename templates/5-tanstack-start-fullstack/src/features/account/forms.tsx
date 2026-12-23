@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useReady } from "../../lib/ready.ts";
 import { z } from "../../lib/zod.ts";
-import { useLanguage } from "../../words/client.tsx";
+import { useLanguage, useProblem } from "../../words/client.tsx";
 import type { Words } from "../../words/index.ts";
 import { delocalize, localize } from "../../words/locales.ts";
-import { Address, ChangedPassword, Credentials, Leaving, NewAccount, NewPassword } from "./account.ts";
+import { Address, ChangedPassword, Credentials, goToGoogle, Leaving, NewAccount, NewPassword } from "./account.ts";
 import { AuthForm } from "./AuthForm.tsx";
 
 /** What a form turns into when it is done. */
@@ -31,12 +31,15 @@ function Done({ t, signIn, next }: { t: { title: string; text: string }; signIn?
 interface SignInProps {
   /** Where to go afterwards. An address on this site: the page has checked it. */
   next?: string | undefined;
+  /** What went wrong at Google, from the address of the page. */
+  error?: string | undefined;
   /** New accounts have to confirm their address. */
   mail: boolean;
+  google: boolean;
   t: Words["signIn"];
 }
 
-export function SignIn({ next = "/account", mail, t }: SignInProps) {
+export function SignIn({ next = "/account", error, mail, google, t }: SignInProps) {
   const { locale } = useLanguage();
   // In the language of this page, which may have changed since the address was written down.
   const to = localize(delocalize(next), locale);
@@ -70,12 +73,39 @@ export function SignIn({ next = "/account", mail, t }: SignInProps) {
           {isNew ? t.haveOne : t.isNew}
         </button>
       </AuthForm>
+      {google && <GoogleButton to={to} error={error} label={t.google} />}
       {mail && !isNew && (
         <p className="small">
           <a href={localize("/forgot-password", locale)}>{t.forgot}</a>
         </p>
       )}
     </div>
+  );
+}
+
+/** Google also makes the account when there is none yet. */
+function GoogleButton({ to, error, label }: { to: string; error: string | undefined; label: string }) {
+  const { locale } = useLanguage();
+  const say = useProblem();
+  const ready = useReady();
+  const [problem, setProblem] = useState(error ?? null);
+  const back = `${localize("/sign-in", locale)}?${new URLSearchParams({ next: to })}`;
+  return (
+    <>
+      {problem && (
+        <p className="notice danger" role="alert">
+          {say(problem)}
+        </p>
+      )}
+      <button
+        className="button"
+        type="button"
+        disabled={!ready}
+        onClick={() => void goToGoogle(to, back).then(setProblem)}
+      >
+        {label}
+      </button>
+    </>
   );
 }
 
@@ -162,7 +192,26 @@ export function ChangePassword({ t }: { t: Words["account"]["change"] }) {
   );
 }
 
-export function DeleteAccount({ t }: { t: Words["account"]["leave"] }) {
+/** Instead of ChangePassword, for somebody who came with Google and has none. The way to one goes through a mail. */
+export function NoPassword({ mail, t }: { mail: boolean; t: Words["account"]["google"] }) {
+  const { locale } = useLanguage();
+  return (
+    <section className="card stack">
+      <h2>{t.title}</h2>
+      <p>
+        {t.text} {mail && t.why}
+      </p>
+      {mail && (
+        <a className="button" href={localize("/forgot-password", locale)}>
+          {t.choose}
+        </a>
+      )}
+    </section>
+  );
+}
+
+/** Asks for the password. Without one, the login service wants a visitor who signed in within the last five minutes. */
+export function DeleteAccount({ hasPassword, t }: { hasPassword: boolean; t: Words["account"]["leave"] }) {
   const { locale } = useLanguage();
   return (
     <section className="card stack">
@@ -170,8 +219,12 @@ export function DeleteAccount({ t }: { t: Words["account"]["leave"] }) {
       <p>{t.text}</p>
       <AuthForm
         call="delete-user"
-        schema={Leaving}
-        fields={[{ name: "password", label: t.password, type: "password", autoComplete: "current-password" }]}
+        schema={hasPassword ? Leaving : nothing}
+        fields={
+          hasPassword
+            ? [{ name: "password", label: t.password, type: "password", autoComplete: "current-password" }]
+            : []
+        }
         send={t.send}
         done={() => location.replace(localize("/", locale))}
       />

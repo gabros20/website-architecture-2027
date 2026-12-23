@@ -17,6 +17,8 @@ const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
     SITE_URL: `http://localhost:${port}`,
     DATABASE_URL: "pglite:memory",
     MAIL_KEY: "test",
+    GOOGLE_ID: "test",
+    GOOGLE_SECRET: "test",
     MAIL_FROM: "Tests <tests@example.com>",
     MAIL_URL: mail.url.href,
     BETTER_AUTH_SECRET: crypto.randomUUID() + crypto.randomUUID(),

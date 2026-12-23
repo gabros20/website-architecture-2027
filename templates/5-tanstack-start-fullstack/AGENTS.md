@@ -103,6 +103,8 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 - **A link in a mail only opens a page.** What it is for happens when somebody presses the button there, because programs that check mail open every link.
 - **Never put a name into a mail.** Whoever signs up chooses it, and could write to strangers through you.
 - **Deleting an account** deletes the rows that reference `user` with `onDelete: "cascade"`. Give every table with something personal such a reference. Files and paid plans at other services need `user.deleteUser.beforeDelete`.
+- **Sign in with Google** appears when `GOOGLE_ID` and `GOOGLE_SECRET` are set. It opens an existing account only when its address was confirmed here, so nobody can wait for you with an account in your name. Somebody without a password sees that on the account page, and can delete the account within five minutes of signing in.
+- **Another service, such as GitHub or Microsoft**, takes the same five places: its two settings in `env.server.ts`, `socialProviders` in `auth-options.server.ts`, its way back in `arrivals` (`account.ts`), a button in `forms.tsx` and its words. Copy the Google tests. Apple comes back with a POST from its own site, which `ownSite` in `start.ts` refuses, so let `callback/apple` through there.
 - **A new call to the login service** needs a line in `authCalls`, and its codes need sentences in `problems`.
 
 ## Security

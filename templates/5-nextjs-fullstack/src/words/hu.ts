@@ -38,7 +38,11 @@ export const hu: Words = {
     INVALID_TOKEN: "Ezt a linket már használták, vagy lejárt. Kérj újat.",
     TOKEN_EXPIRED: "Ez a link lejárt. Lépj be, és küldünk újat.",
     EMAIL_NOT_VERIFIED: "Előbb erősítsd meg a címed. Most küldtünk hozzá egy új linket.",
-    SESSION_EXPIRED: "Ehhez írd be a jelszavad.",
+    SESSION_EXPIRED: "Ehhez előbb lépj ki, majd vissza. Utána öt perced van rá.",
+    access_denied: "Belépés nélkül jöttél vissza a Google-tól.",
+    account_not_linked:
+      "Ezzel az e-mail-címmel már van fiók, de még senki sem erősítette meg. Lépj be a jelszavával, vagy kérj újat.",
+    email_not_verified: "Ezt az e-mail-címet a Google még nem erősítette meg. Inkább jelszóval hozz létre fiókot.",
     ...studioProblems, // example
   },
 };

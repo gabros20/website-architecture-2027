@@ -28,6 +28,11 @@ export const NextPage = z.object({
   next: fallback(z.optional(z.string().check(z.regex(/^\/(?!(?:[a-z]{2}\/)?\/)[^\\\s]*$/))), undefined),
 });
 
+/** What the login page finds in its address. Google brings a visitor back with `error` when something went wrong. */
+export const Arrival = z.extend(NextPage, {
+  error: fallback(z.optional(z.string().check(z.maxLength(60))), undefined),
+});
+
 /**
  * What a browser may call of the login service. It has many more addresses, and it counts every one it is asked for in
  * the database, made-up ones too.
@@ -35,6 +40,7 @@ export const NextPage = z.object({
 const authCalls = {
   "sign-in/email": "POST",
   "sign-up/email": "POST",
+  "sign-in/social": "POST",
   "sign-out": "POST",
   "verify-email": "GET",
   "request-password-reset": "POST",
@@ -43,8 +49,10 @@ const authCalls = {
   "delete-user": "POST",
 } as const;
 export type AuthCall = keyof typeof authCalls;
+/** Not called by a page: Google sends the visitor here. */
+const arrivals = ["callback/google"];
 export const isAuthCall = (url: string) =>
-  Object.keys(authCalls).some((call) => new URL(url).pathname === `/api/auth/${call}`);
+  [...Object.keys(authCalls), ...arrivals].some((call) => new URL(url).pathname === `/api/auth/${call}`);
 
 /** After these the other tabs show somebody who is no longer there. */
 const changesWho: AuthCall[] = ["sign-in/email", "sign-up/email", "sign-out", "delete-user"];
@@ -60,8 +68,8 @@ export function whenAccountChanges(then: () => void) {
   return () => channel?.removeEventListener("message", then);
 }
 
-/** Calls the login endpoints directly, so their rate limit applies. Returns a problem code when it did not work. */
-export async function callAuth(call: AuthCall, body: Record<string, unknown> = {}) {
+/** Calls the login endpoints directly, so their rate limit applies. */
+async function ask(call: AuthCall, body: Record<string, unknown>): Promise<{ problem?: string; url?: string }> {
   const method = authCalls[call];
   try {
     const answer = await (method === "GET"
@@ -71,14 +79,31 @@ export async function callAuth(call: AuthCall, body: Record<string, unknown> = {
           headers: { "content-type": "application/json" },
           body: JSON.stringify(body),
         }));
-    if (answer.ok) {
-      if (changesWho.includes(call)) otherTabs()?.postMessage(call);
-      return null;
-    }
-    if (answer.status === 429) return "tooMany";
-    const { code } = (await answer.json()) as { code?: string };
-    return code ?? "failed";
+    if (answer.status === 429) return { problem: "tooMany" };
+    const { code, url } = ((await answer.json().catch(() => null)) ?? {}) as { code?: string; url?: string };
+    return answer.ok ? { ...(url && { url }) } : { problem: code ?? "failed" };
   } catch {
-    return "offline";
+    return { problem: "offline" };
   }
+}
+
+/** Returns a problem code when it did not work. */
+export async function callAuth(call: AuthCall, body: Record<string, unknown> = {}) {
+  const { problem } = await ask(call, body);
+  if (problem) return problem;
+  if (changesWho.includes(call)) otherTabs()?.postMessage(call);
+  return null;
+}
+
+/** Leaves for Google, which brings the visitor to `next`, or to `back` with an error. Returns a problem code when it
+ * could not even leave. */
+export async function goToGoogle(next: string, back: string) {
+  const { problem, url } = await ask("sign-in/social", {
+    provider: "google",
+    callbackURL: next,
+    errorCallbackURL: back,
+  });
+  if (!url) return problem ?? "failed";
+  location.assign(url);
+  return null;
 }

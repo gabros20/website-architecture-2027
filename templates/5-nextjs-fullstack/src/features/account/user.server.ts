@@ -3,6 +3,8 @@ import { headers } from "next/headers";
 import { cache } from "react";
 import { Expected } from "../../lib/expected.ts";
 import { getAuth } from "../../server/auth.server.ts";
+import { getDb } from "../../server/db.server.ts";
+import { hasPassword } from "./store.server.ts";
 
 /** Who is signed in, or null. The header, the page and its metadata share one lookup per request. */
 export const getUser = cache(async () => {
@@ -17,3 +19,6 @@ export async function signedIn(): Promise<User> {
   if (!user) throw new Expected("signInFirst");
   return user;
 }
+
+/** Whether the visitor has a password, or only came with Google. */
+export const ownPassword = async () => hasPassword(await getDb(), (await signedIn()).id);

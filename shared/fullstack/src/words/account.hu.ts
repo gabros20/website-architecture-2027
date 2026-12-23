@@ -12,6 +12,7 @@ export const signIn: typeof en.signIn = {
   send: "Fiók létrehozása",
   haveOne: "Már van fiókom",
   isNew: "Még nincs fiókom",
+  google: "Folytatás Google-fiókkal",
   forgot: "Elfelejtetted a jelszavad?",
   sent: {
     title: "Nézd meg a leveleidet",
@@ -29,6 +30,12 @@ export const account: typeof en.account = {
     next: "Új jelszó",
     send: "Jelszó módosítása",
     done: "Megváltozott a jelszavad. Minden más eszközön kiléptettünk.",
+  },
+  google: {
+    title: "Google-fiókkal lépsz be",
+    text: "Ennek a fióknak nincs jelszava.",
+    why: "Megadhatsz egyet arra az esetre, ha a Google-t épp nem tudod használni.",
+    choose: "Jelszó megadása",
   },
   leave: {
     title: "Fiók törlése",

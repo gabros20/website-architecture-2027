@@ -11,6 +11,8 @@ const Env = z.object({
   MAIL_KEY: z.optional(z.string()),
   MAIL_FROM: z.optional(z.string()),
   MAIL_URL: z.optional(z.url()),
+  GOOGLE_ID: z.optional(z.string()),
+  GOOGLE_SECRET: z.optional(z.string()),
   DATABASE_CONNECTIONS: z.optional(z.coerce.number().check(z.multipleOf(1), z.gte(1))),
 });
 
@@ -31,6 +33,7 @@ export function env() {
     throw new Error(`Missing or wrong settings: ${result.error.issues.map((i) => i.path.join(".")).join(", ")}`);
   // A key without a sender would only fail with the first mail.
   if (result.data.MAIL_KEY && !result.data.MAIL_FROM) throw new Error("MAIL_KEY needs MAIL_FROM");
+  if (!result.data.GOOGLE_ID !== !result.data.GOOGLE_SECRET) throw new Error("GOOGLE_ID and GOOGLE_SECRET go together");
   cached = result.data;
   return cached;
 }

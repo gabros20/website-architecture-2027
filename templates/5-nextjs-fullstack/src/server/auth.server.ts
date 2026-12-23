@@ -2,13 +2,13 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { after } from "next/server";
-import { authOptions } from "./auth-options.server.ts";
+import { authOptions, googleKeys } from "./auth-options.server.ts";
 import { type Db, getDb } from "./db.server.ts";
 import { mailWorks, sendMail } from "./mail.server.ts";
 
 const create = (db: Db) =>
   betterAuth({
-    ...authOptions(db, mailWorks() ? sendMail : undefined),
+    ...authOptions(db, { send: mailWorks() ? sendMail : undefined, google: googleKeys() }),
     // Mail goes out after the answer. Waiting for it would show who has an account: only they get one.
     advanced: { backgroundTasks: { handler: (work) => after(work) } },
     plugins: [nextCookies()], // has to stay last

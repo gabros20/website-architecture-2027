@@ -1,6 +1,6 @@
 # Settings come from deploy/.env: SITE_ADDRESS (the domain), POSTGRES_PASSWORD, BETTER_AUTH_SECRET.
 # Create both secrets with: openssl rand -hex 32
-# To send mail, add MAIL_KEY and MAIL_FROM. The .env.example of the project explains them.
+# To send mail, add MAIL_KEY and MAIL_FROM. For Google, GOOGLE_ID and GOOGLE_SECRET. The .env.example of the project explains them.
 # Nothing here is read from a folder on the server, so it also works from your machine with DOCKER_HOST=ssh://…
 x-locked: &locked
   security_opt: ["no-new-privileges:true"]
@@ -35,6 +35,8 @@ services:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET}
       MAIL_KEY: ${MAIL_KEY:-}
       MAIL_FROM: ${MAIL_FROM:-}
+      GOOGLE_ID: ${GOOGLE_ID:-}
+      GOOGLE_SECRET: ${GOOGLE_SECRET:-}
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

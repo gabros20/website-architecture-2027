@@ -1,10 +1,11 @@
-import { afterEach, beforeAll, expect, setSystemTime, test } from "bun:test";
+import { afterEach, beforeAll, expect, setSystemTime, spyOn, test } from "bun:test";
 import { betterAuth } from "better-auth";
+import { hasPassword } from "../features/account/store.server.ts";
 import { authOptions } from "./auth-options.server.ts";
 import type { Db } from "./db.server.ts";
 import type { Mail } from "./mail.server.ts";
 import { openPglite } from "./pglite.server.ts";
-import { user } from "./schema.ts";
+import { account, user } from "./schema.ts";
 
 const site = "https://site.example";
 const ada = { name: "Ada Kern", email: "ada@example.com", password: "correct horse battery" };
@@ -27,7 +28,7 @@ function start({ mail = true, broken = false } = {}) {
     return broken ? Promise.reject(new Error("The mail service answered 500")) : Promise.resolve();
   };
   const auth = betterAuth({
-    ...authOptions(db, mail ? send : undefined),
+    ...authOptions(db, { send: mail ? send : undefined, google: { clientId: "id", clientSecret: "secret" } }),
     baseURL: site,
     rateLimit: { enabled: false },
     logger: { disabled: true },
@@ -45,7 +46,13 @@ function start({ mail = true, broken = false } = {}) {
     return {
       status: answer.status,
       cookie: cookies.join("; "),
-      body: (await answer.json().catch(() => null)) as { token?: string; code?: string; user?: object } | null,
+      to: answer.headers.get("location"),
+      body: (await answer.json().catch(() => null)) as {
+        token?: string;
+        code?: string;
+        user?: object;
+        url?: string;
+      } | null,
     };
   };
   const link = () => new URL(/https?:\S+/.exec(box.at(-1)!.text)![0]);
@@ -57,7 +64,28 @@ function start({ mail = true, broken = false } = {}) {
     await call(`verify-email?token=${token()}`);
     return (await call("sign-in/email", ada)).cookie;
   };
-  return { box, call, link, token, signedIn, join };
+  /** Goes to Google and comes back as this person. Google's own answer is the only part that is made up. */
+  const google = async (person: { email: string; email_verified?: boolean }) => {
+    const back = "/sign-in?next=%2Faccount";
+    const leave = await call("sign-in/social", { provider: "google", callbackURL: "/account", errorCallbackURL: back });
+    const at = new URL(leave.body!.url!);
+    const claims = { sub: `google-${person.email}`, name: "Ada at Google", email_verified: true, ...person };
+    const id_token = ["{}", JSON.stringify(claims), ""]
+      .map((part) => Buffer.from(part).toString("base64url"))
+      .join(".");
+    const answer = Response.json({
+      id_token,
+      access_token: "a-token-of-google",
+      token_type: "Bearer",
+      expires_in: 3600,
+    });
+    const fetched = spyOn(globalThis, "fetch").mockImplementation((() => Promise.resolve(answer)) as never);
+    const state = encodeURIComponent(at.searchParams.get("state")!);
+    const arrived = await call(`callback/google?code=code&state=${state}`, undefined, { cookie: leave.cookie });
+    fetched.mockRestore();
+    return { at, ...arrived };
+  };
+  return { box, call, link, token, signedIn, join, google };
 }
 
 test("without a mail service a new account is signed in at once, and nobody can ask for a new password", async () => {
@@ -155,4 +183,56 @@ test("a mail service that fails doesn't tell the visitor who has an account", as
   await call("sign-up/email", ada);
   const asked = await call("request-password-reset", { email: ada.email });
   expect(await call("request-password-reset", { email: "nobody@example.com" })).toEqual(asked);
+});
+
+test("somebody new comes in with Google, and no token of Google can be read in the database", async () => {
+  const { google, signedIn, box } = start();
+  const { at, to, cookie } = await google({ email: ada.email });
+  expect(at.origin).toBe("https://accounts.google.com");
+  expect(at.searchParams.get("redirect_uri")).toBe(`${site}/api/auth/callback/google`);
+  expect(to).toBe("/account");
+  expect(await signedIn(cookie)).toBe(true);
+  expect(box).toEqual([]);
+  expect(JSON.stringify(await db.select().from(account))).not.toContain("a-token-of-google");
+});
+
+test("Google opens the account that has the same confirmed address", async () => {
+  const { google, join } = start();
+  await join();
+  expect((await google({ email: ada.email })).to).toBe("/account");
+  expect(await db.$count(user)).toBe(1);
+});
+
+test("whoever signs up with your address first does not get you when you come with Google", async () => {
+  const { google, call, signedIn, token } = start();
+  await call("sign-up/email", ada);
+  const refused = await google({ email: ada.email });
+  expect(refused.to).toBe("/sign-in?next=%2Faccount&error=account_not_linked");
+  expect(await signedIn(refused.cookie)).toBe(false);
+  // The way out: a new password proves whose address it is, and locks the other person out.
+  await call("request-password-reset", { email: ada.email });
+  await call("reset-password", { newPassword: "a password of my own", token: decodeURIComponent(token()) });
+  expect((await call("sign-in/email", ada)).status).toBe(401);
+  expect((await google({ email: ada.email })).to).toBe("/account");
+});
+
+test("an address that Google has not confirmed opens nothing", async () => {
+  const { google } = start();
+  const { to } = await google({ email: ada.email, email_verified: false });
+  expect(to).toStartWith("/sign-in?next=%2Faccount&error=email_not_verified");
+  expect(await db.$count(user)).toBe(0);
+});
+
+test("somebody without a password can choose one, and can delete their account right after signing in", async () => {
+  const { google, call, token, signedIn } = start();
+  const { cookie } = await google({ email: ada.email });
+  const { id } = (await db.select().from(user))[0]!;
+  expect(await hasPassword(db, id)).toBe(false);
+  await call("request-password-reset", { email: ada.email });
+  await call("reset-password", { newPassword: ada.password, token: decodeURIComponent(token()) });
+  expect(await hasPassword(db, id)).toBe(true);
+  expect(await signedIn(cookie)).toBe(false);
+  const again = await google({ email: ada.email });
+  expect((await call("delete-user", {}, { cookie: again.cookie })).status).toBe(200);
+  expect(await db.$count(user)).toBe(0);
 });

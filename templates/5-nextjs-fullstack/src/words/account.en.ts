@@ -11,6 +11,7 @@ export const signIn = {
   send: "Create account",
   haveOne: "I have an account",
   isNew: "I'm new here",
+  google: "Continue with Google",
   forgot: "Forgot your password?",
   sent: {
     title: "Check your mail",
@@ -28,6 +29,12 @@ export const account = {
     next: "New password",
     send: "Change password",
     done: "Your password is changed. Every other device is signed out.",
+  },
+  google: {
+    title: "You sign in with Google",
+    text: "This account has no password.",
+    why: "You can add one, for the day you can't use Google.",
+    choose: "Choose a password",
   },
   leave: {
     title: "Delete your account",

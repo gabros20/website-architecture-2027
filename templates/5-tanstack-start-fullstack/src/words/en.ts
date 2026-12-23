@@ -40,7 +40,11 @@ export const en = {
     INVALID_TOKEN: "This link has been used or is too old. Ask for a new one.",
     TOKEN_EXPIRED: "This link is too old. Sign in, and we'll send you a new one.",
     EMAIL_NOT_VERIFIED: "Confirm your address first. We've just sent you a new link.",
-    SESSION_EXPIRED: "Write your password to confirm this.",
+    SESSION_EXPIRED: "Sign out and in again first. Then you have five minutes to do this.",
+    access_denied: "You came back from Google without signing in.",
+    account_not_linked:
+      "This email already has an account, but nobody has confirmed it. Sign in with its password, or choose a new one.",
+    email_not_verified: "Google hasn't confirmed this email yet. Create an account with a password instead.",
     ...studioProblems, // example
   },
 };
