@@ -1,13 +1,13 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
-import { getDb } from "./db.server.ts";
+import { type Db, getDb } from "./db.server.ts";
 import { env } from "./env.server.ts";
 import * as schema from "./schema.ts";
 
-async function create() {
+function create(db: Db) {
   return betterAuth({
-    database: drizzleAdapter(await getDb(), { provider: "pg", schema }),
+    database: drizzleAdapter(db, { provider: "pg", schema }),
     baseURL: env().SITE_URL,
     secret: env().BETTER_AUTH_SECRET,
     // Before a real launch, connect a mail provider: sendResetPassword here, and emailVerification beside it.
@@ -25,5 +25,11 @@ async function create() {
   });
 }
 
-let auth: ReturnType<typeof create> | undefined;
-export const getAuth = () => (auth ??= create());
+let current: { db: Db; auth: ReturnType<typeof create> } | undefined;
+
+/** The login, on the database connection of the moment. */
+export async function getAuth() {
+  const db = await getDb();
+  if (current?.db !== db) current = { db, auth: create(db) };
+  return current.auth;
+}

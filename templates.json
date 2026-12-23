@@ -118,7 +118,7 @@
       "id": "5-tanstack-start-fullstack",
       "stone": 5,
       "name": "Full-stack React (TanStack Start)",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "status": "ready",
       "for": "Public pages, accounts and your own data in one project: a booking site, a member area, a SaaS",
       "demo": ["src/features/demo", "src/styles/explain.css", "src/styles/race.css", "tests/e2e/race.spec.ts"],

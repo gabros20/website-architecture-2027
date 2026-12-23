@@ -7,6 +7,16 @@ updated: 2026-12-23
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-23, the first visit after a quiet spell
+
+`5-tanstack-start-fullstack` **1.2.1**
+
+| What changed | Why | Proof |
+| --- | --- | --- |
+| After 30 quiet seconds, by the clock, the server takes new database connections, and the login follows | the live demo answered 500 to the first two visits after a pause: the host had put the server to sleep, the database had closed its connections, and the driver's own timers slept too | a unit test moves the clock; on the live demo, requests sent at once after six quiet minutes |
+
+The full-stack Next.js project in `bench/` still has the old code. It is only measured here, and has to change before it goes online.
+
 ## 2026-12-23, every template shows what it is
 
 All six templates **1.2.0**

@@ -12,10 +12,21 @@ async function connect(url: string): Promise<Db> {
     return openPglite(url.slice("pglite:".length));
   }
   // prepare: false works with every connection pooler (PgBouncer, Supabase, Neon).
-  return drizzle({ client: postgres(url, { max: 10, prepare: false }), schema });
+  return drizzle({ client: postgres(url, { max: 10, prepare: false, idle_timeout: 20 }), schema });
 }
 
-let db: Promise<Db> | undefined;
+/** Between visits a host may put the server to sleep and the database closes its connections. The server only finds
+ * out when a query fails on one, and its timers slept too. So after a quiet spell, by the clock, it takes new ones. */
+const QUIET = 30_000;
 
-/** The database, connected on first use. */
-export const getDb = () => (db ??= connect(env().DATABASE_URL));
+let db: Promise<Db> | undefined;
+let used = 0;
+
+/** The database, connected on first use. Ask for it in every request instead of keeping it. */
+export function getDb(): Promise<Db> {
+  const url = env().DATABASE_URL;
+  const now = Date.now();
+  if (now - used > QUIET && !url.startsWith("pglite:")) db = undefined;
+  used = now;
+  return (db ??= connect(url));
+}
