@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ChangePassword, DeleteAccount } from "../../features/account/forms.tsx";
 import { titled } from "../../lib/seo.ts";
 
 export const Route = createFileRoute("/_signed-in/account")({
@@ -18,6 +19,8 @@ function Account() {
         <dt>{t.email}</dt>
         <dd>{user.email}</dd>
       </dl>
+      <ChangePassword t={t.change} />
+      <DeleteAccount t={t.leave} />
     </div>
   );
 }

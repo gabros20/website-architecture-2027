@@ -1,10 +1,11 @@
-import { privately, visitor } from "../../../features/account/page.server.ts";
+import { visitor } from "../../../features/account/page.server.ts";
 import { MyReservations } from "../../../features/reservations/MyReservations.tsx";
 import { myReservations } from "../../../features/reservations/read.server.ts";
 import { Link } from "../../../lib/Link.tsx";
+import { unlisted } from "../../../lib/seo.ts";
 import { getWords } from "../../../words/index.ts";
 
-export const generateMetadata = async () => privately((await getWords()).mine.title);
+export const generateMetadata = async () => unlisted((await getWords()).mine.title);
 
 export default async function My() {
   await visitor("/my");

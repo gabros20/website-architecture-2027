@@ -7,6 +7,9 @@ const Env = z.object({
     z.transform((url: string) => url.replace(/\/$/, "")),
   ),
   BETTER_AUTH_SECRET: z.string().check(z.minLength(32)),
+  MAIL_KEY: z.optional(z.string()),
+  MAIL_FROM: z.optional(z.string()),
+  MAIL_URL: z.optional(z.url()),
   DATABASE_CONNECTIONS: z.optional(z.coerce.number().check(z.multipleOf(1), z.gte(1))),
 });
 
@@ -25,6 +28,8 @@ export function env() {
   const result = Env.safeParse(process.env.NODE_ENV === "production" ? given : { ...development, ...given });
   if (!result.success)
     throw new Error(`Missing or wrong settings: ${result.error.issues.map((i) => i.path.join(".")).join(", ")}`);
+  // A key without a sender would only fail with the first mail.
+  if (result.data.MAIL_KEY && !result.data.MAIL_FROM) throw new Error("MAIL_KEY needs MAIL_FROM");
   cached = result.data;
   return cached;
 }

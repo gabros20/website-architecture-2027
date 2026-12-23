@@ -56,7 +56,7 @@ English has no prefix, Hungarian is under `/hu`, with the same paths. All pages 
 - **Words:** `await getWords()` in a page, a layout or `generateMetadata`. A client component gets the sentences it shows as props, and never a function. `en.ts` sets the shape, so a key missing elsewhere fails `check`.
 - **Errors:** actions and Better Auth send codes, `useProblem()` turns them into sentences. An unknown code gets the general one.
 - **Sample machines:** the database is English. `machines` in `hu.ts` translates them by id and falls back to the database. <!-- example -->
-- **Add a language:** write `xx.ts` and `home.xx.ts`, add it to `words/locales.ts`, `words/index.ts` and `app/global-error.tsx`, draw `public/share.xx.png` and add it to the `matcher`, add it to `more` in `app/[lang]/page.tsx`, and add its pages to `config.pages`.
+- **Add a language:** write `xx.ts`, `home.xx.ts` and `account.xx.ts`, add it to `words/locales.ts`, `words/index.ts`, `words/mails.ts` and `app/global-error.tsx`, draw `public/share.xx.png` and add it to the `matcher`, add it to `more` in `app/[lang]/page.tsx`, and add its pages to `config.pages`.
 - **Remove one:** undo the same places. With only English the switch disappears by itself. Delete `tests/e2e/languages.spec.ts` and the Hungarian tests.
 - **Share picture:** `bun run share` writes `public/share.png`. For another language run it with that headline, rename the result to `share.xx.png` and run it again for English.
 
@@ -75,7 +75,7 @@ English has no prefix, Hungarian is under `/hu`, with the same paths. All pages 
 
 ## Hosts
 
-- **Vercel:** set the three settings from `.env.example`. A deployment builds first, then updates the database. Give previews a database of their own, or a branch changes the live one.
+- **Vercel:** set the settings from `.env.example`. A deployment builds first, then updates the database. Give previews a database of their own, or a branch changes the live one.
 - **Your server:** `deploy/compose.yml` runs the app, Postgres, Caddy and a daily backup. See `deploy/VPS.md`. `bun run build` puts the whole app into `.next/standalone`.
 - **Several servers:** run the same image on all of them. The key that protects the actions is made by the build, so two builds of the same code do not understand each other. Old tabs keep calling the old build after a deployment: they get the general sentence until a reload.
 - **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Without `advanced.ipAddress.trustedProxies` in `auth.server.ts`, everybody shares one counter.
@@ -96,17 +96,26 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 | Part | Where | What stays |
 | --- | --- | --- |
 | Postgres host (Neon, Supabase, RDS, your own) | `DATABASE_URL` | All code |
-| Drizzle → Kysely, Prisma, SQL | `store.server.ts` files, `server/schema.ts`, `server/db.server.ts`, `drizzle/`, both `db:` scripts, the adapter in `auth.server.ts` | Actions, pages, components, the tests' cases |
-| Better Auth → Clerk, WorkOS, Supabase Auth | `server/auth.server.ts`, `app/api/auth/`, `features/account/` (`user.server.ts` answers who is asking). Move the accounts | `signedIn`, `change` and everything that uses them |
+| Drizzle → Kysely, Prisma, SQL | `store.server.ts` files, `server/schema.ts`, `server/db.server.ts`, `drizzle/`, both `db:` scripts, the adapter in `auth-options.server.ts` | Actions, pages, components, the tests' cases |
+| Better Auth → Clerk, WorkOS, Supabase Auth | `server/auth*.server.ts`, `app/api/auth/`, `features/account/` (`user.server.ts` answers who is asking). Move the accounts | `signedIn`, `change` and everything that uses them |
 | Actions → a public API, also for a phone app | Add a file in `app/api/`. Check the user with `signedIn()`, the input with the same schema, and call the same `store.server.ts` | Both can exist side by side |
 | Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check its scripts and styles against the policy in `proxy.ts` | Data, pages, logic |
 | Own words → next-intl | `src/words/`, `lib/Link.tsx`, `proxy.ts`. Worth it with translators or many languages | Pages and features, apart from the words |
 | Plain `<img>` → `next/image` | `images` in `next.config.ts`, and `sharp` out of `outputFileTracingExcludes`. Name the exact hosts, never a wildcard | |
 | Logging → Sentry, Axiom | `change.server.ts` and `instrumentation.ts` (server, send `forLog(error)`), `error.tsx` (browser), `connect-src` in the policy | |
-| Mail | `sendResetPassword` and `emailVerification` in `auth.server.ts` | |
+| Mail service (Resend → Postmark, SES, SMTP) | `sendMail` in `server/mail.server.ts` | What is sent (`words/mails.ts`) and when (`server/auth-options.server.ts`) |
 | Slow or repeated work (mail after a booking, imports) | A job table written in the same transaction, read by a worker, or the queue of your host. `after()` loses its work when the server stops | The change itself |
 | Files | Store them outside (S3, R2), keep only the key in the database. The browser uploads with a signed address | |
 | Roles | A column on the account, read in `getUser()`, checked beside `signedIn()` | |
+
+## Accounts and mail
+
+`server/auth-options.server.ts` says how accounts work, `features/account/forms.tsx` has every form, and `words/mails.ts` every mail. In development a mail is printed in the terminal, and in browser tests `linkFor(page, person)` reads it.
+
+- **A link in a mail only opens a page.** What it is for happens when somebody presses the button there, because programs that check mail open every link.
+- **Never put a name into a mail.** Whoever signs up chooses it, and could write to strangers through you.
+- **Deleting an account** deletes the rows that reference `user` with `onDelete: "cascade"`. Give every table with something personal such a reference. Files and paid plans at other services need `user.deleteUser.beforeDelete`.
+- **A new call to the login service** needs a line in `authCalls`, and its codes need sentences in `problems`.
 
 ## Security
 
@@ -114,7 +123,7 @@ What already holds, each with a test: the address after a login stays on this si
 
 **Before a real launch:**
 
-- **Connect mail** in `auth.server.ts`, for password resets and address checks. Add their addresses to `authCalls`. Until then anybody can sign up with an address that isn't theirs, so never give rights by address, and the form tells whether an address has an account.
+- **Connect mail:** set `MAIL_KEY` and `MAIL_FROM`. From then on an address has to be confirmed before its account opens, a lost password can be replaced, and the sign-up form no longer tells who has an account. Without them anybody can sign up with an address that isn't theirs, so never give rights by address.
 - **Delete `features/demo/`.** Its race writes to the database for anybody. A project made with `--blank` starts without it.
 - **Accounts worth stealing?** The login limit counts per visitor, so many visitors can try one account. Add a second factor and the check for leaked passwords, both are plugins of Better Auth.
 - **Another host than Vercel or `deploy/`?** Limit the size of a request in front of the app. Caddy stops at 200 KB, Vercel at 4.5 MB, the login itself has no limit.

@@ -1,0 +1,180 @@
+"use client";
+
+import { useState } from "react";
+import { useReady } from "../../lib/ready.ts";
+import { z } from "../../lib/zod.ts";
+import { useLanguage } from "../../words/client.tsx";
+import type { Words } from "../../words/index.ts";
+import { delocalize, localize } from "../../words/locales.ts";
+import { Address, ChangedPassword, Credentials, Leaving, NewAccount, NewPassword } from "./account.ts";
+import { AuthForm } from "./AuthForm.tsx";
+
+/** What a form turns into when it is done. */
+function Done({ t, signIn, next }: { t: { title: string; text: string }; signIn?: string; next?: string | undefined }) {
+  const { locale } = useLanguage();
+  return (
+    <div className="card stack" role="status">
+      <h1>{t.title}</h1>
+      <p>{t.text}</p>
+      {signIn && (
+        <a
+          className="button main"
+          href={localize("/sign-in", locale) + (next ? `?${new URLSearchParams({ next })}` : "")}
+        >
+          {signIn}
+        </a>
+      )}
+    </div>
+  );
+}
+
+interface SignInProps {
+  /** Where to go afterwards. An address on this site: the page has checked it. */
+  next?: string | undefined;
+  /** New accounts have to confirm their address. */
+  mail: boolean;
+  t: Words["signIn"];
+}
+
+export function SignIn({ next = "/account", mail, t }: SignInProps) {
+  const { locale } = useLanguage();
+  // In the language of this page, which may have changed since the address was written down.
+  const to = localize(delocalize(next), locale);
+  const ready = useReady();
+  const [isNew, setIsNew] = useState(false);
+  const [sent, setSent] = useState(false);
+  if (sent) return <Done t={t.sent} />;
+  return (
+    <div className="card stack">
+      <h1>{isNew ? t.create : t.signIn}</h1>
+      <AuthForm
+        call={isNew ? "sign-up/email" : "sign-in/email"}
+        schema={isNew ? NewAccount : Credentials}
+        fields={[
+          ...(isNew ? [{ name: "name", label: t.name, autoComplete: "name" }] : []),
+          { name: "email", label: t.email, type: "email", autoComplete: "username" },
+          {
+            name: "password",
+            label: t.password,
+            type: "password",
+            autoComplete: isNew ? "new-password" : "current-password",
+          },
+        ]}
+        // The mail that confirms an address brings the visitor back here.
+        extra={{ callbackURL: to }}
+        send={isNew ? t.send : t.signIn}
+        // A new document: what this tab remembers was made for a visitor without an account.
+        done={() => (isNew && mail ? setSent(true) : location.replace(to))}
+      >
+        <button className="button quiet" type="button" disabled={!ready} onClick={() => setIsNew(!isNew)}>
+          {isNew ? t.haveOne : t.isNew}
+        </button>
+      </AuthForm>
+      {mail && !isNew && (
+        <p className="small">
+          <a href={localize("/forgot-password", locale)}>{t.forgot}</a>
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function ForgotPassword({ t }: { t: Words["links"]["forgot"] }) {
+  const [sent, setSent] = useState(false);
+  if (sent) return <Done t={t.done} />;
+  return (
+    <div className="card stack">
+      <h1>{t.title}</h1>
+      <p>{t.text}</p>
+      <AuthForm
+        call="request-password-reset"
+        schema={Address}
+        fields={[{ name: "email", label: t.email, type: "email", autoComplete: "username" }]}
+        send={t.send}
+        done={() => setSent(true)}
+      />
+    </div>
+  );
+}
+
+export function ChooseNewPassword({ token = "", t }: { token?: string | undefined; t: Words["links"]["newPassword"] }) {
+  const [changed, setChanged] = useState(false);
+  if (changed) return <Done t={t.done} signIn={t.signIn} />;
+  return (
+    <div className="card stack">
+      <h1>{t.title}</h1>
+      <AuthForm
+        call="reset-password"
+        schema={NewPassword}
+        fields={[{ name: "newPassword", label: t.password, type: "password", autoComplete: "new-password" }]}
+        extra={{ token }}
+        send={t.send}
+        done={() => setChanged(true)}
+      />
+    </div>
+  );
+}
+
+const nothing = z.object({});
+
+interface ConfirmEmailProps {
+  token?: string | undefined;
+  next?: string | undefined;
+  t: Words["links"]["confirm"];
+}
+
+/** A button, because programs that check mail open every link in it. Only a person confirms. */
+export function ConfirmEmail({ token = "", next, t }: ConfirmEmailProps) {
+  const [confirmed, setConfirmed] = useState(false);
+  if (confirmed) return <Done t={t.done} signIn={t.signIn} next={next} />;
+  return (
+    <div className="card stack">
+      <h1>{t.title}</h1>
+      <p>{t.text}</p>
+      <AuthForm call="verify-email" schema={nothing} extra={{ token }} send={t.send} done={() => setConfirmed(true)} />
+    </div>
+  );
+}
+
+export function ChangePassword({ t }: { t: Words["account"]["change"] }) {
+  const [changed, setChanged] = useState(false);
+  return (
+    <section className="card stack">
+      <h2>{t.title}</h2>
+      <AuthForm
+        call="change-password"
+        schema={ChangedPassword}
+        fields={[
+          { name: "currentPassword", label: t.current, type: "password", autoComplete: "current-password" },
+          { name: "newPassword", label: t.next, type: "password", autoComplete: "new-password" },
+        ]}
+        // Whoever knew the old one is signed out everywhere.
+        extra={{ revokeOtherSessions: true }}
+        send={t.send}
+        done={() => setChanged(true)}
+      />
+      {changed && (
+        <p className="notice success" role="status">
+          {t.done}
+        </p>
+      )}
+    </section>
+  );
+}
+
+export function DeleteAccount({ t }: { t: Words["account"]["leave"] }) {
+  const { locale } = useLanguage();
+  return (
+    <section className="card stack">
+      <h2>{t.title}</h2>
+      <p>{t.text}</p>
+      <AuthForm
+        call="delete-user"
+        schema={Leaving}
+        fields={[{ name: "password", label: t.password, type: "password", autoComplete: "current-password" }]}
+        send={t.send}
+        done={() => location.replace(localize("/", locale))}
+      />
+    </section>
+  );
+}

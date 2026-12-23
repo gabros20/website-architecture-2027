@@ -1,6 +1,6 @@
 // Every English sentence of the app. The other languages must have the same keys: `check` fails otherwise.
 // The words of the front page are in home.en.ts, of signing in and the account in account.en.ts.
-import { account, signIn } from "./account.en.ts";
+import { account, links, signIn } from "./account.en.ts";
 import { footer, home } from "./home.en.ts";
 import { studio, studioProblems } from "./studio.en.ts"; // example
 
@@ -10,6 +10,7 @@ export const en = {
   footer,
   signIn,
   account,
+  links,
   ...studio, // example
   skip: "Skip to the content",
   nav: { label: "Main", account: "Account", signIn: "Sign in", signOut: "Sign out" },
@@ -28,12 +29,18 @@ export const en = {
     signInFirst: "Sign in first.",
     email: "This address looks incomplete. It should look like ada@example.com",
     password: "Use at least 10 characters.",
+    currentPassword: "Write your current password.",
     name: "Write your name.",
     INVALID_EMAIL_OR_PASSWORD: "The email or the password isn't right.",
     INVALID_EMAIL: "That email address isn't valid.",
     USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "This email already has an account. Sign in or use another address.",
     PASSWORD_TOO_SHORT: "That password is too short.",
     PASSWORD_TOO_LONG: "That password is too long.",
+    INVALID_PASSWORD: "That password isn't right.",
+    INVALID_TOKEN: "This link has been used or is too old. Ask for a new one.",
+    TOKEN_EXPIRED: "This link is too old. Sign in, and we'll send you a new one.",
+    EMAIL_NOT_VERIFIED: "Confirm your address first. We've just sent you a new link.",
+    SESSION_EXPIRED: "Write your password to confirm this.",
     ...studioProblems, // example
   },
 };

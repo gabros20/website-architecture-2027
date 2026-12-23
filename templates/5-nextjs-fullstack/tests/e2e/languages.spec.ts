@@ -4,7 +4,7 @@ import machines from "../../src/features/catalogue/tools.json" with { type: "jso
 import { en } from "../../src/words/en.ts";
 import { hu } from "../../src/words/hu.ts";
 
-const paths = ["/", "/sign-in", "/no-such-page"];
+const paths = ["/", "/sign-in", "/forgot-password", "/new-password", "/confirm-email", "/no-such-page"];
 paths.push("/tools", "/tools/platen-press"); // example
 const hungarian = (path: string) => (path === "/" ? "/hu" : `/hu${path}`);
 

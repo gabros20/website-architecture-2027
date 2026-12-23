@@ -1,6 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect } from "@playwright/test";
-import { alert, open, signUp, test } from "./person.ts";
+import { alert, linkFor, open, signUp, test } from "./person.ts";
 
 /** A day of its own for each test and browser. */
 const someDay = () => new Date(Date.now() + (20 + Math.floor(Math.random() * 330)) * 864e5).toISOString().slice(0, 10);
@@ -79,6 +79,13 @@ test("a Hungarian visitor signs up, comes back in Hungarian, reserves and cancel
   await page.getByLabel("E-mail-cím").fill(person.email);
   await page.getByLabel("Jelszó").fill(person.password);
   await page.getByRole("button", { name: "Fiók létrehozása" }).click();
+  await expect(page.getByRole("heading", { name: "Nézd meg a leveleidet" })).toBeVisible();
+  await open(page, await linkFor(page, person));
+  await page.getByRole("button", { name: "Megerősítem a címem" }).click();
+  await page.getByRole("status").getByRole("link", { name: "Belépés" }).click();
+  await page.getByLabel("E-mail-cím").fill(person.email);
+  await page.getByLabel("Jelszó").fill(person.password);
+  await page.getByRole("button", { name: "Belépés" }).click();
   await expect(page).toHaveURL("/hu/tools/platen-press");
 
   await page.getByLabel("Átvétel napja").fill(someDay());

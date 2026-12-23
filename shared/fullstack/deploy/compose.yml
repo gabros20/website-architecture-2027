@@ -1,5 +1,6 @@
 # Settings come from deploy/.env: SITE_ADDRESS (the domain), POSTGRES_PASSWORD, BETTER_AUTH_SECRET.
 # Create both secrets with: openssl rand -hex 32
+# To send mail, add MAIL_KEY and MAIL_FROM. The .env.example of the project explains them.
 # Nothing here is read from a folder on the server, so it also works from your machine with DOCKER_HOST=ssh://…
 x-locked: &locked
   security_opt: ["no-new-privileges:true"]
@@ -32,6 +33,8 @@ services:
       SITE_URL: https://${SITE_ADDRESS:?Set SITE_ADDRESS to the domain}
       DATABASE_URL: &database postgres://toolshed:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/toolshed
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET}
+      MAIL_KEY: ${MAIL_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

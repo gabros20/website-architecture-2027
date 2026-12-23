@@ -1,5 +1,5 @@
 import type { Words } from "./index.ts";
-import { account, signIn } from "./account.hu.ts";
+import { account, links, signIn } from "./account.hu.ts";
 import { footer, home } from "./home.hu.ts";
 import { studio, studioProblems } from "./studio.hu.ts"; // example
 
@@ -9,6 +9,7 @@ export const hu: Words = {
   footer,
   signIn,
   account,
+  links,
   ...studio, // example
   skip: "Ugrás a tartalomhoz",
   nav: { label: "Főmenü", account: "Fiókom", signIn: "Belépés", signOut: "Kilépés" },
@@ -26,12 +27,18 @@ export const hu: Words = {
     signInFirst: "Előbb lépj be.",
     email: "Ez a cím hiányosnak tűnik. Valami ilyesmi kell: ada@example.com",
     password: "Legalább 10 karakter legyen.",
+    currentPassword: "Írd be a mostani jelszavad.",
     name: "Írd be a neved.",
     INVALID_EMAIL_OR_PASSWORD: "Nem jó az e-mail-cím vagy a jelszó.",
     INVALID_EMAIL: "Ez nem érvényes e-mail-cím.",
     USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Ezzel az e-mail-címmel már van fiók. Lépj be, vagy adj meg másik címet.",
     PASSWORD_TOO_SHORT: "Túl rövid a jelszó.",
     PASSWORD_TOO_LONG: "Túl hosszú a jelszó.",
+    INVALID_PASSWORD: "Nem jó ez a jelszó.",
+    INVALID_TOKEN: "Ezt a linket már használták, vagy lejárt. Kérj újat.",
+    TOKEN_EXPIRED: "Ez a link lejárt. Lépj be, és küldünk újat.",
+    EMAIL_NOT_VERIFIED: "Előbb erősítsd meg a címed. Most küldtünk hozzá egy új linket.",
+    SESSION_EXPIRED: "Ehhez írd be a jelszavad.",
     ...studioProblems, // example
   },
 };

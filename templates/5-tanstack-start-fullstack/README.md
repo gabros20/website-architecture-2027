@@ -14,7 +14,7 @@ bun run dev                        # http://localhost:4405, with its own databas
 ## What is inside
 
 - React on TanStack Start: pages render on the server, then work as an app.
-- Accounts with email and password (Better Auth), with a limit on login tries.
+- Accounts with email and password (Better Auth): confirmed addresses, lost and changed passwords, deleting the account, and a limit on login tries.
 - Postgres through Drizzle, with migrations. Development and tests use a Postgres inside the process.
 - A catalogue, reservations that cannot be double-booked, and a personal list.
 - A new security code for the scripts of every page, a cross-site check, and no internal error in the browser.
@@ -25,6 +25,6 @@ bun run dev                        # http://localhost:4405, with its own databas
 
 ## Put it online
 
-Copy `.env.example` and fill in the three settings. Then Vercel, or your own server with Postgres, HTTPS and daily backups from one file ([deploy/VPS.md](deploy/VPS.md)). Cloudflare needs one extra step, described in `AGENTS.md`.
+Copy `.env.example` and fill it in. Three settings are required, two more connect mail. Then Vercel, or your own server with Postgres, HTTPS and daily backups from one file ([deploy/VPS.md](deploy/VPS.md)). Cloudflare needs one extra step, described in `AGENTS.md`.
 
 `AGENTS.md` has the folder map, the rules and the commands.

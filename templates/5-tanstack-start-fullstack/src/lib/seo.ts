@@ -16,6 +16,11 @@ interface Page {
 /** "Sign in | Name of the product". */
 export const titled = (title: string) => `${title} | ${brand}`;
 
+/** The title of a page that no search engine lists. */
+export const unlisted = (title: string) => ({
+  meta: [{ title: titled(title) }, { name: "robots", content: "noindex" }],
+});
+
 /** The title, description, canonical link, other languages and share tags of one public page. */
 export function seo({ matches, match, path, title: own, description }: Page) {
   // The front page says the whole title itself.

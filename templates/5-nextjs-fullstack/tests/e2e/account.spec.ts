@@ -1,22 +1,86 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect } from "@playwright/test";
-import { alert, open, signUp, test } from "./person.ts";
+import { alert, linkFor, open, register, signIn, signUp, test } from "./person.ts";
 
-test("somebody who signs up sees their own account", async ({ page, person }) => {
+test("somebody new confirms their address and sees their own account", async ({ page, person }) => {
+  test.slow(); // a long way through many pages
   await page.goto("/account");
   await expect(page).toHaveURL("/sign-in?next=%2Faccount");
   await open(page, "/sign-in");
-  await signUp(page, person);
-  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  await page.getByRole("button", { name: "I'm new here" }).click();
+  await page.getByLabel("Name").fill(person.name);
+  await page.getByLabel("Email").fill(person.email);
+  await page.getByLabel("Password").fill(person.password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Check your mail" })).toBeVisible();
+
+  // Only opening the link confirms nothing: programs that check mail do that too.
+  await open(page, await linkFor(page, person));
+  await open(page, "/sign-in");
+  await signIn(page, person);
+  await expect(alert(page)).toContainText("Confirm your address first");
+  await open(page, await linkFor(page, person, 2));
+  await page.getByRole("button", { name: "Confirm my address" }).click();
+  await page.getByRole("link", { name: "Sign in" }).last().click();
+  await signIn(page, person);
+  await expect(page.getByRole("heading", { name: "Your account", exact: true })).toBeVisible();
   await expect(page).toHaveURL("/account");
   await expect(page.getByRole("definition").filter({ hasText: person.email })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+test("a lost password is replaced with a link that works once", async ({ page, person }) => {
+  test.slow();
+  await open(page, "/sign-in");
+  await signUp(page, person);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.locator("header").getByRole("link", { name: "Sign in" }).click();
+  await page.getByRole("link", { name: "Forgot your password?" }).click();
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Email").fill(person.email);
+  await page.getByRole("button", { name: "Send the link" }).click();
+  await expect(page.getByRole("heading", { name: "Check your mail" })).toBeVisible();
+
+  const link = await linkFor(page, person, 2);
+  const chosen = { ...person, password: "another long password" };
+  await open(page, link);
+  await page.getByLabel("New password").fill("short");
+  await page.getByRole("button", { name: "Save the password" }).click();
+  await expect(page.getByText("Use at least 10 characters.")).toBeVisible();
+  await page.getByLabel("New password").fill(chosen.password);
+  await page.getByRole("button", { name: "Save the password" }).click();
+  await page.getByRole("status").getByRole("link", { name: "Sign in" }).click();
+  await signIn(page, chosen);
+  await expect(page.getByRole("heading", { name: "Your account", exact: true })).toBeVisible();
+
+  await open(page, link);
+  await page.getByLabel("New password").fill("a third long password");
+  await page.getByRole("button", { name: "Save the password" }).click();
+  await expect(alert(page)).toContainText("has been used or is too old");
+});
+
+test("somebody changes their password, then deletes their account", async ({ page, person }) => {
+  await open(page, "/sign-in");
+  await signUp(page, person);
+  await expect(page.getByRole("heading", { name: "Your account", exact: true })).toBeVisible();
+  await page.getByLabel("Current password").fill(person.password);
+  await page.getByLabel("New password").fill("another long password");
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page.getByRole("status")).toContainText("Your password is changed");
+
+  await page.getByLabel("Your password").fill(person.password);
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await expect(alert(page)).toContainText("That password isn't right");
+  await page.getByLabel("Your password").fill("another long password");
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page.locator("header").getByRole("link", { name: "Sign in" })).toBeVisible();
+});
+
 test("signing out ends the session on the server too", async ({ page, person }) => {
   await open(page, "/sign-in");
   await signUp(page, person);
-  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your account", exact: true })).toBeVisible();
   const cookies = await page.context().cookies();
   expect(cookies.every((cookie) => cookie.httpOnly && cookie.sameSite === "Lax")).toBe(true);
   await page.getByRole("button", { name: "Sign out" }).click();
@@ -29,7 +93,7 @@ test("signing out ends the session on the server too", async ({ page, person }) 
 test("signing out in one tab empties the others", async ({ page, person, context }) => {
   await open(page, "/sign-in");
   await signUp(page, person);
-  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your account", exact: true })).toBeVisible();
   const other = await context.newPage();
   await open(other, "/account");
   await page.getByRole("button", { name: "Sign out" }).click();
@@ -40,7 +104,7 @@ test("signing out in one tab empties the others", async ({ page, person, context
 test("a sign-out that fails says so and keeps the person signed in", async ({ page, person }) => {
   await open(page, "/sign-in");
   await signUp(page, person);
-  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your account", exact: true })).toBeVisible();
   await page.route("**/api/auth/sign-out", (route) => route.abort());
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(alert(page)).toContainText("no connection");
@@ -95,7 +159,7 @@ test("the server protects itself", async ({ request }) => {
 test("nothing of one person stays on the screen for the next", async ({ page, person }) => {
   await open(page, "/sign-in");
   await signUp(page, person);
-  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your account", exact: true })).toBeVisible();
   await page.locator(".brand").click();
   await expect(page).toHaveURL("/");
   await page.getByRole("link", { name: "Account", exact: true }).click();
@@ -118,11 +182,10 @@ test("the login service's refusals are said in Hungarian", async ({ page, person
 for (const next of ["//evil.example", "/hu//evil.example", "/\t/evil.example"])
   test(`a login link to ${JSON.stringify(next)} stays on this site`, async ({ page, person }) => {
     await open(page, `/hu/sign-in?next=${encodeURIComponent(next)}`);
-    await page.getByRole("button", { name: "Még nincs fiókom" }).click();
-    await page.getByLabel("Név").fill(person.name);
+    await register(page, person);
     await page.getByLabel("E-mail-cím").fill(person.email);
     await page.getByLabel("Jelszó").fill(person.password);
-    await page.getByRole("button", { name: "Fiók létrehozása" }).click();
+    await page.getByRole("button", { name: "Belépés" }).click();
     await expect(page.getByRole("button", { name: "Kilépés" })).toBeVisible();
     await expect(page).toHaveURL("/hu/account");
   });

@@ -1,20 +1,19 @@
 import { NextPage } from "../../../features/account/account.ts";
-import { SignInForm } from "../../../features/account/SignInForm.tsx";
+import { SignIn } from "../../../features/account/forms.tsx";
 import { seo } from "../../../lib/seo.ts";
-import { getLocale, getWords } from "../../../words/index.ts";
-import { localize } from "../../../words/locales.ts";
+import { mailWorks } from "../../../server/mail.server.ts";
+import { getWords } from "../../../words/index.ts";
 
 export async function generateMetadata() {
   const { title, description } = (await getWords()).signIn;
   return seo({ path: "/sign-in", title, description });
 }
 
-export default async function SignIn({ searchParams }: PageProps<"/[lang]/sign-in">) {
-  const [locale, words] = await Promise.all([getLocale(), getWords()]);
-  const { next = localize("/account", locale) } = NextPage.parse(await searchParams);
+export default async function SignInPage({ searchParams }: PageProps<"/[lang]/sign-in">) {
+  const [words, search] = await Promise.all([getWords(), searchParams]);
   return (
     <div className="page section narrow">
-      <SignInForm next={next} t={words.signIn} />
+      <SignIn {...NextPage.parse(search)} mail={mailWorks()} t={words.signIn} />
     </div>
   );
 }

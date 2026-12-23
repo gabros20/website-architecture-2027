@@ -1,28 +1,19 @@
-// The languages of the site. English has no prefix, every other language lives under /<code>/, same slugs.
-// One language is one entry in `others`, one in `names`, and its words files. See AGENTS.md.
+// Every sentence a visitor reads. One language is a line in locales.ts, its words files, and a line here. See AGENTS.md.
 import { useRouter } from "@tanstack/react-router";
 import { en } from "./en.ts";
+import type { Locale } from "./locales.ts";
+
+export * from "./locales.ts";
 
 export type Words = typeof en;
 export type Problem = keyof Words["problems"];
 
 /** Loaded only when a page in that language is asked for, so English visitors never download it. */
-const others = { hu: async (): Promise<Words> => (await import("./hu.ts")).hu };
-
-export type Locale = "en" | keyof typeof others;
-export const locales = ["en", ...Object.keys(others)] as Locale[];
-/** What the switch calls each language: in that language. */
-export const names: Record<Locale, string> = { en: "English", hu: "Magyar" };
+const others: Record<Exclude<Locale, "en">, () => Promise<Words>> = {
+  hu: async () => (await import("./hu.ts")).hu,
+};
 
 export const loadWords = async (locale: Locale): Promise<Words> => (locale === "en" ? en : others[locale]());
-
-const prefix = new RegExp(`^/(${Object.keys(others).join("|")})(?=/|$)/*`);
-
-export const localeOf = (pathname: string) => (prefix.exec(pathname)?.[1] ?? "en") as Locale;
-/** "/hu/about" → "/about": the address the routes know. It never returns "//…", which would be another site. */
-export const delocalize = (pathname: string) => pathname.replace(prefix, "/");
-/** "/about" → "/hu/about". */
-export const localize = (path: string, locale: Locale) => (locale === "en" ? path : `/${locale}${path}`);
 
 /** The words of the page's language. */
 export const useWords = () => useRouter().options.context.words;
