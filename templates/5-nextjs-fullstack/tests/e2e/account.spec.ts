@@ -156,6 +156,15 @@ test("the server protects itself", async ({ request }) => {
   expect((await request.get("/api/auth/no-such-call")).status()).toBe(404);
 });
 
+test("an address of our own is closed to other sites, and open to servers and apps", async ({ request }) => {
+  const send = (headers: Record<string, string>) => request.post("/api/health", { headers });
+  expect((await send({ "sec-fetch-site": "cross-site" })).status()).toBe(403);
+  expect((await send({ "sec-fetch-site": "same-site" })).status()).toBe(403);
+  expect((await send({ "sec-fetch-site": "same-origin" })).status()).not.toBe(403);
+  expect((await send({})).status()).not.toBe(403);
+  expect((await request.get("/api/health", { headers: { "sec-fetch-site": "cross-site" } })).status()).toBe(200);
+});
+
 test("nothing of one person stays on the screen for the next", async ({ page, person }) => {
   await open(page, "/sign-in");
   await signUp(page, person);

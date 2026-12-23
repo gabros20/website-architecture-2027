@@ -119,7 +119,7 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 
 ## Security
 
-What already holds, each with a test: the address after a login stays on this site, one person has ten bookings at a time at most (`MOST_AT_ONCE`), five login tries a minute per visitor, only the login calls in `authCalls` are answered, and signing out ends the session on the server and in the other tabs. Whatever is written with `console.error` loses the values of its query first (`lib/log.server.ts`).
+What already holds, each with a test: the address after a login stays on this site, one person has ten bookings at a time at most (`MOST_AT_ONCE`), five login tries a minute per visitor, only the login calls in `authCalls` are answered, another site can't change anything here with a visitor's login, also not at an address in `api/`, and signing out ends the session on the server and in the other tabs. Whatever is written with `console.error` loses the values of its query first (`lib/log.server.ts`).
 
 **Before a real launch:**
 

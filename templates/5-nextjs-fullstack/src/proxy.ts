@@ -10,6 +10,7 @@ export function proxy(request: NextRequest) {
   const from = request.headers.get("sec-fetch-site");
   if (request.method !== "GET" && request.method !== "HEAD" && (from === "cross-site" || from === "same-site"))
     return new NextResponse(null, { status: 403 });
+  if (request.nextUrl.pathname.startsWith("/api/")) return NextResponse.next();
 
   const nonce = Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("base64");
   // React needs eval in development, to show where an error came from. Never in production.
@@ -38,5 +39,9 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Everything except answers with data, and files. Add a new file in public/ here, or it is taken for a page.
-  matcher: ["/((?!api/|_next/|photos/|(?:icon\\.svg|share(?:\\.hu)?\\.png|theme\\.js|robots\\.txt|sitemap\\.xml)$).*)"],
+  matcher: [
+    "/((?!api/|_next/|photos/|(?:icon\\.svg|share(?:\\.hu)?\\.png|theme\\.js|robots\\.txt|sitemap\\.xml)$).*)",
+    // Addresses in app/api only for the check of other sites. Servers and apps don't send this header.
+    { source: "/api/:path*", has: [{ type: "header", key: "sec-fetch-site", value: "cross-site|same-site" }] },
+  ],
 };

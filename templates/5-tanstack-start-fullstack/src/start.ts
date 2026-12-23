@@ -19,6 +19,22 @@ const secure = createMiddleware().server(async ({ next }) => {
   return result;
 });
 
+/** Only this site's own pages call its server functions. */
+const ownPages = createCsrfMiddleware({
+  filter: (ctx) => ctx.handlerType === "serverFn",
+  // For Safari before 16.4, which sends nothing newer. Without the protocol: behind a proxy the app itself runs on HTTP.
+  origin: (origin, { request }) => URL.canParse(origin) && new URL(origin).host === new URL(request.url).host,
+});
+
+/** Another site can't use a visitor's login to change something at an address in routes/api either. Servers and apps
+ * don't send this header, so a webhook arrives. */
+const ownSite = createMiddleware().server(({ request, next }) => {
+  const from = request.headers.get("sec-fetch-site");
+  const reads = request.method === "GET" || request.method === "HEAD";
+  if (!reads && (from === "cross-site" || from === "same-site")) return new Response(null, { status: 403 });
+  return next();
+});
+
 /** Logs what went wrong here, and sends only what visitors may read. An error service (Sentry, Axiom) goes here too. */
 const quiet = createMiddleware({ type: "function" }).server(async ({ next }) => {
   try {
@@ -31,6 +47,6 @@ const quiet = createMiddleware({ type: "function" }).server(async ({ next }) => 
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [secure, createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === "serverFn" })],
+  requestMiddleware: [secure, ownPages, ownSite],
   functionMiddleware: [quiet],
 }));

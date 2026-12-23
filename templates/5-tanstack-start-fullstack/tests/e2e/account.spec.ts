@@ -171,6 +171,18 @@ test("the server protects itself", async ({ request, page, person }) => {
   expect(foreign.status()).toBe(403);
   const own = await page.request.get(address, { headers: { "sec-fetch-site": "same-origin" } });
   expect(own.headers()["cache-control"]).toBe("private, no-store");
+  // Safari before 16.4 says only its origin, and behind a proxy that takes care of HTTPS the app itself runs on HTTP.
+  const older = await page.request.get(address, { headers: { origin: `https://${new URL(address).host}` } });
+  expect(older.status()).toBe(200);
+});
+
+test("an address of our own is closed to other sites, and open to servers and apps", async ({ request }) => {
+  const send = (headers: Record<string, string>) => request.post("/api/health", { headers });
+  expect((await send({ "sec-fetch-site": "cross-site" })).status()).toBe(403);
+  expect((await send({ "sec-fetch-site": "same-site" })).status()).toBe(403);
+  expect((await send({ "sec-fetch-site": "same-origin" })).status()).not.toBe(403);
+  expect((await send({})).status()).not.toBe(403);
+  expect((await request.get("/api/health", { headers: { "sec-fetch-site": "cross-site" } })).status()).toBe(200);
 });
 
 test("the login service's refusals are said in Hungarian", async ({ page, person }) => {
