@@ -8,7 +8,7 @@ const { locale } = Astro.props;
 <footer class="site-footer page">
   <p class="muted">{l(content.footer.note, locale)}</p>
   <ul>
-    {content.footer.links.map((link) => <li><a href={'url' in link ? link.url : pathFor(routes, link.route, locale)}>{l(link.label, locale)}</a></li>)}
+    {content.footer.links.map((link) => <li><a href={'url' in link ? (typeof link.url === 'string' ? link.url : l(link.url, locale)) : pathFor(routes, link.route, locale)}>{l(link.label, locale)}</a></li>)}
   </ul>
 </footer>
 

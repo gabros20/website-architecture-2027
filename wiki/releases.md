@@ -28,7 +28,7 @@ Measured as below. The pages grew because they now carry the explanation, in two
 
 | Template | Lines you own | Words for agents | Packages | Heaviest first load |
 | --- | --- | --- | --- | --- |
-| `0-single-html` | 964 | 586 | 17 | whole page 15.7 KB |
+| `0-single-html` | 964 | 586 | 17 | whole page 15.8 KB |
 | `1-vite-vanilla` | 1,427 | 648 | 65 | HTML 4.6, CSS 3.7, JS 2.9 KB |
 | `2-astro-vanilla` | 7,639 | 2,392 | 562 | CSS 12.6, JS 8.5 KB |
 | `3-astro-react-islands` | 1,638 | 777 | 393 | HTML 7.8, CSS 3.3, JS 60.0 KB |

@@ -5,11 +5,11 @@
   "react": "19.3.1",
   "page": {
     "plain": {
-      "brotli": 15.7,
-      "gzip": 18.1
+      "brotli": 15.8,
+      "gzip": 18.2
     },
     "react": {
-      "brotli": 68.3,
+      "brotli": 68.4,
       "gzip": 79.4
     }
   },

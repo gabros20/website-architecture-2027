@@ -40,7 +40,10 @@
       }
     },
     {
-      "url": "https://website-architecture-2027.vercel.app",
+      "url": {
+        "hu": "https://website-architecture-2027.vercel.app/hu",
+        "en": "https://website-architecture-2027.vercel.app"
+      },
       "label": {
         "hu": "Mind a hat sablon",
         "en": "All six templates"

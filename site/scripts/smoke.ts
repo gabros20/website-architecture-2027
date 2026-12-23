@@ -45,6 +45,7 @@ const problems = await Promise.all(
       page.status !== 200 && `status ${page.status}`,
       want.title && !title.includes(want.title) && `title "${title}"`,
       want.lang && !lang.startsWith(want.lang) && `lang "${lang}"`,
+      want.lang === "hu" && !here && !text.includes(`${index}/hu`) && "does not lead back to the Hungarian index",
       want.here && !here && "leaves the index",
       !want.here && here && "stays on the index",
       moved[path]?.includes("?lang=hu") && !page.url.includes("lang=hu") && "lost ?lang=hu",

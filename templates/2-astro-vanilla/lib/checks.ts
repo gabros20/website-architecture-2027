@@ -39,6 +39,7 @@ export function checkContent(content: Content, routes: RouteMap, opts: Opts = {}
   // Shared items: every localized field in every language.
   content.nav.items.forEach((i, n) => localizedComplete(i.label, site.locales, 'content/shared/nav.json', `items[${n}].label`, issues));
   content.footer.links.forEach((i, n) => localizedComplete(i.label, site.locales, 'content/shared/footer.json', `links[${n}].label`, issues));
+  content.footer.links.forEach((i, n) => 'url' in i && typeof i.url !== 'string' && localizedComplete(i.url, site.locales, 'content/shared/footer.json', `links[${n}].url`, issues));
   localizedComplete(content.footer.note, site.locales, 'content/shared/footer.json', 'note', issues);
   for (const c of content.ctas.items) for (const f of ['heading', 'text', 'label'] as const) localizedComplete(c[f], site.locales, 'content/shared/ctas.json', `${c.id}.${f}`, issues);
   for (const s of content.services.items) localizedComplete(s.name, site.locales, 'content/shared/services.json', `${s.id}.name`, issues);
