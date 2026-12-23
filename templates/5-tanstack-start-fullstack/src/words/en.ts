@@ -73,6 +73,7 @@ export const en = {
     tooMany: "Too many tries. Wait a minute, then try again.",
     signInFirst: "Sign in first.",
     daysTaken: "One of these days is taken. Pick others.",
+    tooManyBookings: "You can have 10 bookings at a time. Cancel one to make room.",
     gone: "This reservation is already gone.",
     email: "This address looks incomplete. It should look like ada@example.com",
     password: "Use at least 10 characters.",

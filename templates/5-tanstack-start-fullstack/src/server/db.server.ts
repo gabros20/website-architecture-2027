@@ -1,8 +1,12 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import postgres from "postgres";
+import { cleanLogs } from "../lib/log.server.ts";
 import { env } from "./env.server.ts";
 import * as schema from "./schema.ts";
+
+// Here, because the values of a query can only reach the log after this file was loaded.
+cleanLogs();
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 

@@ -67,6 +67,17 @@ test("signing out ends the session on the server too", async ({ page, person }) 
   await expect(page).toHaveURL(/\/sign-in\?next=/);
 });
 
+test("signing out in one tab empties the others", async ({ page, person, context }) => {
+  await open(page, "/sign-in");
+  await signUp(page, person);
+  await expect(page.getByRole("heading", { name: "My reservations" })).toBeVisible();
+  const other = await context.newPage();
+  await open(other, "/my");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(other).toHaveURL(/\/sign-in\?next=/);
+  await expect(other.getByRole("button", { name: "Sign out" })).toBeHidden();
+});
+
 test("a sign-out that fails says so and keeps the person signed in", async ({ page, person }) => {
   await open(page, "/sign-in");
   await signUp(page, person);
@@ -118,6 +129,7 @@ test("the server protects itself", async ({ request }) => {
   expect((await request.get("/api/health")).status()).toBe(200);
   expect((await request.get("/no-such-page")).status()).toBe(404);
   expect((await request.get("/tools/no-such-tool")).status()).toBe(404);
+  expect((await request.get("/api/auth/no-such-call")).status()).toBe(404);
 });
 
 test("another site can't call an action, and nobody can without an account", async ({ page, person, baseURL }) => {
@@ -216,8 +228,8 @@ test("the login service's refusals are said in Hungarian", async ({ page, person
   await expect(alert(page)).toHaveText("Nem jó az e-mail-cím vagy a jelszó.");
 });
 
-for (const next of ["//evil.example", "/hu//evil.example"])
-  test(`a login link to ${next} stays on this site`, async ({ page, person }) => {
+for (const next of ["//evil.example", "/hu//evil.example", "/\t/evil.example"])
+  test(`a login link to ${JSON.stringify(next)} stays on this site`, async ({ page, person }) => {
     await open(page, `/hu/sign-in?next=${encodeURIComponent(next)}`);
     await page.getByRole("button", { name: "Még nincs fiókom" }).click();
     await page.getByLabel("Név").fill(person.name);

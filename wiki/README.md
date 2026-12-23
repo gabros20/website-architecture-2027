@@ -8,7 +8,7 @@ What we learned, what we decided because of it, and what each release changed. W
 | [decisions](decisions.md) | Know why something is the way it is, before changing it | 2026-12-23 |
 | [stacks](topics/stacks.md) | Compare frameworks and pick one | 2026-12-23 |
 | [fast-checks](topics/fast-checks.md) | Make tests and pipelines faster | 2026-12-22 |
-| [hosting-security](topics/hosting-security.md) | Host on a platform or a server, safely | 2026-12-22 |
+| [hosting-security](topics/hosting-security.md) | Host on a platform or a server, safely | 2026-12-23 |
 | [agent-files](topics/agent-files.md) | Write files agents read: AGENTS.md, skills, DESIGN.md, this wiki | 2026-12-22 |
 | [sources](sources.md) | Check where a claim comes from | 2026-12-22 |
 

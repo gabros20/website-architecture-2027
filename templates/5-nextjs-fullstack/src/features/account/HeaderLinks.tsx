@@ -1,10 +1,10 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLanguage, useProblem } from "../../words/client.tsx";
 import { delocalize, locales, localize, names } from "../../words/locales.ts";
-import { callAuth } from "./account.ts";
+import { callAuth, whenAccountChanges } from "./account.ts";
 
 /** The same page in the other languages. An ordinary link: another language is another document. */
 export function LanguageSwitch() {
@@ -18,6 +18,12 @@ export function LanguageSwitch() {
         {names[other]}
       </a>
     ));
+}
+
+/** Another person signed in, or this one left, in another tab. A new document shows nothing of the one before. */
+export function WatchAccount() {
+  useEffect(() => whenAccountChanges(() => location.reload()), []);
+  return null;
 }
 
 export function SignOut({ label }: { label: string }) {

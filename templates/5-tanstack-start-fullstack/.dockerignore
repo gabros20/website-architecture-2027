@@ -2,9 +2,9 @@ node_modules
 .output
 .data
 .git
-.env*
-!.env.example
-deploy/.env
+**/.env*
+!**/.env.example
+**/.vercel
 deploy/backups
 test-results
 tests

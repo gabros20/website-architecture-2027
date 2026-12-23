@@ -5,7 +5,7 @@
       "id": "0-single-html",
       "stone": 0,
       "name": "Single HTML file",
-      "version": "1.3.2",
+      "version": "1.3.3",
       "status": "ready",
       "for": "One page or a small tool in a single file: a landing page, a calculator, a report, an artifact",
       "demo": [],
@@ -26,7 +26,7 @@
       "id": "1-vite-vanilla",
       "stone": 1,
       "name": "Vite + vanilla TypeScript",
-      "version": "1.3.2",
+      "version": "1.3.3",
       "status": "ready",
       "for": "A few pages written in HTML, with TypeScript, npm packages or WebGL",
       "demo": [
@@ -92,7 +92,7 @@
       "id": "3-astro-react-islands",
       "stone": 3,
       "name": "Astro + React islands",
-      "version": "1.3.2",
+      "version": "1.3.3",
       "status": "ready",
       "for": "A content site where a few parts behave like an app: a configurator, a booking form, a dashboard corner",
       "demo": [
@@ -124,7 +124,7 @@
       "id": "4-react-spa",
       "stone": 4,
       "name": "React app",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "status": "ready",
       "for": "An app behind a login on an API that already exists: a dashboard, an admin, an internal tool",
       "demo": [
@@ -156,7 +156,7 @@
       "id": "5-tanstack-start-fullstack",
       "stone": 5,
       "name": "Full-stack React (TanStack Start)",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "status": "ready",
       "for": "Public pages, accounts and your own data in one project: a booking site, a member area, a SaaS",
       "demo": [
@@ -241,7 +241,8 @@
     "build": {
       "scripts/serve.ts": "scripts/serve.ts",
       "scripts/budget.ts": "scripts/budget.ts",
-      "deploy/static.Dockerfile": "deploy/Dockerfile"
+      "deploy/static.Dockerfile": "deploy/Dockerfile",
+      "deploy/static.dockerignore": ".dockerignore"
     },
     "site": {
       "kit.css": "src/styles/kit.css",
@@ -290,6 +291,12 @@
       "fullstack/drizzle/meta/0000_snapshot.json": "drizzle/meta/0000_snapshot.json",
       "fullstack/drizzle/meta/_journal.json": "drizzle/meta/_journal.json",
       "fullstack/public/theme.js": "public/theme.js",
+      "fullstack/src/server/answer-auth.server.ts": "src/server/answer-auth.server.ts",
+      "fullstack/src/server/answer-auth.test.ts": "src/server/answer-auth.test.ts",
+      "fullstack/src/lib/log.server.ts": "src/lib/log.server.ts",
+      "fullstack/src/lib/log.test.ts": "src/lib/log.test.ts",
+      "fullstack/deploy/compose.yml": "deploy/compose.yml",
+      "fullstack/deploy/Caddyfile": "deploy/Caddyfile",
       "fullstack/scripts/migrate.ts": "scripts/migrate.ts",
       "fullstack/scripts/seed.ts": "scripts/seed.ts",
       "fullstack/src/features/account/account.test.ts": "src/features/account/account.test.ts",

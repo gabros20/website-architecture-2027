@@ -7,8 +7,8 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { useState, type ReactNode } from "react";
-import { callAuth } from "../features/account/account.ts";
+import { useEffect, useState, type ReactNode } from "react";
+import { callAuth, whenAccountChanges } from "../features/account/account.ts";
 import { getUser } from "../features/account/functions.ts";
 import { env } from "../server/env.server.ts";
 import type { Context } from "../router.tsx";
@@ -60,6 +60,8 @@ function Shell({ children }: { children: ReactNode }) {
   const here = useRouterState({ select: (state) => state.location.href });
 
   const [stillIn, setStillIn] = useState<string | null>(null);
+  // Another person signed in, or this one left, in another tab. A new document shows nothing of the one before.
+  useEffect(() => whenAccountChanges(() => location.reload()), []);
 
   async function leave() {
     const failed = await callAuth("sign-out");

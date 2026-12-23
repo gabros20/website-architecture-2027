@@ -105,3 +105,13 @@ Each app template now has a table "Change a part" in its `AGENTS.md`. We name th
 - **`cacheComponents` stays off**, although new projects have it on. With it a page starts to stream at once, so a missing machine answers 200 instead of 404, and it brings nothing to pages that wait for the visitor anyway. GPT Astra 6.3 was asked separately and came to the same answer.
 - **Languages** without a package: `proxy.ts` picks the language, pages read it from the address.
 **Changes if** Next.js supports a random value in the policy together with prepared pages, or makes `cacheComponents` the only way.
+
+## D20. Security of the full-stack templates: what holds by itself, and what the project decides
+
+2026-12-23. Claude attacked both full-stack templates on a real server setup (Docker, Caddy with HTTPS, Postgres 17), GPT Astra 6.3 read the code separately. Every hole we could show is closed and has a test or a measured proof: [releases](releases.md), [hosting and security](topics/hosting-security.md).
+Left to the project, and named under "Before a real launch" in both `AGENTS.md`:
+- **Address checks by mail.** They need a mail provider. Without one, sign-up tells whether an address has an account.
+- **A limit per account next to the one per visitor.** It would let anybody lock somebody else out. A second factor is the better answer for accounts worth stealing.
+- **One database role for the app and the migrations.** Two roles would protect the tables from the app itself, but every new table needs its rights then. The role is no administrator, which was the real danger.
+- **Images by version, not by digest.** `postgres:17-alpine` brings its security fixes with the next deploy. A digest needs a robot that updates it.
+**Changes if** a project keeps data where one of these is not enough.

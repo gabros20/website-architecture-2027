@@ -1,6 +1,6 @@
 import { Link } from "../../lib/Link.tsx";
 import { getWords } from "../../words/index.ts";
-import { LanguageSwitch, SignOut } from "./HeaderLinks.tsx";
+import { LanguageSwitch, SignOut, WatchAccount } from "./HeaderLinks.tsx";
 import { getUser } from "./user.server.ts";
 
 const rays = Array.from({ length: 12 }, (_, i) => i * 30);
@@ -22,6 +22,7 @@ export async function Header() {
         {user ? <Link href="/my">{nav.mine}</Link> : <Link href="/sign-in">{nav.signIn}</Link>}
       </nav>
       {user && <SignOut label={nav.signOut} />}
+      <WatchAccount />
       <LanguageSwitch />
     </header>
   );

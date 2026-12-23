@@ -3,7 +3,7 @@ import { delocalize, localeOf } from "./words/locales.ts";
 
 /**
  * Runs before every page: finds the language, and makes the security policy with a new random value for each answer.
- * Only scripts that carry the value may run. It never decides who may see something: that is checked where data is read.
+ * A script written into the page runs only with that value, so injected text can't. It never decides who may see something: that is checked where data is read.
  */
 export function proxy(request: NextRequest) {
   // A form on another site can't change anything here. Next.js refuses it too, but as an error of ours (500).

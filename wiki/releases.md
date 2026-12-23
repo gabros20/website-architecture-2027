@@ -7,6 +7,42 @@ updated: 2026-12-23
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-23, a Next.js template, and the servers and logins attacked
+
+`5-nextjs-fullstack` **1.0.0** (new), `5-tanstack-start-fullstack` **1.5.0**, `4-react-spa` **1.4.2**, `0-single-html`, `1-vite-vanilla`, `3-astro-react-islands` **1.3.3**
+
+The new template is the TanStack one on Next.js: same app, database, words and tests (D19). Then we ran both on a real server setup and tried to break them, and Astra 6.3 read the code (D20). Each row was seen going wrong before it was fixed, unless it says otherwise.
+
+| Template | What was wrong | Now | Proof |
+| --- | --- | --- | --- |
+| both 5 | A login link with a tab in it, `/<tab>/evil.example`, was taken for an address on this site | spaces of any kind are refused | unit and browser tests |
+| both 5 | When the database failed, working login tokens and mail addresses went into the log | the values of a query never reach it | 4 tokens before, 0 after, on Postgres 17 |
+| both 5 | "Signed out" also when the session was still alive on the server (read by Astra) | it says so, and you can try again | unit test, and with the table taken away |
+| both 5 | Other tabs kept showing the account after a sign-out | they load again | browser test |
+| both 5 | One person could book every machine for a year (read by Astra) | ten bookings at a time, also with many clicks at once | test on the in-memory Postgres |
+| both 5 | Every made-up address under `/api/auth/` left a row in the database (read by Astra) | only the three calls the site uses are answered | unit and browser tests |
+| both 5, server | Four logins of 30 MB tripled the memory of the app | Caddy stops at 200 KB with 413, and the app has a memory limit | measured |
+| both 5, server | The app was an administrator of Postgres | a role that owns one database | `rolsuper` is false |
+| both 5, server | `deploy/compose.yml` read two folders that do not exist on a server you deploy to over SSH (read in the docs) | nothing is read from the server's disk | `docker inspect` |
+| 4 | Other tabs kept the last person's loans after a sign-out | they load again | browser test |
+| 4 | The container could not be built at all | it can | `bun run images` |
+| 1, 3, 4, server | The build copied your `node_modules` and `.env` files into its first stage | `.dockerignore` | `bun run images` |
+| 1, 3, 4, server | Caddy let browsers keep the answer to a missing script for a year. In 4 that was the start page | 404, not kept | measured |
+
+`bun run images` builds the container of every template, because the gate has no Docker.
+
+**If you run 1.4.0 on your own server:** the old database keeps working with the new files, but its role stays an administrator. To change that, make a dump, start on an empty volume and put the dump back. Backups are in the volume `backups` now, no longer in `deploy/backups`.
+
+### Numbers
+
+| Template | Lines you own | Words for agents | Packages | Heaviest page, compressed |
+| --- | --- | --- | --- | --- |
+| `4-react-spa` | 2,404 | 1,166 | 138 | HTML 0.2, CSS 3.4, JS 98.8 KB |
+| `5-tanstack-start-fullstack` | 2,588 | 1,531 | 277 | HTML 6.6, CSS 3.4, JS 108.8 KB |
+| `5-nextjs-fullstack` | 2,661 | 1,874 | 226 | HTML 10.2, CSS 3.5, JS 186.9 KB |
+
+**Not tested yet:** a real domain, and `harden.sh` on a real server.
+
 ## 2026-12-23, inner pages of the React app on Vercel
 
 `4-react-spa` **1.4.1**

@@ -18,15 +18,15 @@
       "requests": 12
     },
     "4-react-spa": {
-      "js": 109.3,
+      "js": 109.9,
       "requests": 9
     },
     "5-nextjs-fullstack": {
-      "js": 193.1,
+      "js": 193.8,
       "requests": 24
     },
     "5-tanstack-start-fullstack": {
-      "js": 108.7,
+      "js": 108.8,
       "requests": 12
     }
   }

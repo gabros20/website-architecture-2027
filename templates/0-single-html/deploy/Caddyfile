@@ -13,8 +13,10 @@
 		?Cache-Control "public, max-age=0, must-revalidate"
 		-Server
 	}
-	try_files {path} {path}.html {path}/index.html
-	file_server
+	handle {
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
 	handle_errors 404 {
 		rewrite * /404.html
 		file_server

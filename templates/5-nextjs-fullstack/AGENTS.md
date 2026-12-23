@@ -90,12 +90,21 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 | Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check its scripts and styles against the policy in `proxy.ts` | Data, pages, logic |
 | Own words → next-intl | `src/words/`, `lib/Link.tsx`, `proxy.ts`. Worth it with translators or many languages | Pages and features, apart from the words |
 | Plain `<img>` → `next/image` | `images` in `next.config.ts`, and `sharp` out of `outputFileTracingExcludes`. Name the exact hosts, never a wildcard | |
-| Logging → Sentry, Axiom | `change.server.ts` and `instrumentation.ts` (server), `error.tsx` (browser), `connect-src` in the policy | |
+| Logging → Sentry, Axiom | `change.server.ts` and `instrumentation.ts` (server, send `forLog(error)`), `error.tsx` (browser), `connect-src` in the policy | |
 | Mail | `sendResetPassword` and `emailVerification` in `auth.server.ts` | |
 | Slow or repeated work (mail after a booking, imports) | A job table written in the same transaction, read by a worker, or the queue of your host. `after()` loses its work when the server stops | The change itself |
 | Files | Store them outside (S3, R2), keep only the key in the database. The browser uploads with a signed address | |
 | Roles | A column on the account, read in `getUser()`, checked beside `signedIn()` | |
 
-**Before a real launch:** connect a mail provider in `auth.server.ts` for password resets and address checks, and delete `features/demo/`: its race writes to the database for anybody.
+## Security
+
+What already holds, each with a test: the address after a login stays on this site, one person has ten bookings at a time at most (`MOST_AT_ONCE`), five login tries a minute per visitor, only the login calls in `authCalls` are answered, and signing out ends the session on the server and in the other tabs. Whatever is written with `console.error` loses the values of its query first (`lib/log.server.ts`).
+
+**Before a real launch:**
+
+- **Connect mail** in `auth.server.ts`, for password resets and address checks. Add their addresses to `authCalls`. Until then anybody can sign up with an address that isn't theirs, so never give rights by address, and the form tells whether an address has an account.
+- **Delete `features/demo/`.** Its race writes to the database for anybody. A project made with `--blank` starts without it.
+- **Accounts worth stealing?** The login limit counts per visitor, so many visitors can try one account. Add a second factor and the check for leaked passwords, both are plugins of Better Auth.
+- **Another host than Vercel or `deploy/`?** Limit the size of a request in front of the app. Caddy stops at 200 KB, Vercel at 4.5 MB, the login itself has no limit.
 
 **Skills:** `brand`, `ship`, `climb` in `.agents/skills/`.

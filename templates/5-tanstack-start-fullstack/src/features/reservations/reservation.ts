@@ -13,8 +13,11 @@ export function addDays(day: string, count: number): string {
 /** Every day of a loan: ("2027-02-27", 3) → 27 and 28 February, 1 March. */
 export const daysOf = (from: string, days: number) => Array.from({ length: days }, (_, i) => addDays(from, i));
 
+/** Reservations one person may have that are not over yet, so nobody can book the whole studio. */
+export const MOST_AT_ONCE = 10;
+
 export const NewReservation = z.object({
-  toolId: z.string().check(z.minLength(1)),
+  toolId: z.string().check(z.minLength(1), z.maxLength(80)),
   from: z.iso.date("date").check(
     z.refine((day) => day >= today(), "past"),
     z.refine((day) => day <= addDays(today(), 365), "tooFar"),

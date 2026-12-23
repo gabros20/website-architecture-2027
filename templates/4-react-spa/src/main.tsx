@@ -1,7 +1,7 @@
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { createRoot } from "react-dom/client";
-import { sessionEnded } from "./features/session/api.ts";
+import { sessionEnded, whenSessionChanges } from "./features/session/api.ts";
 import { HttpError } from "./lib/http.ts";
 import { ErrorPage, MissingPage, WaitingPage } from "./lib/pages.tsx";
 import { routeTree } from "./routeTree.gen.ts";
@@ -52,6 +52,9 @@ const router = createRouter({
 router.subscribe("onRendered", ({ fromLocation, pathChanged }) => {
   if (fromLocation && pathChanged) document.querySelector<HTMLElement>("main")?.focus();
 });
+
+// A new document shows nothing of the person before.
+whenSessionChanges(() => location.reload());
 
 declare module "@tanstack/react-router" {
   interface Register {

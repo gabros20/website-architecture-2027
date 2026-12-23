@@ -15,7 +15,7 @@
     "share": "bun scripts/share.ts",
     "generate": "bun run tokens",
     "generated": "bun scripts/tokens.ts --check",
-    "types": "next typegen && tsc --noEmit",
+    "types": "next typegen && tsc --noEmit && bun run lint",
     "lint": "bun lint --no-script --max-warnings 0",
     "format": "bun fmt --no-script",
     "formatted": "bun fmt --no-script --check",
@@ -45,7 +45,6 @@
       [
         "generated",
         "types",
-        "lint",
         "formatted",
         "unit"
       ],

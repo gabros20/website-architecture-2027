@@ -71,6 +71,7 @@ export const hu: Words = {
     tooMany: "Túl sokszor próbálkoztál. Várj egy percet, aztán próbáld újra.",
     signInFirst: "Előbb lépj be.",
     daysTaken: "A kért napok közül valamelyik már foglalt. Válassz másikat.",
+    tooManyBookings: "Egyszerre legfeljebb 10 foglalásod lehet. Mondj le egyet, és máris belefér az új.",
     gone: "Ez a foglalás már nincs meg.",
     email: "Ez a cím hiányosnak tűnik. Valami ilyesmi kell: ada@example.com",
     password: "Legalább 10 karakter legyen.",

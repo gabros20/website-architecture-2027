@@ -61,7 +61,7 @@ English has no prefix, Hungarian is under `/hu/`, with the same paths. The route
 - **Vercel:** set the three settings from `.env.example`. A deployment builds first, then updates the database. Give previews a database of their own, or a branch changes the live one.
 - **Your server:** `deploy/compose.yml` runs the app, Postgres, Caddy and a daily backup. See `deploy/VPS.md`.
 - **Cloudflare:** `NITRO_PRESET=cloudflare_module bun run build`. Workers may not share a database connection between requests, so `getDb()` and `getAuth()` have to open one per request through Hyperdrive. That part is not in this template.
-- **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Without `advanced.ipAddress.trustedProxies` in `auth.server.ts`, everybody shares one counter.
+- **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Without `advanced.ipAddress.trustedProxies` in `auth.server.ts`, everybody shares one counter. On your own server that is a line in `deploy/Caddyfile`.
 - **Connections:** each running server opens up to ten. Many servers need the pooler address of the database.
 
 ## Change a part
@@ -76,12 +76,21 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 | Server functions → a public API, also for a phone app | Add a file in `routes/api/`. Check the user with `currentUser()`, the input with the same schema, and call the same `store.server.ts` | Both can exist side by side |
 | Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check its scripts and styles against the policy in `start.ts` | Data, routes, logic |
 | Loader → TanStack Query | Only for data that refreshes by itself. One client per router, never one per server | Loaders of the other pages |
-| Logging → Sentry, Axiom | `quiet` in `start.ts` (server), `lib/pages.tsx` (browser), `connect-src` in the policy | |
+| Logging → Sentry, Axiom | `quiet` in `start.ts` (server, send `forLog(error)`), `lib/pages.tsx` (browser), `connect-src` in the policy | |
 | Mail | `sendResetPassword` and `emailVerification` in `auth.server.ts` | |
 | Slow or repeated work (mail after a booking, imports) | A job table written in the same transaction, read by a worker, or the queue of your host. Never after the answer was sent | The change itself |
 | Files | Store them outside (S3, R2), keep only the key in the database. The browser uploads with a signed address | |
 | Roles | A column on the account, read in `currentUser()`, checked in a middleware beside `signedIn` | |
 
-**Before a real launch:** connect a mail provider in `auth.server.ts` for password resets and address checks, and delete `features/demo/`: its race writes to the database for anybody.
+## Security
+
+What already holds, each with a test: the address after a login stays on this site, one person has ten bookings at a time at most (`MOST_AT_ONCE`), five login tries a minute per visitor, only the login calls in `authCalls` are answered, and signing out ends the session on the server and in the other tabs. Whatever is written with `console.error` loses the values of its query first (`lib/log.server.ts`).
+
+**Before a real launch:**
+
+- **Connect mail** in `auth.server.ts`, for password resets and address checks. Add their addresses to `authCalls`. Until then anybody can sign up with an address that isn't theirs, so never give rights by address, and the form tells whether an address has an account.
+- **Delete `features/demo/`.** Its race writes to the database for anybody. A project made with `--blank` starts without it.
+- **Accounts worth stealing?** The login limit counts per visitor, so many visitors can try one account. Add a second factor and the check for leaked passwords, both are plugins of Better Auth.
+- **Another host than Vercel or `deploy/`?** Limit the size of a request in front of the app. Caddy stops at 200 KB, Vercel at 4.5 MB, the login itself has no limit.
 
 **Skills:** `brand`, `ship`, `climb` in `.agents/skills/`.

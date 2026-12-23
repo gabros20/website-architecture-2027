@@ -2,7 +2,7 @@
 FROM oven/bun:1.5.0-alpine AS build
 WORKDIR /app
 COPY package.json bun.lock bunfig.toml ./
-RUN bun install --frozen-lockfile --ignore-scripts
+RUN bun install --frozen-lockfile
 COPY . .
 RUN bun run build
 

@@ -109,6 +109,15 @@ test("a session that ends leads to the login, and the next person finds nothing 
   await expect(page.getByText("Ada Kern")).toBeHidden();
 });
 
+test("signing out in one tab empties the others", async ({ page, context }) => {
+  await page.goto("/loans");
+  const other = await context.newPage();
+  await other.goto("/loans");
+  await expect(other.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(other).toHaveURL(/\/login\?next=/);
+});
+
 test("a sign-out that fails says so and keeps the desk open", async ({ page }) => {
   await page.goto("/loans");
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
@@ -147,10 +156,13 @@ test.describe("signed out", () => {
   });
 
   test("never sends a visitor to another site after the login", async ({ page }) => {
-    await page.goto("/login?next=//evil.example");
-    await page.getByLabel("Email").fill("desk@example.com");
-    await page.getByLabel("Password").fill("studio");
-    await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveURL("/loans");
+    // Browsers drop a tab from an address, so the second one is "//evil.example" too.
+    for (const next of ["//evil.example", "/\t/evil.example"]) {
+      await page.goto(`/login?next=${encodeURIComponent(next)}`);
+      await page.getByLabel("Email").fill("desk@example.com");
+      await page.getByLabel("Password").fill("studio");
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await expect(page).toHaveURL("/loans");
+    }
   });
 });

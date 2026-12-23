@@ -10,7 +10,9 @@ function create(db: Db) {
     database: drizzleAdapter(db, { provider: "pg", schema }),
     baseURL: env().SITE_URL,
     secret: env().BETTER_AUTH_SECRET,
-    // Before a real launch, connect a mail provider: sendResetPassword here, and emailVerification beside it.
+    // Before a real launch, connect a mail provider: sendResetPassword and requireEmailVerification here, and
+    // emailVerification beside it. Until then anyone can sign up with anyone's address, so never give rights by address,
+    // and the form tells whether an address has an account.
     emailAndPassword: { enabled: true, minPasswordLength: 10 },
     // Counted in the database, so the limit holds across several servers.
     rateLimit: {

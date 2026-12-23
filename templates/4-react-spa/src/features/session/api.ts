@@ -16,9 +16,20 @@ export const sessionQuery = queryOptions({
   staleTime: 5 * 60_000,
 });
 
+// The other tabs of this browser share the cookie, so they have to hear when it changes.
+const otherTabs = new BroadcastChannel("session");
+const tellOtherTabs = <T>(answer: T) => {
+  // oxlint-disable-next-line unicorn/require-post-message-target-origin -- that is for windows, a channel has none
+  otherTabs.postMessage("changed");
+  return answer;
+};
+
 export const signIn = (body: { email: string; password: string }) =>
-  http(Session, "/session", { method: "POST", body });
-export const signOut = () => http(z.unknown(), "/session", { method: "DELETE" });
+  http(Session, "/session", { method: "POST", body }).then(tellOtherTabs);
+export const signOut = () => http(z.unknown(), "/session", { method: "DELETE" }).then(tellOtherTabs);
+
+/** Somebody signed in or out in another tab. */
+export const whenSessionChanges = (then: () => void) => otherTabs.addEventListener("message", then);
 
 /** Somebody signed in. What the last person saw goes first, or the next one would find it here. */
 export function welcome(client: QueryClient, session: Session) {

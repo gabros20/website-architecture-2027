@@ -16,7 +16,7 @@ It creates a `deploy` user, turns off passwords and root login, opens only SSH, 
 Tighter still, when you want it:
 
 - **Hide SSH.** Install Tailscale, then `ufw delete allow OpenSSH && ufw allow in on tailscale0`.
-- **Hide the server.** Put Cloudflare in front and allow 443 only from [its addresses](https://www.cloudflare.com/ips/).
+- **Hide the server.** Put Cloudflare in front and allow 443 only from [its addresses](https://www.cloudflare.com/ips/), in the firewall of your provider. `ufw` can't do that: the ports of Docker go past it. An app with accounts needs those addresses in `deploy/Caddyfile` as well, it says where.
 
 ## 2. Deploy
 
@@ -34,7 +34,7 @@ Docker builds on the server and Caddy gets the certificate. The same command upd
 ## 3. Afterwards
 
 - `docker compose -f deploy/compose.yml logs -f` shows what is happening.
-- Turn on the provider's snapshots. If there is a database, back it up somewhere else as well.
+- Turn on the provider's snapshots. A template with a database makes a dump every day. `deploy/compose.yml` has the commands that copy it off the server and put it back. Try both once before you need them.
 - Point an uptime check at the domain.
 
 Prefer a dashboard? Coolify and Dokploy both run this `compose.yml` as it is.

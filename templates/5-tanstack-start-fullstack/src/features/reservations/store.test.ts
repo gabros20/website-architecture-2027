@@ -3,12 +3,13 @@ import { beforeAll, expect, test } from "bun:test";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { user } from "../../server/schema.ts";
+import { MOST_AT_ONCE } from "./reservation.ts";
 import { cancel, reservationsOf, reserve, takenDays } from "./store.server.ts";
 
 let db: Db;
 beforeAll(async () => {
   db = await openPglite("memory");
-  await db.insert(user).values(["ada", "bo"].map((id) => ({ id, name: id, email: `${id}@example.com` })));
+  await db.insert(user).values(["ada", "bo", "cy"].map((id) => ({ id, name: id, email: `${id}@example.com` })));
 });
 
 test("only one of ten people who click at the same time gets the tool", async () => {
@@ -39,4 +40,18 @@ test("a loan stays on the list until its last day is over", async () => {
   const listed = async (day: string) => (await reservationsOf(db, "ada", day)).some((r) => r.from === "2027-05-10");
   expect(await listed("2027-05-12")).toBe(true);
   expect(await listed("2027-05-13")).toBe(false);
+});
+
+test("one person can't book everything, not even with many clicks at once", async () => {
+  const tries = Array.from({ length: MOST_AT_ONCE + 5 }, (_, i) =>
+    reserve(db, "cy", { toolId: "duplicator", from: `2027-06-${String(i + 1).padStart(2, "0")}`, days: 1 }),
+  );
+  const done = await Promise.allSettled(tries);
+  expect(done.filter((one) => one.status === "fulfilled" && one.value)).toHaveLength(MOST_AT_ONCE);
+  expect(done.filter((one) => one.status === "rejected").map((one) => String(one.reason))).toEqual(
+    Array<string>(5).fill("Error: tooManyBookings"),
+  );
+  expect(await takenDays(db, "duplicator", "2027-06-01")).toHaveLength(MOST_AT_ONCE);
+  // Somebody else still can.
+  expect(await reserve(db, "bo", { toolId: "duplicator", from: "2027-06-20", days: 1 })).not.toBeNull();
 });

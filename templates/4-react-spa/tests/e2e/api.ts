@@ -5,9 +5,9 @@ import { createApi, freshData } from "../../mock/api.ts";
 export const test = base.extend<{ signedIn: boolean; api: void }>({
   signedIn: [true, { option: true }],
   api: [
-    async ({ page, signedIn }, use) => {
+    async ({ context, signedIn }, use) => {
       const handle = createApi({ data: freshData(signedIn) });
-      await page.route("**/api/**", async (route) => {
+      await context.route("**/api/**", async (route) => {
         const request = route.request();
         const answer = await handle(
           new Request(request.url(), {

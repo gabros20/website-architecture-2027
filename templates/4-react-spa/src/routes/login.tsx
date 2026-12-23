@@ -10,9 +10,10 @@ import { problem } from "../lib/problem.ts";
 import { useWords, wordsNow } from "../lib/words/index.ts";
 
 export const Route = createFileRoute("/login")({
-  // Only an address on this site: "//evil.example" and "https://…" fall back to the start page.
+  // Only an address on this site: "//evil.example" and "https://…" fall back to the start page. So does one with a
+  // space, tab or line break: browsers drop those, and "/<tab>/evil.example" is "//evil.example" too.
   validateSearch: z.object({
-    next: fallback(z.optional(z.string().check(z.regex(/^\/(?![/\\])/))), undefined),
+    next: fallback(z.optional(z.string().check(z.regex(/^\/(?!\/)[^\\\s]*$/))), undefined),
   }),
   head: () => ({ meta: [{ title: `${wordsNow().login.title} | ${wordsNow().desk}` }] }),
   component: Login,

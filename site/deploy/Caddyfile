@@ -51,8 +51,10 @@
 	redir /en https://web-templates-astro.vercel.app/en/ 307
 	@moved29 path_regexp rest29 ^/en/(.*)$
 	redir @moved29 https://web-templates-astro.vercel.app/en/{re.rest29.1} 307
-	try_files {path} {path}.html {path}/index.html
-	file_server
+	handle {
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
 	handle_errors 404 {
 		rewrite * /404.html
 		file_server
