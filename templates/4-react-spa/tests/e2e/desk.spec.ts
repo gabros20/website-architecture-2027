@@ -111,6 +111,7 @@ test("a session that ends leads to the login, and the next person finds nothing 
 
 test("a sign-out that fails says so and keeps the desk open", async ({ page }) => {
   await page.goto("/loans");
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   await page.route("**/api/session", (route) => route.abort());
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("alert")).toContainText("There's no connection.");
