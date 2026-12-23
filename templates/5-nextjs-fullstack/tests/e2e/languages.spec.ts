@@ -1,8 +1,9 @@
 // Every public page exists in both languages, and the Hungarian one has no English left on it.
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import machines from "../../src/features/catalogue/tools.json" with { type: "json" }; // example
 import { en } from "../../src/words/en.ts";
 import { hu } from "../../src/words/hu.ts";
+import { alert, open, register, test } from "./person.ts";
 
 const paths = ["/", "/sign-in", "/forgot-password", "/new-password", "/confirm-email", "/no-such-page"];
 paths.push("/tools", "/tools/platen-press"); // example
@@ -74,4 +75,22 @@ test("the header fits a narrow phone in both languages", async ({ page }) => {
     await page.goto(path);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
+});
+
+test("the login service's refusals are said in Hungarian", async ({ page, person }) => {
+  await open(page, "/hu/sign-in");
+  await page.getByLabel("E-mail-cím").fill(person.email);
+  await page.getByLabel("Jelszó").fill("not the password");
+  await page.getByRole("button", { name: "Belépés" }).click();
+  await expect(alert(page)).toHaveText("Nem jó az e-mail-cím vagy a jelszó.");
+});
+
+test("a login link in another language stays on this site too", async ({ page, person }) => {
+  await open(page, `/hu/sign-in?next=${encodeURIComponent("/hu//evil.example")}`);
+  await register(page, person);
+  await page.getByLabel("E-mail-cím").fill(person.email);
+  await page.getByLabel("Jelszó").fill(person.password);
+  await page.getByRole("button", { name: "Belépés" }).click();
+  await expect(page.getByRole("button", { name: "Kilépés" })).toBeVisible();
+  await expect(page).toHaveURL("/hu/account");
 });

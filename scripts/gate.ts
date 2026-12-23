@@ -52,17 +52,20 @@ function keep(name: string, from: string): false {
   return false;
 }
 
-/** A project made with --blank has to pass everything too, in a real browser. It gets ports of its own. */
-async function blank(t: (typeof todo)[number]): Promise<boolean> {
+/** A project made with --blank has to pass everything too, in a real browser, and so does one in English only, which has
+ * the same pages: a desktop is enough for that one. Each gets ports of its own. */
+async function blank(t: (typeof todo)[number], flag: '--blank' | '--english' = '--blank'): Promise<boolean> {
   if (!t.demo) return true;
-  const to = join(tmpdir(), `blank-${t.id}-${process.pid}`);
+  const name = `${flag.slice(2)}-${t.id}`;
+  const to = join(tmpdir(), `${name}-${process.pid}`);
   const { config } = JSON.parse(readFileSync(join(at, 'templates', t.id, 'package.json'), 'utf8')) as { config?: { port?: number } };
+  const port = `PORT=${(config?.port ?? 4400) + (flag === '--blank' ? 1000 : 1200)}`;
   // The heavy template measures speed, which nothing may run beside.
-  const test = t.alone ? `${t.check} && pnpm build` : `PORT=${(config?.port ?? 4400) + 1000} ${t.ci}`;
+  const test = t.alone ? `${t.check} && pnpm build` : flag === '--blank' ? `${port} ${t.ci}` : `${t.check} && bun run build && ${port} bun run budget && ${port} bun run e2e --project=desktop`;
   // The recipes promise that their code works in a new project, so they are put into one.
-  const recipes = t.shared?.includes('fullstack') ? ` && bun ${join(at, 'scripts/recipes.ts')} . && ${t.check}` : '';
+  const recipes = flag === '--blank' && t.shared?.includes('fullstack') ? ` && bun ${join(at, 'scripts/recipes.ts')} . && ${t.check}` : '';
   try {
-    return (await run(`${t.id} --blank`, `bun scripts/new.ts ${t.id} ${to} --blank && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && ${test}${recipes}`, at)) || keep(`${t.id}-blank`, to);
+    return (await run(`${t.id} ${flag}`, `bun scripts/new.ts ${t.id} ${to} ${flag} && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && ${test}${recipes}`, at)) || keep(name, to);
   } finally {
     rmSync(to, { recursive: true, force: true });
   }
@@ -80,7 +83,7 @@ async function few(jobs: (() => Promise<boolean>)[], atOnce = Math.max(1, Math.f
 }
 const side = todo.filter((t) => !t.alone);
 // The last templates are the longest, so they go first and nothing long is left for the end.
-const light = await few([...side.map((t) => () => ci(t)).reverse(), ...todo.map((t) => () => blank(t)).reverse()]);
+const light = await few([...side.map((t) => () => ci(t)).reverse(), ...todo.map((t) => () => blank(t)).reverse(), ...side.filter((t) => t.stone > 0).map((t) => () => blank(t, '--english')).reverse()]);
 let ok = light.every(Boolean);
 for (const t of todo.filter((t) => t.alone)) ok = (await ci(t)) && ok;
 

@@ -7,7 +7,7 @@ import "../styles/index.css";
 // use nothing from there. These sentences are the same as `broken` and `problems.internal` in the words files.
 const words = {
   en: ["This page didn't load", "Something went wrong on our side. Try again in a moment.", "Try again"],
-  hu: ["Ez az oldal nem töltődött be", "Nálunk romlott el valami. Próbáld újra egy kicsit később.", "Újrapróbálás"],
+  hu: ["Ez az oldal nem töltődött be", "Nálunk romlott el valami. Próbáld újra egy kicsit később.", "Újrapróbálás"], // hungarian
 } as const;
 
 export default function GlobalError() {

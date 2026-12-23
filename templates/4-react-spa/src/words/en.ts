@@ -1,4 +1,4 @@
-// Every word of the app in English. hu.ts has the same keys, and `check` fails when one is missing.
+// Every word of the app in English. The other languages have the same keys: `check` fails when one is missing.
 import { product } from "./product.en.ts";
 import { studio, studioErrors } from "./studio.en.ts"; // example
 

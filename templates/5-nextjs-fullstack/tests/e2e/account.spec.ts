@@ -181,21 +181,11 @@ test("nothing of one person stays on the screen for the next", async ({ page, pe
   await expect(page.getByRole("button", { name: "Sign out" })).toBeHidden();
 });
 
-test("the login service's refusals are said in Hungarian", async ({ page, person }) => {
-  await open(page, "/hu/sign-in");
-  await page.getByLabel("E-mail-cím").fill(person.email);
-  await page.getByLabel("Jelszó").fill("not the password");
-  await page.getByRole("button", { name: "Belépés" }).click();
-  await expect(alert(page)).toHaveText("Nem jó az e-mail-cím vagy a jelszó.");
-});
-
-for (const next of ["//evil.example", "/hu//evil.example", "/\t/evil.example"])
+for (const next of ["//evil.example", "/de//evil.example", "/\t/evil.example"])
   test(`a login link to ${JSON.stringify(next)} stays on this site`, async ({ page, person }) => {
-    await open(page, `/hu/sign-in?next=${encodeURIComponent(next)}`);
+    await open(page, `/sign-in?next=${encodeURIComponent(next)}`);
     await register(page, person);
-    await page.getByLabel("E-mail-cím").fill(person.email);
-    await page.getByLabel("Jelszó").fill(person.password);
-    await page.getByRole("button", { name: "Belépés" }).click();
-    await expect(page.getByRole("button", { name: "Kilépés" })).toBeVisible();
-    await expect(page).toHaveURL("/hu/account");
+    await signIn(page, person);
+    await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+    await expect(page).toHaveURL("/account");
   });

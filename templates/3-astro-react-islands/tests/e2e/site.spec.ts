@@ -17,7 +17,7 @@ test("remembers the theme", async ({ page }) => {
   await page.goto("/");
   await page.locator("#theme").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.goto("/hu");
+  await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
@@ -28,6 +28,6 @@ test("the sitemap has every page that search engines may show", async ({ request
   const built = readdirSync("dist", { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".html"))
     .flatMap((file) => /rel="canonical" href="([^"]+)/.exec(readFileSync(`dist/${file}`, "utf8"))?.[1] ?? []);
-  expect(built.length).toBeGreaterThan(1);
+  expect(built.length).toBeGreaterThan(0);
   expect(new Set(listed)).toEqual(new Set(built));
 });

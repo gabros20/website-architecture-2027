@@ -1,7 +1,8 @@
 // The two things plain HTML lacks when a site has a few pages:
 //   <!-- include header -->   inserts src/partials/header.html and marks the current page in its links
 //   {{about.title}}           a word from src/words/, in the language of the address
-//   <!-- page about/index.html -->   the whole file of hu/about/index.html: the same page, with Hungarian words
+//   {{languages}}             a link to the same page in each other language, and nothing when there is one language
+//   <!-- page about/index.html -->   the whole file of de/about/index.html: the same page, with German words
 //   <!-- code src/lib/x.ts | export function y -->   quotes code from a file, from that line to the next empty one
 //   canonical, hreflang, share tags, sitemap.xml and robots.txt, from SITE_URL and each page's own title and description
 import { join } from "node:path";
@@ -10,29 +11,33 @@ import { highlight } from "./highlight.ts";
 import { languages, words, type Lang } from "../src/words/index.ts";
 
 const root = join(import.meta.dirname, "..");
-/** hu/about/index.html is the page /about in the language hu. English has no folder of its own. */
+/** de/about/index.html is the page /about in the language de. English has no folder of its own. */
 function read(file: string): { lang: Lang; page: string } {
-  const lang = languages.find((l) => l !== "en" && file.startsWith(`${l}/`)) ?? "en";
-  const rest = lang === "en" ? file : file.slice(lang.length + 1);
+  const lang = languages.find((l) => file.startsWith(`${l}/`)) ?? "en";
+  const rest = file.replace(new RegExp(`^${lang}/`), "");
   return { lang, page: `/${rest.replace(/(^|\/)index\.html$/, "").replace(/\.html$/, "")}` };
 }
 
-const prefix = (lang: Lang) => (lang === "en" ? "" : `/${lang}`);
-// The start page of a language is /hu, without a slash: the hosts drop a slash at the end (/hu/ leads there).
+const prefix = (lang: string) => (lang === "en" ? "" : `/${lang}`);
+// The start page of a language is /de, without a slash: the hosts drop a slash at the end (/de/ leads there).
 const address = (lang: Lang, page: string) => (page === "/" ? prefix(lang) || "/" : prefix(lang) + page);
 
 /** Puts the words of one language into a page. */
 export function fill(html: string, lang: Lang, page = "/"): string {
-  const other = languages[(languages.indexOf(lang) + 1) % languages.length]!;
+  const others: Lang[] = languages.filter((other) => other !== lang);
   const all: Record<string, string> = {
     ...words[lang],
     lang,
     at: prefix(lang),
     home: address(lang, "/"),
-    "other.lang": other,
-    "other.name": words[other].name,
-    // A 404 has no twin worth visiting, so its switch leads to the other start page.
-    "other.url": address(other, page === "/404" ? "/" : page),
+    others: others.join(" "),
+    languages: others
+      .map((other) => {
+        // A 404 has no twin worth visiting, so its switch leads to the other start page.
+        const url = address(other, page === "/404" ? "/" : page);
+        return `<a class="button quiet" href="${url}" hreflang="${other}" lang="${other}">${words[other].name}</a>`;
+      })
+      .join("\n"),
   };
   return html.replace(/\{\{([\w.]+)\}\}/g, (_, key: string) => {
     const word = all[key];
@@ -44,7 +49,7 @@ export function fill(html: string, lang: Lang, page = "/"): string {
 export function pages({ site, files }: { site: string; files: string[] }): Plugin {
   return {
     name: "pages",
-    // In dev, /about and /hu answer without a slash at the end, as they do on a host.
+    // In dev, /about and /de answer without a slash at the end, as they do on a host.
     configureServer(server) {
       server.middlewares.use((request, _response, next) => {
         const [path = "", query] = request.url!.split("?");

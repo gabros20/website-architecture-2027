@@ -6,7 +6,8 @@ A static Astro site where a few parts are React. The page is HTML; each React pa
 
 | Path | What it is |
 | --- | --- |
-| `src/pages/` | One file per address. `blog/[id].astro` with `getStaticPaths` makes a page for every entry of a collection. `hu/` has the Hungarian addresses |
+| `src/pages/` | One file per address. `blog/[id].astro` with `getStaticPaths` makes a page for every entry of a collection. |
+| `src/pages/hu/` | The Hungarian addresses, one line per page | <!-- hungarian -->
 | `src/words/` | Every word a visitor can read, one file per language, and the language helpers. `product.*.ts` has the name of your product: change it first |
 | `src/layouts/Page.astro` | Head, share tags, header, footer |
 | `src/features/<name>/` | Everything about one feature: `.astro` parts, `.tsx` islands, logic and its tests |
@@ -33,16 +34,16 @@ The print studio is the example: `features/{catalogue,plan,reservation}`, their 
 
 **Security policy.** Each page carries the hashes of its own inline scripts, written by Astro. The header allows inline scripts, and the browser applies the stricter of the two. Do not remove `security.csp` from `astro.config.ts`.
 
-## Two languages
+## Languages
 
-English is at `/`, Hungarian under `/hu/` (Astro's `i18n` routing). A page is written once and reads its words for `Astro.currentLocale`; the file in `pages/hu/` only renders it. An island gets the words it needs as a prop, never a whole words file, and imports only `words/format.ts`.
+English is at `/`, every other language under its code (Astro's `i18n` routing). A page is written once and reads its words for `Astro.currentLocale`; the file in `pages/<code>/` only renders it. An island gets the words it needs as a prop, never a whole words file, and imports only `words/format.ts`.
 
 - Words: `src/words/`. A word that is missing in one language fails `check`.
 - Content: one entry per thing, with the other languages under their code. `tools.json` and `tools.hu.json` show it. <!-- example -->
 - The page that explains the template: `src/features/demo/words.ts`. <!-- example -->
-- A new page needs its file in `pages/hu/`, and a line in `config.pages` for each language. Pages from a collection also need a line in `sitemap.xml.ts`.
-- Add a language: its words files, an entry in `words/index.ts` and in `astro.config.ts` → `i18n.locales`, a `pages/<code>/` folder, and its text in every collection.
-- Remove one: undo the same list. Then update `tests/e2e/languages.spec.ts`.
+- A new page needs its file in the folder of each other language, and a line in `config.pages` for each. Pages from a collection also need a line in `sitemap.xml.ts`.
+- Add a language: its words files, an entry in `words/index.ts` and in `locales` of `astro.config.ts`, a `pages/<code>/` folder, and its text in every collection.
+- Remove Hungarian: delete `src/pages/hu/`, the `hu.ts` files, every line that ends with `hungarian`, its addresses in `config.pages`, and `tests/e2e/languages.spec.ts`. A new project made with `--english` starts without it. <!-- hungarian -->
 - `404.html` is one file for every wrong address, so it shows all languages.
 
 <!-- example:start -->
@@ -58,7 +59,7 @@ English is at `/`, Hungarian under `/hu/` (Astro's `i18n` routing). A page is wr
 
 | What | Steps |
 | --- | --- |
-| A page | `src/pages/about.astro` with the `Page` layout, one line in `src/pages/hu/about.astro`, both addresses in `config.pages`. The sitemap finds it |
+| A page | `src/pages/about.astro` with the `Page` layout, one line in the folder of each other language, the addresses in `config.pages`. The sitemap finds it |
 | A header link | A line in `links` of `src/layouts/Page.astro` |
 | A blog, or anything repeated | A collection in `src/content.config.ts`, a `[id].astro` page, a line in `sitemap.xml.ts`. Search the Astro docs for "content collections" |
 | An island | `src/features/<name>/Thing.tsx`, its words as a prop, `<Thing client:visible />` in the page. A button that needs React stays off until `useReady()` is true, or an early click is lost |

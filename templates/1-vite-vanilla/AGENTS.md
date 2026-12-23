@@ -1,6 +1,6 @@
 # AGENTS.md
 
-A small site written in HTML, built by Vite, with TypeScript only where something moves. Visitors get static pages, in English at `/` and in Hungarian at `/hu/`.
+A small site written in HTML, built by Vite, with TypeScript only where something moves. Visitors get static pages.
 
 ## Where things are
 
@@ -8,7 +8,7 @@ A small site written in HTML, built by Vite, with TypeScript only where somethin
 | --- | --- |
 | `index.html`, `404.html` | The pages. A folder with an `index.html` is a new address: `about/index.html` is `/about` |
 | `src/words/` | Every word a visitor can read, one file per language. `product.*.ts` has the name of your product: change it first. `home.*.ts` is the start page |
-| `hu/` | One line per page: `<!-- page about/index.html -->`, the same page with Hungarian words |
+| `hu/` | One line per page: `<!-- page about/index.html -->`, the same page with Hungarian words | <!-- hungarian -->
 | `src/partials/` | Shared parts: `<!-- include header -->` |
 | `src/elements/site-*.ts` | Custom elements, named after their file. A new file is enough: each loads only on pages that contain its tag |
 | `src/lib/` | Plain functions with their tests beside them. No DOM |
@@ -27,7 +27,7 @@ The booklet planner is the example: its two pages, `site-booklet.ts`, `lib/bookl
 3. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`.
 4. No inline `<script>` and no `onclick`: the security policy blocks both.
 5. A heavy library (Three.js, a chart) loads with `import()` inside its element, when it scrolls into view.
-6. No words in the HTML or in an element. A page says `{{about.title}}`; an element reads a `data-` attribute that the page filled. Put each word in both languages (`docs/voice.md` of the collection says how they sound).
+6. No words in the HTML or in an element. A page says `{{about.title}}`; an element reads a `data-` attribute that the page filled. Put each word in every language.
 7. Never edit generated files: `tokens.css`, `vercel.json`, `wrangler.jsonc`, `public/_headers`, `deploy/Caddyfile`.
 
 ## Commands
@@ -44,10 +44,10 @@ The booklet planner is the example: its two pages, `site-booklet.ts`, `lib/bookl
 
 ## A new page
 
-1. Create `name/index.html` from an existing page, with its words in `src/words/en.ts` and `hu.ts`, or in files of its own like `home.*.ts`. Title and description are required: the build stops without them.
-2. Create `hu/name/index.html` with one line, `<!-- page name/index.html -->`.
-3. Add both addresses to `config.pages` in `package.json`, and a link `{{at}}/name` in `src/partials/header.html` if it belongs there.
-4. `bun run ci`.
+1. Create `name/index.html` from an existing page, with its words in `src/words/`, in `en.ts` or a file of its own like `home.en.ts`. Title and description are required: the build stops without them.
+   In Hungarian: the same words, and `hu/name/index.html` with one line, `<!-- page name/index.html -->`. <!-- hungarian -->
+2. Add its address, in every language, to `config.pages` in `package.json`, and a link `{{at}}/name` in `src/partials/header.html` if it belongs there.
+3. `bun run ci`.
 
 ## Something from another site
 
@@ -63,7 +63,9 @@ The security policy allows only your own address. List the other one in `package
 
 ## Add or remove a language
 
-To add one, write `src/words/<lang>.ts` like `hu.ts`, list it in `src/words/index.ts`, and copy the `hu/` folder to `<lang>/`. The header has one link, to the next language in that list, so a third language needs a second link there. To remove Hungarian, delete `hu/`, the `*hu.ts` files, its entry in the list, the switch link in `src/partials/header.html` and `index.html`, `<site-lost>` with its file, and `tests/e2e/languages.spec.ts`.
+To add German, write `de.ts` in `src/words/`, with `home.de.ts` and `product.de.ts`, and list it in `src/words/index.ts`. Make a `de/` folder with one line per page, such as `<!-- page about/index.html -->` in `de/about/index.html`, and add the addresses to `config.pages`. The links in the header, search engines and a wrong address under `/de/` follow by themselves.
+
+To remove Hungarian, delete `hu/`, the `hu.ts` files in `src/words/`, every line that ends with `hungarian`, its addresses in `config.pages`, and `tests/e2e/languages.spec.ts`. A new project made with `--english` starts without it. <!-- hungarian -->
 
 **Skills:** `brand`, `ship`, `climb` in `.agents/skills/`.
 **Outgrown?** Copying the same page a fifth time, lots of translated text, or content other people edit: use `climb` to go to `2-astro-vanilla`.

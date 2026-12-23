@@ -1,15 +1,18 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useRouter } from "@tanstack/react-router";
 import type { MouseEvent } from "react";
-import { remember, setLang, useLang } from "../words/index.ts";
+import { langs, languages, remember, setLang, useLang, type Lang } from "../words/index.ts";
 
-/** A link to the same page in the other language, named in that language. */
+/** A link to the same page in each other language, named in that language. Nothing when the app has one. */
 export function LanguageSwitch() {
   const lang = useLang();
+  return langs.filter((other) => other !== lang).map((other) => <LanguageLink key={other} other={other} />);
+}
+
+function LanguageLink({ other }: { other: Lang }) {
   const router = useRouter();
   const client = useQueryClient();
   const { pathname, searchStr } = useLocation();
-  const other = lang === "en" ? "hu" : "en";
   const search = new URLSearchParams(searchStr);
   search.set("lang", other);
   const href = `${pathname}?${search}`;
@@ -32,7 +35,7 @@ export function LanguageSwitch() {
 
   return (
     <a className="button quiet" href={href} hrefLang={other} lang={other} onClick={(event) => void change(event)}>
-      {other === "hu" ? "Magyar" : "English"}
+      {languages[other].name}
     </a>
   );
 }

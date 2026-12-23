@@ -31,6 +31,7 @@
       "headline": "Accounts, data and pages in one project."
     },
     "port": 4405,
+    "ready": "/api/health",
     "pages": [
       "/",
       "/tools",

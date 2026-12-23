@@ -29,7 +29,7 @@ export function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.set("Content-Security-Policy", policy);
 
-  // The pages live in app/[lang]. "/about" is English and "/hu/about" Hungarian; "/en/about" is not an address.
+  // The pages live in app/[lang]. "/about" is English and "/de/about" German; "/en/about" is not an address.
   const url = request.nextUrl.clone();
   url.pathname = `/${localeOf(url.pathname)}${delocalize(url.pathname)}`;
   const response = NextResponse.rewrite(url, { request: { headers } });
@@ -40,7 +40,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   // Everything except answers with data, and files. Add a new file in public/ here, or it is taken for a page.
   matcher: [
-    "/((?!api/|_next/|photos/|(?:icon\\.svg|share(?:\\.hu)?\\.png|theme\\.js|robots\\.txt|sitemap\\.xml)$).*)",
+    "/((?!api/|_next/|photos/|(?:icon\\.svg|share(?:\\.\\w+)?\\.png|theme\\.js|robots\\.txt|sitemap\\.xml)$).*)",
     // Addresses in app/api only for the check of other sites. Servers and apps don't send this header.
     { source: "/api/:path*", has: [{ type: "header", key: "sec-fetch-site", value: "cross-site|same-site" }] },
   ],

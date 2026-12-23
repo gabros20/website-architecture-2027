@@ -5,13 +5,13 @@ test.each([
   "//evil.example",
   "https://evil.example",
   "/\\evil.example",
-  "/hu//evil.example",
-  "/hu/\\evil.example",
+  "/de//evil.example",
+  "/de/\\evil.example",
   "javascript:alert(1)",
   // Browsers drop tabs and line breaks from an address, so these are "//evil.example" too.
   "/\t/evil.example",
   "/\n/evil.example",
-  "/hu\t//evil.example",
+  "/de\t//evil.example",
   "/\t\\evil.example",
   "",
   7,
@@ -22,7 +22,7 @@ test("a page on this site is", () => {
 });
 
 test("a page in another language is too", () => {
-  expect(NextPage.parse({ next: "/hu/account" })).toEqual({ next: "/hu/account" });
+  expect(NextPage.parse({ next: "/de/account" })).toEqual({ next: "/de/account" });
 });
 
 test("a short password is refused", () => {

@@ -21,6 +21,9 @@ export const unlisted = (title: string) => ({
   meta: [{ title: titled(title) }, { name: "robots", content: "noindex" }],
 });
 
+/** public/share.png, and share.de.png for German. */
+const shareOf = (locale: string) => (locale === "en" ? "/share.png" : `/share.${locale}.png`);
+
 /** The title, description, canonical link, other languages and share tags of one public page. */
 export function seo({ matches, match, path, title: own, description }: Page) {
   // The front page says the whole title itself.
@@ -37,7 +40,7 @@ export function seo({ matches, match, path, title: own, description }: Page) {
       { property: "og:locale", content: words.intl.replace("-", "_") },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
-      { property: "og:image", content: `${site}/share${locale === "en" ? "" : `.${locale}`}.png` },
+      { property: "og:image", content: site + shareOf(locale) },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [

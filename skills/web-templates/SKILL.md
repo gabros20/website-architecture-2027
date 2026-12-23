@@ -32,6 +32,7 @@ Ask from the top. The first yes decides.
 gh repo clone gabros20/website-architecture-2027 ~/.cache/web-templates -- --depth 1   # later: git -C ~/.cache/web-templates pull
 cd ~/.cache/web-templates && npx bun@1.5.0 install
 bun run new <template> <new folder> --blank   # without --blank the example comes along: the page that explains the template, and the print studio
+bun run new <template> <new folder> --english # --blank in one language. The others start in English and Hungarian. Adding one later: see Languages in its AGENTS.md
 ```
 
 If this repository is already on the machine, use that copy. Then, in the new folder:

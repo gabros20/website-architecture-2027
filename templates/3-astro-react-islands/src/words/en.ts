@@ -1,4 +1,4 @@
-// Every word of the site in English. hu.ts has the same keys, and `bun run check` fails when one is missing.
+// Every word of the site in English. The other languages have the same keys: `check` fails when one is missing.
 // The page that explains the template keeps its own words in features/demo/words.ts. // example
 import { product } from "./product.en.ts";
 import { studio } from "./studio.en.ts"; // example

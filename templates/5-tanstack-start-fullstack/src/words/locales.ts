@@ -1,16 +1,22 @@
 // The languages of the site. English has no prefix, every other language lives under /<code>/, same slugs.
 
-const others = ["hu"] as const;
+/** What the switch calls each language: in that language. A new one starts here. */
+export const names = {
+  en: "English",
+  hu: "Magyar", // hungarian
+};
+export type Locale = keyof typeof names;
+export const locales = Object.keys(names) as Locale[];
 
-export type Locale = "en" | (typeof others)[number];
-export const locales: readonly Locale[] = ["en", ...others];
-/** What the switch calls each language: in that language. */
-export const names: Record<Locale, string> = { en: "English", hu: "Magyar" };
+// (?!) matches nothing: with only English no address has a prefix.
+const others = locales.filter((locale) => locale !== "en").join("|") || "(?!)";
+const prefix = new RegExp(`^/(${others})(?=/|$)/*`);
 
-const prefix = new RegExp(`^/(${others.join("|")})(?=/|$)/*`);
+/** What an address in a language begins with: nothing in English, "/de" in German. */
+const start = (locale: string) => (locale === "en" ? "" : `/${locale}`);
 
 export const localeOf = (pathname: string) => (prefix.exec(pathname)?.[1] ?? "en") as Locale;
-/** "/hu/about" → "/about": the address the routes know. It never returns "//…", which would be another site. */
+/** "/de/about" → "/about": the address the routes know. It never returns "//…", which would be another site. */
 export const delocalize = (pathname: string) => pathname.replace(prefix, "/");
-/** "/about" → "/hu/about". */
-export const localize = (path: string, locale: Locale) => (locale === "en" ? path : `/${locale}${path}`);
+/** "/about" → "/de/about". */
+export const localize = (path: string, locale: Locale) => start(locale) + path;

@@ -2,4 +2,4 @@
 import { book } from "../../words/index.ts";
 import { en, type DemoWords } from "./words.en.ts";
 
-export const [useDemo, demoNow] = book<DemoWords>(en, async () => (await import("./words.hu.ts")).hu);
+export const [useDemo, demoNow] = book<DemoWords>({ en: () => en, hu: async () => (await import("./words.hu.ts")).hu });

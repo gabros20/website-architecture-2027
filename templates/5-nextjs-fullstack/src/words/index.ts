@@ -3,13 +3,16 @@
 import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
 import { en } from "./en.ts";
-import { hu } from "./hu.ts";
+import { hu } from "./hu.ts"; // hungarian
 import { locales, type Locale } from "./locales.ts";
 
 export type Words = typeof en;
 export type Problem = keyof Words["problems"];
 
-const all: Record<Locale, Words> = { en, hu };
+const all: Record<Locale, Words> = {
+  en,
+  hu, // hungarian
+};
 
 /** The language of this page: the first part of the address, which src/proxy.ts fills in. */
 export async function getLocale(): Promise<Locale> {

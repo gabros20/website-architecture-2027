@@ -6,7 +6,7 @@ test("remembers the theme", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: en.theme }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.goto("/hu");
+  await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 

@@ -8,12 +8,13 @@ export * from "./locales.ts";
 export type Words = typeof en;
 export type Problem = keyof Words["problems"];
 
-/** Loaded only when a page in that language is asked for, so English visitors never download it. */
-const others: Record<Exclude<Locale, "en">, () => Promise<Words>> = {
-  hu: async () => (await import("./hu.ts")).hu,
+/** Another language is loaded only when a page in it is asked for, so English visitors never download it. */
+const load: Record<Locale, () => Words | Promise<Words>> = {
+  en: () => en,
+  hu: async () => (await import("./hu.ts")).hu, // hungarian
 };
 
-export const loadWords = async (locale: Locale): Promise<Words> => (locale === "en" ? en : others[locale]());
+export const loadWords = async (locale: Locale): Promise<Words> => load[locale]();
 
 /** The words of the page's language. */
 export const useWords = () => useRouter().options.context.words;

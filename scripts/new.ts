@@ -1,8 +1,9 @@
-// bun run new <template> <folder> [--blank]: copies a template's tracked files into a new folder and starts its git history.
+// bun run new <template> <folder> [--blank | --english]: copies a template's tracked files into a new folder and starts its git history.
 // The copy records where it came from in template.json, so a later version can be compared with it.
 // --blank leaves out the example: its files (`demo` in templates.json), its addresses, and what is marked `example` inside
 // other files. An empty first page comes from shared/blank/.
-import { existsSync, mkdirSync, readdirSync } from 'node:fs';
+// --english is --blank without the second language: no Hungarian files, addresses, or lines marked `hungarian`.
+import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { named, root, templates } from './lib.ts';
 
@@ -10,11 +11,14 @@ const args = process.argv.slice(2);
 const [id, dest] = args.filter((a) => !a.startsWith('--'));
 const t = named(id);
 if (!t || !dest) {
-  console.error(`usage: bun run new <template> <folder> [--blank]\n\n${templates.map((t) => `  ${t.id.padEnd(14)}${t.for}`).join('\n')}`);
+  console.error(`usage: bun run new <template> <folder> [--blank | --english]\n\n${templates.map((t) => `  ${t.id.padEnd(14)}${t.for}`).join('\n')}`);
   process.exit(1);
 }
-const blank = args.includes('--blank') && !!t.demo;
-if (args.includes('--blank') && !blank) console.warn(`! ${t.id} has no blank version yet: its sample content comes along`);
+const wanted = args.includes('--blank') || args.includes('--english');
+const blank = wanted && !!t.demo;
+const english = blank && args.includes('--english') && !t.alone;
+if (args.includes('--english') && t.alone) console.warn(`! ${t.id} keeps its two languages: its content is written in both`);
+if (wanted && !blank) console.warn(`! ${t.id} has no blank version yet: its sample content comes along`);
 const target = resolve(process.env.INIT_CWD ?? process.cwd(), dest);
 if (existsSync(target) && readdirSync(target).length) { console.error(`✖ ${target} is not empty`); process.exit(1); }
 
@@ -43,12 +47,21 @@ if (blank) {
     }
     await Bun.write(to, text);
   }
+  if (english) for (const f of new Bun.Glob('**/*').scanSync({ cwd: target, dot: true })) {
+    if (/(^|\/)hu\/|(^|[/.])hu\.|(^|\/)languages?\.spec\.ts$/.test(f)) rmSync(join(target, f));
+    // The sentence for visitors without JavaScript speaks both languages.
+    else if (f.endsWith('.html')) await Bun.write(join(target, f), (await Bun.file(join(target, f)).text()).replace(/ ?<span lang="hu">.*?<\/span>/g, ''));
+  }
   // One line that ends with the mark, or everything between a start and an end.
   for (const f of new Bun.Glob('**/{*.{ts,tsx,astro,css,md},.env.example}').scanSync({ cwd: target, dot: true })) {
     const text = await Bun.file(join(target, f)).text();
-    const rest = text
-      .replace(/^.*\bexample:start\b.*\n[^]*?^.*\bexample:end\b.*\n/gm, '')
-      .replace(/^.*(?:\/\/ example|\/\* example \*\/|<!-- example -->)\n/gm, '');
+    let rest = text;
+    for (const mark of english ? ['example', 'hungarian'] : ['example'])
+      rest = rest
+        .replace(new RegExp(`^.*\\b${mark}:start\\b.*\\n[^]*?^.*\\b${mark}:end\\b.*\\n`, 'gm'), '')
+        .replace(new RegExp(`^.*(?:// ${mark}|/\\* ${mark} \\*/|<!-- ${mark} -->)\\n`, 'gm'), '');
+    // A list or an object whose only line went away closes on the line it opened, as the formatter writes it.
+    if (rest !== text) rest = rest.replace(/([[{])\n\s*([\]}])/g, '$1$2');
     if (rest !== text) await Bun.write(join(target, f), rest);
   }
   // Our picture and our words must not stand for your project when somebody shares a link.
@@ -72,6 +85,7 @@ if (existsSync(pkgFile)) {
     for (const [k, script] of Object.entries<string>(pkg.scripts ?? {}))
       if (t.demo!.some((d) => `${script} `.includes(` ${d}/`) || `${script} `.includes(` ${d} `))) delete pkg.scripts[k];
     if (pkg.config?.pages) pkg.config.pages = pkg.config.pages.filter((p: string) => !t.demoPages?.some((d) => p.replace(/^\/[a-z]{2}(?=\/)/, '').startsWith(d)));
+    if (english && pkg.config?.pages) pkg.config.pages = pkg.config.pages.filter((p: string) => !/^\/hu(\/|$)|lang=hu/.test(p));
   }
   await Bun.write(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
   // The security policy of a single-file page allows its script by hash, so it follows the new script.

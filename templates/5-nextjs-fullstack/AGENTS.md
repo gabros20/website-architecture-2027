@@ -52,14 +52,14 @@ Teams, payments and other webhooks, background jobs, long lists, credits, an API
 
 ## Languages
 
-English has no prefix, Hungarian is under `/hu`, with the same paths. All pages live in `app/[lang]`: `proxy.ts` shows `/about` from `/en/about`, and `/en/about` itself is not an address.
+English has no prefix, every other language is under its code, such as `/de/about`, with the same paths. All pages live in `app/[lang]`: `proxy.ts` shows `/about` from `/en/about`, and `/en/about` itself is not an address.
 
 - **Links:** `Link` from `lib/Link.tsx` with `href="/about"`. It adds the language. For an address you build yourself use `localize(path, locale)`.
 - **Words:** `await getWords()` in a page, a layout or `generateMetadata`. A client component gets the sentences it shows as props, and never a function. `en.ts` sets the shape, so a key missing elsewhere fails `check`.
 - **Errors:** actions and Better Auth send codes, `useProblem()` turns them into sentences. An unknown code gets the general one.
 - **Sample machines:** the database is English. `machines` in `hu.ts` translates them by id and falls back to the database. <!-- example -->
 - **Add a language:** write `xx.ts`, `home.xx.ts` and `account.xx.ts`, add it to `words/locales.ts`, `words/index.ts`, `words/mails.ts` and `app/global-error.tsx`, draw `public/share.xx.png` and add it to the `matcher`, add it to `more` in `app/[lang]/page.tsx`, and add its pages to `config.pages`.
-- **Remove one:** undo the same places. With only English the switch disappears by itself. Delete `tests/e2e/languages.spec.ts` and the Hungarian tests.
+- **Remove Hungarian:** delete the `hu.ts` files, `public/share.hu.png`, every line that ends with `hungarian` and what stands between `hungarian:start` and `hungarian:end`, its addresses in `config.pages`, and `tests/e2e/languages.spec.ts`. A new project made with `--english` starts without it. <!-- hungarian -->
 - **Share picture:** `bun run share` writes `public/share.png`. For another language run it with that headline, rename the result to `share.xx.png` and run it again for English.
 
 ## Commands

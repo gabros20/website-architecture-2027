@@ -28,6 +28,7 @@ Ask from the top. The first yes decides.
 npx bun@1.5.0 install                            # once, in this repo; an older Bun can't read the lockfile
 bun run new 2-astro-vanilla ~/Projects/my-site   # copies the template, starts a fresh git history
 # --blank starts without the example, full-stack projects keep their accounts
+# --english is --blank in one language, without the Hungarian pages
 ```
 
 ## What is where

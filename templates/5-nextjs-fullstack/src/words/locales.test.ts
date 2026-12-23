@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { delocalize, localeOf, localize } from "./locales.ts";
 
+// hungarian:start
 test.each([
   ["/", "/hu"],
   ["/about", "/hu/about"],
@@ -19,6 +20,13 @@ test("taking the prefix off never makes an address of another site", () => {
   expect(delocalize("/hu/about")).toBe("/about");
   expect(delocalize("/hu")).toBe("/");
   expect(delocalize("/hu//evil.example")).toBe("/evil.example");
+});
+
+// hungarian:end
+test("English has no prefix, and a page of the same name stays a page", () => {
+  expect(localeOf("/")).toBe("en");
+  expect(delocalize("/")).toBe("/");
+  expect(localize("/about", "en")).toBe("/about");
 });
 
 test("a word that only starts like a language is a page", () => {

@@ -17,9 +17,9 @@ describe("words", () => {
   });
 
   test("every {{word}} a page asks for exists", async () => {
-    const keys = new Set([...Object.keys(words.en), "lang", "at", "home", "other.lang", "other.url", "other.name"]);
+    const keys = new Set([...Object.keys(words.en), "lang", "at", "home", "others", "languages"]);
     const files = [...new Bun.Glob("**/*.html").scanSync(root)].filter((f) => !/^(node_modules|dist)\//.test(f));
-    expect(files.length).toBeGreaterThan(5);
+    expect(files.length).toBeGreaterThan(3);
     for (const file of files)
       for (const [, key] of (await Bun.file(join(root, file)).text()).matchAll(/\{\{([\w.]+)\}\}/g))
         expect(keys.has(key!), `${file} asks for ${key}`).toBe(true);

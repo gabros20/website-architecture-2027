@@ -10,13 +10,16 @@ const sources = (name: string) => [
   ...(allowed[name] ?? "").split(" ").filter((source) => source && source !== "'unsafe-inline'"),
 ];
 
+// English is at /, every other language under its code. A file in src/pages/<code>/ renders the page of the same name.
+const locales = ["en"];
+locales.push("hu"); // hungarian
+
 export default defineConfig({
   site: address(),
   trailingSlash: "never",
   build: { format: "file" },
   integrations: [react()],
-  // English at /, Hungarian under /hu/. Each file in src/pages/hu/ renders the page of the same name above it.
-  i18n: { locales: ["en", "hu"], defaultLocale: "en", routing: { prefixDefaultLocale: false } },
+  i18n: { locales, defaultLocale: "en", routing: { prefixDefaultLocale: false } },
   // Astro writes the hash of every inline script it needs into each page. The header policy in package.json allows
   // inline scripts, and this stricter one wins, because a browser applies both.
   security: {

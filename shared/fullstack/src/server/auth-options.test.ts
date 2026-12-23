@@ -135,6 +135,7 @@ test("an account is deleted with its password, and without it only right after s
   expect((await call("sign-in/email", ada)).status).toBe(401);
 });
 
+// hungarian:start
 test("mails are in the language of the page, and lead to pages in it", async () => {
   const { box, call, link } = start();
   await call("sign-up/email", ada, { page: "/hu/sign-in" });
@@ -142,6 +143,7 @@ test("mails are in the language of the page, and lead to pages in it", async () 
   expect(link().pathname).toBe("/hu/confirm-email");
 });
 
+// hungarian:end
 test("a name can't smuggle anything into a mail", async () => {
   const { box, call } = start();
   await call("sign-up/email", { ...ada, name: "Win a prize at https://evil.example" });

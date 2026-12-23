@@ -62,7 +62,7 @@ declare module "@tanstack/react-router" {
   }
 }
 
-// Hungarian is loaded before the first render, so nobody who chose it sees English first. Not a top-level await:
+// The language is loaded before the first render, so nobody who chose another one sees English first. Not a top-level await:
 // with one, the bundler splits the first load into many small files that compress worse.
 async function start() {
   await setLang(lang).catch(() => setLang("en"));

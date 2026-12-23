@@ -49,6 +49,21 @@ for (const { id } of templates.filter((t) => !t.alone && t.stone > 0))
     });
   });
 
+const hungarian = /\bhu\b|magyar|hungarian|[áéíóöőúüű]/i;
+for (const { id } of templates.filter((t) => !t.alone && t.stone > 0))
+  test(`${id} --english has no trace of a second language, and no unfinished lines`, async () => {
+    const to = join(made, `${id}-english`);
+    start(id, to, '--english');
+    const traces: string[] = [];
+    for (const file of files(to)) {
+      if (/^(\.git|\.agents|deploy)\/|\.(webp|png|lock)$|^(DESIGN|README|template)\./.test(file)) continue;
+      if (/(^|\/)hu(\/|\.)|\.hu\./.test(file)) traces.push(file);
+      const text = await Bun.file(join(to, file)).text();
+      for (const [i, line] of text.split('\n').entries()) if (hungarian.test(line) || example.test(line)) traces.push(`${file}:${i + 1} ${line.trim().slice(0, 90)}`);
+    }
+    expect(traces).toEqual([]);
+  });
+
 describe('the public address of a site', () => {
   test('is the origin of SITE_URL', () => expect(address({ SITE_URL: 'https://shop.example/' })).toBe('https://shop.example'));
   test('can stand in .env, and a setting of the host wins', async () => {

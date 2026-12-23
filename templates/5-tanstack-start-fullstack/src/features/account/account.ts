@@ -21,7 +21,7 @@ export const Token = z.object({
 });
 
 /**
- * An address on this site, or the start page. "//evil.example", "/hu//evil.example" and "https://…" never pass, and
+ * An address on this site, or the start page. "//evil.example", "/de//evil.example" and "https://…" never pass, and
  * nothing with a space, tab or line break: browsers drop those, so "/<tab>/evil.example" is "//evil.example" too.
  */
 export const NextPage = z.object({

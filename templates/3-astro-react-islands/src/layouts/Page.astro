@@ -1,5 +1,5 @@
 ---
-import { asLang, href, langs, words } from "../words/index.ts";
+import { asLang, href, langs, words, type Lang } from "../words/index.ts";
 import Mark from "./Mark.astro";
 import "../styles/index.css";
 
@@ -16,11 +16,11 @@ const w = words[lang];
 const { title, description, hidden = false, brand = w.brand } = Astro.props;
 const path = Astro.url.pathname.replace(/(\/index)?\.html$/, "").replace(/(.)\/$/, "$1") || "/";
 // The same address without its language, which every other language builds its own from.
-const page = (lang === "en" ? path : path.slice(lang.length + 1)) || "/";
-const address = (to: typeof lang) => new URL(href(to, page), Astro.site).href;
+const page = path.replace(new RegExp(`^/${lang}(?=/|$)`), "") || "/";
+const address = (to: Lang) => new URL(href(to, page), Astro.site).href;
 const url = address(lang);
 const share = new URL("/share.png", Astro.site).href;
-const others = langs.filter((other) => other !== lang);
+const others: Lang[] = langs.filter((other) => other !== lang);
 // The start page says what the site is, so its title stands alone.
 const full = page === "/" ? title : `${title} | ${w.brand}`;
 /** [address, words] for every link in the header. */

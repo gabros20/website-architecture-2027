@@ -3,6 +3,8 @@ import { chromium, defineConfig, devices } from "@playwright/test";
 import pkg from "./package.json" with { type: "json" };
 
 const port = Number(process.env.PORT ?? pkg.config.port);
+// The tests begin when this address answers. An open port is not enough: a database behind it may still be starting.
+const { ready = "/" } = pkg.config as { ready?: string };
 // Chromium on a phone and a desktop runs every time. BROWSERS=all adds Safari and Firefox: before a release.
 const all = process.env.BROWSERS === "all";
 // Playwright's own Chromium is a large download. Without it, the tests use the Google Chrome on this computer.
@@ -26,5 +28,11 @@ export default defineConfig({
         ]
       : []),
   ],
-  webServer: { command: "bun run preview", port, reuseExistingServer: false, stdout: "ignore", stderr: "pipe" },
+  webServer: {
+    command: "bun run preview",
+    url: `http://localhost:${port}${ready}`,
+    reuseExistingServer: false,
+    stdout: "ignore",
+    stderr: "pipe",
+  },
 });

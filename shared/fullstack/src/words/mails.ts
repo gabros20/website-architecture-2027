@@ -17,6 +17,7 @@ export const mails = {
       text: `Open this link to choose a new password for ${brand}:\n\n${link}\n\nIt works once, within an hour. If you didn't ask for it, ignore this mail and your password stays as it is.`,
     }),
   },
+  // hungarian:start
   hu: {
     confirm: (link: string) => ({
       subject: "Erősítsd meg az e-mail-címed",
@@ -31,4 +32,5 @@ export const mails = {
       text: `Ezen a linken adhatsz meg új jelszót. Oldal: ${brand}\n\n${link}\n\nEgyszer használható, egy órán belül. Ha nem te kérted, hagyd figyelmen kívül ezt a levelet, és marad a régi jelszavad.`,
     }),
   },
+  // hungarian:end
 };
