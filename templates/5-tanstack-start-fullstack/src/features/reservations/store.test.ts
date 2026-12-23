@@ -33,3 +33,10 @@ test("nobody can cancel for somebody else, and a cancelled day is free again", a
   expect(await reserve(db, "bo", wanted)).not.toBeNull();
   expect((await reservationsOf(db, "bo", "2027-04-01")).map((r) => r.tool)).toEqual(["Book press"]);
 });
+
+test("a loan stays on the list until its last day is over", async () => {
+  await reserve(db, "ada", { toolId: "screen-table", from: "2027-05-10", days: 3 });
+  const listed = async (day: string) => (await reservationsOf(db, "ada", day)).some((r) => r.from === "2027-05-10");
+  expect(await listed("2027-05-12")).toBe(true);
+  expect(await listed("2027-05-13")).toBe(false);
+});

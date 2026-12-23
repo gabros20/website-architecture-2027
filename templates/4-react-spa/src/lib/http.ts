@@ -12,7 +12,8 @@ export type Send = (path: string, init: RequestInit) => Promise<Response>;
 const network: Send = (path, init) => fetch(base + path, init);
 const sample: Send = async (path, init) => (await import("../../mock/browser.ts")).send(path, init);
 
-/** An answer the API gave on purpose: 401, 409 and so on. `code` picks the words that the visitor sees. */
+/** An answer the API gave on purpose: 401, 409 and so on. Status 0 is no answer at all. `code` picks the words that the
+ * visitor sees. */
 export class HttpError extends Error {
   readonly status: number;
   readonly code: string;
@@ -39,6 +40,8 @@ export const createHttp = (send: Send): Http =>
         ...(options.body === undefined ? {} : { "content-type": "application/json" }),
       },
       ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+    }).catch((error: unknown) => {
+      throw new HttpError(0, String(error), "offline");
     });
     const data: unknown = await answer.json().catch(() => null);
     if (!answer.ok) {

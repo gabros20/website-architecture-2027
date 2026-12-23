@@ -1,4 +1,4 @@
-import { and, asc, eq, gte } from "drizzle-orm";
+import { and, asc, eq, gte, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { bookedDays, reservations, tools } from "../../server/schema.ts";
 import { daysOf, type NewReservation } from "./reservation.ts";
@@ -22,7 +22,8 @@ export async function reserve(db: Db, userId: string, { toolId, from, days }: Ne
   }
 }
 
-export const reservationsOf = (db: Db, userId: string, from: string) =>
+/** Everything that is not over on this day, so a loan stays on the list until the machine is back. */
+export const reservationsOf = (db: Db, userId: string, day: string) =>
   db
     .select({
       id: reservations.id,
@@ -33,7 +34,7 @@ export const reservationsOf = (db: Db, userId: string, from: string) =>
     })
     .from(reservations)
     .innerJoin(tools, eq(tools.id, reservations.toolId))
-    .where(and(eq(reservations.userId, userId), gte(reservations.from, from)))
+    .where(and(eq(reservations.userId, userId), sql`${reservations.from} + ${reservations.days} > ${day}::date`))
     .orderBy(asc(reservations.from));
 
 /** Removes a reservation of this user and frees its days. Somebody else's is left alone. */

@@ -9,11 +9,11 @@ Use Bun 1.5.0, in this folder. Build and server both run on Bun, like the origin
 
     bun install
     bun run build
-    bun run start     # port 4406, an empty database in memory
+    bun run preview   # port 4406, an empty database in memory
     bun run types && bun run unit && bun run e2e
 
-`start` reads `PORT`, `DATABASE_URL` (`pglite:memory` or `postgres://...`), `SITE_URL` and `BETTER_AUTH_SECRET`.
-For a real Postgres run `DATABASE_URL=... bun run db:migrate` once. `e2e` starts the built server itself.
+`start` is for production. It needs `DATABASE_URL`, `SITE_URL` and `BETTER_AUTH_SECRET`, and answers with errors that name
+a missing one. For a real Postgres run `db:migrate` before each release and `db:seed` once, both with `DATABASE_URL` set. `e2e` starts the built server itself.
 
 ## The same as the original
 

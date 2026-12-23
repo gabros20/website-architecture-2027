@@ -24,5 +24,5 @@ export default defineConfig({
         ]
       : []),
   ],
-  webServer: { command: "bun run start", port, reuseExistingServer: false, stdout: "ignore", stderr: "pipe" },
+  webServer: { command: "bun run preview", port, reuseExistingServer: false, stdout: "ignore", stderr: "pipe" },
 });

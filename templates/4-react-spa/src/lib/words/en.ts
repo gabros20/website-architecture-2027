@@ -70,6 +70,7 @@ export const en = {
     tool_taken: "Somebody has just taken this one. Pick another machine.",
     not_found: "There's no such address.",
     unavailable: "The server is away for a moment. Try again shortly.",
+    offline: "There's no connection. Check your network and try again.",
     other: "The server couldn't do that. Try again in a moment.",
     broken: "Something went wrong.",
   },

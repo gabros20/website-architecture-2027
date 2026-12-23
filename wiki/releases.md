@@ -7,6 +7,38 @@ updated: 2026-12-23
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-23, the app templates reviewed as foundations
+
+`4-react-spa`, `5-tanstack-start-fullstack` **1.4.0**, `0-single-html`, `1-vite-vanilla`, `3-astro-react-islands` **1.3.2**
+
+We tried to break the three app stacks, and Astra 6.3 read the code. Each row was seen going wrong before it was fixed, unless it says otherwise. The Next.js project in `bench/` got the same fixes where they apply.
+
+| Template | What was wrong | Now | Proof |
+| --- | --- | --- | --- |
+| 5 | Sent before the scripts had loaded, the login form put the password into the address | `method="post"` | browser test without JavaScript |
+| 5 | Pages with a person's name had no caching header | `private, no-store`, unless a route says otherwise | browser test |
+| 5 | A loan that had started vanished from "My reservations" | it stays until its last day is over | unit test |
+| 5 | Every deployment put deleted sample machines back | `db:seed` is a command of its own | run on Postgres 17 |
+| 5 | Two of three deployments at the same moment failed | they wait for each other | four at once on Postgres 17 |
+| 5 | A personal page looked up the session three times, 7 queries in all | once, 3 queries | query log |
+| 5 | The browser tests would have used a real `DATABASE_URL` from the shell (read in the code) | always the database in memory | |
+| 5 | The database changed before the build had passed (read in the code) | after it | |
+| 4, 5 | A sign-out that failed said nothing | it says so, and you stay where you are | browser tests |
+| 4 | When the session ended during work, the app only said "try again" | it leads to the login, and back afterwards | browser test |
+| 4 | The next person to sign in could see the last one's loans | their data goes first | browser test |
+| 4 | A refusal was lost with its row, and a second one replaced the first | kept above the list, one for each loan | browser test |
+| 4 | A new loan brought back rows that were on their way | the last answer asks for the list | browser test |
+| 0, 1, 3, 4 | On your own server, Caddy marked API answers without a header as public (read in the code) | `no-store` | Caddy's docs, not run |
+
+`AGENTS.md` of both app templates has a new table, "Change a part": where each part lives, and what stays when you replace it. Why: [D18](decisions.md). What a Next.js template would look like: D19.
+
+**Updating a project:** a new database no longer fills itself. Run `bun run db:seed` once if you want the samples.
+
+| Template | Lines you own | Words for agents | Packages | Heaviest first load |
+| --- | --- | --- | --- | --- |
+| `4-react-spa` | 2,392 | 1,145 | 138 | HTML 0.2, CSS 3.4, JS 98.7 KB |
+| `5-tanstack-start-fullstack` | 2,514 | 1,342 | 277 | HTML 6.2, CSS 3.4, JS 108.7 KB |
+
 ## 2026-12-23, code colours you can see
 
 `0-single-html`, `1-vite-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack` **1.3.1**
@@ -39,7 +71,7 @@ It knows our short excerpts, not every language: text in backticks and regular e
 | --- | --- | --- |
 | After 30 quiet seconds, by the clock, the server takes new database connections, and the login follows | the live demo answered 500 to the first two visits after a pause: the host had put the server to sleep, the database had closed its connections, and the driver's own timers slept too | a unit test moves the clock; on the live demo, requests sent at once after six quiet minutes |
 
-The full-stack Next.js project in `bench/` still has the old code. It is only measured here, and has to change before it goes online.
+The full-stack Next.js project in `bench/` got the same change with 1.4.0.
 
 ## 2026-12-23, every template shows what it is
 

@@ -116,3 +116,21 @@ test("a call to a server action from another site is refused", async ({ page, pe
   expect(foreign.status()).toBe(500); // Next.js answers 500 where TanStack Start answers 403
   expect(await foreign.text()).not.toContain("One of these days is taken");
 });
+
+test("a sign-out that fails says so, and a password never ends up in the address", async ({ page, person, browser, baseURL }) => {
+  await open(page, "/sign-in");
+  await signUp(page, person);
+  await expect(page.getByRole("heading", { name: "My reservations" })).toBeVisible();
+  await page.route("**/api/auth/sign-out", (route) => route.abort());
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByText("No connection.")).toBeVisible();
+  await expect(page).toHaveURL("/my");
+
+  const plain = await (await browser.newContext({ baseURL, javaScriptEnabled: false })).newPage();
+  await plain.goto("/sign-in");
+  await plain.getByLabel("Email").fill("ada@example.com");
+  await plain.getByLabel("Password").fill("correct horse battery");
+  await plain.getByRole("button", { name: "Sign in" }).click();
+  await plain.waitForLoadState();
+  expect(plain.url()).not.toContain("password");
+});

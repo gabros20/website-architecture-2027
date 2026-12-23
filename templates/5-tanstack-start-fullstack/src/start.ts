@@ -10,14 +10,16 @@ const headers = {
   "Cross-Origin-Opener-Policy": "same-origin",
 };
 
-/** Security headers on every answer. The content policy is in __root.tsx, because it needs the page's nonce. */
+/** Security and caching headers on every answer. The content policy is in __root.tsx, because it needs the page's nonce. */
 const secure = createMiddleware().server(async ({ next }) => {
   const result = await next();
   for (const [name, value] of Object.entries(headers)) result.response.headers.set(name, value);
+  // Pages and answers can be about one person, so nobody keeps a copy. A route that everyone may share says so itself.
+  if (!result.response.headers.has("Cache-Control")) result.response.headers.set("Cache-Control", "private, no-store");
   return result;
 });
 
-/** Logs what went wrong here, and sends only what visitors may read. */
+/** Logs what went wrong here, and sends only what visitors may read. An error service (Sentry, Axiom) goes here too. */
 const quiet = createMiddleware({ type: "function" }).server(async ({ next }) => {
   try {
     return await next();

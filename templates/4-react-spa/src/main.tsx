@@ -1,6 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { createRoot } from "react-dom/client";
+import { sessionEnded } from "./features/session/api.ts";
+import { HttpError } from "./lib/http.ts";
 import { ErrorPage, MissingPage, WaitingPage } from "./lib/pages.tsx";
 import { routeTree } from "./routeTree.gen.ts";
 import { setLang, startLang } from "./lib/words/index.ts";
@@ -9,7 +11,30 @@ import "./styles/index.css";
 // Read before the router: it takes ?lang= out of the address.
 const lang = startLang();
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
+/** The login ran out: the guard in _staff.tsx sends this tab to the login, and back here afterwards. */
+async function checkLogin() {
+  try {
+    if (await sessionEnded(queryClient)) await router.invalidate();
+  } catch {
+    // No answer either. The page says so already.
+  }
+}
+
+/** Every read and every change that failed passes here once. An error service (Sentry, Axiom) goes here too. */
+function failed(error: unknown) {
+  // Not from the API: an answer that does not fit its schema, or a mistake in our own code.
+  if (!(error instanceof HttpError)) console.error(error);
+  else if (error.status === 401) void checkLogin();
+}
+
+const refused = (error: unknown) => error instanceof HttpError && error.status >= 400 && error.status < 500;
+
+const queryClient: QueryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: failed }),
+  mutationCache: new MutationCache({ onError: failed }),
+  // One more try, unless the API said no.
+  defaultOptions: { queries: { staleTime: 30_000, retry: (tries, error) => tries < 1 && !refused(error) } },
+});
 
 const router = createRouter({
   routeTree,

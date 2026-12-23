@@ -1,9 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
-import { loansQuery } from "../../features/loans/api.ts";
+import { loansQuery, useTakeBack } from "../../features/loans/api.ts";
 import { LendDialog } from "../../features/loans/LendDialog.tsx";
 import { dayFromNow, LoanSearch, pick, stateOf } from "../../features/loans/loans.ts";
 import { LoanTable } from "../../features/loans/LoanTable.tsx";
+import { problem } from "../../lib/problem.ts";
 import { useWords, wordsNow } from "../../lib/words/index.ts";
 import { toolsQuery } from "../../features/tools/api.ts";
 
@@ -23,6 +24,7 @@ function Loans() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: loans } = useSuspenseQuery(loansQuery);
+  const { back, refused } = useTakeBack();
   const today = dayFromNow();
   const found = pick(loans, search, today);
   const late = loans.filter((loan) => stateOf(loan, today) === "late").length;
@@ -59,8 +61,15 @@ function Loans() {
           }
         />
       </div>
+      {loans
+        .filter((loan) => refused[loan.id] && !loan.back)
+        .map((loan) => (
+          <p className="notice danger" role="alert" key={loan.id}>
+            {words.loans.stillOut(loan.toolName, problem(refused[loan.id], words.errors))}
+          </p>
+        ))}
       {found.length > 0 ? (
-        <LoanTable loans={found} today={today} />
+        <LoanTable loans={found} today={today} back={back} />
       ) : (
         <div className="empty stack">
           <h2>{words.loans.emptyTitle}</h2>

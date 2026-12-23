@@ -44,8 +44,10 @@ if (speed) {
   for (const i of apps.keys()) Bun.spawnSync(["docker", "exec", box, "createdb", "-U", "postgres", `app${i}`]);
   database = (i) => `postgres://postgres:${password}@127.0.0.1:55439/app${i}`;
   for (const [i, app] of apps.entries()) {
-    const r = Bun.spawnSync([process.execPath, "run", "db:migrate"], { cwd: app.dir, env: { ...process.env, DATABASE_URL: database(i) } });
-    if (r.exitCode) throw new Error(`migrate ${app.name}\n${r.stderr}`);
+    for (const step of ["db:migrate", "db:seed"]) {
+      const r = Bun.spawnSync([process.execPath, "run", step], { cwd: app.dir, env: { ...process.env, DATABASE_URL: database(i) } });
+      if (r.exitCode) throw new Error(`${step} ${app.name}\n${r.stderr}`);
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 ---
 title: Decisions
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Decisions
@@ -90,3 +90,17 @@ The app gets its data through `createHttp(send)`, so a test, the sample API and 
 
 2026-12-22. The booklet planner of `1-vite-vanilla` written twice, built by the same Vite: 1.3 KB of JavaScript as a custom element, 57.6 KB with React 19.3. The same clicks gave the same page in both. React needs less code, 101 lines against 135, and it cannot forget to update a corner of the page. Run it with `bun run bench` in `bench/vite-react`.
 **Changes if** several pieces on a page depend on each other. Then the lines saved are worth the weight, and `3-astro-react-islands` keeps the rest of the site light.
+
+## D18. The three app stacks were reviewed as foundations
+
+2026-12-23. Claude tried to break them, GPT Astra 6.3 read the code, and both checked the current docs. Both came to the same answer: keep the structure, fix the edges. The layout of the folders, the database rule against double bookings, the schema at the API and cookie sessions all stay. Fixed in 1.4.0: [releases](releases.md).
+Each app template now has a table "Change a part" in its `AGENTS.md`. We name the one place where a part lives. We do not add interfaces for parts nobody has swapped yet, because a wrong guess costs more than the change.
+**Changes if** the same part is swapped in two real projects and the table turned out wrong.
+
+## D19. Next.js: what a template of it would look like
+
+2026-12-23. Proposed, not built. Next.js would stand beside `5-tanstack-start-fullstack`, for teams that know it, and Start stays the default (D4).
+- **Cache Components on.** New projects have it on, and the docs say the next major version removes the option. `dynamic = "force-dynamic"`, used in `bench/nextjs-fullstack`, is a build error with it.
+- **Reads** in Server Components through functions of the feature (`getMyReservations()`), which check the user themselves and return only the public fields. **Changes** in thin Server Actions that call the same store.
+- **Script policy.** Tested in a converted copy: a nonce with a prerendered shell blocks a script on each page, and hashes alone blocked 6 to 11. A nonce works when the whole page waits for the request (`await connection()` in a `<Suspense>` around the document). That gives up the prerendered shell, which is right for an app behind a login. A public site that wants the shell has to allow `'unsafe-inline'`.
+**Changes if** Next.js supports a nonce together with a prerendered shell.

@@ -34,7 +34,7 @@ export function ReserveForm({ toolId }: { toolId: string }) {
   }
 
   return (
-    <form className="card stack" noValidate onSubmit={(event) => send(event)}>
+    <form className="card stack" method="post" noValidate onSubmit={(event) => send(event)}>
       <h2>Reserve it</h2>
       <Field label="Collect on" wrong={wrong.from?.[0]}>
         {(props) => <input className="input" name="from" type="date" min={today()} {...props} />}

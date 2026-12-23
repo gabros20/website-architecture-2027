@@ -10,6 +10,7 @@
     "preview": "bun scripts/preview.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun scripts/migrate.ts",
+    "db:seed": "bun scripts/seed.ts",
     "tokens": "bun scripts/tokens.ts",
     "share": "bun scripts/share.ts",
     "generate": "bun run tokens",

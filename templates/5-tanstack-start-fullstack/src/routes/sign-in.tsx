@@ -46,7 +46,8 @@ function SignIn() {
 
   return (
     <div className="page section narrow">
-      <form className="card stack" noValidate onSubmit={(event) => void send(event)}>
+      {/* post: sent before the scripts have loaded, a form would otherwise put the password into the address. */}
+      <form className="card stack" method="post" noValidate onSubmit={(event) => void send(event)}>
         <h1>{isNew ? t.create : t.signIn}</h1>
         {isNew && (
           <Field label={t.name} wrong={wrong.name && problem(words, wrong.name[0])}>

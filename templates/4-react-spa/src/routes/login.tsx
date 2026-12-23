@@ -3,7 +3,7 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import type { SubmitEvent } from "react";
 import { fallback, z } from "../lib/zod.ts";
 import { usesSampleData } from "../lib/http.ts";
-import { sessionQuery, signIn } from "../features/session/api.ts";
+import { signIn, welcome } from "../features/session/api.ts";
 import { Field } from "../lib/Field.tsx";
 import { LanguageSwitch } from "../lib/LanguageSwitch.tsx";
 import { problem } from "../lib/problem.ts";
@@ -25,7 +25,7 @@ function Login() {
   const login = useMutation({
     mutationFn: signIn,
     onSuccess: async (session, _input, _result, { client }) => {
-      client.setQueryData(sessionQuery.queryKey, session);
+      welcome(client, session);
       await router.navigate({ href: next ?? "/loans" });
     },
   });

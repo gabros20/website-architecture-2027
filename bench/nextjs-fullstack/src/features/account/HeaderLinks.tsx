@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { callAuth } from "./account.ts";
 
 /** A link that knows when its page, or a page below it, is open. */
@@ -18,16 +18,27 @@ export function NavLink({ href, children }: { href: string; children: ReactNode 
 
 export function SignOut() {
   const router = useRouter();
+  const [stillIn, setStillIn] = useState<string | null>(null);
 
   async function leave() {
-    await callAuth("sign-out");
+    const failed = await callAuth("sign-out");
+    setStillIn(failed);
+    // Somebody at a shared computer has to know that the account is still open.
+    if (failed) return;
     router.push("/");
     router.refresh();
   }
 
   return (
-    <button className="button quiet" onClick={() => void leave()}>
-      Sign out
-    </button>
+    <>
+      <button className="button quiet" onClick={() => void leave()}>
+        Sign out
+      </button>
+      {stillIn && (
+        <p className="notice danger" role="alert">
+          {stillIn}
+        </p>
+      )}
+    </>
   );
 }

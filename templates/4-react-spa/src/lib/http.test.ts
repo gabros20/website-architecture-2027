@@ -27,3 +27,8 @@ test("survives an answer that is not JSON", async () => {
   answers("<html>Bad gateway</html>", 502);
   expect(await http(z.null(), "/loans").catch((e: unknown) => e)).toMatchObject({ status: 502 });
 });
+
+test("says when there was no answer at all", async () => {
+  fetching.mockRejectedValue(new TypeError("Failed to fetch"));
+  expect(await http(z.null(), "/loans").catch((e: unknown) => e)).toMatchObject({ status: 0, code: "offline" });
+});

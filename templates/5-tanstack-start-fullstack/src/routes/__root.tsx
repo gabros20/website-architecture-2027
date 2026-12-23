@@ -7,13 +7,13 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { callAuth } from "../features/account/account.ts";
 import { getUser } from "../features/account/functions.ts";
 import { env } from "../server/env.server.ts";
 import type { Context } from "../router.tsx";
 import styles from "../styles/index.css?url";
-import { locales, localize, names } from "../words/index.ts";
+import { locales, localize, names, problem } from "../words/index.ts";
 
 const getSite = createServerFn().handler(() => env().SITE_URL);
 
@@ -59,8 +59,13 @@ function Shell({ children }: { children: ReactNode }) {
   const { locale, words } = router.options.context;
   const here = useRouterState({ select: (state) => state.location.href });
 
+  const [stillIn, setStillIn] = useState<string | null>(null);
+
   async function leave() {
-    await callAuth("sign-out");
+    const failed = await callAuth("sign-out");
+    setStillIn(failed);
+    // Somebody at a shared computer has to know that the account is still open.
+    if (failed) return;
     await router.navigate({ to: "/" });
     await router.invalidate();
   }
@@ -101,6 +106,11 @@ function Shell({ children }: { children: ReactNode }) {
               </a>
             ))}
         </header>
+        {stillIn && (
+          <p className="page notice danger" role="alert">
+            {problem(words, stillIn)}
+          </p>
+        )}
         <main id="main">{children}</main>
         <footer className="page section small muted">
           <p>{words.footer}</p>

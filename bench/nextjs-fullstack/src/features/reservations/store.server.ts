@@ -1,4 +1,4 @@
-import { and, asc, eq, gte } from "drizzle-orm";
+import { and, asc, eq, gte, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { bookedDays, reservations, tools } from "../../server/schema.ts";
 import { daysOf, type NewReservation } from "./reservation.ts";
@@ -27,7 +27,7 @@ export const reservationsOf = (db: Db, userId: string, from: string) =>
     .select({ id: reservations.id, tool: tools.name, from: reservations.from, days: reservations.days })
     .from(reservations)
     .innerJoin(tools, eq(tools.id, reservations.toolId))
-    .where(and(eq(reservations.userId, userId), gte(reservations.from, from)))
+    .where(and(eq(reservations.userId, userId), sql`${reservations.from} + ${reservations.days} > ${from}::date`))
     .orderBy(asc(reservations.from));
 
 /** Removes a reservation of this user and frees its days. Somebody else's is left alone. */

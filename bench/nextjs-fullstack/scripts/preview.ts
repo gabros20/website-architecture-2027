@@ -1,4 +1,5 @@
-// bun run start: the built server. Without settings it uses an empty database in memory, as the browser tests need.
+// bun run preview: the built server with an empty database in memory. The browser tests run against it, and they create
+// accounts and bookings, so a DATABASE_URL in your shell is ignored.
 import { join } from "node:path";
 import pkg from "../package.json" with { type: "json" };
 
@@ -11,7 +12,7 @@ const server = Bun.spawn([process.execPath, "--bun", "node_modules/next/dist/bin
     ...process.env,
     NODE_ENV: "production",
     SITE_URL: process.env.SITE_URL ?? `http://localhost:${port}`,
-    DATABASE_URL: process.env.DATABASE_URL ?? "pglite:memory",
+    DATABASE_URL: "pglite:memory",
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? crypto.randomUUID() + crypto.randomUUID(),
   },
 });

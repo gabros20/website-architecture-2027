@@ -62,6 +62,61 @@ test("two quick returns do not disturb each other, also when one is refused", as
   await expect(page.getByRole("row", { name: /Ada Kern/ })).toBeHidden();
 });
 
+test("a refusal is still said when the row was the last one on the screen, and each row has its own", async ({
+  page,
+}) => {
+  await page.route("**/api/loans/*/return", (route) => route.fulfill({ status: 500, json: { error: "Out of order" } }));
+  await page.goto("/loans?q=ada");
+  await page.getByRole("button", { name: "Take back" }).click();
+  await expect(page.getByRole("alert")).toContainText("Stencil duplicator is still out.");
+  await page.getByRole("searchbox").fill("");
+  await page.getByRole("button", { name: "Take back Book press" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(2);
+});
+
+test("a new loan does not bring back a row that is on its way", async ({ page }) => {
+  await page.goto("/loans");
+  const answer = Promise.withResolvers<void>();
+  await page.route("**/api/loans/2/return", async (route) => {
+    await answer.promise;
+    await route.fallback();
+  });
+  await page.getByRole("button", { name: "Take back Book press" }).click();
+  await page.getByRole("button", { name: "Lend a machine" }).click();
+  await page.getByLabel("Machine", { exact: true }).selectOption("Proof press");
+  await page.getByLabel("Member").fill("Eve Sato");
+  await page.getByRole("button", { name: "Lend it" }).click();
+  await expect(page.getByRole("row", { name: /Eve Sato/ })).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(page.getByRole("row", { name: /Bo Lind/ })).toBeHidden();
+  answer.resolve();
+  await expect(page.getByRole("row", { name: /Eve Sato/ })).toBeVisible();
+});
+
+test("a session that ends leads to the login, and the next person finds nothing of the last one", async ({ page }) => {
+  await page.goto("/loans");
+  await expect(page.getByRole("row", { name: /Ada Kern/ })).toBeVisible();
+  // The API forgets the session, for example after a night.
+  await page.evaluate(() => fetch("/api/session", { method: "DELETE" }));
+  await page.getByRole("button", { name: "Take back Book press" }).click();
+  await expect(page).toHaveURL("/login?next=%2Floans");
+
+  await page.route("**/api/loans", (route) => route.fulfill({ json: [] }));
+  await page.getByLabel("Email").fill("bo@example.com");
+  await page.getByLabel("Password").fill("studio");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "No loans here" })).toBeVisible();
+  await expect(page.getByText("Ada Kern")).toBeHidden();
+});
+
+test("a sign-out that fails says so and keeps the desk open", async ({ page }) => {
+  await page.goto("/loans");
+  await page.route("**/api/session", (route) => route.abort());
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("alert")).toContainText("There's no connection.");
+  await expect(page).toHaveURL("/loans");
+});
+
 test("an error on loading can be tried again", async ({ page }) => {
   await page.route("**/api/loans", (route) =>
     route.fulfill({ status: 503, json: { code: "unavailable", error: "Closed for a minute" } }),

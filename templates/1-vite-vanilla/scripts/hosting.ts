@@ -132,7 +132,7 @@ ${moved
   )
   .join(
     "",
-  )}${h.immutable ? `\t@hashed path ${h.immutable}\n\theader @hashed Cache-Control "${immutable}"\n` : ""}${h.api ? `	handle /api/* {\n\t\treverse_proxy ${h.api} {\n\t\t\theader_up Host {upstream_hostport}\n\t\t}\n\t}\n	handle {\n` : ""}	try_files {path} {path}.html {path}/index.html${h.fallback === "spa" ? " /index.html" : ""}
+  )}${h.immutable ? `\t@hashed path ${h.immutable}\n\theader @hashed Cache-Control "${immutable}"\n` : ""}${h.api ? `	handle /api/* {\n\t\theader ?Cache-Control "no-store"\n\t\treverse_proxy ${h.api} {\n\t\t\theader_up Host {upstream_hostport}\n\t\t}\n\t}\n	handle {\n` : ""}	try_files {path} {path}.html {path}/index.html${h.fallback === "spa" ? " /index.html" : ""}
 	file_server
 ${h.api ? "\t}\n" : ""}${h.fallback === "404" ? "\thandle_errors 404 {\n\t\trewrite * /404.html\n\t\tfile_server\n\t}\n" : ""}}
 `,

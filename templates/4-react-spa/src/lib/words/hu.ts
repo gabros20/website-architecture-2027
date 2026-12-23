@@ -69,6 +69,7 @@ export const hu: Words = {
     tool_taken: "Ezt épp most vitte el valaki. Válassz másik gépet.",
     not_found: "Nincs ilyen cím.",
     unavailable: "A szerver most nem érhető el. Próbáld újra kicsit később.",
+    offline: "Nincs kapcsolat. Nézd meg a hálózatot, és próbáld újra.",
     other: "Ez a szervernek nem sikerült. Próbáld újra egy kicsit később.",
     broken: "Valami elromlott.",
   },

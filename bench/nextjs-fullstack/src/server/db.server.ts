@@ -13,11 +13,25 @@ async function connect(url: string): Promise<Db> {
     return openPglite(url.slice("pglite:".length));
   }
   // prepare: false works with every connection pooler (PgBouncer, Supabase, Neon).
-  return drizzle({ client: postgres(url, { max: 10, prepare: false }), schema });
+  return drizzle({ client: postgres(url, { max: 10, prepare: false, idle_timeout: 20 }), schema });
 }
 
 // Next.js bundles pages and route handlers apart, so each gets its own copy of this file. They share one connection pool.
-const shared = globalThis as { db?: Promise<Db> };
+const shared = globalThis as { db?: Promise<Db>; dbUsed?: number };
 
-/** The database, connected on first use. */
-export const getDb = () => (shared.db ??= connect(env().DATABASE_URL));
+/** After a quiet spell, by the clock, it takes new connections: the host may have slept and the database hung up. */
+const QUIET = 30_000;
+
+/** The database, connected on first use. Ask for it in every request instead of keeping it. */
+export function getDb(): Promise<Db> {
+  const url = env().DATABASE_URL;
+  const now = Date.now();
+  if (now - (shared.dbUsed ?? 0) > QUIET && !url.startsWith("pglite:")) shared.db = undefined;
+  shared.dbUsed = now;
+  shared.db ??= connect(url).catch((error: unknown) => {
+    // The next request tries again.
+    shared.db = undefined;
+    throw error;
+  });
+  return shared.db;
+}

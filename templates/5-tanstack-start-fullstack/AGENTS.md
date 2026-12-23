@@ -7,11 +7,11 @@ Public pages, accounts and a database in one project. The server renders each pa
 | Path | What it is |
 | --- | --- |
 | `src/routes/` | One file per address (TanStack Start). `routes/api/` answers with data instead of a page |
-| `src/features/<name>/` | One feature: `functions.ts` (what the browser may call), `store.server.ts` (its queries), logic with tests, components |
+| `src/features/<name>/` | One feature: `functions.ts` (what the browser may call), `store.server.ts` (its queries, with the columns a visitor may see), logic with tests, components |
 | `src/routes/index.tsx`, `src/features/demo/`, `styles/explain.css`, `styles/race.css` | The page that explains this template, with a live booking race. A project made with `--blank` starts without it |
 | `src/words/` | Every sentence a visitor reads, one file per language. `home.*.ts` is the front page. See Languages |
 | `src/server/` | Database, schema, login and settings. Never reaches the browser |
-| `src/start.ts` | Runs around every request: security headers, the cross-site check, hiding internal errors |
+| `src/start.ts` | Runs around every request: security and caching headers, the cross-site check, logging and hiding internal errors |
 | `src/lib/` | Shared pieces: `Field`, `seo`, `Expected`, the error and missing pages. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, 14 KB smaller, set up for the security policy |
 | `drizzle/` | Database migrations, made by `bun run db:generate` |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this site only) |
@@ -21,15 +21,16 @@ Public pages, accounts and a database in one project. The server renders each pa
 ## Rules
 
 1. **Every server function is a public address.** Anyone can call it with anything. Give it `.validator(schema)`, and `.middleware([signedIn])` when it needs an account.
-2. **A query for one person filters by that person's id**, in the query itself. A guard in `beforeLoad` only decides what to show.
+2. **A query for one person filters by that person's id**, in the query itself. A guard in `beforeLoad` only decides what to show. Pages are never cached; a page that is the same for everyone sets its own `Cache-Control`.
 3. **Files that touch the database or a secret end in `.server.ts`.** The build stops when the browser would load one.
 4. **Let the database keep the promise.** A rule that must hold when two people click at once is a key or a constraint, not an `if`. See `bookedDays`.
 5. **`throw new Expected("code")` for problems a visitor can fix**, and add the sentence for that code to `problems` in every words file. Any other error is logged, and the visitor sees a general sentence. Zod messages are codes too.
 6. **A route loads its data in `loader`.** After a change call `router.invalidate()`. Add TanStack Query when something has to refresh by itself.
 7. **Write the test first and see it fail.** Logic gets a unit test, queries a test on the in-memory Postgres, behaviour a browser test.
 8. A migration must work with the version that is still running: add first, remove one release later. Never edit one that was released.
-9. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`.
-10. Never edit generated files: `routeTree.gen.ts`, `tokens.css`.
+9. Every form has `method="post"`, or a click before the scripts have loaded puts its fields into the address.
+10. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`.
+11. Never edit generated files: `routeTree.gen.ts`, `tokens.css`.
 
 ## Languages
 
@@ -51,17 +52,36 @@ English has no prefix, Hungarian is under `/hu/`, with the same paths. The route
 | `bun run ci` | Before a push: check, build, weight limits, browser tests |
 | `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
 | `bun run db:generate` | After changing `src/server/schema.ts`. Read the SQL it writes |
-| `bun run db:migrate` | Updates the database in `DATABASE_URL` |
+| `bun run db:migrate` | Updates the database in `DATABASE_URL`. Every deployment runs it |
+| `bun run db:seed` | Puts the sample machines into it. Once, by hand, if you want them |
 | `bun run format`, `share`, `generate` | Formatting, the share image, the tokens |
 
-## Hosts and providers
+## Hosts
 
-- **Database:** any Postgres through `DATABASE_URL`. Neon, Supabase, RDS and your own server need no code change.
-- **Vercel:** set the three settings from `.env.example`. The build updates the database first, so give previews a database of their own.
+- **Vercel:** set the three settings from `.env.example`. A deployment builds first, then updates the database. Give previews a database of their own, or a branch changes the live one.
 - **Your server:** `deploy/compose.yml` runs the app, Postgres, Caddy and a daily backup. See `deploy/VPS.md`.
-- **Cloudflare:** `NITRO_PRESET=cloudflare_module bun run build`. Workers may not share a database connection between requests, so `getDb()` has to open one per request through Hyperdrive. That part is not in this template.
-- **Another login service** (Clerk, WorkOS, Supabase Auth): replace `src/server/auth.server.ts` and `currentUser()` in `features/account/functions.ts`. Everything else asks `signedIn`.
+- **Cloudflare:** `NITRO_PRESET=cloudflare_module bun run build`. Workers may not share a database connection between requests, so `getDb()` and `getAuth()` have to open one per request through Hyperdrive. That part is not in this template.
+- **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Without `advanced.ipAddress.trustedProxies` in `auth.server.ts`, everybody shares one counter.
+- **Connections:** each running server opens up to ten. Many servers need the pooler address of the database.
 
-**Before a real launch:** connect a mail provider in `auth.server.ts` for password resets and address checks.
+## Change a part
+
+Each part has one place. Change it there and keep the rest. Do not add a layer "to be able to swap later".
+
+| Part | Where | What stays |
+| --- | --- | --- |
+| Postgres host (Neon, Supabase, RDS, your own) | `DATABASE_URL` | All code |
+| Drizzle → Kysely, Prisma, SQL | `store.server.ts` files, `server/schema.ts`, `server/db.server.ts`, `drizzle/`, both `db:` scripts, the adapter in `auth.server.ts` | Server functions, routes, components, the tests' cases |
+| Better Auth → Clerk, WorkOS, Supabase Auth | `server/auth.server.ts`, `routes/api/auth/`, `features/account/` (`user.server.ts` answers who is asking). Move the accounts, and the key from reservations to them | `signedIn` and everything that uses it |
+| Server functions → a public API, also for a phone app | Add a file in `routes/api/`. Check the user with `currentUser()`, the input with the same schema, and call the same `store.server.ts` | Both can exist side by side |
+| Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check its scripts and styles against the policy in `start.ts` | Data, routes, logic |
+| Loader → TanStack Query | Only for data that refreshes by itself. One client per router, never one per server | Loaders of the other pages |
+| Logging → Sentry, Axiom | `quiet` in `start.ts` (server), `lib/pages.tsx` (browser), `connect-src` in the policy | |
+| Mail | `sendResetPassword` and `emailVerification` in `auth.server.ts` | |
+| Slow or repeated work (mail after a booking, imports) | A job table written in the same transaction, read by a worker, or the queue of your host. Never after the answer was sent | The change itself |
+| Files | Store them outside (S3, R2), keep only the key in the database. The browser uploads with a signed address | |
+| Roles | A column on the account, read in `currentUser()`, checked in a middleware beside `signedIn` | |
+
+**Before a real launch:** connect a mail provider in `auth.server.ts` for password resets and address checks, and delete `features/demo/`: its race writes to the database for anybody.
 
 **Skills:** `brand`, `ship`, `climb` in `.agents/skills/`.

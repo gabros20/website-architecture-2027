@@ -64,6 +64,30 @@ test("signing out ends the session on the server too", async ({ page, person }) 
   await expect(page).toHaveURL(/\/sign-in\?next=/);
 });
 
+test("a sign-out that fails says so and keeps the person signed in", async ({ page, person }) => {
+  await open(page, "/sign-in");
+  await signUp(page, person);
+  await expect(page.getByRole("heading", { name: "My reservations" })).toBeVisible();
+  await page.route("**/api/auth/sign-out", (route) => route.abort());
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("alert")).toContainText("no connection");
+  await expect(page).toHaveURL("/my");
+  await page.unroute("**/api/auth/sign-out");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("alert")).toBeHidden();
+});
+
+test("a password never ends up in the address, also before the scripts have loaded", async ({ browser, baseURL }) => {
+  const page = await (await browser.newContext({ baseURL, javaScriptEnabled: false })).newPage();
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill("ada@example.com");
+  await page.getByLabel("Password").fill("correct horse battery");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  expect(page.url()).toBe(`${baseURL}/sign-in`);
+});
+
 test("guessing a password stops after five tries", async ({ page, person }) => {
   await open(page, "/sign-in");
   await page.getByLabel("Email").fill(person.email);
@@ -84,6 +108,9 @@ test("the server protects itself", async ({ request, page }) => {
   expect(policy).toMatch(/script-src 'self' 'nonce-[^']+'/);
   expect(policy).not.toBe((await request.get("/")).headers()["content-security-policy"]);
   expect(home.headers()["x-content-type-options"]).toBe("nosniff");
+  // Every page can carry a name in its header, so no cache may keep one. Files and the sitemap may be kept.
+  expect(home.headers()["cache-control"]).toBe("private, no-store");
+  expect((await request.get("/sitemap.xml")).headers()["cache-control"]).toBe("public, max-age=3600");
   expect((await request.get("/api/health")).status()).toBe(200);
   expect((await request.get("/no-such-page")).status()).toBe(404);
   expect((await request.get("/tools/no-such-tool")).status()).toBe(404);
@@ -100,6 +127,8 @@ test("the server protects itself", async ({ request, page }) => {
     headers: { origin: "https://evil.example", "sec-fetch-site": "cross-site" },
   });
   expect(foreign.status()).toBe(403);
+  const own = await page.request.get(address, { headers: { "sec-fetch-site": "same-origin" } });
+  expect(own.headers()["cache-control"]).toBe("private, no-store");
 });
 
 test("a Hungarian visitor signs up, comes back in Hungarian, reserves and cancels", async ({ page, person }) => {

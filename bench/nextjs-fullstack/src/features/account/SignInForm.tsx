@@ -33,7 +33,7 @@ export function SignInForm({ next }: { next: string }) {
   }
 
   return (
-    <form className="card stack" noValidate onSubmit={(event) => void send(event)}>
+    <form className="card stack" method="post" noValidate onSubmit={(event) => void send(event)}>
       <h1>{isNew ? "Create an account" : "Sign in"}</h1>
       {isNew && (
         <Field label="Name" wrong={wrong.name?.[0]}>
