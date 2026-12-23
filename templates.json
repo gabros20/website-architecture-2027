@@ -5,7 +5,7 @@
       "id": "0-single-html",
       "stone": 0,
       "name": "Single HTML file",
-      "version": "1.3.3",
+      "version": "1.4.0",
       "status": "ready",
       "for": "One page or a small tool in a single file: a landing page, a calculator, a report, an artifact",
       "demo": [],
@@ -26,7 +26,7 @@
       "id": "1-vite-vanilla",
       "stone": 1,
       "name": "Vite + vanilla TypeScript",
-      "version": "1.3.3",
+      "version": "1.4.0",
       "status": "ready",
       "for": "A few pages written in HTML, with TypeScript, npm packages or WebGL",
       "demo": [
@@ -105,7 +105,7 @@
       "id": "3-astro-react-islands",
       "stone": 3,
       "name": "Astro + React islands",
-      "version": "1.3.3",
+      "version": "1.4.0",
       "status": "ready",
       "for": "A content site where a few parts behave like an app: a configurator, a booking form, a dashboard corner",
       "demo": [
@@ -156,7 +156,7 @@
       "id": "4-react-spa",
       "stone": 4,
       "name": "React app",
-      "version": "1.4.2",
+      "version": "1.5.0",
       "status": "ready",
       "for": "An app behind a login on an API that already exists: a dashboard, an admin, an internal tool",
       "demo": [
@@ -199,7 +199,7 @@
       "id": "5-tanstack-start-fullstack",
       "stone": 5,
       "name": "Full-stack React (TanStack Start)",
-      "version": "1.5.0",
+      "version": "1.6.0",
       "status": "ready",
       "for": "Public pages, accounts and your own data in one project: a booking site, a member area, a SaaS",
       "demo": [
@@ -243,7 +243,7 @@
       "id": "5-nextjs-fullstack",
       "stone": 5,
       "name": "Full-stack Next.js",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "ready",
       "for": "The same as the TanStack Start template, for teams and hosts that work with Next.js",
       "demo": [

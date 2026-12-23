@@ -1,6 +1,6 @@
 ---
 title: Decisions
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Decisions
@@ -120,9 +120,10 @@ Left to the project, and named under "Before a real launch" in both `AGENTS.md`:
 
 2026-12-23. We went through the products people build now (team tools, shops with subscriptions, AI apps, APIs, booking) and looked where the full-stack templates leave them alone.
 - **Every product needs it, so it is built in:** confirmed addresses, lost and changed passwords, deleting the account, mail behind one function, and `--blank` with accounts only.
-- **Most need one or two, never the same ones, so it is a recipe:** teams, webhooks, jobs, long lists, credits, an API with keys, uploads, AI answers. Built in, each one would be code that most projects have to understand and delete.
+- **Most need one or two, never the same ones, so it is a recipe:** teams, webhooks, jobs, long lists, credits, an API with keys, uploads, AI answers, an area for staff, notices. Built in, each one would be code that most projects have to understand and delete.
 - **A recipe is code that runs.** `scripts/recipes.ts` puts all of them into a blank project of both templates, and the gate runs their tests with every push. Prose or untested snippets would be wrong after the next release of a library.
 - **HTTP parts take a `Request` and return a `Response`,** so one recipe works in TanStack Start, in Next.js and in a test.
 - **Dates have milliseconds.** Postgres keeps microseconds, JavaScript cuts them off. A list paged by date showed 14 of 130 rows because of that. The in-memory Postgres of the tests never makes microseconds, so the test writes one itself.
-- **Not covered:** payments end to end, live updates, admin pages. They depend on a service or a product. An upload was tested against the signature Amazon publishes, not against a real store.
+- **Google is built in, and off without its settings.** It touches the login, the settings, the forms and the account page, and a recipe can only add files.
+- **Not covered:** payments end to end, and a connection that stays open for chats. They depend on a service or a product. An upload was tested against the signature Amazon publishes, not against a real store.
 **Changes if** most projects add the same recipe on their first day. Then it belongs into the template.

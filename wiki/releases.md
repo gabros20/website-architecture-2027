@@ -1,11 +1,47 @@
 ---
 title: Releases
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Releases
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
+
+## 2026-12-24, templates that real products can start from
+
+`5-tanstack-start-fullstack` **1.6.0**, `5-nextjs-fullstack` **1.1.0**, `4-react-spa` **1.5.0**, `0-single-html`, `1-vite-vanilla`, `3-astro-react-islands` **1.4.0**
+
+We imagined the products people build now, started them on the templates, and changed what got in the way (D21). Each defect was seen before it was fixed, unless it says otherwise.
+
+| Template | What was wrong or missing | Now | Proof |
+| --- | --- | --- | --- |
+| both 5 | No way back from a lost password, and nobody confirmed an address | confirmed addresses, lost and changed passwords, deleting the account. They start with a mail key | unit and browser tests |
+| both 5 | No sign-in with Google | two settings switch it on. It never opens an account whose address nobody confirmed | unit tests with Google's answer made up, and the whole way on both real servers. Not yet against Google itself |
+| both 5 | Teams, staff, notices, payments, jobs, long lists, credits, an API, uploads, AI answers: every project on its own | ten recipes, 32 files of code | put into a blank project of both templates and tested with every push |
+| both 5 | A list paged by date showed 14 of 130 rows | dates have milliseconds, like JavaScript | test with microseconds |
+| both 5 | Another site could call an address in `api/` with a visitor's login | refused before your code runs | browser test |
+| 5, TanStack | Safari before 16.4 was refused behind a proxy | it works | browser test |
+| 3, both 5 | A form sent before its scripts arrived was lost | the button waits for them | browser test |
+| 0 | A field drawn from the state lost its cursor with every letter | it keeps it | browser test |
+| all but 2 | `--blank` left pieces of the example behind | it is empty, and passes its own checks | tested with every push |
+| 1, 3, 4, both 5 | A project in one language had to take the other one out by hand, and following the guide broke `/` in 5 | `bun run new … --english`, and one list of languages in each template | tested with every push |
+| 1, 3, 4, both 5 | The weight limit did not see screens that load later | it does | `bun run budget` |
+| all | A new project ran its tests on GitHub and used up minutes | the hook in `.githooks/pre-push` runs them on your computer, for the exact commit | tried with real pushes to throwaway repositories |
+
+**From an earlier version:** delete `.github/workflows/ci.yml` and copy `.githooks/` and the `prepare` script. In the full-stack templates run `bun run db:migrate`, the dates of older rows lose their microseconds.
+
+### Numbers
+
+| Template | Lines you own | Words for agents | Packages | Heaviest page, compressed |
+| --- | --- | --- | --- | --- |
+| `0-single-html` | 1,023 | 660 | 17 | everything 16.9 KB |
+| `1-vite-vanilla` | 1,473 | 839 | 65 | HTML 4.8, CSS 3.9, JS 1.1, later 1.4 KB |
+| `3-astro-react-islands` | 1,805 | 1,143 | 393 | HTML 8.0, CSS 3.4, JS 60.0 KB |
+| `4-react-spa` | 2,533 | 1,451 | 138 | HTML 0.2, CSS 3.4, JS 99.6, later 11.5 KB |
+| `5-tanstack-start-fullstack` | 3,424 | 2,146 | 277 | HTML 6.6, CSS 3.4, JS 110.5, later 4.5 KB |
+| `5-nextjs-fullstack` | 3,441 | 2,486 | 226 | HTML 10.6, CSS 3.5, JS 187.7 KB |
+
+**Not tested yet:** Google itself, a real mail delivery, uploads against a real store, a real domain, and `harden.sh` on a real server.
 
 ## 2026-12-23, a Next.js template, and the servers and logins attacked
 
