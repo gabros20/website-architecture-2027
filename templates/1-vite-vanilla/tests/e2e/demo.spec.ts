@@ -16,4 +16,5 @@ test("the page shows the code that runs", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".code")).toHaveCount(4);
   await expect(page.getByRole("region", { name: "Keep the thinking apart" })).toContainText("Math.ceil(pages / 4)");
+  await expect(page.locator(".code .key").first()).toHaveCSS("font-weight", "650");
 });

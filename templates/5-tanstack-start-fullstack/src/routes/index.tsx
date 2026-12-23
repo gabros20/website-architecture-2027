@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listTools } from "../features/catalogue/functions.ts";
+import { CodeBlock } from "../features/demo/CodeBlock.tsx";
 import { Figures } from "../features/demo/Figures.tsx";
 import { explain } from "../features/demo/functions.ts";
 import { Race } from "../features/demo/Race.tsx";
@@ -138,9 +139,7 @@ function Home() {
                   <code>{step.file}</code>
                 </p>
               </div>
-              <pre className="code" role="region" tabIndex={0} aria-label={t.how[step.code].title}>
-                {facts.code[step.code]}
-              </pre>
+              <CodeBlock label={t.how[step.code].title} source={facts.code[step.code]} />
             </li>
           ))}
         </ol>

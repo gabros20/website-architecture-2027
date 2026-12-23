@@ -13,7 +13,7 @@ A small site written in HTML, built by Vite, with TypeScript only where somethin
 | `src/elements/site-*.ts` | Custom elements, named after their file. A new file is enough: each loads only on pages that contain its tag |
 | `src/lib/` | Plain functions with their tests beside them. No DOM |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this site only) |
-| `scripts/pages.ts` | Words, partials, quoted code (`<!-- code file \| first line -->`), hreflang and share tags, sitemap and robots |
+| `scripts/pages.ts` | Words, partials, quoted code (`<!-- code file \| first line -->`), hreflang and share tags, sitemap and robots. `highlight.ts` colours the quoted code |
 | `tests/e2e/` | Browser tests. `pages.spec.ts` checks every page in `package.json` → `config.pages` |
 | `DESIGN.md` | Every design value. See the `brand` skill |
 

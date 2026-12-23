@@ -1,5 +1,6 @@
 ---
 import { code, tested } from "../features/demo/code.ts";
+import { highlight } from "../features/demo/highlight.ts";
 import Meter from "../features/demo/Meter.astro";
 import { en, hu } from "../features/demo/words.ts";
 import Planner from "../features/plan/Planner.astro";
@@ -105,7 +106,7 @@ const proofs = [
                 <code>{step.file}</code>
               </p>
             </div>
-            <pre class="code" role="region" tabindex="0" aria-label={step.title}>{step.code}</pre>
+            <pre class="code" role="region" tabindex="0" aria-label={step.title}>{highlight(step.code).map(({ kind, text }) => kind ? <span class={kind}>{text}</span> : text)}</pre>
           </li>
         ))
       }

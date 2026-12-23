@@ -6,6 +6,7 @@
 //   canonical, hreflang, share tags, sitemap.xml and robots.txt, from SITE_URL and each page's own title and description
 import { join } from "node:path";
 import type { Plugin } from "vite";
+import { highlight } from "./highlight.ts";
 import { languages, words, type Lang } from "../src/words/index.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -73,7 +74,12 @@ export function pages({ site, files }: { site: string; files: string[] }): Plugi
             .split("\n\n")[0]!
             .trimEnd();
           const indent = /^ */.exec(block)![0];
-          html = html.replace(mark, () => Bun.escapeHTML(block.replaceAll(new RegExp(`^${indent}`, "gm"), "")));
+          const painted = highlight(block.replaceAll(new RegExp(`^${indent}`, "gm"), ""))
+            .map(({ kind, text: code }) =>
+              kind ? `<span class="${kind}">${Bun.escapeHTML(code)}</span>` : Bun.escapeHTML(code),
+            )
+            .join("");
+          html = html.replace(mark, () => painted);
         }
         const pick = (pattern: RegExp) => pattern.exec(html)?.[1];
         const title = pick(/<title>(.*?)<\/title>/);

@@ -2,7 +2,7 @@
   "measured": "2026-12-23",
   "demos": {
     "0-single-html": {
-      "js": 9.7,
+      "js": 10.1,
       "requests": 1
     },
     "1-vite-vanilla": {
@@ -18,11 +18,11 @@
       "requests": 12
     },
     "4-react-spa": {
-      "js": 108.6,
+      "js": 108.9,
       "requests": 9
     },
     "5-tanstack-start-fullstack": {
-      "js": 107.9,
+      "js": 108.3,
       "requests": 12
     }
   }

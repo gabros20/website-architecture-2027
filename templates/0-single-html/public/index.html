@@ -293,6 +293,12 @@ h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacin
 .loop { display: grid; gap: var(--space-6); }
 .code { max-height: 30rem; margin: 0; padding: var(--space-6); overflow: auto; border-radius: var(--radius-lg); background: var(--color-text); color: var(--color-surface); font: 0.8125rem / 1.6 var(--font-mono); tab-size: 2; white-space: pre; }
 .wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+.code .key { font-weight: 650; }
+.code .comment { opacity: 0.65; }
+@supports (color: color-mix(in oklab, red, blue)) {
+  .code .key { color: color-mix(in oklab, var(--color-focus), var(--color-surface)); }
+  .code .string { color: color-mix(in oklab, var(--color-warning), var(--color-surface)); }
+}
 .layers { display: flex; height: 4.5rem; margin-block: var(--space-12) var(--space-4); gap: 2px; }
 .layers i { min-width: 2px; background: var(--color-text); }
 .layers i:nth-child(2) { opacity: 0.62; }
@@ -469,7 +475,7 @@ const PAPERS = {
 };
 /* Label, this file, the React version. "no" and "yes" are looked up in the words. */
 const COMPARE = [
-  ["rowPage", "15.8 KB", "68.4 KB"],
+  ["rowPage", "16.1 KB", "68.4 KB"],
   ["rowPackages", "0", "3"],
   ["rowBuild", "no", "yes"],
 ];
@@ -615,6 +621,18 @@ class Safe { constructor(text) { this.text = text; } toString() { return this.te
 const escape = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const put = (v) => (v instanceof Safe ? v.text : Array.isArray(v) ? v.map(put).join("") : v === false || v == null ? "" : escape(v));
 const html = (parts, ...values) => new Safe(parts.reduce((out, part, i) => out + put(values[i - 1]) + part));
+
+/* paint(code): comments, strings, tags and keywords in colour. Enough for a short excerpt, not a parser. */
+const TOKEN = /(\/\/.*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*")|(<\/?[a-z]\w*|\b(?:const|let|if|else|for|of|in|new|return|function|typeof|true|false|null)\b)|[\w$]+/g;
+function paint(code) {
+  let end = 0;
+  const parts = [...code.matchAll(TOKEN)].map((m) => {
+    const before = code.slice(end, m.index), kind = m[1] ? "comment" : m[2] ? "string" : m[3] ? "key" : "";
+    end = m.index + m[0].length;
+    return html`${before}${kind ? html`<span class="${kind}">${m[0]}</span>` : m[0]}`;
+  });
+  return html`${parts}${code.slice(end)}`;
+}
 
 /* store("key", start, clean): state that survives a reload. set() merges, saves and draws again. */
 function store(key, start, clean = (state) => state) {
@@ -778,11 +796,11 @@ function render() {
     html`<button type="button" class="swatch" style="--swatch: ${paper}" data-do="paper" data-id="${name}" data-key="p-${name}" aria-pressed="${name === s.paper}" aria-label="${t.papers[name]}"></button>`)}`);
   draw($("#drawings"), html`${Object.keys(DRAWINGS).map((name) =>
     html`<button type="button" class="button" data-do="drawing" data-id="${name}" data-key="d-${name}" aria-pressed="${name === s.drawing}">${t.drawings[name]}</button>`)}`);
-  draw($("#data"), html`${JSON.stringify(s, null, 2)}`);
+  draw($("#data"), paint(JSON.stringify(s, null, 2)));
   const code = { clean, drawCard, [s.drawing]: DRAWINGS[s.drawing] };
   const open = Object.hasOwn(code, shown.code) ? shown.code : s.drawing;
   draw($("#tabs"), html`${Object.keys(code).map((name) => html`<button class="button" data-do="code" data-id="${name}" data-key="c-${name}" aria-pressed="${name === open}">${name}</button>`)}`);
-  draw($("#code"), html`${String(code[open])}`);
+  draw($("#code"), paint(String(code[open])));
 }
 
 /* Fields keep their own text while you type, so they are filled only when the data comes from elsewhere. */

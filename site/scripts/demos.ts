@@ -10,7 +10,7 @@ const template = (id: string, path = "") => join(root, "templates", id, path);
 const { chromium } = (await import(template("1-vite-vanilla", "node_modules/@playwright/test/index.mjs"))) as {
   chromium: { launch(options: { channel?: string }): Promise<any>; executablePath(): string };
 };
-const { default: sharp } = (await import(template("2-astro-vanilla", "node_modules/sharp/dist/index.mjs"))) as {
+const { default: sharp } = (await import(template("3-astro-react-islands", "node_modules/sharp/dist/index.mjs"))) as {
   default: (input: Uint8Array) => any;
 };
 

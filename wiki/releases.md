@@ -7,6 +7,18 @@ updated: 2026-12-23
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-23, code in colour
+
+`0-single-html`, `1-vite-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack` **1.3.0**
+
+| What changed | Why | Proof |
+| --- | --- | --- |
+| The code a page quotes has colours for keywords, strings and comments | plain code is slow to scan | unit tests, and contrast measured in Chrome on every block, light and dark: 5.2 or more |
+| Our own 36 lines (`shared/highlight.ts`), 0.6 KB compressed, instead of a font or a package | [Geist Mono Highlight](https://geist-mono-highlight.vercel.app) needs no script, but its font file is 837 KB and it guesses | measured 23 December 2026 |
+| Browsers without `color-mix()` (before 2023) show bold keywords and pale comments | the code has to stay readable everywhere | the same check with `color-mix()` switched off |
+
+It knows our short excerpts, not every language: text in backticks and regular expressions stay plain. The whole page of `0-single-html` grew from 15.8 to 16.1 KB. In `1-vite-vanilla` and `3-astro-react-islands` the colours are made during the build, so the browser gets no extra script.
+
 ## 2026-12-23, the first visit after a quiet spell
 
 `5-tanstack-start-fullstack` **1.2.1**
