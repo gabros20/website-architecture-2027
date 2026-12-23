@@ -33,7 +33,7 @@ The print studio is the example. Its files are `features/catalogue`, `features/r
 4. A page in `app/[lang]/`. A private one starts with `await visitor("/its-path")`. A public one goes into `sitemap.ts` and `config.pages`, where every check finds it.
 5. Its words in every language, and a browser test for the one path that must never break.
 
-Teams, payments and other webhooks, background jobs, long lists, credits, an API with keys, uploads or AI answers? The `recipes` skill has tested code for each. Read it before you write your own.
+Teams, a staff area, notices, payments and other webhooks, background jobs, long lists, credits, an API with keys, uploads or AI answers? The `recipes` skill has tested code for each. Read it before you write your own.
 
 ## Rules
 
@@ -108,7 +108,7 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 | Mail service (Resend → Postmark, SES, SMTP) | `sendMail` in `server/mail.server.ts` | What is sent (`words/mails.ts`) and when (`server/auth-options.server.ts`) |
 | Slow or repeated work (mail after a booking, imports) | The job table of `recipes/references/jobs.md`, written in the same transaction as the change, or the queue of your host. Never only after the answer: that work is lost when the server stops | The change itself |
 | Files | `recipes/references/uploads.md`: a store outside (S3, R2), the browser uploads with a signed address, the database keeps the key | |
-| Roles | A column on the account, read in `getUser()`, checked beside `signedIn()` | |
+| Roles | In a customer's team: `recipes/references/teams.md`. Your own staff: `recipes/references/staff.md`. A table that names the account, asked in the query itself. Never a field a form could send | |
 
 ## Accounts and mail
 
@@ -119,6 +119,7 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 - **Deleting an account** deletes the rows that reference `user` with `onDelete: "cascade"`. Give every table with something personal such a reference. Files and paid plans at other services need `user.deleteUser.beforeDelete`.
 - **Sign in with Google** appears when `GOOGLE_ID` and `GOOGLE_SECRET` are set. It opens an existing account only when its address was confirmed here, so nobody can wait for you with an account in your name. Somebody without a password sees that on the account page, and can delete the account within five minutes of signing in.
 - **Another service, such as GitHub or Microsoft**, takes the same five places: its two settings in `env.server.ts`, `socialProviders` in `auth-options.server.ts`, its way back in `arrivals` (`account.ts`), a button in `forms.tsx` and its words. Copy the Google tests. Apple comes back with a POST from its own site, which `proxy.ts` refuses, so let `callback/apple` through there.
+- **A hook of the login service** may run in the middle of its transaction. Ask the database there with `getCurrentAdapter()` of Better Auth, never with `getDb()`: that waits for a second connection while it holds the first. `recipes/references/staff.md` has an example.
 - **A new call to the login service** needs a line in `authCalls`, and its codes need sentences in `problems`.
 
 ## Security

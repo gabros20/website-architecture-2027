@@ -1,0 +1,195 @@
+# Staff
+
+The people who run the product: they look up an account, suspend one, answer a complaint. This is about the whole product. Rights inside one customer's team are in [teams.md](teams.md).
+
+- Being staff is a row in a table of its own, not a field of the account. No form and no call to the login service can reach it.
+- No page makes somebody staff. Do it in the database: `insert into staff (id) select id from "user" where email = '…' and email_verified`.
+- Every query asks whether the person is staff, in the query itself. For everybody else the pages answer 404, so nobody learns they exist.
+- Suspending somebody ends their sessions and stops the next login, also through Google. Nothing is asked on the other requests, so it costs nothing.
+- What staff do is written down in the same transaction. Ids only, no names, so the list can stay when an account is deleted.
+
+```ts title="src/features/staff/tables.server.ts"
+import { index, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { created } from "../../server/columns.ts";
+import { user } from "../account/tables.server.ts";
+
+/** The id of the account. One row for each person at most. */
+const person = () =>
+  text()
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" });
+
+export const staff = pgTable("staff", { id: person(), createdAt: created });
+
+export const suspensions = pgTable("suspensions", { id: person(), reason: text().notNull(), createdAt: created });
+
+/** What staff did. Nothing here points at an account, so the row outlives both people. */
+export const acts = pgTable(
+  "acts",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    staffId: text("staff_id").notNull(),
+    act: text({ enum: ["suspend", "restore"] }).notNull(),
+    userId: text("user_id").notNull(),
+    createdAt: created,
+  },
+  (t) => [index().on(t.userId, t.createdAt)],
+);
+```
+
+```ts title="src/features/staff/store.server.ts"
+import { and, desc, eq, exists, ilike, or } from "drizzle-orm";
+import type { Db } from "../../server/db.server.ts";
+import { session, user } from "../account/tables.server.ts";
+import { acts, staff, suspensions } from "./tables.server.ts";
+
+const asStaff = (db: Db, id: string) => exists(db.select().from(staff).where(eq(staff.id, id)));
+
+/** For the menu and the guard of the pages. The queries below ask again. */
+export const isStaff = async (db: Db, id: string) => (await db.$count(staff, eq(staff.id, id))) > 0;
+
+const literal = (text: string) => text.replace(/[\\%_]/g, "\\$&");
+
+/** The newest accounts, or those whose name or address has `q` in it. Empty for everybody who isn't staff. */
+export const people = (db: Db, staffId: string, q = "") =>
+  db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      confirmed: user.emailVerified,
+      createdAt: user.createdAt,
+      suspended: suspensions.reason,
+    })
+    .from(user)
+    .leftJoin(suspensions, eq(suspensions.id, user.id))
+    .where(
+      and(
+        asStaff(db, staffId),
+        q ? or(ilike(user.name, `%${literal(q)}%`), ilike(user.email, `%${literal(q)}%`)) : undefined,
+      ),
+    )
+    .orderBy(desc(user.createdAt), desc(user.id))
+    .limit(50);
+
+/** Ends every session and stops the next login. False when nothing happened. Staff can't be suspended. */
+export const suspend = (db: Db, staffId: string, userId: string, reason: string) =>
+  db.transaction(async (tx) => {
+    if (!(await isStaff(tx, staffId)) || (await isStaff(tx, userId))) return false;
+    const found = await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("update");
+    if (found.length === 0) return false;
+    const now = await tx.insert(suspensions).values({ id: userId, reason }).onConflictDoNothing().returning();
+    if (now.length === 0) return false;
+    await tx.delete(session).where(eq(session.userId, userId));
+    await tx.insert(acts).values({ staffId, act: "suspend", userId });
+    return true;
+  });
+
+export const restore = (db: Db, staffId: string, userId: string) =>
+  db.transaction(async (tx) => {
+    const gone = await tx
+      .delete(suspensions)
+      .where(and(eq(suspensions.id, userId), asStaff(tx, staffId)))
+      .returning();
+    if (gone.length === 0) return false;
+    await tx.insert(acts).values({ staffId, act: "restore", userId });
+    return true;
+  });
+```
+
+```ts title="src/features/staff/no-suspended.server.ts"
+import { type BetterAuthPlugin, getCurrentAdapter } from "better-auth";
+import { APIError } from "better-auth/api";
+
+/** A plugin for the login. Runs before every new session, whichever way somebody signs in. */
+export const noSuspended = () =>
+  ({
+    id: "no-suspended",
+    // The login compares this with `suspensions` in tables.server.ts, and refuses to start when they differ.
+    schema: { suspensions: { fields: { reason: { type: "string", required: true } } } },
+    init: ({ adapter }) => ({
+      options: {
+        databaseHooks: {
+          session: {
+            create: {
+              before: async ({ userId }) => {
+                // The login may be in the middle of a transaction. Asking through `db` would wait for a second
+                // connection while it holds the first, and with enough visitors for ever.
+                const now = await getCurrentAdapter(adapter);
+                if ((await now.count({ model: "suspensions", where: [{ field: "id", value: userId }] })) > 0)
+                  throw new APIError("FORBIDDEN", { code: "suspended", message: "Suspended" });
+              },
+            },
+          },
+        },
+      },
+    }),
+  }) satisfies BetterAuthPlugin;
+```
+
+```ts title="src/features/staff/store.test.ts"
+import { beforeEach, expect, test } from "bun:test";
+import { betterAuth } from "better-auth";
+import { eq } from "drizzle-orm";
+import { authOptions } from "../../server/auth-options.server.ts";
+import type { Db } from "../../server/db.server.ts";
+import { openPglite } from "../../server/pglite.server.ts";
+import { session, user } from "../account/tables.server.ts";
+import { noSuspended } from "./no-suspended.server.ts";
+import { isStaff, people, restore, suspend } from "./store.server.ts";
+import { acts, staff } from "./tables.server.ts";
+
+const password = "correct horse battery";
+let db: Db;
+let ids: Record<"ada" | "ben" | "eve", string>;
+
+const login = () => betterAuth({ ...authOptions(db), plugins: [noSuspended()], logger: { disabled: true } });
+const signIn = (name: string) => login().api.signInEmail({ body: { email: `${name}@example.com`, password } });
+
+const join = async (name: string) =>
+  (await login().api.signUpEmail({ body: { name, email: `${name}@example.com`, password } })).user.id;
+
+beforeEach(async () => {
+  db = await openPglite("memory");
+  ids = { ada: await join("ada"), ben: await join("ben"), eve: await join("eve") };
+  await db.insert(staff).values({ id: ids.ada });
+});
+
+test("only staff see people, and a search takes % as a sign", async () => {
+  expect(await isStaff(db, ids.eve)).toBe(false);
+  expect(await people(db, ids.eve)).toEqual([]);
+  expect(await people(db, ids.ada)).toHaveLength(3);
+  expect((await people(db, ids.ada, "BEN@")).map((one) => one.id)).toEqual([ids.ben]);
+  expect(await people(db, ids.ada, "%")).toEqual([]);
+});
+
+test("a suspended person is out at once and can't come back, until somebody restores them", async () => {
+  expect(await suspend(db, ids.ada, ids.ben, "Spam")).toBe(true);
+  expect(await db.$count(session, eq(session.userId, ids.ben))).toBe(0);
+  await expect(signIn("ben")).rejects.toMatchObject({ body: { code: "suspended" } });
+  expect((await signIn("eve")).user.id).toBe(ids.eve);
+  expect(await restore(db, ids.ada, ids.ben)).toBe(true);
+  expect((await signIn("ben")).user.id).toBe(ids.ben);
+});
+
+test("nobody else can suspend or restore, and staff can't be suspended", async () => {
+  expect(await suspend(db, ids.eve, ids.ben, "Envy")).toBe(false);
+  await suspend(db, ids.ada, ids.ben, "Spam");
+  expect(await restore(db, ids.eve, ids.ben)).toBe(false);
+  expect(await suspend(db, ids.ada, ids.ada, "By mistake")).toBe(false);
+  expect(await suspend(db, ids.ada, "nobody", "By mistake")).toBe(false);
+});
+
+test("what staff did stays when the account is deleted, and two clicks are one act", async () => {
+  await Promise.all([suspend(db, ids.ada, ids.ben, "Spam"), suspend(db, ids.ada, ids.ben, "Spam")]);
+  await db.delete(user).where(eq(user.id, ids.ben));
+  expect(await db.select().from(acts)).toMatchObject([{ staffId: ids.ada, act: "suspend", userId: ids.ben }]);
+});
+```
+
+Two steps are yours, because they are in files you already have:
+
+1. `noSuspended()` in `plugins` in `src/server/auth.server.ts`, in front of the plugin that has to stay last. Without that line a suspended person signs in again.
+2. A sentence for `suspended` in `problems`, in every language. Say where they can write to you.
+
+Guard the pages with `isStaff()` and answer 404. Signing in as somebody else to see their screen is a big right: if support needs it, use the `admin` plugin of Better Auth, which ends such a session by itself, and write it into `acts`.

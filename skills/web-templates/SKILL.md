@@ -41,7 +41,7 @@ If this repository is already on the machine, use that copy. Then, in the new fo
 2. Install, and run its `ci` once before changing anything. It must pass, so later failures are yours.
 3. Brand it with its `brand` skill: values go into `DESIGN.md` and nowhere else.
 4. Replace the sample content. Search for "Paperweight" until nothing is left.
-   A full-stack project has a `recipes` skill with tested code for teams, webhooks, jobs, lists, credits, an API, uploads and AI answers. Read it before building one of these.
+   A full-stack project has a `recipes` skill with tested code for teams, a staff area, notices, webhooks, jobs, lists, credits, an API, uploads and AI answers. Read it before building one of these.
 5. Commit, then build the first real page or task, test first.
 
 `template.json` records the template and version, so later improvements can be compared with it.
