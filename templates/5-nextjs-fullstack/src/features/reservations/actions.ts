@@ -8,7 +8,7 @@ import { NewReservation } from "./reservation.ts";
 import { cancel, reserve } from "./store.server.ts";
 
 export const makeReservation = change(NewReservation, async (wanted, user) => {
-  if (!(await reserve(await getDb(), user.id, wanted))) throw new Expected("daysTaken");
+  await reserve(await getDb(), user.id, wanted);
 });
 
 export const cancelReservation = change(z.object({ id: z.uuid() }), async ({ id }, user) => {

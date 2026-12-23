@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useReady } from "../../lib/ready.ts";
 import { problem, useWords } from "../../words/index.ts";
 import { race } from "./functions.ts";
 import type { Run } from "./race.server.ts";
@@ -34,6 +35,7 @@ function Crowd({ title, text, run }: { title: string; text: string; run: Run | u
 export function Race({ embedded }: { embedded: boolean }) {
   const words = useWords();
   const t = words.home.race;
+  const ready = useReady();
   const [state, setState] = useState<{ runs?: Awaited<ReturnType<typeof race>>; busy?: true; error?: string }>({});
 
   async function start() {
@@ -52,7 +54,7 @@ export function Race({ embedded }: { embedded: boolean }) {
           <h3>{t.heading}</h3>
           <p>{t.text}</p>
         </div>
-        <button className="button main" disabled={state.busy} onClick={() => void start()}>
+        <button className="button main" disabled={!ready || state.busy} onClick={() => void start()}>
           {state.runs ? t.again : t.start}
         </button>
       </div>

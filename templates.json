@@ -105,6 +105,7 @@
       "check": "bun run check",
       "ci": "bun run ci",
       "shared": [
+        "ready",
         "core",
         "static",
         "build",
@@ -169,6 +170,7 @@
       "check": "bun run check",
       "ci": "bun run ci",
       "shared": [
+        "ready",
         "core",
         "server",
         "site",
@@ -200,6 +202,7 @@
       "check": "bun run check",
       "ci": "bun run ci",
       "shared": [
+        "ready",
         "core",
         "server",
         "site",
@@ -271,6 +274,9 @@
     "highlight": {
       "highlight.ts": "src/features/demo/highlight.ts",
       "highlight.test.ts": "src/features/demo/highlight.test.ts"
+    },
+    "ready": {
+      "ready.ts": "src/lib/ready.ts"
     },
     "highlight-react": {
       "CodeBlock.tsx": "src/features/demo/CodeBlock.tsx"

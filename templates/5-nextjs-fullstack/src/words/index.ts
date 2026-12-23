@@ -27,10 +27,18 @@ export const machine = <T extends { id: string; name: string; note: string }>(wo
   ...words.machines[tool.id],
 });
 
-export const money = (words: Words, euros: number) =>
-  new Intl.NumberFormat(words.intl, {
+const inEuros = (language: string) =>
+  new Intl.NumberFormat(language, {
     style: "currency",
     currency: "EUR",
     currencyDisplay: "narrowSymbol",
     maximumFractionDigits: 0,
-  }).format(euros);
+  });
+/** Kept, because making one is slow and using it is not. */
+const formats = new Map<string, Intl.NumberFormat>();
+
+export function money(words: Words, euros: number) {
+  const format = formats.get(words.intl) ?? inEuros(words.intl);
+  formats.set(words.intl, format);
+  return format.format(euros);
+}

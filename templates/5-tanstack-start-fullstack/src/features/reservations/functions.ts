@@ -10,7 +10,7 @@ export const makeReservation = createServerFn({ method: "POST" })
   .middleware([signedIn])
   .validator(NewReservation)
   .handler(async ({ data, context }) => {
-    if (!(await reserve(await getDb(), context.user.id, data))) throw new Expected("daysTaken");
+    await reserve(await getDb(), context.user.id, data);
   });
 
 export const myReservations = createServerFn()

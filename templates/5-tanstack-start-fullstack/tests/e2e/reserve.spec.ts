@@ -94,8 +94,9 @@ test("a password never ends up in the address, also before the scripts have load
   await page.goto("/sign-in");
   await page.getByLabel("Email").fill("ada@example.com");
   await page.getByLabel("Password").fill("correct horse battery");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeDisabled();
+  await page.getByLabel("Password").press("Enter");
+  await expect(page.getByLabel("Email")).toHaveValue("ada@example.com");
   expect(page.url()).toBe(`${baseURL}/sign-in`);
 });
 
@@ -193,3 +194,17 @@ for (const next of ["//evil.example", "/hu//evil.example", "/\t/evil.example"])
     await expect(page.getByRole("button", { name: "Kilépés" })).toBeVisible();
     await expect(page).toHaveURL("/hu/my");
   });
+
+test("a form sent before the scripts have arrived is not lost", async ({ page, person }) => {
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await new Promise((later) => setTimeout(later, 1500));
+    await route.continue();
+  });
+  await page.goto("/sign-in", { waitUntil: "commit" });
+  await page.getByLabel("Email").fill(person.email);
+  await page.getByLabel("Password").fill(person.password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("alert")).toHaveText("The email or the password isn't right.");
+  await expect(page.getByLabel("Email")).toHaveValue(person.email);
+  expect(page.url()).not.toContain("password");
+});

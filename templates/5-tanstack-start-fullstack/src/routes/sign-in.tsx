@@ -3,6 +3,7 @@ import { useState, type SubmitEvent } from "react";
 import { z } from "../lib/zod.ts";
 import { callAuth, Credentials, NewAccount, NextPage } from "../features/account/account.ts";
 import { Field } from "../lib/Field.tsx";
+import { useReady } from "../lib/ready.ts";
 import { seo } from "../lib/seo.ts";
 import { problem, useWords } from "../words/index.ts";
 
@@ -20,6 +21,7 @@ function SignIn() {
   const router = useRouter();
   const words = useWords();
   const t = words.account;
+  const ready = useReady();
   const [isNew, setIsNew] = useState(false);
   const [wrong, setWrong] = useState<Partial<Record<"name" | "email" | "password", string[]>>>({});
   const [error, setError] = useState<string | null>(null);
@@ -74,10 +76,10 @@ function SignIn() {
           </p>
         )}
         <div className="cluster">
-          <button className="button main" disabled={sending}>
+          <button className="button main" disabled={!ready || sending}>
             {isNew ? t.send : t.signIn}
           </button>
-          <button className="button quiet" type="button" onClick={() => setIsNew(!isNew)}>
+          <button className="button quiet" type="button" disabled={!ready} onClick={() => setIsNew(!isNew)}>
             {isNew ? t.haveOne : t.isNew}
           </button>
         </div>

@@ -32,7 +32,7 @@ Next.js changes fast. Its docs for the installed version are in `node_modules/ne
 7. **Read data before the first `<Suspense>` or `loading.tsx` when it decides the status.** Once a page has started to stream, `notFound()` answers 200 and `redirect()` runs in the browser.
 8. **Write the test first and see it fail.** Logic gets a unit test, queries a test on the in-memory Postgres, behaviour a browser test.
 9. A migration must work with the version that is still running: add first, remove one release later. Never edit one that was released.
-10. Every form has `method="post"`, or a click before the scripts have loaded puts its fields into the address.
+10. A button that needs React stays off until React is there: `disabled={!useReady()}`. An early click is lost otherwise. Every form also has `method="post"`, so its fields can never get into the address.
 11. A new file in `public/` goes into the `matcher` of `proxy.ts`, or it is taken for a page.
 12. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`. Never edit `tokens.css`: it is generated.
 
@@ -67,7 +67,7 @@ English has no prefix, Hungarian is under `/hu`, with the same paths. All pages 
 - **Your server:** `deploy/compose.yml` runs the app, Postgres, Caddy and a daily backup. See `deploy/VPS.md`. `bun run build` puts the whole app into `.next/standalone`.
 - **Several servers:** run the same image on all of them. The key that protects the actions is made by the build, so two builds of the same code do not understand each other. Old tabs keep calling the old build after a deployment: they get the general sentence until a reload.
 - **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Without `advanced.ipAddress.trustedProxies` in `auth.server.ts`, everybody shares one counter.
-- **Connections:** each running server opens up to ten. Many servers need the pooler address of the database.
+- **Connections:** each running server opens up to ten (`DATABASE_CONNECTIONS`). Many servers need the pooler address of the database.
 
 ## Caching
 

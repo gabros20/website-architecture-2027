@@ -7,6 +7,7 @@ const Env = z.object({
     z.transform((url: string) => url.replace(/\/$/, "")),
   ),
   BETTER_AUTH_SECRET: z.string().check(z.minLength(32)),
+  DATABASE_CONNECTIONS: z.optional(z.coerce.number().check(z.multipleOf(1), z.gte(1))),
 });
 
 const development = {

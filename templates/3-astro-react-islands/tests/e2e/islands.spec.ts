@@ -67,3 +67,17 @@ test("the browser blocks a script that is not ours", async ({ page }) => {
   });
   expect(ran).toBe(false);
 });
+
+test("a form sent before React has arrived is not lost, and never ends up in the address", async ({ page }) => {
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await new Promise((later) => setTimeout(later, 1500));
+    await route.continue();
+  });
+  await page.goto("/tools/cylinder-press", { waitUntil: "commit" });
+  await page.getByLabel("Name").fill("Ada Kern");
+  await page.getByLabel("Email").fill("ada@example.com");
+  await page.getByRole("button", { name: "Reserve" }).click();
+  await expect(page.getByText("Pick the day you want to collect it.")).toBeVisible();
+  await expect(page.getByLabel("Name")).toHaveValue("Ada Kern");
+  expect(page.url()).not.toContain("ada");
+});

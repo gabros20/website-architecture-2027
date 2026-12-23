@@ -2,6 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useState, type SubmitEvent } from "react";
 import { z } from "../../lib/zod.ts";
 import { Field } from "../../lib/Field.tsx";
+import { useReady } from "../../lib/ready.ts";
 import { problem, useWords } from "../../words/index.ts";
 import { makeReservation } from "./functions.ts";
 import { NewReservation, today } from "./reservation.ts";
@@ -11,6 +12,7 @@ type Wrong = Partial<Record<keyof NewReservation, string[]>>;
 export function ReserveForm({ toolId }: { toolId: string }) {
   const router = useRouter();
   const words = useWords();
+  const ready = useReady();
   const [wrong, setWrong] = useState<Wrong>({});
   const [state, setState] = useState<{ sending?: true; done?: true; error?: string }>({});
 
@@ -53,7 +55,7 @@ export function ReserveForm({ toolId }: { toolId: string }) {
           {words.form.done}
         </p>
       )}
-      <button className="button main" disabled={state.sending}>
+      <button className="button main" disabled={!ready || state.sending}>
         {words.form.send}
       </button>
     </form>

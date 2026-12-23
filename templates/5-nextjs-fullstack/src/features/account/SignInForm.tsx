@@ -3,6 +3,7 @@
 import { useState, type SubmitEvent } from "react";
 import { z } from "../../lib/zod.ts";
 import { Field } from "../../lib/Field.tsx";
+import { useReady } from "../../lib/ready.ts";
 import { useProblem } from "../../words/client.tsx";
 import type { Words } from "../../words/index.ts";
 import { callAuth, Credentials, NewAccount } from "./account.ts";
@@ -10,6 +11,7 @@ import { callAuth, Credentials, NewAccount } from "./account.ts";
 /** `next` is an address on this site: the page has checked it. */
 export function SignInForm({ next, t }: { next: string; t: Words["account"] }) {
   const say = useProblem();
+  const ready = useReady();
   const [isNew, setIsNew] = useState(false);
   const [wrong, setWrong] = useState<Partial<Record<"name" | "email" | "password", string[]>>>({});
   const [error, setError] = useState<string | null>(null);
@@ -62,10 +64,10 @@ export function SignInForm({ next, t }: { next: string; t: Words["account"] }) {
         </p>
       )}
       <div className="cluster">
-        <button className="button main" disabled={sending}>
+        <button className="button main" disabled={!ready || sending}>
           {isNew ? t.send : t.signIn}
         </button>
-        <button className="button quiet" type="button" onClick={() => setIsNew(!isNew)}>
+        <button className="button quiet" type="button" disabled={!ready} onClick={() => setIsNew(!isNew)}>
           {isNew ? t.haveOne : t.isNew}
         </button>
       </div>

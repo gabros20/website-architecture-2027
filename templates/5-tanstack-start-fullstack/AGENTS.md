@@ -28,7 +28,7 @@ Public pages, accounts and a database in one project. The server renders each pa
 6. **A route loads its data in `loader`.** After a change call `router.invalidate()`. Add TanStack Query when something has to refresh by itself.
 7. **Write the test first and see it fail.** Logic gets a unit test, queries a test on the in-memory Postgres, behaviour a browser test.
 8. A migration must work with the version that is still running: add first, remove one release later. Never edit one that was released.
-9. Every form has `method="post"`, or a click before the scripts have loaded puts its fields into the address.
+9. A button that needs React stays off until React is there: `disabled={!useReady()}`. An early click is lost otherwise. Every form also has `method="post"`, so its fields can never get into the address.
 10. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`.
 11. Never edit generated files: `routeTree.gen.ts`, `tokens.css`.
 
@@ -62,7 +62,7 @@ English has no prefix, Hungarian is under `/hu/`, with the same paths. The route
 - **Your server:** `deploy/compose.yml` runs the app, Postgres, Caddy and a daily backup. See `deploy/VPS.md`.
 - **Cloudflare:** `NITRO_PRESET=cloudflare_module bun run build`. Workers may not share a database connection between requests, so `getDb()` and `getAuth()` have to open one per request through Hyperdrive. That part is not in this template.
 - **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Without `advanced.ipAddress.trustedProxies` in `auth.server.ts`, everybody shares one counter. On your own server that is a line in `deploy/Caddyfile`.
-- **Connections:** each running server opens up to ten. Many servers need the pooler address of the database.
+- **Connections:** each running server opens up to ten (`DATABASE_CONNECTIONS`). Many servers need the pooler address of the database.
 
 ## Change a part
 

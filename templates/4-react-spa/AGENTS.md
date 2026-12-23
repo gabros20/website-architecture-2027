@@ -79,7 +79,7 @@ Each part has one place. Change it there and keep the rest.
 | Cookie login → Clerk, Auth0 | `features/session/api.ts`, `routes/login.tsx`. With tokens: added in `lib/http.ts`, kept in memory | The guard in `_staff.tsx` |
 | Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check it against `config.hosting.csp` | Data, routes, logic |
 | Long forms → TanStack Form, React Hook Form | The component. Its Zod schema works in both | The schema and its messages |
-| Thousands of rows | Page and sorting in the address and in the query key, done by the API. `placeholderData: keepPreviousData` | The table |
+| Thousands of rows | Page, search and sorting in the address, in `loaderDeps` and in the query key, done by the API. It also sends the counts, because the browser no longer has every row. The router keeps the old page on the screen until the new one is there. `mark()` then changes the row in every loaded page: `setQueriesData` | The table |
 | Live updates | A socket or `EventSource` that calls `invalidateQueries`. Not a second store | Every component |
 | Errors → Sentry | `failed` in `main.tsx`, `lib/pages.tsx`, `connect-src` in `config.hosting.csp` | |
 | Phone app | It uses the same API. Schemas and `api.ts` can move into a shared package once that app exists | |

@@ -4,32 +4,25 @@ import type { Db } from "../../server/db.server.ts";
 import { bookedDays, reservations, tools, user } from "../../server/schema.ts";
 import { daysOf, MOST_AT_ONCE, type NewReservation, today } from "./reservation.ts";
 
-/** Postgres code 23505: a row with this key exists. Drizzle puts the original error in `cause`. */
-const isTaken = (error: unknown): boolean =>
-  error instanceof Error && ((error as { code?: string }).code === "23505" || isTaken(error.cause));
-
 const notOverOn = (day: string) => sql`${reservations.from} + ${reservations.days} > ${day}::date`;
 
-/** Books the days, or returns null when one of them is taken. All or nothing. */
-export async function reserve(db: Db, userId: string, { toolId, from, days }: NewReservation) {
-  try {
-    return await db.transaction(async (tx) => {
-      const [made] = await tx.insert(reservations).values({ toolId, userId, from, days }).returning();
-      const reservationId = made!.id;
-      await tx.insert(bookedDays).values(daysOf(from, days).map((day) => ({ toolId, day, reservationId })));
-      // Counted after this one is in, and one at a time for each person. Clicks at the same moment can't slip past.
-      await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("no key update");
-      const [mine] = await tx
-        .select({ n: count() })
-        .from(reservations)
-        .where(and(eq(reservations.userId, userId), notOverOn(today())));
-      if (mine!.n > MOST_AT_ONCE) throw new Expected("tooManyBookings");
-      return made!;
-    });
-  } catch (error) {
-    if (isTaken(error)) return null;
-    throw error;
-  }
+/** Books the days, all or nothing. Each day is one row with a key, so the database decides who was first. */
+export function reserve(db: Db, userId: string, { toolId, from, days }: NewReservation) {
+  return db.transaction(async (tx) => {
+    const [made] = await tx.insert(reservations).values({ toolId, userId, from, days }).returning();
+    const wanted = daysOf(from, days).map((day) => ({ toolId, day, reservationId: made!.id }));
+    const free = await tx.insert(bookedDays).values(wanted).onConflictDoNothing().returning({ day: bookedDays.day });
+    // An error takes back everything this transaction wrote.
+    if (free.length < wanted.length) throw new Expected("daysTaken");
+    // Counted after this one is in, and one at a time for each person. Clicks at the same moment can't slip past.
+    await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("no key update");
+    const [mine] = await tx
+      .select({ n: count() })
+      .from(reservations)
+      .where(and(eq(reservations.userId, userId), notOverOn(today())));
+    if (mine!.n > MOST_AT_ONCE) throw new Expected("tooManyBookings");
+    return made!;
+  });
 }
 
 /** Everything that is not over on this day, so a loan stays on the list until the machine is back. */

@@ -1,5 +1,6 @@
 import { useId, useState, type SubmitEvent } from "react";
 import type { Words } from "../../i18n/en.ts";
+import { useReady } from "../../lib/ready.ts";
 import { problems, send, usesSampleData, type Problems } from "./reservation.ts";
 
 type State = "ready" | "sending" | "sent" | "failed";
@@ -7,6 +8,7 @@ type State = "ready" | "sending" | "sent" | "failed";
 /** Sends the reservation as JSON to PUBLIC_RESERVATIONS_URL. Any backend that answers 2xx will do. */
 export function ReservationForm(props: { tool: string; endpoint: string; words: Words["form"] }) {
   const { tool, endpoint, words } = props;
+  const ready = useReady();
   const [state, setState] = useState<State>("ready");
   const [wrong, setWrong] = useState<Problems>({});
 
@@ -40,7 +42,7 @@ export function ReservationForm(props: { tool: string; endpoint: string; words: 
     );
 
   return (
-    <form className="card stack" noValidate onSubmit={(event) => void submit(event)}>
+    <form className="card stack" method="post" noValidate onSubmit={(event) => void submit(event)}>
       <h2>{words.title}</h2>
       <Field name="name" label={words.name} autoComplete="name" wrong={wrong.name && words.problems[wrong.name]} />
       <Field
@@ -56,7 +58,7 @@ export function ReservationForm(props: { tool: string; endpoint: string; words: 
           {words.failed}
         </p>
       )}
-      <button className="button main" disabled={state === "sending"}>
+      <button className="button main" disabled={!ready || state === "sending"}>
         {state === "sending" ? words.sending : words.submit}
       </button>
     </form>

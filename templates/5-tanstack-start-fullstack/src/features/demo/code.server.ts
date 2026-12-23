@@ -15,6 +15,6 @@ function block(file: string, from: string): string {
 export const code = {
   rules: block(rules, "export const NewReservation = z"),
   call: block(functions, "export const makeReservation"),
-  store: block(store, "export async function reserve("),
+  store: block(store, "export function reserve("),
   key: block(schema, "export const bookedDays"),
 };

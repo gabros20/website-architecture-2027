@@ -1,4 +1,5 @@
 import { and, count, eq } from "drizzle-orm";
+import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
 import { bookedDays, reservations, tools, user } from "../../server/schema.ts";
 import { addDays } from "../reservations/reservation.ts";
@@ -14,6 +15,12 @@ async function checkFirst(db: Db, userId: string, toolId: string, day: string) {
   const [made] = await db.insert(reservations).values({ toolId, userId, from: day, days: 1 }).returning();
   return made!;
 }
+
+/** The others are told that the day is taken. Any other problem is a real one. */
+const tooLate = (error: unknown) => {
+  if (error instanceof Expected) return null;
+  throw error;
+};
 
 export interface Run {
   /** In the order they clicked: did this person get the day? */
@@ -39,7 +46,7 @@ export async function runRace(db: Db, people: number): Promise<{ checked: Run; k
   await db.insert(user).values({ id: userId, name: "Race", email: `${userId}@example.invalid` });
   try {
     const checked = await all(() => checkFirst(db, userId, toolId, day));
-    const keyed = await all(() => reserve(db, userId, { toolId, from: day, days: 1 }));
+    const keyed = await all(() => reserve(db, userId, { toolId, from: day, days: 1 }).catch(tooLate));
     const [rows] = await db
       .select({ booked: count() })
       .from(bookedDays)

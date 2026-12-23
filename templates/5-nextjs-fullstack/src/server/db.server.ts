@@ -17,7 +17,10 @@ async function connect(url: string): Promise<Db> {
     return openPglite(url.slice("pglite:".length));
   }
   // prepare: false works with every connection pooler (PgBouncer, Supabase, Neon).
-  return drizzle({ client: postgres(url, { max: 10, prepare: false, idle_timeout: 20 }), schema });
+  return drizzle({
+    client: postgres(url, { max: env().DATABASE_CONNECTIONS ?? 10, prepare: false, idle_timeout: 20 }),
+    schema,
+  });
 }
 
 // Next.js bundles pages and route handlers apart, so each gets its own copy of this file. They share one connection pool.

@@ -74,12 +74,17 @@ export function startLang(): Lang {
   return "en";
 }
 
-export const number = (value: number, digits = 0) =>
-  new Intl.NumberFormat(locales[lang], { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
+/** One for each language, kept: making a formatter is slow and using it is not. A long table has thousands of dates. */
+const each = <T>(make: (locale: string) => T): Record<Lang, T> => ({ en: make(locales.en), hu: make(locales.hu) });
+const inEuros = each(
+  (locale) => new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }),
+);
+const days = each((locale) => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }));
 
-export const euros = (value: number) =>
-  new Intl.NumberFormat(locales[lang], { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(value);
+export const euros = (value: number) => inEuros[lang].format(value);
 
 /** A calendar day, YYYY-MM-DD. */
-export const day = (date: string) =>
-  new Intl.DateTimeFormat(locales[lang], { dateStyle: "medium", timeZone: "UTC" }).format(new Date(date));
+export const day = (date: string) => days[lang].format(new Date(date));
+
+export const number = (value: number, digits = 0) =>
+  value.toLocaleString(locales[lang], { minimumFractionDigits: digits, maximumFractionDigits: digits });

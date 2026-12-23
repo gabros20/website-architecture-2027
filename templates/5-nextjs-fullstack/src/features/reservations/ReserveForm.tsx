@@ -3,6 +3,7 @@
 import { startTransition, useState, type SubmitEvent } from "react";
 import { z } from "../../lib/zod.ts";
 import { Field } from "../../lib/Field.tsx";
+import { useReady } from "../../lib/ready.ts";
 import { useProblem } from "../../words/client.tsx";
 import type { Words } from "../../words/index.ts";
 import { makeReservation } from "./actions.ts";
@@ -12,6 +13,7 @@ type Wrong = Partial<Record<keyof NewReservation, string[]>>;
 
 export function ReserveForm({ toolId, t }: { toolId: string; t: Words["form"] }) {
   const say = useProblem();
+  const ready = useReady();
   const [wrong, setWrong] = useState<Wrong>({});
   const [state, setState] = useState<{ sending?: true; done?: true; error?: string }>({});
 
@@ -52,7 +54,7 @@ export function ReserveForm({ toolId, t }: { toolId: string; t: Words["form"] })
           {t.done}
         </p>
       )}
-      <button className="button main" disabled={state.sending}>
+      <button className="button main" disabled={!ready || state.sending}>
         {t.send}
       </button>
     </form>

@@ -16,8 +16,11 @@ async function connect(url: string): Promise<Db> {
     return openPglite(url.slice("pglite:".length));
   }
   // prepare: false works with every connection pooler (PgBouncer, Supabase, Neon).
-  // max counts for each running server: servers times ten has to stay under the limit of the database.
-  return drizzle({ client: postgres(url, { max: 10, prepare: false, idle_timeout: 20 }), schema });
+  // max counts for each running server: servers times this has to stay under the limit of the database.
+  return drizzle({
+    client: postgres(url, { max: env().DATABASE_CONNECTIONS ?? 10, prepare: false, idle_timeout: 20 }),
+    schema,
+  });
 }
 
 /** Between visits a host may put the server to sleep and the database closes its connections. The server only finds
