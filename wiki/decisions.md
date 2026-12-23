@@ -110,8 +110,19 @@ Each app template now has a table "Change a part" in its `AGENTS.md`. We name th
 
 2026-12-23. Claude attacked both full-stack templates on a real server setup (Docker, Caddy with HTTPS, Postgres 17), GPT Astra 6.3 read the code separately. Every hole we could show is closed and has a test or a measured proof: [releases](releases.md), [hosting and security](topics/hosting-security.md).
 Left to the project, and named under "Before a real launch" in both `AGENTS.md`:
-- **Address checks by mail.** They need a mail provider. Without one, sign-up tells whether an address has an account.
+- **Address checks by mail.** Built in since D21, they start with a mail key. Without one, sign-up tells whether an address has an account.
 - **A limit per account next to the one per visitor.** It would let anybody lock somebody else out. A second factor is the better answer for accounts worth stealing.
 - **One database role for the app and the migrations.** Two roles would protect the tables from the app itself, but every new table needs its rights then. The role is no administrator, which was the real danger.
 - **Images by version, not by digest.** `postgres:17-alpine` brings its security fixes with the next deploy. A digest needs a robot that updates it.
 **Changes if** a project keeps data where one of these is not enough.
+
+## D21. What most products need is a tested recipe, not part of the template
+
+2026-12-23. We went through the products people build now (team tools, shops with subscriptions, AI apps, APIs, booking) and looked where the full-stack templates leave them alone.
+- **Every product needs it, so it is built in:** confirmed addresses, lost and changed passwords, deleting the account, mail behind one function, and `--blank` with accounts only.
+- **Most need one or two, never the same ones, so it is a recipe:** teams, webhooks, jobs, long lists, credits, an API with keys, uploads, AI answers. Built in, each one would be code that most projects have to understand and delete.
+- **A recipe is code that runs.** `scripts/recipes.ts` puts all of them into a blank project of both templates, and the gate runs their tests with every push. Prose or untested snippets would be wrong after the next release of a library.
+- **HTTP parts take a `Request` and return a `Response`,** so one recipe works in TanStack Start, in Next.js and in a test.
+- **Dates have milliseconds.** Postgres keeps microseconds, JavaScript cuts them off. A list paged by date showed 14 of 130 rows because of that. The in-memory Postgres of the tests never makes microseconds, so the test writes one itself.
+- **Not covered:** payments end to end, live updates, admin pages. They depend on a service or a product. An upload was tested against the signature Amazon publishes, not against a real store.
+**Changes if** most projects add the same recipe on their first day. Then it belongs into the template.

@@ -66,7 +66,8 @@ The code that uses the data must not change between them. A test runs the same c
 - Paperweight's paper colours, type, grid and logo, for all seven. One accent each: ink `#181715`, violet `#6838A8`, vermilion `#BC2408`, cobalt `#204ABE`, teal `#006761`, raspberry `#9C2363`, amber `#8A4B00`. All pass 4.5:1 on the paper colour.
 - Titles name the stack. The print studio is only sample content.
 - Photos and 3D objects belong to the Astro demo. The others use drawings, type and a few photos within their weight limit.
-- `bun run new <template> <folder> --blank` starts without the demo content. A test builds every blank copy.
+- `bun run new <template> <folder> --blank` starts without the demo content. A full-stack project then has accounts, mail and an empty database schema. Lines that belong to the example end with `example`, `scripts/new.ts` takes them out, and the gate builds and tests every blank copy.
+- What most products need next (teams, webhooks, jobs, uploads …) is not in the demo. It is tested code in the `recipes` skill, `shared/fullstack/recipes/`.
 
 ## Order
 

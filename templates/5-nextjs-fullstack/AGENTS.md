@@ -33,6 +33,8 @@ The print studio is the example. Its files are `features/catalogue`, `features/r
 4. A page in `app/[lang]/`. A private one starts with `await visitor("/its-path")`. A public one goes into `sitemap.ts` and `config.pages`, where every check finds it.
 5. Its words in every language, and a browser test for the one path that must never break.
 
+Teams, payments and other webhooks, background jobs, long lists, credits, an API with keys, uploads or AI answers? The `recipes` skill has tested code for each. Read it before you write your own.
+
 ## Rules
 
 1. **Every Server Action is a public address.** Anyone can call it with anything. Make it with `change(schema, work)` from `features/account/change.server.ts`: it checks the person and the input first. An action without an account needs both checks written by hand.
@@ -98,14 +100,14 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 | Postgres host (Neon, Supabase, RDS, your own) | `DATABASE_URL` | All code |
 | Drizzle → Kysely, Prisma, SQL | `store.server.ts` files, `server/schema.ts`, `server/db.server.ts`, `drizzle/`, both `db:` scripts, the adapter in `auth-options.server.ts` | Actions, pages, components, the tests' cases |
 | Better Auth → Clerk, WorkOS, Supabase Auth | `server/auth*.server.ts`, `app/api/auth/`, `features/account/` (`user.server.ts` answers who is asking). Move the accounts | `signedIn`, `change` and everything that uses them |
-| Actions → a public API, also for a phone app | Add a file in `app/api/`. Check the user with `signedIn()`, the input with the same schema, and call the same `store.server.ts` | Both can exist side by side |
+| Actions → a public API, also for a phone app | Add a file in `app/api/`. Check the user with `signedIn()`, the input with the same schema, and call the same `store.server.ts`. Keys: `recipes/references/public-api.md` | Both can exist side by side |
 | Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check its scripts and styles against the policy in `proxy.ts` | Data, pages, logic |
 | Own words → next-intl | `src/words/`, `lib/Link.tsx`, `proxy.ts`. Worth it with translators or many languages | Pages and features, apart from the words |
 | Plain `<img>` → `next/image` | `images` in `next.config.ts`, and `sharp` out of `outputFileTracingExcludes`. Name the exact hosts, never a wildcard | |
 | Logging → Sentry, Axiom | `change.server.ts` and `instrumentation.ts` (server, send `forLog(error)`), `error.tsx` (browser), `connect-src` in the policy | |
 | Mail service (Resend → Postmark, SES, SMTP) | `sendMail` in `server/mail.server.ts` | What is sent (`words/mails.ts`) and when (`server/auth-options.server.ts`) |
-| Slow or repeated work (mail after a booking, imports) | A job table written in the same transaction, read by a worker, or the queue of your host. `after()` loses its work when the server stops | The change itself |
-| Files | Store them outside (S3, R2), keep only the key in the database. The browser uploads with a signed address | |
+| Slow or repeated work (mail after a booking, imports) | The job table of `recipes/references/jobs.md`, written in the same transaction as the change, or the queue of your host. Never only after the answer: that work is lost when the server stops | The change itself |
+| Files | `recipes/references/uploads.md`: a store outside (S3, R2), the browser uploads with a signed address, the database keeps the key | |
 | Roles | A column on the account, read in `getUser()`, checked beside `signedIn()` | |
 
 ## Accounts and mail
@@ -128,4 +130,4 @@ What already holds, each with a test: the address after a login stays on this si
 - **Accounts worth stealing?** The login limit counts per visitor, so many visitors can try one account. Add a second factor and the check for leaked passwords, both are plugins of Better Auth.
 - **Another host than Vercel or `deploy/`?** Limit the size of a request in front of the app. Caddy stops at 200 KB, Vercel at 4.5 MB, the login itself has no limit.
 
-**Skills:** `brand`, `ship`, `climb` in `.agents/skills/`.
+**Skills:** `recipes`, `brand`, `ship`, `climb` in `.agents/skills/`.

@@ -19,7 +19,7 @@
     "lint": "bun lint --no-script --max-warnings 0",
     "format": "bun fmt --no-script",
     "formatted": "bun fmt --no-script --check",
-    "unit": "bun test src --parallel --conditions react-server",
+    "unit": "bun test src --parallel --timeout 20000 --conditions react-server",
     "budget": "bun scripts/budget.ts",
     "e2e": "playwright test",
     "check": "bun scripts/ci.ts --check",

@@ -48,8 +48,10 @@ async function blank(t: (typeof todo)[number]): Promise<boolean> {
   const { config } = JSON.parse(readFileSync(join(at, 'templates', t.id, 'package.json'), 'utf8')) as { config?: { port?: number } };
   // The heavy template measures speed, which nothing may run beside.
   const test = t.alone ? `${t.check} && pnpm build` : `PORT=${(config?.port ?? 4400) + 1000} ${t.ci}`;
+  // The recipes promise that their code works in a new project, so they are put into one.
+  const recipes = t.shared?.includes('fullstack') ? ` && bun ${join(at, 'scripts/recipes.ts')} . && ${t.check}` : '';
   try {
-    return await run(`${t.id} --blank`, `bun scripts/new.ts ${t.id} ${to} --blank && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && ${test}`, at);
+    return await run(`${t.id} --blank`, `bun scripts/new.ts ${t.id} ${to} --blank && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && ${test}${recipes}`, at);
   } finally {
     rmSync(to, { recursive: true, force: true });
   }

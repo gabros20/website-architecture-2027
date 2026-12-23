@@ -27,7 +27,7 @@ Ask from the top. The first yes decides.
 ```bash
 npx bun@1.5.0 install                            # once, in this repo; an older Bun can't read the lockfile
 bun run new 2-astro-vanilla ~/Projects/my-site   # copies the template, starts a fresh git history
-# --blank starts without the demo page
+# --blank starts without the example, full-stack projects keep their accounts
 ```
 
 ## What is where

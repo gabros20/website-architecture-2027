@@ -1,18 +1,25 @@
-import { afterEach, expect, setSystemTime, test } from "bun:test";
+import { afterEach, beforeAll, expect, setSystemTime, test } from "bun:test";
 import { betterAuth } from "better-auth";
 import { authOptions } from "./auth-options.server.ts";
+import type { Db } from "./db.server.ts";
 import type { Mail } from "./mail.server.ts";
 import { openPglite } from "./pglite.server.ts";
+import { user } from "./schema.ts";
 
 const site = "https://site.example";
 const ada = { name: "Ada Kern", email: "ada@example.com", password: "correct horse battery" };
 
-afterEach(() => {
+let db: Db;
+beforeAll(async () => {
+  db = await openPglite("memory");
+});
+afterEach(async () => {
   setSystemTime();
+  await db.delete(user);
 });
 
-/** The login on an empty database, with a mailbox that the test can read. */
-async function start({ mail = true, broken = false } = {}) {
+/** The login, with a mailbox that the test can read. */
+function start({ mail = true, broken = false } = {}) {
   process.env.SITE_URL = site;
   const box: Mail[] = [];
   const send = (one: Mail) => {
@@ -20,7 +27,7 @@ async function start({ mail = true, broken = false } = {}) {
     return broken ? Promise.reject(new Error("The mail service answered 500")) : Promise.resolve();
   };
   const auth = betterAuth({
-    ...authOptions(await openPglite("memory"), mail ? send : undefined),
+    ...authOptions(db, mail ? send : undefined),
     baseURL: site,
     rateLimit: { enabled: false },
     logger: { disabled: true },
@@ -54,7 +61,7 @@ async function start({ mail = true, broken = false } = {}) {
 }
 
 test("without a mail service a new account is signed in at once, and nobody can ask for a new password", async () => {
-  const { call, signedIn } = await start({ mail: false });
+  const { call, signedIn } = start({ mail: false });
   const { status, cookie } = await call("sign-up/email", ada);
   expect(status).toBe(200);
   expect(await signedIn(cookie)).toBe(true);
@@ -62,7 +69,7 @@ test("without a mail service a new account is signed in at once, and nobody can 
 });
 
 test("an account works after its address is confirmed, and trying too early sends the link again", async () => {
-  const { box, call, link, token, signedIn } = await start();
+  const { box, call, link, token, signedIn } = start();
   expect((await call("sign-up/email", { ...ada, callbackURL: "/some/page" })).cookie).toBe("");
   expect(link().pathname).toBe("/confirm-email");
   expect(link().searchParams.get("next")).toBe("/some/page");
@@ -77,7 +84,7 @@ test("an account works after its address is confirmed, and trying too early send
 });
 
 test("signing up never tells whether an address has an account", async () => {
-  const { box, call, join } = await start();
+  const { box, call, join } = start();
   await join();
   const known = await call("sign-up/email", ada);
   const fresh = await call("sign-up/email", { ...ada, email: "new@example.com" });
@@ -89,7 +96,7 @@ test("signing up never tells whether an address has an account", async () => {
 });
 
 test("a new password ends every session, its link works once, and it confirms the address", async () => {
-  const { call, link, token, signedIn } = await start();
+  const { call, link, token, signedIn } = start();
   await call("sign-up/email", ada);
   await call("request-password-reset", { email: ada.email });
   expect(link().pathname).toBe("/new-password");
@@ -105,7 +112,7 @@ test("a new password ends every session, its link works once, and it confirms th
 });
 
 test("changing the password needs the old one and ends the other sessions", async () => {
-  const { call, join, signedIn } = await start();
+  const { call, join, signedIn } = start();
   const phone = await join();
   const { cookie } = await call("sign-in/email", ada);
   const change = { newPassword: "another long password", revokeOtherSessions: true };
@@ -118,7 +125,7 @@ test("changing the password needs the old one and ends the other sessions", asyn
 });
 
 test("an account is deleted with its password, and without it only right after signing in", async () => {
-  const { call, join, signedIn } = await start();
+  const { call, join, signedIn } = start();
   const cookie = await join();
   setSystemTime(new Date(Date.now() + 10 * 60_000));
   expect((await call("delete-user", {}, { cookie })).body?.code).toBe("SESSION_EXPIRED");
@@ -129,20 +136,20 @@ test("an account is deleted with its password, and without it only right after s
 });
 
 test("mails are in the language of the page, and lead to pages in it", async () => {
-  const { box, call, link } = await start();
+  const { box, call, link } = start();
   await call("sign-up/email", ada, { page: "/hu/sign-in" });
   expect(box[0]!.subject).toBe("Erősítsd meg az e-mail-címed");
   expect(link().pathname).toBe("/hu/confirm-email");
 });
 
 test("a name can't smuggle anything into a mail", async () => {
-  const { box, call } = await start();
+  const { box, call } = start();
   await call("sign-up/email", { ...ada, name: "Win a prize at https://evil.example" });
   expect(JSON.stringify(box)).not.toContain("evil");
 });
 
 test("a mail service that fails doesn't tell the visitor who has an account", async () => {
-  const { call } = await start({ broken: true });
+  const { call } = start({ broken: true });
   await call("sign-up/email", ada);
   const asked = await call("request-password-reset", { email: ada.email });
   expect(await call("request-password-reset", { email: "nobody@example.com" })).toEqual(asked);
