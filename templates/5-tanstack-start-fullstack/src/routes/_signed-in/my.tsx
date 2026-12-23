@@ -1,18 +1,12 @@
-import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { getUser } from "../features/account/functions.ts";
-import { cancelReservation, myReservations } from "../features/reservations/functions.ts";
-import { problem, useWords } from "../words/index.ts";
+import { cancelReservation, myReservations } from "../../features/reservations/functions.ts";
+import { titled } from "../../lib/seo.ts";
+import { problem, useWords } from "../../words/index.ts";
 
-export const Route = createFileRoute("/my")({
-  // Sends visitors to the login. The server functions check again, because anyone can call those directly.
-  beforeLoad: async ({ location }) => {
-    if (!(await getUser())) throw redirect({ to: "/sign-in", search: { next: location.href } });
-  },
+export const Route = createFileRoute("/_signed-in/my")({
   loader: () => myReservations(),
-  head: ({ match }) => ({
-    meta: [{ title: match.context.words.mine.title }, { name: "robots", content: "noindex" }],
-  }),
+  head: ({ match }) => ({ meta: [{ title: titled(match.context.words.mine.title) }] }),
   component: MyReservations,
 });
 

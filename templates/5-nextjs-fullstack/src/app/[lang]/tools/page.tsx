@@ -1,7 +1,8 @@
 import { listTools } from "../../../features/catalogue/read.server.ts";
 import { Link } from "../../../lib/Link.tsx";
 import { seo } from "../../../lib/seo.ts";
-import { getWords, machine, money } from "../../../words/index.ts";
+import { machine } from "../../../features/catalogue/machine.ts";
+import { getWords, money } from "../../../words/index.ts";
 
 export async function generateMetadata() {
   const { title, description } = (await getWords()).tools;

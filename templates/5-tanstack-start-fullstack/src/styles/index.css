@@ -1,5 +1,6 @@
 @import "./tokens.css";
 @import "./kit.css";
-@import "./explain.css";
 @import "./site.css";
-@import "./race.css";
+@import "./explain.css"; /* example */
+@import "./studio.css"; /* example */
+@import "./race.css"; /* example */

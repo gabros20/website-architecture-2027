@@ -113,3 +113,6 @@ export const home: typeof en = {
     index: "https://website-architecture-2027.vercel.app/hu/",
   },
 };
+
+export const footer =
+  "A nyomdaműhely csak mintatartalom. Írd át a szövegeket, az adatokat és a dizájntokeneket a sajátodra.";

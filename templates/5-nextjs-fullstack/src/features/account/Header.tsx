@@ -1,3 +1,4 @@
+import { brand } from "../../lib/brand.ts";
 import { Link } from "../../lib/Link.tsx";
 import { getWords } from "../../words/index.ts";
 import { LanguageSwitch, SignOut, WatchAccount } from "./HeaderLinks.tsx";
@@ -6,7 +7,8 @@ import { getUser } from "./user.server.ts";
 const rays = Array.from({ length: 12 }, (_, i) => i * 30);
 
 export async function Header() {
-  const [user, { nav }] = await Promise.all([getUser(), getWords()]);
+  const [user, words] = await Promise.all([getUser(), getWords()]);
+  const { nav } = words;
   return (
     <header className="page bar">
       <Link className="brand" href="/">
@@ -15,11 +17,14 @@ export async function Header() {
             <path key={angle} d="M22 0h8l-5 18h-4z" transform={`rotate(${angle} 24 24)`} />
           ))}
         </svg>
-        Full-stack Next.js
+        {brand}
       </Link>
       <nav aria-label={nav.label}>
-        <Link href="/tools">{nav.machines}</Link>
-        {user ? <Link href="/my">{nav.mine}</Link> : <Link href="/sign-in">{nav.signIn}</Link>}
+        {/* example:start */}
+        <Link href="/tools">{words.tools.nav}</Link>
+        {user && <Link href="/my">{words.mine.nav}</Link>}
+        {/* example:end */}
+        {user ? <Link href="/account">{nav.account}</Link> : <Link href="/sign-in">{nav.signIn}</Link>}
       </nav>
       {user && <SignOut label={nav.signOut} />}
       <WatchAccount />

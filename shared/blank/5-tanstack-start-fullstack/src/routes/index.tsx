@@ -16,8 +16,8 @@ function Home() {
     <section className="page section stack">
       <h1>{words.title}</h1>
       <p className="muted lead">{words.lead}</p>
-      <Link className="button main" to="/tools">
-        {words.see}
+      <Link className="button main" to="/sign-in">
+        {words.start}
       </Link>
     </section>
   );

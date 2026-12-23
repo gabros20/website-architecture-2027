@@ -162,10 +162,22 @@
       "for": "Public pages, accounts and your own data in one project: a booking site, a member area, a SaaS",
       "demo": [
         "src/features/demo",
+        "src/features/catalogue",
+        "src/features/reservations",
+        "src/words/studio.en.ts",
+        "src/words/studio.hu.ts",
         "src/styles/explain.css",
         "src/styles/race.css",
-        "tests/e2e/race.spec.ts"
+        "src/styles/studio.css",
+        "scripts/seed.ts",
+        "drizzle",
+        "public/photos",
+        "tests/e2e/race.spec.ts",
+        "tests/e2e/reserve.spec.ts",
+        "src/routes/tools",
+        "src/routes/_signed-in/my.tsx"
       ],
+      "demoPages": ["/tools"],
       "setup": "bun install",
       "check": "bun run check",
       "ci": "bun run ci",
@@ -194,10 +206,22 @@
       "for": "The same as the TanStack Start template, for teams and hosts that work with Next.js",
       "demo": [
         "src/features/demo",
+        "src/features/catalogue",
+        "src/features/reservations",
+        "src/words/studio.en.ts",
+        "src/words/studio.hu.ts",
         "src/styles/explain.css",
         "src/styles/race.css",
-        "tests/e2e/race.spec.ts"
+        "src/styles/studio.css",
+        "scripts/seed.ts",
+        "drizzle",
+        "public/photos",
+        "tests/e2e/race.spec.ts",
+        "tests/e2e/reserve.spec.ts",
+        "src/app/[lang]/tools",
+        "src/app/[lang]/my"
       ],
+      "demoPages": ["/tools"],
       "setup": "bun install",
       "check": "bun run check",
       "ci": "bun run ci",
@@ -266,7 +290,7 @@
     },
     "server": {
       "scripts/budget.ts": "scripts/budget.ts",
-      "data/machines.json": "src/server/tools.json"
+      "data/machines.json": "src/features/catalogue/tools.json"
     },
     "explain": {
       "explain.css": "src/styles/explain.css"
@@ -320,7 +344,18 @@
       "fullstack/src/lib/zod.ts": "src/lib/zod.ts",
       "fullstack/src/server/pglite.server.ts": "src/server/pglite.server.ts",
       "fullstack/src/server/schema.ts": "src/server/schema.ts",
-      "fullstack/src/server/seed.server.ts": "src/server/seed.server.ts"
+      "fullstack/src/server/columns.ts": "src/server/columns.ts",
+      "fullstack/src/server/migrations.test.ts": "src/server/migrations.test.ts",
+      "fullstack/src/features/account/tables.server.ts": "src/features/account/tables.server.ts",
+      "fullstack/src/features/catalogue/tables.server.ts": "src/features/catalogue/tables.server.ts",
+      "fullstack/src/features/catalogue/seed.server.ts": "src/features/catalogue/seed.server.ts",
+      "fullstack/src/features/reservations/tables.server.ts": "src/features/reservations/tables.server.ts",
+      "fullstack/src/features/catalogue/machine.ts": "src/features/catalogue/machine.ts",
+      "fullstack/tests/e2e/person.ts": "tests/e2e/person.ts",
+      "fullstack/src/words/account.en.ts": "src/words/account.en.ts",
+      "fullstack/src/words/account.hu.ts": "src/words/account.hu.ts",
+      "fullstack/src/words/studio.en.ts": "src/words/studio.en.ts",
+      "fullstack/src/words/studio.hu.ts": "src/words/studio.hu.ts"
     }
   }
 }

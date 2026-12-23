@@ -3,7 +3,7 @@ import { delocalize, localeOf, localize } from "./locales.ts";
 
 test.each([
   ["/", "/hu"],
-  ["/tools", "/hu/tools"],
+  ["/about", "/hu/about"],
 ])("%p is %p in Hungarian, and back", (path, hungarian) => {
   expect(localize(path, "hu")).toBe(hungarian);
   expect(localize(path, "en")).toBe(path);
@@ -12,11 +12,11 @@ test.each([
 
 test("the language comes before a query", () => {
   expect(localize("/?a=1", "hu")).toBe("/hu?a=1");
-  expect(localize("/sign-in?next=/hu/my", "hu")).toBe("/hu/sign-in?next=/hu/my");
+  expect(localize("/sign-in?next=/hu/account", "hu")).toBe("/hu/sign-in?next=/hu/account");
 });
 
 test("taking the prefix off never makes an address of another site", () => {
-  expect(delocalize("/hu/tools")).toBe("/tools");
+  expect(delocalize("/hu/about")).toBe("/about");
   expect(delocalize("/hu")).toBe("/");
   expect(delocalize("/hu//evil.example")).toBe("/evil.example");
 });

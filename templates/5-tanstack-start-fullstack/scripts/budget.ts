@@ -15,7 +15,7 @@ const { config } = (await Bun.file(join(root, "package.json")).json()) as {
   };
 };
 const { dist = "", server, limits } = config.budget;
-const port = String((config.port ?? 4400) + 100);
+const port = String(Number(process.env.PORT ?? config.port ?? 4400) + 100);
 const running = server
   ? Bun.spawn([process.execPath, "run", server], { cwd: root, env: { ...process.env, PORT: port }, stdout: "ignore" })
   : undefined;

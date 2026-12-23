@@ -12,6 +12,8 @@ export interface Template {
   shared?: string[];
   /** Paths of the demo content. bun run new --blank leaves them out and adds shared/blank/<id>/. */
   demo?: string[];
+  /** The addresses of the demo: they leave the list of pages that every check opens. */
+  demoPages?: string[];
   /** [accent, soft, on-accent] in light and dark, written into the DESIGN.md of the template. */
   accent?: Record<"light" | "dark", [string, string, string]>;
 }
@@ -39,7 +41,7 @@ export function changed(base: string | undefined, head = 'HEAD'): string[] {
 
 /** The templates a set of changed files can affect. */
 export function affected(files: string[]): Template[] {
-  return templates.filter((t) => files.some((f) => f.startsWith(`templates/${t.id}/`) || f.startsWith(`shared/blank/${t.id}/`)));
+  return templates.filter((t) => files.some((f) => f.startsWith(`templates/${t.id}/`) || f.startsWith(`shared/blank/${t.id}/`) || (f.startsWith('shared/blank/fullstack/') && t.shared?.includes('fullstack'))));
 }
 
 /** The template a name means: its id, or any part of it that fits only one template ("full-stack", "islands"). */

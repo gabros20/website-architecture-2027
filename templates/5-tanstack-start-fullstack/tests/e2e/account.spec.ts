@@ -1,0 +1,127 @@
+import { AxeBuilder } from "@axe-core/playwright";
+import { expect } from "@playwright/test";
+import { alert, open, signUp, test } from "./person.ts";
+
+test("somebody who signs up sees their own account", async ({ page, person }) => {
+  await page.goto("/account");
+  await expect(page).toHaveURL("/sign-in?next=%2Faccount");
+  await open(page, "/sign-in");
+  await signUp(page, person);
+  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  await expect(page).toHaveURL("/account");
+  await expect(page.getByRole("definition").filter({ hasText: person.email })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("signing out ends the session on the server too", async ({ page, person }) => {
+  await open(page, "/sign-in");
+  await signUp(page, person);
+  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  const cookies = await page.context().cookies();
+  expect(cookies.every((cookie) => cookie.httpOnly && cookie.sameSite === "Lax")).toBe(true);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await page.context().addCookies(cookies);
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/sign-in\?next=/);
+});
+
+test("signing out in one tab empties the others", async ({ page, person, context }) => {
+  await open(page, "/sign-in");
+  await signUp(page, person);
+  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  const other = await context.newPage();
+  await open(other, "/account");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(other).toHaveURL(/\/sign-in\?next=/);
+  await expect(other.getByRole("button", { name: "Sign out" })).toBeHidden();
+});
+
+test("a sign-out that fails says so and keeps the person signed in", async ({ page, person }) => {
+  await open(page, "/sign-in");
+  await signUp(page, person);
+  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  await page.route("**/api/auth/sign-out", (route) => route.abort());
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(alert(page)).toContainText("no connection");
+  await expect(page).toHaveURL("/account");
+  await page.unroute("**/api/auth/sign-out");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(alert(page)).toBeHidden();
+});
+
+test("a password never ends up in the address, also before the scripts have loaded", async ({ browser, baseURL }) => {
+  const page = await (await browser.newContext({ baseURL, javaScriptEnabled: false })).newPage();
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill("ada@example.com");
+  await page.getByLabel("Password").fill("correct horse battery");
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeDisabled();
+  await page.getByLabel("Password").press("Enter");
+  await expect(page.getByLabel("Email")).toHaveValue("ada@example.com");
+  expect(page.url()).toBe(`${baseURL}/sign-in`);
+});
+
+test("guessing a password stops after five tries", async ({ page, person }) => {
+  await open(page, "/sign-in");
+  await page.getByLabel("Email").fill(person.email);
+  await page.getByLabel("Password").fill("not the password");
+  const button = page.getByRole("button", { name: "Sign in" });
+  for (let i = 0; i < 6; i++) {
+    const answer = page.waitForResponse("**/api/auth/sign-in/email");
+    await button.click();
+    expect((await answer).status()).toBe(i < 5 ? 401 : 429);
+    await expect(button).toBeEnabled();
+  }
+  await expect(alert(page)).toContainText("Too many tries");
+});
+
+test("the server protects itself", async ({ request, page, person }) => {
+  const home = await request.get("/");
+  const policy = home.headers()["content-security-policy"];
+  expect(policy).toMatch(/script-src 'self' 'nonce-[^']+'/);
+  expect(policy).not.toBe((await request.get("/")).headers()["content-security-policy"]);
+  expect(home.headers()["x-content-type-options"]).toBe("nosniff");
+  // Every page can carry a name in its header, so no cache may keep one. Files and the sitemap may be kept.
+  expect(home.headers()["cache-control"]).toBe("private, no-store");
+  expect((await request.get("/sitemap.xml")).headers()["cache-control"]).toBe("public, max-age=3600");
+  expect((await request.get("/api/health")).status()).toBe(200);
+  expect((await request.get("/no-such-page")).status()).toBe(404);
+  expect((await request.get("/tools/no-such-tool")).status()).toBe(404); // example
+  expect((await request.get("/api/auth/no-such-call")).status()).toBe(404);
+
+  // A call to a server function from another site is refused.
+  let address = "";
+  page.on("request", (r) => {
+    if (r.url().includes("_serverFn")) address = r.url();
+  });
+  await open(page, "/sign-in");
+  await signUp(page, person);
+  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  const foreign = await request.get(address, {
+    headers: { origin: "https://evil.example", "sec-fetch-site": "cross-site" },
+  });
+  expect(foreign.status()).toBe(403);
+  const own = await page.request.get(address, { headers: { "sec-fetch-site": "same-origin" } });
+  expect(own.headers()["cache-control"]).toBe("private, no-store");
+});
+
+test("the login service's refusals are said in Hungarian", async ({ page, person }) => {
+  await open(page, "/hu/sign-in");
+  await page.getByLabel("E-mail-cím").fill(person.email);
+  await page.getByLabel("Jelszó").fill("not the password");
+  await page.getByRole("button", { name: "Belépés" }).click();
+  await expect(alert(page)).toHaveText("Nem jó az e-mail-cím vagy a jelszó.");
+});
+
+for (const next of ["//evil.example", "/hu//evil.example", "/\t/evil.example"])
+  test(`a login link to ${JSON.stringify(next)} stays on this site`, async ({ page, person }) => {
+    await open(page, `/hu/sign-in?next=${encodeURIComponent(next)}`);
+    await page.getByRole("button", { name: "Még nincs fiókom" }).click();
+    await page.getByLabel("Név").fill(person.name);
+    await page.getByLabel("E-mail-cím").fill(person.email);
+    await page.getByLabel("Jelszó").fill(person.password);
+    await page.getByRole("button", { name: "Fiók létrehozása" }).click();
+    await expect(page.getByRole("button", { name: "Kilépés" })).toBeVisible();
+    await expect(page).toHaveURL("/hu/account");
+  });

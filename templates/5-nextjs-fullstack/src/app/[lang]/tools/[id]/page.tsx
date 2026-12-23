@@ -5,7 +5,8 @@ import { daysOf, today } from "../../../../features/reservations/reservation.ts"
 import { ReserveForm } from "../../../../features/reservations/ReserveForm.tsx";
 import { Link } from "../../../../lib/Link.tsx";
 import { seo } from "../../../../lib/seo.ts";
-import { getLocale, getWords, machine, money } from "../../../../words/index.ts";
+import { machine } from "../../../../features/catalogue/machine.ts";
+import { getLocale, getWords, money } from "../../../../words/index.ts";
 import { localize } from "../../../../words/locales.ts";
 
 type Props = PageProps<"/[lang]/tools/[id]">;

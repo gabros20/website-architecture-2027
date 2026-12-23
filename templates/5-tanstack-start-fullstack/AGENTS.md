@@ -7,8 +7,10 @@ Public pages, accounts and a database in one project. The server renders each pa
 | Path | What it is |
 | --- | --- |
 | `src/routes/` | One file per address (TanStack Start). `routes/api/` answers with data instead of a page |
-| `src/features/<name>/` | One feature: `functions.ts` (what the browser may call), `store.server.ts` (its queries, with the columns a visitor may see), logic with tests, components |
-| `src/routes/index.tsx`, `src/features/demo/`, `styles/explain.css`, `styles/race.css` | The page that explains this template, with a live booking race. A project made with `--blank` starts without it |
+| `src/routes/_signed-in/` | The pages that need an account. `route.tsx` guards them all, the folder is not part of the address |
+| `src/features/<name>/` | One feature: `tables.server.ts` (its tables), `store.server.ts` (its queries, with the columns a visitor may see), `functions.ts` (what the browser may call), logic with tests, components |
+| `src/lib/brand.ts` | The name of the product |
+| `src/routes/index.tsx`, `src/features/demo/`, `styles/explain.css`, `styles/race.css` | The page that explains this template, with a live booking race. A project made with `--blank` starts without it | <!-- example -->
 | `src/words/` | Every sentence a visitor reads, one file per language. `home.*.ts` is the front page. See Languages |
 | `src/server/` | Database, schema, login and settings. Never reaches the browser |
 | `src/start.ts` | Runs around every request: security and caching headers, the cross-site check, logging and hiding internal errors |
@@ -18,12 +20,22 @@ Public pages, accounts and a database in one project. The server renders each pa
 | `tests/e2e/` | Browser tests against the built server. `pages.spec.ts` checks every page in `config.pages` |
 | `DESIGN.md` | Every design value. See the `brand` skill |
 
+The print studio is the example. Its files are `features/catalogue`, `features/reservations`, `features/demo`, the tools and `my` pages, `words/studio.*.ts` and three stylesheets. Lines in other files that belong to it end with `example`. A project made with `--blank` has none of it. <!-- example -->
+
+## Add a feature
+
+1. `features/<name>/tables.server.ts`, and a line for it in `server/schema.ts`. `bun run db:generate` writes the migration. Read it.
+2. `store.server.ts` with its queries, each one with the `Db` as its first argument, and a test beside it on `openPglite("memory")`.
+3. `functions.ts`: one server function per thing the browser may do, with `.validator()` and `[signedIn]`.
+4. A route. Private pages go into `routes/_signed-in/`. A public one goes into `sitemap[.]xml.ts` and `config.pages`, where every check finds it.
+5. Its words in every language, and a browser test for the one path that must never break.
+
 ## Rules
 
 1. **Every server function is a public address.** Anyone can call it with anything. Give it `.validator(schema)`, and `.middleware([signedIn])` when it needs an account.
 2. **A query for one person filters by that person's id**, in the query itself. A guard in `beforeLoad` only decides what to show. Pages are never cached; a page that is the same for everyone sets its own `Cache-Control`.
 3. **Files that touch the database or a secret end in `.server.ts`.** The build stops when the browser would load one.
-4. **Let the database keep the promise.** A rule that must hold when two people click at once is a key or a constraint, not an `if`. See `bookedDays`.
+4. **Let the database keep the promise.** A rule that must hold when two people click at once is a key or a constraint, not an `if`.
 5. **`throw new Expected("code")` for problems a visitor can fix**, and add the sentence for that code to `problems` in every words file. Any other error is logged, and the visitor sees a general sentence. Zod messages are codes too.
 6. **A route loads its data in `loader`.** After a change call `router.invalidate()`. Add TanStack Query when something has to refresh by itself.
 7. **Write the test first and see it fail.** Logic gets a unit test, queries a test on the in-memory Postgres, behaviour a browser test.
@@ -34,11 +46,11 @@ Public pages, accounts and a database in one project. The server renders each pa
 
 ## Languages
 
-English has no prefix, Hungarian is under `/hu/`, with the same paths. The routes know only `/tools`: the `rewrite` option in `router.tsx` takes the prefix off and puts it back, so write links as usual. A page has one language, and the switch in the header loads the other one.
+English has no prefix, Hungarian is under `/hu/`, with the same paths. The routes know only `/about`: the `rewrite` option in `router.tsx` takes the prefix off and puts it back, so write links as usual. A page has one language, and the switch in the header loads the other one.
 
 - **Words:** `useWords()` in a component, `match.context.words` in `head`. `en.ts` sets the shape, so a key missing elsewhere fails `check`. Only the Hungarian visitor downloads `hu.ts`.
 - **Errors:** the server and Better Auth send codes, `problem()` turns them into sentences. An unknown code gets the general one.
-- **Sample machines:** the database is English. `machines` in `hu.ts` translates them by id and falls back to the database.
+- **Sample machines:** the database is English. `machines` in `hu.ts` translates them by id and falls back to the database. <!-- example -->
 - **Add a language:** write `xx.ts` and `home.xx.ts`, add it to `others` and `names` in `words/index.ts`, draw `public/share.xx.png`, add it to `saved` in `routes/index.tsx`, and add its pages to `config.pages`.
 - **Remove one:** undo the same places. With only English the switch disappears by itself. Delete `tests/e2e/languages.spec.ts` and the Hungarian tests.
 - **Share picture:** `bun run share` writes `public/share.png`. For another language run it with that headline, rename the result to `share.xx.png` and run it again for English.
@@ -51,9 +63,9 @@ English has no prefix, Hungarian is under `/hu/`, with the same paths. The route
 | `bun run check` | After every edit: types, lint, format, unit and database tests, generated files |
 | `bun run ci` | Before a push: check, build, weight limits, browser tests |
 | `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
-| `bun run db:generate` | After changing `src/server/schema.ts`. Read the SQL it writes |
+| `bun run db:generate` | After changing a table. Read the SQL it writes |
 | `bun run db:migrate` | Updates the database in `DATABASE_URL`. Every deployment runs it |
-| `bun run db:seed` | Puts the sample machines into it. Once, by hand, if you want them |
+| `bun run db:seed` | Puts the sample machines into it. Once, by hand, if you want them | <!-- example -->
 | `bun run format`, `share`, `generate` | Formatting, the share image, the tokens |
 
 ## Hosts
@@ -72,7 +84,7 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 | --- | --- | --- |
 | Postgres host (Neon, Supabase, RDS, your own) | `DATABASE_URL` | All code |
 | Drizzle → Kysely, Prisma, SQL | `store.server.ts` files, `server/schema.ts`, `server/db.server.ts`, `drizzle/`, both `db:` scripts, the adapter in `auth.server.ts` | Server functions, routes, components, the tests' cases |
-| Better Auth → Clerk, WorkOS, Supabase Auth | `server/auth.server.ts`, `routes/api/auth/`, `features/account/` (`user.server.ts` answers who is asking). Move the accounts, and the key from reservations to them | `signedIn` and everything that uses it |
+| Better Auth → Clerk, WorkOS, Supabase Auth | `server/auth.server.ts`, `routes/api/auth/`, `features/account/` (`user.server.ts` answers who is asking). Move the accounts | `signedIn` and everything that uses it |
 | Server functions → a public API, also for a phone app | Add a file in `routes/api/`. Check the user with `currentUser()`, the input with the same schema, and call the same `store.server.ts` | Both can exist side by side |
 | Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check its scripts and styles against the policy in `start.ts` | Data, routes, logic |
 | Loader → TanStack Query | Only for data that refreshes by itself. One client per router, never one per server | Loaders of the other pages |

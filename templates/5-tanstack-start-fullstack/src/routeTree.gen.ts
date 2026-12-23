@@ -10,10 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as MyRouteImport } from './routes/my'
+import { Route as SignedInRouteRouteImport } from './routes/_signed-in/route'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SignedInAccountRouteImport } from './routes/_signed-in/account'
+import { Route as SignedInMyRouteImport } from './routes/_signed-in/my'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ToolsIndexRouteImport } from './routes/tools/index'
 import { Route as ToolsIdRouteImport } from './routes/tools/$id'
@@ -24,9 +26,8 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MyRoute = MyRouteImport.update({
-  id: '/my',
-  path: '/my',
+const SignedInRouteRoute = SignedInRouteRouteImport.update({
+  id: '/_signed-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -43,6 +44,16 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
+} as any)
+const SignedInAccountRoute = SignedInAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => SignedInRouteRoute,
+} as any)
+const SignedInMyRoute = SignedInMyRouteImport.update({
+  id: '/my',
+  path: '/my',
+  getParentRoute: () => SignedInRouteRoute,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
@@ -67,10 +78,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/my': typeof MyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/account': typeof SignedInAccountRoute
+  '/my': typeof SignedInMyRoute
   '/api/health': typeof ApiHealthRoute
   '/tools/$id': typeof ToolsIdRoute
   '/tools/': typeof ToolsIndexRoute
@@ -78,10 +90,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/my': typeof MyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/account': typeof SignedInAccountRoute
+  '/my': typeof SignedInMyRoute
   '/api/health': typeof ApiHealthRoute
   '/tools/$id': typeof ToolsIdRoute
   '/tools': typeof ToolsIndexRoute
@@ -90,10 +103,12 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/my': typeof MyRoute
+  '/_signed-in': typeof SignedInRouteRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/_signed-in/account': typeof SignedInAccountRoute
+  '/_signed-in/my': typeof SignedInMyRoute
   '/api/health': typeof ApiHealthRoute
   '/tools/$id': typeof ToolsIdRoute
   '/tools/': typeof ToolsIndexRoute
@@ -103,10 +118,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/my'
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
+    | '/account'
+    | '/my'
     | '/api/health'
     | '/tools/$id'
     | '/tools/'
@@ -114,10 +130,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/my'
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
+    | '/account'
+    | '/my'
     | '/api/health'
     | '/tools/$id'
     | '/tools'
@@ -125,10 +142,12 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/my'
+    | '/_signed-in'
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
+    | '/_signed-in/account'
+    | '/_signed-in/my'
     | '/api/health'
     | '/tools/$id'
     | '/tools/'
@@ -137,7 +156,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  MyRoute: typeof MyRoute
+  SignedInRouteRoute: typeof SignedInRouteRouteWithChildren
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SignInRoute: typeof SignInRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -156,11 +175,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/my': {
-      id: '/my'
-      path: '/my'
-      fullPath: '/my'
-      preLoaderRoute: typeof MyRouteImport
+    '/_signed-in': {
+      id: '/_signed-in'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SignedInRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -183,6 +202,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_signed-in/account': {
+      id: '/_signed-in/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof SignedInAccountRouteImport
+      parentRoute: typeof SignedInRouteRoute
+    }
+    '/_signed-in/my': {
+      id: '/_signed-in/my'
+      path: '/my'
+      fullPath: '/my'
+      preLoaderRoute: typeof SignedInMyRouteImport
+      parentRoute: typeof SignedInRouteRoute
     }
     '/api/health': {
       id: '/api/health'
@@ -215,9 +248,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface SignedInRouteRouteChildren {
+  SignedInAccountRoute: typeof SignedInAccountRoute
+  SignedInMyRoute: typeof SignedInMyRoute
+}
+
+const SignedInRouteRouteChildren: SignedInRouteRouteChildren = {
+  SignedInAccountRoute: SignedInAccountRoute,
+  SignedInMyRoute: SignedInMyRoute,
+}
+
+const SignedInRouteRouteWithChildren = SignedInRouteRoute._addFileChildren(
+  SignedInRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  MyRoute: MyRoute,
+  SignedInRouteRoute: SignedInRouteRouteWithChildren,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SignInRoute: SignInRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

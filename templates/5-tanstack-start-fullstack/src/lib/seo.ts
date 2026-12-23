@@ -1,5 +1,6 @@
 import { locales, localize } from "../words/index.ts";
 import type { Context } from "../router.tsx";
+import { brand } from "./brand.ts";
 
 interface Page {
   /** From head({ matches }): the root route knows the public address. */
@@ -12,8 +13,13 @@ interface Page {
   description: string;
 }
 
+/** "Sign in | Name of the product". */
+export const titled = (title: string) => `${title} | ${brand}`;
+
 /** The title, description, canonical link, other languages and share tags of one public page. */
-export function seo({ matches, match, path, title, description }: Page) {
+export function seo({ matches, match, path, title: own, description }: Page) {
+  // The front page says the whole title itself.
+  const title = path === "/" ? own : titled(own);
   const site = (matches[0]?.loaderData as { site: string } | undefined)?.site ?? "";
   const { locale, words } = match.context;
   const url = site + localize(path, locale);

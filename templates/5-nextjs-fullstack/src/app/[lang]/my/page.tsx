@@ -1,21 +1,14 @@
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getUser } from "../../../features/account/user.server.ts";
+import { privately, visitor } from "../../../features/account/page.server.ts";
 import { MyReservations } from "../../../features/reservations/MyReservations.tsx";
 import { myReservations } from "../../../features/reservations/read.server.ts";
 import { Link } from "../../../lib/Link.tsx";
-import { getLocale, getWords } from "../../../words/index.ts";
-import { localize } from "../../../words/locales.ts";
+import { getWords } from "../../../words/index.ts";
 
-export const generateMetadata = async (): Promise<Metadata> => ({
-  title: (await getWords()).mine.title,
-  robots: "noindex",
-});
+export const generateMetadata = async () => privately((await getWords()).mine.title);
 
 export default async function My() {
-  const [user, locale, words] = await Promise.all([getUser(), getLocale(), getWords()]);
-  // Only shows the way to the login. myReservations() and every action check again.
-  if (!user) redirect(localize(`/sign-in?next=${encodeURIComponent(localize("/my", locale))}`, locale));
+  await visitor("/my");
+  const words = await getWords();
   const t = words.mine;
   const date = new Intl.DateTimeFormat(words.intl, { dateStyle: "medium", timeZone: "UTC" });
   const rows = (await myReservations()).map(({ id, toolId, tool, from, days }) => ({

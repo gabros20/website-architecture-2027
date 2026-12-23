@@ -112,3 +112,6 @@ export const home = {
     index: "https://website-architecture-2027.vercel.app",
   },
 };
+
+export const footer =
+  "The print studio is only sample content. Put your own words, data and design tokens in its place.";

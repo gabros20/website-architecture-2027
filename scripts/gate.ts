@@ -27,7 +27,7 @@ if (copy) {
   process.env.KIT_PORT ??= '4498';
 }
 
-if (!(await run('repo check', 'bun scripts/check.ts', at))) process.exit(1);
+if (!(await run('repo check', 'bun scripts/check.ts && bun test scripts', at))) process.exit(1);
 console.log(todo.length ? `templates to test: ${todo.map((t) => t.id).join(', ')}` : 'no template changed');
 
 // Packages come from the working copy when it has the same lockfile, as copy-on-write clones. Otherwise from the lockfile.
@@ -41,13 +41,15 @@ async function packages(t: (typeof todo)[number]): Promise<boolean> {
 }
 if (!(await Promise.all(todo.map(packages))).every(Boolean)) process.exit(1);
 
-/** A project made with --blank has to pass its check and build too. No servers, so nothing fights over a port. */
+/** A project made with --blank has to pass everything too, in a real browser. It gets ports of its own. */
 async function blank(t: (typeof todo)[number]): Promise<boolean> {
   if (!t.demo) return true;
   const to = join(tmpdir(), `blank-${t.id}-${process.pid}`);
-  const build = readFileSync(join(at, 'templates', t.id, 'package.json'), 'utf8').includes('"build":') ? ' && bun run build' : '';
+  const { config } = JSON.parse(readFileSync(join(at, 'templates', t.id, 'package.json'), 'utf8')) as { config?: { port?: number } };
+  // The heavy template measures speed, which nothing may run beside.
+  const test = t.alone ? `${t.check} && pnpm build` : `PORT=${(config?.port ?? 4400) + 1000} ${t.ci}`;
   try {
-    return await run(`${t.id} --blank`, `bun scripts/new.ts ${t.id} ${to} --blank && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && bun run check${build}`, at);
+    return await run(`${t.id} --blank`, `bun scripts/new.ts ${t.id} ${to} --blank && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && ${test}`, at);
   } finally {
     rmSync(to, { recursive: true, force: true });
   }

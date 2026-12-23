@@ -2,7 +2,7 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "../src/server/schema.ts";
-import { seed } from "../src/server/seed.server.ts";
+import { seed } from "../src/features/catalogue/seed.server.ts";
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("Set DATABASE_URL. The development database has the sample machines already.");

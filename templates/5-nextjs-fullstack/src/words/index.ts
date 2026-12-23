@@ -21,12 +21,6 @@ export async function getLocale(): Promise<Locale> {
 /** The words of this page's language. Works in pages, layouts, metadata and Server Components, not in actions. */
 export const getWords = async () => all[await getLocale()];
 
-/** A sample machine in the page's language. A machine of your own shows what the database says. */
-export const machine = <T extends { id: string; name: string; note: string }>(words: Words, tool: T): T => ({
-  ...tool,
-  ...words.machines[tool.id],
-});
-
 const inEuros = (language: string) =>
   new Intl.NumberFormat(language, {
     style: "currency",

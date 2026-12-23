@@ -19,9 +19,9 @@ export const loadWords = async (locale: Locale): Promise<Words> => (locale === "
 const prefix = new RegExp(`^/(${Object.keys(others).join("|")})(?=/|$)/*`);
 
 export const localeOf = (pathname: string) => (prefix.exec(pathname)?.[1] ?? "en") as Locale;
-/** "/hu/tools" → "/tools": the address the routes know. It never returns "//…", which would be another site. */
+/** "/hu/about" → "/about": the address the routes know. It never returns "//…", which would be another site. */
 export const delocalize = (pathname: string) => pathname.replace(prefix, "/");
-/** "/tools" → "/hu/tools". */
+/** "/about" → "/hu/about". */
 export const localize = (path: string, locale: Locale) => (locale === "en" ? path : `/${locale}${path}`);
 
 /** The words of the page's language. */
@@ -32,12 +32,6 @@ export const problem = (words: Words, code: unknown): string => {
   const key = code instanceof Error ? code.message : String(code);
   return Object.hasOwn(words.problems, key) ? words.problems[key as Problem] : words.problems.failed;
 };
-
-/** A sample machine in the page's language. A machine of your own shows what the database says. */
-export const machine = <T extends { id: string; name: string; note: string }>(words: Words, tool: T): T => ({
-  ...tool,
-  ...words.machines[tool.id],
-});
 
 const inEuros = (language: string) =>
   new Intl.NumberFormat(language, {

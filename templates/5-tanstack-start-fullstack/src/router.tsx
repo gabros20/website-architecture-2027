@@ -26,7 +26,7 @@ export async function getRouter() {
     routeTree,
     ssr: ssr(),
     context: { locale, words: await loadWords(locale) } satisfies Context,
-    // The routes know "/tools". The browser shows "/hu/tools", and every Link keeps the language by itself.
+    // The routes know "/about". The browser shows "/hu/about", and every Link keeps the language by itself.
     rewrite: {
       input: ({ url }) => {
         url.pathname = delocalize(url.pathname);

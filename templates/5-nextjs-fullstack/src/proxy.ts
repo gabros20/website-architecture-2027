@@ -28,7 +28,7 @@ export function proxy(request: NextRequest) {
   const headers = new Headers(request.headers);
   headers.set("Content-Security-Policy", policy);
 
-  // The pages live in app/[lang]. "/tools" is English and "/hu/tools" Hungarian; "/en/tools" is not an address.
+  // The pages live in app/[lang]. "/about" is English and "/hu/about" Hungarian; "/en/about" is not an address.
   const url = request.nextUrl.clone();
   url.pathname = `/${localeOf(url.pathname)}${delocalize(url.pathname)}`;
   const response = NextResponse.rewrite(url, { request: { headers } });

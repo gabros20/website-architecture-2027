@@ -3,5 +3,7 @@ export const home = {
   title: "Your new project",
   description: "One sentence about what this site is for and who it's for. Search engines show it.",
   lead: "Tell your visitors in one sentence what they can do here.",
-  see: "See the machines",
+  start: "Create your account",
 };
+
+export const footer = "Your name, your terms and your privacy page go here.";

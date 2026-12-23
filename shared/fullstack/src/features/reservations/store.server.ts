@@ -1,8 +1,10 @@
 import { and, asc, count, eq, gte, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
-import { bookedDays, reservations, tools, user } from "../../server/schema.ts";
+import { user } from "../account/tables.server.ts";
+import { tools } from "../catalogue/tables.server.ts";
 import { daysOf, MOST_AT_ONCE, type NewReservation, today } from "./reservation.ts";
+import { bookedDays, reservations } from "./tables.server.ts";
 
 const notOverOn = (day: string) => sql`${reservations.from} + ${reservations.days} > ${day}::date`;
 

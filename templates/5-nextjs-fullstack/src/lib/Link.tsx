@@ -6,7 +6,7 @@ import type { ComponentProps } from "react";
 import { useLanguage } from "../words/client.tsx";
 import { delocalize, localize } from "../words/locales.ts";
 
-/** A link inside the site. Write href="/tools": it keeps the page's language, and knows when its page is open. */
+/** A link inside the site. Write href="/about": it keeps the page's language, and knows when its page is open. */
 export function Link({
   href,
   className = "",

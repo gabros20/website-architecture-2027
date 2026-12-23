@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { listTools } from "../../features/catalogue/functions.ts";
 import { seo } from "../../lib/seo.ts";
-import { machine, money, useWords } from "../../words/index.ts";
+import { machine } from "../../features/catalogue/machine.ts";
+import { money, useWords } from "../../words/index.ts";
 
 export const Route = createFileRoute("/tools/")({
   loader: () => listTools(),

@@ -18,11 +18,11 @@ test.each([
 ])("%p is not a page to continue to", (next) => expect(NextPage.parse({ next })).toEqual({ next: undefined }));
 
 test("a page on this site is", () => {
-  expect(NextPage.parse({ next: "/tools/cylinder-press?x=1" })).toEqual({ next: "/tools/cylinder-press?x=1" });
+  expect(NextPage.parse({ next: "/account?x=1" })).toEqual({ next: "/account?x=1" });
 });
 
 test("a page in another language is too", () => {
-  expect(NextPage.parse({ next: "/hu/tools" })).toEqual({ next: "/hu/tools" });
+  expect(NextPage.parse({ next: "/hu/account" })).toEqual({ next: "/hu/account" });
 });
 
 test("a short password is refused", () => {

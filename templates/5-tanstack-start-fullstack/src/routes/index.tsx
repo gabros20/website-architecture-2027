@@ -5,7 +5,8 @@ import { Figures } from "../features/demo/Figures.tsx";
 import { explain } from "../features/demo/functions.ts";
 import { Race } from "../features/demo/Race.tsx";
 import { seo } from "../lib/seo.ts";
-import { machine, money, useWords } from "../words/index.ts";
+import { machine } from "../features/catalogue/machine.ts";
+import { money, useWords } from "../words/index.ts";
 
 // This page explains the template. A project of your own replaces it. AGENTS.md says how.
 export const Route = createFileRoute("/")({
@@ -24,7 +25,7 @@ const steps = [
   { code: "rules", file: "features/reservations/reservation.ts" },
   { code: "call", file: "features/reservations/functions.ts" },
   { code: "store", file: "features/reservations/store.server.ts" },
-  { code: "key", file: "server/schema.ts" },
+  { code: "key", file: "features/reservations/tables.server.ts" },
 ] as const;
 
 // The repository checks these three figures against bench/nextjs-fullstack/results.json, so they stay here.

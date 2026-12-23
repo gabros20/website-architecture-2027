@@ -1,19 +1,20 @@
 // Every public page exists in both languages, and the Hungarian one has no English left on it.
 import { expect, test } from "@playwright/test";
-import machines from "../../src/server/tools.json" with { type: "json" };
+import machines from "../../src/features/catalogue/tools.json" with { type: "json" }; // example
 import { en } from "../../src/words/en.ts";
 import { hu } from "../../src/words/hu.ts";
 
-const paths = ["/", "/tools", "/tools/platen-press", "/sign-in", "/no-such-page"];
+const paths = ["/", "/sign-in", "/no-such-page"];
+paths.push("/tools", "/tools/platen-press"); // example
 const hungarian = (path: string) => (path === "/" ? "/hu" : `/hu${path}`);
 
 const strings = (value: unknown): string[] =>
   typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(strings) : [];
-/** The English sentences: more than one word, and not the same in Hungarian. Plus what the database holds. */
+/** The English sentences: more than one word, and not the same in Hungarian. */
 const same = new Set(strings(hu));
-const english = [...strings(en), ...machines.flatMap((m) => [m.name, m.note])].filter(
-  (text) => text.includes(" ") && !same.has(text),
-);
+const sentences = strings(en);
+sentences.push(...machines.flatMap((m) => [m.name, m.note])); // example
+const english = sentences.filter((text) => text.includes(" ") && !same.has(text));
 
 for (const path of paths)
   test(`${path} opens in both languages, and the switch leads there and back`, async ({ page }) => {
@@ -42,28 +43,29 @@ for (const path of paths)
   });
 
 test("a page names itself and its other language to search engines", async ({ page, baseURL }) => {
-  await page.goto("/hu/tools");
+  await page.goto("/hu/sign-in");
   const href = (selector: string) => page.locator(`head link${selector}`).getAttribute("href");
-  expect(await href('[rel="canonical"]')).toBe(`${baseURL}/hu/tools`);
-  expect(await href('[hreflang="en"]')).toBe(`${baseURL}/tools`);
-  expect(await href('[hreflang="hu"]')).toBe(`${baseURL}/hu/tools`);
-  expect(await href('[hreflang="x-default"]')).toBe(`${baseURL}/tools`);
+  expect(await href('[rel="canonical"]')).toBe(`${baseURL}/hu/sign-in`);
+  expect(await href('[hreflang="en"]')).toBe(`${baseURL}/sign-in`);
+  expect(await href('[hreflang="hu"]')).toBe(`${baseURL}/hu/sign-in`);
+  expect(await href('[hreflang="x-default"]')).toBe(`${baseURL}/sign-in`);
 });
 
 test("the sitemap lists both languages", async ({ request }) => {
   const map = await (await request.get("/sitemap.xml")).text();
-  expect(map).toContain("/tools/platen-press</loc>");
-  expect(map).toContain("/hu/tools/platen-press</loc>");
+  expect(map).toContain("/hu</loc>");
+  expect(map).toContain("/tools/platen-press</loc>"); // example
+  expect(map).toContain("/hu/tools/platen-press</loc>"); // example
 });
 
 test("links stay in the page's language, and /hu has one address", async ({ page, request }) => {
   await page.goto("/hu/");
   await expect(page).toHaveURL("/hu");
-  await page.getByRole("navigation").getByRole("link", { name: "Gépek" }).click();
-  await expect(page).toHaveURL("/hu/tools");
+  await page.getByRole("navigation").getByRole("link", { name: "Belépés" }).click();
+  await expect(page).toHaveURL("/hu/sign-in");
   expect((await request.get("/hu/no-such-page")).status()).toBe(404);
   // The folder is called [lang], but English has no prefix: one page, one address.
-  expect((await request.get("/en/tools")).status()).toBe(404);
+  expect((await request.get("/en/sign-in")).status()).toBe(404);
 });
 
 test("the header fits a narrow phone in both languages", async ({ page }) => {

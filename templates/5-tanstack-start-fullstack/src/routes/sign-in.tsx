@@ -10,17 +10,17 @@ import { problem, useWords } from "../words/index.ts";
 export const Route = createFileRoute("/sign-in")({
   validateSearch: NextPage,
   head: ({ matches, match }) => {
-    const { title, description } = match.context.words.account;
+    const { title, description } = match.context.words.signIn;
     return seo({ matches, match, path: "/sign-in", title, description });
   },
   component: SignIn,
 });
 
 function SignIn() {
-  const { next = "/my" } = Route.useSearch();
+  const { next = "/account" } = Route.useSearch();
   const router = useRouter();
   const words = useWords();
-  const t = words.account;
+  const t = words.signIn;
   const ready = useReady();
   const [isNew, setIsNew] = useState(false);
   const [wrong, setWrong] = useState<Partial<Record<"name" | "email" | "password", string[]>>>({});

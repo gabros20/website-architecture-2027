@@ -1,70 +1,24 @@
 // Every English sentence of the app. The other languages must have the same keys: `check` fails otherwise.
-// The words of the front page are in home.en.ts.
-import { home } from "./home.en.ts";
+// The words of the front page are in home.en.ts, of signing in and the account in account.en.ts.
+import { account, signIn } from "./account.en.ts";
+import { footer, home } from "./home.en.ts";
+import { studio, studioProblems } from "./studio.en.ts"; // example
 
 export const en = {
   intl: "en-GB",
   home,
+  footer,
+  signIn,
+  account,
+  ...studio, // example
   skip: "Skip to the content",
-  nav: { label: "Main", machines: "Machines", mine: "My reservations", signIn: "Sign in", signOut: "Sign out" },
-  footer: "The print studio is only sample content. Put your own words, data and design tokens in its place.",
+  nav: { label: "Main", account: "Account", signIn: "Sign in", signOut: "Sign out" },
   missing: {
-    title: "Nothing on this shelf",
+    title: "Nothing here",
     text: "Either the page has moved or there's a typo in the address.",
     back: "Back to the start",
   },
   broken: { title: "This page didn't load", again: "Try again" },
-  tools: {
-    title: "Machines you can book | Full-stack Next.js",
-    description:
-      "A small print studio lends six machines by the day. See which days are free, pick yours and book online.",
-    heading: "Book a machine by the day",
-    lead: "Pick a machine and your days, then collect it at the studio.",
-  },
-  tool: {
-    title: (name: string) => `${name}, by the day | Full-stack Next.js`,
-    description: (note: string, price: string, deposit: string) => `${note} ${price} a day, ${deposit} deposit.`,
-    price: "Price",
-    perDay: (price: string) => `${price} a day`,
-    deposit: "Deposit",
-    weight: "Weight",
-    next: "The next two weeks",
-    taken: "taken",
-    free: "free",
-    needAccount: "You'll need an account, so we know who has the machine.",
-    signIn: "Sign in to reserve",
-  },
-  form: {
-    heading: "Reserve it",
-    from: "Collect on",
-    days: "Days",
-    done: "Reserved. You'll find it on your list.",
-    send: "Reserve",
-  },
-  account: {
-    title: "Sign in | Full-stack Next.js",
-    description: "Sign in or create an account, then book a machine at the print studio.",
-    signIn: "Sign in",
-    create: "Create an account",
-    name: "Name",
-    email: "Email",
-    password: "Password",
-    send: "Create account",
-    haveOne: "I have an account",
-    isNew: "I'm new here",
-  },
-  mine: {
-    title: "My reservations | Full-stack Next.js",
-    heading: "My reservations",
-    empty: "Nothing reserved yet",
-    see: "See the machines",
-    table: "Reservations",
-    machine: "Machine",
-    from: "Collect on",
-    days: "Days",
-    action: "Action",
-    cancel: "Cancel",
-  },
   /** By code: the server and the login service send codes or their own English, never what a visitor reads. */
   problems: {
     failed: "That didn't work. Try again in a moment.",
@@ -72,25 +26,14 @@ export const en = {
     offline: "There's no connection. Check your network and try again.",
     tooMany: "Too many tries. Wait a minute, then try again.",
     signInFirst: "Sign in first.",
-    daysTaken: "One of these days is taken. Pick others.",
-    tooManyBookings: "You can have 10 bookings at a time. Cancel one to make room.",
-    gone: "This reservation is already gone.",
     email: "This address looks incomplete. It should look like ada@example.com",
     password: "Use at least 10 characters.",
     name: "Write your name.",
-    date: "Pick the day you want to collect it.",
-    past: "That day has passed. Pick today or later.",
-    tooFar: "You can book at most a year ahead.",
-    days: "Write a number of days.",
-    wholeDays: "Only whole days, please.",
-    minDays: "Book at least one day.",
-    maxDays: "You can book 14 days at most.",
     INVALID_EMAIL_OR_PASSWORD: "The email or the password isn't right.",
     INVALID_EMAIL: "That email address isn't valid.",
     USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "This email already has an account. Sign in or use another address.",
     PASSWORD_TOO_SHORT: "That password is too short.",
     PASSWORD_TOO_LONG: "That password is too long.",
+    ...studioProblems, // example
   },
-  /** Translations of the sample machines, by id. English is what the database holds. */
-  machines: {} as Partial<Record<string, { name: string; note: string }>>,
 };

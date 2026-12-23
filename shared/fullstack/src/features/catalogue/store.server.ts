@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
-import { tools } from "../../server/schema.ts";
+import { tools } from "./tables.server.ts";
 
 /** What visitors may see of a machine. A new column, such as what it cost, stays here until it is on this list. */
 const card = {

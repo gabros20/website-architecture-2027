@@ -6,7 +6,8 @@ import { Race } from "../../features/demo/Race.tsx";
 import { explain } from "../../features/demo/read.server.ts";
 import { Link } from "../../lib/Link.tsx";
 import { seo } from "../../lib/seo.ts";
-import { getLocale, getWords, machine, money } from "../../words/index.ts";
+import { machine } from "../../features/catalogue/machine.ts";
+import { getLocale, getWords, money } from "../../words/index.ts";
 
 // This page explains the template. A project of your own replaces it. AGENTS.md says how.
 export async function generateMetadata() {
@@ -18,7 +19,7 @@ const steps = [
   { code: "read", file: "features/reservations/read.server.ts" },
   { code: "call", file: "features/reservations/actions.ts" },
   { code: "store", file: "features/reservations/store.server.ts" },
-  { code: "key", file: "server/schema.ts" },
+  { code: "key", file: "features/reservations/tables.server.ts" },
 ] as const;
 
 // The repository checks these three figures against bench/nextjs-fullstack/results.json, so they stay here.

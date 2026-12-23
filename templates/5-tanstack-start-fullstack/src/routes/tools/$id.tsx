@@ -3,7 +3,8 @@ import { getTool } from "../../features/catalogue/functions.ts";
 import { daysOf, today } from "../../features/reservations/reservation.ts";
 import { ReserveForm } from "../../features/reservations/ReserveForm.tsx";
 import { seo } from "../../lib/seo.ts";
-import { machine, money, useWords } from "../../words/index.ts";
+import { machine } from "../../features/catalogue/machine.ts";
+import { money, useWords } from "../../words/index.ts";
 
 export const Route = createFileRoute("/tools/$id")({
   loader: ({ params }) => getTool({ data: { id: params.id } }),

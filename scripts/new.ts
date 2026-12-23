@@ -1,6 +1,7 @@
 // bun run new <template> <folder> [--blank]: copies a template's tracked files into a new folder and starts its git history.
 // The copy records where it came from in template.json, so a later version can be compared with it.
-// --blank leaves out the page that explains the template and its showcase, and starts with an empty first page.
+// --blank leaves out the example: its files (`demo` in templates.json), its addresses, and what is marked `example` inside
+// other files. An empty first page comes from shared/blank/.
 import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { named, root, templates } from './lib.ts';
@@ -28,8 +29,9 @@ for (const f of files) {
   Bun.spawnSync(['cp', '-P', src, to]);
 }
 if (blank) {
-  const over = join(root, 'shared/blank', t.id);
-  for (const f of new Bun.Glob('**/*').scanSync({ cwd: over, dot: true })) {
+  // Both full-stack templates start with the same words and the same first migration.
+  const layers = [...(t.shared?.includes('fullstack') ? ['fullstack'] : []), t.id].map((l) => join(root, 'shared/blank', l));
+  for (const over of layers) for (const f of new Bun.Glob('**/*').scanSync({ cwd: over, dot: true })) {
     const to = join(target, f);
     if (/\.(png|jpe?g|webp|avif|woff2|glb)$/.test(f)) { await Bun.write(to, Bun.file(join(over, f))); continue; }
     let text = await Bun.file(join(over, f)).text();
@@ -41,13 +43,24 @@ if (blank) {
     }
     await Bun.write(to, text);
   }
-  // A script that runs a file of the demo has nothing left to run.
+  // One line that ends with the mark, or everything between a start and an end.
+  for (const f of new Bun.Glob('**/*.{ts,tsx,css,md}').scanSync({ cwd: target, dot: true })) {
+    const text = await Bun.file(join(target, f)).text();
+    const rest = text
+      .replace(/^.*\bexample:start\b.*\n[^]*?^.*\bexample:end\b.*\n/gm, '')
+      .replace(/^.*(?:\/\/ example|\/\* example \*\/|<!-- example -->)\n/gm, '');
+    if (rest !== text) await Bun.write(join(target, f), rest);
+  }
+  // A script that runs a file of the demo has nothing left to run, and no check opens a page of the demo.
   const pkgFile = join(target, 'package.json');
   if (existsSync(pkgFile)) {
     const pkg = await Bun.file(pkgFile).json();
-    const gone = Object.keys(pkg.scripts ?? {}).filter((k) => t.demo!.some((d) => String(pkg.scripts[k]).includes(` ${d}/`)));
+    const gone = Object.keys(pkg.scripts ?? {}).filter((k) => t.demo!.some((d) => `${pkg.scripts[k]} `.includes(` ${d}/`) || `${pkg.scripts[k]} `.includes(` ${d} `)));
     for (const k of gone) delete pkg.scripts[k];
-    if (gone.length) await Bun.write(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
+    const pages = (pkg.config?.pages ?? []) as string[];
+    const left = pages.filter((p) => !t.demoPages?.some((d) => p.replace(/^\/[a-z]{2}(?=\/)/, '').startsWith(d)));
+    if (pages.length) pkg.config.pages = left;
+    if (gone.length || left.length < pages.length) await Bun.write(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
   }
   // The security policy of a single-file page allows its script by hash, so it follows the new script.
   if (existsSync(join(target, 'scripts/hosting.ts'))) Bun.spawnSync([process.execPath, 'scripts/hosting.ts'], { cwd: target });

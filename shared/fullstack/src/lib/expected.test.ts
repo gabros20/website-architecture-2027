@@ -10,7 +10,7 @@ test("a database error never reaches the browser", () => {
 });
 
 test("a message written for visitors does, and so does a redirect", () => {
-  const taken = new Expected("daysTaken");
+  const taken = new Expected("signInFirst");
   const redirect = new Response(null, { status: 307 });
   expect(forVisitors(taken)).toBe(taken);
   expect(forVisitors(redirect)).toBe(redirect);

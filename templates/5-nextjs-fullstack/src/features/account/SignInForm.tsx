@@ -9,7 +9,7 @@ import type { Words } from "../../words/index.ts";
 import { callAuth, Credentials, NewAccount } from "./account.ts";
 
 /** `next` is an address on this site: the page has checked it. */
-export function SignInForm({ next, t }: { next: string; t: Words["account"] }) {
+export function SignInForm({ next, t }: { next: string; t: Words["signIn"] }) {
   const say = useProblem();
   const ready = useReady();
   const [isNew, setIsNew] = useState(false);

@@ -3,7 +3,7 @@ import "server-only";
 import read from "../reservations/read.server.ts?raw";
 import actions from "../reservations/actions.ts?raw";
 import store from "../reservations/store.server.ts?raw";
-import schema from "../../server/schema.ts?raw";
+import schema from "../reservations/tables.server.ts?raw";
 
 /** One block of a file: from the line that starts with `from` to the next empty line. */
 function block(file: string, from: string): string {

@@ -10,6 +10,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type ReactNode } from "react";
 import { callAuth, whenAccountChanges } from "../features/account/account.ts";
 import { getUser } from "../features/account/functions.ts";
+import { brand } from "../lib/brand.ts";
 import { env } from "../server/env.server.ts";
 import type { Context } from "../router.tsx";
 import styles from "../styles/index.css?url";
@@ -89,11 +90,14 @@ function Shell({ children }: { children: ReactNode }) {
                 <path key={angle} d="M22 0h8l-5 18h-4z" transform={`rotate(${angle} 24 24)`} />
               ))}
             </svg>
-            Full-stack TanStack
+            {brand}
           </Link>
           <nav aria-label={words.nav.label}>
-            <Link to="/tools">{words.nav.machines}</Link>
-            {user ? <Link to="/my">{words.nav.mine}</Link> : <Link to="/sign-in">{words.nav.signIn}</Link>}
+            {/* example:start */}
+            <Link to="/tools">{words.tools.nav}</Link>
+            {user && <Link to="/my">{words.mine.nav}</Link>}
+            {/* example:end */}
+            {user ? <Link to="/account">{words.nav.account}</Link> : <Link to="/sign-in">{words.nav.signIn}</Link>}
           </nav>
           {user && (
             <button className="button quiet" onClick={() => void leave()}>
