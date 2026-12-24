@@ -155,3 +155,52 @@ h3 {
   width: 100%;
   margin-block-end: var(--space-2);
 }
+/* Files */
+.uploads,
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.files {
+  display: grid;
+  gap: 0;
+}
+.files li {
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+.files li > a,
+.passage,
+h1 {
+  overflow-wrap: anywhere;
+}
+.uploads li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.leave {
+  min-width: var(--space-6);
+  min-height: var(--space-6);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.readable,
+.file > * {
+  max-width: var(--measure-text);
+}
+.file h1 {
+  font-size: var(--step-3);
+}
+.written {
+  white-space: pre-wrap;
+}
+.sources h3 {
+  font-size: inherit;
+}

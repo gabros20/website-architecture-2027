@@ -15,6 +15,13 @@
       "when": 1798076529590,
       "tag": "0001_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798077354977,
+      "tag": "0002_files",
+      "breakpoints": true
     }
   ]
 }

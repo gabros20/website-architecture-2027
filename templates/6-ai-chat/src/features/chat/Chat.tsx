@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useReady } from "../../lib/ready.ts";
 import { problem, useWords } from "../../words/index.ts";
+import { AddFiles, Uploads } from "../files/AddFiles.tsx";
+import { useUploads } from "../files/useUploads.ts";
 import { stopAnswer } from "./functions.ts";
-import { Copy, Markdown } from "./Markdown.tsx";
+import { Copy, Markdown, Quoted, SourceLink } from "./Markdown.tsx";
 import type { Part } from "./part.ts";
+import { quoted, type Source } from "./sources.ts";
 import { useAnswer } from "./useAnswer.ts";
 import type { Turn } from "./view.ts";
 
@@ -21,6 +24,7 @@ export function Chat({ id, saved, models, model, onEnd }: ChatProps) {
   const words = useWords();
   const t = words.chat;
   const { turns, failed, send, busy } = useAnswer(id, saved, onEnd);
+  const { uploads, set, busy: reading, ...files } = useUploads();
   const [text, setText] = useState("");
   const [chosen, setChosen] = useState(model ?? models[0]!.id);
   const ready = useReady();
@@ -29,10 +33,14 @@ export function Chat({ id, saved, models, model, onEnd }: ChatProps) {
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     const question = text.trim();
-    if (!question || busy) return;
+    if (!question || busy || reading) return;
+    const added = uploads.filter((u) => u.ready);
     setText("");
-    // A question that was refused comes back, so nobody has to write it twice.
-    if (!(await send(question, chosen))) setText((now) => now || question);
+    set([]);
+    // A question that was refused comes back with its files, so nobody has to do it twice.
+    if (await send(question, chosen, added)) return;
+    setText((now) => now || question);
+    set(added);
   }
   /** Enter sends. Not while an input method, such as for Japanese, is choosing a word. */
   function keys(event: KeyboardEvent) {
@@ -41,6 +49,12 @@ export function Chat({ id, saved, models, model, onEnd }: ChatProps) {
     void submit();
   }
 
+  // A later answer may quote what an earlier one found.
+  const known = new Map(
+    turns
+      .flatMap((turn) => turn.parts.flatMap((p) => (p.type === "result" ? (p.sources ?? []) : [])))
+      .map((s) => [s.n, s]),
+  );
   return (
     <div className="chat">
       <h1 className={turns.length ? "sr" : undefined}>{turns[0]?.question.slice(0, 80) ?? t.empty}</h1>
@@ -49,10 +63,14 @@ export function Chat({ id, saved, models, model, onEnd }: ChatProps) {
           {turns.map((turn, i) => (
             <li key={turn.id} className="stack">
               <h2 className="sr">{t.you}</h2>
-              <p className="question">{turn.question}</p>
+              <div className="question">
+                {turn.question}
+                {!!turn.files?.length && <p className="small muted">{turn.files.join(", ")}</p>}
+              </div>
               <h2 className="sr">{t.answer}</h2>
               <Answer
                 turn={turn}
+                known={known}
                 again={i === turns.length - 1 && !busy ? () => void send(turn.question, chosen) : undefined}
               />
             </li>
@@ -82,7 +100,9 @@ export function Chat({ id, saved, models, model, onEnd }: ChatProps) {
           onChange={(event) => setText(event.target.value)}
           onKeyDown={keys}
         />
+        <Uploads uploads={uploads} leaveOut={files.leaveOut} />
         <div className="cluster between">
+          <AddFiles add={files.add} />
           {models.length > 1 && !turns.length ? (
             <label className="cluster small">
               {t.model}
@@ -102,7 +122,7 @@ export function Chat({ id, saved, models, model, onEnd }: ChatProps) {
               {t.stop}
             </button>
           ) : (
-            <button className="button main" disabled={!ready || !text.trim()}>
+            <button className="button main" disabled={!ready || reading || !text.trim()}>
               {t.send}
             </button>
           )}
@@ -116,21 +136,42 @@ export function Chat({ id, saved, models, model, onEnd }: ChatProps) {
   );
 }
 
-function Answer({ turn: { parts, status }, again }: { turn: Turn; again?: (() => void) | undefined }) {
+interface AnswerProps {
+  turn: Turn;
+  known: Map<number, Source>;
+  again?: (() => void) | undefined;
+}
+
+function Answer({ turn: { parts, status }, known, again }: AnswerProps) {
   const words = useWords();
   const t = words.chat;
-  const done = new Map(parts.flatMap((p) => (p.type === "result" ? [[p.id, p.ok] as const] : [])));
+  const done = new Map(parts.flatMap((p) => (p.type === "result" ? [[p.id, p] as const] : [])));
   const working = status === "working";
   const last = parts.at(-1);
   const text = parts.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("\n\n");
+  const sources = quoted(text, known);
   return (
     <div className="answer stack" aria-busy={working}>
-      {parts.map((part, i) =>
-        part.type === "text" ? <Markdown key={i} text={part.text} /> : <Step key={i} part={part} ok={done} />,
-      )}
+      <Quoted value={sources}>
+        {parts.map((part, i) =>
+          part.type === "text" ? <Markdown key={i} text={part.text} /> : <Step key={i} part={part} done={done} />,
+        )}
+      </Quoted>
       {working && last?.type !== "text" && <p className="muted pending">{t.thinking}</p>}
       {status === "stopped" && <p className="small muted">{t.stopped}</p>}
       {status !== "stopped" && status !== "done" && !working && <p className="notice">{problem(words, status)}</p>}
+      {!working && sources.length > 0 && (
+        <div className="small sources">
+          <h3>{t.sources}</h3>
+          <ol>
+            {sources.map((source) => (
+              <li key={source.n}>
+                <SourceLink source={source}>{t.place(source.title, source.page)}</SourceLink>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
       {!working && (
         <div className="cluster">
           {text && <Copy text={text} label={t.copy} done={t.copied} />}
@@ -146,14 +187,16 @@ function Answer({ turn: { parts, status }, again }: { turn: Turn; again?: (() =>
 }
 
 /** What a tool did, in one line. */
-function Step({ part, ok }: { part: Part; ok: Map<string, boolean> }) {
+function Step({ part, done }: { part: Part; done: Map<string, Part & { type: "result" }> }) {
   const t = useWords().chat;
   if (part.type !== "tool") return null;
-  const result = ok.get(part.id);
-  const state = result === undefined ? "" : result ? "success" : "danger";
+  const result = done.get(part.id);
+  const state = result ? (result.ok ? "success" : "danger") : "";
+  // A tool that reads a file by its number says which one it was.
+  const about = part.about || [...new Set(result?.sources?.map((s) => s.title))].join(", ");
   return (
     <p className="step small">
-      <span className={`badge ${state}`}>{t.tools[part.name] ?? part.name}</span> {part.about}
+      <span className={`badge ${state}`}>{t.tools[part.name] ?? part.name}</span> {about}
     </p>
   );
 }

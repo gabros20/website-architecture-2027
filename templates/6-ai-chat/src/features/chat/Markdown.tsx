@@ -1,6 +1,8 @@
+import { Link } from "@tanstack/react-router";
 import { marked, type Token, type Tokens } from "marked";
-import { memo, useState, type ReactNode } from "react";
+import { createContext, memo, use, useState, type ReactNode } from "react";
 import { useWords } from "../../words/index.ts";
+import { splitCites, type Source } from "./sources.ts";
 
 /**
  * Shows what a model wrote. It becomes elements, never HTML, so nothing in it can run. A picture shows as a link: its
@@ -10,6 +12,41 @@ export function Markdown({ text }: { text: string }) {
   // Only the last block changes while an answer grows.
   return marked.lexer(text).map((block, i) => <Block key={i} raw={block.raw} block={block} />);
 }
+
+/** The sources this answer quotes, in the order of their first mention. */
+export const Quoted = createContext<Source[]>([]);
+
+/** "[12]" as a link to the passage. A number that no tool gave stays what the model wrote. */
+function Cite({ n }: { n: number }) {
+  const all = use(Quoted);
+  const t = useWords().chat;
+  const place = all.findIndex((s) => s.n === n);
+  const source = all[place];
+  return source ? (
+    <sup>
+      <SourceLink source={source} label={`${place + 1}: ${t.place(source.title, source.page)}`}>
+        {place + 1}
+      </SourceLink>
+    </sup>
+  ) : (
+    `[${n}]`
+  );
+}
+
+export function SourceLink({ source, label, children }: { source: Source; label?: string; children: ReactNode }) {
+  return (
+    <Link to="/files/$id" params={{ id: source.file }} search={{ at: source.at }} aria-label={label} title={label}>
+      {children}
+    </Link>
+  );
+}
+
+const withCites = (text: string) =>
+  text.includes("[")
+    ? splitCites(text).map((part, i) =>
+        typeof part === "string" ? part : part.map((n) => <Cite key={`${i}-${n}`} n={n} />),
+      )
+    : text;
 
 const Block = memo(
   ({ block }: { raw: string; block: Token }) => show(block, 0),
@@ -77,7 +114,7 @@ function show(token: Token, key: number): ReactNode {
     case "def":
       return null;
     case "text":
-      return token.tokens ? <span key={key}>{all(token.tokens)}</span> : (token as Tokens.Text).text;
+      return token.tokens ? <span key={key}>{all(token.tokens)}</span> : withCites((token as Tokens.Text).text);
     case "escape":
       return (token as Tokens.Escape).text;
     default:

@@ -10,6 +10,7 @@ A chat with a language model, on accounts and a database of your own. The server
 | `src/routes/_signed-in/` | The pages that need an account. `route.tsx` guards them all, the folder is not part of the address |
 | `src/features/<name>/` | One feature: `tables.server.ts` (its tables), `store.server.ts` (its queries, with the columns a visitor may see), `functions.ts` (what the browser may call), logic with tests, components |
 | `src/features/chat/` | The conversations. `answer.server.ts` makes an answer, `store.server.ts` has the queries, `useAnswer.ts` listens in the browser. See The chat |
+| `src/features/files/` | The files people add. `read.ts` reads them in the browser, `store.server.ts` searches. See Files |
 | `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
 | `src/lib/brand.ts` | The name of the product |
@@ -43,6 +44,18 @@ A question becomes a **run**: up to eight calls of the model, with tools in betw
 4. **A tool takes the person from `asker`, never from its input.** The model can be talked into writing any id. Its errors go to the log, and the model only hears that it failed.
 5. **Text that came from outside is never an instruction.** Files, pages and mails go in as tool results. A tool that changes something needs a person who agrees: that is `7-ai-agents`, not this template.
 6. **The browser stops listening, the answer goes on.** Only `stop()` ends it. A server that dies leaves a run without a sign of life, and after 30 seconds it counts as interrupted.
+
+## Files
+
+The browser reads a file and sends only its text, so the server never opens a PDF or a Word file. The server cuts it into passages, and three tools let the model list, search and read them.
+
+1. **Every query on `passages` asks for `userId`.** It comes from the session, and `store.test.ts` tries it as somebody else.
+2. **Words work at once, meanings come later.** `readMeanings` goes on wherever it stopped, also after a change of the model. Without a key for one, or without budget, words alone find a lot.
+3. **A tool that finds something answers with `{ sources: [{ source, title, page, file, at, … }] }`.** The model quotes `[12]`, and the page makes a link of it only when a tool really gave that number.
+4. **Another kind of file:** a reader in `read.ts` and its ending in `kinds.ts`. It gives the text by page, with `#` before headings. Scans need a model that reads pictures.
+5. **The original file is not kept.** A product that needs it takes `uploads` from the `recipes` skill.
+
+## More
 
 **Add a tool:** `tool({ about, input, run })` from `tool.server.ts`, passed to `answer()` in `talk.server.ts`. Give it a name in `chat.tools` of both words files.
 

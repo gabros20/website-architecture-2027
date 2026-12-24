@@ -3,8 +3,9 @@
 // that server.
 // Counts the stylesheets and scripts each page names, Astro islands included, and everything those scripts import.
 // What a script loads later with import(), such as the next screen, is not a first load. `later` is the limit for one of
-// those: the file and what it needs, without what the page already has.
-import { dirname, join } from "node:path";
+// those: the file and what it needs, without what the page already has. A big one that few people need, such as a reader
+// for PDF, gets a limit of its own in config.budget.apart, by the beginning of its name: { "pdfjs": 360 }.
+import { basename, dirname, join } from "node:path";
 import { brotliCompressSync, constants } from "node:zlib";
 
 const root = join(import.meta.dirname, "..");
@@ -12,13 +13,22 @@ const { config } = (await Bun.file(join(root, "package.json")).json()) as {
   config: {
     port?: number;
     pages?: string[];
-    budget: { dist?: string; server?: string; limits: Record<"html" | "css" | "js", number> & { later?: number } };
+    budget: {
+      dist?: string;
+      server?: string;
+      limits: Record<"html" | "css" | "js", number> & { later?: number };
+      apart?: Record<string, number>;
+    };
   };
 };
-const { dist = "", server, limits } = config.budget;
+const { dist = "", server, limits, apart = {} } = config.budget;
 const port = String(Number(process.env.PORT ?? config.port ?? 4400) + 100);
 const running = server
-  ? Bun.spawn([process.execPath, "run", server], { cwd: root, env: { ...process.env, PORT: port }, stdout: "ignore" })
+  ? Bun.spawn([process.execPath, "run", server], {
+      cwd: root,
+      env: { ...process.env, PORT: port },
+      stdout: "ignore",
+    })
   : undefined;
 process.on("exit", () => running?.kill()); // also after a crash
 
@@ -58,9 +68,9 @@ async function collect(url: string, found: Set<string>): Promise<void> {
 }
 const sum = (files: Iterable<string>) => [...files].reduce((all, url) => all + sizes.get(url)!, 0);
 
-/** The heaviest thing that opens later from these files, or from something that opened later itself. */
-async function heaviest(first: Set<string>): Promise<{ url: string; kb: number }> {
-  let most = { url: "", kb: 0 };
+/** What opens later from these files, or from something that opened later itself. */
+async function openLater(first: Set<string>) {
+  const all: { url: string; kb: number; own: number | undefined }[] = [];
   const seen = new Set<string>();
   const queue = [...first];
   for (const from of queue)
@@ -71,9 +81,14 @@ async function heaviest(first: Set<string>): Promise<{ url: string; kb: number }
       await collect(url, found);
       const added = [...found].filter((file) => !first.has(file));
       queue.push(...added);
-      if (sum(added) > most.kb) most = { url, kb: sum(added) };
+      const name = Object.keys(apart).find((start) => basename(url).startsWith(start));
+      all.push({
+        url,
+        kb: sum(added),
+        own: name === undefined ? undefined : apart[name],
+      });
     }
-  return most;
+  return all;
 }
 
 const pages = running ? (config.pages ?? []) : [...new Bun.Glob("**/*.html").scanSync(join(root, dist))].sort();
@@ -84,15 +99,21 @@ for (const path of pages) {
   const urls = { css: new Set<string>(), js: new Set<string>() };
   new HTMLRewriter()
     // A browser from the last ten years skips nomodule scripts.
-    .on("script[src]:not([nomodule])", { element: (e) => void urls.js.add(e.getAttribute("src")!) })
-    .on("link[rel=modulepreload]", { element: (e) => void urls.js.add(e.getAttribute("href")!) })
+    .on("script[src]:not([nomodule])", {
+      element: (e) => void urls.js.add(e.getAttribute("src")!),
+    })
+    .on("link[rel=modulepreload]", {
+      element: (e) => void urls.js.add(e.getAttribute("href")!),
+    })
     .on("astro-island", {
       element: (e) => {
         for (const name of ["component-url", "renderer-url", "before-hydration-url"])
           if (e.hasAttribute(name)) urls.js.add(e.getAttribute(name)!);
       },
     })
-    .on("link[rel=stylesheet]", { element: (e) => void urls.css.add(e.getAttribute("href")!) })
+    .on("link[rel=stylesheet]", {
+      element: (e) => void urls.css.add(e.getAttribute("href")!),
+    })
     .transform(html);
   const total = async (named: Set<string>) => {
     const found = new Set<string>();
@@ -100,11 +121,16 @@ for (const path of pages) {
     return found;
   };
   const scripts = await total(urls.js);
-  const cost = { html: size(html), css: sum(await total(urls.css)), js: sum(scripts) };
-  const later = await heaviest(scripts);
-  worst.later = Math.max(worst.later, later.kb);
-  if (limits.later !== undefined && later.kb > limits.later)
-    over.push(`${path} → ${later.url}: later ${later.kb.toFixed(1)} KB, limit ${limits.later} KB`);
+  const cost = {
+    html: size(html),
+    css: sum(await total(urls.css)),
+    js: sum(scripts),
+  };
+  for (const { url, kb, own } of await openLater(scripts)) {
+    if (own === undefined) worst.later = Math.max(worst.later, kb);
+    const limit = own ?? limits.later ?? Infinity;
+    if (kb > limit) over.push(`${path} → ${url}: later ${kb.toFixed(1)} KB, limit ${limit} KB`);
+  }
   for (const k of ["html", "css", "js"] as const) {
     worst[k] = Math.max(worst[k], cost[k]);
     if (cost[k] > limits[k]) over.push(`${path}: ${k} ${cost[k].toFixed(1)} KB, limit ${limits[k]} KB`);

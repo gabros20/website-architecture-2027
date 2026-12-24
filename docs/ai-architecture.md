@@ -141,20 +141,22 @@ Payment stays a recipe: a webhook adds credits, and our gate decides. Polar for 
 
 ## 7. Documents and search
 
-Upload → store the file → read the text → cut at headings → embed → search both ways.
+Read the text in the browser → send it → cut at pages and headings → embed → search both ways.
+
+Level 1 keeps the text and not the file, so no document is ever opened on the server: the readers of PDF and Office files have had holes that ran code. From level 2 on the agent also needs files as files, and those rows of the table count there.
 
 | Part | Choice | Instead, when you need it |
 | --- | --- | --- |
 | Vectors | pgvector, `halfvec(1024)` | |
 | Words | Postgres full text, English and Hungarian, also without accents | BM25 extension, one SQL function to change |
-| Both together | Rank fusion in one statement | A reranker, once a test asks for it |
-| PDF | `unpdf`, in a separate process with limits | Scans: Mistral OCR, or Docling on your server |
+| Both together | Rank fusion: a place in either list counts, in both counts more | A reranker, once a test asks for it |
+| PDF | `unpdf`, in the browser. On a server only in a separate process with limits | Scans: Mistral OCR, or Docling on your server |
 | Office | `mammoth`, `read-excel-file` | |
 | Links | Our own guarded fetch and Defuddle | Firecrawl, Jina |
 | Pictures | One call to a cheap model: caption, keywords, text | |
 | Files | S3. Cloudflare R2, or Garage on your server. A folder in development | |
 
-- **The model searches by itself.** It has `search` and `read_document`, and can look again. A document that fits goes in whole.
+- **The model searches by itself.** It has `search` and `read_document`, and can look again. It names each passage by a number, and the page links only numbers that a tool really gave.
 - **Every query carries the owner,** taken from the session, in the SQL. A test shows that one person never gets a part of another's file.
 - **A new version appears at once,** when all of it is ready. Deleting a file deletes its parts, vectors and derived files.
 - **MinIO is out:** its repository is archived (read). So is Daytona's.
@@ -239,13 +241,16 @@ Read and compared on 24 December 2026.
 
 ## 13. Order of work
 
-**State, 24 December 2026.** Step 1 stands, and so does the chat of step 2: `templates/6-ai-chat`. Files with search, voice input and the demo are next. What building it changed in this plan:
+**State, 24 December 2026.** Step 1 stands, and of step 2 the chat, the files with search and sources, and the usage page: `templates/6-ai-chat`. Voice input and the demo are next. What building it changed in this plan:
 
 - The engine is in the template's own `features/chat` and `features/usage`. It moves to `shared/` when `7-ai-agents` needs the same files, not before.
 - No `useChat`. The server already saves its own list of parts for reloads, and the browser reads the same list with 60 lines instead of 30 KB.
 - A conversation gets its address before the first question, so sending never changes the page.
 - Our install rule refuses packages younger than three days. AI SDK is therefore at 7.1.16.
 - Two holes in the sketch, both now with a test: a tool call left open by a crash made the conversation unusable, and a server that was only paused could write into a conversation that had gone on without it.
+- No index for meanings at level 1. Comparing all 100,000 passages of one person took 0.14 seconds on Postgres 17, 0.35 on one core (measured on a laptop).
+- pgvector can only be created by an administrator (tested). Our compose file does it during setup, because the app's own role isn't one.
+- Streaming through Caddy with compression arrives word by word (tested).
 
 Each step ends tested, committed and pushed. A step that fails its proof changes this document.
 

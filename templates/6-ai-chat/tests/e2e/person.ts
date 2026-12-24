@@ -8,13 +8,26 @@ export interface Person {
 }
 
 const part = () => 1 + Math.floor(Math.random() * 250);
+const address = () => ({ "x-forwarded-for": `10.${part()}.${part()}.${part()}` });
+const someone = (name: string): Person => ({
+  name,
+  email: `${crypto.randomUUID()}@example.com`,
+  password: "correct horse battery",
+});
 
-/** Every test is its own person on its own address, so tests can run at the same time and the login limit stays on. */
-export const test = base.extend<{ person: Person }>({
+/**
+ * Every test is its own person on its own address, so tests can run at the same time and the login limit stays on.
+ * `stranger` is a second one in a browser of their own, for what somebody else must not see.
+ */
+export const test = base.extend<{ person: Person; stranger: { page: Page; person: Person } }>({
   person: async ({ context }, use) => {
-    const id = crypto.randomUUID();
-    await context.setExtraHTTPHeaders({ "x-forwarded-for": `10.${part()}.${part()}.${part()}` });
-    await use({ name: "Ada Kern", email: `${id}@example.com`, password: "correct horse battery" });
+    await context.setExtraHTTPHeaders(address());
+    await use(someone("Ada Kern"));
+  },
+  stranger: async ({ browser }, use) => {
+    const context = await browser.newContext({ extraHTTPHeaders: address() });
+    await use({ page: await context.newPage(), person: someone("Bob Lang") });
+    await context.close();
   },
 });
 

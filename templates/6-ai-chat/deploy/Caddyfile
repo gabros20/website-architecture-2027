@@ -5,8 +5,13 @@
 {$SITE_ADDRESS} {
 	encode zstd gzip
 	header -Server
-	# Nothing here is bigger than a form. Files go straight to a file store, with a signed address.
-	request_body {
+	# Only the text of a file is bigger than a form.
+	@files path /api/files
+	request_body @files {
+		max_size 4200KB
+	}
+	@rest not path /api/files
+	request_body @rest {
 		max_size 200KB
 	}
 	reverse_proxy app:3000 {

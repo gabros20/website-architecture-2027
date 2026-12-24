@@ -26,8 +26,9 @@ for (const { id } of catalog.templates) {
   const folder = join(root, "templates", id);
   if (wanted.length && !wanted.includes(id)) continue;
   if (![...new Bun.Glob("src/**/race.test.ts").scanSync(folder)].length) continue;
+  // With the search by meaning, which one template needs and the others don't mind.
   const name = `web-templates-race-${process.pid}`;
-  await $`docker run -d --rm --name ${name} -e POSTGRES_PASSWORD=test -p 127.0.0.1::5432 postgres:17-alpine`.quiet();
+  await $`docker run -d --rm --name ${name} -e POSTGRES_PASSWORD=test -p 127.0.0.1::5432 pgvector/pgvector:pg17`.quiet();
   try {
     const port = (await $`docker port ${name} 5432`.text()).trim().split(":").at(-1);
     // Asked over the network: during its very first start Postgres answers only inside the container.

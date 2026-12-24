@@ -42,3 +42,6 @@ export const mostOf = (input: number, output: number, price: Price) =>
       : { fresh: input, cached: 0, written: 0, output },
     price,
   );
+
+/** A guess on the safe side: 2.5 bytes for a token. English needs about 4, Chinese 3. */
+export const tokensIn = (text: string) => Math.ceil(new TextEncoder().encode(text).length / 2.5);

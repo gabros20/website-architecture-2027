@@ -24,7 +24,12 @@ export const chat: Words["chat"] = {
   sure: "Végleg törlöd?",
   yes: "Törlés",
   no: "Megtartom",
-  tools: {},
+  addFile: "Fájl hozzáadása",
+  reading: "Olvassuk…",
+  leaveOut: (name) => `Mégsem kell: ${name}`,
+  sources: "Források",
+  place: (title, page) => `${title}, ${page}. oldal`,
+  tools: { list_files: "Fájlok", search_files: "Keresés", read_file: "Olvasás" },
 };
 
 export const usage: Words["usage"] = {

@@ -396,7 +396,6 @@
       "fullstack/src/server/answer-auth.test.ts": "src/server/answer-auth.test.ts",
       "fullstack/src/lib/log.server.ts": "src/lib/log.server.ts",
       "fullstack/src/lib/log.test.ts": "src/lib/log.test.ts",
-      "fullstack/deploy/Caddyfile": "deploy/Caddyfile",
       "fullstack/scripts/migrate.ts": "scripts/migrate.ts",
       "fullstack/src/features/account/account.test.ts": "src/features/account/account.test.ts",
       "fullstack/src/features/account/account.ts": "src/features/account/account.ts",
@@ -432,6 +431,7 @@
       "fullstack/src/words/account.hu.ts": "src/words/account.hu.ts"
     },
     "fullstack": {
+      "fullstack/deploy/Caddyfile": "deploy/Caddyfile",
       "fullstack/drizzle/0000_red_butterfly.sql": "drizzle/0000_red_butterfly.sql",
       "fullstack/drizzle/0001_milliseconds.sql": "drizzle/0001_milliseconds.sql",
       "fullstack/drizzle/meta/0000_snapshot.json": "drizzle/meta/0000_snapshot.json",

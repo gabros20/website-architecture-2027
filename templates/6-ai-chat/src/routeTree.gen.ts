@@ -23,8 +23,11 @@ import { Route as SignedInUsageRouteImport } from './routes/_signed-in/usage'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as SignedInChatIndexRouteImport } from './routes/_signed-in/chat/index'
 import { Route as SignedInChatIdRouteImport } from './routes/_signed-in/chat/$id'
+import { Route as SignedInFilesIndexRouteImport } from './routes/_signed-in/files/index'
+import { Route as SignedInFilesIdRouteImport } from './routes/_signed-in/files/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiChatIndexRouteImport } from './routes/api/chat/index'
+import { Route as ApiFilesIndexRouteImport } from './routes/api/files/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -95,6 +98,16 @@ const SignedInChatIdRoute = SignedInChatIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => SignedInChatRouteRoute,
 } as any)
+const SignedInFilesIndexRoute = SignedInFilesIndexRouteImport.update({
+  id: '/files/',
+  path: '/files/',
+  getParentRoute: () => SignedInRouteRoute,
+} as any)
+const SignedInFilesIdRoute = SignedInFilesIdRouteImport.update({
+  id: '/files/$id',
+  path: '/files/$id',
+  getParentRoute: () => SignedInRouteRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -103,6 +116,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 const ApiChatIndexRoute = ApiChatIndexRouteImport.update({
   id: '/api/chat/',
   path: '/api/chat/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFilesIndexRoute = ApiFilesIndexRouteImport.update({
+  id: '/api/files/',
+  path: '/api/files/',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -119,9 +137,12 @@ export interface FileRoutesByFullPath {
   '/usage': typeof SignedInUsageRoute
   '/api/health': typeof ApiHealthRoute
   '/chat/$id': typeof SignedInChatIdRoute
+  '/files/$id': typeof SignedInFilesIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/chat/': typeof SignedInChatIndexRoute
+  '/files/': typeof SignedInFilesIndexRoute
   '/api/chat/': typeof ApiChatIndexRoute
+  '/api/files/': typeof ApiFilesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -135,9 +156,12 @@ export interface FileRoutesByTo {
   '/usage': typeof SignedInUsageRoute
   '/api/health': typeof ApiHealthRoute
   '/chat/$id': typeof SignedInChatIdRoute
+  '/files/$id': typeof SignedInFilesIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/chat': typeof SignedInChatIndexRoute
+  '/files': typeof SignedInFilesIndexRoute
   '/api/chat': typeof ApiChatIndexRoute
+  '/api/files': typeof ApiFilesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -154,9 +178,12 @@ export interface FileRoutesById {
   '/_signed-in/usage': typeof SignedInUsageRoute
   '/api/health': typeof ApiHealthRoute
   '/_signed-in/chat/$id': typeof SignedInChatIdRoute
+  '/_signed-in/files/$id': typeof SignedInFilesIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_signed-in/chat/': typeof SignedInChatIndexRoute
+  '/_signed-in/files/': typeof SignedInFilesIndexRoute
   '/api/chat/': typeof ApiChatIndexRoute
+  '/api/files/': typeof ApiFilesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -173,9 +200,12 @@ export interface FileRouteTypes {
     | '/usage'
     | '/api/health'
     | '/chat/$id'
+    | '/files/$id'
     | '/api/auth/$'
     | '/chat/'
+    | '/files/'
     | '/api/chat/'
+    | '/api/files/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -189,9 +219,12 @@ export interface FileRouteTypes {
     | '/usage'
     | '/api/health'
     | '/chat/$id'
+    | '/files/$id'
     | '/api/auth/$'
     | '/chat'
+    | '/files'
     | '/api/chat'
+    | '/api/files'
   id:
     | '__root__'
     | '/'
@@ -207,9 +240,12 @@ export interface FileRouteTypes {
     | '/_signed-in/usage'
     | '/api/health'
     | '/_signed-in/chat/$id'
+    | '/_signed-in/files/$id'
     | '/api/auth/$'
     | '/_signed-in/chat/'
+    | '/_signed-in/files/'
     | '/api/chat/'
+    | '/api/files/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -224,6 +260,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiChatIndexRoute: typeof ApiChatIndexRoute
+  ApiFilesIndexRoute: typeof ApiFilesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -326,6 +363,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInChatIdRouteImport
       parentRoute: typeof SignedInChatRouteRoute
     }
+    '/_signed-in/files/': {
+      id: '/_signed-in/files/'
+      path: '/files'
+      fullPath: '/files/'
+      preLoaderRoute: typeof SignedInFilesIndexRouteImport
+      parentRoute: typeof SignedInRouteRoute
+    }
+    '/_signed-in/files/$id': {
+      id: '/_signed-in/files/$id'
+      path: '/files/$id'
+      fullPath: '/files/$id'
+      preLoaderRoute: typeof SignedInFilesIdRouteImport
+      parentRoute: typeof SignedInRouteRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -338,6 +389,13 @@ declare module '@tanstack/react-router' {
       path: '/api/chat'
       fullPath: '/api/chat/'
       preLoaderRoute: typeof ApiChatIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/files/': {
+      id: '/api/files/'
+      path: '/api/files'
+      fullPath: '/api/files/'
+      preLoaderRoute: typeof ApiFilesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -360,12 +418,16 @@ interface SignedInRouteRouteChildren {
   SignedInChatRouteRoute: typeof SignedInChatRouteRouteWithChildren
   SignedInAccountRoute: typeof SignedInAccountRoute
   SignedInUsageRoute: typeof SignedInUsageRoute
+  SignedInFilesIdRoute: typeof SignedInFilesIdRoute
+  SignedInFilesIndexRoute: typeof SignedInFilesIndexRoute
 }
 
 const SignedInRouteRouteChildren: SignedInRouteRouteChildren = {
   SignedInChatRouteRoute: SignedInChatRouteRouteWithChildren,
   SignedInAccountRoute: SignedInAccountRoute,
   SignedInUsageRoute: SignedInUsageRoute,
+  SignedInFilesIdRoute: SignedInFilesIdRoute,
+  SignedInFilesIndexRoute: SignedInFilesIndexRoute,
 }
 
 const SignedInRouteRouteWithChildren = SignedInRouteRoute._addFileChildren(
@@ -384,6 +446,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiChatIndexRoute: ApiChatIndexRoute,
+  ApiFilesIndexRoute: ApiFilesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

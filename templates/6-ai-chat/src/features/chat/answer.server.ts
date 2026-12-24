@@ -1,10 +1,11 @@
 import { isStepCount, streamText, type ModelMessage } from "ai";
 import type { Db } from "../../server/db.server.ts";
-import { costOf, mostOf } from "../usage/cost.ts";
+import { costOf, mostOf, tokensIn } from "../usage/cost.ts";
 import { hold, record, settle, type Limit } from "../usage/store.server.ts";
 import { openCalls, resultOf } from "./calls.ts";
 import type { Model } from "./model.ts";
 import { aboutOf, addPart, type Part, type Status } from "./part.ts";
+import { sourcesIn } from "./sources.ts";
 import { appendTo, endRun, readEntries, savePiece } from "./store.server.ts";
 import { declared, use, type Tool } from "./tool.server.ts";
 
@@ -12,9 +13,6 @@ import { declared, use, type Tool } from "./tool.server.ts";
 const STEPS = 8;
 /** Pieces are saved this often. The page gets every word at once. */
 const EVERY = 350;
-
-/** A guess on the safe side: 2.5 bytes for a token. English needs about 4, Chinese 3. */
-const tokensIn = (text: string) => Math.ceil(Buffer.byteLength(text) / 2.5);
 
 export interface Work {
   db: Db;
@@ -107,7 +105,7 @@ async function steps(
     const results = await Promise.all(
       open.map(async (wanted) => {
         const { ok, text } = await use(tools, wanted.toolName, wanted.input, asker);
-        tell({ type: "result", id: wanted.toolCallId, ok });
+        tell({ type: "result", id: wanted.toolCallId, ok, ...sourcesIn(ok, text) });
         return resultOf(wanted, ok, text);
       }),
     );

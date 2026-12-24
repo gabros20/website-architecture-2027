@@ -23,7 +23,12 @@ export const chat = {
   sure: "Delete it for good?",
   yes: "Delete",
   no: "Keep it",
-  tools: {} as Record<string, string>,
+  addFile: "Add files",
+  reading: "Reading…",
+  leaveOut: (name: string) => `Leave out ${name}`,
+  sources: "Sources",
+  place: (title: string, page: number) => `${title}, page ${page}`,
+  tools: { list_files: "Files", search_files: "Search", read_file: "Read" } as Record<string, string>,
 };
 
 export const usage = {

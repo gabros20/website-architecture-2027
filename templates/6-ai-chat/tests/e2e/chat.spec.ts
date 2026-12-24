@@ -60,13 +60,13 @@ test("stop ends the answer and keeps what is there", async ({ page, person }) =>
   await expect(question(page)).toBeEnabled();
 });
 
-test("somebody else sees nothing of a conversation and can't write into it", async ({ page, person, browser }) => {
+test("somebody else sees nothing of a conversation and can't write into it", async ({ page, person, stranger }) => {
   await enter(page, person);
   await ask(page, "My secret plan");
   await done(page);
   const address = page.url();
-  const other = await (await browser.newContext()).newPage();
-  await enter(other, { ...person, email: `other-${person.email}` }, address);
+  const other = stranger.page;
+  await enter(other, stranger.person, address);
   await expect(other.getByRole("heading", { name: "What would you like to know?" })).toBeVisible();
   await expect(other.getByText("My secret plan")).toHaveCount(0);
   await ask(other, "Let me in");

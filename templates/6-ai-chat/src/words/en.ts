@@ -2,6 +2,7 @@
 // The words of the front page are in home.en.ts, of signing in and the account in account.en.ts.
 import { account, links, signIn } from "./account.en.ts";
 import { chat, usage } from "./chat.en.ts";
+import { files } from "./files.en.ts";
 import { footer, home } from "./home.en.ts";
 
 export const en = {
@@ -13,8 +14,17 @@ export const en = {
   links,
   chat,
   usage,
+  files,
   skip: "Skip to the content",
-  nav: { label: "Main", chat: "Chat", usage: "Usage", account: "Account", signIn: "Sign in", signOut: "Sign out" },
+  nav: {
+    label: "Main",
+    chat: "Chat",
+    files: "Files",
+    usage: "Usage",
+    account: "Account",
+    signIn: "Sign in",
+    signOut: "Sign out",
+  },
   missing: {
     title: "Nothing here",
     text: "Either the page has moved or there's a typo in the address.",
@@ -33,6 +43,13 @@ export const en = {
     stillAnswering: "An answer is still being written here. Wait for it or stop it first.",
     modelDown: "The model didn't answer. Ask again in a moment.",
     limit: "You've reached your limit for now. Your usage page shows when it opens again.",
+    fileKind: "We can't read this kind of file. PDF, Word, Excel, Markdown, text, CSV, HTML and JSON work.",
+    fileSize: "This file is too big. It can have up to 50 MB.",
+    fileLong: "There's too much text in this file. Split it and add the parts.",
+    fileBroken: "This file couldn't be read. It may be damaged or locked with a password.",
+    fileEmpty: "There's no text in this file. A scan is only a picture of its text, and we can't read pictures yet.",
+    filesFull: "You've no room for more files. Delete some first.",
+    noFile: "This file doesn't exist any more.",
     interrupted: "This answer was cut off. Ask again to get a new one.",
     email: "This address looks incomplete. It should look like ada@example.com",
     password: "Use at least 10 characters.",

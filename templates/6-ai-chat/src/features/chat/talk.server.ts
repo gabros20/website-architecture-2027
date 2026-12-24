@@ -3,6 +3,8 @@ import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
 import { findModel, models } from "../../server/models.server.ts";
 import type { Problem } from "../../words/index.ts";
+import { namesOf } from "../files/store.server.ts";
+import { fileTools } from "../files/tools.server.ts";
 import { limitsOf } from "../usage/limits.ts";
 import { answer } from "./answer.server.ts";
 import { instructionsFor } from "./instructions.ts";
@@ -14,6 +16,7 @@ const Question = z.object({
   threadId: z.uuid(),
   text: z.string().check(z.trim(), z.minLength(1), z.maxLength(50_000)),
   model: z.optional(z.string()),
+  files: z.optional(z.array(z.uuid()).check(z.maxLength(20))),
 });
 
 const problem = (code: Problem, status: number) => Response.json({ code }, { status });
@@ -22,8 +25,13 @@ const problem = (code: Problem, status: number) => Response.json({ code }, { sta
 export async function talk(db: Db, userId: string, request: Request) {
   const body = Question.safeParse(await request.json().catch(() => null));
   if (!body.success) return problem("question", 400);
-  const { model = models()[0]!.id, ...question } = body.data;
-  const asked = await ask(db, userId, { ...question, model: findModel(model).id, instructions: instructionsFor() });
+  const { model = models()[0]!.id, files = [], ...question } = body.data;
+  const asked = await ask(db, userId, {
+    ...question,
+    files: await namesOf(db, userId, files),
+    model: findModel(model).id,
+    instructions: instructionsFor(),
+  });
   if (asked === "missing") return problem("noConversation", 404);
   if (asked === "busy") return problem("stillAnswering", 409);
   // The same question again, after a lost connection: show the answer that is already being made.
@@ -36,6 +44,7 @@ export async function talk(db: Db, userId: string, request: Request) {
     run,
     instructions: thread.instructions,
     model: findModel(thread.model),
+    tools: fileTools,
     limits: limitsOf(userId),
     onPart: (part) => parts.push(part),
   })

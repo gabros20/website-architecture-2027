@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gt, gte, lt, max, sql } from "drizzle-orm";
 import type { ModelMessage } from "ai";
 import type { Db } from "../../server/db.server.ts";
+import { asked, type Added } from "./added.ts";
 import { closeCalls } from "./calls.ts";
 import type { Part, Status } from "./part.ts";
 import { toTurns } from "./view.ts";
@@ -101,13 +102,15 @@ export interface Question {
   id: string;
   threadId: string;
   text: string;
+  /** Files that came with it. */
+  files?: Added[];
   /** For a new conversation. */
   model: string;
   instructions: string;
 }
 
 /** Writes the question down and opens a run for its answer. Says "busy" while another answer is being made. */
-export async function ask(db: Db, userId: string, { id, threadId, text, model, instructions }: Question) {
+export async function ask(db: Db, userId: string, { id, threadId, text, files, model, instructions }: Question) {
   await endLost(db, threadId);
   return db.transaction(async (tx) => {
     const title = text.trim().replace(/\s+/g, " ").slice(0, 80);
@@ -131,7 +134,7 @@ export async function ask(db: Db, userId: string, { id, threadId, text, model, i
       .returning();
     if (!run) return "busy" as const;
     const before = await readEntries(tx, threadId, await lastQuestion(tx, threadId, run.seq));
-    await append(tx, threadId, [...closeCalls(before.map((e) => e.message)), { role: "user", content: text }]);
+    await append(tx, threadId, [...closeCalls(before.map((e) => e.message)), asked(text, files)]);
     return { run, thread, again: false };
   });
 }

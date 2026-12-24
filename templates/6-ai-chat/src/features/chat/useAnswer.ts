@@ -65,15 +65,15 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
     return () => reading.current?.abort();
   }, [open, read, onEnd]);
 
-  const send = async (text: string, model?: string) => {
+  const send = async (text: string, model?: string, files: { id: string; name: string }[] = []) => {
     const id = crypto.randomUUID();
     setFailed(null);
-    setTurns((all) => [...all, { id, question: text, parts: [], status: "working" }]);
+    setTurns((all) => [...all, { id, question: text, files: files.map((f) => f.name), parts: [], status: "working" }]);
     const code = await read(id, () =>
       fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, threadId, text, model }),
+        body: JSON.stringify({ id, threadId, text, model, files: files.map((f) => f.id) }),
       }),
     );
     setFailed(code);

@@ -43,6 +43,8 @@ services:
       MODEL_URL: ${MODEL_URL:-}
       MODEL_NAME: ${MODEL_NAME:-}
       MODEL_KEY: ${MODEL_KEY:-}
+      VOYAGE_KEY: ${VOYAGE_KEY:-}
+      MEANING_NAME: ${MEANING_NAME:-}
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -65,7 +67,7 @@ services:
   # docker compose -f deploy/compose.yml exec db psql -U postgres app
   db:
     <<: *locked
-    image: postgres:17-alpine
+    image: pgvector/pgvector:pg17 # Postgres with the search by meaning
     restart: unless-stopped
     environment: { POSTGRES_DB: app, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
     configs: [{ source: roles, target: /docker-entrypoint-initdb.d/roles.sql }]
@@ -113,4 +115,5 @@ configs:
       \getenv password POSTGRES_PASSWORD
       create role app login password :'password';
       alter database app owner to app;
+      create extension vector;
       alter role postgres password null;

@@ -1,3 +1,5 @@
+import type { Source } from "./sources.ts";
+
 /** How an answer ended. The codes other than "done" and "stopped" have a sentence in `problems`. */
 export type Status = "working" | "done" | "stopped" | "modelDown" | "limit" | "interrupted";
 
@@ -6,12 +8,16 @@ export type Part =
   | { type: "text"; text: string }
   | { type: "thinking" }
   | { type: "tool"; id: string; name: string; about: string }
-  | { type: "result"; id: string; ok: boolean }
+  | { type: "result"; id: string; ok: boolean; sources?: Source[] }
   | { type: "end"; status: Status; until?: string };
 
-/** What a tool is busy with, in a few words: the first text of its input, such as what it searches for. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
+
+/** What a tool is busy with, in a few words: the first text of its input, such as what it searches for. A number
+ * says nothing to a person. */
 export function aboutOf(input: unknown) {
-  const text = Object.values(input ?? {}).find((value) => typeof value === "string") ?? "";
+  const texts = Object.values(input ?? {}).filter((value) => typeof value === "string");
+  const text = texts.find((value) => !UUID.test(value)) ?? "";
   return text.length > 80 ? `${text.slice(0, 80)}…` : text;
 }
 
