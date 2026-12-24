@@ -38,7 +38,9 @@ export async function getRouter() {
       },
     },
     defaultPreload: "intent",
-    scrollRestoration: true,
+    // A conversation keeps its end in view by itself (useFollow.ts). The router would throw readers to the top when an
+    // answer ends before the browser has reported the last scrolling.
+    scrollRestoration: ({ location }) => !location.pathname.startsWith("/chat/"),
     defaultErrorComponent: ErrorPage,
     defaultNotFoundComponent: MissingPage,
   });

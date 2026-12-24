@@ -1,4 +1,5 @@
 import type { ModelMessage } from "ai";
+import { madeIn } from "../artifacts/artifact.ts";
 import { filesIn } from "./added.ts";
 import { aboutOf, addPart, type Part, type Status } from "./part.ts";
 import { sourcesIn } from "./sources.ts";
@@ -29,10 +30,17 @@ export function askPart({ callId, tool, input }: Operation): Part {
 }
 
 /** What a tool did, without what it found: that stays here, except for the sources. */
-export function resultPart({ callId, status, result }: Operation): Part {
+export function resultPart({ callId, tool, status, result }: Operation): Part {
   const ok = status === "done";
   const why = status === "refused" || status === "unknown" ? { why: status } : {};
-  return { type: "result", id: callId, ok, ...why, ...sourcesIn(ok, result ?? "") } as Part;
+  return {
+    type: "result",
+    id: callId,
+    ok,
+    ...why,
+    ...sourcesIn(ok, result ?? ""),
+    ...madeIn(tool, ok, result ?? ""),
+  } as Part;
 }
 
 /** The saved conversation as turns. What the browser doesn't need stays here: thinking, and the results of tools. */

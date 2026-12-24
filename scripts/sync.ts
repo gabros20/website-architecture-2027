@@ -1,18 +1,23 @@
 // bun run sync: copies shared/ files into the templates that use them. With --check it reports drift and writes nothing.
 // A template must work alone, so it owns a copy; this keeps the copies identical. Which files: templates.json → shared.
-// One thing may differ: the accent colour. templates.json → accent holds [accent, soft, on-accent] for light and dark.
+// Only colours may differ. templates.json → accent holds [accent, soft, on-accent] for light and dark, and → colors holds
+// what only this template needs, by name.
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { root, templates } from './lib.ts';
 
 const manifest = await Bun.file(join(root, 'templates.json')).json();
 const sets: Record<string, Record<string, string>> = manifest.shared;
-/** DESIGN.md with this template's accent instead of the shared one. bun run tokens then measures its contrast. */
-function withAccent(design: string, accent: Record<'light' | 'dark', [string, string, string]>): string {
+interface Colors { accent?: Record<'light' | 'dark', [string, string, string]>; colors?: Record<'light' | 'dark', Record<string, string>> }
+/** DESIGN.md with this template's accent instead of the shared one, and its own colours after it. bun run tokens then
+ * measures the contrast. */
+function withColors(design: string, { accent, colors }: Colors): string {
   let theme: 'light' | 'dark' = 'light';
   return design.replace(/^  (light|dark):$|^    (accent|accent-soft|on-accent): "#\w+"$/gm, (line, name, role) => {
     if (name) { theme = name; return line; }
-    return `    ${role}: "${accent[theme][['accent', 'accent-soft', 'on-accent'].indexOf(role)]}"`;
+    const own = accent ? `    ${role}: "${accent[theme][['accent', 'accent-soft', 'on-accent'].indexOf(role)]}"` : line;
+    const more = role === 'on-accent' ? Object.entries(colors?.[theme] ?? {}) : [];
+    return [own, ...more.map(([key, value]) => `    ${key}: "${value}"`)].join('\n');
   });
 }
 const check = process.argv.includes('--check');
@@ -25,7 +30,7 @@ for (const t of targets) {
     if (!sets[set]) throw new Error(`templates.json: no shared set called ${set}`);
     for (const [from, to] of Object.entries(sets[set])) {
       const shared = await Bun.file(join(root, 'shared', from)).text();
-      const text = from === 'DESIGN.md' && t.accent ? withAccent(shared, t.accent) : shared;
+      const text = from === 'DESIGN.md' ? withColors(shared, t) : shared;
       const path = join(root, t.dir, to);
       const file = Bun.file(path);
       if ((await file.exists()) && (await file.text()) === text) continue;

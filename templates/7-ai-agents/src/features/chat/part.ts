@@ -1,3 +1,4 @@
+import type { Made } from "../artifacts/artifact.ts";
 import type { Source } from "./sources.ts";
 
 /** How an answer stands. "waiting" is for a person. The codes after "stopped" have a sentence in `problems`. */
@@ -8,7 +9,7 @@ export type Part =
   | { type: "text"; text: string }
   | { type: "thinking" }
   | { type: "tool"; id: string; name: string; about: string }
-  | { type: "result"; id: string; ok: boolean; sources?: Source[]; why?: "refused" | "unknown" }
+  | { type: "result"; id: string; ok: boolean; sources?: Source[]; made?: Made; why?: "refused" | "unknown" }
   /** The person has to say yes to exactly this. */
   | { type: "ask"; id: string; name: string; fields: [name: string, value: string][] }
   /** What the person wrote in between. */

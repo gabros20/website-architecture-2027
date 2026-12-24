@@ -2,6 +2,32 @@ import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import type { Line } from "../../server/scripted.server.ts";
 import { sourcesIn } from "./sources.ts";
 
+/** What it makes when somebody asks for a chart, a table or a page. */
+const samples: Record<string, object> = {
+  chart: {
+    title: "Ink sold in a week",
+    type: "line",
+    unit: " l",
+    labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    series: [
+      { name: "Blue", values: [12, 14, 13, 19, 24, 31, 22] },
+      { name: "Red", values: [8, 7, 9, 9, 12, 15, null] },
+    ],
+  },
+  table: {
+    title: "Prices of ink",
+    columns: ["Color", "Price in euros"],
+    rows: [
+      ["Blue", 4],
+      ["Red", 5.5],
+    ],
+  },
+  page: {
+    title: "A counter",
+    html: '<title>A counter</title><style>body{font:1.25rem system-ui;padding:2rem}button{font:inherit;padding:.5em 1em}</style><h1>A counter</h1><button onclick="n.textContent=+n.textContent+1">Count</button> <output id="n">0</output>',
+  },
+};
+
 /** What the app answers while no model is connected. It really looks into the files, so everything can be tried. */
 export function rehearsed({ prompt, tools }: LanguageModelV4CallOptions): Line {
   const last = prompt.at(-1);
@@ -9,6 +35,10 @@ export function rehearsed({ prompt, tools }: LanguageModelV4CallOptions): Line {
   const question = asked?.type === "text" ? asked.text : "";
   if (last?.role === "user" && /\be-?mail\b/i.test(question) && tools?.some((t) => t.name === "mail_me"))
     return { use: [{ name: "mail_me", input: { subject: "What you asked for", text: question } }] };
+  const made =
+    last?.role === "user" && Object.keys(samples).find((name) => new RegExp(`\\b${name}\\b`, "i").test(question));
+  if (made && tools?.some((t) => t.name === `save_${made}`))
+    return { use: [{ name: `save_${made}`, input: samples[made] }] };
   // Whoever writes the name of a tool gets to see it work: "localhost_find ink".
   const named = tools?.find((t) => t.type === "function" && question.includes(t.name));
   if (last?.role === "user" && named?.type === "function") {
@@ -23,6 +53,8 @@ export function rehearsed({ prompt, tools }: LanguageModelV4CallOptions): Line {
   if (result?.type === "tool-result" && result.toolName === "mail_me")
     return { say: result.output.type === "text" ? "The email is on its way." : "All right, I didn't send it." };
   const text = result?.type === "tool-result" && result.output.type === "text" ? result.output.value : "";
+  if (result?.type === "tool-result" && result.toolName.startsWith("save_"))
+    return { say: "Here it is. No model is connected yet, so it's an example. You find it under Artifacts too." };
   if (result?.type === "tool-result" && result.toolName === named?.name)
     return { say: `The tool said: ${text || "nothing"}` };
   const [first] = sourcesIn(true, text).sources ?? [];

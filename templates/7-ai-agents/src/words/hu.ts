@@ -1,6 +1,7 @@
 import type { Words } from "./index.ts";
 import { account, links, signIn } from "./account.hu.ts";
 import { chat, usage } from "./chat.hu.ts";
+import { artifacts } from "./artifacts.hu.ts";
 import { connections } from "./connections.hu.ts";
 import { files } from "./files.hu.ts";
 import { footer, home } from "./home.hu.ts";
@@ -15,12 +16,14 @@ export const hu: Words = {
   chat,
   usage,
   files,
+  artifacts,
   connections,
   skip: "Ugrás a tartalomhoz",
   nav: {
     label: "Főmenü",
     chat: "Beszélgetés",
     files: "Fájlok",
+    artifacts: "Anyagok",
     connections: "Kapcsolatok",
     usage: "Felhasználás",
     account: "Fiókom",
@@ -53,6 +56,7 @@ export const hu: Words = {
     fileEmpty:
       "Ebben a fájlban nincs szöveg. A beszkennelt oldal csak kép a szövegről, képet pedig még nem tudunk olvasni.",
     filesFull: "Nincs több hely a fájljaidnak. Előbb törölj néhányat.",
+    noArtifact: "Ez az anyag már nem létezik.",
     noFile: "Ez a fájl már nincs meg.",
     voiceDenied: "A böngésző nem engedi a mikrofont. Engedélyezd ennek az oldalnak, és próbáld újra.",
     voiceMissing: "Nem találunk mikrofont ezen az eszközön.",

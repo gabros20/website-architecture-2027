@@ -2,6 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { memo, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useReady } from "../../lib/ready.ts";
 import { problem, useWords } from "../../words/index.ts";
+import { MadeCard } from "../artifacts/View.tsx";
 import { AddFiles, Uploads } from "../files/AddFiles.tsx";
 import { useUploads } from "../files/useUploads.ts";
 import { useVoice } from "../voice/useVoice.ts";
@@ -260,6 +261,7 @@ function Step({ part, done }: { part: Part; done: Map<string, Part & { type: "re
   const state = result ? (result.ok ? "success" : "danger") : "";
   // A tool that reads a file by its number says which one it was.
   const about = part.about || [...new Set(result?.sources?.map((s) => s.title))].join(", ");
+  if (result?.made) return <MadeCard made={result.made} />;
   return (
     <p className="step small">
       <span className={`badge ${state}`}>{t.tools[part.name] ?? part.name}</span> {about}

@@ -45,7 +45,15 @@ export const chat = {
   said: "You added",
   waiting: "The assistant waits for your answer.",
   more: "Say something in between",
-  fields: { subject: "Subject", text: "Text", url: "Address" } as Record<string, string>,
+  fields: {
+    subject: "Subject",
+    text: "Text",
+    url: "Address",
+    title: "Title",
+    html: "The whole page, as code",
+    artifact: "Artifact",
+    edits: "Changes",
+  } as Record<string, string>,
   place: (title: string, page: number) => `${title}, page ${page}`,
   tools: {
     list_files: "Files",
@@ -53,6 +61,14 @@ export const chat = {
     read_file: "Read",
     mail_me: "Email to you",
     open_page: "Web page",
+    save_text: "Text",
+    save_table: "Table",
+    save_chart: "Chart",
+    save_page: "Page",
+    edit_text: "Changed text",
+    edit_page: "Changed page",
+    list_artifacts: "Artifacts",
+    read_artifact: "Read",
   } as Record<string, string>,
 };
 

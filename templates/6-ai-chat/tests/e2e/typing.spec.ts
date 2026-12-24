@@ -44,3 +44,22 @@ test("words that come before the browser reports the scrolling don't pull a read
   await expect.poll(async () => (await answer.textContent())!.length).toBeGreaterThan(before + 60);
   expect(await page.evaluate(() => scrollY)).toBe(50);
 });
+
+test("an answer that ends before the browser reports the scrolling leaves its reader at the end", async ({
+  page,
+  person,
+}) => {
+  await page.addInitScript(() => addEventListener("scroll", (event) => event.stopImmediatePropagation(), true));
+  await register(page, person);
+  await page.goto("/chat");
+  await page.waitForLoadState("networkidle");
+  await signIn(page, person);
+  await page.waitForURL(/\/chat\/./);
+  await page.waitForLoadState("networkidle");
+  await question(page).fill("A long question.\n".repeat(80));
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByRole("status")).toHaveText("The answer is ready.");
+  // The end of an answer loads the list of conversations again.
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY)).toBeLessThan(160);
+});

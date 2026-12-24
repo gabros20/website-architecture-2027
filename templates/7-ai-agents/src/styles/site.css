@@ -258,3 +258,207 @@ h1 {
 .connection select {
   width: auto;
 }
+.made {
+  --gap: var(--space-3);
+  padding: var(--space-4);
+}
+.made-title {
+  font-size: var(--step-2);
+}
+.preview {
+  width: 100%;
+  height: 70vh;
+  min-height: 16rem;
+  resize: vertical;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color-scheme: light;
+}
+.made .preview {
+  height: 24rem;
+}
+.chart {
+  --gap: var(--space-3);
+  margin: 0;
+}
+.answer .chart ul {
+  padding: 0;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.legend li,
+.here [style] {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.legend li::before,
+.here [style]::before {
+  content: "";
+  width: 1rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--series);
+}
+.legend.bar li::before {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 2px;
+}
+.bars {
+  display: grid;
+  gap: var(--space-3) var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.bars li {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.amount {
+  display: grid;
+  grid-template-columns: 1fr minmax(3.5rem, max-content);
+  gap: var(--space-2);
+  align-items: center;
+}
+.amount > .small {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.track {
+  position: relative;
+  height: 1rem;
+}
+.track span {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 0 4px 4px 0;
+  background: var(--series);
+}
+.track .minus {
+  border-radius: 4px 0 0 4px;
+}
+.lines {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3) var(--space-2);
+  padding-block-start: var(--space-3);
+}
+.ticks {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.ticks span {
+  height: 0;
+  line-height: 0;
+}
+.plot {
+  position: relative;
+  height: 16rem;
+  margin-inline-end: var(--space-2);
+  touch-action: pan-y;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plot path {
+  fill: none;
+  stroke: var(--series);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.plot .grid-line {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+.dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  translate: -50% -50%;
+  border: 2px solid var(--color-surface-raised);
+  border-radius: 50%;
+  background: var(--series);
+}
+.here {
+  position: absolute;
+  inset-block: 0;
+  border-inline-start: 1px solid var(--color-border-strong);
+  pointer-events: none;
+}
+.here .card {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--space-2);
+  z-index: 1;
+  display: grid;
+  gap: var(--space-1);
+  width: max-content;
+  max-width: 14rem;
+  padding: var(--space-2) var(--space-3);
+}
+.here.left .card {
+  inset-inline: auto var(--space-2);
+}
+.labels {
+  position: relative;
+  grid-column: 2;
+  height: 1.5em;
+  margin-inline-end: var(--space-2);
+  color: var(--color-text-muted);
+}
+.labels span {
+  position: absolute;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  translate: -50%;
+}
+.labels .first {
+  translate: none;
+}
+.labels .last {
+  translate: -100%;
+}
+@media (forced-colors: active) {
+  .track span,
+  .legend li::before,
+  .dot {
+    forced-color-adjust: none;
+  }
+}
+/* About as high as what comes, so the page doesn't jump when it arrives. */
+.made .pending {
+  min-height: 12rem;
+}
+.made .pending.chart {
+  min-height: 23rem;
+}
+.made .scroll {
+  max-height: 20rem;
+}
+/* Six links need a row of their own sooner than the kit thinks. */
+@media (width < 72rem) {
+  .bar:has(.button.quiet ~ .button.quiet) nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

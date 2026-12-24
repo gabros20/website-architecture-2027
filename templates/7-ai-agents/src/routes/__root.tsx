@@ -97,6 +97,7 @@ function Shell({ children }: { children: ReactNode }) {
               <>
                 <Link to="/chat">{words.nav.chat}</Link>
                 <Link to="/files">{words.nav.files}</Link>
+                <Link to="/artifacts">{words.nav.artifacts}</Link>
                 <Link to="/connections">{words.nav.connections}</Link>
                 <Link to="/usage">{words.nav.usage}</Link>
                 <Link to="/account">{words.nav.account}</Link>

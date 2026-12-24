@@ -15,6 +15,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/features/files/` | The files people add. `read.ts` reads them in the browser, `store.server.ts` searches. See Files |
 | `src/features/web/` | Reading pages of the internet |
 | `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
+| `src/features/artifacts/` | What the assistant makes: texts, tables, charts, pages, with every version. `Chart.tsx` draws, `frame.ts` locks pages in. See Artifacts |
 | `src/features/connections/` | Services that people connect over MCP. `client.server.ts` speaks to them, `store.server.ts` keeps what they offer. See Connections |
 | `src/server/seal.server.ts` | Locks keys and logins before they go into the database |
 | `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
@@ -78,6 +79,18 @@ Test it with `scripted()` from `server/scripted.server.ts`: a model that says wh
 3. **Give `asker.key` to the other service as its idempotency key.** Only then may the tool be `repeatable`.
 4. **An address from a person or a model is opened with `outside()`, never with `fetch`.** It refuses your own network and the secrets of a cloud, checks every redirect, and connects to the address it checked. Hand it to libraries that fetch by themselves, or switch that off.
 5. **A yes belongs to one exact call.** The person sees every field as our code wrote it down. Never show the model's own summary there.
+
+## Artifacts
+
+What somebody keeps, sends on or changes again is an artifact, not a long answer. The model saves it with a tool, and it shows in the conversation and under `/artifacts`.
+
+1. **A version never changes.** A change adds the next one. The call that made it is saved with it, so a call that runs again after a crash finds its own work.
+2. **Text, tables and charts are data that our components draw.** Nothing in them can run.
+3. **A page is a stranger's program.** It comes from `/api/artifacts/$id`, only into a frame, with the policy in `frame.ts`: no address, no cookies, no storage, no way into the app. Never put its HTML into our own page, never add `allow-same-origin`, and never loosen the policy so that a page can load a library.
+4. **One way out stays open:** a call over WebRTC, which no browser policy closes. So `save_page` and `edit_page` count as sending, and ask first in a conversation that has read strangers and private things.
+5. **Another kind:** a shape in `artifact.ts`, a `save_` tool, a component in `View.tsx`, its name in the words files.
+
+Chart colors are `chart-1` to `chart-6` in `DESIGN.md`. Their order keeps neighbors apart for color-blind people, so don't reorder them, and check new ones before you change any. Every chart also offers its numbers as a table.
 
 ## Connections
 

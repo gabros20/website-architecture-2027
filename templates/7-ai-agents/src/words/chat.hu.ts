@@ -46,7 +46,15 @@ export const chat: Words["chat"] = {
   said: "Hozzátetted",
   waiting: "Az asszisztens a válaszodra vár.",
   more: "Szólj közbe",
-  fields: { subject: "Tárgy", text: "Szöveg", url: "Cím" },
+  fields: {
+    subject: "Tárgy",
+    text: "Szöveg",
+    url: "Cím",
+    title: "Cím",
+    html: "A teljes oldal kódja",
+    artifact: "Anyag",
+    edits: "Módosítások",
+  },
   place: (title, page) => `${title}, ${page}. oldal`,
   tools: {
     list_files: "Fájlok",
@@ -54,6 +62,14 @@ export const chat: Words["chat"] = {
     read_file: "Olvasás",
     mail_me: "E-mail neked",
     open_page: "Weboldal",
+    save_text: "Szöveg",
+    save_table: "Táblázat",
+    save_chart: "Diagram",
+    save_page: "Oldal",
+    edit_text: "Átírt szöveg",
+    edit_page: "Átírt oldal",
+    list_artifacts: "Anyagok",
+    read_artifact: "Olvasás",
   },
 };
 

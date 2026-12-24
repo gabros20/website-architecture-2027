@@ -6,3 +6,4 @@ export * from "../features/chat/tables.server.ts";
 export * from "../features/files/tables.server.ts";
 export * from "../features/runs/tables.server.ts";
 export * from "../features/connections/tables.server.ts";
+export * from "../features/artifacts/tables.server.ts";

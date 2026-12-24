@@ -13,7 +13,9 @@ const headers = {
 /** Security and caching headers on every answer. The content policy is in __root.tsx, because it needs the page's nonce. */
 const secure = createMiddleware().server(async ({ next }) => {
   const result = await next();
-  for (const [name, value] of Object.entries(headers)) result.response.headers.set(name, value);
+  for (const [name, value] of Object.entries(headers))
+    // The frame of an artifact says for itself who may show it.
+    if (!result.response.headers.has(name)) result.response.headers.set(name, value);
   // Pages and answers can be about one person, so nobody keeps a copy. A route that everyone may share says so itself.
   if (!result.response.headers.has("Cache-Control")) result.response.headers.set("Cache-Control", "private, no-store");
   return result;
