@@ -18,7 +18,7 @@ export const prices: { id: string; name: string; price: Price }[] = [
   {
     id: "openrouter:z-ai/glm-5.4",
     name: "GLM 5.4",
-    price: { input: 1.4, cached: 0.26, written: 1.4, output: 4.4 },
+    price: { input: 1.4, cached: 0.26, written: 1.75, output: 4.4 },
   },
 ];
 

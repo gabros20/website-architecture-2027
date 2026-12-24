@@ -341,7 +341,7 @@ Each can be added when a project needs it. None is needed to start.
 
 ## 16. Not proven yet
 
-- Whether the scripted loop behaves the same with each real provider. With Claude Sonnet 5.6 it does (24 Dec 2026): tools, questions, words in between, memory, charts, schedules and the cache, which left 2 to 4 tokens of each request at the full price. A local Gemma 4 used a tool and answered. OpenAI and OpenRouter are not tried.
+- Whether the scripted loop behaves the same with each real provider. With Claude Sonnet 5.6 it does (24 Dec 2026): tools, questions, words in between, memory, charts, schedules and the cache, which left 2 to 4 tokens of each request at the full price. A local Gemma 4 used a tool and answered. With GPT-6.2 Sol and with GLM 5.4 through OpenRouter, six scenarios of `8-agent-service` went right the same day. Other models behind OpenRouter are not tried.
 - gVisor: whether it starts our box at all, how fast it installs packages, and whether Bun runs well in it.
 - Vercel Sandbox, and a real GitHub App.
 - How good Hungarian search is, how well a real model reads scans and describes pictures, and how a real voice sounds. The tests use stand-ins.

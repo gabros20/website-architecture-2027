@@ -2,6 +2,7 @@ import type { LanguageModelV4 } from "@ai-sdk/provider";
 import type { Model } from "../features/chat/model.ts";
 import { rehearsed } from "../features/chat/rehearsed.server.ts";
 import { unread } from "../features/files/unread.server.ts";
+import type { Price } from "../features/usage/cost.ts";
 import { env } from "./env.server.ts";
 import { scripted } from "./scripted.server.ts";
 
@@ -25,8 +26,16 @@ const claude = (id: string, apiKey: string) =>
   later("anthropic.messages", id, async () => (await import("@ai-sdk/anthropic")).createAnthropic({ apiKey })(id));
 const openai = (id: string, apiKey: string) =>
   later("openai.responses", id, async () => (await import("@ai-sdk/openai")).createOpenAI({ apiKey })(id));
-const router = (id: string, apiKey: string) =>
-  later("openrouter", id, async () => (await import("@openrouter/ai-sdk-provider")).createOpenRouter({ apiKey })(id));
+/** Several hosts offer the same model there, some for half as much again. One that costs more than our price doesn't
+ * get the question: the money for it is put aside at this price. */
+const router = (id: string, apiKey: string, price: Price) => ({
+  price,
+  model: later("openrouter", id, async () =>
+    (await import("@openrouter/ai-sdk-provider")).createOpenRouter({ apiKey })(id, {
+      provider: { max_price: { prompt: price.input, completion: price.output } },
+    }),
+  ),
+});
 /** Ollama, vLLM, LM Studio or any other server that speaks the format of OpenAI. */
 const own = (id: string, baseURL: string, apiKey?: string) =>
   later("own.chat", id, async () =>
@@ -54,9 +63,15 @@ const openaiOptions = (threadId: string) => ({
   openai: { store: false, include: ["reasoning.encrypted_content" as const], promptCacheKey: threadId },
 });
 
-// It says what each call really cost, and that counts. The price here is only for putting money aside.
+// It says what each call really cost, and that counts. Our price is for putting money aside, and the most a host may ask.
 const routerOptions = (threadId: string) => ({
   openrouter: { usage: { include: true }, cache_control: { type: "ephemeral" }, session_id: threadId },
+});
+
+// Left alone, GLM thinks as much as it can: twice the price and the time, and a short answer can be all thinking. On
+// "low" it made mistakes in a calculation.
+const glmOptions = (threadId: string) => ({
+  openrouter: { ...routerOptions(threadId).openrouter, reasoning: { effort: "high" as const } },
 });
 
 /**
@@ -110,11 +125,10 @@ export function models(): Model[] {
     list.push({
       id: "openrouter:z-ai/glm-5.4",
       name: "GLM 5.4",
-      model: router("z-ai/glm-5.4", OPENROUTER_KEY),
-      price: { input: 1.4, cached: 0.26, written: 1.4, output: 4.4 },
+      ...router("z-ai/glm-5.4", OPENROUTER_KEY, { input: 1.4, cached: 0.26, written: 1.75, output: 4.4 }),
       output,
       window,
-      options: routerOptions,
+      options: glmOptions,
     });
   }
   if (MODEL_URL && MODEL_NAME) {
@@ -177,8 +191,12 @@ export function reader(): Model | undefined {
     return {
       id: "openrouter:google/gemini-3.1-flash-lite",
       name: "Gemini 3.1 Flash Lite",
-      model: router("google/gemini-3.1-flash-lite", OPENROUTER_KEY),
-      price: { input: 0.25, cached: 0.025, written: 0.25, output: 1.5 },
+      ...router("google/gemini-3.1-flash-lite", OPENROUTER_KEY, {
+        input: 0.25,
+        cached: 0.025,
+        written: 0.25,
+        output: 1.5,
+      }),
       ...small,
       options: () => ({ openrouter: { usage: { include: true } } }),
     };

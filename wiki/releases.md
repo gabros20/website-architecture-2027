@@ -7,6 +7,15 @@ updated: 2026-12-24
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-24, OpenAI and OpenRouter with real keys
+
+`6-ai-chat` **1.1.3**, `7-ai-agents` **1.1.3**, `8-agent-service` **1.1.3**
+
+GPT-6.2 Sol and GLM 5.4 did what Sonnet did before: notes with a yes and a no, two researchers at once, words in the middle of an answer, memory, and a page with planted orders that neither followed. GLM showed two faults:
+
+- **A limit holds with OpenRouter too.** Eighteen hosts offer GLM there, one of them for half as much again. A task with 3 cents spent 4.2. Now a host that costs more than our price doesn't get the question.
+- **GLM thinks less.** Left alone it thinks as much as it can, and a short answer was all thinking and no text. On "high" it solved the same calculation three times out of three, for 0.19 cents instead of 0.43 and in 6 seconds instead of 14. On "low" one of three was wrong.
+
 ## 2026-12-24, the first day with a real model
 
 `6-ai-chat` **1.1.2**, `7-ai-agents` **1.1.2**, `8-agent-service` **1.1.2**, and a smaller step for `0-single-html` **1.4.1**, `1-vite-vanilla` **1.4.1**, `3-astro-react-islands` **1.4.1**, `4-react-spa` **1.5.1**, `5-tanstack-start-fullstack` **1.7.1** and `5-nextjs-fullstack` **1.2.1**
