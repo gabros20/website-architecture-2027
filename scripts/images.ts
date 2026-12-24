@@ -11,10 +11,12 @@ const root = join(import.meta.dirname, "..");
 let failed = false;
 for (const { id } of catalog.templates) {
   const folder = join(root, "templates", id);
-  if (!existsSync(join(folder, "deploy/Dockerfile")) || (wanted.length && !wanted.includes(id))) continue;
+  // At the root where a host looks for it by itself.
+  const file = ["deploy/Dockerfile", "Dockerfile"].find((one) => existsSync(join(folder, one)));
+  if (!file || (wanted.length && !wanted.includes(id))) continue;
   const tag = `web-templates-check-${id}`;
   const start = performance.now();
-  const build = await $`docker build --file deploy/Dockerfile --tag ${tag} .`.cwd(folder).quiet().nothrow();
+  const build = await $`docker build --file ${file} --tag ${tag} .`.cwd(folder).quiet().nothrow();
   const time = `${((performance.now() - start) / 1000).toFixed(0)}s`;
   if (build.exitCode === 0) console.log(`✔ ${id} ${time}`);
   else console.error(`${build.stderr.toString()}✖ ${id} ${time}`);

@@ -112,6 +112,14 @@ docker compose -f deploy/compose.yml up -d --build     # secrets in deploy/.env,
 
 We killed one of two copies in the middle of forty tasks: the other one finished them all after half a minute, and nothing happened twice. A copy that is asked to stop hands its tasks over in under a second, so nobody notices a new version.
 
-Anywhere else it needs a Postgres, `DATABASE_URL`, `API_KEY` and `bun run db:migrate` before it starts. Vercel comes later in [the plan](../../docs/agent-architecture.md).
+**On Vercel** the same image runs twice. A function answers requests, and a daemon without an address does the work. Both are in beta there.
+
+1. In the project settings: `DATABASE_URL`, `API_KEY`, `PORT=4409` and `AT_ONCE=0`. The zero keeps work out of the function, which stops when nobody asks it anything. `vercel.json` gives the daemon its own number.
+2. Before each deployment that brings a migration: `bun run db:migrate` with the `DATABASE_URL` of production.
+3. Put the region of your database into `vercel.json` in place of `iad1`.
+
+The daemon runs only for production, never for a preview, and not when the project sits in a subfolder of its repository. It costs memory around the clock: the free plan has 420 GB hours a month, which one daemon of 1 GB uses up in 17 days, and then no task moves until the next month.
+
+**Anywhere else** it needs a Postgres, `DATABASE_URL`, `API_KEY` and `bun run db:migrate` before it starts.
 
 `AGENTS.md` has the folder map, the rules and the commands.

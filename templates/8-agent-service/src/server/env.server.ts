@@ -9,8 +9,8 @@ const Env = z.object({
   PORT: z.prefault(whole, 4409),
   /** Everybody together, for models. When it is gone, tasks stop until tomorrow. */
   DOLLARS_A_DAY: z.prefault(z.coerce.number().check(z.gt(0)), 20),
-  /** So many tasks one server works on at a time. They mostly wait for models. */
-  AT_ONCE: z.prefault(whole, 20),
+  /** So many tasks one server works on at a time. They mostly wait for models. With 0 it only answers, and others work. */
+  AT_ONCE: z.prefault(z.coerce.number().check(z.multipleOf(1), z.gte(0)), 20),
   AGENTS: z.prefault(z.string(), "agents"),
   ANTHROPIC_KEY: z.optional(z.string()),
   OPENAI_KEY: z.optional(z.string()),

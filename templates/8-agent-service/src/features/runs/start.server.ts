@@ -60,19 +60,20 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
     }
   }
   const poke = () => void look().catch((error: unknown) => console.error(error));
-  // What another server left behind, also right after our own start.
+  // Tasks that another server was told about, or left behind. Whoever only answers looks for nothing.
+  const quick = env().AT_ONCE ? setInterval(poke, 1_000) : undefined;
   const clock = setInterval(() => {
+    if (!quick) return;
     void getDb()
       .then(expire)
-      .catch((error: unknown) => console.error(error))
-      .finally(poke);
+      .catch((error: unknown) => console.error(error));
     // Long commands. A sandbox can be slow, and nothing else waits for it.
     void getDb()
       .then((db) => lookAll(db, plain))
-      .catch((error: unknown) => console.error(error))
-      .finally(poke);
+      .catch((error: unknown) => console.error(error));
   }, 5_000);
-  // The server keeps the process open, not this.
+  // The server keeps the process open, not these.
+  quick?.unref();
   clock.unref();
 
   return {
@@ -80,6 +81,7 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
     busy: () => busy.size,
     /** Gives every task back after its step, so the next server goes on at once. */
     async stop() {
+      clearInterval(quick);
       clearInterval(clock);
       leave.abort();
       await Promise.all(busy.values());

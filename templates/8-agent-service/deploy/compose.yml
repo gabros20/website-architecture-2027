@@ -30,7 +30,7 @@ services:
   # The copies know nothing of each other. When one dies, another goes on with its tasks half a minute later.
   app:
     <<: *locked
-    build: { context: .., dockerfile: deploy/Dockerfile }
+    build: { context: .., dockerfile: Dockerfile }
     restart: unless-stopped
     deploy: { replicas: "${SERVERS:-2}" }
     environment:
@@ -62,7 +62,7 @@ services:
   # Runs once for every deploy. The new version starts only after it succeeded.
   migrate:
     <<: *locked
-    build: { context: .., dockerfile: deploy/Dockerfile, target: build }
+    build: { context: .., dockerfile: Dockerfile, target: build }
     command: bun run db:migrate
     environment: { DATABASE_URL: *database, API_KEY: *key }
     cap_drop: [ALL]

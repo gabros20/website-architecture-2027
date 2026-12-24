@@ -111,6 +111,22 @@ test("the terminal: the result on stdout, the rest on stderr, and a question end
   expect((await agent(["ask", "nobody", "Hi"])).code).toBe(1);
 }, 20_000);
 
+async function change(more: Record<string, string>) {
+  server!.kill(9);
+  await server!.exited;
+  start(more);
+}
+
+test("a copy can leave the work to others and only answer", async () => {
+  await change({ AT_ONCE: "0" });
+  const { id } = await client.start("researcher", "Hello");
+  await Bun.sleep(1_500);
+  expect(await client.task(id)).toMatchObject({ state: "working", dollars: { spent: 0 } });
+  await change({});
+  for await (const _ of client.events(id));
+  expect((await client.task(id)).state).toBe("done");
+});
+
 const tries = async (more: Record<string, string>) => {
   const run = Bun.spawn([process.execPath, ".output/main.js"], {
     env: { PATH: env.PATH, NODE_ENV: "production", PORT: "5410", ...more },

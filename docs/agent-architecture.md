@@ -163,7 +163,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 ## 9. Order of work
 
 1. **Done. The service:** folders, keys, nine addresses, the client, on the engine's files as they are. Proof: kill it in the middle of a task, and the next one finishes.
-2. **Done except Vercel. The command line,** the Dockerfile, the compose file with two copies. One of them killed in the middle of forty tasks: all finished after 39 seconds, none twice. One stopped politely: the longest silence was 0.7 seconds (measured 24 Dec 2026).
+2. **Done. The command line,** the Dockerfile, the compose file with two copies. One of them killed in the middle of forty tasks: all finished after 39 seconds, none twice. One stopped politely: the longest silence was 0.7 seconds (measured 24 Dec 2026). On Vercel one image has two roles, see section 10. Tried here as two containers, not yet on Vercel itself: a copy with `AT_ONCE=0` took 30 tasks and the other one, which has no address, finished them in 3 seconds.
 3. **Done. Groups and budgets,** `ask_agent`, `search_web`, `research` and `swarm`. A test kills the program and the server in the middle of twelve tasks and starts both again: all twelve are done, and there are twelve tasks, not thirteen.
 4. **Done. Sandboxes and skills,** with the files of `7-ai-agents`, which now live once in `shared/`. Memory and schedules are not coming, see section 10.
 5. **Done with a script as the model. `factory`,** from a sentence to a branch or a draft pull request. A test runs it with the built server: the builder's command takes longer than an answer waits, so the task sleeps and a clock brings it back. Started again, the program does nothing twice.
@@ -189,7 +189,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 | **A caller with `For:` can pretend to be anybody** | Yes, inside its own people. That is what the right means, so only an app that signs people in gets it. Its people can never be those of another key |
 | **Whoever watches many agents holds many keys that can say yes** | The best target there is. A watching key has `read`. Saying yes takes a key of its own |
 | **A model reads a poisoned page and starts helpers** | What it has read marks it, the mark goes along with each task and comes back with each result. After strangers and private data, everything that sends asks first |
-| **Vercel has no clock** | The free plan runs a cron once a day. A task goes on by starting the next function, but one that died waits for the cron. Say so, and recommend a server for agents |
+| **Vercel has no clock, and its functions sleep** | Our first plan let each function start the next one, as `7-ai-agents` does, and a task whose function died waited for a cron that the free plan runs once a day. Since its daemons there is a better way: the same image as a function that only answers and as a daemon that works. Postgres is all they share, so it took one setting and no new code path. The price is memory around the clock, about 17 days a month on the free plan (read 24 Dec 2026) |
 | **The page to watch can say yes, so any site could make it** | It listens on this machine only, takes no request that its own page didn't send, and answers to no name but localhost. A test tries each of the three |
 | **Nine addresses today, thirty in a year** | The test compares them with this page. A new one needs a line here first |
 
@@ -198,4 +198,4 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 - More than a hundred tasks in one process. A hundred at once took it from 51 to 161 MB, about 1 MB each, with a script as the model (measured 24 Dec 2026, M3 Pro, Postgres 17 beside it). It was ready 60 ms after the start.
 - Two hundred tasks at once against one Postgres.
 - Any of the three programs with real models, and against a single agent with the same money. How often a factory gets it right is the first thing to measure.
-- gVisor under the sandbox, and the service on Vercel.
+- gVisor under the sandbox. The service on Vercel itself: its containers and daemons are in beta, and a daemon doesn't run for a project in a subfolder, so the copy in this repository can't be the test.
