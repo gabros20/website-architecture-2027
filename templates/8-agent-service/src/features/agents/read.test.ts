@@ -51,6 +51,23 @@ test("an agent with a team can ask exactly those in it", async () => {
   expect(ask_agent!.input.safeParse({ to: "c", task: "Go" }).success).toBe(false);
 });
 
+test("skills lie in the folder, and only their names and descriptions are always in sight", async () => {
+  const skill =
+    "---\nname: weekly-report\ndescription: Writes the report. Use it on Fridays.\n---\n1. Count the ink.\n";
+  const files = { "a/agent.md": agent("about: A"), "a/skills/weekly-report/SKILL.md": skill };
+  const first = (await read(files)).get("a")!;
+  const { use_skill } = first.has;
+  expect(first.tools).toEqual(["use_skill"]);
+  expect(use_skill!.about).toContain("weekly-report: Writes the report. Use it on Fridays.");
+  expect(use_skill!.about).not.toContain("Count the ink");
+  expect(await use_skill!.run({ name: "weekly-report" }, {} as never)).toBe("1. Count the ink.");
+  expect(use_skill!.input.safeParse({ name: "other" }).success).toBe(false);
+  const other = { ...files, "a/skills/weekly-report/SKILL.md": `${skill}2. Write it down.\n` };
+  expect((await read(other)).get("a")!.version).not.toBe(first.version);
+  expect(await why({ ...files, "a/skills/monthly/SKILL.md": skill })).toContain("monthly/SKILL.md needs name: monthly");
+  expect(await why({ ...files, "a/skills/monthly/notes.md": "" })).toContain("monthly/SKILL.md needs name: monthly");
+});
+
 test("every change in a folder gives another version, and nothing else does", async () => {
   const files = { "a/agent.md": agent("about: A\ntools: [act]"), "a/tools/act.ts": good };
   const version = async (more: Record<string, string>) => (await read({ ...files, ...more })).get("a")!.version;

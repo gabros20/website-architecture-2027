@@ -1,5 +1,5 @@
 import { bigint, index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
-import type { Change } from "../../server/github.server.ts";
+import type { Change } from "../sandbox/project.server.ts";
 import { created } from "../../server/columns.ts";
 import { user } from "../account/tables.server.ts";
 import { threads } from "../chat/tables.server.ts";

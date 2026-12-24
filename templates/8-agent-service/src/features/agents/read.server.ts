@@ -4,6 +4,8 @@ import { join, resolve } from "node:path";
 import { whatIsWrong } from "../../lib/wrong.ts";
 import { z } from "../../lib/zod.ts";
 import type { Tool } from "../chat/tool.server.ts";
+import { readSkill, Skill } from "../skills/skill.ts";
+import { skillTool } from "../skills/tools.server.ts";
 import { askAgent } from "../team/ask.server.ts";
 import { common } from "./tools.server.ts";
 
@@ -110,7 +112,30 @@ async function readAgent(dir: string, name: string, models: string[]): Promise<A
     if (!found) throw wrong(`there is no tool "${tool}". There is ${[...all.keys()].join(", ")}`);
     has[tool] = found;
   }
-  return { ...read.data, name, instructions: instructions.trim(), version: hash.digest("hex").slice(0, 12), has };
+  const skills: Skill[] = [];
+  for (const folder of await files(join(dir, "skills"))) {
+    const path = join(dir, "skills", folder.name, "SKILL.md");
+    const words = await Bun.file(path)
+      .text()
+      .catch(() => "");
+    const skill = Skill.safeParse(readSkill(words));
+    if (!skill.success || skill.data.name !== folder.name)
+      throw wrong(
+        `${path} needs name: ${folder.name} and a description between two lines of ---, then up to 20,000 letters`,
+      );
+    hash.update(words);
+    skills.push(skill.data);
+  }
+  if (skills.length) has.use_skill = skillTool(skills);
+  const tools = Object.keys(has);
+  return {
+    ...read.data,
+    tools,
+    name,
+    instructions: instructions.trim(),
+    version: hash.digest("hex").slice(0, 12),
+    has,
+  };
 }
 
 async function load(id: string, path: string): Promise<Tool> {

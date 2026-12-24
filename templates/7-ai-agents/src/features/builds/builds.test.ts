@@ -17,7 +17,7 @@ import { usage } from "../usage/tables.server.ts";
 import * as store from "./store.server.ts";
 import { builds, projects } from "./tables.server.ts";
 import { builderTools, checkEnding, verdictIn } from "./tools.server.ts";
-import { flagsOf } from "./work.server.ts";
+import { flagsOf } from "../sandbox/project.server.ts";
 
 const FILES = {
   "price.sh": "echo 4\n",

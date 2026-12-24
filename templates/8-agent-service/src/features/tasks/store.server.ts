@@ -208,7 +208,7 @@ export async function stop(db: Db, owner: string, id: string) {
   await stopHelpers(db, owner, id);
 }
 
-/** With its helpers. What they cost stays in the books of the day and of the caller. */
+/** With its helpers, whose ids it gives back. What they cost stays in the books of the day and of the caller. */
 export async function remove(db: Db, owner: string, id: string) {
   const all = [id, ...(await helpersOf(db, id))];
   if (!(await deleteThread(db, owner, id))) throw new Expected("missing");
@@ -218,6 +218,7 @@ export async function remove(db: Db, owner: string, id: string) {
       all.map((one) => `task:${one}`),
     ),
   );
+  return all;
 }
 
 /** What a server needs to work on an answer. */

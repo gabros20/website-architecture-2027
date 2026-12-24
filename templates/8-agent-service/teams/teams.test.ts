@@ -2,13 +2,14 @@ import { expect, test } from "bun:test";
 import { Ended, type Task } from "../src/client.ts";
 import { research } from "./research.ts";
 import { swarm } from "./swarm.ts";
-import { json, team } from "./team.ts";
+import { json, NotYet, team } from "./team.ts";
 
 type Says = (agent: string, text: string, told: string[]) => string;
 
 const end = (state: string) => new Ended({ state } as Task);
+const down = () => Promise.reject(new Error("The sandbox is down"));
 const never = () => {
-  throw new Error("still wrong");
+  throw new NotYet("still wrong");
 };
 const openPaper = (url: string) => (url.endsWith("/paper") ? Promise.resolve(PAGE) : Promise.reject(new Error("gone")));
 
@@ -59,6 +60,18 @@ test("an answer that is not good enough goes back with the reason, twice at most
   } as never);
   await expect(ask("plain", "Try", never)).rejects.toThrow("still wrong");
   expect(made()).toBe(2);
+});
+
+test("an error that no agent can mend ends the step, and a step may ask others while it is read", async () => {
+  const { client, made } = service((agent, text) => `${agent} ${text}`);
+  const { ask } = team(client, { ...run, atOnce: 1 });
+  await expect(ask("plain", "Try", down)).rejects.toThrow("The sandbox is down");
+  expect(made()).toBe(1);
+  const read = (said: string) => ask("other", said, (inner) => inner);
+  expect(await Promise.all(["a", "b"].map((text) => ask("plain", text, read)))).toEqual([
+    "other plain a",
+    "other plain b",
+  ]);
 });
 
 test("a model that was away gets a second try, an empty budget doesn't, and one that fails stops no other", async () => {

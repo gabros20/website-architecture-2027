@@ -45,6 +45,8 @@ services:
       MODEL_NAME: ${MODEL_NAME:-}
       MODEL_KEY: ${MODEL_KEY:-}
       MODEL_WINDOW: ${MODEL_WINDOW:-}
+      SANDBOX: ${SANDBOX:-}
+      SANDBOX_KEY: ${SANDBOX_KEY:-}
       SEARCH_KEY: ${SEARCH_KEY:-}
       SEARCH_URL: ${SEARCH_URL:-}
       INSIDE_HOSTS: ${INSIDE_HOSTS:-}

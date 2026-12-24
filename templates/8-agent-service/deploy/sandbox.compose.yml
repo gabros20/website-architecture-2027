@@ -1,0 +1,43 @@
+# Sandboxes on your own server. First install gVisor, see SANDBOX.md. In deploy/.env: SANDBOX=http://runner:8080 and
+# SANDBOX_KEY (openssl rand -hex 32). Then name both files:
+#   docker compose -f deploy/compose.yml -f deploy/sandbox.compose.yml up -d --build
+#
+# To try it on your own machine, without gVisor and only with code you trust:
+#   SANDBOX_RUNTIME=runc SANDBOX_KEY=… docker compose -p sandbox -f deploy/sandbox.compose.yml up -d --build
+#   and in .env SANDBOX=http://localhost:4480 with the same key
+services:
+  # Starts a container for each sandbox. Its socket is as much as root on this machine, so nothing else gets it.
+  runner:
+    build: { context: sandbox, target: runner }
+    restart: unless-stopped
+    environment:
+      SANDBOX_KEY: ${SANDBOX_KEY:?Set SANDBOX_KEY}
+      SANDBOX_IMAGE: agent-service-box
+      SANDBOX_MOST: ${SANDBOX_MOST:-10}
+      SANDBOX_RUNTIME: ${SANDBOX_RUNTIME:-runsc}
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock", "sandbox-state:/state"]
+    # For programs like teams/factory.ts, which put a project into a sandbox. Only from this machine, and with the key.
+    ports: ["127.0.0.1:${SANDBOX_PORT:-4480}:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    logging: { driver: local }
+    # The second one leads outside, for the package registries. The service isn't in it.
+    networks: [back, registries]
+    depends_on: { box: { condition: service_completed_successfully } }
+
+  # Only builds the image that every sandbox starts from.
+  box:
+    build: { context: sandbox, target: box }
+    image: agent-service-box
+    command: "true"
+    network_mode: none
+
+networks:
+  back: { internal: true }
+  registries:
+
+volumes:
+  sandbox-state:

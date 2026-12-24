@@ -1,10 +1,10 @@
 # Sandboxes
 
-The assistant can run code. That code was written by a model, sometimes after reading what strangers wrote, so it never runs on the server of the app. Without a sandbox these tools don't exist.
+An agent can run code. That code was written by a model, sometimes after reading what strangers wrote, so it never runs on the server of the app. Without a sandbox there is no code.
 
 ## Vercel
 
-Set `SANDBOX=vercel`. Each conversation gets a small machine of its own. It stops when nobody uses it and Vercel bills it by use.
+Set `SANDBOX=vercel`. Each conversation and each task gets a small machine of its own. It stops when nobody uses it and Vercel bills it by use.
 
 ## Your own server
 
@@ -37,6 +37,16 @@ What is in a sandbox stands in `sandbox/Dockerfile`: Bun, Node, Python and git.
 - **Stay forever.** After ten minutes without use the container goes and the folder stays. After a week the folder goes too.
 
 A program with access to the registries could put words into the name of a package it asks for. That is a narrow way out, so the network counts as one: a conversation that has read private data and words of strangers asks a person first.
+
+## Taking it away
+
+A runner that starts again finds its sandboxes, so stopping it leaves them alone. When you remove it for good, remove them too. Everything it made carries the label `box`:
+
+```bash
+docker ps -aq --filter label=box | xargs docker rm -f
+docker network ls -q --filter label=box | xargs docker network rm
+docker volume ls -q --filter label=box | xargs docker volume rm
+```
 
 ## What the runner may do
 

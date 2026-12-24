@@ -5,7 +5,7 @@ import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { onOwn } from "../../server/sandbox.server.ts";
 import { scripted, type Line } from "../../server/scripted.server.ts";
-import { user } from "../account/tables.server.ts";
+import { onlyPeople } from "../account/people.ts";
 import type { Model } from "../chat/model.ts";
 import { ask, readEntries, readTurns } from "../chat/store.server.ts";
 import { runs, threads } from "../chat/tables.server.ts";
@@ -25,7 +25,7 @@ const tools = toolsFor(({ threadId }) => Promise.resolve(`chat-${threadId}`), { 
 let db: Db;
 beforeEach(async () => {
   db = await openPglite("memory");
-  await db.insert(user).values({ id: "ada", name: "Ada", email: "ada@example.com" });
+  await onlyPeople(db, "ada");
   runner.started.length = 0;
 });
 

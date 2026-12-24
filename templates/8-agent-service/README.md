@@ -55,6 +55,28 @@ Both go on where they were after a crash: start them again with the same words. 
 
 Agents find pages with a key from Brave in `SEARCH_KEY`, or with your own SearXNG in `SEARCH_URL`. Without one they only open addresses that you give them.
 
+## Agents that write code
+
+An agent with `run_command` works on a small Linux of its own, one for each task, with Bun, Node, Python and git in it. It holds no secret of yours and reaches nothing but the package registries. [deploy/SANDBOX.md](deploy/SANDBOX.md) says how to get one: from Vercel, or on your own server with gVisor.
+
+```bash
+bun run factory ~/work/shop "Show prices with two decimals" --setup "bun install" --check "bun run check"
+```
+
+One agent builds. Your command checks the result in a fresh sandbox, and a second agent reads the change. When either says no, the first one hears why and goes on, twice at most. Then there is a branch in your project, and with `--pr` a draft pull request. Your open files stay as they are, and you decide what is merged.
+
+Fifty of them are a loop around `factory()` in `teams/factory.ts`. They share one budget, and ten work at a time.
+
+## Skills and schedules
+
+A folder `agents/<name>/skills/weekly-report/` with a `SKILL.md` is a skill in the [open format](https://agentskills.io). The agent always sees its name and description, and reads the steps when it needs them. So many skills cost little.
+
+For something every morning, a line in cron is enough. The date is part of the task, so two clocks still start one task:
+
+```bash
+0 7 * * *  cd /srv/agents && date +"Look for news about paper. Today is \%F" | bun run swarm researcher --name news
+```
+
 ## A client in four lines
 
 ```ts

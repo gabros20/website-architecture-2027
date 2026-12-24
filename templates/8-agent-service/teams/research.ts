@@ -2,22 +2,13 @@
 // The answer goes to stdout. Start it again after a crash, and it goes on where it was.
 import { parseArgs } from "node:util";
 import { connect, type Client } from "../src/client.ts";
-import { whatIsWrong } from "../src/lib/wrong.ts";
 import { z } from "../src/lib/zod.ts";
 import { readPage } from "../src/server/page.server.ts";
-import { json, team } from "./team.ts";
+import { as, NotYet, team } from "./team.ts";
 
 const Parts = z.array(z.string().check(z.minLength(1))).check(z.minLength(1), z.maxLength(8));
 const Findings = z.array(z.object({ claim: z.string(), url: z.url(), quote: z.string().check(z.minLength(15)) }));
 export type Finding = z.output<typeof Findings>[number];
-
-const as =
-  <S extends z.ZodMiniType>(schema: S) =>
-  (value: unknown): z.output<S> => {
-    const read = schema.safeParse(value);
-    if (read.success) return read.data;
-    throw new Error(whatIsWrong(read.error));
-  };
 
 /** Only letters and digits count: pages use other quotes, spaces and line breaks than models. */
 const bare = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ");
@@ -53,7 +44,7 @@ export async function research(client: Pick<Client, "run" | "tell">, question: s
   const parts = await ask(
     "editor",
     `Split this question into two to six parts that can be looked up separately and don't need each other. One part is enough for a small question. Answer with a JSON list of strings, each a complete question that can be understood on its own.\n\n${question}`,
-    json(as(Parts)),
+    as(Parts),
   );
   say(`${parts.length} parts`);
 
@@ -61,7 +52,7 @@ export async function research(client: Pick<Client, "run" | "tell">, question: s
     parts.map(async (part) => {
       const task = `Find out: ${part}\n\nAnswer with a JSON list of up to eight findings: [{"claim": "one sentence", "url": "the page you opened", "quote": "the exact words on that page that prove it, one or two sentences, copied and not changed"}]. An empty list when you find nothing.`;
       try {
-        const findings = await ask("researcher", task, json(as(Findings)));
+        const findings = await ask("researcher", task, as(Findings));
         const good = await proven(findings, open);
         say(`${good.length} of ${findings.length} proven: ${part}`);
         return good;
@@ -82,7 +73,7 @@ export async function research(client: Pick<Client, "run" | "tell">, question: s
     `Answer this question from the findings.\n\n${question}\n\n${list}${gap}`,
     (said) => {
       const wrong = [...said.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1])).filter((n) => n < 1 || n > all.length);
-      if (wrong.length) throw new Error(`there is no finding ${wrong.join(", ")}`);
+      if (wrong.length) throw new NotYet(`there is no finding ${wrong.join(", ")}`);
       return said;
     },
   );

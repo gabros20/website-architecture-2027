@@ -19,7 +19,7 @@ import { limitsOf } from "../usage/limits.ts";
 import { reviewInstructions, Wish } from "./build.ts";
 import { limitOfBuild, listBuilds, listProjects, makeBuild, projectNamed, type Build } from "./store.server.ts";
 import { builds, type Review } from "./tables.server.ts";
-import { changesIn, diffIn, fill, flagsOf, isReady, sumOf } from "./work.server.ts";
+import { changesIn, diffIn, fill, flagsOf, isReady, sumOf } from "../sandbox/project.server.ts";
 
 /** So often a review sends the work back. After that a person gets it, with the remarks. */
 const ROUNDS = 2;

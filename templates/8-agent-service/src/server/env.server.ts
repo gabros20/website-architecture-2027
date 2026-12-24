@@ -25,6 +25,9 @@ const Env = z.object({
   /** Lets agents search the web: a key of Brave, or the address of your own SearXNG. */
   SEARCH_KEY: z.optional(z.string()),
   SEARCH_URL: z.optional(z.url()),
+  /** Where agents run code: "vercel", or the address of your own runner with its key. See deploy/SANDBOX.md. */
+  SANDBOX: z.optional(z.union([z.literal("vercel"), z.url()])),
+  SANDBOX_KEY: z.optional(z.string().check(z.minLength(32))),
   /** Hosts in your own network that tools may open. */
   INSIDE_HOSTS: z.optional(z.string()),
   DATABASE_CONNECTIONS: z.optional(whole),
@@ -46,9 +49,10 @@ export function env() {
   const result = Env.safeParse(production ? given : { ...development, ...given });
   if (!result.success)
     throw new Error(`Missing or wrong settings: ${result.error.issues.map((i) => i.path.join(".")).join(", ")}`);
-  const { API_KEY, MODEL_URL, MODEL_NAME } = result.data;
+  const { API_KEY, MODEL_URL, MODEL_NAME, SANDBOX, SANDBOX_KEY } = result.data;
   if (production && API_KEY === development.API_KEY) throw new Error("API_KEY is the one for development");
   if (!MODEL_URL !== !MODEL_NAME) throw new Error("MODEL_URL and MODEL_NAME go together");
+  if (SANDBOX && SANDBOX !== "vercel" && !SANDBOX_KEY) throw new Error("SANDBOX needs its SANDBOX_KEY");
   cached = result.data;
   return cached;
 }

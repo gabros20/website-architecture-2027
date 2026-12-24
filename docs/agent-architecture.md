@@ -87,7 +87,7 @@ A **key** for each caller, stored as a hash, with a name, what it may do and wha
 | `answer` | A person's client. **A key of an agent never gets this** |
 
 - **A caller sees its own tasks.** Those of others don't exist for it: 404.
-- **An app in front of the agent** signs its people in as always, and says for whom it asks with the header `For: <id>`. Its key has to allow that. Each person is then an owner of their own, with their own tasks, memory and limits. The agent never sees a password and a browser never sees the key.
+- **An app in front of the agent** signs its people in as always, and says for whom it asks with the header `For: <id>`. Its key has to allow that. Each person is then an owner of their own, with their own tasks and limits. The agent never sees a password and a browser never sees the key.
 - **No key, no answer.** Without any key in the settings the server doesn't start in production.
 
 ## 5. Many of them
@@ -117,6 +117,16 @@ return ask("editor", write(question, checked));
 - **Code decides what is good enough.** An answer that can't be read, or a quote that is not on its page, goes back with the reason, twice at most. An invented quote never reaches the one who writes.
 - **One budget for the group.** The first task of a group sets it, and every model call in the group is put aside against it before it happens.
 - **Three come along,** each a file to copy and change: `research` (many readers, one writer), `swarm` (workers on a list of tasks) and `factory` (task, build, check, review, pull request).
+
+**The factory** takes a folder with git, a sentence and the command that checks the project:
+
+1. The program puts the project into the sandbox of a new task, and `builder` works there. It has no key and no way out except to package registries.
+2. The program takes the changed files out, puts them into a fresh sandbox on top of the original project and runs your command. Whatever else lay around where the work was done doesn't count.
+3. `reviewer` gets the task and the change, and nothing that the builder said about it. The change comes from the fresh sandbox too, because git in the other one would say what the builder wants it to.
+4. When the check or the review says no, the builder gets the reason and goes on in its own sandbox, twice at most.
+5. The program writes a commit on a branch of its own, beside whatever is open in the folder. With `--pr` it opens a draft. The keys for that stay on the machine where the program runs. A person merges.
+
+Files that decide how a project is checked are named at the top of the result. Workflows and git hooks can't be changed at all, because they would run somewhere else as soon as they are pushed.
 
 **Never a model:** who takes which task, budgets, rights, running a check and reading its result, counting attempts, merging, stopping.
 
@@ -154,8 +164,8 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 1. **Done. The service:** folders, keys, nine addresses, the client, on the engine's files as they are. Proof: kill it in the middle of a task, and the next one finishes.
 2. **Done except Vercel. The command line,** the Dockerfile, the compose file with two copies. One of them killed in the middle of forty tasks: all finished after 39 seconds, none twice. One stopped politely: the longest silence was 0.7 seconds (measured 24 Dec 2026).
 3. **Done. Groups and budgets,** `ask_agent`, `search_web`, `research` and `swarm`. A test kills the program and the server in the middle of twelve tasks and starts both again: all twelve are done, and there are twelve tasks, not thirteen.
-4. **Sandbox, skills, memory, schedules** as parts you switch on, with their files from `7-ai-agents`.
-5. **`factory`,** from a sentence to a pull request.
+4. **Done. Sandboxes and skills,** with the files of `7-ai-agents`, which now live once in `shared/`. Memory and schedules are not coming, see section 10.
+5. **Done with a script as the model. `factory`,** from a sentence to a branch or a draft pull request. A test runs it with the built server: the builder's command takes longer than an answer waits, so the task sleeps and a clock brings it back. Started again, the program does nothing twice.
 6. **A page to watch them,** the index, the guides, the release.
 
 ## 10. The design under attack
@@ -167,6 +177,11 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 | **Two templates with the same engine drift apart** | They would. The engine's files live once in `shared/`, and the gate fails when a copy differs |
 | **One image for all agents, the folder mounted** | Works, and is good for trying things out. In production the folder belongs into the image: who can write a mounted folder with tools can run code |
 | **One database for all services** | Rejected. A leaked key or a bad tool would reach the tasks of every other team |
+| **A schedule for each agent** | Left out. A clock is a client like any other: one line in cron, with the date in the words of the task. The id is made of the words, so two clocks give one task |
+| **Memory about people** | Left out. The service knows callers, not people. An app that knows them puts what matters into the task, and `7-ai-agents` has that memory with a page where people read and delete it |
+| **A tool for sandboxes that isn't there without a setting** | An agent that names it still starts, and the call says that there is no sandbox. Stopping the start would mean that no copy of this template runs before somebody has set up gVisor |
+| **The builder tells its git to hide a line from the reviewer** | It worked in our first version. The change the reviewer reads now comes from the fresh sandbox, and a new `.gitattributes` has no say in it |
+| **A hook tests the branch before the push, on your own machine** | Then code from an agent would run outside of a sandbox. The program pushes without hooks: its check has already run |
 | **Real messages between agents, a shared board** | Rejected. Both failed in public. Results go to whoever asked, and one program decides |
 | **Let the caller be called back when a task is done** | Not now. It makes our server open addresses that somebody names. Asking again does the same, and a stream does it faster |
 | **An agent's own limits don't bind a stranger's agent** | True. Our budget covers our own calls. A service of somebody else can only be waited for less long |
@@ -180,5 +195,5 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 
 - More than a hundred tasks in one process. A hundred at once took it from 51 to 161 MB, about 1 MB each, with a script as the model (measured 24 Dec 2026, M3 Pro, Postgres 17 beside it). It was ready 60 ms after the start.
 - Two hundred tasks at once against one Postgres.
-- Any of the three programs with real models, and against a single agent with the same money.
+- Any of the three programs with real models, and against a single agent with the same money. How often a factory gets it right is the first thing to measure.
 - gVisor under the sandbox, and the service on Vercel.

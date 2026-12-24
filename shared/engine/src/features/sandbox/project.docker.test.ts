@@ -3,7 +3,7 @@
 import { expect, test } from "bun:test";
 import { onOwn } from "../../server/sandbox.server.ts";
 import { tarOf } from "../../server/tar.server.ts";
-import { changesIn, diffIn, fill, isReady, sumOf } from "./work.server.ts";
+import { changesIn, diffIn, fill, isReady, sumOf } from "./project.server.ts";
 
 const { BOX_URL: url, BOX_KEY: key = "" } = process.env;
 

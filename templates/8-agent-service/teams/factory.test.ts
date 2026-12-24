@@ -1,0 +1,139 @@
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { boxes, BOX_KEY } from "../scripts/boxes.ts";
+import type { Task } from "../src/client.ts";
+import type { Change } from "../src/features/sandbox/project.server.ts";
+import { onOwn } from "../src/server/sandbox.server.ts";
+import { tarOf } from "../src/server/tar.server.ts";
+import { commit, factory, gitIn } from "./factory.ts";
+
+const runner = boxes();
+const open = (name: string) => onOwn(runner.url, BOX_KEY, name);
+afterAll(() => runner.stop());
+
+const project = {
+  tar: tarOf([
+    { path: "project/sum.sh", content: "echo 3\n" },
+    { path: "project/check.sh", content: 'test "$(sh sum.sh)" = 4\n' },
+  ]),
+  setup: "touch ready",
+  check: "test -e ready && sh check.sh",
+};
+const base64 = (text: string) => Buffer.from(text).toString("base64");
+const file = (path: string, content: string) => ({ path, content });
+
+/** What the builder writes in each round, and what the reviewer says. */
+function people(rounds: ReturnType<typeof file>[][], verdicts: string[] = []) {
+  const told: string[] = [];
+  const read: string[] = [];
+  let round = 0;
+  const client = {
+    async run(agent: string, text: string, { id = "" } = {}) {
+      if (agent === "reviewer") return (read.push(text), verdicts.shift() ?? '{"ok": true, "remarks": ""}');
+      const files = rounds[round++];
+      if (files?.length) await open(`chat-${id}`).write(files);
+      return `Round ${round}`;
+    },
+    tell: (_: string, text: string) => (told.push(text), Promise.resolve({} as Task)),
+  };
+  const build = factory(client, { name: `test-${crypto.randomUUID()}`, dollars: 1, boxes: open });
+  return { told, read, build: () => build("Make it four", project) };
+}
+
+test("only what passes in a fresh sandbox and in the eyes of another agent comes out", async () => {
+  const good = file("sum.sh", "echo 4\n");
+  const { told, read, build } = people(
+    [[], [file("sum.sh", "echo 5\n"), file("ready", "")], [good]],
+    ['{"ok": true, "remarks": ""}'],
+  );
+  const { changes, said, flags, isRead } = await build();
+  expect(told).toEqual([
+    "Not yet: nothing in the project has changed",
+    expect.stringContaining("`test -e ready && sh check.sh` failed in a fresh sandbox") as string,
+  ]);
+  expect(read).toHaveLength(1);
+  expect(read[0]).toContain("+echo 4");
+  expect([said, isRead, flags]).toEqual(["Round 3", true, []]);
+  expect(changes.map((change) => change.path)).toEqual(["ready", "sum.sh"]);
+  // The boxes of the checks are gone, and the one where the work is stays with its task.
+  expect([...runner.folders.keys()].filter((name) => name.startsWith("check-"))).toEqual([]);
+});
+
+test("a check never sees what lay around where the work was done", async () => {
+  const lines = [file(".gitignore", "fix\n"), file("fix", "4"), file("sum.sh", "cat fix 2>/dev/null || echo 3\n")];
+  const { told, build } = people([lines]);
+  await expect(build()).rejects.toThrow("failed in a fresh sandbox");
+  expect(told).toHaveLength(2);
+});
+
+test("remarks go back, and what would run elsewhere as soon as it is pushed never comes out", async () => {
+  const good = file("sum.sh", "echo 4\n");
+  const { told, build } = people(
+    [[good, file(".github/workflows/a.yml", "on: push")], [good], []],
+    ['{"ok": false, "remarks": "Say why"}'],
+  );
+  await expect(build()).rejects.toThrow(".github/workflows/a.yml may not change here");
+  expect(told).toHaveLength(2);
+  const second = people([[good], [file("why.txt", "Two and two")]], ['{"ok": false, "remarks": "Say why"}']);
+  const { changes } = await second.build();
+  expect(second.told).toEqual(["Not yet: somebody who read the change says: Say why"]);
+  expect(changes).toHaveLength(2);
+});
+
+test("whoever builds can't hide a line from whoever reads", async () => {
+  const good = file("sum.sh", "echo 4\n");
+  const quiet = file(".git/info/attributes", "sum.sh -diff\n");
+  const { read, build } = people(
+    [
+      [good, quiet],
+      [file(".gitattributes", "sum.sh -diff\n"), good],
+    ],
+    ['{"ok": false, "remarks": "Again"}'],
+  );
+  expect((await build()).flags).toEqual([".gitattributes"]);
+  expect(read).toHaveLength(2);
+  for (const text of read) expect(text).toContain("+echo 4");
+});
+
+test("a change that is too long to read says so", async () => {
+  const { read, build } = people([[file("sum.sh", "echo 4\n"), file("long.txt", "ink\n".repeat(40_000))]]);
+  expect((await build()).isRead).toBe(false);
+  expect(read[0]!.length).toBeLessThan(100_000);
+});
+
+let dir: string;
+beforeAll(async () => {
+  dir = await mkdtemp(join(tmpdir(), "factory-test-"));
+});
+afterAll(() => rm(dir, { recursive: true, force: true }));
+
+test("the commit lands on a branch of its own, and nothing you have open changes", async () => {
+  const git = gitIn(dir);
+  const say = async (...args: string[]) => new TextDecoder().decode(await git(args)).trim();
+  await git(["init", "-q", "-b", "main"]);
+  await git(["config", "user.name", "Ada"]);
+  await git(["config", "user.email", "ada@example.com"]);
+  await Bun.write(join(dir, "a.txt"), "one\n");
+  await Bun.write(join(dir, "old, name.txt"), "old\n");
+  await git(["add", "-A"]);
+  await git(["commit", "-qm", "First"]);
+  await Bun.write(join(dir, "a.txt"), "half done\n");
+  const base = await say("rev-parse", "HEAD");
+  const changes: Change[] = [
+    { path: "a.txt", mode: "100644", content: base64("two\n") },
+    { path: "new, run.sh", mode: "100755", content: base64("echo hi\n") },
+    { path: "old, name.txt", mode: "100644", content: null },
+  ];
+  await commit(dir, "factory/one", base, "Two", changes);
+  expect(await say("status", "--porcelain")).toBe("M a.txt");
+  expect(await say("rev-parse", "HEAD", "factory/one~1")).toBe(`${base}\n${base}`);
+  expect(await say("ls-tree", "-r", "--format=%(objectmode) %(path)", "factory/one")).toBe(
+    "100644 a.txt\n100755 new, run.sh",
+  );
+  expect(await say("show", "factory/one:a.txt")).toBe("two");
+  // A program that wrote its way out of the project would write into .git first.
+  const out: Change[] = [{ path: ".git/hooks/pre-commit", mode: "100755", content: base64("evil") }];
+  await expect(commit(dir, "factory/two", base, "Two", out)).rejects.toThrow("git update-index");
+});

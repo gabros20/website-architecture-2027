@@ -5,6 +5,7 @@ import type { Agent } from "../agents/read.server.ts";
 import { common } from "../agents/tools.server.ts";
 import { lookBack, tidy } from "../chat/notes.server.ts";
 import { tool, type Tool } from "../chat/tool.server.ts";
+import { lookAll, plain } from "../sandbox/store.server.ts";
 import { moneyOf } from "../tasks/store.server.ts";
 import { comeBack } from "../team/store.server.ts";
 import { limitsOfTask } from "../usage/limits.ts";
@@ -63,6 +64,11 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
   const clock = setInterval(() => {
     void getDb()
       .then(expire)
+      .catch((error: unknown) => console.error(error))
+      .finally(poke);
+    // Long commands. A sandbox can be slow, and nothing else waits for it.
+    void getDb()
+      .then((db) => lookAll(db, plain))
       .catch((error: unknown) => console.error(error))
       .finally(poke);
   }, 5_000);

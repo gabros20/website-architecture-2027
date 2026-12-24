@@ -37,11 +37,17 @@ const made = await Bun.build({
 });
 rmSync(entry);
 const code = made.outputs.filter((o) => o.path.endsWith(".js"));
-const [first] = code;
 const kb = (bytes: number) => Math.round(bytes / 1000);
+// What the first file imports loads with it, wherever the build has put it.
+const reader = new Bun.Transpiler({ loader: "js" });
+const start = new Set([code[0]!.path]);
+for (const path of start)
+  for (const { kind, path: next } of reader.scanImports(await Bun.file(path).text()))
+    if (kind === "import-statement" && next.startsWith(".")) start.add(join(out, next));
+const size = code.filter((o) => start.has(o.path)).reduce((sum, o) => sum + o.size, 0);
 // Models and readers load when a task needs them. An import in the wrong place would bring them all to the start.
-if (first!.size > 200_000) {
-  console.error(`✖ The start weighs ${kb(first!.size)} KB, the limit is 200. Import big packages where they are used`);
+if (size > 200_000) {
+  console.error(`✖ The start weighs ${kb(size)} KB, the limit is 200. Import big packages where they are used`);
   process.exit(1);
 }
-console.log(`✔ .output: ${kb(first!.size)} KB to start, ${kb(code.reduce((sum, o) => sum + o.size, 0))} KB in all`);
+console.log(`✔ .output: ${kb(size)} KB to start, ${kb(code.reduce((sum, o) => sum + o.size, 0))} KB in all`);

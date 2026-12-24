@@ -2,6 +2,7 @@ import { createHash, createPrivateKey, sign } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { env } from "./env.server.ts";
 import { Refused } from "./outside.server.ts";
+import type { Change } from "../features/sandbox/project.server.ts";
 
 export const hasGithub = () => !!env().GITHUB_APP;
 
@@ -110,13 +111,6 @@ export async function projectsOf(code: string, verifier?: string): Promise<Found
     const basic = `Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`;
     await call(basic, "DELETE", `/applications/${id}/token`, { access_token: token }).catch(console.error);
   }
-}
-
-export interface Change {
-  path: string;
-  mode: "100644" | "100755";
-  /** In base64. Nothing for a file that is gone. */
-  content: string | null;
 }
 
 export interface Pull {

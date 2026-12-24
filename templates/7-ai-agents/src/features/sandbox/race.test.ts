@@ -7,7 +7,7 @@ import postgres from "postgres";
 import type { Db } from "../../server/db.server.ts";
 import type { Box } from "../../server/sandbox.server.ts";
 import * as schema from "../../server/schema.ts";
-import { user } from "../account/tables.server.ts";
+import { onlyPeople } from "../account/people.ts";
 import { ask } from "../chat/store.server.ts";
 import { runs } from "../chat/tables.server.ts";
 import { operations } from "../runs/tables.server.ts";
@@ -23,9 +23,13 @@ beforeAll(async () => {
   const real = drizzle({ client, schema });
   await migrate(real, { migrationsFolder: "drizzle" });
   db = real;
-  await db.insert(user).values({ id: "eve", name: "Eve", email: "eve@example.com" }).onConflictDoNothing();
+  await onlyPeople(db, "eve");
 });
-afterAll(() => client?.end());
+afterAll(async () => {
+  // The servers in the next file with races would take this run for one of theirs.
+  if (url) await onlyPeople(db);
+  await client?.end();
+});
 
 const boxes = () => ({ look: () => Bun.sleep(50).then(() => ({ code: 0, out: "" })) }) as Partial<Box> as Box;
 

@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import type { Agent } from "./features/agents/read.server.ts";
 import { whoAsks, type Caller } from "./features/callers/store.server.ts";
 import type { Right } from "./features/callers/tables.server.ts";
+import { boxName } from "./features/sandbox/tools.server.ts";
 import { answer, begin, follow, listTasks, readTask, remove, stop, tell } from "./features/tasks/store.server.ts";
 import { Expected } from "./lib/expected.ts";
 import { sendEvents } from "./lib/sse.ts";
@@ -9,6 +10,7 @@ import { whatIsWrong } from "./lib/wrong.ts";
 import { z } from "./lib/zod.ts";
 import type { Db } from "./server/db.server.ts";
 import { models } from "./server/models.server.ts";
+import { boxOf, hasSandbox } from "./server/sandbox.server.ts";
 
 export interface Parts {
   /** Asked for in every request instead of kept: see db.server.ts. */
@@ -84,7 +86,12 @@ export const routes: [method: string, path: string, right: Right, answer: (asked
     "DELETE",
     "/v1/tasks/:id",
     "work",
-    async ({ open, who, id }) => (await remove(open, who.owner, id), json({ removed: id })),
+    async ({ open, who, id }) => {
+      const all = await remove(open, who.owner, id);
+      // Whoever keeps the sandboxes deletes them after a week too, so a mistake here is no reason to fail.
+      if (hasSandbox()) await Promise.allSettled(all.map((one) => boxOf(boxName(one)).remove()));
+      return json({ removed: id });
+    },
   ],
   ["GET", "/v1/tasks/:id/events", "read", events],
   [

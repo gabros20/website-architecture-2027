@@ -167,6 +167,15 @@ CREATE TABLE "tasks" (
 	CONSTRAINT "tasks_call_unique" UNIQUE("call")
 );
 --> statement-breakpoint
+CREATE TABLE "commands" (
+	"key" text PRIMARY KEY NOT NULL,
+	"run_id" uuid NOT NULL,
+	"box" text NOT NULL,
+	"ref" text NOT NULL,
+	"kind" text NOT NULL,
+	"until" timestamp with time zone NOT NULL
+);
+--> statement-breakpoint
 ALTER TABLE "owners" ADD CONSTRAINT "owners_caller_callers_name_fk" FOREIGN KEY ("caller") REFERENCES "public"."callers"("name") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "entries" ADD CONSTRAINT "entries_thread_id_threads_id_fk" FOREIGN KEY ("thread_id") REFERENCES "public"."threads"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "notes" ADD CONSTRAINT "notes_thread_id_threads_id_fk" FOREIGN KEY ("thread_id") REFERENCES "public"."threads"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -187,6 +196,7 @@ ALTER TABLE "tasks" ADD CONSTRAINT "tasks_id_threads_id_fk" FOREIGN KEY ("id") R
 ALTER TABLE "tasks" ADD CONSTRAINT "tasks_owner_owners_id_fk" FOREIGN KEY ("owner") REFERENCES "public"."owners"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tasks" ADD CONSTRAINT "tasks_parent_threads_id_fk" FOREIGN KEY ("parent") REFERENCES "public"."threads"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tasks" ADD CONSTRAINT "tasks_owner_group_task_groups_owner_name_fk" FOREIGN KEY ("owner","group") REFERENCES "public"."task_groups"("owner","name") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "commands" ADD CONSTRAINT "commands_run_id_runs_id_fk" FOREIGN KEY ("run_id") REFERENCES "public"."runs"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "runs_user_id_created_at_index" ON "runs" USING btree ("user_id","created_at");--> statement-breakpoint
 CREATE INDEX "runs_ended_at_index" ON "runs" USING btree ("ended_at");--> statement-breakpoint
 CREATE INDEX "runs_to_do" ON "runs" USING btree ("until") WHERE "runs"."status" = 'working';--> statement-breakpoint

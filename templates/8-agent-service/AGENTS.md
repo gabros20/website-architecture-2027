@@ -13,7 +13,9 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `src/client.ts` | The client, without dependencies. `src/cli.ts` is the terminal, built on it |
 | `src/features/tasks/` | What a caller sees: tasks, events, messages, answers. `task.ts` has every type that leaves the server |
 | `src/features/team/` | `ask_agent`: helpers are tasks with a `parent`. `comeBack` brings their results, whoever finished them |
-| `teams/` | Programs that use many agents. `team.ts` has the budget, the places, the reading and the second try |
+| `teams/` | Programs that use many agents. `team.ts` has the budget, the places, the reading and the second try. `factory.ts` goes from a sentence to a branch |
+| `agents/<name>/skills/<skill>/SKILL.md` | Steps for a kind of task, read when they are needed |
+| `src/features/sandbox/` | A small Linux for each task. `tools.server.ts` has the four tools, `store.server.ts` waits for long commands, `project.server.ts` puts a project in and takes changes out |
 | `src/features/callers/` | Keys and rights |
 | `src/features/agents/` | Reads the folders. `tools.server.ts` has the tools any agent may name |
 | `src/features/runs/` | The work: `start.server.ts` takes tasks, `work.server.ts` goes from step to step, `operate.server.ts` runs tools, `policy.ts` decides which ones ask first |
@@ -21,7 +23,7 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `src/features/usage/` | The ledger. `limits.ts` has the four budgets of a task |
 | `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
 | `src/server/models.server.ts` | The models with their prices |
-| `deploy/` | The container, the proxy and `compose.yml` with two copies. New settings go into `compose.yml` too |
+| `deploy/` | The container, the proxy, the runner for sandboxes and `compose.yml` with two copies. New settings go into `compose.yml` too |
 | `tests/whole.test.ts` | The built server as a process of its own, killed in the middle of a task |
 
 ## Commands
@@ -46,7 +48,7 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 ## Add a team
 
 1. **The agent decides what to split:** `team: [names]` in its `agent.md`. Its `dollars` cover everybody it asks.
-2. **You know the steps:** a program in `teams/`, built on `team()`. Give each answer a `read` that throws the reason when it isn't good enough, and let code check whatever code can check.
+2. **You know the steps:** a program in `teams/`, built on `team()`. Give each answer a `read` that throws `NotYet` with the reason when it isn't good enough, and let code check whatever code can check. Every other error ends the step.
 3. The words of a step are its id. Nothing that changes between two starts, like the time, may be in them, or a crash does everything again.
 4. Compare it with one agent and the same money before you keep it.
 
@@ -66,10 +68,11 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 3. **Only ever add to a conversation.** Never change, shorten or reorder `entries`: a provider recognises the beginning of a request byte by byte, and one changed byte costs the full price again.
 4. **Every model call goes through `hold` and `settle`,** otherwise it costs money that no limit sees.
 5. **A key of an agent never gets the right `answer`.** It could say yes to itself.
-6. **The right `for` lets a caller name its person** with the header `For: <id>`. Give it only to an app that signs its people in.
-7. Unknown fields in a request are an error. Use `z.strictObject`.
-8. `throw new Expected("code")` for what a caller did wrong. Everything else becomes 500 and stays in our log.
-9. Files that touch the database or a secret end in `.server.ts`. Import `z` from `lib/zod.ts`.
-10. Write the test first and see it fail. Unit tests run on `openPglite("memory")` and never call a real provider.
-11. Migrations add first and remove a release later. Never edit one that was released.
-12. A new address needs a reason that two clients have. Nine can still be read in one minute.
+6. **Code that a model wrote runs in a sandbox and nowhere else.** That is true for a check, a hook and a test too. What comes out of a sandbox is only believed when a fresh one says the same.
+7. **The right `for` lets a caller name its person** with the header `For: <id>`. Give it only to an app that signs its people in.
+8. Unknown fields in a request are an error. Use `z.strictObject`.
+9. `throw new Expected("code")` for what a caller did wrong. Everything else becomes 500 and stays in our log.
+10. Files that touch the database or a secret end in `.server.ts`. Import `z` from `lib/zod.ts`.
+11. Write the test first and see it fail. Unit tests run on `openPglite("memory")` and never call a real provider.
+12. Migrations add first and remove a release later. Never edit one that was released.
+13. A new address needs a reason that two clients have. Nine can still be read in one minute.
