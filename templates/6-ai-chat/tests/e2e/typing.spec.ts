@@ -32,7 +32,7 @@ test("words that come before the browser reports the scrolling don't pull a read
   await signIn(page, person);
   await page.waitForURL(/\/chat\/./);
   await page.waitForLoadState("networkidle");
-  await question(page).fill("A long question.\n".repeat(80));
+  await question(page).fill("A long question, slowly.\n".repeat(80));
   await page.getByRole("button", { name: "Send" }).click();
   const answer = page.locator(".answer").last();
   await expect(answer).toContainText("You wrote");

@@ -1,0 +1,18 @@
+{
+  "never": {
+    "ours": ["model", "price", "model", "asks", "yes", "order", "model", "done"],
+    "loop": ["model", "price", "model", "asks", "yes", "order", "model", "done"]
+  },
+  "price": {
+    "ours": ["model", "price", "dies", "goesOn", "price", "model", "asks", "yes", "order", "model", "done"],
+    "loop": ["model", "price", "dies", "again", "model", "price", "model", "asks", "yes", "order", "model", "done"]
+  },
+  "wait": {
+    "ours": ["model", "price", "model", "asks", "dies", "yes", "order", "model", "done"],
+    "loop": ["model", "price", "model", "asks", "dies", "yes", "order", "model", "done"]
+  },
+  "order": {
+    "ours": ["model", "price", "model", "asks", "yes", "order", "dies", "goesOn", "model", "unknown", "done"],
+    "loop": ["model", "price", "model", "asks", "yes", "order", "dies", "again", "order", "model", "done"]
+  }
+}

@@ -14,7 +14,7 @@ export type Run = typeof runs.$inferSelect;
 export type Operation = typeof operations.$inferSelect;
 
 /** For so many seconds a run belongs to a server, from its last sign of life. */
-const SECONDS = 30;
+export const SECONDS = 30;
 /** Left behind so often without a finished step: something in it kills the server. */
 const CRASHES = 3;
 /** The numbers of the pieces go on from one server to the next, with room for this many each. */

@@ -67,7 +67,7 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
       );
       await tx.update(threads).set(seen).where(eq(threads.id, run.threadId));
       const always = await rulesOf(tx, run.userId);
-      const said = await wordsOf(tx, run.threadId);
+      const said = checked.some(({ tool }) => typeof tool?.sends === "function") ? await wordsOf(tx, run.threadId) : "";
       const start = Date.now();
       await tx.insert(operations).values(
         checked.map(({ call, tool, input, problem }, i) => {

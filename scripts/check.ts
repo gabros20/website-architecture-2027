@@ -47,7 +47,7 @@ for (const f of Bun.spawnSync(['git', 'grep', '-lE', 'bun run new [a-z0-9]', '--
 
 // Figures of our own benchmarks on a page have to be the measured ones.
 const bench = (id: string) => Bun.file(join(root, 'bench', id, 'results.json')).json();
-const [single, next, link, islands, vite, chat] = await Promise.all(['single-html', 'nextjs-fullstack', 'data-link', 'nextjs-islands', 'vite-react', 'ai-chat'].map(bench));
+const [single, next, link, islands, vite, chat, steps] = await Promise.all(['single-html', 'nextjs-fullstack', 'data-link', 'nextjs-islands', 'vite-react', 'ai-chat', 'agent-steps'].map(bench));
 const [start, twin] = ['TanStack Start', 'Next.js'].map((app) => next.weight[app]['/tools']);
 for (const [page, row] of [
   ['0-single-html/public/index.html', `"${single.page.plain.brotli} KB", "${single.page.react.brotli} KB"`],
@@ -64,6 +64,8 @@ for (const [page, row] of [
   }),
   ['6-ai-chat/src/routes/index.tsx', `own: ${chat.kb.own.brotli}, sdk: ${chat.kb.sdk.brotli}`],
   ['6-ai-chat/src/routes/index.tsx', `about ${Math.round(chat.kb.sdk.brotli - chat.kb.own.brotli)}\\u00A0KB`],
+  ['7-ai-agents/src/routes/index.tsx', `ours: ${Math.round(steps.msPerStep.ours.median)}, loop: ${steps.msPerStep.loop.median} }`],
+  ['7-ai-agents/src/routes/index.tsx', `queries = ${steps.queriesPerStep};`],
   ...[vite.lines.plain, vite.lines.react].map((lines) => ['1-vite-vanilla/index.html', `>${lines}</td>`]),
   ...['en', 'hu'].flatMap((lang) =>
     [['why.jsPlain', vite.js.plain], ['why.jsReact', vite.js.react]].map(([key, kb]) => [`1-vite-vanilla/src/words/home.${lang}.ts`, `"${key}": "${lang === 'hu' ? String(kb).replace('.', ',') : kb} KB"`]),
@@ -80,6 +82,7 @@ const claims: [string, RegExp][] = [
   ['5-tanstack-start-fullstack/src/routes/index.tsx', /^ *\["\w+", "([^"]+)"\],?$/gm],
   ['5-nextjs-fullstack/src/app/[lang]/page.tsx', /^ *\["\w+", "([^"]+)"\],?$/gm],
   ['6-ai-chat/src/routes/index.tsx', /^ *\["\w+", "([^"]+)"\],?$/gm],
+  ['7-ai-agents/src/routes/index.tsx', /^ *\["\w+", "([^"]+)"\],?$/gm],
 ];
 for (const [page, line] of claims) {
   const dir = join(root, 'templates', page.split('/')[0]!);

@@ -1,5 +1,6 @@
 // Every public page exists in both languages, and the Hungarian one has no English left on it.
 import { expect } from "@playwright/test";
+import { brand } from "../../src/lib/brand.ts";
 import { en } from "../../src/words/en.ts";
 import { hu } from "../../src/words/hu.ts";
 import { alert, open, register, test } from "./person.ts";
@@ -9,10 +10,10 @@ const hungarian = (path: string) => `/hu${path}`;
 
 const strings = (value: unknown): string[] =>
   typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(strings) : [];
-/** The English sentences: more than one word, and not the same in Hungarian. */
+/** The English sentences: more than one word, and not the same in Hungarian. The name of the product is no sentence. */
 const same = new Set(strings(hu));
 const sentences = strings(en);
-const english = sentences.filter((text) => text.includes(" ") && !same.has(text));
+const english = sentences.filter((text) => text.includes(" ") && text !== brand && !same.has(text));
 
 for (const path of paths)
   test(`${path} opens in both languages, and the switch leads there and back`, async ({ page }) => {

@@ -1,2 +1,2 @@
 /** The name of the product, in the header and in every title. */
-export const brand = "Your project";
+export const brand = "AI chat";

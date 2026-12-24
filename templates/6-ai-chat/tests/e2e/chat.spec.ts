@@ -74,8 +74,9 @@ test("somebody who reads further up stays there, and one button goes back to the
 });
 
 test("a reload in the middle goes on with the same answer", async ({ page, person }) => {
+  test.slow();
   await enter(page, person);
-  await ask(page, "Tell me something long");
+  await ask(page, "Tell me something, slowly");
   await expect(page.getByText("You wrote:")).toBeVisible();
   await page.reload();
   await done(page);
@@ -85,7 +86,7 @@ test("a reload in the middle goes on with the same answer", async ({ page, perso
 
 test("stop ends the answer and keeps what is there", async ({ page, person }) => {
   await enter(page, person);
-  await ask(page, "Tell me something long");
+  await ask(page, "Tell me something, slowly");
   await expect(page.getByText("You wrote:")).toBeVisible();
   await page.getByRole("button", { name: "Stop" }).click();
   await expect(page.getByText("You stopped this answer.")).toBeVisible();

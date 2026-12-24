@@ -155,7 +155,6 @@ async function steps(
       return { status: "working" };
     }
 
-    for (const text of await mine(db, run, (tx) => wordsIfClosed(tx, run))) tell({ type: "said", text });
     const sent = await readSent(db, run.threadId);
     const { request, size } = sent;
     const open = openCalls(request.messages);
@@ -169,6 +168,10 @@ async function steps(
       }
       continue;
     }
+    // Words join between two steps, never between a call of a tool and its result: no provider takes that.
+    const words = await mine(db, run, (tx) => takeWords(tx, run));
+    for (const text of words) tell({ type: "said", text });
+    if (words.length) continue;
     // The answer is there. A server that stopped right here had only the end left to write.
     if (request.messages.at(-1)!.role === "assistant" || step > most) {
       const over = await end("done");
@@ -213,7 +216,3 @@ async function steps(
     }
   }
 }
-
-/** Words join between two steps, never between a call of a tool and its result: no provider takes that. */
-const wordsIfClosed = async (tx: Db, run: Run) =>
-  openCalls((await readEntries(tx, run.threadId, run.seq)).map((e) => e.message)).length ? [] : takeWords(tx, run);

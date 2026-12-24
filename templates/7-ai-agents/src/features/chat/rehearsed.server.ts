@@ -156,7 +156,8 @@ export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): L
   const passage = first && (JSON.parse(text) as { sources: { text: string }[] }).sources[0]!.text.slice(0, 300);
   const found = first ? `This fits best in your files [${first.n}]:\n\n> ${passage!.replaceAll("\n", "\n> ")}\n\n` : "";
   return {
-    slow: 15,
+    // Somebody who asks for it slowly has time to stop, reload or say more.
+    slow: /\bslowly\b/i.test(question) ? 80 : 15,
     say: `You wrote: “${question.slice(0, 200)}”\n\n${found}No model is connected yet, so this answer comes from a script. Put a key into \`.env\` and restart:\n\n- \`ANTHROPIC_KEY\`, \`OPENAI_KEY\` or \`OPENROUTER_KEY\`\n- or \`MODEL_URL\` and \`MODEL_NAME\` for a model on your own machine\n\nEverything else already works: this conversation is saved, and the answer **counts against your limits**.`,
   };
 }

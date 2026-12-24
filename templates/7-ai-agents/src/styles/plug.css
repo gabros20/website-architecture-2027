@@ -1,0 +1,113 @@
+/* What happens when the server dies. */
+.plug {
+  display: grid;
+  gap: var(--space-8);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+.plug fieldset {
+  --gap: var(--space-2) var(--space-6);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.plug legend {
+  margin-block-end: var(--space-2);
+  font-weight: 550;
+}
+.plug label {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-block-size: 2rem;
+}
+.plug input {
+  accent-color: var(--color-accent);
+}
+.tapes {
+  display: grid;
+  gap: var(--space-8) var(--space-12);
+}
+.tapes section {
+  grid-template-rows: auto 1fr auto;
+}
+.tape {
+  align-self: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tape li {
+  position: relative;
+  padding-block: var(--space-1);
+  padding-inline-start: var(--space-6);
+  animation: appear var(--duration-md) backwards;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tape li {
+    animation: none;
+  }
+}
+/* A line from event to event, and a dot for each. */
+.tape li::before,
+.tape li::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.25rem;
+  background: var(--color-border-strong);
+}
+.tape li::before {
+  inset-block: 0;
+  inline-size: 1px;
+}
+.tape li::after {
+  inset-block-start: 0.85em;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline-start: -0.25rem;
+  border-radius: 50%;
+}
+.tape .order {
+  font-weight: 650;
+}
+.tape .order::after {
+  background: var(--color-accent);
+}
+.tape .dies {
+  color: var(--color-danger);
+  font-weight: 650;
+}
+.tape .dies::after {
+  background: var(--color-danger);
+}
+/* Nobody holds the work now. */
+.tape .dies::before,
+.tape .again::before {
+  background: none;
+  border-inline-start: 1px dashed var(--color-danger);
+}
+.plug dl {
+  display: flex;
+  gap: var(--space-8);
+  margin: 0;
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border-strong);
+}
+.plug dd {
+  margin: 0;
+  font: var(--weight-figure) clamp(2rem, 1.4rem + 2vw, 3rem) / 1 var(--font-figure);
+}
+.plug .twice dd {
+  color: var(--color-danger);
+}
+@media (min-width: 40rem) {
+  .tapes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

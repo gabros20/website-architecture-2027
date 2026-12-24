@@ -28,8 +28,8 @@
   },
   "config": {
     "share": {
-      "brand": "Your project",
-      "headline": "Say what it does."
+      "brand": "AI agents",
+      "headline": "It asks first, and survives a crash."
     },
     "port": 4408,
     "ready": "/api/health",

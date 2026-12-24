@@ -50,16 +50,17 @@ test("whoever writes something else instead has said no", async ({ page, person 
 });
 
 test("words in between reach the answer that is being made", async ({ page, person }) => {
+  test.slow();
   await register(page, person);
   await open(page, "/chat");
   await signIn(page, person);
   await page.waitForLoadState("networkidle");
-  await question(page).fill("A long question. ".repeat(20));
+  await question(page).fill("Tell me something, slowly");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
   await question(page).fill("Blue, please");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText("You added: Blue, please")).toBeVisible();
   await expect(page.getByText("You wrote: “Blue, please”")).toBeVisible();
-  await expect(status(page)).toHaveText("The answer is ready.");
+  await expect(status(page)).toHaveText("The answer is ready.", { timeout: 20_000 });
 });
