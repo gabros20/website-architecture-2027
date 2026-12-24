@@ -69,6 +69,7 @@ export const chat: Words["chat"] = {
     forget: "Emlék törlése",
     use_skill: "Készség",
     save_skill: "Készség vázlata",
+    propose_schedule: "Időzítés",
     save_text: "Szöveg",
     save_table: "Táblázat",
     save_chart: "Diagram",

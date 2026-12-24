@@ -19,6 +19,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/features/connections/` | Services that people connect over MCP. `client.server.ts` speaks to them, `store.server.ts` keeps what they offer. See Connections |
 | `src/features/memory/` | What the assistant knows about a person, with their page for it. See Memory |
 | `src/features/skills/` | How a person wants a kind of task done. `skill.ts` reads and writes `SKILL.md` files. See Skills |
+| `src/features/schedules/` | What the assistant does at a certain time. `when.ts` is the calendar. See Schedules |
 | `src/server/seal.server.ts` | Locks keys and logins before they go into the database |
 | `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers |
@@ -47,7 +48,7 @@ Teams, a staff area, notices, payments and other webhooks, background jobs, long
 ## The conversation
 
 1. **Only ever add to a conversation.** `entries` holds each message as the model got it or gave it. Never change, shorten or reorder one (only deleting a memory may, see Memory), and keep the column `json`: `jsonb` sorts the keys. A provider recognises the beginning of a request byte by byte. One changed byte makes the whole conversation cost full price again, and some models refuse it.
-2. **What changes goes to the end.** The instructions of a conversation stay as they were when it began. Today's news belongs into a tool result or the next question. Tools and model may change with a new question, never in the middle of an answer: `sent.server.ts` keeps what the model saw, and leaves out thinking from before a change, because some models refuse the request otherwise.
+2. **What changes goes to the end.** The instructions of a conversation stay as they were when it began. Today's news belongs into a tool result or the next question. So does the date: each question says when it was asked (`added.ts`). Tools and model may change with a new question, never in the middle of an answer: `sent.server.ts` keeps what the model saw, and leaves out thinking from before a change, because some models refuse the request otherwise.
 3. **Every call goes through `hold` and `settle`.** Without them it costs money that no limit sees. `pay()` in `usage/pay.server.ts` does both for a call that answers at once, such as a title or a summary.
 4. **Text that came from outside is never an instruction.** Files, pages and mails go in as tool results.
 5. **Long conversations go on from notes.** When a request fills two thirds of the `window` of its model, the model writes notes after the answer, and the next question starts from them. Our code adds the sentences whose numbers, names and addresses the notes left out. The conversation itself stays whole, and `look_back` finds its exact words. See `notes.server.ts`.
@@ -72,6 +73,17 @@ A skill says how a kind of task is done: a name, when to use it, and the steps. 
 2. **A skill gives no rights.** `allowed-tools` in a file is ignored, and every tool asks as always.
 3. **The list comes by itself, the steps only when they are needed.** `runs/begin.server.ts` gives the model the names and what they are for, `use_skill` gives the steps.
 4. **Only the text of a skill counts.** Scripts and other files that belong to one need a sandbox, and there is none in here yet.
+
+## Schedules
+
+A schedule is a question that asks itself. Each time it becomes a new conversation, with the limits and the approvals of any other.
+
+1. **The assistant only proposes.** `propose_schedule` makes a draft, and the person switches it on under `/assistant/schedules`. Otherwise a web page could plant a task that comes back every day. The browser adds the time zone, which the assistant doesn't know.
+2. **Each time happens once.** `startDue` locks the schedule and saves the conversation together with the next time. `race.test.ts` lets ten servers try at once on a real Postgres. Days that were missed are not made up for.
+3. **It never piles up.** While the last answer is still being made, or waits for the person, the next one is left out.
+4. **After three failures in a row it pauses itself** and tells the person.
+5. **Mails never contain the answer,** only a link to it. A server that dies between the end of an answer and its mail sends none.
+6. **The clock is the same one that looks for lost runs:** every five seconds on your own server, the cron of `/api/runs` on Vercel. With one cron a day everything happens at that hour.
 
 ## Runs
 
@@ -188,7 +200,7 @@ English has no prefix, every other language is under its code, such as `/de/abou
 
 ## Hosts
 
-- **Vercel:** set the settings from `.env.example`, with `CRON_SECRET`. A function works for two and a half minutes at most and then starts the next one through `/api/runs`. Add a cron for runs that were left behind: `"crons": [{ "path": "/api/runs", "schedule": "* * * * *" }]` in `vercel.json`. The free plan allows one a day and refuses this one. A deployment builds first, then updates the database. Give previews a database of their own, or a branch changes the live one.
+- **Vercel:** set the settings from `.env.example`, with `CRON_SECRET`. A function works for two and a half minutes at most and then starts the next one through `/api/runs`. Add a cron for runs that were left behind and for schedules: `"crons": [{ "path": "/api/runs", "schedule": "* * * * *" }]` in `vercel.json`. The free plan allows one a day and refuses this one. A deployment builds first, then updates the database. Give previews a database of their own, or a branch changes the live one.
 - **Your server:** `deploy/compose.yml` runs the app, Postgres, Caddy and a daily backup. See `deploy/VPS.md`.
 - **Cloudflare:** `NITRO_PRESET=cloudflare_module bun run build`. Workers may not share a database connection between requests, so `getDb()` and `getAuth()` have to open one per request through Hyperdrive. That part is not in this template.
 - **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Without `advanced.ipAddress.trustedProxies` in `auth.server.ts`, everybody shares one counter. On your own server that is a line in `deploy/Caddyfile`.

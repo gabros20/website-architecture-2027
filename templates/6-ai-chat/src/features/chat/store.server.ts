@@ -107,10 +107,12 @@ export interface Question {
   /** For a new conversation. */
   model: string;
   instructions: string;
+  /** The time zone of the person. With it the question says when it was asked. */
+  zone?: string | undefined;
 }
 
 /** Writes the question down and opens a run for its answer. Says "busy" while another answer is being made. */
-export async function ask(db: Db, userId: string, { id, threadId, text, files, model, instructions }: Question) {
+export async function ask(db: Db, userId: string, { id, threadId, text, files, zone, model, instructions }: Question) {
   await endLost(db, threadId);
   return db.transaction(async (tx) => {
     const title = text.trim().replace(/\s+/g, " ").slice(0, 80);
@@ -134,7 +136,7 @@ export async function ask(db: Db, userId: string, { id, threadId, text, files, m
       .returning();
     if (!run) return "busy" as const;
     const before = await readEntries(tx, threadId, await lastQuestion(tx, threadId, run.seq));
-    await append(tx, threadId, [...closeCalls(before.map((e) => e.message)), asked(text, files)]);
+    await append(tx, threadId, [...closeCalls(before.map((e) => e.message)), asked(text, files, zone)]);
     return { run, thread, again: false };
   });
 }

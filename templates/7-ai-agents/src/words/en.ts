@@ -5,6 +5,7 @@ import { chat, usage } from "./chat.en.ts";
 import { artifacts } from "./artifacts.en.ts";
 import { connections } from "./connections.en.ts";
 import { memory } from "./memory.en.ts";
+import { schedules } from "./schedules.en.ts";
 import { skills } from "./skills.en.ts";
 import { files } from "./files.en.ts";
 import { footer, home } from "./home.en.ts";
@@ -23,6 +24,7 @@ export const en = {
   connections,
   memory,
   skills,
+  schedules,
   skip: "Skip to the content",
   nav: {
     label: "Main",
@@ -67,6 +69,11 @@ export const en = {
     skillText: "Write what to do. It can have up to 20,000 characters.",
     skillFile: "This file isn't a skill. A SKILL.md begins with its name and description between two lines of ---.",
     skillsFull: "You've no room for more skills. Delete one first.",
+    scheduleTitle: "Give it a name of up to 80 characters.",
+    scheduleTask: "Write what to do, in up to 5,000 characters.",
+    scheduleDay: "Choose a day and a time.",
+    schedulePast: "This time is already over. Choose a later one.",
+    schedulesFull: "You've no room for more schedules. Delete one first.",
     noArtifact: "This artifact doesn't exist any more.",
     noFile: "This file doesn't exist any more.",
     voiceDenied: "The microphone is blocked. Allow it for this page in your browser, then try again.",

@@ -176,6 +176,10 @@ No memory product by default. In independent tests the full conversation beats f
 
 **Skills as built:** text only, in the open `SKILL.md` format. The model writes drafts, a person switches them on. The specification has a field `allowed-tools`, with which a file could approve tools for itself. We ignore it. A draft has no tests yet: those come with the cases from feedback.
 
+**Schedules as built:** the model proposes, a person switches on, and each time is a new conversation. Ten servers at once started each of 30 schedules exactly once on a real Postgres. Without the lock they started 256. While the last answer waits for the person, the next one is left out.
+
+**The date** came with the instructions at first, and those never change. So a conversation that went on for days believed it was still its first day. Now each question says when it was asked, with the time zone of the browser.
+
 **Learning, honestly:**
 
 | What | How | When |

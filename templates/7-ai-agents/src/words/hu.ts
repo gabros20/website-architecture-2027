@@ -4,6 +4,7 @@ import { chat, usage } from "./chat.hu.ts";
 import { artifacts } from "./artifacts.hu.ts";
 import { connections } from "./connections.hu.ts";
 import { memory } from "./memory.hu.ts";
+import { schedules } from "./schedules.hu.ts";
 import { skills } from "./skills.hu.ts";
 import { files } from "./files.hu.ts";
 import { footer, home } from "./home.hu.ts";
@@ -22,6 +23,7 @@ export const hu: Words = {
   connections,
   memory,
   skills,
+  schedules,
   skip: "Ugrás a tartalomhoz",
   nav: {
     label: "Főmenü",
@@ -67,6 +69,11 @@ export const hu: Words = {
     skillText: "Írd le, mi a teendő, legfeljebb 20 000 karakterben.",
     skillFile: "Ez a fájl nem készség. A SKILL.md elején, két --- sor között áll a neve és a leírása.",
     skillsFull: "Nem fér el több készség. Előbb törölj egyet.",
+    scheduleTitle: "Adj neki nevet, legfeljebb 80 karakterrel.",
+    scheduleTask: "Írd le, mi a teendő, legfeljebb 5000 karakterben.",
+    scheduleDay: "Válassz napot és időpontot.",
+    schedulePast: "Ez az időpont már elmúlt. Válassz egy későbbit.",
+    schedulesFull: "Nem fér el több időzítés. Előbb törölj egyet.",
     noArtifact: "Ez az anyag már nem létezik.",
     noFile: "Ez a fájl már nincs meg.",
     voiceDenied: "A böngésző nem engedi a mikrofont. Engedélyezd ennek az oldalnak, és próbáld újra.",

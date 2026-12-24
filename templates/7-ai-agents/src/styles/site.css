@@ -486,3 +486,6 @@ h1 {
     flex-basis: 100%;
   }
 }
+.when .field {
+  flex: 1 1 10rem;
+}

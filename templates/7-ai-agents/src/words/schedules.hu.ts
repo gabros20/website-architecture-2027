@@ -1,0 +1,60 @@
+import type { Words } from "./index.ts";
+
+export const schedules: Words["schedules"] = {
+  title: "Időzítések",
+  lead: "Amit az asszisztens magától elvégez: emlékeztető, összefoglaló minden pénteken. A választ minden alkalommal a beszélgetéseid között találod.",
+  drafts: "Az asszisztens javaslatai",
+  drafted: "Amíg be nem kapcsolod, semmi sem történik.",
+  strangers:
+    "Mielőtt ezt javasolta, az asszisztens olyan szöveget is olvasott, amelyet más is írhatott. Olvasd el, mire készül.",
+  yours: "Az időzítéseid",
+  none: "Még nincs semmi betervezve. Írd le itt lent, vagy mondd el az asszisztensnek, mit tegyen és mikor.",
+  states: { draft: "Javaslat", on: "Bekapcsolva", paused: "Szünetel", failing: "Szünetel", over: "Lezajlott" },
+  failing: "Háromszor egymás után nem sikerült, ezért leállt. Nézd meg az utolsó választ, aztán kapcsold be újra.",
+  next: (when) => `Következő: ${when}`,
+  waits: "Az utolsó válasz a döntésedre vár.",
+  last: "Az utolsó válasz",
+  on: "Bekapcsolás",
+  pause: "Szüneteltetés",
+  resume: "Folytatás",
+  edit: "Módosítás",
+  cancel: "Mégse",
+  save: "Mentés",
+  remove: "Törlés",
+  sure: "Végleg törlöd?",
+  no: "Megtartom",
+  add: "Új időzítés",
+  name: "Név",
+  task: "Mit tegyen az asszisztens?",
+  hint: "Minden alkalommal új beszélgetést kezd, ezért írj le mindent, amit tudnia kell.",
+  start: "Első nap",
+  time: "Időpont",
+  repeat: "Ismétlés",
+  repeats: {
+    once: "Egyszer",
+    day: "Minden nap",
+    weekdays: "Hétfőtől péntekig",
+    week: "Minden héten",
+    month: "Minden hónapban",
+  },
+  mail: "Kérek e-mailt, ha elkészült, vagy ha rám vár",
+  rights: "Mielőtt elküld vagy megváltoztat valamit, továbbra is megkérdez. Ilyenkor legfeljebb hét napig vár rád.",
+  mails: {
+    done: {
+      subject: (title) => `Elkészült: ${title}`,
+      text: "Az asszisztensed végzett azzal, amit beterveztél. Itt olvashatod a választ:",
+    },
+    waiting: {
+      subject: (title) => `A döntésedre vár: ${title}`,
+      text: "Az asszisztensed olyasmit szeretne tenni, amihez a jóváhagyásod kell. Itt vár rád, legfeljebb hét napig:",
+    },
+    failed: {
+      subject: (title) => `Nem sikerült: ${title}`,
+      text: "Az asszisztensed nem tudta befejezni, amit beterveztél. Eddig jutott:",
+    },
+    paused: {
+      subject: (title) => `Szünetel: ${title}`,
+      text: "Ez háromszor egymás után nem sikerült, ezért az asszisztensed leállt vele. Itt kapcsolhatod be újra:",
+    },
+  },
+};

@@ -22,6 +22,14 @@ const samples: Record<string, object> = {
       ["Red", 5.5],
     ],
   },
+  schedule: {
+    title: "Ink of the week",
+    question: "Look in my files how much ink we used in the last seven days, and make a chart of it.",
+    start: "2027-01-01",
+    time: "08:00",
+    repeat: "week",
+    mail: true,
+  },
   skill: {
     name: "ink-order",
     description: "Orders ink. Use it when ink runs low or somebody asks for ink.",
@@ -59,6 +67,8 @@ export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): L
     return { say: `This is what I remember:\n\n${known.map((m) => `- ${m.text}`).join("\n")}` };
   if (last?.role === "user" && /\bmake (?:it |this |that )?a skill\b/i.test(question))
     return { use: [{ name: "save_skill", input: samples.skill }] };
+  if (last?.role === "user" && /\bevery (?:day|morning|week|friday)\b/i.test(question))
+    return { use: [{ name: "propose_schedule", input: samples.schedule }] };
   const made =
     last?.role === "user" && ["chart", "table", "page"].find((name) => new RegExp(`\\b${name}\\b`, "i").test(question));
   if (made && tools?.some((t) => t.name === `save_${made}`))
@@ -77,6 +87,8 @@ export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): L
   if (result?.type === "tool-result" && result.toolName === "mail_me")
     return { say: result.output.type === "text" ? "The email is on its way." : "All right, I didn't send it." };
   const text = result?.type === "tool-result" && result.output.type === "text" ? result.output.value : "";
+  if (result?.type === "tool-result" && result.toolName === "propose_schedule")
+    return { say: "I've prepared it. Look at it under Schedules and switch it on if it's right." };
   if (result?.type === "tool-result" && result.toolName === "save_skill")
     return { say: "I've written a draft. Read it under Skills and switch it on if it's right." };
   if (result?.type === "tool-result" && result.toolName === "use_skill")

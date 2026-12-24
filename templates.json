@@ -472,6 +472,8 @@
       "ai/src/features/chat/Markdown.test.tsx": "src/features/chat/Markdown.test.tsx",
       "ai/src/features/chat/Markdown.tsx": "src/features/chat/Markdown.tsx",
       "ai/src/features/chat/added.ts": "src/features/chat/added.ts",
+      "ai/src/features/chat/added.test.ts": "src/features/chat/added.test.ts",
+      "ai/src/features/chat/now.ts": "src/features/chat/now.ts",
       "ai/src/features/chat/call.server.ts": "src/features/chat/call.server.ts",
       "ai/src/features/chat/exact.ts": "src/features/chat/exact.ts",
       "ai/src/features/chat/exact.test.ts": "src/features/chat/exact.test.ts",

@@ -68,6 +68,7 @@ export const chat = {
     forget: "Delete a memory",
     use_skill: "Skill",
     save_skill: "Draft of a skill",
+    propose_schedule: "Schedule",
     save_text: "Text",
     save_table: "Table",
     save_chart: "Chart",

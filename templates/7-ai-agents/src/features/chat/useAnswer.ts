@@ -79,6 +79,7 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
 
   const send = async (text: string, model?: string, files: { id: string; name: string }[] = []) => {
     const id = crypto.randomUUID();
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     setFailed(null);
     setTurns((all) => [
       ...all.map(over),
@@ -88,7 +89,7 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
       fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, threadId, text, model, files: files.map((f) => f.id) }),
+        body: JSON.stringify({ id, threadId, text, model, zone, files: files.map((f) => f.id) }),
       }),
     );
     setFailed(code);

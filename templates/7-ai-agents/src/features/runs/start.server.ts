@@ -4,6 +4,8 @@ import { env } from "../../server/env.server.ts";
 import { findModel } from "../../server/models.server.ts";
 import { tidy } from "../chat/notes.server.ts";
 import type { Part } from "../chat/part.ts";
+import { tellOwner, tellPaused } from "../schedules/news.server.ts";
+import { startDue } from "../schedules/store.server.ts";
 import { limitsOf } from "../usage/limits.ts";
 import { begin } from "./begin.server.ts";
 import { toDo, type Run } from "./store.server.ts";
@@ -26,6 +28,7 @@ export async function goOn(db: Db, id: string, onPart?: (part: Part) => void) {
     };
     const status = await work(db, id, setup, { onPart, seconds: SECONDS });
     if (status === "working") await next();
+    await tellOwner(db, id, status);
     if (status === "done") await tidy(db, after!);
   } catch (error) {
     console.error(error);
@@ -60,7 +63,9 @@ const hash = (text: string) => createHash("sha256").update(text).digest();
 export async function answerClock(request: Request, db: () => Promise<Db>, secret: string | undefined) {
   const given = request.headers.get("authorization") ?? "";
   if (!secret || !timingSafeEqual(hash(given), hash(`Bearer ${secret}`))) return new Response(null, { status: 401 });
-  const working = await pickUp(await db());
+  const open = await db();
+  for (const paused of await startDue(open)) await tellPaused(open, paused);
+  const working = await pickUp(open);
   keepAlive(request, Promise.all(working));
   return Response.json({ working: working.length });
 }

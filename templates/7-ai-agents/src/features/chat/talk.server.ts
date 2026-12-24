@@ -5,7 +5,8 @@ import { findModel, models } from "../../server/models.server.ts";
 import type { Problem } from "../../words/index.ts";
 import { namesOf } from "../files/store.server.ts";
 import { goOn, keepAlive } from "../runs/start.server.ts";
-import { instructionsFor } from "./instructions.ts";
+import { instructions } from "./instructions.ts";
+import { isZone } from "./now.ts";
 import type { Part } from "./part.ts";
 import { ask, follow } from "./store.server.ts";
 
@@ -14,6 +15,8 @@ const Question = z.object({
   threadId: z.uuid(),
   text: z.string().check(z.trim(), z.minLength(1), z.maxLength(50_000)),
   model: z.optional(z.string()),
+  /** Where the person is. The answer to "what is tomorrow" depends on it. */
+  zone: z.optional(z.string().check(z.maxLength(100), z.refine(isZone))),
   files: z.optional(z.array(z.uuid()).check(z.maxLength(20))),
 });
 
@@ -23,12 +26,13 @@ const problem = (code: Problem, status: number) => Response.json({ code }, { sta
 export async function talk(db: Db, userId: string, request: Request) {
   const body = Question.safeParse(await request.json().catch(() => null));
   if (!body.success) return problem("question", 400);
-  const { model = models()[0]!.id, files = [], ...question } = body.data;
+  const { model = models()[0]!.id, files = [], zone = "UTC", ...question } = body.data;
   const asked = await ask(db, userId, {
     ...question,
+    zone,
     files: await namesOf(db, userId, files),
     model: findModel(model).id,
-    instructions: instructionsFor(),
+    instructions,
   });
   if (asked === "missing") return problem("noConversation", 404);
   if (asked === "busy") return problem("stillAnswering", 409);
