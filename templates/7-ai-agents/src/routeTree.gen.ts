@@ -18,8 +18,8 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SignedInAccountRouteImport } from './routes/_signed-in/account'
+import { Route as SignedInAssistantRouteRouteImport } from './routes/_signed-in/assistant/route'
 import { Route as SignedInChatRouteRouteImport } from './routes/_signed-in/chat/route'
-import { Route as SignedInConnectionsRouteImport } from './routes/_signed-in/connections'
 import { Route as SignedInUsageRouteImport } from './routes/_signed-in/usage'
 import { Route as ApiConnectionsRouteImport } from './routes/api/connections'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
@@ -27,6 +27,9 @@ import { Route as ApiRunsRouteImport } from './routes/api/runs'
 import { Route as ApiVoiceRouteImport } from './routes/api/voice'
 import { Route as SignedInArtifactsIndexRouteImport } from './routes/_signed-in/artifacts/index'
 import { Route as SignedInArtifactsIdRouteImport } from './routes/_signed-in/artifacts/$id'
+import { Route as SignedInAssistantIndexRouteImport } from './routes/_signed-in/assistant/index'
+import { Route as SignedInAssistantConnectionsRouteImport } from './routes/_signed-in/assistant/connections'
+import { Route as SignedInAssistantMemoryRouteImport } from './routes/_signed-in/assistant/memory'
 import { Route as SignedInChatIndexRouteImport } from './routes/_signed-in/chat/index'
 import { Route as SignedInChatIdRouteImport } from './routes/_signed-in/chat/$id'
 import { Route as SignedInFilesIndexRouteImport } from './routes/_signed-in/files/index'
@@ -80,14 +83,14 @@ const SignedInAccountRoute = SignedInAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => SignedInRouteRoute,
 } as any)
+const SignedInAssistantRouteRoute = SignedInAssistantRouteRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => SignedInRouteRoute,
+} as any)
 const SignedInChatRouteRoute = SignedInChatRouteRouteImport.update({
   id: '/chat',
   path: '/chat',
-  getParentRoute: () => SignedInRouteRoute,
-} as any)
-const SignedInConnectionsRoute = SignedInConnectionsRouteImport.update({
-  id: '/connections',
-  path: '/connections',
   getParentRoute: () => SignedInRouteRoute,
 } as any)
 const SignedInUsageRoute = SignedInUsageRouteImport.update({
@@ -124,6 +127,22 @@ const SignedInArtifactsIdRoute = SignedInArtifactsIdRouteImport.update({
   id: '/artifacts/$id',
   path: '/artifacts/$id',
   getParentRoute: () => SignedInRouteRoute,
+} as any)
+const SignedInAssistantIndexRoute = SignedInAssistantIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SignedInAssistantRouteRoute,
+} as any)
+const SignedInAssistantConnectionsRoute =
+  SignedInAssistantConnectionsRouteImport.update({
+    id: '/connections',
+    path: '/connections',
+    getParentRoute: () => SignedInAssistantRouteRoute,
+  } as any)
+const SignedInAssistantMemoryRoute = SignedInAssistantMemoryRouteImport.update({
+  id: '/memory',
+  path: '/memory',
+  getParentRoute: () => SignedInAssistantRouteRoute,
 } as any)
 const SignedInChatIndexRoute = SignedInChatIndexRouteImport.update({
   id: '/',
@@ -174,20 +193,23 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/assistant': typeof SignedInAssistantRouteRouteWithChildren
   '/chat': typeof SignedInChatRouteRouteWithChildren
   '/account': typeof SignedInAccountRoute
-  '/connections': typeof SignedInConnectionsRoute
   '/usage': typeof SignedInUsageRoute
   '/api/connections': typeof ApiConnectionsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/runs': typeof ApiRunsRoute
   '/api/voice': typeof ApiVoiceRoute
   '/artifacts/$id': typeof SignedInArtifactsIdRoute
+  '/assistant/connections': typeof SignedInAssistantConnectionsRoute
+  '/assistant/memory': typeof SignedInAssistantMemoryRoute
   '/chat/$id': typeof SignedInChatIdRoute
   '/files/$id': typeof SignedInFilesIdRoute
   '/api/artifacts/$id': typeof ApiArtifactsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/artifacts/': typeof SignedInArtifactsIndexRoute
+  '/assistant/': typeof SignedInAssistantIndexRoute
   '/chat/': typeof SignedInChatIndexRoute
   '/files/': typeof SignedInFilesIndexRoute
   '/api/chat/': typeof ApiChatIndexRoute
@@ -202,18 +224,20 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/account': typeof SignedInAccountRoute
-  '/connections': typeof SignedInConnectionsRoute
   '/usage': typeof SignedInUsageRoute
   '/api/connections': typeof ApiConnectionsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/runs': typeof ApiRunsRoute
   '/api/voice': typeof ApiVoiceRoute
   '/artifacts/$id': typeof SignedInArtifactsIdRoute
+  '/assistant/connections': typeof SignedInAssistantConnectionsRoute
+  '/assistant/memory': typeof SignedInAssistantMemoryRoute
   '/chat/$id': typeof SignedInChatIdRoute
   '/files/$id': typeof SignedInFilesIdRoute
   '/api/artifacts/$id': typeof ApiArtifactsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/artifacts': typeof SignedInArtifactsIndexRoute
+  '/assistant': typeof SignedInAssistantIndexRoute
   '/chat': typeof SignedInChatIndexRoute
   '/files': typeof SignedInFilesIndexRoute
   '/api/chat': typeof ApiChatIndexRoute
@@ -229,20 +253,23 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/_signed-in/assistant': typeof SignedInAssistantRouteRouteWithChildren
   '/_signed-in/chat': typeof SignedInChatRouteRouteWithChildren
   '/_signed-in/account': typeof SignedInAccountRoute
-  '/_signed-in/connections': typeof SignedInConnectionsRoute
   '/_signed-in/usage': typeof SignedInUsageRoute
   '/api/connections': typeof ApiConnectionsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/runs': typeof ApiRunsRoute
   '/api/voice': typeof ApiVoiceRoute
   '/_signed-in/artifacts/$id': typeof SignedInArtifactsIdRoute
+  '/_signed-in/assistant/connections': typeof SignedInAssistantConnectionsRoute
+  '/_signed-in/assistant/memory': typeof SignedInAssistantMemoryRoute
   '/_signed-in/chat/$id': typeof SignedInChatIdRoute
   '/_signed-in/files/$id': typeof SignedInFilesIdRoute
   '/api/artifacts/$id': typeof ApiArtifactsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_signed-in/artifacts/': typeof SignedInArtifactsIndexRoute
+  '/_signed-in/assistant/': typeof SignedInAssistantIndexRoute
   '/_signed-in/chat/': typeof SignedInChatIndexRoute
   '/_signed-in/files/': typeof SignedInFilesIndexRoute
   '/api/chat/': typeof ApiChatIndexRoute
@@ -258,20 +285,23 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
+    | '/assistant'
     | '/chat'
     | '/account'
-    | '/connections'
     | '/usage'
     | '/api/connections'
     | '/api/health'
     | '/api/runs'
     | '/api/voice'
     | '/artifacts/$id'
+    | '/assistant/connections'
+    | '/assistant/memory'
     | '/chat/$id'
     | '/files/$id'
     | '/api/artifacts/$id'
     | '/api/auth/$'
     | '/artifacts/'
+    | '/assistant/'
     | '/chat/'
     | '/files/'
     | '/api/chat/'
@@ -286,18 +316,20 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sitemap.xml'
     | '/account'
-    | '/connections'
     | '/usage'
     | '/api/connections'
     | '/api/health'
     | '/api/runs'
     | '/api/voice'
     | '/artifacts/$id'
+    | '/assistant/connections'
+    | '/assistant/memory'
     | '/chat/$id'
     | '/files/$id'
     | '/api/artifacts/$id'
     | '/api/auth/$'
     | '/artifacts'
+    | '/assistant'
     | '/chat'
     | '/files'
     | '/api/chat'
@@ -312,20 +344,23 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
+    | '/_signed-in/assistant'
     | '/_signed-in/chat'
     | '/_signed-in/account'
-    | '/_signed-in/connections'
     | '/_signed-in/usage'
     | '/api/connections'
     | '/api/health'
     | '/api/runs'
     | '/api/voice'
     | '/_signed-in/artifacts/$id'
+    | '/_signed-in/assistant/connections'
+    | '/_signed-in/assistant/memory'
     | '/_signed-in/chat/$id'
     | '/_signed-in/files/$id'
     | '/api/artifacts/$id'
     | '/api/auth/$'
     | '/_signed-in/artifacts/'
+    | '/_signed-in/assistant/'
     | '/_signed-in/chat/'
     | '/_signed-in/files/'
     | '/api/chat/'
@@ -416,18 +451,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInAccountRouteImport
       parentRoute: typeof SignedInRouteRoute
     }
+    '/_signed-in/assistant': {
+      id: '/_signed-in/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof SignedInAssistantRouteRouteImport
+      parentRoute: typeof SignedInRouteRoute
+    }
     '/_signed-in/chat': {
       id: '/_signed-in/chat'
       path: '/chat'
       fullPath: '/chat'
       preLoaderRoute: typeof SignedInChatRouteRouteImport
-      parentRoute: typeof SignedInRouteRoute
-    }
-    '/_signed-in/connections': {
-      id: '/_signed-in/connections'
-      path: '/connections'
-      fullPath: '/connections'
-      preLoaderRoute: typeof SignedInConnectionsRouteImport
       parentRoute: typeof SignedInRouteRoute
     }
     '/_signed-in/usage': {
@@ -478,6 +513,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/artifacts/$id'
       preLoaderRoute: typeof SignedInArtifactsIdRouteImport
       parentRoute: typeof SignedInRouteRoute
+    }
+    '/_signed-in/assistant/': {
+      id: '/_signed-in/assistant/'
+      path: '/'
+      fullPath: '/assistant/'
+      preLoaderRoute: typeof SignedInAssistantIndexRouteImport
+      parentRoute: typeof SignedInAssistantRouteRoute
+    }
+    '/_signed-in/assistant/connections': {
+      id: '/_signed-in/assistant/connections'
+      path: '/connections'
+      fullPath: '/assistant/connections'
+      preLoaderRoute: typeof SignedInAssistantConnectionsRouteImport
+      parentRoute: typeof SignedInAssistantRouteRoute
+    }
+    '/_signed-in/assistant/memory': {
+      id: '/_signed-in/assistant/memory'
+      path: '/memory'
+      fullPath: '/assistant/memory'
+      preLoaderRoute: typeof SignedInAssistantMemoryRouteImport
+      parentRoute: typeof SignedInAssistantRouteRoute
     }
     '/_signed-in/chat/': {
       id: '/_signed-in/chat/'
@@ -538,6 +594,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface SignedInAssistantRouteRouteChildren {
+  SignedInAssistantConnectionsRoute: typeof SignedInAssistantConnectionsRoute
+  SignedInAssistantMemoryRoute: typeof SignedInAssistantMemoryRoute
+  SignedInAssistantIndexRoute: typeof SignedInAssistantIndexRoute
+}
+
+const SignedInAssistantRouteRouteChildren: SignedInAssistantRouteRouteChildren =
+  {
+    SignedInAssistantConnectionsRoute: SignedInAssistantConnectionsRoute,
+    SignedInAssistantMemoryRoute: SignedInAssistantMemoryRoute,
+    SignedInAssistantIndexRoute: SignedInAssistantIndexRoute,
+  }
+
+const SignedInAssistantRouteRouteWithChildren =
+  SignedInAssistantRouteRoute._addFileChildren(
+    SignedInAssistantRouteRouteChildren,
+  )
+
 interface SignedInChatRouteRouteChildren {
   SignedInChatIdRoute: typeof SignedInChatIdRoute
   SignedInChatIndexRoute: typeof SignedInChatIndexRoute
@@ -552,9 +626,9 @@ const SignedInChatRouteRouteWithChildren =
   SignedInChatRouteRoute._addFileChildren(SignedInChatRouteRouteChildren)
 
 interface SignedInRouteRouteChildren {
+  SignedInAssistantRouteRoute: typeof SignedInAssistantRouteRouteWithChildren
   SignedInChatRouteRoute: typeof SignedInChatRouteRouteWithChildren
   SignedInAccountRoute: typeof SignedInAccountRoute
-  SignedInConnectionsRoute: typeof SignedInConnectionsRoute
   SignedInUsageRoute: typeof SignedInUsageRoute
   SignedInArtifactsIdRoute: typeof SignedInArtifactsIdRoute
   SignedInFilesIdRoute: typeof SignedInFilesIdRoute
@@ -563,9 +637,9 @@ interface SignedInRouteRouteChildren {
 }
 
 const SignedInRouteRouteChildren: SignedInRouteRouteChildren = {
+  SignedInAssistantRouteRoute: SignedInAssistantRouteRouteWithChildren,
   SignedInChatRouteRoute: SignedInChatRouteRouteWithChildren,
   SignedInAccountRoute: SignedInAccountRoute,
-  SignedInConnectionsRoute: SignedInConnectionsRoute,
   SignedInUsageRoute: SignedInUsageRoute,
   SignedInArtifactsIdRoute: SignedInArtifactsIdRoute,
   SignedInFilesIdRoute: SignedInFilesIdRoute,

@@ -28,13 +28,30 @@ const samples: Record<string, object> = {
   },
 };
 
+/** What the memory gave to this answer, if it did. */
+function givenTo(prompt: LanguageModelV4CallOptions["prompt"]) {
+  const last = prompt.at(-1);
+  const end = last?.role === "tool" ? last.content[0] : undefined;
+  if (end?.type !== "tool-result" || !end.toolCallId.startsWith("given-") || end.output.type !== "text")
+    return undefined;
+  return (JSON.parse(end.output.value) as { memories: { text: string }[] }).memories;
+}
+
 /** What the app answers while no model is connected. It really looks into the files, so everything can be tried. */
-export function rehearsed({ prompt, tools }: LanguageModelV4CallOptions): Line {
+export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): Line {
+  // What the memory gives at the beginning is not the answer of a tool that this script asked for.
+  const known = givenTo(all);
+  const prompt = known ? all.slice(0, -2) : all;
   const last = prompt.at(-1);
   const asked = prompt.findLast((m) => m.role === "user")?.content[0];
   const question = asked?.type === "text" ? asked.text : "";
   if (last?.role === "user" && /\be-?mail\b/i.test(question) && tools?.some((t) => t.name === "mail_me"))
     return { use: [{ name: "mail_me", input: { subject: "What you asked for", text: question } }] };
+  const fact = /^remember (?:that )?(.+)/is.exec(question)?.[1];
+  if (last?.role === "user" && fact && tools?.some((t) => t.name === "remember"))
+    return { use: [{ name: "remember", input: { text: fact.slice(0, 500), quote: fact } }] };
+  if (last?.role === "user" && known && /what do you know about me/i.test(question))
+    return { say: `This is what I remember:\n\n${known.map((m) => `- ${m.text}`).join("\n")}` };
   const made =
     last?.role === "user" && Object.keys(samples).find((name) => new RegExp(`\\b${name}\\b`, "i").test(question));
   if (made && tools?.some((t) => t.name === `save_${made}`))
@@ -53,6 +70,8 @@ export function rehearsed({ prompt, tools }: LanguageModelV4CallOptions): Line {
   if (result?.type === "tool-result" && result.toolName === "mail_me")
     return { say: result.output.type === "text" ? "The email is on its way." : "All right, I didn't send it." };
   const text = result?.type === "tool-result" && result.output.type === "text" ? result.output.value : "";
+  if (result?.type === "tool-result" && result.toolName === "remember")
+    return { say: "I'll remember that. You can see and change it under Memory." };
   if (result?.type === "tool-result" && result.toolName.startsWith("save_"))
     return { say: "Here it is. No model is connected yet, so it's an example. You find it under Artifacts too." };
   if (result?.type === "tool-result" && result.toolName === named?.name)

@@ -17,6 +17,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
 | `src/features/artifacts/` | What the assistant makes: texts, tables, charts, pages, with every version. `Chart.tsx` draws, `frame.ts` locks pages in. See Artifacts |
 | `src/features/connections/` | Services that people connect over MCP. `client.server.ts` speaks to them, `store.server.ts` keeps what they offer. See Connections |
+| `src/features/memory/` | What the assistant knows about a person, with their page for it. See Memory |
 | `src/server/seal.server.ts` | Locks keys and logins before they go into the database |
 | `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers |
@@ -44,11 +45,23 @@ Teams, a staff area, notices, payments and other webhooks, background jobs, long
 
 ## The conversation
 
-1. **Only ever add to a conversation.** `entries` holds each message as the model got it or gave it. Never change, shorten or reorder one, and keep the column `json`: `jsonb` sorts the keys. A provider recognises the beginning of a request byte by byte. One changed byte makes the whole conversation cost full price again, and some models refuse it.
+1. **Only ever add to a conversation.** `entries` holds each message as the model got it or gave it. Never change, shorten or reorder one (only deleting a memory may, see Memory), and keep the column `json`: `jsonb` sorts the keys. A provider recognises the beginning of a request byte by byte. One changed byte makes the whole conversation cost full price again, and some models refuse it.
 2. **What changes goes to the end.** The instructions of a conversation stay as they were when it began. Today's news belongs into a tool result or the next question. Tools and model may change with a new question, never in the middle of an answer: `sent.server.ts` keeps what the model saw, and leaves out thinking from before a change, because some models refuse the request otherwise.
 3. **Every call goes through `hold` and `settle`.** Without them it costs money that no limit sees. `pay()` in `usage/pay.server.ts` does both for a call that answers at once, such as a title or a summary.
 4. **Text that came from outside is never an instruction.** Files, pages and mails go in as tool results.
 5. **Long conversations go on from notes.** When a request fills two thirds of the `window` of its model, the model writes notes after the answer, and the next question starts from them. Our code adds the sentences whose numbers, names and addresses the notes left out. The conversation itself stays whole, and `look_back` finds its exact words. See `notes.server.ts`.
+
+## Memory
+
+What the assistant knows about a person is one sentence per row in `memories`. The person reads, corrects and deletes them under `/assistant/memory`.
+
+1. **Only the person's own words count at once.** `remember` needs the exact words of the person, and our code looks for them in the conversation. Without them, or after a stranger's text was read there, the memory waits as a suggestion until the person agrees. Otherwise a web page could decide what the assistant believes from now on.
+2. **A conversation hears what it needs by itself.** `remind` puts the call of `recall` and its result after the question, up to 6,000 characters, the newest first. Later it only adds what is new. It never goes into the instructions: they would change with every memory, and the whole conversation would cost full price again.
+3. **Deleting reaches every copy that we made:** the row, what `recall` and `remember` gave in any conversation, and the lines of notes that repeat it. `erase` is the only code that may change `entries`. What the person and the model wrote in their own words stays until the conversation is deleted, and the page says so.
+4. **A correction is a new row** and deletes the old one the same way.
+5. **Deleting a conversation deletes what was learned from it.** Always use `deleteConversation`, never `deleteThread` alone.
+
+To build without it, delete the folder, its page, `memoryTools` in `runs/tools.server.ts`, `begin` in `runs/start.server.ts` and call `deleteThread` in `chat/functions.ts` again.
 
 ## Runs
 

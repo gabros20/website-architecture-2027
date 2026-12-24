@@ -4,6 +4,7 @@ import { account, links, signIn } from "./account.en.ts";
 import { chat, usage } from "./chat.en.ts";
 import { artifacts } from "./artifacts.en.ts";
 import { connections } from "./connections.en.ts";
+import { memory } from "./memory.en.ts";
 import { files } from "./files.en.ts";
 import { footer, home } from "./home.en.ts";
 
@@ -19,13 +20,14 @@ export const en = {
   files,
   artifacts,
   connections,
+  memory,
   skip: "Skip to the content",
   nav: {
     label: "Main",
     chat: "Chat",
     files: "Files",
     artifacts: "Artifacts",
-    connections: "Connections",
+    assistant: "Assistant",
     usage: "Usage",
     account: "Account",
     signIn: "Sign in",
@@ -56,6 +58,8 @@ export const en = {
     fileBroken: "This file couldn't be read. It may be damaged or locked with a password.",
     fileEmpty: "There's no text in this file. A scan is only a picture of its text, and we can't read pictures yet.",
     filesFull: "You've no room for more files. Delete some first.",
+    memory: "Write one sentence. It can have up to 500 characters.",
+    memoryFull: "The memory is full. Delete something first.",
     noArtifact: "This artifact doesn't exist any more.",
     noFile: "This file doesn't exist any more.",
     voiceDenied: "The microphone is blocked. Allow it for this page in your browser, then try again.",

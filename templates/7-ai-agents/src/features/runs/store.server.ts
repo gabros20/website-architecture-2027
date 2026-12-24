@@ -2,6 +2,7 @@ import type { ModelMessage, ToolCallPart } from "ai";
 import { and, asc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
+import { resultOf } from "../chat/calls.ts";
 import type { Part, Status } from "../chat/part.ts";
 import { append } from "../chat/store.server.ts";
 import { pieces, runs, threads } from "../chat/tables.server.ts";
@@ -93,6 +94,24 @@ export async function stepped(tx: Db, run: Run, messages: ModelMessage[]) {
     .update(runs)
     .set({ steps: sql`${runs.steps} + 1`, crashes: 0 })
     .where(eq(runs.id, run.id));
+}
+
+/** Something the model should know before it answers, as if it had looked it up: a call of a tool with its result, and
+ * both are ours. It is as private as the tool. */
+export async function give(tx: Db, run: Run, toolName: string, result: string) {
+  const toolCallId = `given-${crypto.randomUUID()}`;
+  const call = { type: "tool-call" as const, toolCallId, toolName, input: {} };
+  await append(tx, run.threadId, [
+    { role: "assistant", content: [call] },
+    { role: "tool", content: [resultOf(call, true, result)] },
+  ]);
+  const row = { runId: run.id, callId: toolCallId, tool: toolName, input: {}, status: "done" as const, result };
+  const [op] = await tx
+    .insert(operations)
+    .values({ ...row, expiresAt: expiry() })
+    .returning();
+  await tx.update(threads).set({ private: true }).where(eq(threads.id, run.threadId));
+  return op!;
 }
 
 /** Puts what the person wrote in between into the conversation. */

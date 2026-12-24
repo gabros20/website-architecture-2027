@@ -9,5 +9,5 @@ export const Added = z.object({
   /** For services that have no login of their own. */
   token: z.string().check(z.maxLength(5000)),
   /** The page to come back to after a login: this one, in the language of the person. */
-  back: z.string().check(z.regex(/^(\/[a-z]{2})?\/connections$/)),
+  back: z.string().check(z.regex(/^(\/[a-z]{2})?\/assistant\/connections$/)),
 });

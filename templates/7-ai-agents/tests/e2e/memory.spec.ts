@@ -1,0 +1,59 @@
+import { AxeBuilder } from "@axe-core/playwright";
+import { expect, type Page } from "@playwright/test";
+import { open, register, signIn, test } from "./person.ts";
+
+async function ask(page: Page, text: string) {
+  await page.goto("/chat");
+  await page.getByLabel("Your question").fill(text);
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByRole("status")).toHaveText("The answer is ready.");
+}
+const fits = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+
+test("the assistant remembers, the person corrects and deletes it", async ({ page, person }) => {
+  await register(page, person);
+  await open(page, "/chat");
+  await signIn(page, person);
+  await expect(page.getByLabel("Your question")).toBeVisible();
+  await ask(page, "Remember that I write with blue ink");
+  await expect(page.getByText("I'll remember that.")).toBeVisible();
+
+  await page.getByRole("link", { name: "Assistant" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Memory");
+  await expect(page.getByText("I write with blue ink", { exact: true })).toBeVisible();
+  await expect(page.getByText("You wrote: “I write with blue ink”")).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await fits(page);
+
+  await page.getByRole("button", { name: "Change" }).click();
+  const field = page.getByLabel("One sentence about you").first();
+  await expect(field).toBeFocused();
+  await field.fill("I write with green ink");
+  await field.press("Enter");
+  await expect(page.getByText("You wrote this down yourself.")).toBeVisible();
+  await page.getByLabel("One sentence about you").fill("I live in Budapest");
+  await page.getByRole("button", { name: "Remember it" }).click();
+  await expect(page.getByText("I live in Budapest")).toBeVisible();
+  await expect(page.getByLabel("One sentence about you")).toHaveValue("");
+
+  await ask(page, "What do you know about me?");
+  const answer = page.locator(".answer");
+  await expect(answer.getByRole("listitem")).toHaveText(["I live in Budapest", "I write with green ink"]);
+  await expect(answer.getByText("From memory")).toBeVisible();
+
+  await page.goto("/assistant/memory");
+  await page.getByRole("button", { name: "Delete" }).first().click();
+  await expect(page.getByText("I live in Budapest")).toBeHidden();
+  await ask(page, "What do you know about me?");
+  await expect(answer.getByRole("listitem")).toHaveText(["I write with green ink"]);
+
+  // A conversation takes along what was learned from it.
+  await ask(page, "Remember that I have a cat");
+  await page.getByRole("button", { name: "Delete this conversation" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Delete this conversation" })).toBeHidden();
+  await page.goto("/assistant/memory");
+  await expect(page.getByText("I write with green ink")).toBeVisible();
+  await expect(page.getByText("I have a cat")).toBeHidden();
+});

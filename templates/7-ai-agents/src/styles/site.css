@@ -455,6 +455,30 @@ h1 {
 .made .scroll {
   max-height: 20rem;
 }
+.tabs {
+  gap: var(--space-1) var(--space-6);
+  border-block-end: 1px solid var(--color-border);
+}
+.tabs a {
+  padding-block: var(--space-2);
+  color: inherit;
+  text-decoration: none;
+}
+.tabs a[aria-current="page"] {
+  box-shadow: 0 2px var(--color-accent);
+}
+.files li > .stack {
+  --gap: var(--space-1);
+  flex: 1 1 18rem;
+  overflow-wrap: anywhere;
+}
+.write {
+  --gap: var(--space-3);
+  max-width: var(--measure-text);
+}
+.files li > .write {
+  flex: 1;
+}
 /* Six links need a row of their own sooner than the kit thinks. */
 @media (width < 72rem) {
   .bar:has(.button.quiet ~ .button.quiet) nav {

@@ -5,9 +5,10 @@ import { getDb } from "../../server/db.server.ts";
 import { listener } from "../../server/listen.server.ts";
 import { models } from "../../server/models.server.ts";
 import { signedIn } from "../account/functions.ts";
+import { deleteConversation } from "../memory/store.server.ts";
 import { goOn, keepAlive } from "../runs/start.server.ts";
 import { decide, say, stop } from "../runs/store.server.ts";
-import { deleteThread, listThreads, readTurns } from "./store.server.ts";
+import { listThreads, readTurns } from "./store.server.ts";
 
 const Id = z.uuid();
 
@@ -55,5 +56,5 @@ export const removeThread = createServerFn({ method: "POST" })
   .middleware([signedIn])
   .validator(Id)
   .handler(async ({ context, data }) => {
-    await deleteThread(await getDb(), context.user.id, data);
+    await deleteConversation(await getDb(), context.user.id, data);
   });

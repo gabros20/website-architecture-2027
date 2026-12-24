@@ -4,6 +4,7 @@ import { env } from "../../server/env.server.ts";
 import { findModel } from "../../server/models.server.ts";
 import { tidy } from "../chat/notes.server.ts";
 import type { Part } from "../chat/part.ts";
+import { remind } from "../memory/store.server.ts";
 import { limitsOf } from "../usage/limits.ts";
 import { toDo, type Run } from "./store.server.ts";
 import { toolsOf } from "./tools.server.ts";
@@ -21,7 +22,7 @@ export async function goOn(db: Db, id: string, onPart?: (part: Part) => void) {
     const setup = async ({ threadId, userId }: Run, name: string) => {
       const [model, limits] = [findModel(name), limitsOf(userId)];
       after = { threadId, userId, about: id, model, limits };
-      return { model, tools: await toolsOf(db, userId), limits };
+      return { model, tools: await toolsOf(db, userId), limits, begin: remind };
     };
     const status = await work(db, id, setup, { onPart, seconds: SECONDS });
     if (status === "working") await next();

@@ -10,7 +10,9 @@ export const Route = createFileRoute("/api/connections")({
       GET: async ({ request }) => {
         const user = await currentUser();
         const answer = new URL(request.url).searchParams;
-        const { ok, back = "/connections" } = user ? await comeBack(await getDb(), user.id, answer) : { ok: false };
+        const { ok, back = "/assistant/connections" } = user
+          ? await comeBack(await getDb(), user.id, answer)
+          : { ok: false };
         return new Response(null, {
           status: 303,
           // The address with the code goes to nobody.

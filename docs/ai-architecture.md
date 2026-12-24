@@ -168,7 +168,9 @@ Level 1 keeps the text and not the file, so no document is ever opened on the se
 
 ## 8. Memory and learning
 
-**Memory is a table a person can read, correct and delete.** Each row knows where it came from and how far to trust it. What the person said is active. What the agent concluded, or read somewhere, is a suggestion until the person accepts it. Deleting a message deletes what was learned from it.
+**Memory is a table a person can read, correct and delete.** Each row knows where it came from and how far to trust it. What the person said is active. What the agent concluded, or read somewhere, is a suggestion until the person accepts it. Deleting a conversation deletes what was learned from it.
+
+As built: the model has to quote the person, and our code looks for the quote. Memories arrive as the result of a tool after the question, so the beginning of the request stays the same. Deleting one takes it out of every tool result we stored and out of notes that repeat it word for word. A sentence that the model wrote in its own words stays until the conversation is deleted. So does a memory that notes tell in other words.
 
 No memory product by default. In independent tests the full conversation beats fact memory on recall (read), and Mem0 had a leak between customers in October (read).
 

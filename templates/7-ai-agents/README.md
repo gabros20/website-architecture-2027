@@ -1,6 +1,6 @@
 # AI agents
 
-Stone 7 of the [template collection](../../README.md). An assistant that does things: it uses tools, asks before it changes anything outside, and goes on after a crash. **Still being built.** Memory, teams of agents and a sandbox come next, in the order of [the plan](../../docs/ai-architecture.md).
+Stone 7 of the [template collection](../../README.md). An assistant that does things: it uses tools, asks before it changes anything outside, and goes on after a crash. **Still being built.** Skills, schedules, teams of agents and a sandbox come next, in the order of [the plan](../../docs/ai-architecture.md).
 
 ```bash
 bun install
@@ -19,6 +19,7 @@ Without a key the answers come from a script, and everything around them is real
 - **Nothing happens twice.** A tool that was running when the server died runs again only if that can do no harm. Otherwise the assistant says that it isn't certain.
 - **It asks first.** Every tool that changes something outside waits for a yes to this exact call, for days if it has to. A yes works once.
 - **It makes things, not only answers.** Texts, tables, charts and small web pages, each with all its versions, to look at in the conversation and to download.
+- **It remembers you, and you can look.** What you said about yourself counts in every later conversation. What it only concluded waits until you agree. You can correct and delete everything on one page.
 - **It works with the services you already use.** People connect them over MCP and decide for each tool whether it's off, asks first or may simply read.
 - **Instructions hidden in a page stay harmless.** An assistant that has read a stranger's text and your private data can't send anything without asking you.
 - **You can cut in.** What you write while it works joins before its next step.

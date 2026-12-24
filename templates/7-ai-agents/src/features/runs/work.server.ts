@@ -9,13 +9,14 @@ import { readSent, renew, shown } from "../chat/sent.server.ts";
 import { readEntries } from "../chat/store.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import type { Tool } from "../chat/tool.server.ts";
-import { toTurns } from "../chat/view.ts";
+import { resultPart, toTurns } from "../chat/view.ts";
 import { costOf, mostOf, tokensIn } from "../usage/cost.ts";
 import { hold, record, settle, type Limit } from "../usage/store.server.ts";
 import { operate } from "./operate.server.ts";
 import {
   claim,
   finish,
+  give,
   isMine,
   Lost,
   mine,
@@ -36,6 +37,8 @@ export interface Setup {
   model: Model;
   tools?: Record<string, Tool>;
   limits: Limit[];
+  /** What the model should know before it starts, as the result of a tool. Undefined when there is nothing new. */
+  begin?: (tx: Db, run: Run) => Promise<{ tool: string; result: string } | undefined>;
 }
 
 export interface Options {
@@ -118,11 +121,21 @@ async function steps(
   going: Going,
 ): Promise<End> {
   const [thread] = await db.select().from(threads).where(eq(threads.id, run.threadId));
-  const { model, tools = {}, limits } = await setup(run, thread!.model);
+  const { model, tools = {}, limits, begin } = await setup(run, thread!.model);
   const { tell, save, signal, late } = going;
   if (!run.steps || thread!.model !== model.id) {
     const now = await shown(tools);
     await mine(db, run, (tx) => renew(tx, run, model.id, now));
+  }
+  if (!run.steps && begin) {
+    const given = await mine(db, run, async (tx) => {
+      const what = await begin(tx, run);
+      return what && give(tx, run, what.tool, what.result);
+    });
+    if (given) {
+      tell({ type: "tool", id: given.callId, name: given.tool, about: "" });
+      tell(resultPart(given));
+    }
   }
   /** Ends the run. Undefined when the person has written something more in the meantime: then it goes on. */
   const end = async (status: Status, when?: Date | null): Promise<End | undefined> => {

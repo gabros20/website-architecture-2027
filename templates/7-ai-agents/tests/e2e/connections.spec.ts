@@ -9,7 +9,7 @@ const service = () => {
   return url.origin;
 };
 const status = (page: Page) => page.getByRole("status");
-async function enter(page: Page, person: Person, path = "/connections") {
+async function enter(page: Page, person: Person, path = "/assistant/connections") {
   await register(page, person);
   await open(page, path);
   await signIn(page, person);
@@ -64,6 +64,6 @@ test("somebody who comes back without a login hears about it, in their language"
   await enter(page, person);
   await page.goto("/api/connections?error=access_denied&state=nothing");
   await expect(alert(page)).toHaveText("You came back without signing in. Nothing was connected.");
-  await page.goto("/hu/connections?failed=true"); // hungarian
+  await page.goto("/hu/assistant/connections?failed=true"); // hungarian
   await expect(alert(page)).toHaveText("Belépés nélkül jöttél vissza, így nem kapcsoltunk össze semmit."); // hungarian
 });

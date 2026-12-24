@@ -1,0 +1,21 @@
+// The words of the memory, and of the pages around it.
+export const memory = {
+  title: "Memory",
+  lead: "What the assistant knows about you in every conversation. Correct it or delete it here.",
+  suggestions: "Shall I remember this?",
+  guessed: "The assistant concluded these from your conversations. It uses one only after you agree.",
+  accept: "Yes, remember it",
+  dismiss: "No",
+  known: "What it remembers",
+  none: "Nothing yet. Tell the assistant something about yourself, or write it down below.",
+  quote: (words: string) => `You wrote: “${words}”`,
+  conversation: "To the conversation",
+  own: "You wrote this down yourself.",
+  edit: "Change",
+  save: "Save",
+  cancel: "Cancel",
+  forget: "Delete",
+  text: "One sentence about you",
+  add: "Remember it",
+  gone: "Deleting also takes it out of what the assistant looked up in your conversations. What the two of you wrote there stays until you delete the conversation. Everything learned from it goes then too.",
+};

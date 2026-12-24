@@ -4,6 +4,7 @@ import { tool, type Tool } from "../chat/tool.server.ts";
 import { artifactTools } from "../artifacts/tools.server.ts";
 import { connectedTools } from "../connections/tools.server.ts";
 import { fileTools } from "../files/tools.server.ts";
+import { memoryTools } from "../memory/tools.server.ts";
 import { mailTools } from "../mail/tools.server.ts";
 import { webTools } from "../web/tools.server.ts";
 
@@ -14,6 +15,7 @@ export const toolsOf = async (db: Db, userId: string): Promise<Record<string, To
   ...artifactTools,
   ...fileTools,
   ...mailTools,
+  ...memoryTools,
   ...webTools,
   look_back: tool({ risk: "read", ...lookBack }),
 });
