@@ -94,3 +94,27 @@ test("words that the assistant hasn't read yet come back when somebody presses s
   await expect(page.getByText("You stopped this answer.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "You asked" })).toHaveCount(1);
 });
+
+test("words that nobody read come back when the answer ends early", async ({ page, person }) => {
+  await register(page, person);
+  await open(page, "/chat");
+  await signIn(page, person);
+  await page.waitForLoadState("networkidle");
+  // The answer begins on the server, and the page hears that the model has gone down.
+  await page.route("**/api/chat", async (route) => {
+    const request = route.request();
+    void page.request.post(request.url(), { data: request.postDataJSON() as object }).catch(() => {});
+    await new Promise((done) => setTimeout(done, 2_500));
+    const body = `data: ${JSON.stringify({ type: "end", status: "modelDown" })}\n\n`;
+    await route.fulfill({ contentType: "text/event-stream", body });
+  });
+  await question(page).fill("Tell me something, slowly");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
+  await page.waitForTimeout(500);
+  await question(page).fill("Blue, please");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("The model didn't answer.")).toBeVisible();
+  await expect(question(page)).toHaveValue("Blue, please");
+  await expect(page.getByRole("heading", { name: "You asked" })).toHaveCount(1);
+});

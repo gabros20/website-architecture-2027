@@ -43,5 +43,12 @@ export const mostOf = (input: number, output: number, price: Price) =>
     price,
   );
 
+/** The longest answer that this money buys after a request of this size. The other way round than `mostOf`. */
+export function longestFor(money: number, input: number, price: Price) {
+  const p = price.long && input > price.long.over ? price.long : price;
+  if (!p.output) return Infinity;
+  return Math.max(0, Math.floor(((money - mostOf(input, 0, price)) * 1000) / Math.round(p.output * 1_000_000)));
+}
+
 /** A guess on the safe side: 2.5 bytes for a token. English needs about 4, Chinese 3. */
 export const tokensIn = (text: string) => Math.ceil(new TextEncoder().encode(text).length / 2.5);

@@ -242,6 +242,19 @@ test("a server that died in the middle of a tool leaves a conversation that stil
   expect(await roles(thread)).toEqual(["user", "assistant", "tool", "user", "assistant"]);
 });
 
+test("a small budget buys a shorter answer, and one that was cut off never looks whole", async () => {
+  const long = (line: Line) => ({ ...model(line), output: 16_000 });
+  const few = { limits: [{ ...limits[0]!, most: 0.1 * DOLLAR }] };
+  expect((await talk(crypto.randomUUID(), "Hi", long({ say: "All of it." }), few)).status).toBe("done");
+  expect(seen[0]!.maxOutputTokens).toBeLessThan(10_000);
+  seen = [];
+  const thread = crypto.randomUUID();
+  expect((await talk(thread, "Hi", long({ say: "Half of", cut: true }), few)).status).toBe("limit");
+  expect(await roles(thread)).toEqual(["user", "assistant"]);
+  seen = [];
+  expect((await talk(crypto.randomUUID(), "Hi", model({ say: "Half of", cut: true }))).status).toBe("interrupted");
+});
+
 test("an answer that reads more than fits goes on from notes", async () => {
   const thread = crypto.randomUUID();
   const page = "The ink dries slowly on this paper. ".repeat(200);

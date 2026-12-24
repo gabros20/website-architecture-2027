@@ -6,6 +6,8 @@ export type Line = {
   use?: { name: string; input: unknown }[];
   /** Breaks off after the text. */
   breaks?: boolean;
+  /** Ends in the middle, because the answer got too long. */
+  cut?: boolean;
   /** Does not answer at all. */
   down?: boolean;
   /** Milliseconds between two words. */
@@ -24,7 +26,7 @@ export function scripted(script: (request: LanguageModelV4CallOptions) => Line):
     supportedUrls: {},
     doGenerate: () => Promise.reject(new Error("The scripted model only streams")),
     doStream(request) {
-      const { say = "", use = [], breaks, down, slow = 0 } = script(request);
+      const { say = "", use = [], breaks, cut, down, slow = 0 } = script(request);
       if (down) return Promise.reject(new Error("The model is down"));
       const words = say.match(/\S+\s*/g) ?? [];
       async function* parts(): AsyncGenerator<LanguageModelV4StreamPart> {
@@ -45,7 +47,7 @@ export function scripted(script: (request: LanguageModelV4CallOptions) => Line):
         const input = Math.ceil(JSON.stringify(request.prompt).length / 4);
         yield {
           type: "finish",
-          finishReason: { unified: use.length ? "tool-calls" : "stop", raw: undefined },
+          finishReason: { unified: cut ? "length" : use.length ? "tool-calls" : "stop", raw: undefined },
           usage: {
             inputTokens: { total: input, noCache: input, cacheRead: 0, cacheWrite: 0 },
             outputTokens: { total: words.length, text: words.length, reasoning: 0 },

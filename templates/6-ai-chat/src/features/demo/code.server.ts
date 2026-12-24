@@ -7,7 +7,7 @@ import { quote } from "./quote.ts";
 
 export const code = {
   request: quote(sent, "export async function readSent("),
-  money: quote(answer, "const held = await hold("),
+  money: quote(answer, "const held = await holdFor("),
   tool: quote(tools, "search_files: tool({"),
   page: quote(page, "for await (const part of readEvents"),
 };

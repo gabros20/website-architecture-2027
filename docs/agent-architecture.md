@@ -199,5 +199,5 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 
 - More than a hundred tasks in one process. A hundred at once took it from 51 to 161 MB, about 1 MB each, with a script as the model (measured 24 Dec 2026, M3 Pro, Postgres 17 beside it). It was ready 60 ms after the start.
 - Two hundred tasks at once against one Postgres.
-- Any of the three programs with real models, and against a single agent with the same money. How often a factory gets it right is the first thing to measure.
+- How often the three programs get it right, and whether they beat a single agent with the same money. Each of them worked with Claude Sonnet 5.6 on 24 Dec 2026, once: research with three parts in 12 s for 9 cents, a swarm of eight in 7 s for 1.2 cents, and a factory that built one small function with its tests in 16 s for 3.4 cents. That shows that the parts fit together, not how good the results are.
 - gVisor under the sandbox. The service on Vercel itself: its containers and daemons are in beta, and a daemon doesn't run for a project in a subfolder, so the copy in this repository can't be the test.

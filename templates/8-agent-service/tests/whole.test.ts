@@ -18,7 +18,7 @@ afterAll(async () => {
 
 const env = { PATH: process.env.PATH!, AGENT_URL: url, AGENT_KEY: key };
 const start = (more: Record<string, string> = {}) =>
-  (server = Bun.spawn([process.execPath, ".output/main.js"], {
+  (server = Bun.spawn([process.execPath, "--no-env-file", ".output/main.js"], {
     env: {
       ...env,
       NODE_ENV: "production",
@@ -130,7 +130,7 @@ test("a copy can leave the work to others and only answer", async () => {
 });
 
 const tries = async (more: Record<string, string>) => {
-  const run = Bun.spawn([process.execPath, ".output/main.js"], {
+  const run = Bun.spawn([process.execPath, "--no-env-file", ".output/main.js"], {
     env: { PATH: env.PATH, NODE_ENV: "production", PORT: "5410", ...more },
     stdout: "ignore",
     stderr: "pipe",

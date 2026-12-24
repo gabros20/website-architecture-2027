@@ -3,8 +3,8 @@ import { eq, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { user } from "../account/tables.server.ts";
-import { costOf, DOLLAR, mostOf } from "./cost.ts";
-import { hold, left, settle, type Limit } from "./store.server.ts";
+import { costOf, DOLLAR, longestFor, mostOf } from "./cost.ts";
+import { hold, holdInLine, left, settle, type Limit } from "./store.server.ts";
 import { holds, windows } from "./tables.server.ts";
 
 let db: Db;
@@ -47,8 +47,28 @@ test("the real cost takes the place of what was put aside, once", async () => {
 test("a full limit stops the call and names the time, and nothing is put aside anywhere", async () => {
   await pay(await taken(90), 90);
   const no = await hold(db, "ada", both, 20);
-  expect(no).toEqual({ ok: false, until: expect.any(Date) as Date });
+  expect(no).toEqual({ ok: false, soon: false, until: expect.any(Date) as Date });
   expect(await state(week.key)).toEqual([90, 0]);
+});
+
+test("money that a running call has put aside is not gone: the next one waits for it", async () => {
+  const first = await taken(80);
+  expect(await hold(db, "ada", both, 40)).toMatchObject({ ok: false, soon: true });
+  const next = holdInLine(db, "ada", both, 40);
+  await Bun.sleep(50);
+  await pay(first, 10);
+  expect(await next).toMatchObject({ ok: true, amount: 40 });
+  // Nobody waits for money that is really gone, and nobody waits after stop was pressed.
+  expect(await holdInLine(db, "ada", both, 95)).toMatchObject({ ok: false, soon: false });
+  expect(await holdInLine(db, "ada", both, 80, { goOn: () => false })).toMatchObject({ ok: false, soon: true });
+});
+
+test("with little left, a call gets what there is, but never less than it needs", async () => {
+  await pay(await taken(70), 70);
+  expect(await hold(db, "ada", both, 80, { least: 31 })).toMatchObject({ ok: false, soon: false });
+  expect(await hold(db, "ada", both, 80, { least: 20 })).toMatchObject({ ok: true, amount: 30 });
+  expect(await state(day.key)).toEqual([70, 30]);
+  expect(await state(week.key)).toEqual([70, 30]);
 });
 
 test("the short window starts again, the week goes on", async () => {
@@ -81,7 +101,7 @@ test("a call that never comes back counts as spent, and is corrected when it doe
 test("a limit without hours never starts again", async () => {
   const answer = { key: "answer:1", most: 30 };
   await pay(await taken(30, [answer]), 30);
-  expect(await hold(db, "ada", [answer], 1)).toEqual({ ok: false, until: null });
+  expect(await hold(db, "ada", [answer], 1)).toEqual({ ok: false, soon: false, until: null });
 });
 
 test("prices become exact whole numbers", () => {
@@ -92,4 +112,8 @@ test("prices become exact whole numbers", () => {
   const long = { over: 100_000, input: 4, cached: 0.2, written: 5, output: 20 };
   expect(costOf({ fresh: 100_001, cached: 0, written: 0, output: 0 }, { ...price, long })).toBe(400_004_000);
   expect(mostOf(1000, 100, price)).toBe(3_500_000);
+  expect(longestFor(3_500_000, 1000, price)).toBe(100);
+  expect(longestFor(1_000_000, 1000, price)).toBe(0);
+  expect(longestFor(mostOf(200_000, 500, { ...price, long }), 200_000, { ...price, long })).toBe(500);
+  expect(longestFor(5, 1000, { input: 0, cached: 0, written: 0, output: 0 })).toBe(Infinity);
 });

@@ -1,8 +1,7 @@
 import type { Db } from "../../server/db.server.ts";
-import { mostOf } from "../usage/cost.ts";
-import { hold, type Limit } from "../usage/store.server.ts";
+import type { Limit } from "../usage/store.server.ts";
 import type { Traced } from "../usage/trace.server.ts";
-import { bill } from "./bill.server.ts";
+import { bill, holdFor } from "./bill.server.ts";
 import { callModel } from "./call.server.ts";
 import { openCalls, resultOf } from "./calls.ts";
 import type { Model } from "./model.ts";
@@ -90,10 +89,12 @@ async function steps(
     }
     const { request, size } = sent;
 
-    const held = await hold(db, run.userId, limits, mostOf(size, model.output, model.price));
+    const goOn = () => !signal.aborted;
+    const held = await holdFor(db, { userId: run.userId, limits, model, size, goOn });
+    if (!held.ok && signal.aborted) throw signal.reason;
     if (!held.ok) return { status: "limit", until: held.until?.toISOString() };
 
-    const call = await callModel(model, run.threadId, request, { last: step === STEPS, tell, signal });
+    const call = await callModel(held.model, run.threadId, request, { last: step === STEPS, tell, signal });
     // The answer, its cost and the end of the hold are one change: never one without the others. What was paid for is
     // counted even when the answer comes too late to be written down.
     const written = await db.transaction(async (tx) => {
@@ -102,6 +103,7 @@ async function steps(
     });
     if (call.error) throw call.error;
     if (!written) return { status: "interrupted" };
+    if (call.cut) return { status: held.less ? "limit" : "interrupted" };
 
     const open = openCalls(call.messages);
     if (!open.length) return { status: "done" };

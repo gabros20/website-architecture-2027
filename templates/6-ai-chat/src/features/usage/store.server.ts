@@ -15,11 +15,24 @@ export interface Limit {
 const lock = (tx: Db, keys: string[]) =>
   tx.select().from(windows).where(inArray(windows.key, keys)).orderBy(asc(windows.key)).for("update");
 
+interface Asked {
+  /** With less than `amount` left, this much is enough. */
+  least?: number;
+  minutes?: number;
+}
+
 /**
  * Puts money aside before a call: the most it can cost, in every limit or in none.
- * Ask for it before each call of a model, not once for a whole answer.
+ * Ask for it before each call of a model, not once for a whole answer. `soon` means that only calls that are still
+ * running are in the way.
  */
-export function hold(db: Db, userId: string, limits: Limit[], amount: number, minutes = 10) {
+export function hold(
+  db: Db,
+  userId: string,
+  limits: Limit[],
+  amount: number,
+  { least = amount, minutes = 10 }: Asked = {},
+) {
   return db.transaction(async (tx) => {
     const now = new Date();
     // Calls that never came back. Another request may be clearing them right now, then they are not ours.
@@ -59,14 +72,16 @@ export function hold(db: Db, userId: string, limits: Limit[], amount: number, mi
         changed.add(row.key);
       }
 
-    const full = limits.filter((l) => rows.get(l.key)!.used + rows.get(l.key)!.held + amount > l.most);
-    if (!full.length) for (const key of names) rows.get(key)!.held += amount;
+    const room = (l: Limit) => l.most - rows.get(l.key)!.used - rows.get(l.key)!.held;
+    const full = limits.filter((l) => room(l) < least);
+    const given = Math.floor(Math.min(amount, ...limits.map(room)));
+    if (!full.length) for (const key of names) rows.get(key)!.held += given;
     for (const key of changed) await tx.update(windows).set(rows.get(key)!).where(eq(windows.key, key));
     const others = full.length ? [] : names.filter((key) => !changed.has(key));
     if (others.length)
       await tx
         .update(windows)
-        .set({ held: sql`${windows.held} + ${amount}` })
+        .set({ held: sql`${windows.held} + ${given}` })
         .where(inArray(windows.key, others));
     if (lost.length)
       await tx
@@ -82,13 +97,41 @@ export function hold(db: Db, userId: string, limits: Limit[], amount: number, mi
     if (full.length) {
       // The one that opens last is the one to tell people about.
       const until = full.map((l) => rows.get(l.key)!.endsAt).reduce((a, b) => (a && b ? (a > b ? a : b) : null));
-      return { ok: false as const, until };
+      const soon = limits.every((l) => rows.get(l.key)!.used + least <= l.most);
+      return { ok: false as const, soon, until };
     }
     const lines = names.map((key) => ({ key, startedAt: rows.get(key)!.startedAt.toISOString() }));
     const until = new Date(now.getTime() + minutes * 60_000);
-    const [row] = await tx.insert(holds).values({ userId, amount, lines, until }).returning({ id: holds.id });
-    return { ok: true as const, id: row!.id };
+    const [row] = await tx.insert(holds).values({ userId, amount: given, lines, until }).returning({ id: holds.id });
+    return { ok: true as const, id: row!.id, amount: given };
   });
+}
+
+interface Line extends Asked {
+  /** The longest it waits. */
+  seconds?: number;
+  /** False ends the waiting, for example when somebody presses stop. */
+  goOn?: () => boolean;
+}
+
+/**
+ * The same, and waits while only running calls are in the way. They put aside what the longest answer would cost, and
+ * most of that comes back in a moment. Without this, a few at once would hear that a limit is reached that isn't.
+ */
+export async function holdInLine(
+  db: Db,
+  userId: string,
+  limits: Limit[],
+  amount: number,
+  { seconds = 60, goOn = () => true, ...asked }: Line = {},
+) {
+  const end = Date.now() + seconds * 1000;
+  for (;;) {
+    const held = await hold(db, userId, limits, amount, asked);
+    if (held.ok || !held.soon || Date.now() > end || !goOn()) return held;
+    // Not all at the same moment.
+    await new Promise((done) => setTimeout(done, 200 + Math.random() * 200));
+  }
 }
 
 const find = (limits: Limit[], key: string) => limits.find((l) => l.key === key);

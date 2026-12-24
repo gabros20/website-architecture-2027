@@ -116,7 +116,7 @@ console.log(await agents.run("researcher", "Which of these pages mention a refun
 - **Sending twice does it once.** The caller makes the id of a task. After a lost connection it sends the same thing again and finds the same task.
 - **It asks first.** A tool that changes something outside waits for a yes to this exact call. The key of an agent can't give one.
 - **Long tasks stay sharp.** When two thirds of the window are full, the agent writes notes and goes on. The task itself, exact numbers and the last results stay word for word, and it can look up everything else.
-- **Limits that hold.** Dollars per task with its helpers, per group of tasks, per caller and per day, put aside before each call. Six tasks that start together can't get past the budget of their group.
+- **Limits that hold.** Dollars per task with its helpers, per group of tasks, per caller and per day, put aside before each call. Six tasks that start together can't get past the budget of their group: they wait for each other instead.
 - **A key for each caller,** with its own rights. One caller never sees the tasks of another, and an app can ask for each of its people separately.
 - **Small.** Ready after 60 ms, 51 MB at rest, 161 MB while it works on a hundred tasks at once (M3 Pro, a script as the model, its own Postgres).
 - **Any number of servers.** They share the work through Postgres. Nothing else is needed, no queue and no Redis.

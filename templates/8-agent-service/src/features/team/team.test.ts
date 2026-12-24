@@ -66,12 +66,11 @@ test("stop ends the helpers too, and so does deleting", async () => {
 });
 
 test("helpers share the money of the one above, whatever their own agents may spend", async () => {
-  // Enough to put one call aside, not two at the same time.
+  // Enough to put one long answer aside, not two at the same time: then one waits for the other.
   const { id } = await lead("Ask plain: slowly one. Ask plain: slowly two.", { dollars: 0.2 });
-  const { result, dollars } = await until(id, "done");
-  expect(result).toContain("ended early: limit");
-  expect(result).toMatch(/You wrote: slowly (one|two)/);
-  expect(dollars.spent).toBeLessThanOrEqual(0.2);
+  const enough = await until(id, "done");
+  expect(enough.result).toMatch(/You wrote: slowly one.*You wrote: slowly two/s);
+  expect(enough.dollars.spent).toBeLessThanOrEqual(0.2);
 });
 
 test("one that ends early says so instead of leaving the one above waiting", async () => {

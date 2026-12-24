@@ -76,8 +76,8 @@ test("a group has one budget, whoever starts its tasks and however many run at o
     const end = events.at(-1)!.parts.at(-1)!;
     states.push(end.type === "end" ? end.status : "");
   }
-  expect(states).toContain("done");
-  expect(states).toContain("limit");
+  // The others wait, because most of what is put aside comes back.
+  expect(new Set(states)).toEqual(new Set(["done"]));
   expect(await list("?group=research:1")).toHaveLength(6);
   // Another caller with a group of the same name has its own.
   const theirs = await begin("Hello", { group }, { as: "bot" });

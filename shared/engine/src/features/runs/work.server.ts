@@ -1,7 +1,7 @@
 import type { ToolCallPart } from "ai";
 import { eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
-import { bill } from "../chat/bill.server.ts";
+import { bill, holdFor } from "../chat/bill.server.ts";
 import { openCalls } from "../chat/calls.ts";
 import { callModel } from "../chat/call.server.ts";
 import type { Model } from "../chat/model.ts";
@@ -12,8 +12,7 @@ import { readEntries } from "../chat/store.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import type { Tool } from "../chat/tool.server.ts";
 import { resultPart, toTurns } from "../chat/view.ts";
-import { mostOf } from "../usage/cost.ts";
-import { hold, type Limit } from "../usage/store.server.ts";
+import type { Limit } from "../usage/store.server.ts";
 import { operate } from "./operate.server.ts";
 import {
   claim,
@@ -212,9 +211,11 @@ async function steps(
       if (signal.aborted) continue;
       if (notes) return (await end(notes.why, "until" in notes ? notes.until : undefined))!;
     }
-    const held = await hold(db, run.userId, limits, mostOf(size, model.output, model.price));
+    const goOn = () => !signal.aborted && !late();
+    const held = await holdFor(db, { userId: run.userId, limits, model, size, seconds: 600, goOn });
+    if (!held.ok && held.soon && !goOn()) continue;
     if (!held.ok) return (await end("limit", held.until))!;
-    const call = await callModel(model, run.threadId, request, { last: step >= most, tell, signal });
+    const call = await callModel(held.model, run.threadId, request, { last: step >= most, tell, signal });
     // The answer, its cost and the end of the hold are one change: never one without the others. What was paid for is
     // counted even when another server has the run by now, and the answer comes too late to be written down.
     const written = await db.transaction(async (tx) => {
@@ -232,6 +233,7 @@ async function steps(
     // Half an answer looks like a whole one, so the end is written here.
     if (call.error && signal.reason instanceof Stopped) return (await end("stopped"))!;
     if (call.error || signal.aborted || late()) continue;
+    if (call.cut) return (await end(held.less ? "limit" : "interrupted"))!;
     const asked = openCalls(call.messages);
     const over = asked.length ? await runTools(asked) : await end("done");
     if (over) return typeof over === "string" ? { status: over } : over;

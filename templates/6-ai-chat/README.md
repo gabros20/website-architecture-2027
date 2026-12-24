@@ -17,7 +17,7 @@ Without a key the answers come from a script, and everything around them is real
 
 - **Answers that survive.** They are saved while they are made. Reload the page, lose the connection or open another device, and the same answer goes on.
 - **Conversations that stay cheap.** Providers charge about a twentieth for a beginning they have already read. Every request here begins with exactly the bytes of the one before, and a test holds that.
-- **Limits that hold.** Money is put aside before each call and settled after it, for five hours, for a week, and for the whole site in a day. Fifty questions at once can't get past.
+- **Limits that hold.** Money is put aside before each call and settled after it, for five hours, for a week, and for the whole site in a day. Fifty questions at once can't get past, and none is refused because of money that another one only holds for a moment.
 - **Your files, with sources.** Add PDF, Word, Excel, Markdown or text, or a page by its address. The model searches them, and every number in its answer leads to the passage. An invented number stays plain text. The browser reads the files, so no document is ever opened on your server.
 - **Scans and pictures too.** A small model writes down what stands on a scanned page, and says what a picture shows. Nobody keeps the picture.
 - **Dictate instead of typing.** The words land in the question box, where you can correct them. ElevenLabs, OpenAI or a Whisper server of your own writes them down, and the button only shows up when one is connected.

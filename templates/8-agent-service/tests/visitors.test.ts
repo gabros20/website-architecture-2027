@@ -57,7 +57,7 @@ let server: Bun.Subprocess | undefined;
 let view: Bun.WebView;
 const logs: string[] = [];
 const start = async () => {
-  server = Bun.spawn([process.execPath, ".output/main.js"], {
+  server = Bun.spawn([process.execPath, "--no-env-file", ".output/main.js"], {
     env: {
       PATH: process.env.PATH!,
       NODE_ENV: "production",

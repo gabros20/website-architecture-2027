@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { memo, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useReady } from "../../lib/ready.ts";
 import { problem, useWords } from "../../words/index.ts";
 import { MadeCard } from "../artifacts/View.tsx";
@@ -50,15 +50,15 @@ export function Chat({ id, saved, opinions, models, model, voice: hears, speech,
     setText((typed) => (typed.trim() ? `${typed.trimEnd()} ${heard}` : heard));
     box.current?.focus();
   });
-  const [added, setAdded] = useState<{ run: string; text: string }[]>([]);
+  const [added, setAdded] = useState<{ run: string; text: string; taken?: boolean }[]>([]);
   /** How often stop was pressed. Words that were on their way by then are not sent. */
   const stops = useRef(0);
   const now = turns.at(-1);
   /** Said in between. The assistant reads it before its next step, and until then only this page knows it. */
-  const unread = added.filter(
-    ({ run, text: mine }) =>
-      busy && run === now?.id && !now.parts.some((part) => part.type === "said" && part.text === mine),
+  const notRead = added.filter(
+    ({ run, text: mine }) => run === now?.id && !now.parts.some((part) => part.type === "said" && part.text === mine),
   );
+  const unread = busy ? notRead : [];
   const waiting = now?.status === "waiting";
   const listening = voice.state !== "off";
   const ready = useReady();
@@ -75,6 +75,15 @@ export function Chat({ id, saved, opinions, models, model, voice: hears, speech,
               ? t.ready
               : "";
   const { away, follow } = useFollow();
+  // The answer ended early and nobody will read these any more, so the person gets them back.
+  const back = busy || waiting ? "" : notRead.flatMap((one) => (one.taken ? [one.text] : [])).join("\n");
+  useEffect(() => {
+    if (!back) return;
+    /* oxlint-disable react-hooks/set-state-in-effect -- the end of an answer comes from outside */
+    setText((typed) => [back, typed].filter(Boolean).join("\n"));
+    setAdded([]);
+    /* oxlint-enable react-hooks/set-state-in-effect */
+  }, [back, setText]);
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
@@ -91,7 +100,11 @@ export function Chat({ id, saved, opinions, models, model, voice: hears, speech,
       // Nothing can be added to a question that is still on its way.
       const before = stops.current;
       await begun.current;
-      if (stops.current !== before || (await sayMore({ data: more }).catch(() => false))) return;
+      if (stops.current !== before) return;
+      if (await sayMore({ data: more }).catch(() => false)) {
+        setAdded((all) => all.map((one) => (one === more ? { ...one, taken: true } : one)));
+        return;
+      }
       if (stops.current !== before) return;
       setAdded((all) => all.filter((one) => one !== more));
     }

@@ -141,7 +141,7 @@ Every tool, ours or from MCP, goes through one function, `policy()`, right befor
 
 - **A ledger** with one row per model call: fresh, cached and written input, output, and the cost in whole billionths of a dollar. The cost comes from the provider when it reports one, otherwise from a price list kept in the repository, so a changed price shows up in a diff.
 - **Two windows,** like Claude and ChatGPT: five hours from the first message, and a week. Both are single rows, so "how much is left, and until when" is one read.
-- **Reserve, then settle.** Before each model call the most it can cost is put aside in one SQL statement. Afterwards the real cost replaces it.
+- **Reserve, then settle.** Before each model call the most it can cost is put aside in one SQL statement. Afterwards the real cost replaces it. A call that finds only money put aside in its way waits for it, and one that finds little left gets a shorter answer. An answer cut off by its length never counts as done.
 - **One budget per tree.** Helpers draw from the run that started them.
 - **Measured on Postgres 17:** 50 requests at once against a limit of 10 let exactly 10 through, 20 rounds in each of four cases. Settling without a fixed order of locks deadlocked 110 times. With it there were none in 200 reservations, and the sum was exact. PGlite can't show this, because it does one thing at a time, so this one test needs a real Postgres.
 - **Own keys** of a customer are encrypted and only ever go to the address of that provider.
@@ -341,7 +341,7 @@ Each can be added when a project needs it. None is needed to start.
 
 ## 16. Not proven yet
 
-- Whether the scripted loop behaves the same with each real provider. That needs keys.
+- Whether the scripted loop behaves the same with each real provider. With Claude Sonnet 5.6 it does (24 Dec 2026): tools, questions, words in between, memory, charts, schedules and the cache, which left 2 to 4 tokens of each request at the full price. A local Gemma 4 used a tool and answered. OpenAI and OpenRouter are not tried.
 - gVisor: whether it starts our box at all, how fast it installs packages, and whether Bun runs well in it.
 - Vercel Sandbox, and a real GitHub App.
 - How good Hungarian search is, how well a real model reads scans and describes pictures, and how a real voice sounds. The tests use stand-ins.

@@ -7,6 +7,27 @@ updated: 2026-12-24
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-24, the first day with a real model
+
+`6-ai-chat` **1.1.2**, `7-ai-agents` **1.1.2**, `8-agent-service` **1.1.2**, and a smaller step for `0-single-html` **1.4.1**, `1-vite-vanilla` **1.4.1**, `3-astro-react-islands` **1.4.1**, `4-react-spa` **1.5.1**, `5-tanstack-start-fullstack` **1.7.1** and `5-nextjs-fullstack` **1.2.1**
+
+Until today a script played the model. Claude Sonnet 5.6 found four things that the script never could, and a look around them a fifth:
+
+- **Money that is only put aside is not gone.** Each call puts aside what its longest answer would cost, about 16 cents. A few at once used up a budget that way, and the others ended with "limit" without having spent anything. Now they wait until some of it comes back.
+- **A small budget can be spent.** An agent with 25 cents stopped after 9, and one with 15 never began. Now its last answers get a lower limit for their length.
+- **Half an answer says that it is one.** An answer that reached its longest length looked finished. Now it ends with "limit" or "interrupted".
+- **Tests see nothing of `.env`** (all nine). Bun reads that file for tests as well, so with a key in it `bun run unit` asked the real model, for real money. `scripts/no-env.ts` empties its names for tests and for everything they start.
+
+- **Words that nobody read come back** (7). When an answer ended early, because of a limit or a model that was down, what the person had added in between was gone. It is in the box again.
+
+| With Sonnet | Before | Now |
+| --- | --- | --- |
+| Three questions at once on 20 cents | 1 done, 2 "limit" | |
+| Eight questions at once on 20 cents | | 8 done, 7 s, 1.2 cents |
+| Thirty-three calls in seven tasks, with the cache of the provider | 88 cents without it | 41 cents |
+
+What it did right the first time: it asked before it wrote a note, kept the no apart from the yes, gave work to two researchers, took in words in the middle of an answer, ignored a page that told it to ask for card numbers and warned the visitor, and went from one sentence to a checked and reviewed branch in 16 seconds for 3.4 cents, in Docker sandboxes.
+
 ## 2026-12-24, a page can no longer stop the server
 
 `6-ai-chat` **1.1.1**, `7-ai-agents` **1.1.1**, `8-agent-service` **1.1.1**

@@ -1,7 +1,7 @@
 import type { Db } from "../../server/db.server.ts";
 import type { Tokens } from "./cost.ts";
 import { limitsOf } from "./limits.ts";
-import { hold, record, settle, type Limit } from "./store.server.ts";
+import { holdInLine, record, settle, type Limit } from "./store.server.ts";
 import type { Task } from "./tables.server.ts";
 
 interface Paid<T> {
@@ -36,7 +36,7 @@ export async function pay<T>(
   call: () => Promise<Paid<T>>,
   { about, task, limits = limitsOf(userId) }: More = {},
 ) {
-  const held = await hold(db, userId, limits, most);
+  const held = await holdInLine(db, userId, limits, most);
   if (!held.ok) return { ok: false as const, why: "limit" as const, until: held.until };
   const startedAt = new Date();
   const paid = await call().catch((error: unknown) => console.error(error));

@@ -1,4 +1,5 @@
 import { isStepCount, streamText, type ModelMessage } from "ai";
+import { openCalls } from "./calls.ts";
 import type { Model } from "./model.ts";
 import { aboutOf, type Part } from "./part.ts";
 
@@ -50,12 +51,22 @@ export async function callModel(model: Model, threadId: string, request: Request
   }
   // The library gives half an answer the same shape as a whole one. Only its text is worth keeping: signed thinking and
   // calls of tools are only valid as a whole.
+  const half: ModelMessage[] = text.trim() ? [{ role: "assistant", content: text }] : [];
   if (error) {
-    const messages: ModelMessage[] = text.trim() ? [{ role: "assistant", content: text }] : [];
-    return { messages, text, reached: first !== undefined, error, startedAt, first, failed: !signal.aborted };
+    return {
+      messages: half,
+      cut: false,
+      text,
+      reached: first !== undefined,
+      error,
+      startedAt,
+      first,
+      failed: !signal.aborted,
+    };
   }
-  const [messages, usage, metadata] = await Promise.all([
+  const [whole, why, usage, metadata] = await Promise.all([
     result.responseMessages,
+    result.finishReason,
     result.usage,
     result.providerMetadata,
   ]);
@@ -63,7 +74,11 @@ export async function callModel(model: Model, threadId: string, request: Request
   const [cached, written] = [input.cacheReadTokens ?? 0, input.cacheWriteTokens ?? 0];
   const tokens = { fresh: Math.max(0, inputTokens - cached - written), cached, written, output: outputTokens };
   const cost = reported(metadata);
-  return { messages: messages as ModelMessage[], text, reached: true, tokens, cost, startedAt, first, failed: false };
+  // It reached the longest answer that it may give. When that was in a call of a tool, the model hears that the call was
+  // no good and can go on. Otherwise this is only half an answer, and nobody should take it for a whole one.
+  const messages = whole as ModelMessage[];
+  const cut = why === "length" && !openCalls(messages).length;
+  return { messages: cut ? half : messages, cut, text, reached: true, tokens, cost, startedAt, first, failed: false };
 }
 
 /** OpenRouter says what a call cost, in dollars. */

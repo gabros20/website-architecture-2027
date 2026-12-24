@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { chromium, defineConfig, devices } from "@playwright/test";
 import pkg from "./package.json" with { type: "json" };
+import "./scripts/no-env.ts";
 
 const port = Number(process.env.PORT ?? pkg.config.port);
 // The tests begin when this address answers. An open port is not enough: a database behind it may still be starting.

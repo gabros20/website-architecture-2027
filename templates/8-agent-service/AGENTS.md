@@ -76,14 +76,14 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 1. **Every address filters by the owner.** A task of somebody else is `missing`, never "not allowed": that would say that it exists.
 2. **Whatever starts something carries an id from the caller,** and the same id again does nothing new. The database keeps that promise with a key, not our code with a look before.
 3. **Only ever add to a conversation.** Never change, shorten or reorder `entries`: a provider recognises the beginning of a request byte by byte, and one changed byte costs the full price again.
-4. **Every model call goes through `hold` and `settle`,** otherwise it costs money that no limit sees.
+4. **Every model call goes through `holdFor` and `bill`,** otherwise it costs money that no limit sees. Call the model that `holdFor` gives back: with little money left, its answer has to be shorter.
 5. **A key of an agent never gets the right `answer`.** It could say yes to itself.
 6. **Code that a model wrote runs in a sandbox and nowhere else.** That is true for a check, a hook and a test too. What comes out of a sandbox is only believed when a fresh one says the same.
 7. **The right `for` lets a caller name its person** with the header `For: <id>`. Give it only to an app that signs its people in.
 8. Unknown fields in a request are an error. Use `z.strictObject`.
 9. `throw new Expected("code")` for what a caller did wrong. Everything else becomes 500 and stays in our log.
 10. Files that touch the database or a secret end in `.server.ts`. Import `z` from `lib/zod.ts`.
-11. Write the test first and see it fail. Unit tests run on `openPglite("memory")` and never call a real provider.
+11. Write the test first and see it fail. Unit tests run on `openPglite("memory")` and never call a real provider: `scripts/no-env.ts` hides your `.env` from them.
 12. Migrations add first and remove a release later. Never edit one that was released.
 13. **What a visitor sends is an id and a text.** The agent, the money and the person come from `front()`, never from the browser. An agent that visitors reach has only tools with `risk: "read"` that show what everybody may see.
 14. A new address needs a reason that two clients have. Nine can still be read in one minute.

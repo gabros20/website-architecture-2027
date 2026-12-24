@@ -125,6 +125,8 @@ test("money: a caller can lower the limit of an agent and never raise it", async
   expect((await begin("Hello", { dollars: 0.5 })).dollars.most).toBe(0.5);
   expect((await begin("Hello", { dollars: 500 })).dollars.most).toBe(1);
   await until((await begin("Hello", { agent: "poor" })).id, "limit");
+  // Less than the longest answer costs is still enough to work with.
+  await until((await begin("Hello", { dollars: 0.08 })).id, "done");
 });
 
 test("what a caller may spend a day holds for all the people it asks for together", async () => {

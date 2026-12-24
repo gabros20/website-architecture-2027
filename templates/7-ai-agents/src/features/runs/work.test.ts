@@ -195,6 +195,37 @@ test("a full limit stops the answer before the model is asked", async () => {
   expect(seen).toEqual([]);
 });
 
+test("a small budget buys a shorter answer, and one that was cut off never looks whole", async () => {
+  const long = (line: Line) => ({ ...model(line), output: 16_000 });
+  const few = { limits: [{ ...limits[0]!, most: 0.1 * DOLLAR }] };
+  expect((await talk(crypto.randomUUID(), "Hi", long({ say: "All of it." }), few)).status).toBe("done");
+  const room = seen[0]!.maxOutputTokens!;
+  expect(room).toBeGreaterThan(8_000);
+  expect(room).toBeLessThan(10_000);
+  // The money was the reason, or the answer was too long for the model.
+  seen = [];
+  const thread = crypto.randomUUID();
+  expect((await talk(thread, "Hi", long({ say: "Half of", cut: true }), few)).status).toBe("limit");
+  expect(await roles(thread)).toEqual(["user", "assistant"]);
+  seen = [];
+  expect((await talk(crypto.randomUUID(), "Hi", model({ say: "Half of", cut: true }))).status).toBe("interrupted");
+  expect(new Set(await held())).toEqual(new Set([0]));
+});
+
+test("an answer waits for money that another one has put aside, and stop ends the waiting", async () => {
+  const slow = { ...model({ say: "One two three four", slow: 60 }), output: 60_000 };
+  const both = { limits: [{ ...limits[0]!, most: 0.605 * DOLLAR }] };
+  const all = await Promise.all([1, 2, 3].map((i) => talk(crypto.randomUUID(), `Hi ${i}`, slow, both)));
+  expect(all.map((one) => one.status)).toEqual(["done", "done", "done"]);
+
+  await db.update(windows).set({ used: 0, held: 0.6 * DOLLAR });
+  const run = await start(crypto.randomUUID(), "Hi");
+  const going = go(run.id, slow, both);
+  await Bun.sleep(100);
+  await stop(db, "ada", run.id);
+  expect((await going).status).toBe("stopped");
+});
+
 test("one answer at a time, and the same question twice is one question", async () => {
   const thread = crypto.randomUUID();
   const first = question(thread, "One");
