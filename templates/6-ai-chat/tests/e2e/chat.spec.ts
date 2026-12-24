@@ -18,6 +18,7 @@ async function enter(page: Page, person: Person, path = "/chat") {
 const done = (page: Page) => expect(page.getByRole("status")).toHaveText("The answer is ready.", { timeout: 15_000 });
 
 test("a question gets an answer, and both are still there after a reload", async ({ page, person }) => {
+  test.slow(); // a long way through many pages
   await enter(page, person);
   await ask(page, "What is ink made of?");
   await expect(page.getByText("You wrote: “What is ink made of?”")).toBeVisible();
@@ -50,6 +51,7 @@ test("Enter sends on a computer, and starts a new line on a phone", async ({ pag
 });
 
 test("somebody who reads further up stays there, and one button goes back to the end", async ({ page, person }) => {
+  test.slow(); // a long way through many pages
   await enter(page, person);
   await ask(page, "A long question.\n".repeat(80));
   await done(page);
@@ -92,6 +94,7 @@ test("stop ends the answer and keeps what is there", async ({ page, person }) =>
 });
 
 test("somebody else sees nothing of a conversation and can't write into it", async ({ page, person, stranger }) => {
+  test.slow(); // a long way through many pages
   await enter(page, person);
   await ask(page, "My secret plan");
   await done(page);

@@ -17,6 +17,7 @@ async function enter(page: Page, person: Person) {
 }
 
 test("helpers do parts of the work, and one can look into each of them", async ({ page, person }) => {
+  test.slow(); // a long way through many pages
   await enter(page, person);
   await send(page, "Ask the team what ink costs");
   const helpers = page.getByRole("region", { name: "Helpers" });
@@ -34,6 +35,7 @@ test("helpers do parts of the work, and one can look into each of them", async (
 });
 
 test("a plan begins when the person starts it, and a member gets a task", async ({ page, person }) => {
+  test.slow(); // a long way through many pages
   await enter(page, person);
   await send(page, "Make a plan for more ink");
   await expect(page.getByText("I've written a plan.")).toBeVisible();

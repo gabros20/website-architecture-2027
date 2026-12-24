@@ -17,6 +17,7 @@ async function choose(page: Page, ...names: string[]) {
 }
 
 test("an answer quotes a file, and the link leads to the place", async ({ page, person }) => {
+  test.slow(); // a long way through many pages
   await enter(page, person, "/chat");
   await choose(page, "prices.pdf");
   await expect(page.getByRole("button", { name: "Leave out prices.pdf" })).toBeVisible();
@@ -39,6 +40,7 @@ test("an answer quotes a file, and the link leads to the place", async ({ page, 
 });
 
 test("reads Word and Excel, and says what is wrong with a file it can't read", async ({ page, person, stranger }) => {
+  test.slow(); // a long way through many pages
   await enter(page, person, "/files");
   await choose(page, "handbook.docx", "stock.xlsx", "scan.pdf", "broken.pdf");
   await expect(page.getByText("There's no text in this file")).toBeVisible();

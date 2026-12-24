@@ -12,6 +12,7 @@ const fits = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
 test("the assistant remembers, the person corrects and deletes it", async ({ page, person }) => {
+  test.slow(); // a long way through many pages
   await register(page, person);
   await open(page, "/chat");
   await signIn(page, person);

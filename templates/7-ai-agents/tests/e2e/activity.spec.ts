@@ -17,6 +17,7 @@ async function enter(page: Page, person: Person) {
 }
 
 test("a person sees what an answer did, how long it took and what it cost", async ({ page, person, stranger }) => {
+  test.slow(); // a long way through many pages
   await enter(page, person);
   await send(page, "Ask the team what ink costs");
   await expect(page.getByText("The helpers are back:")).toBeVisible({ timeout: 20_000 });

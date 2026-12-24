@@ -41,6 +41,7 @@ async function sentHere(page: Page, person: Person) {
 const answered = (page: Page) => page.waitForURL(`${BACK}*`).then(() => new URL(page.url()).searchParams);
 
 test("an app asks for the assistant, the person lets it in, and later takes that back", async ({ page, person }) => {
+  test.slow(); // a long way through many pages
   await sentHere(page, person);
   await expect(page.getByText("The app comes from ink.example.com")).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/allow-${test.info().project.name}.png` });
