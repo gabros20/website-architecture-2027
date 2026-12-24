@@ -172,7 +172,7 @@ export async function readPieces(db: Db, userId: string, id: string, after: numb
     .from(pieces)
     .where(and(eq(pieces.runId, id), gt(pieces.seq, after)))
     .orderBy(asc(pieces.seq));
-  return { status: run.status, rows };
+  return { status: run.status, threadId: run.threadId, rows };
 }
 
 /** The pieces of an answer from the beginning, then the new ones as they come, until it ends. */

@@ -13,6 +13,8 @@ const SCOPES = [ACCESS, "offline_access"];
 export const appsMayAsk = () => env().APPS === "on";
 /** The address that people give to their app. */
 export const ourMcp = () => `${env().SITE_URL}/api/mcp`;
+/** The address for agents of others, over A2A. */
+export const ourAgent = () => `${env().SITE_URL}/api/agent`;
 
 /**
  * Lets an app log in for a person, the way MCP describes it. An app is known by an address of its own where it says who
@@ -22,7 +24,14 @@ export const appLogin = (open: typeof outside = outside): BetterAuthPlugin[] =>
   appsMayAsk()
     ? [
         jwt(),
-        mcp({ loginPage: "/allow", consentPage: "/allow", resource: ourMcp(), scopes: SCOPES }),
+        mcp({
+          loginPage: "/allow",
+          consentPage: "/allow",
+          resource: ourMcp(),
+          resources: [ourAgent()],
+          clientRegistrationDefaultResources: [ourAgent()],
+          scopes: SCOPES,
+        }),
         cimd({
           metadataProfile: "mcp-2026-07-28",
           fetchClientMetadataResource: (address, { method, headers, signal } = {}) =>
@@ -66,6 +75,14 @@ export async function answerLogin(request: Request, getAuth: () => Promise<Login
 const known = /^\/\.well-known\/(oauth-protected-resource|oauth-authorization-server|openid-configuration)(\/|$)/;
 
 export async function answerKnown(request: Request, getAuth: () => Promise<Login>) {
-  const there = appsMayAsk() && known.test(new URL(request.url).pathname);
+  const { pathname } = new URL(request.url);
+  if (appsMayAsk() && pathname === "/.well-known/oauth-protected-resource/api/agent")
+    return Response.json({
+      resource: ourAgent(),
+      authorization_servers: [`${env().SITE_URL}/api/auth`],
+      bearer_methods_supported: ["header"],
+      scopes_supported: [ACCESS],
+    });
+  const there = appsMayAsk() && known.test(pathname);
   return there ? (await getAuth()).handler(request) : new Response(null, { status: 404 });
 }

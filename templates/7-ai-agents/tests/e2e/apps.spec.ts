@@ -28,6 +28,9 @@ async function sentHere(page: Page, person: Person) {
   const where = /resource_metadata="([^"]+)"/.exec(refused.headers()["www-authenticate"]!)![1]!;
   expect(await (await page.request.get(where)).json()).toMatchObject({ resource: `${site()}/api/mcp` });
   const login = await page.request.get("/.well-known/oauth-authorization-server/api/auth");
+  const card = await page.request.get("/.well-known/agent-card.json");
+  expect(await card.json()).toMatchObject({ supportedInterfaces: [{ url: `${site()}/api/agent` }] });
+  expect((await page.request.post("/api/agent", { data: {} })).status()).toBe(401);
   expect(await login.json()).toMatchObject({ client_id_metadata_document_supported: true });
   await register(page, person);
   await page.route(`${BACK}*`, (route) => route.fulfill({ body: "Back in the app" }));

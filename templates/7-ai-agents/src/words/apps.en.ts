@@ -2,6 +2,7 @@
 export const apps = {
   title: "Apps that may use your assistant",
   lead: "Claude, ChatGPT and other programs that speak MCP can read your files and ask your assistant. Give the program this address. It then sends you here, and you decide.",
+  agents: "Agents of other companies that speak A2A only need the address of this site:",
   wants: (name: string) => `Let ${name} in?`,
   from: (host: string) => `The app comes from ${host}. It chose its name itself, so go by this address.`,
   may: "Then it can:",

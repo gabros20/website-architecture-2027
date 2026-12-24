@@ -18,11 +18,13 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as DotwellKnownSplatRouteImport } from './routes/[.]well-known/$'
+import { Route as DotwellKnownAgentCardDotjsonRouteImport } from './routes/[.]well-known/agent-card[.]json'
 import { Route as SignedInAccountRouteImport } from './routes/_signed-in/account'
 import { Route as SignedInAllowRouteImport } from './routes/_signed-in/allow'
 import { Route as SignedInAssistantRouteRouteImport } from './routes/_signed-in/assistant/route'
 import { Route as SignedInChatRouteRouteImport } from './routes/_signed-in/chat/route'
 import { Route as SignedInUsageRouteImport } from './routes/_signed-in/usage'
+import { Route as ApiAgentRouteImport } from './routes/api/agent'
 import { Route as ApiConnectionsRouteImport } from './routes/api/connections'
 import { Route as ApiGithubRouteImport } from './routes/api/github'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
@@ -98,6 +100,12 @@ const DotwellKnownSplatRoute = DotwellKnownSplatRouteImport.update({
   path: '/.well-known/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownAgentCardDotjsonRoute =
+  DotwellKnownAgentCardDotjsonRouteImport.update({
+    id: '/.well-known/agent-card.json',
+    path: '/.well-known/agent-card.json',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SignedInAccountRoute = SignedInAccountRouteImport.update({
   id: '/account',
   path: '/account',
@@ -122,6 +130,11 @@ const SignedInUsageRoute = SignedInUsageRouteImport.update({
   id: '/usage',
   path: '/usage',
   getParentRoute: () => SignedInRouteRoute,
+} as any)
+const ApiAgentRoute = ApiAgentRouteImport.update({
+  id: '/api/agent',
+  path: '/api/agent',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiConnectionsRoute = ApiConnectionsRouteImport.update({
   id: '/api/connections',
@@ -288,9 +301,11 @@ export interface FileRoutesByFullPath {
   '/assistant': typeof SignedInAssistantRouteRouteWithChildren
   '/chat': typeof SignedInChatRouteRouteWithChildren
   '/.well-known/$': typeof DotwellKnownSplatRoute
+  '/.well-known/agent-card.json': typeof DotwellKnownAgentCardDotjsonRoute
   '/account': typeof SignedInAccountRoute
   '/allow': typeof SignedInAllowRoute
   '/usage': typeof SignedInUsageRoute
+  '/api/agent': typeof ApiAgentRoute
   '/api/connections': typeof ApiConnectionsRoute
   '/api/github': typeof ApiGithubRoute
   '/api/health': typeof ApiHealthRoute
@@ -331,9 +346,11 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.well-known/$': typeof DotwellKnownSplatRoute
+  '/.well-known/agent-card.json': typeof DotwellKnownAgentCardDotjsonRoute
   '/account': typeof SignedInAccountRoute
   '/allow': typeof SignedInAllowRoute
   '/usage': typeof SignedInUsageRoute
+  '/api/agent': typeof ApiAgentRoute
   '/api/connections': typeof ApiConnectionsRoute
   '/api/github': typeof ApiGithubRoute
   '/api/health': typeof ApiHealthRoute
@@ -378,9 +395,11 @@ export interface FileRoutesById {
   '/_signed-in/assistant': typeof SignedInAssistantRouteRouteWithChildren
   '/_signed-in/chat': typeof SignedInChatRouteRouteWithChildren
   '/.well-known/$': typeof DotwellKnownSplatRoute
+  '/.well-known/agent-card.json': typeof DotwellKnownAgentCardDotjsonRoute
   '/_signed-in/account': typeof SignedInAccountRoute
   '/_signed-in/allow': typeof SignedInAllowRoute
   '/_signed-in/usage': typeof SignedInUsageRoute
+  '/api/agent': typeof ApiAgentRoute
   '/api/connections': typeof ApiConnectionsRoute
   '/api/github': typeof ApiGithubRoute
   '/api/health': typeof ApiHealthRoute
@@ -425,9 +444,11 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/chat'
     | '/.well-known/$'
+    | '/.well-known/agent-card.json'
     | '/account'
     | '/allow'
     | '/usage'
+    | '/api/agent'
     | '/api/connections'
     | '/api/github'
     | '/api/health'
@@ -468,9 +489,11 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sitemap.xml'
     | '/.well-known/$'
+    | '/.well-known/agent-card.json'
     | '/account'
     | '/allow'
     | '/usage'
+    | '/api/agent'
     | '/api/connections'
     | '/api/github'
     | '/api/health'
@@ -514,9 +537,11 @@ export interface FileRouteTypes {
     | '/_signed-in/assistant'
     | '/_signed-in/chat'
     | '/.well-known/$'
+    | '/.well-known/agent-card.json'
     | '/_signed-in/account'
     | '/_signed-in/allow'
     | '/_signed-in/usage'
+    | '/api/agent'
     | '/api/connections'
     | '/api/github'
     | '/api/health'
@@ -559,6 +584,8 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
+  DotwellKnownAgentCardDotjsonRoute: typeof DotwellKnownAgentCardDotjsonRoute
+  ApiAgentRoute: typeof ApiAgentRoute
   ApiConnectionsRoute: typeof ApiConnectionsRoute
   ApiGithubRoute: typeof ApiGithubRoute
   ApiHealthRoute: typeof ApiHealthRoute
@@ -640,6 +667,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotwellKnownSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/agent-card.json': {
+      id: '/.well-known/agent-card.json'
+      path: '/.well-known/agent-card.json'
+      fullPath: '/.well-known/agent-card.json'
+      preLoaderRoute: typeof DotwellKnownAgentCardDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_signed-in/account': {
       id: '/_signed-in/account'
       path: '/account'
@@ -674,6 +708,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/usage'
       preLoaderRoute: typeof SignedInUsageRouteImport
       parentRoute: typeof SignedInRouteRoute
+    }
+    '/api/agent': {
+      id: '/api/agent'
+      path: '/api/agent'
+      fullPath: '/api/agent'
+      preLoaderRoute: typeof ApiAgentRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/connections': {
       id: '/api/connections'
@@ -971,6 +1012,8 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   DotwellKnownSplatRoute: DotwellKnownSplatRoute,
+  DotwellKnownAgentCardDotjsonRoute: DotwellKnownAgentCardDotjsonRoute,
+  ApiAgentRoute: ApiAgentRoute,
   ApiConnectionsRoute: ApiConnectionsRoute,
   ApiGithubRoute: ApiGithubRoute,
   ApiHealthRoute: ApiHealthRoute,

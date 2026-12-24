@@ -1,17 +1,8 @@
-import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "../../lib/zod.ts";
-import type { Db } from "../../server/db.server.ts";
-import { env } from "../../server/env.server.ts";
-import { models } from "../../server/models.server.ts";
-import { Refused } from "../../server/outside.server.ts";
-import { addPart, type Part, type Status } from "../chat/part.ts";
-import { ask, readPieces } from "../chat/store.server.ts";
-import { instructions } from "../chat/instructions.ts";
+import type { Status } from "../chat/part.ts";
 import { tool, type Tool } from "../chat/tool.server.ts";
 import { fileTools } from "../files/tools.server.ts";
-
-/** An app waits so long for an answer. After that it asks again: some give up on a call after a minute. */
-const WAIT = 25;
+import { answerOf, askFor, pageOf, WAIT, type Start } from "./ask.server.ts";
 
 const next: Record<Exclude<Status, "done">, string> = {
   working: "Still at work. Call read_answer with this id in a few seconds.",
@@ -24,24 +15,17 @@ const next: Record<Exclude<Status, "done">, string> = {
   interrupted: "It broke off. Ask again.",
 };
 
-/** The answer as far as it is, when it is over or the time is up. */
-async function answerOf(db: Db, userId: string, id: string, signal: AbortSignal, seconds = WAIT) {
-  const end = Date.now() + seconds * 1000;
-  for (;;) {
-    const now = await readPieces(db, userId, id, 0);
-    if (!now) throw new Refused("There is no such answer");
-    const over = now.status !== "working" && now.status !== "away";
-    if (over || Date.now() >= end) {
-      const parts = now.rows.flatMap((row) => row.parts).reduce<Part[]>(addPart, []);
-      const text = parts.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n\n");
-      return { answer: text, status: now.status, ...(now.status !== "done" && { next: next[now.status] }) };
-    }
-    await sleep(500, undefined, { signal });
-  }
-}
+const told = (id: string, { status, threadId, text }: Awaited<ReturnType<typeof answerOf>>) => ({
+  id,
+  conversation: threadId,
+  see: pageOf(threadId),
+  status,
+  answer: text,
+  ...(status !== "done" && { next: next[status] }),
+});
 
-/** What another app may do for the person. `start` lets the server work on an answer after the app has hung up. */
-export const toolsForApps = (start: (run: string) => void): Record<string, Tool> => ({
+/** What an app may do for the person over MCP. */
+export const toolsForApps = (start: Start): Record<string, Tool> => ({
   ...fileTools,
   ask_assistant: tool({
     risk: "safe_write",
@@ -53,15 +37,9 @@ export const toolsForApps = (start: (run: string) => void): Record<string, Tool>
       id: z.optional(z.uuid()),
       conversation: z.optional(z.uuid()),
     }),
-    run: async ({ question, id = crypto.randomUUID(), conversation }, { db, userId, signal }) => {
-      const threadId = conversation ?? id;
-      const model = models()[0]!.id;
-      const asked = await ask(db, userId, { id, threadId, text: question, model, instructions, fromApp: true });
-      if (asked === "missing") throw new Refused("There is no such conversation");
-      if (asked === "busy") throw new Refused("This conversation is still busy with the question before");
-      if (!asked.again) start(id);
-      const see = `${env().SITE_URL}/chat/${threadId}`;
-      return { id, conversation: threadId, see, ...(await answerOf(db, userId, id, signal)) };
+    run: async ({ question, id = crypto.randomUUID(), conversation = id }, { db, userId, signal }) => {
+      await askFor(db, userId, id, conversation, question, start);
+      return told(id, await answerOf(db, userId, id, signal));
     },
   }),
   read_answer: tool({
@@ -69,6 +47,6 @@ export const toolsForApps = (start: (run: string) => void): Record<string, Tool>
     seconds: WAIT + 10,
     about: "Gives the answer to a question that was still open, by its id. Waits a moment for it.",
     input: z.object({ id: z.uuid() }),
-    run: ({ id }, { db, userId, signal }) => answerOf(db, userId, id, signal),
+    run: async ({ id }, { db, userId, signal }) => told(id, await answerOf(db, userId, id, signal)),
   }),
 });

@@ -5,7 +5,8 @@ import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
 import { use } from "../chat/tool.server.ts";
 import { goOn, keepAlive } from "../runs/start.server.ts";
-import { ACCESS, appsMayAsk, ourMcp } from "./login.server.ts";
+import { answerAgent } from "./agent.server.ts";
+import { ACCESS, appsMayAsk, ourAgent, ourMcp } from "./login.server.ts";
 import { mayAsk } from "./store.server.ts";
 import { toolsForApps } from "./tools.server.ts";
 
@@ -36,20 +37,37 @@ function serverFor(db: Db, userId: string, request: Request) {
   return server;
 }
 
-/** Answers another app: Claude, ChatGPT, an editor, a program of your own. Older ones that still open a session get
- * their answers too, without one. */
-export async function answerApp(request: Request, getDb: () => Promise<Db>, getAuth: () => Promise<Login>) {
+/** Lets a call through when its app has a login for this address, and the person's yes still stands. */
+async function guard(
+  request: Request,
+  resource: string,
+  getDb: () => Promise<Db>,
+  getAuth: () => Promise<Login>,
+  work: (db: Db, userId: string, app: string) => Promise<Response>,
+) {
   if (!appsMayAsk()) return new Response(null, { status: 404 });
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
   const db = await getDb();
   const guarded = requireMcpAuth(
     await getAuth(),
-    async (_, { sub, azp }) => {
-      if (!sub || typeof azp !== "string" || !(await mayAsk(db, sub, azp, ACCESS)))
-        return Response.json({ error: "The person has disconnected this app" }, { status: 403 });
-      return createMcpHandler(() => serverFor(db, sub, request)).fetch(request);
-    },
-    { resource: ourMcp(), requiredScopes: [ACCESS] },
+    async (_, { sub, azp }) =>
+      sub && typeof azp === "string" && (await mayAsk(db, sub, azp, ACCESS))
+        ? work(db, sub, azp)
+        : Response.json({ error: "The person has disconnected this app" }, { status: 403 }),
+    { resource, requiredScopes: [ACCESS] },
   );
   return guarded(request);
 }
+
+/** Over MCP: Claude, ChatGPT, an editor, a program of your own. Older ones that still open a session get their answers
+ * too, without one. */
+export const answerApp = (request: Request, getDb: () => Promise<Db>, getAuth: () => Promise<Login>) =>
+  guard(request, ourMcp(), getDb, getAuth, (db, userId) =>
+    createMcpHandler(() => serverFor(db, userId, request)).fetch(request),
+  );
+
+/** Over A2A: the agent of somebody else. */
+export const answerOther = (request: Request, getDb: () => Promise<Db>, getAuth: () => Promise<Login>) =>
+  guard(request, ourAgent(), getDb, getAuth, (db, userId, app) =>
+    answerAgent(db, userId, app, request, (run) => keepAlive(request, goOn(db, run))),
+  );

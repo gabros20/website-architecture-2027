@@ -18,7 +18,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/server/page.server.ts` | Reads a page of the internet as text, without menus and adverts |
 | `src/features/artifacts/` | What the assistant makes: texts, tables, charts, pages, with every version. `Chart.tsx` draws, `frame.ts` locks pages in. See Artifacts |
 | `src/features/connections/` | Services that people connect over MCP. `client.server.ts` speaks to them, `store.server.ts` keeps what they offer. See Connections |
-| `src/features/apps/` | Other programs that use the assistant of a person, over MCP. `login.server.ts` lets them in, `tools.server.ts` says what they can do. See Apps |
+| `src/features/apps/` | Other programs that use the assistant of a person, over MCP and A2A. `login.server.ts` lets them in, `tools.server.ts` and `agent.server.ts` say what they can do. See Apps |
 | `src/features/memory/` | What the assistant knows about a person, with their page for it. See Memory |
 | `src/features/skills/` | How a person wants a kind of task done. `skill.ts` reads and writes `SKILL.md` files. See Skills |
 | `src/features/schedules/` | What the assistant does at a certain time. `when.ts` is the calendar. See Schedules |
@@ -201,7 +201,9 @@ People connect services that speak MCP by their address, with the login of the s
 
 The other direction: with `APPS=on`, programs such as Claude or ChatGPT can use the assistant of a person. They get the address `/api/mcp`, send the person to the page `/allow`, and work after a yes.
 
-1. **Their tools are in `apps/tools.server.ts`:** reading the files, asking the assistant, and reading an answer that took longer. Nothing else of the site is open to them. A tool you add there works for every app that is already in, so say it in `apps.rights` of the words too.
+Agents of other companies come over A2A. They read `/.well-known/agent-card.json`, use the same login, and ask at `/api/agent`. A task there is one answer here, a context is a conversation. They can ask, watch, read and stop, and nothing else: no list of tasks and no calls back to an address of theirs.
+
+1. **The tools over MCP are in `apps/tools.server.ts`:** reading the files, asking the assistant, and reading an answer that took longer. Nothing else of the site is open to them. A tool you add there works for every app that is already in, so say it in `apps.rights` of the words too.
 2. **An app never says yes for the person.** What needs a yes waits here, and the app gets the address of the conversation. While a question waits, the app can't add to that conversation either.
 3. **What an app writes counts as a stranger's text.** It may have read it anywhere.
 4. **The yes is asked for with every call** (`mayAsk`). The login of an app is good for an hour, so "disconnect" couldn't work at once without this. A new password disconnects all apps.

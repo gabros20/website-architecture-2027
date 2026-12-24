@@ -213,7 +213,7 @@ Read and compared on 24 December 2026.
 | MCP, being used | `createMcpHandler` of `@modelcontextprotocol/server`: a request in, a response out, no session store. It checks neither who calls nor from where, so that part is ours. Built in `features/apps`, off by default | 2, optional |
 | Logging in to our MCP server | Better Auth with `@better-auth/mcp`, on the accounts of the template. Apps are known by the address of their own description (CIMD), so nobody registers. That address is opened with our guarded fetch | 2, optional |
 | Agent Skills, `AGENTS.md` | Yes, plain files. A skill can't give itself rights | 3 |
-| A2A | One address for agents of other companies. Our own helpers are function calls and rows | 4 |
+| A2A | One address for agents of other companies, with the login of our MCP server. `@a2a-js/sdk` checks and translates, our own rows are its store. Our own helpers are function calls and rows | 4 |
 | ACP (Agent Client Protocol) | To drive a coding agent inside the sandbox. IBM's protocol with the same letters is archived | 5 |
 | AG-UI | An adapter that translates our events, when a client asks for it. Its browser package weighs 86 KB (read) | optional |
 | A2UI | Left out. Our own components draw checked data | |
@@ -286,6 +286,8 @@ Read and compared on 24 December 2026.
 - A service that lets nobody register, such as GitHub, needs a key from the person. A login with a client that you registered there yourself isn't built.
 - Not tested yet: a real MCP service on the internet. The tests use one made with the official package, with its login.
 - Our own MCP server offers few tools on purpose: the files, and one question to the assistant. Everything else stays behind that question, with its approvals and limits. A login token of an app can't be taken back before it ends, so each call also asks whether the person's yes still stands. **Tested with the official client library in the new and the 2025 version of the protocol, not yet with Claude or ChatGPT themselves:** they need a public address.
+- A2A has push messages: we would call an address that the other agent names, whenever something happens. Left out. That is one more way to make our server call somebody, and asking again does the same.
+- The A2A library sends the text of every error to the other side, also of one from the database. Only its own errors get through here (tested).
 - Bun closes a connection that is quiet for ten seconds, so a stream needs a sign of life more often than that (tested).
 - An answer goes on after its visitor has left, on Vercel too: our build hands the work to `waitUntil` (tested with a stand-in for Vercel).
 

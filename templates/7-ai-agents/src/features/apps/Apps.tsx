@@ -48,7 +48,7 @@ export function Allow({ app, ask }: { app: NonNullable<Awaited<ReturnType<typeof
 }
 
 /** Which apps are in, and how to add one. */
-export function Apps({ address, apps }: NonNullable<Awaited<ReturnType<typeof getApps>>>) {
+export function Apps({ address, site, apps }: NonNullable<Awaited<ReturnType<typeof getApps>>>) {
   const words = useWords();
   const t = words.apps;
   const { change, off, wrong } = useChange();
@@ -61,6 +61,9 @@ export function Apps({ address, apps }: NonNullable<Awaited<ReturnType<typeof ge
       <p>{t.lead}</p>
       <p>
         <code className="address">{address}</code>
+      </p>
+      <p className="small muted">
+        {t.agents} <code className="address">{site}</code>
       </p>
       {wrong}
       {apps.length > 0 && (

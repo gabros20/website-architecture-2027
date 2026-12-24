@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "../../lib/zod.ts";
 import { getDb } from "../../server/db.server.ts";
+import { env } from "../../server/env.server.ts";
 import { signedIn } from "../account/functions.ts";
 import { appsMayAsk, ourMcp } from "./login.server.ts";
 import { askingOf, disconnectApps, listApps } from "./store.server.ts";
@@ -15,7 +16,9 @@ export const getAsking = createServerFn()
 export const getApps = createServerFn()
   .middleware([signedIn])
   .handler(async ({ context }) =>
-    appsMayAsk() ? { address: ourMcp(), apps: await listApps(await getDb(), context.user.id) } : undefined,
+    appsMayAsk()
+      ? { address: ourMcp(), site: env().SITE_URL, apps: await listApps(await getDb(), context.user.id) }
+      : undefined,
   );
 
 export const disconnectApp = createServerFn({ method: "POST" })

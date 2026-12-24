@@ -2,6 +2,7 @@
 export const apps = {
   title: "Alkalmazások, amelyek használhatják az asszisztensedet",
   lead: "A Claude, a ChatGPT és minden más program, amely ismeri az MCP-t, olvashatja a fájljaidat és kérdezheti az asszisztensedet. Add meg neki ezt a címet. Ezután ide küld téged, és te döntesz.",
+  agents: "Más cégek ügynökeinek, amelyek ismerik az A2A-t, elég ennek az oldalnak a címe:",
   wants: (name: string) => `Beengeded? ${name}`,
   from: (host: string) => `Az alkalmazás innen jön: ${host}. A nevét maga választotta, ezért erre a címre figyelj.`,
   may: "Ha beengeded:",
