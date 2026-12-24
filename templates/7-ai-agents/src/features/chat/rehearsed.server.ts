@@ -22,24 +22,29 @@ const samples: Record<string, object> = {
       ["Red", 5.5],
     ],
   },
+  skill: {
+    name: "ink-order",
+    description: "Orders ink. Use it when ink runs low or somebody asks for ink.",
+    text: "1. Look in the files for the last order.\n2. Ask which colors are missing.\n3. Write the order as a table and ask before you send it.",
+  },
   page: {
     title: "A counter",
     html: '<title>A counter</title><style>body{font:1.25rem system-ui;padding:2rem}button{font:inherit;padding:.5em 1em}</style><h1>A counter</h1><button onclick="n.textContent=+n.textContent+1">Count</button> <output id="n">0</output>',
   },
 };
 
-/** What the memory gave to this answer, if it did. */
+/** What the app gave to this answer by itself: memories and skills. Undefined when it gave nothing. */
 function givenTo(prompt: LanguageModelV4CallOptions["prompt"]) {
   const last = prompt.at(-1);
-  const end = last?.role === "tool" ? last.content[0] : undefined;
-  if (end?.type !== "tool-result" || !end.toolCallId.startsWith("given-") || end.output.type !== "text")
-    return undefined;
-  return (JSON.parse(end.output.value) as { memories: { text: string }[] }).memories;
+  const results = last?.role === "tool" ? last.content.filter((part) => part.type === "tool-result") : [];
+  if (!results[0]?.toolCallId.startsWith("given-")) return undefined;
+  const memory = results.find((result) => result.toolName === "recall")?.output;
+  return memory?.type === "text" ? (JSON.parse(memory.value) as { memories: { text: string }[] }).memories : [];
 }
 
 /** What the app answers while no model is connected. It really looks into the files, so everything can be tried. */
 export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): Line {
-  // What the memory gives at the beginning is not the answer of a tool that this script asked for.
+  // What the app gives at the beginning is not the answer of a tool that this script asked for.
   const known = givenTo(all);
   const prompt = known ? all.slice(0, -2) : all;
   const last = prompt.at(-1);
@@ -50,10 +55,12 @@ export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): L
   const fact = /^remember (?:that )?(.+)/is.exec(question)?.[1];
   if (last?.role === "user" && fact && tools?.some((t) => t.name === "remember"))
     return { use: [{ name: "remember", input: { text: fact.slice(0, 500), quote: fact } }] };
-  if (last?.role === "user" && known && /what do you know about me/i.test(question))
+  if (last?.role === "user" && known?.length && /what do you know about me/i.test(question))
     return { say: `This is what I remember:\n\n${known.map((m) => `- ${m.text}`).join("\n")}` };
+  if (last?.role === "user" && /\bmake (?:it |this |that )?a skill\b/i.test(question))
+    return { use: [{ name: "save_skill", input: samples.skill }] };
   const made =
-    last?.role === "user" && Object.keys(samples).find((name) => new RegExp(`\\b${name}\\b`, "i").test(question));
+    last?.role === "user" && ["chart", "table", "page"].find((name) => new RegExp(`\\b${name}\\b`, "i").test(question));
   if (made && tools?.some((t) => t.name === `save_${made}`))
     return { use: [{ name: `save_${made}`, input: samples[made] }] };
   // Whoever writes the name of a tool gets to see it work: "localhost_find ink".
@@ -70,6 +77,10 @@ export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): L
   if (result?.type === "tool-result" && result.toolName === "mail_me")
     return { say: result.output.type === "text" ? "The email is on its way." : "All right, I didn't send it." };
   const text = result?.type === "tool-result" && result.output.type === "text" ? result.output.value : "";
+  if (result?.type === "tool-result" && result.toolName === "save_skill")
+    return { say: "I've written a draft. Read it under Skills and switch it on if it's right." };
+  if (result?.type === "tool-result" && result.toolName === "use_skill")
+    return { say: `I'd follow these steps:\n\n${text}` };
   if (result?.type === "tool-result" && result.toolName === "remember")
     return { say: "I'll remember that. You can see and change it under Memory." };
   if (result?.type === "tool-result" && result.toolName.startsWith("save_"))

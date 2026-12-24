@@ -30,6 +30,7 @@ import { Route as SignedInArtifactsIdRouteImport } from './routes/_signed-in/art
 import { Route as SignedInAssistantIndexRouteImport } from './routes/_signed-in/assistant/index'
 import { Route as SignedInAssistantConnectionsRouteImport } from './routes/_signed-in/assistant/connections'
 import { Route as SignedInAssistantMemoryRouteImport } from './routes/_signed-in/assistant/memory'
+import { Route as SignedInAssistantSkillsRouteImport } from './routes/_signed-in/assistant/skills'
 import { Route as SignedInChatIndexRouteImport } from './routes/_signed-in/chat/index'
 import { Route as SignedInChatIdRouteImport } from './routes/_signed-in/chat/$id'
 import { Route as SignedInFilesIndexRouteImport } from './routes/_signed-in/files/index'
@@ -144,6 +145,11 @@ const SignedInAssistantMemoryRoute = SignedInAssistantMemoryRouteImport.update({
   path: '/memory',
   getParentRoute: () => SignedInAssistantRouteRoute,
 } as any)
+const SignedInAssistantSkillsRoute = SignedInAssistantSkillsRouteImport.update({
+  id: '/skills',
+  path: '/skills',
+  getParentRoute: () => SignedInAssistantRouteRoute,
+} as any)
 const SignedInChatIndexRoute = SignedInChatIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/artifacts/$id': typeof SignedInArtifactsIdRoute
   '/assistant/connections': typeof SignedInAssistantConnectionsRoute
   '/assistant/memory': typeof SignedInAssistantMemoryRoute
+  '/assistant/skills': typeof SignedInAssistantSkillsRoute
   '/chat/$id': typeof SignedInChatIdRoute
   '/files/$id': typeof SignedInFilesIdRoute
   '/api/artifacts/$id': typeof ApiArtifactsIdRoute
@@ -232,6 +239,7 @@ export interface FileRoutesByTo {
   '/artifacts/$id': typeof SignedInArtifactsIdRoute
   '/assistant/connections': typeof SignedInAssistantConnectionsRoute
   '/assistant/memory': typeof SignedInAssistantMemoryRoute
+  '/assistant/skills': typeof SignedInAssistantSkillsRoute
   '/chat/$id': typeof SignedInChatIdRoute
   '/files/$id': typeof SignedInFilesIdRoute
   '/api/artifacts/$id': typeof ApiArtifactsIdRoute
@@ -264,6 +272,7 @@ export interface FileRoutesById {
   '/_signed-in/artifacts/$id': typeof SignedInArtifactsIdRoute
   '/_signed-in/assistant/connections': typeof SignedInAssistantConnectionsRoute
   '/_signed-in/assistant/memory': typeof SignedInAssistantMemoryRoute
+  '/_signed-in/assistant/skills': typeof SignedInAssistantSkillsRoute
   '/_signed-in/chat/$id': typeof SignedInChatIdRoute
   '/_signed-in/files/$id': typeof SignedInFilesIdRoute
   '/api/artifacts/$id': typeof ApiArtifactsIdRoute
@@ -296,6 +305,7 @@ export interface FileRouteTypes {
     | '/artifacts/$id'
     | '/assistant/connections'
     | '/assistant/memory'
+    | '/assistant/skills'
     | '/chat/$id'
     | '/files/$id'
     | '/api/artifacts/$id'
@@ -324,6 +334,7 @@ export interface FileRouteTypes {
     | '/artifacts/$id'
     | '/assistant/connections'
     | '/assistant/memory'
+    | '/assistant/skills'
     | '/chat/$id'
     | '/files/$id'
     | '/api/artifacts/$id'
@@ -355,6 +366,7 @@ export interface FileRouteTypes {
     | '/_signed-in/artifacts/$id'
     | '/_signed-in/assistant/connections'
     | '/_signed-in/assistant/memory'
+    | '/_signed-in/assistant/skills'
     | '/_signed-in/chat/$id'
     | '/_signed-in/files/$id'
     | '/api/artifacts/$id'
@@ -535,6 +547,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInAssistantMemoryRouteImport
       parentRoute: typeof SignedInAssistantRouteRoute
     }
+    '/_signed-in/assistant/skills': {
+      id: '/_signed-in/assistant/skills'
+      path: '/skills'
+      fullPath: '/assistant/skills'
+      preLoaderRoute: typeof SignedInAssistantSkillsRouteImport
+      parentRoute: typeof SignedInAssistantRouteRoute
+    }
     '/_signed-in/chat/': {
       id: '/_signed-in/chat/'
       path: '/'
@@ -597,6 +616,7 @@ declare module '@tanstack/react-router' {
 interface SignedInAssistantRouteRouteChildren {
   SignedInAssistantConnectionsRoute: typeof SignedInAssistantConnectionsRoute
   SignedInAssistantMemoryRoute: typeof SignedInAssistantMemoryRoute
+  SignedInAssistantSkillsRoute: typeof SignedInAssistantSkillsRoute
   SignedInAssistantIndexRoute: typeof SignedInAssistantIndexRoute
 }
 
@@ -604,6 +624,7 @@ const SignedInAssistantRouteRouteChildren: SignedInAssistantRouteRouteChildren =
   {
     SignedInAssistantConnectionsRoute: SignedInAssistantConnectionsRoute,
     SignedInAssistantMemoryRoute: SignedInAssistantMemoryRoute,
+    SignedInAssistantSkillsRoute: SignedInAssistantSkillsRoute,
     SignedInAssistantIndexRoute: SignedInAssistantIndexRoute,
   }
 

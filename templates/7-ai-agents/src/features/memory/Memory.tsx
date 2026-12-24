@@ -1,34 +1,15 @@
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
-import { useReady } from "../../lib/ready.ts";
-import { problem, useWords } from "../../words/index.ts";
+import { useChange } from "../../lib/useChange.tsx";
+import { useWords } from "../../words/index.ts";
 import { acceptMemory, forgetMemory, writeMemory, type getMemories } from "./functions.ts";
 
 type Known = Awaited<ReturnType<typeof getMemories>>[number];
 
 export function Memory({ all }: { all: Known[] }) {
-  const words = useWords();
-  const t = words.memory;
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<unknown>(null);
+  const t = useWords().memory;
+  const { change, off, wrong } = useChange();
   const [editing, setEditing] = useState<string>();
-  const off = !useReady() || busy;
-  /** Runs one change and shows the new state. True when it worked. */
-  async function change(run: () => Promise<unknown>) {
-    setBusy(true);
-    setFailed(null);
-    try {
-      await run();
-      await router.invalidate();
-      return true;
-    } catch (error) {
-      setFailed(error);
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }
   const forget = (id: string) => void change(() => forgetMemory({ data: id }));
   const suggested = all.filter((m) => m.state === "suggested");
   const known = all.filter((m) => m.state === "active");
@@ -36,11 +17,7 @@ export function Memory({ all }: { all: Known[] }) {
     <>
       <h1>{t.title}</h1>
       <p className="muted readable">{t.lead}</p>
-      {!!failed && (
-        <p className="notice danger" role="alert">
-          {problem(words, failed)}
-        </p>
-      )}
+      {wrong}
       {!!suggested.length && (
         <section className="card stack">
           <h2>{t.suggestions}</h2>

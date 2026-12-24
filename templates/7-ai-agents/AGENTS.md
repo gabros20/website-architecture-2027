@@ -18,6 +18,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/features/artifacts/` | What the assistant makes: texts, tables, charts, pages, with every version. `Chart.tsx` draws, `frame.ts` locks pages in. See Artifacts |
 | `src/features/connections/` | Services that people connect over MCP. `client.server.ts` speaks to them, `store.server.ts` keeps what they offer. See Connections |
 | `src/features/memory/` | What the assistant knows about a person, with their page for it. See Memory |
+| `src/features/skills/` | How a person wants a kind of task done. `skill.ts` reads and writes `SKILL.md` files. See Skills |
 | `src/server/seal.server.ts` | Locks keys and logins before they go into the database |
 | `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers |
@@ -56,12 +57,21 @@ Teams, a staff area, notices, payments and other webhooks, background jobs, long
 What the assistant knows about a person is one sentence per row in `memories`. The person reads, corrects and deletes them under `/assistant/memory`.
 
 1. **Only the person's own words count at once.** `remember` needs the exact words of the person, and our code looks for them in the conversation. Without them, or after a stranger's text was read there, the memory waits as a suggestion until the person agrees. Otherwise a web page could decide what the assistant believes from now on.
-2. **A conversation hears what it needs by itself.** `remind` puts the call of `recall` and its result after the question, up to 6,000 characters, the newest first. Later it only adds what is new. It never goes into the instructions: they would change with every memory, and the whole conversation would cost full price again.
+2. **A conversation hears what it needs by itself.** `runs/begin.server.ts` puts the call of `recall` and its result after the question, up to 6,000 characters, the newest first. Later it only adds what is new. It never goes into the instructions: they would change with every memory, and the whole conversation would cost full price again.
 3. **Deleting reaches every copy that we made:** the row, what `recall` and `remember` gave in any conversation, and the lines of notes that repeat it. `erase` is the only code that may change `entries`. What the person and the model wrote in their own words stays until the conversation is deleted, and the page says so.
 4. **A correction is a new row** and deletes the old one the same way.
 5. **Deleting a conversation deletes what was learned from it.** Always use `deleteConversation`, never `deleteThread` alone.
 
-To build without it, delete the folder, its page, `memoryTools` in `runs/tools.server.ts`, `begin` in `runs/start.server.ts` and call `deleteThread` in `chat/functions.ts` again.
+To build without it, delete the folder, its page, `memoryTools` in `runs/tools.server.ts` and `remind` in `runs/begin.server.ts`, and call `deleteThread` in `chat/functions.ts` again.
+
+## Skills
+
+A skill says how a kind of task is done: a name, when to use it, and the steps. The format is that of [Agent Skills](https://agentskills.io), so a `SKILL.md` from elsewhere can be opened under `/assistant/skills`, and yours can be downloaded.
+
+1. **The assistant only writes drafts.** `save_skill` never switches one on, and never changes one that is on. The person reads it first. The page warns when text of a stranger had been read before the draft was written.
+2. **A skill gives no rights.** `allowed-tools` in a file is ignored, and every tool asks as always.
+3. **The list comes by itself, the steps only when they are needed.** `runs/begin.server.ts` gives the model the names and what they are for, `use_skill` gives the steps.
+4. **Only the text of a skill counts.** Scripts and other files that belong to one need a sandbox, and there is none in here yet.
 
 ## Runs
 

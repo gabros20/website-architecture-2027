@@ -109,18 +109,19 @@ export function seek(db: Db, userId: string, words: string) {
     .limit(30);
 }
 
-/** What the assistant knows about the person, and what this conversation has not heard yet. Undefined when there is
- * nothing new. After notes took the place of its beginning, it hears everything again. */
-export async function remind(tx: Db, run: { userId: string; threadId: string }) {
-  const all = await tx.select(shown).from(memories).where(active(run.userId)).orderBy(desc(memories.createdAt));
+/** The newest ones, as many as a conversation gets by itself, and how many more there are. */
+export async function latest(db: Db, userId: string) {
+  const all = await db.select(shown).from(memories).where(active(userId)).orderBy(desc(memories.createdAt));
   let room = ROOM;
   const near = all.filter(({ text }) => (room -= text.length) >= 0);
-  const [thread] = await tx.select({ notes: threads.notes }).from(threads).where(eq(threads.id, run.threadId));
-  const heard = JSON.stringify(await readEntries(tx, run.threadId, thread!.notes ?? 0));
-  const fresh = near.filter(({ memory }) => !heard.includes(memory));
-  const more = all.length - near.length;
-  if (!fresh.length) return undefined;
-  return { tool: "recall", result: JSON.stringify({ memories: fresh, ...(more && { more }) }) };
+  return { memories: near, ...(all.length > near.length && { more: all.length - near.length }) };
+}
+
+/** What a conversation has not heard yet. See runs/begin.server.ts. */
+export async function remind(tx: Db, userId: string, heard: string) {
+  const known = await latest(tx, userId);
+  const fresh = known.memories.filter(({ memory }) => !heard.includes(memory));
+  return fresh.length ? { tool: "recall", result: JSON.stringify({ ...known, memories: fresh }) } : undefined;
 }
 
 /**

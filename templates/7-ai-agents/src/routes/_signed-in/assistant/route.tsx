@@ -10,6 +10,7 @@ function Assistant() {
     <div className="page section stack">
       <nav className="cluster tabs" aria-label={words.nav.assistant}>
         <Link to="/assistant/memory">{words.memory.title}</Link>
+        <Link to="/assistant/skills">{words.skills.title}</Link>
         <Link to="/assistant/connections">{words.connections.title}</Link>
       </nav>
       <Outlet />

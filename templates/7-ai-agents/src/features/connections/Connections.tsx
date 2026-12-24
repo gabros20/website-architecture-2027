@@ -1,47 +1,20 @@
-import { useRouter } from "@tanstack/react-router";
 import { useId, useState } from "react";
-import { useReady } from "../../lib/ready.ts";
-import { problem, useWords } from "../../words/index.ts";
+import { useChange } from "../../lib/useChange.tsx";
+import { useWords } from "../../words/index.ts";
 import { Added, type Mode } from "./connection.ts";
 import { addConnection, askAgain, chooseMode, removeConnection, type getConnections } from "./functions.ts";
 
 type Connection = Awaited<ReturnType<typeof getConnections>>[number];
 
-/** Runs one change, says what went wrong, and shows the new state. */
-function useChange() {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<unknown>(null);
-  async function change(run: () => Promise<{ go?: string } | void>) {
-    setBusy(true);
-    setFailed(null);
-    try {
-      const answer = await run();
-      // The login of the service. The server has checked the address.
-      if (answer?.go) location.assign(answer.go);
-      else await router.invalidate();
-    } catch (error) {
-      setFailed(error);
-    }
-    setBusy(false);
-  }
-  return { busy, failed, fail: setFailed, change };
-}
-
-function Problem({ failed }: { failed: unknown }) {
-  const words = useWords();
-  return failed ? (
-    <p className="notice danger" role="alert">
-      {problem(words, failed)}
-    </p>
-  ) : null;
+/** The login of the service, when it has one. The server has checked the address. */
+function follow({ go }: { go?: string }) {
+  if (go) location.assign(go);
 }
 
 export function AddConnection() {
   const t = useWords().connections;
-  const { busy, failed, fail, change } = useChange();
+  const { change, off, wrong, fail } = useChange();
   const id = useId();
-  const ready = useReady();
   return (
     <form
       className="card stack"
@@ -53,13 +26,12 @@ export function AddConnection() {
         if (!data.success) fail(data.error.issues[0]!.message);
         else
           void change(async () => {
-            const answer = await addConnection({ data: data.data });
+            follow(await addConnection({ data: data.data }));
             form.reset();
-            return answer;
           });
       }}
     >
-      <Problem failed={failed} />
+      {wrong}
       <div className="field">
         <label htmlFor={`${id}url`}>{t.address}</label>
         <input
@@ -81,7 +53,7 @@ export function AddConnection() {
         <input id={`${id}key`} className="input" name="token" type="password" autoComplete="off" />
       </div>
       <p>
-        <button className="button main" disabled={!ready || busy}>
+        <button className="button main" disabled={off}>
           {t.add}
         </button>
       </p>
@@ -91,16 +63,15 @@ export function AddConnection() {
 
 export function ConnectionCard({ connection: { id, name, url, status, tools } }: { connection: Connection }) {
   const t = useWords().connections;
-  const { busy, failed, change } = useChange();
+  const { change, off, wrong } = useChange();
   const [sure, setSure] = useState(false);
   const title = useId();
-  const off = !useReady() || busy;
-  const again = () => void change(() => askAgain({ data: { id, back: location.pathname } }));
+  const again = () => void change(async () => follow(await askAgain({ data: { id, back: location.pathname } })));
   return (
     <section className="card stack connection" aria-labelledby={title}>
       <h2 id={title}>{name}</h2>
       <p className="small muted">{url}</p>
-      <Problem failed={failed} />
+      {wrong}
       {status === "signIn" ? (
         <div className="notice stack">
           <p>{t.away}</p>

@@ -10,9 +10,10 @@ import { notes, threads } from "../chat/tables.server.ts";
 import type { Part } from "../chat/part.ts";
 import { operations } from "../runs/tables.server.ts";
 import { decide } from "../runs/store.server.ts";
+import { begin } from "../runs/begin.server.ts";
 import { work } from "../runs/work.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
-import { accept, deleteConversation, forget, learn, listMemories, remind, seek, write } from "./store.server.ts";
+import { accept, deleteConversation, forget, learn, listMemories, seek, write } from "./store.server.ts";
 import { memoryTools } from "./tools.server.ts";
 
 let db: Db;
@@ -34,7 +35,7 @@ async function go(id: string, lines: Line[]) {
     return lines[seen.length - 1] ?? { say: "All right." };
   };
   const model = { id: "m", name: "", model: scripted(next), price, output: 100, window: 100_000 };
-  const setup = () => ({ model, tools: memoryTools, limits: [{ key: "x", most: DOLLAR }], begin: remind });
+  const setup = () => ({ model, tools: memoryTools, limits: [{ key: "x", most: DOLLAR }], begin });
   const heard: Part[] = [];
   const status = await work(db, id, setup, { onPart: (part) => heard.push(part) });
   return { status, heard };

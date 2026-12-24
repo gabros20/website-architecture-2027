@@ -67,6 +67,8 @@ export const chat: Words["chat"] = {
     recall: "Emlékezetből",
     remember: "Megjegyezve",
     forget: "Emlék törlése",
+    use_skill: "Készség",
+    save_skill: "Készség vázlata",
     save_text: "Szöveg",
     save_table: "Táblázat",
     save_chart: "Diagram",

@@ -174,6 +174,8 @@ As built: the model has to quote the person, and our code looks for the quote. M
 
 No memory product by default. In independent tests the full conversation beats fact memory on recall (read), and Mem0 had a leak between customers in October (read).
 
+**Skills as built:** text only, in the open `SKILL.md` format. The model writes drafts, a person switches them on. The specification has a field `allowed-tools`, with which a file could approve tools for itself. We ignore it. A draft has no tests yet: those come with the cases from feedback.
+
 **Learning, honestly:**
 
 | What | How | When |

@@ -1,0 +1,30 @@
+// The words of the skills: how somebody wants a kind of task done.
+export const skills = {
+  title: "Skills",
+  lead: "How you want a kind of task done. The assistant sees what each skill is for, and reads its steps when a task fits.",
+  drafts: "Drafts to read",
+  drafted: "The assistant wrote these. It uses one only after you switch it on.",
+  strangers:
+    "Before it wrote this, the assistant had read text that somebody else could have written. Read every line.",
+  changes: "This one takes the place of the skill with the same name.",
+  accept: "Switch it on",
+  known: "Switched on",
+  none: "None yet. Write one below, or say “make this a skill” at the end of a conversation.",
+  steps: "The steps",
+  conversation: "To the conversation",
+  edit: "Change",
+  cancel: "Cancel",
+  save: "Save",
+  delete: (name: string) => `Delete ${name}`,
+  remove: "Delete",
+  sure: "Delete it for good?",
+  no: "Keep it",
+  download: "Download",
+  add: "Write a skill",
+  file: "Open a SKILL.md",
+  name: "Name",
+  when: "What it does, and when to use it",
+  text: "What to do, step by step",
+  rights:
+    "A skill can't allow the assistant anything. It still asks before it sends or changes something. Programs that come with a skill don't run here.",
+};

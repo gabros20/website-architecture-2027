@@ -2,7 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { z } from "../../lib/zod.ts";
 import { Refused } from "../../server/outside.server.ts";
 import { tool, type Tool } from "../chat/tool.server.ts";
-import { forget, learn, seek } from "./store.server.ts";
+import { forget, latest, learn, seek } from "./store.server.ts";
 import { memories } from "./tables.server.ts";
 
 const sentence = z.string().check(z.trim(), z.minLength(1), z.maxLength(500));
@@ -12,9 +12,10 @@ export const memoryTools: Record<string, Tool> = {
     risk: "read",
     gives: ["private"],
     about:
-      "Finds what you remember about the person. The latest memories come by themselves at the beginning of a conversation, this looks for others by a word. Leave them out of notes on a conversation: they come again.",
-    input: z.object({ words: z.string().check(z.minLength(1), z.maxLength(200)) }),
+      "Finds what you remember about the person. The latest memories come by themselves at the beginning of a conversation, with `words` this looks for others. Leave them out of notes on a conversation: they come again.",
+    input: z.object({ words: z.optional(z.string().check(z.maxLength(200))) }),
     run: async ({ words }, { db, userId }) => {
+      if (!words?.trim()) return latest(db, userId);
       const found = await seek(db, userId, words);
       return found.length ? { memories: found } : "Nothing like that is in your memory.";
     },

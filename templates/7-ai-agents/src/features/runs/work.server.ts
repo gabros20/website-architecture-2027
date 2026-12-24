@@ -12,6 +12,7 @@ import type { Tool } from "../chat/tool.server.ts";
 import { resultPart, toTurns } from "../chat/view.ts";
 import { costOf, mostOf, tokensIn } from "../usage/cost.ts";
 import { hold, record, settle, type Limit } from "../usage/store.server.ts";
+import type { Given } from "./begin.server.ts";
 import { operate } from "./operate.server.ts";
 import {
   claim,
@@ -37,8 +38,8 @@ export interface Setup {
   model: Model;
   tools?: Record<string, Tool>;
   limits: Limit[];
-  /** What the model should know before it starts, as the result of a tool. Undefined when there is nothing new. */
-  begin?: (tx: Db, run: Run) => Promise<{ tool: string; result: string } | undefined>;
+  /** What the model should know before it starts. */
+  begin?: (tx: Db, run: Run) => Promise<Given[]>;
 }
 
 export interface Options {
@@ -127,16 +128,11 @@ async function steps(
     const now = await shown(tools);
     await mine(db, run, (tx) => renew(tx, run, model.id, now));
   }
-  if (!run.steps && begin) {
-    const given = await mine(db, run, async (tx) => {
-      const what = await begin(tx, run);
-      return what && give(tx, run, what.tool, what.result);
-    });
-    if (given) {
+  if (!run.steps && begin)
+    for (const given of await mine(db, run, async (tx) => give(tx, run, await begin(tx, run)))) {
       tell({ type: "tool", id: given.callId, name: given.tool, about: "" });
       tell(resultPart(given));
     }
-  }
   /** Ends the run. Undefined when the person has written something more in the meantime: then it goes on. */
   const end = async (status: Status, when?: Date | null): Promise<End | undefined> => {
     await save();
