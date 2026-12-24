@@ -142,7 +142,14 @@ export function byDay(db: Db, userId: string) {
       cost: sum(sql`${usage.cost}`),
     })
     .from(usage)
-    .where(and(eq(usage.userId, userId), gte(usage.createdAt, sql`now() - interval '30 days'`)))
+    .where(
+      and(
+        eq(usage.userId, userId),
+        gte(usage.createdAt, sql`now() - interval '30 days'`),
+        // A call that nobody answered.
+        sql`not (${usage.failed} and ${usage.cost} = 0)`,
+      ),
+    )
     .groupBy(sql`1`, usage.model)
     .orderBy(sql`1 desc`, usage.model);
 }

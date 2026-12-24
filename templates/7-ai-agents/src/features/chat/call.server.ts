@@ -13,8 +13,11 @@ interface Going {
 
 /** Calls the model once. Says what to write down, also when it was stopped or broke off. */
 export async function callModel(model: Model, threadId: string, request: Request, { last, tell, signal }: Going) {
-  let [text, reached]: [string, boolean] = ["", false];
+  const startedAt = new Date();
+  let text = "";
+  let first: number | undefined;
   let error: unknown;
+  const answers = () => (first ??= Date.now() - startedAt.getTime());
   const result = streamText({
     ...request,
     model: model.model,
@@ -32,14 +35,14 @@ export async function callModel(model: Model, threadId: string, request: Request
     void Promise.resolve(promise).catch(() => {});
   for await (const part of result.stream) {
     if (part.type === "text-delta") {
-      reached = true;
+      answers();
       text += part.text;
       tell({ type: "text", text: part.text });
     } else if (part.type === "reasoning-delta" || part.type === "reasoning-start") {
-      reached = true;
+      answers();
       tell({ type: "thinking" });
     } else if (part.type === "tool-call") {
-      reached = true;
+      answers();
       tell({ type: "tool", id: part.toolCallId, name: part.toolName, about: aboutOf(part.input) });
       if (part.invalid) tell({ type: "result", id: part.toolCallId, ok: false });
     } else if (part.type === "error") error = part.error;
@@ -49,7 +52,7 @@ export async function callModel(model: Model, threadId: string, request: Request
   // calls of tools are only valid as a whole.
   if (error) {
     const messages: ModelMessage[] = text.trim() ? [{ role: "assistant", content: text }] : [];
-    return { messages, text, reached, error };
+    return { messages, text, reached: first !== undefined, error, startedAt, first, failed: !signal.aborted };
   }
   const [messages, usage, metadata] = await Promise.all([
     result.responseMessages,
@@ -59,7 +62,8 @@ export async function callModel(model: Model, threadId: string, request: Request
   const { inputTokens = 0, inputTokenDetails: input, outputTokens = 0 } = usage;
   const [cached, written] = [input.cacheReadTokens ?? 0, input.cacheWriteTokens ?? 0];
   const tokens = { fresh: Math.max(0, inputTokens - cached - written), cached, written, output: outputTokens };
-  return { messages: messages as ModelMessage[], text, reached: true, tokens, cost: reported(metadata) };
+  const cost = reported(metadata);
+  return { messages: messages as ModelMessage[], text, reached: true, tokens, cost, startedAt, first, failed: false };
 }
 
 /** OpenRouter says what a call cost, in dollars. */

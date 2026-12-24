@@ -213,6 +213,7 @@ async function read({ db, userId, threadId, signal, key }: Asker, build: typeof 
     userId,
     model,
     name: `review-${build.id}`,
+    task: "review",
     about: key.slice(0, key.indexOf(":")),
     limits: [...limitsOf(userId), limitOfBuild(build.id)],
     signal,

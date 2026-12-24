@@ -254,13 +254,15 @@ Read and compared on 24 December 2026.
 | `tasks` | 4 |
 | `repositories`, `workspaces`, `check_results` | 5 |
 
-**Traces are these rows.** A page shows each run step by step with time and cost. OpenTelemetry is one file that sends ids and numbers to Langfuse or any other service. AI SDK records questions and answers by default once that is switched on (read), so the file turns it off and a test looks for a hidden word in everything that leaves.
+**Traces are these rows.** A page shows each run step by step with time and cost. OpenTelemetry is one file that sends ids and numbers to Langfuse or any other service.
+
+**Traces as built:** the export is one file of our own without a package. AI SDK records questions and answers by default once its telemetry is on (read), so we don't switch it on at all and send our own rows as OTLP in JSON, with the names OpenTelemetry has for AI. A test looks for a hidden word in everything that leaves, also in the name of a tool, because a model can make one up. The clock sends an answer after it is over, so the trace of a crashed one arrives too. Ids come from our own, which makes sending twice harmless. The page leaves out the time in which an answer waited for a person: a yes that came the next morning would otherwise be the whole picture. **Tested against a small server of our own, not yet against Langfuse itself.**
 
 **Tests** need no key: a scripted model answers from a file, in unit tests and in the browser. Real models are tried on demand with `bun run eval`, and never decide a push.
 
 ## 13. Order of work
 
-**State, 24 December 2026.** Steps 1 and 2 stand: `templates/6-ai-chat`. Step 3 stands in `templates/7-ai-agents`: runs, tools, approvals, web pages, MCP connections and artifacts. So do steps 4 and 5: memory, skills, schedules, feedback, helpers and plans. Step 6 stands too: the sandbox, and the way from a sentence to a pull request. The public demos come with step 7. What building it changed in this plan:
+**State, 24 December 2026.** Steps 1 and 2 stand: `templates/6-ai-chat`. Step 3 stands in `templates/7-ai-agents`: runs, tools, approvals, web pages, MCP connections and artifacts. So do steps 4 and 5: memory, skills, schedules, feedback, helpers and plans. Step 6 stands too: the sandbox, and the way from a sentence to a pull request. Every answer has a page with its steps, times and costs. The public demos come with step 7. What building it changed in this plan:
 
 - What both templates have in common is in `shared/ai`. Their engines differ on purpose: a chat needs no leases and no approvals.
 - No `useChat`. The server already saves its own list of parts for reloads, and the browser reads the same list with 60 lines instead of 30 KB.

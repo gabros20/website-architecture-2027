@@ -23,6 +23,7 @@ Without a key the answers come from a script, and everything around them is real
 - **Dictate instead of typing.** The words land in the question box, where you can correct them. ElevenLabs, OpenAI or a Whisper server of your own writes them down, and the button only shows up when one is connected.
 - **Listen to an answer.** The voices of the device read it for free. With ElevenLabs or a speech server of your own it sounds better.
 - **It gets better from real mistakes.** People say what was wrong and what would have been right. `bun run cases --try` asks those questions again after you changed the instructions, and tells you whether the answers improved.
+- **You see what happens.** Send the steps, times, tokens and costs of every answer to Langfuse or any other service that speaks OpenTelemetry. What people say stays with you.
 - **Any provider.** Anthropic, OpenAI, everything on OpenRouter, or your own server. One file has the list and the prices.
 - **Safe to show.** What a model writes becomes elements, never HTML. A picture becomes a link, because its address could carry your words to a stranger.
 - Accounts, mails, English and Hungarian, light and dark, and the checks of `5-tanstack-start-fullstack`.

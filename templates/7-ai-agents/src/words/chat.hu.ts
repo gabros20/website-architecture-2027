@@ -27,6 +27,7 @@ export const chat: Words["chat"] = {
   addFile: "Fájl hozzáadása",
   reading: "Olvassuk…",
   leaveOut: (name) => `Mégsem kell: ${name}`,
+  details: "Lépések",
   readAloud: "Felolvasás",
   beQuiet: "Elég a felolvasásból",
   speak: "Diktálás",

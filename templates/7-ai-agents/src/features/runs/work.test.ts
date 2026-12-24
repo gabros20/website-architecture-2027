@@ -178,7 +178,9 @@ test("stop keeps what was said, pays for it, and the conversation goes on", asyn
 test("a provider that is down costs nothing, one that breaks off keeps the words", async () => {
   const thread = crypto.randomUUID();
   expect((await quiet(() => talk(thread, "One", model({ down: true })))).status).toBe("modelDown");
-  expect(await db.select().from(usage)).toEqual([]);
+  // It is free, but whoever looks for the reason finds it.
+  expect(await db.select().from(usage)).toMatchObject([{ failed: true, cost: 0, output: 0 }]);
+  await db.delete(usage);
   expect(await held()).toEqual([0]);
   seen = [];
   expect((await quiet(() => talk(thread, "Two", model({ say: "Half an", breaks: true })))).status).toBe("modelDown");

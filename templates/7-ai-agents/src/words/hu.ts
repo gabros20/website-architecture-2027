@@ -1,6 +1,7 @@
 import type { Words } from "./index.ts";
 import { account, links, signIn } from "./account.hu.ts";
 import { chat, usage } from "./chat.hu.ts";
+import { activity } from "./activity.hu.ts";
 import { artifacts } from "./artifacts.hu.ts";
 import { builds } from "./builds.hu.ts";
 import { connections } from "./connections.hu.ts";
@@ -23,6 +24,7 @@ export const hu: Words = {
   usage,
   files,
   feedback,
+  activity,
   artifacts,
   builds,
   connections,

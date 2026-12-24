@@ -6,6 +6,7 @@ import type { Problem } from "../../words/index.ts";
 import { namesOf } from "../files/store.server.ts";
 import { fileTools } from "../files/tools.server.ts";
 import { limitsOf } from "../usage/limits.ts";
+import { sendTrace, type Traced } from "../usage/trace.server.ts";
 import { answer, type Work } from "./answer.server.ts";
 import { instructions } from "./instructions.ts";
 import { lookBack, tidy } from "./notes.server.ts";
@@ -63,10 +64,14 @@ export async function talk(db: Db, userId: string, request: Request) {
 }
 
 /** The answer, then notes for the next question when the conversation gets long. Never fails: our log says what went wrong. */
-async function finish(work: Work) {
+async function finish(work: Work & { run: { createdAt: Date } }) {
   try {
     const { db, run, model, limits } = work;
-    if ((await answer(work)) === "done") await tidy(db, { ...run, about: run.id, model, limits });
+    const tools: Traced["tools"] = [];
+    const status = await answer({ ...work, onTool: (done) => tools.push(done) });
+    const endedAt = new Date();
+    if (status === "done") await tidy(db, { ...run, about: run.id, model, limits });
+    await sendTrace(db, { run: { ...run, status, endedAt }, tools });
   } catch (error) {
     console.error(error);
   }

@@ -33,6 +33,8 @@ export const operations = pgTable(
     /** Which turn of the run started it. */
     lease: integer(),
     createdAt: created,
+    startedAt: timestamp("started_at", { withTimezone: true, precision: 3 }),
+    endedAt: timestamp("ended_at", { withTimezone: true, precision: 3 }),
   },
   (t) => [primaryKey({ columns: [t.runId, t.callId] })],
 );

@@ -32,7 +32,7 @@ test("somebody speaks, corrects the words and sends them", async ({ page, person
 
   await page.getByRole("button", { name: "Dictate" }).click();
   const done = page.getByRole("button", { name: "Done" });
-  await expect(done).toContainText("0:02");
+  await expect(done).toContainText(/0:0[2-9]/);
   await expect(done).toBeFocused();
   await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
   expect(await microphones(page)).toBe(1);

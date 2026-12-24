@@ -13,7 +13,7 @@ A chat with a language model, on accounts and a database of your own. The server
 | `src/features/files/` | The files people add. `read.ts` reads them in the browser, `store.server.ts` searches. See Files |
 | `src/features/voice/` | Dictating a question and reading answers aloud. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/feedback/` | Was the answer right? `cases.server.ts` turns corrected answers into tests. See Feedback |
-| `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers |
+| `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers. `trace.server.ts` sends answers to a service for traces |
 | `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
 | `src/server/page.server.ts` | Reads a page of the internet as text, without menus and adverts |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
@@ -82,6 +82,14 @@ The browser records, `/api/voice` sends the recording to a service, and the word
 2. **A test never opens a real microphone.** `voice.spec.ts` gives the page a hum of its own.
 3. **Tell your visitors** in your privacy page which services hear them, look at their pictures and read answers aloud.
 4. **Reading aloud** needs no service: the voices of the device do it. `server/speak.server.ts` has the services that sound better, and `voice/pieces.ts` decides what is read. Code, steps and numbers of sources are not.
+
+## Traces
+
+The rows of `usage` say for each call of a model when it began, when its first word came, when it ended, what it read, wrote and cost, and whether it failed. With `OTEL_EXPORTER_OTLP_ENDPOINT` set, `usage/trace.server.ts` sends each answer to that service when it is over: Langfuse, Grafana, or any collector that takes OpenTelemetry as JSON.
+
+1. **Only numbers and ids leave.** What people ask, what tools find and what the model says stays in the database. So does the name of a tool that isn't in `chat.tools`, because a model can make one up. `trace.test.ts` looks for a hidden word in everything that is sent.
+2. **A new kind of call** outside of an answer gets a word in `Task` in `usage/tables.server.ts`.
+3. **Nothing waits for the service.** When it is away, our log says so, and that trace is lost.
 
 ## More
 

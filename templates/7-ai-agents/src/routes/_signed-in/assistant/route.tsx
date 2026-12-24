@@ -21,6 +21,7 @@ function Assistant() {
         <Link to="/assistant/plans">{words.team.plans.title}</Link>
         {builds && <Link to="/assistant/builds">{words.builds.title}</Link>}
         <Link to="/assistant/team">{words.team.title}</Link>
+        <Link to="/assistant/runs">{words.activity.title}</Link>
         <Link to="/assistant/connections">{words.connections.title}</Link>
       </nav>
       <Outlet />

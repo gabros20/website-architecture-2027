@@ -46,6 +46,8 @@ import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiChatIndexRouteImport } from './routes/api/chat/index'
 import { Route as ApiFilesIndexRouteImport } from './routes/api/files/index'
 import { Route as ApiFilesLookRouteImport } from './routes/api/files/look'
+import { Route as SignedInAssistantRunsIndexRouteImport } from './routes/_signed-in/assistant/runs/index'
+import { Route as SignedInAssistantRunsIdRouteImport } from './routes/_signed-in/assistant/runs/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -233,6 +235,17 @@ const ApiFilesLookRoute = ApiFilesLookRouteImport.update({
   path: '/api/files/look',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignedInAssistantRunsIndexRoute =
+  SignedInAssistantRunsIndexRouteImport.update({
+    id: '/runs/',
+    path: '/runs/',
+    getParentRoute: () => SignedInAssistantRouteRoute,
+  } as any)
+const SignedInAssistantRunsIdRoute = SignedInAssistantRunsIdRouteImport.update({
+  id: '/runs/$id',
+  path: '/runs/$id',
+  getParentRoute: () => SignedInAssistantRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -271,6 +284,8 @@ export interface FileRoutesByFullPath {
   '/files/': typeof SignedInFilesIndexRoute
   '/api/chat/': typeof ApiChatIndexRoute
   '/api/files/': typeof ApiFilesIndexRoute
+  '/assistant/runs/$id': typeof SignedInAssistantRunsIdRoute
+  '/assistant/runs/': typeof SignedInAssistantRunsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -307,6 +322,8 @@ export interface FileRoutesByTo {
   '/files': typeof SignedInFilesIndexRoute
   '/api/chat': typeof ApiChatIndexRoute
   '/api/files': typeof ApiFilesIndexRoute
+  '/assistant/runs/$id': typeof SignedInAssistantRunsIdRoute
+  '/assistant/runs': typeof SignedInAssistantRunsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -347,6 +364,8 @@ export interface FileRoutesById {
   '/_signed-in/files/': typeof SignedInFilesIndexRoute
   '/api/chat/': typeof ApiChatIndexRoute
   '/api/files/': typeof ApiFilesIndexRoute
+  '/_signed-in/assistant/runs/$id': typeof SignedInAssistantRunsIdRoute
+  '/_signed-in/assistant/runs/': typeof SignedInAssistantRunsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -387,6 +406,8 @@ export interface FileRouteTypes {
     | '/files/'
     | '/api/chat/'
     | '/api/files/'
+    | '/assistant/runs/$id'
+    | '/assistant/runs/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -423,6 +444,8 @@ export interface FileRouteTypes {
     | '/files'
     | '/api/chat'
     | '/api/files'
+    | '/assistant/runs/$id'
+    | '/assistant/runs'
   id:
     | '__root__'
     | '/'
@@ -462,6 +485,8 @@ export interface FileRouteTypes {
     | '/_signed-in/files/'
     | '/api/chat/'
     | '/api/files/'
+    | '/_signed-in/assistant/runs/$id'
+    | '/_signed-in/assistant/runs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -747,6 +772,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFilesLookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_signed-in/assistant/runs/': {
+      id: '/_signed-in/assistant/runs/'
+      path: '/runs'
+      fullPath: '/assistant/runs/'
+      preLoaderRoute: typeof SignedInAssistantRunsIndexRouteImport
+      parentRoute: typeof SignedInAssistantRouteRoute
+    }
+    '/_signed-in/assistant/runs/$id': {
+      id: '/_signed-in/assistant/runs/$id'
+      path: '/runs/$id'
+      fullPath: '/assistant/runs/$id'
+      preLoaderRoute: typeof SignedInAssistantRunsIdRouteImport
+      parentRoute: typeof SignedInAssistantRouteRoute
+    }
   }
 }
 
@@ -759,6 +798,8 @@ interface SignedInAssistantRouteRouteChildren {
   SignedInAssistantSkillsRoute: typeof SignedInAssistantSkillsRoute
   SignedInAssistantTeamRoute: typeof SignedInAssistantTeamRoute
   SignedInAssistantIndexRoute: typeof SignedInAssistantIndexRoute
+  SignedInAssistantRunsIdRoute: typeof SignedInAssistantRunsIdRoute
+  SignedInAssistantRunsIndexRoute: typeof SignedInAssistantRunsIndexRoute
 }
 
 const SignedInAssistantRouteRouteChildren: SignedInAssistantRouteRouteChildren =
@@ -771,6 +812,8 @@ const SignedInAssistantRouteRouteChildren: SignedInAssistantRouteRouteChildren =
     SignedInAssistantSkillsRoute: SignedInAssistantSkillsRoute,
     SignedInAssistantTeamRoute: SignedInAssistantTeamRoute,
     SignedInAssistantIndexRoute: SignedInAssistantIndexRoute,
+    SignedInAssistantRunsIdRoute: SignedInAssistantRunsIdRoute,
+    SignedInAssistantRunsIndexRoute: SignedInAssistantRunsIndexRoute,
   }
 
 const SignedInAssistantRouteRouteWithChildren =

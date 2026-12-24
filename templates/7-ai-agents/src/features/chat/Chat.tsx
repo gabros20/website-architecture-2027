@@ -1,4 +1,4 @@
-import { useRouter } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { memo, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useReady } from "../../lib/ready.ts";
 import { problem, useWords } from "../../words/index.ts";
@@ -214,6 +214,9 @@ const Answer = memo(({ turn: { id, parts, status }, opinion, speech, known, goOn
     <>
       {text && <Copy text={text} label={t.copy} done={t.copied} />}
       {text && <ReadAloud service={speech} />}
+      <Link className="button quiet small" to="/assistant/runs/$id" params={{ id }}>
+        {t.details}
+      </Link>
       {again && status !== "done" && status !== "waiting" && (
         <button type="button" className="button quiet small" onClick={again}>
           {t.tryAgain}

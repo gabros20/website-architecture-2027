@@ -78,6 +78,7 @@ export async function writeNotes(db: Db, sent: Sent, work: Work) {
     name: threadId,
     size: sent.size + tokensIn(question),
     about,
+    task: "notes",
     limits,
     signal,
   });

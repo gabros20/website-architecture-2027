@@ -28,6 +28,10 @@ const Env = z.object({
   VOICE_KEY: z.optional(z.string()),
   /** A model at MODEL_URL that sees pictures. */
   PICTURE_NAME: z.optional(z.string()),
+  /** Names that OpenTelemetry gave them. */
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.optional(z.url()),
+  OTEL_EXPORTER_OTLP_HEADERS: z.optional(z.string()),
+  OTEL_SERVICE_NAME: z.optional(z.string()),
   ELEVENLABS_VOICE: z.optional(z.string()),
   SPEECH_URL: z.optional(z.url()),
   SPEECH_NAME: z.optional(z.string()),

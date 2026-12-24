@@ -4,6 +4,7 @@ import { costOf, mostOf, tokensIn } from "../usage/cost.ts";
 import { limitsOf } from "../usage/limits.ts";
 import { pay } from "../usage/pay.server.ts";
 import type { Limit } from "../usage/store.server.ts";
+import type { Task } from "../usage/tables.server.ts";
 import { callModel } from "./call.server.ts";
 import type { Model } from "./model.ts";
 
@@ -18,13 +19,14 @@ interface Once extends Pick<Parameters<typeof streamText>[0], "instructions" | "
   size?: number;
   /** The run that pays for it. */
   about?: string;
+  task?: Task;
   limits?: Limit[];
   signal?: AbortSignal | undefined;
 }
 
 /** One question to a model outside of a conversation, paid like every other call. Half an answer counts as none. */
 export async function askOnce(db: Db, once: Once) {
-  const { userId, model, name, about, limits = limitsOf(userId), signal = AbortSignal.timeout(120_000) } = once;
+  const { userId, model, name, about, task, limits = limitsOf(userId), signal = AbortSignal.timeout(120_000) } = once;
   const { instructions, tools, messages } = once;
   const { size = tokensIn(JSON.stringify([instructions, messages])) } = once;
   const paid = await pay(
@@ -40,9 +42,16 @@ export async function askOnce(db: Db, once: Once) {
       const cost = made.cost ?? costOf(tokens, model.price);
       // Postgres takes no zero in a text.
       const text = made.text.replaceAll("\0", "").trim();
-      return { got: made.error ? undefined : text, cost, tokens, reported: made.cost !== undefined };
+      return {
+        got: made.error ? undefined : text,
+        cost,
+        tokens,
+        reported: made.cost !== undefined,
+        first: made.first,
+        failed: made.failed,
+      };
     },
-    { ...(about && { about }), limits },
+    { ...(about && { about }), ...(task && { task }), limits },
   );
   if (!paid.ok) return paid;
   return paid.got === undefined

@@ -26,6 +26,7 @@ export const chat = {
   addFile: "Add files",
   reading: "Reading…",
   leaveOut: (name: string) => `Leave out ${name}`,
+  details: "Steps",
   readAloud: "Read aloud",
   beQuiet: "Stop reading",
   speak: "Dictate",

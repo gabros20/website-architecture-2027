@@ -35,6 +35,7 @@ Without a key the answers come from a script, and everything around them is real
 - **Scans and pictures too.** A small model writes down what stands on a scanned page, and says what a picture shows. Nobody keeps the picture.
 - **Dictate instead of typing.** The words land in the question box, where you can correct them. ElevenLabs, OpenAI or a Whisper server of your own writes them down, and the button only shows up when one is connected.
 - **Listen to an answer.** The voices of the device read it for free. With ElevenLabs or a speech server of your own it sounds better.
+- **You see what it did.** Every answer has a page with its steps, how long each one took and what it cost, helpers included. Langfuse or any other service that speaks OpenTelemetry can get the numbers too. What people say stays with you.
 - **Any provider.** Anthropic, OpenAI, everything on OpenRouter, or your own server. One file has the list and the prices.
 - **Safe to show.** What a model writes becomes elements, never HTML. A picture becomes a link, because its address could carry your words to a stranger.
 - Accounts, mails, English and Hungarian, light and dark, and the checks of `5-tanstack-start-fullstack`.

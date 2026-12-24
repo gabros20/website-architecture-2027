@@ -44,7 +44,7 @@ export async function claim(db: Db, id: string): Promise<Run | undefined> {
     // The first piece of the new turn has everything so far.
     if (run.lease > 1) await tx.delete(pieces).where(eq(pieces.runId, id));
     if (run.crashes <= CRASHES) return run;
-    await tx.update(runs).set({ status: "interrupted", until: null }).where(eq(runs.id, id));
+    await tx.update(runs).set({ status: "interrupted", until: null, endedAt: new Date() }).where(eq(runs.id, id));
     return undefined;
   });
 }
@@ -141,7 +141,8 @@ export async function takeWords(tx: Db, run: Run) {
 async function close(tx: Db, run: Run, status: Status, until?: string) {
   const end: Part = { type: "end", status, ...(until && { until }) };
   await tx.insert(pieces).values({ runId: run.id, seq: (run.lease + 1) * PIECES - 1, parts: [end] });
-  await tx.update(runs).set({ status, until: null }).where(eq(runs.id, run.id));
+  const endedAt = status === "waiting" || status === "away" ? null : new Date();
+  await tx.update(runs).set({ status, until: null, endedAt }).where(eq(runs.id, run.id));
 }
 
 /** Ends a run. Not when the person has just written something more: then it says what, and the run goes on. */
@@ -211,7 +212,7 @@ export async function answerCall(tx: Db, runId: string, key: string, { text, see
   const [run] = await tx.select().from(runs).where(eq(runs.id, runId)).for("update");
   const [op] = await tx
     .update(operations)
-    .set({ status: "done", result: text })
+    .set({ status: "done", result: text, endedAt: new Date() })
     .where(
       and(
         eq(operations.runId, runId),
@@ -283,7 +284,7 @@ export const say = (db: Db, userId: string, run: string, text: string) =>
 export async function giveUp(tx: Db, threadId: string, waits: Status[] = ["waiting", "away"]) {
   const ended = await tx
     .update(runs)
-    .set({ status: "stopped", until: null })
+    .set({ status: "stopped", until: null, endedAt: new Date() })
     .where(and(eq(runs.threadId, threadId), inArray(runs.status, waits)))
     .returning({ id: runs.id });
   for (const { id } of ended)

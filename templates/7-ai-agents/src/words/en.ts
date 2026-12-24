@@ -2,6 +2,7 @@
 // The words of the front page are in home.en.ts, of signing in and the account in account.en.ts.
 import { account, links, signIn } from "./account.en.ts";
 import { chat, usage } from "./chat.en.ts";
+import { activity } from "./activity.en.ts";
 import { artifacts } from "./artifacts.en.ts";
 import { builds } from "./builds.en.ts";
 import { connections } from "./connections.en.ts";
@@ -24,6 +25,7 @@ export const en = {
   usage,
   files,
   feedback,
+  activity,
   artifacts,
   builds,
   connections,

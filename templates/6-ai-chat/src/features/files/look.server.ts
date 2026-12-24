@@ -40,6 +40,7 @@ export async function look(db: Db, userId: string, request: Request, model: Mode
     userId,
     model,
     name: "look",
+    task: "picture",
     size: PICTURE,
   });
   if (!made.ok) return made.why === "limit" ? problem("limit", 429) : problem("pictureDown", 502);

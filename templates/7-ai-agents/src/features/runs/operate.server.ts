@@ -105,7 +105,9 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
 /** Runs one call: first "it is running", then the tool, then what came out. */
 async function perform({ db, run, tools, tell, signal }: Work, op: Operation) {
   const row = and(eq(operations.runId, run.id), eq(operations.callId, op.callId));
-  await mine(db, run, (tx) => tx.update(operations).set({ status: "running", lease: run.lease }).where(row));
+  await mine(db, run, (tx) =>
+    tx.update(operations).set({ status: "running", lease: run.lease, startedAt: new Date() }).where(row),
+  );
   const asker = { db, userId: run.userId, threadId: run.threadId, key: `${run.id}:${op.callId}`, signal };
   const { ok, text, later } = await use(tools, op.tool, op.input, asker);
   if (later) {
@@ -116,7 +118,7 @@ async function perform({ db, run, tools, tell, signal }: Work, op: Operation) {
   const [done] = await mine(db, run, (tx) =>
     tx
       .update(operations)
-      .set({ status: ok ? "done" : "failed", result: text })
+      .set({ status: ok ? "done" : "failed", result: text, endedAt: new Date() })
       .where(row)
       .returning(),
   );

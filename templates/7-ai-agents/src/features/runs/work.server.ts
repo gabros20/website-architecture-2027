@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
+import { bill } from "../chat/bill.server.ts";
 import { openCalls } from "../chat/calls.ts";
 import { callModel } from "../chat/call.server.ts";
 import type { Model } from "../chat/model.ts";
@@ -10,8 +11,8 @@ import { readEntries } from "../chat/store.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import type { Tool } from "../chat/tool.server.ts";
 import { resultPart, toTurns } from "../chat/view.ts";
-import { costOf, mostOf, tokensIn } from "../usage/cost.ts";
-import { hold, record, settle, type Limit } from "../usage/store.server.ts";
+import { mostOf } from "../usage/cost.ts";
+import { hold, type Limit } from "../usage/store.server.ts";
 import type { Given } from "./begin.server.ts";
 import { operate } from "./operate.server.ts";
 import {
@@ -193,12 +194,7 @@ async function steps(
     // The answer, its cost and the end of the hold are one change: never one without the others. What was paid for is
     // counted even when another server has the run by now, and the answer comes too late to be written down.
     const written = await db.transaction(async (tx) => {
-      const tokens = call.tokens ?? { fresh: size, cached: 0, written: 0, output: tokensIn(call.text) };
-      const cost = call.reached ? (call.cost ?? costOf(tokens, model.price)) : 0;
-      await settle(tx, held.id, cost);
-      const reported = call.cost !== undefined;
-      if (call.reached)
-        await record(tx, { userId: run.userId, about: run.id, model: model.id, ...tokens, cost, reported });
+      await bill(tx, held.id, call, { userId: run.userId, about: run.id, model, size });
       if (!(await isMine(tx, run))) return false;
       await stepped(tx, run, call.messages);
       return true;

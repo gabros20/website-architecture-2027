@@ -1,6 +1,8 @@
 import type { Db } from "../../server/db.server.ts";
-import { costOf, mostOf, tokensIn } from "../usage/cost.ts";
-import { hold, record, settle, type Limit } from "../usage/store.server.ts";
+import { mostOf } from "../usage/cost.ts";
+import { hold, type Limit } from "../usage/store.server.ts";
+import type { Traced } from "../usage/trace.server.ts";
+import { bill } from "./bill.server.ts";
 import { callModel } from "./call.server.ts";
 import { openCalls, resultOf } from "./calls.ts";
 import type { Model } from "./model.ts";
@@ -24,6 +26,8 @@ export interface Work {
   limits: Limit[];
   /** Hears every part at once. */
   onPart?: (part: Part) => void;
+  /** Hears when a tool is done, and how long it took. */
+  onTool?: (tool: Traced["tools"][number]) => void;
 }
 
 /**
@@ -70,7 +74,7 @@ async function steps(
   tell: (part: Part) => void,
   signal: AbortSignal,
 ): Promise<{ status: Status; until?: string }> {
-  const { db, run, model, tools = {}, limits } = work;
+  const { db, run, model, tools = {}, limits, onTool } = work;
   const now = await shown(tools);
   await db.transaction((tx) => renew(tx, run, model.id, now));
   for (let step = 1; step <= STEPS; step++) {
@@ -93,18 +97,7 @@ async function steps(
     // The answer, its cost and the end of the hold are one change: never one without the others. What was paid for is
     // counted even when the answer comes too late to be written down.
     const written = await db.transaction(async (tx) => {
-      const tokens = call.tokens ?? { fresh: size, cached: 0, written: 0, output: tokensIn(call.text) };
-      const cost = call.reached ? (call.cost ?? costOf(tokens, model.price)) : 0;
-      await settle(tx, held.id, cost);
-      if (call.reached)
-        await record(tx, {
-          userId: run.userId,
-          about: run.id,
-          model: model.id,
-          ...tokens,
-          cost,
-          reported: call.cost !== undefined,
-        });
+      await bill(tx, held.id, call, { userId: run.userId, about: run.id, model, size });
       return appendTo(tx, run, call.messages);
     });
     if (call.error) throw call.error;
@@ -115,7 +108,9 @@ async function steps(
     const asker = { db, userId: run.userId, threadId: run.threadId, signal };
     const results = await Promise.all(
       open.map(async (wanted) => {
+        const startedAt = new Date();
         const { ok, text } = await use(tools, wanted.toolName, wanted.input, asker);
+        onTool?.({ id: wanted.toolCallId, name: wanted.toolName, startedAt, endedAt: new Date(), failed: !ok });
         tell({ type: "result", id: wanted.toolCallId, ok, ...sourcesIn(ok, text) });
         return resultOf(wanted, ok, text);
       }),

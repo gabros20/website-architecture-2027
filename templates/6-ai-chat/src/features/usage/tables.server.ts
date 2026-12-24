@@ -8,6 +8,9 @@ const owner = text("user_id")
   .notNull()
   .references(() => user.id, { onDelete: "cascade" });
 
+/** What a call was for, next to answering. */
+export type Task = "notes" | "review" | "picture";
+
 /** One row for each call of a model. Nothing here is ever changed: a correction is a new row. */
 export const usage = pgTable(
   "usage",
@@ -24,6 +27,14 @@ export const usage = pgTable(
     cost: money(),
     /** The provider said what it cost. Otherwise it comes from the price list. */
     reported: boolean().notNull(),
+    /** Empty for a step of an answer. */
+    task: text().$type<Task>(),
+    startedAt: timestamp("started_at", { withTimezone: true, precision: 3 }),
+    /** Milliseconds until its first word. */
+    first: integer(),
+    /** Nobody answered, or the answer broke off. */
+    failed: boolean().default(false).notNull(),
+    /** This is also when it ended. */
     createdAt: created,
   },
   (t) => [index().on(t.userId, t.createdAt), index().on(t.about)],

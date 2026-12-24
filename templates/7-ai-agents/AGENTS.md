@@ -29,7 +29,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/server/seal.server.ts` | Locks keys and logins before they go into the database |
 | `src/features/voice/` | Dictating a question and reading answers aloud. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/feedback/` | Was the answer right? `cases.server.ts` turns corrected answers into tests. See Feedback |
-| `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers |
+| `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers. `trace.server.ts` sends answers to a service for traces |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
 | `src/lib/brand.ts` | The name of the product |
 | `src/words/` | Every sentence a visitor reads, one file per language. `home.*.ts` is the front page. See Languages |
@@ -217,6 +217,16 @@ The browser records, `/api/voice` sends the recording to a service, and the word
 2. **A test never opens a real microphone.** `voice.spec.ts` gives the page a hum of its own.
 3. **Tell your visitors** in your privacy page which services hear them, look at their pictures and read answers aloud.
 4. **Reading aloud** needs no service: the voices of the device do it. `server/speak.server.ts` has the services that sound better, and `voice/pieces.ts` decides what is read. Code, steps and numbers of sources are not.
+
+## Traces
+
+The rows of `usage` say for each call of a model when it began, when its first word came, when it ended, what it read, wrote and cost, and whether it failed. The rows of `operations` say it for each tool. `/assistant/runs` shows both, step by step, and leaves out the time in which nothing happened. `runs/trace.server.ts` reads them, `runs/trace.ts` places them on one line of time.
+
+With `OTEL_EXPORTER_OTLP_ENDPOINT` set, the clock also sends each answer to that service a minute after it is over: Langfuse, Grafana, or any collector that takes OpenTelemetry as JSON. What a helper did stands below the call that sent it.
+
+1. **Only numbers and ids leave.** What people ask, what tools find and what the model says stays in the database. So does the name of a tool that isn't in `chat.tools`, because a model can make one up. `trace.test.ts` looks for a hidden word in everything that is sent.
+2. **A new kind of call** outside of an answer gets a word in `Task` in `usage/tables.server.ts` and in `tasks` of `activity.en.ts` and `activity.hu.ts`.
+3. **Nothing waits for the service.** When it is away, the clock tries again every minute for an hour. On Vercel that needs a cron that runs more often than once an hour.
 
 ## More
 

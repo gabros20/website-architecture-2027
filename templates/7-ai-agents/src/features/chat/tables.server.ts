@@ -94,9 +94,14 @@ export const runs = pgTable(
     /** Calls of the model so far. */
     steps: integer().default(0).notNull(),
     createdAt: created,
+    /** Empty while it works or waits. */
+    endedAt: timestamp("ended_at", { withTimezone: true, precision: 3 }),
+    /** A service for traces has it, see runs/trace.server.ts. */
+    traced: boolean().default(false).notNull(),
   },
   (t) => [
-    index().on(t.userId),
+    index().on(t.userId, t.createdAt),
+    index().on(t.endedAt),
     index("runs_to_do")
       .on(t.until)
       .where(sql`${t.status} = 'working'`),

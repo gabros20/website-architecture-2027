@@ -17,6 +17,7 @@ import { limitsOf } from "../usage/limits.ts";
 import { begin } from "./begin.server.ts";
 import { toDo, type Run } from "./store.server.ts";
 import { endings, toolsOf } from "./tools.server.ts";
+import { sendTraces } from "./trace.server.ts";
 import { work } from "./work.server.ts";
 
 /** Vercel ends a function after five minutes. So it gives a run back before that and asks for the next function. */
@@ -113,10 +114,11 @@ export async function answerClock(request: Request, db: () => Promise<Db>, secre
   await advanceAll(open);
   const working = await pickUp(open);
   const watched = z.uuid().safeParse(new URL(request.url).searchParams.get("watch"));
+  const traces = sendTraces(open).catch((error: unknown) => console.error(error));
   // The sandbox can be slow, and the clock doesn't wait for it.
   const looking = (watched.success ? watch(open, watched.data) : lookAll(open, endings))
     .then(() => moveOn(open))
     .catch((error: unknown) => console.error(error));
-  keepAlive(request, Promise.all([...working, looking]));
+  keepAlive(request, Promise.all([...working, looking, traces]));
   return Response.json({ working: working.length });
 }
