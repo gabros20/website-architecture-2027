@@ -13,6 +13,8 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/features/runs/` | The work: `work.server.ts` goes from step to step, `operate.server.ts` runs tools, `policy.ts` decides which ones ask first, `store.server.ts` has the queries. See Runs |
 | `src/features/runs/tools.server.ts` | Everything the assistant can do. See Tools |
 | `src/features/files/` | The files people add. `read.ts` reads them in the browser, `store.server.ts` searches. See Files |
+| `src/features/web/` | Reading pages of the internet |
+| `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
 | `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
@@ -72,7 +74,8 @@ Test it with `scripted()` from `server/scripted.server.ts`: a model that says wh
 1. **A tool takes the person from `asker`, never from its input.** The model can be talked into writing any id. Its errors go to the log, and the model only hears that it failed.
 2. **Say what comes back:** `gives: ["strangers"]` for text that somebody else could have written, `["private"]` for what only this person may see. **Say `sends: true`** when something leaves for the outside, and an address on the internet counts. Once a conversation has read both kinds, everything that sends asks first, also when the person said "don't ask again". This is what protects against instructions hidden in a page. Do not weaken it for convenience.
 3. **Give `asker.key` to the other service as its idempotency key.** Only then may the tool be `repeatable`.
-4. **A yes belongs to one exact call.** The person sees every field as our code wrote it down. Never show the model's own summary there.
+4. **An address from a person or a model is opened with `outside()`, never with `fetch`.** It refuses your own network and the secrets of a cloud, checks every redirect, and connects to the address it checked. Hand it to libraries that fetch by themselves, or switch that off.
+5. **A yes belongs to one exact call.** The person sees every field as our code wrote it down. Never show the model's own summary there.
 
 ## Files
 

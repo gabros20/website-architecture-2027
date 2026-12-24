@@ -6,6 +6,9 @@ import type { Turn } from "./view.ts";
 /** How often a lost connection is tried again before the page says so. */
 const TRIES = 6;
 
+/** Something else instead of a yes or no: what waited for it is over. */
+const over = (turn: Turn): Turn => (turn.status === "waiting" ? { ...turn, status: "stopped" } : turn);
+
 /**
  * The turns of a conversation, and a way to ask. One that is still being answered continues by itself: after a reload,
  * a lost connection, or on another device.
@@ -77,8 +80,6 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
   const send = async (text: string, model?: string, files: { id: string; name: string }[] = []) => {
     const id = crypto.randomUUID();
     setFailed(null);
-    // Something else instead of a yes or no: what waited for it is over.
-    const over = (turn: Turn): Turn => (turn.status === "waiting" ? { ...turn, status: "stopped" } : turn);
     setTurns((all) => [
       ...all.map(over),
       { id, question: text, files: files.map((f) => f.name), parts: [], status: "working" },

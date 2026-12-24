@@ -5,7 +5,7 @@ import { asked, type Added } from "./added.ts";
 import { closeCalls } from "./calls.ts";
 import type { Part } from "./part.ts";
 import { giveUp, readOperations } from "../runs/store.server.ts";
-import { toTurns } from "./view.ts";
+import { textOf, toTurns } from "./view.ts";
 import { entries, pieces, runs, threads } from "./tables.server.ts";
 
 /** Adds messages to the end of a conversation. The only way to write into it. */
@@ -26,6 +26,12 @@ export const readEntries = (db: Db, threadId: string, from = 0) =>
     .from(entries)
     .where(and(eq(entries.threadId, threadId), gte(entries.seq, from)))
     .orderBy(asc(entries.seq));
+
+/** What the person wrote in a conversation. Not the files that came with it. */
+export const wordsOf = async (db: Db, threadId: string) =>
+  (await readEntries(db, threadId))
+    .flatMap(({ message }) => (message.role === "user" ? [textOf(message)] : []))
+    .join("\n");
 
 export const listThreads = (db: Db, userId: string) =>
   db

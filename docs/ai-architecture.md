@@ -252,6 +252,9 @@ Read and compared on 24 December 2026.
 - pgvector can only be created by an administrator (tested). Our compose file does it during setup, because the app's own role isn't one.
 - Streaming through Caddy with compression arrives word by word (tested).
 - Killed with `kill -9` in the middle of an answer, the built server is replaced by the next one, which finishes the answer by itself after 32 seconds (tested on the same database).
+- Our own address lookup is honoured by `node:https` in Bun and Node, but only with a new connection for each request, and never for an address written as numbers. The guarded fetch does and tests both. `ipaddr.js` isn't needed, `BlockList` of Node knows the ranges.
+- Defuddle calls other services by itself for some sites. We switch that off.
+- A poisoned page, with a model that obeys it: nothing leaves without a question, in the same answer or a later one (tested with the real tools).
 - Bun closes a connection that is quiet for ten seconds, so a stream needs a sign of life more often than that (tested).
 - An answer goes on after its visitor has left, on Vercel too: our build hands the work to `waitUntil` (tested with a stand-in for Vercel).
 

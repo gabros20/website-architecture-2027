@@ -48,7 +48,13 @@ export const chat: Words["chat"] = {
   more: "Szólj közbe",
   fields: { subject: "Tárgy", text: "Szöveg", url: "Cím" },
   place: (title, page) => `${title}, ${page}. oldal`,
-  tools: { list_files: "Fájlok", search_files: "Keresés", read_file: "Olvasás", mail_me: "E-mail neked" },
+  tools: {
+    list_files: "Fájlok",
+    search_files: "Keresés",
+    read_file: "Olvasás",
+    mail_me: "E-mail neked",
+    open_page: "Weboldal",
+  },
 };
 
 export const usage: Words["usage"] = {

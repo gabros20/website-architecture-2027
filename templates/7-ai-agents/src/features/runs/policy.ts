@@ -5,8 +5,8 @@ export interface Traits {
   risk?: Risk;
   /** What comes back: words that strangers could have written, or what only this person may see. */
   gives?: readonly ("strangers" | "private")[];
-  /** Something leaves for the outside: a mail, or an address with words in it. */
-  sends?: boolean;
+  /** Something leaves for the outside. */
+  sends?: boolean | undefined;
   /** Running it twice does no harm, so it may run again after a crash. Tools that only read always may. */
   repeatable?: boolean;
 }
@@ -17,7 +17,7 @@ export interface Seen {
   private: boolean;
 }
 
-export const mayRepeat = ({ risk, repeatable }: Traits) => repeatable ?? risk === "read";
+export const mayRepeat = ({ risk, repeatable }: Pick<Traits, "risk" | "repeatable">) => repeatable ?? risk === "read";
 
 /**
  * Whether a tool runs, needs a person, or never runs. `always` is a rule of the person: "don't ask me about this tool".
@@ -34,7 +34,7 @@ export function policy(tool: Traits, seen: Seen, always = false): "run" | "ask" 
 }
 
 /** What the conversation has read after these tools ran. */
-export const seenAfter = (seen: Seen, tools: Traits[]): Seen => ({
+export const seenAfter = (seen: Seen, tools: Pick<Traits, "gives">[]): Seen => ({
   strangers: seen.strangers || tools.some((t) => t.gives?.includes("strangers")),
   private: seen.private || tools.some((t) => t.gives?.includes("private")),
 });

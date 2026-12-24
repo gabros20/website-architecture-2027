@@ -47,10 +47,13 @@ export const chat = {
   more: "Say something in between",
   fields: { subject: "Subject", text: "Text", url: "Address" } as Record<string, string>,
   place: (title: string, page: number) => `${title}, page ${page}`,
-  tools: { list_files: "Files", search_files: "Search", read_file: "Read", mail_me: "Email to you" } as Record<
-    string,
-    string
-  >,
+  tools: {
+    list_files: "Files",
+    search_files: "Search",
+    read_file: "Read",
+    mail_me: "Email to you",
+    open_page: "Web page",
+  } as Record<string, string>,
 };
 
 export const usage = {

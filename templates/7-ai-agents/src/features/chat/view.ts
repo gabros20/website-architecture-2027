@@ -66,5 +66,5 @@ export function toTurns(
   });
 }
 
-const textOf = ({ content }: ModelMessage) =>
+export const textOf = ({ content }: ModelMessage) =>
   typeof content === "string" ? content : content[0]?.type === "text" ? content[0].text : "";

@@ -3,7 +3,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { resultOf } from "../chat/calls.ts";
 import type { Part } from "../chat/part.ts";
-import { append } from "../chat/store.server.ts";
+import { append, wordsOf } from "../chat/store.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import { check, use, type Tool } from "../chat/tool.server.ts";
 import { askPart, resultPart } from "../chat/view.ts";
@@ -67,10 +67,12 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
       );
       await tx.update(threads).set(seen).where(eq(threads.id, run.threadId));
       const always = await rulesOf(tx, run.userId);
+      const said = await wordsOf(tx, run.threadId);
       const start = Date.now();
       await tx.insert(operations).values(
-        checked.map(({ call, tool, problem }, i) => {
-          const may = tool && policy(tool, seen, always.has(call.toolName));
+        checked.map(({ call, tool, input, problem }, i) => {
+          const sends = typeof tool?.sends === "function" ? tool.sends(input, said) : tool?.sends;
+          const may = tool && policy({ ...tool, sends }, seen, always.has(call.toolName));
           const how =
             may === "run"
               ? { status: "ready" as const }

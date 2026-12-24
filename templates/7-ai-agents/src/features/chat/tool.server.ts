@@ -13,10 +13,13 @@ export interface Asker {
   signal: AbortSignal;
 }
 
-export interface Tool<Input extends z.ZodMiniType = z.ZodMiniType> extends Traits {
+export interface Tool<Input extends z.ZodMiniType = z.ZodMiniType> extends Omit<Traits, "sends"> {
   /** Tells the model when to use it, and what comes back. */
   about: string;
   input: Input;
+  /** Something leaves for the outside: a mail, or an address with words in it. A function may look at the input, and at
+   * what the person wrote. */
+  sends?: boolean | ((input: z.output<Input>, said: string) => boolean);
   run: (input: z.output<Input>, asker: Asker) => Promise<unknown>;
 }
 

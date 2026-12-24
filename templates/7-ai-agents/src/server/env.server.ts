@@ -24,6 +24,7 @@ const Env = z.object({
   VOICE_URL: z.optional(z.url()),
   VOICE_NAME: z.optional(z.string()),
   VOICE_KEY: z.optional(z.string()),
+  INSIDE_HOSTS: z.optional(z.string()),
   CRON_SECRET: z.optional(z.string().check(z.minLength(16))),
   DATABASE_CONNECTIONS: z.optional(z.coerce.number().check(z.multipleOf(1), z.gte(1))),
 });
