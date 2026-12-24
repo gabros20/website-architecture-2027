@@ -1,0 +1,29 @@
+# AI chat
+
+Stone 6 of the [template collection](../../README.md). A chat with a language model, on your own accounts, your own database and your own limits. **Still being built:** files with search and voice input come next.
+
+```bash
+bun install
+bunx playwright install chromium   # once, for the browser tests
+bun run dev                        # http://localhost:4407, with its own database. No Docker, no key
+```
+
+Without a key the answers come from a script, and everything around them is real. Put `ANTHROPIC_KEY`, `OPENAI_KEY` or `OPENROUTER_KEY` into `.env` for a real model, or `MODEL_URL` and `MODEL_NAME` for one on your own machine (Ollama, vLLM, LM Studio).
+
+**Good for** an assistant for your customers or your team, a tutor, a help desk.
+**Not for** one question with one answer inside another product: the `recipes` skill of `5-tanstack-start-fullstack` has that in one file.
+
+## What is inside
+
+- **Answers that survive.** They are saved while they are made. Reload the page, lose the connection or open another device, and the same answer goes on.
+- **Conversations that stay cheap.** Providers charge about a twentieth for a beginning they have already read. Every request here begins with exactly the bytes of the one before, and a test holds that.
+- **Limits that hold.** Money is put aside before each call and settled after it, for five hours, for a week, and for the whole site in a day. Fifty questions at once can't get past.
+- **Any provider.** Anthropic, OpenAI, everything on OpenRouter, or your own server. One file has the list and the prices.
+- **Safe to show.** What a model writes becomes elements, never HTML. A picture becomes a link, because its address could carry your words to a stranger.
+- Accounts, mails, English and Hungarian, light and dark, and the checks of `5-tanstack-start-fullstack`.
+
+## Put it online
+
+Copy `.env.example` and fill it in. Then Vercel, or your own server with Postgres, HTTPS and daily backups from one file ([deploy/VPS.md](deploy/VPS.md)).
+
+`AGENTS.md` has the folder map, the rules and the commands.

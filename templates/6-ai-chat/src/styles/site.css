@@ -1,0 +1,157 @@
+/* What only this site has. Everything general is in kit.css. */
+.lead {
+  font-size: var(--step-1);
+}
+.narrow > form {
+  max-width: 26rem;
+  margin-inline: auto;
+}
+.narrow h1 {
+  font-size: var(--step-2);
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-6);
+}
+.facts dt {
+  color: var(--color-text-muted);
+}
+.facts dd {
+  margin: 0;
+}
+/* A long word must never widen the page. It breaks only when it has no other room. */
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}
+/* The conversations */
+.chats {
+  display: grid;
+  gap: var(--space-8);
+  padding-block: var(--space-6);
+}
+.threads summary {
+  font-weight: 550;
+  cursor: pointer;
+}
+.threads nav {
+  --gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+.threads nav a:not(.button) {
+  overflow: hidden;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.threads nav a[aria-current="page"]:not(.button) {
+  background: var(--color-surface-sunken);
+}
+.options {
+  justify-content: end;
+}
+.chat {
+  display: grid;
+  gap: var(--space-8);
+  max-width: var(--measure-text);
+}
+.turns {
+  display: grid;
+  gap: var(--space-12);
+}
+.question {
+  justify-self: end;
+  max-width: 85%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+  white-space: pre-wrap;
+}
+.answer {
+  min-width: 0;
+}
+.answer :is(ul, ol) {
+  padding-inline-start: var(--space-6);
+}
+.answer blockquote {
+  padding-inline-start: var(--space-4);
+  border-inline-start: 3px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+}
+.code {
+  display: grid;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+.code pre {
+  overflow-x: auto;
+  padding: var(--space-4) var(--space-4) 0;
+}
+.code .button {
+  justify-self: end;
+}
+.answer .button.quiet {
+  margin-inline-start: calc(-1 * var(--space-4));
+}
+.pending {
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+.ask {
+  --gap: var(--space-2);
+  position: sticky;
+  bottom: 0;
+  padding-block: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+}
+.ask textarea {
+  field-sizing: content;
+  max-height: 40vh;
+  resize: vertical;
+}
+.ask select {
+  width: auto;
+}
+@media (min-width: 60rem) {
+  .chats {
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+  .threads {
+    position: sticky;
+    top: var(--space-6);
+    align-self: start;
+    max-height: calc(100vh - 2 * var(--space-6));
+    overflow-y: auto;
+  }
+  /* There is room, so the list is always open. Browsers from before 2025 keep it as a fold-out. */
+  .threads::details-content {
+    block-size: auto;
+    content-visibility: visible;
+  }
+  @supports selector(::details-content) {
+    .threads summary {
+      list-style: none;
+      pointer-events: none;
+    }
+    .threads summary::-webkit-details-marker {
+      display: none;
+    }
+  }
+}
+/* The usage page */
+.limits {
+  padding: 0;
+  list-style: none;
+}
+.limits h2 {
+  font-size: var(--step-1);
+}
+.limits meter {
+  display: block;
+  width: 100%;
+  margin-block-end: var(--space-2);
+}

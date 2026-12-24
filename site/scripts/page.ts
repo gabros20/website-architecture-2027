@@ -7,9 +7,12 @@ import { hu } from "../words/hu.ts";
 
 const root = join(import.meta.dirname, "../..");
 const json = (path: string) => Bun.file(join(root, path)).json();
-const [{ templates }, { demos, measured }, single, vite, islands, next] = await Promise.all(
+const [catalog, { demos, measured }, single, vite, islands, next] = await Promise.all(
   ["templates.json", "site/demos.json", ...["single-html", "vite-react", "nextjs-islands", "nextjs-fullstack"].map((b) => `bench/${b}/results.json`)].map(json),
 );
+
+/** One that is still being built has no demo yet. */
+const templates = catalog.templates.filter((t: any) => t.status === "ready");
 
 /** What this page adds to templates.json: the short address and the name in a start command. */
 const OWN: Record<string, { go: string; start: string }> = {

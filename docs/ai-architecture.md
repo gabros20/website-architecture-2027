@@ -233,6 +233,14 @@ No memory product by default. In independent tests the full conversation beats f
 
 ## 13. Order of work
 
+**State, 24 December 2026.** Step 1 stands, and so does the chat of step 2: `templates/6-ai-chat`. Files with search, voice input and the demo are next. What building it changed in this plan:
+
+- The engine is in the template's own `features/chat` and `features/usage`. It moves to `shared/` when `7-ai-agents` needs the same files, not before.
+- No `useChat`. The server already saves its own list of parts for reloads, and the browser reads the same list with 60 lines instead of 30 KB.
+- A conversation gets its address before the first question, so sending never changes the page.
+- Our install rule refuses packages younger than three days. AI SDK is therefore at 7.1.16.
+- Two holes in the sketch, both now with a test: a tool call left open by a crash made the conversation unusable, and a server that was only paused could write into a conversation that had gone on without it.
+
 Each step ends tested, committed and pushed. A step that fails its proof changes this document.
 
 | | Build | Proof |

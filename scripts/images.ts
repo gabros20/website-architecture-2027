@@ -1,5 +1,6 @@
 // bun run images [template …]: builds the container image of each template that has one, one after the other.
-// The gate has no Docker, so run this before a release and after a change in shared/deploy, a Dockerfile or a lockfile.
+// Tests that need many things at the same moment (race.test.ts) run here too, on a real Postgres: the one inside the
+// other tests does one thing at a time. The gate has no Docker, so run this before a release and after a change in shared/deploy, a Dockerfile or a lockfile.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { $ } from "bun";
@@ -19,5 +20,25 @@ for (const { id } of catalog.templates) {
   else console.error(`${build.stderr.toString()}✖ ${id} ${time}`);
   failed ||= build.exitCode !== 0;
   await $`docker image rm ${tag}`.quiet().nothrow();
+}
+
+for (const { id } of catalog.templates) {
+  const folder = join(root, "templates", id);
+  if (wanted.length && !wanted.includes(id)) continue;
+  if (![...new Bun.Glob("src/**/race.test.ts").scanSync(folder)].length) continue;
+  const name = `web-templates-race-${process.pid}`;
+  await $`docker run -d --rm --name ${name} -e POSTGRES_PASSWORD=test -p 127.0.0.1::5432 postgres:17-alpine`.quiet();
+  try {
+    const port = (await $`docker port ${name} 5432`.text()).trim().split(":").at(-1);
+    // Asked over the network: during its very first start Postgres answers only inside the container.
+    for (let i = 0; i < 60 && (await $`docker exec ${name} pg_isready -h 127.0.0.1 -U postgres`.quiet().nothrow()).exitCode; i++) await Bun.sleep(250);
+    const url = `postgres://postgres:test@127.0.0.1:${port}/postgres`;
+    const race = await $`bun test race.test --timeout 60000`.cwd(folder).env({ ...process.env, RACE_URL: url }).quiet().nothrow();
+    if (race.exitCode === 0) console.log(`✔ ${id} race`);
+    else console.error(`${race.stderr.toString()}✖ ${id} race`);
+    failed ||= race.exitCode !== 0;
+  } finally {
+    await $`docker stop ${name}`.quiet().nothrow();
+  }
 }
 if (failed) process.exit(1);

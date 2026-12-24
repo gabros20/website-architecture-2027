@@ -226,12 +226,14 @@
       "shared": [
         "ready",
         "core",
-        "server",
+        "weigh",
+        "machines",
         "site",
         "e2e",
         "explain",
         "highlight",
         "highlight-react",
+        "accounts",
         "fullstack"
       ],
       "accent": {
@@ -270,17 +272,42 @@
       "shared": [
         "ready",
         "core",
-        "server",
+        "weigh",
+        "machines",
         "site",
         "e2e",
         "explain",
         "highlight",
         "highlight-react",
+        "accounts",
         "fullstack"
       ],
       "accent": {
         "light": ["#8a4b00", "#f8e8d4", "#ffffff"],
         "dark": ["#f2ae5e", "#3a240e", "#1c0f02"]
+      }
+    },
+    {
+      "id": "6-ai-chat",
+      "stone": 6,
+      "name": "AI chat",
+      "version": "0.1.0",
+      "status": "building",
+      "for": "A chat with a language model for signed-in people: saved conversations, several providers, and limits on what it may cost",
+      "setup": "bun install",
+      "check": "bun run check",
+      "ci": "bun run ci",
+      "shared": [
+        "ready",
+        "core",
+        "weigh",
+        "site",
+        "e2e",
+        "accounts"
+      ],
+      "accent": {
+        "light": ["#3f6212", "#e9f0db", "#ffffff"],
+        "dark": ["#b9d982", "#28331a", "#141c06"]
       }
     }
   ],
@@ -333,8 +360,10 @@
     "mock": {
       "data/machines.json": "mock/tools.json"
     },
-    "server": {
-      "scripts/budget.ts": "scripts/budget.ts",
+    "weigh": {
+      "scripts/budget.ts": "scripts/budget.ts"
+    },
+    "machines": {
       "data/machines.json": "src/features/catalogue/tools.json"
     },
     "explain": {
@@ -360,45 +389,25 @@
     "climb": {
       ".agents/skills/climb/SKILL.md": ".agents/skills/climb/SKILL.md"
     },
-    "fullstack": {
+    "accounts": {
       "fullstack/drizzle.config.ts": "drizzle.config.ts",
-      "fullstack/drizzle/0000_red_butterfly.sql": "drizzle/0000_red_butterfly.sql",
-      "fullstack/drizzle/0001_milliseconds.sql": "drizzle/0001_milliseconds.sql",
-      "fullstack/drizzle/meta/0000_snapshot.json": "drizzle/meta/0000_snapshot.json",
-      "fullstack/drizzle/meta/0001_snapshot.json": "drizzle/meta/0001_snapshot.json",
-      "fullstack/drizzle/meta/_journal.json": "drizzle/meta/_journal.json",
       "fullstack/public/theme.js": "public/theme.js",
       "fullstack/src/server/answer-auth.server.ts": "src/server/answer-auth.server.ts",
       "fullstack/src/server/answer-auth.test.ts": "src/server/answer-auth.test.ts",
       "fullstack/src/lib/log.server.ts": "src/lib/log.server.ts",
       "fullstack/src/lib/log.test.ts": "src/lib/log.test.ts",
-      "fullstack/deploy/compose.yml": "deploy/compose.yml",
       "fullstack/deploy/Caddyfile": "deploy/Caddyfile",
       "fullstack/scripts/migrate.ts": "scripts/migrate.ts",
-      "fullstack/scripts/seed.ts": "scripts/seed.ts",
       "fullstack/src/features/account/account.test.ts": "src/features/account/account.test.ts",
       "fullstack/src/features/account/account.ts": "src/features/account/account.ts",
       "fullstack/src/features/account/store.server.ts": "src/features/account/store.server.ts",
-      "fullstack/src/features/catalogue/store.server.ts": "src/features/catalogue/store.server.ts",
-      "fullstack/src/features/demo/race.server.ts": "src/features/demo/race.server.ts",
-      "fullstack/src/features/demo/race.test.ts": "src/features/demo/race.test.ts",
-      "fullstack/src/features/reservations/reservation.test.ts": "src/features/reservations/reservation.test.ts",
-      "fullstack/src/features/reservations/reservation.ts": "src/features/reservations/reservation.ts",
-      "fullstack/src/features/reservations/store.server.ts": "src/features/reservations/store.server.ts",
-      "fullstack/src/features/reservations/store.test.ts": "src/features/reservations/store.test.ts",
       "fullstack/src/lib/Field.tsx": "src/lib/Field.tsx",
       "fullstack/src/lib/expected.test.ts": "src/lib/expected.test.ts",
       "fullstack/src/lib/expected.ts": "src/lib/expected.ts",
       "fullstack/src/lib/zod.ts": "src/lib/zod.ts",
-      "fullstack/src/server/pglite.server.ts": "src/server/pglite.server.ts",
-      "fullstack/src/server/schema.ts": "src/server/schema.ts",
       "fullstack/src/server/columns.ts": "src/server/columns.ts",
       "fullstack/src/server/migrations.test.ts": "src/server/migrations.test.ts",
       "fullstack/src/features/account/tables.server.ts": "src/features/account/tables.server.ts",
-      "fullstack/src/features/catalogue/tables.server.ts": "src/features/catalogue/tables.server.ts",
-      "fullstack/src/features/catalogue/seed.server.ts": "src/features/catalogue/seed.server.ts",
-      "fullstack/src/features/reservations/tables.server.ts": "src/features/reservations/tables.server.ts",
-      "fullstack/src/features/catalogue/machine.ts": "src/features/catalogue/machine.ts",
       "fullstack/tests/e2e/person.ts": "tests/e2e/person.ts",
       "fullstack/tests/e2e/google.spec.ts": "tests/e2e/google.spec.ts",
       "fullstack/src/server/auth-options.server.ts": "src/server/auth-options.server.ts",
@@ -420,7 +429,29 @@
       "fullstack/src/words/mails.ts": "src/words/mails.ts",
       "fullstack/scripts/mailbox.ts": "scripts/mailbox.ts",
       "fullstack/src/words/account.en.ts": "src/words/account.en.ts",
-      "fullstack/src/words/account.hu.ts": "src/words/account.hu.ts",
+      "fullstack/src/words/account.hu.ts": "src/words/account.hu.ts"
+    },
+    "fullstack": {
+      "fullstack/drizzle/0000_red_butterfly.sql": "drizzle/0000_red_butterfly.sql",
+      "fullstack/drizzle/0001_milliseconds.sql": "drizzle/0001_milliseconds.sql",
+      "fullstack/drizzle/meta/0000_snapshot.json": "drizzle/meta/0000_snapshot.json",
+      "fullstack/drizzle/meta/0001_snapshot.json": "drizzle/meta/0001_snapshot.json",
+      "fullstack/drizzle/meta/_journal.json": "drizzle/meta/_journal.json",
+      "fullstack/deploy/compose.yml": "deploy/compose.yml",
+      "fullstack/scripts/seed.ts": "scripts/seed.ts",
+      "fullstack/src/features/catalogue/store.server.ts": "src/features/catalogue/store.server.ts",
+      "fullstack/src/features/demo/race.server.ts": "src/features/demo/race.server.ts",
+      "fullstack/src/features/demo/race.test.ts": "src/features/demo/race.test.ts",
+      "fullstack/src/features/reservations/reservation.test.ts": "src/features/reservations/reservation.test.ts",
+      "fullstack/src/features/reservations/reservation.ts": "src/features/reservations/reservation.ts",
+      "fullstack/src/features/reservations/store.server.ts": "src/features/reservations/store.server.ts",
+      "fullstack/src/features/reservations/store.test.ts": "src/features/reservations/store.test.ts",
+      "fullstack/src/server/pglite.server.ts": "src/server/pglite.server.ts",
+      "fullstack/src/server/schema.ts": "src/server/schema.ts",
+      "fullstack/src/features/catalogue/tables.server.ts": "src/features/catalogue/tables.server.ts",
+      "fullstack/src/features/catalogue/seed.server.ts": "src/features/catalogue/seed.server.ts",
+      "fullstack/src/features/reservations/tables.server.ts": "src/features/reservations/tables.server.ts",
+      "fullstack/src/features/catalogue/machine.ts": "src/features/catalogue/machine.ts",
       "fullstack/src/words/studio.en.ts": "src/words/studio.en.ts",
       "fullstack/src/words/studio.hu.ts": "src/words/studio.hu.ts"
     }

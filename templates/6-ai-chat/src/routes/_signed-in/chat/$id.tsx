@@ -1,0 +1,59 @@
+import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
+import { useCallback, useState } from "react";
+import { Chat } from "../../../features/chat/Chat.tsx";
+import { getThread, removeThread } from "../../../features/chat/functions.ts";
+import { z } from "../../../lib/zod.ts";
+import { useWords } from "../../../words/index.ts";
+
+export const Route = createFileRoute("/_signed-in/chat/$id")({
+  loader: ({ params }) => {
+    if (!z.uuid().safeParse(params.id).success) throw notFound();
+    return getThread({ data: params.id });
+  },
+  // Always the newest: it may have grown on another device.
+  staleTime: 0,
+  gcTime: 0,
+  component: Conversation,
+});
+
+function Conversation() {
+  const { id } = Route.useParams();
+  const { thread, models } = Route.useLoaderData();
+  const router = useRouter();
+  const t = useWords().chat;
+  const [sure, setSure] = useState(false);
+  const refresh = useCallback(
+    () => void router.invalidate({ filter: (r) => r.routeId === "/_signed-in/chat" }),
+    [router],
+  );
+
+  async function remove() {
+    await removeThread({ data: id });
+    await router.navigate({ to: "/chat" });
+    refresh();
+  }
+  return (
+    <div className="stack conversation">
+      {thread && (
+        <p className="cluster small options">
+          {sure ? (
+            <>
+              {t.sure}
+              <button className="button" onClick={() => void remove()}>
+                {t.yes}
+              </button>
+              <button className="button quiet" onClick={() => setSure(false)}>
+                {t.no}
+              </button>
+            </>
+          ) : (
+            <button className="button quiet" onClick={() => setSure(true)}>
+              {t.delete}
+            </button>
+          )}
+        </p>
+      )}
+      <Chat key={id} id={id} saved={thread?.turns ?? []} models={models} model={thread?.model} onEnd={refresh} />
+    </div>
+  );
+}

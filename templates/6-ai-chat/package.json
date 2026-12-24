@@ -1,0 +1,100 @@
+{
+  "name": "ai-chat",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "dev": "bun --bun vite",
+    "build": "bun --bun vite build",
+    "start": "bun .output/server/index.mjs",
+    "preview": "bun scripts/preview.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "bun scripts/migrate.ts",
+    "tokens": "bun scripts/tokens.ts",
+    "share": "bun scripts/share.ts",
+    "generate": "bun run tokens",
+    "generated": "bun scripts/tokens.ts --check",
+    "types": "bun check --no-script",
+    "lint": "bun lint --no-script --max-warnings 0",
+    "format": "bun fmt --no-script",
+    "formatted": "bun fmt --no-script --check",
+    "unit": "bun test src --parallel --timeout 20000",
+    "budget": "bun scripts/budget.ts",
+    "e2e": "playwright test",
+    "check": "bun scripts/ci.ts --check",
+    "ci": "bun scripts/ci.ts",
+    "prepare": "test -e .git && git config core.hooksPath .githooks || true"
+  },
+  "config": {
+    "share": {
+      "brand": "Your project",
+      "headline": "Say what it does."
+    },
+    "port": 4407,
+    "ready": "/api/health",
+    "pages": [
+      "/",
+      "/sign-in",
+      "/forgot-password",
+      "/new-password",
+      "/confirm-email",
+      "/hu/",
+      "/hu/sign-in"
+    ],
+    "ci": [
+      [
+        "generated",
+        "types",
+        "lint",
+        "formatted",
+        "unit"
+      ],
+      [
+        "build"
+      ],
+      [
+        "budget",
+        "e2e"
+      ]
+    ],
+    "budget": {
+      "server": "preview",
+      "limits": {
+        "html": 10,
+        "css": 8,
+        "js": 125,
+        "later": 40
+      }
+    }
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "4.0.125",
+    "@ai-sdk/openai": "4.0.142",
+    "@ai-sdk/openai-compatible": "3.0.109",
+    "@ai-sdk/provider": "4.0.43",
+    "@openrouter/ai-sdk-provider": "3.1.0",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
+    "ai": "7.1.16",
+    "better-auth": "1.7.31",
+    "drizzle-orm": "0.45.4",
+    "marked": "18.4.2",
+    "postgres": "4.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@electric-sql/pglite": "0.6.3",
+    "@playwright/test": "1.66.0",
+    "@types/bun": "1.5.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "bun": "1.5.0",
+    "drizzle-kit": "0.31.11",
+    "nitro": "3.0.261211-rc",
+    "vite": "8.4.4"
+  }
+}

@@ -1,0 +1,16 @@
+# The only part that faces the internet. The app sends its own security headers.
+#
+# Cloudflare or another proxy in front? Then all visitors seem to have its address, and one of them can use up the
+# login tries of the others. Put its addresses above the site: { servers { trusted_proxies static 173.245.48.0/20 … } }
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	header -Server
+	# Nothing here is bigger than a form. Files go straight to a file store, with a signed address.
+	request_body {
+		max_size 200KB
+	}
+	reverse_proxy app:3000 {
+		# The app counts login tries per visitor by this header, so a visitor must not be able to set it.
+		header_up X-Forwarded-For {client_ip}
+	}
+}

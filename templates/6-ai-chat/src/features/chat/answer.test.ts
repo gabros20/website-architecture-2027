@@ -1,0 +1,243 @@
+import { beforeAll, beforeEach, expect, spyOn, test } from "bun:test";
+import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
+import { eq, sql } from "drizzle-orm";
+import { z } from "../../lib/zod.ts";
+import type { Db } from "../../server/db.server.ts";
+import { openPglite } from "../../server/pglite.server.ts";
+import { scripted, type Line } from "../../server/scripted.server.ts";
+import { user } from "../account/tables.server.ts";
+import { DOLLAR } from "../usage/cost.ts";
+import { usage, windows } from "../usage/tables.server.ts";
+import { answer } from "./answer.server.ts";
+import type { Model } from "./model.ts";
+import type { Part } from "./part.ts";
+import { ask, lastRun, readEntries, readPieces, stop } from "./store.server.ts";
+import { runs } from "./tables.server.ts";
+import { tool, type Tool } from "./tool.server.ts";
+
+let db: Db;
+let seen: LanguageModelV4CallOptions[] = [];
+beforeAll(async () => {
+  db = await openPglite("memory");
+});
+beforeEach(async () => {
+  seen = [];
+  await db.delete(user);
+  for (const id of ["ada", "bob"]) await db.insert(user).values({ id, name: id, email: `${id}@example.com` });
+});
+
+const price = { input: 2, cached: 0.1, written: 2.5, output: 10 };
+/** A model that says these lines one after the other. */
+function model(...lines: Line[]): Model {
+  const next = (request: LanguageModelV4CallOptions) => {
+    seen.push(request);
+    return lines[seen.length - 1] ?? { say: "Nothing more." };
+  };
+  return { id: "scripted", name: "Script", model: scripted(next), price, output: 100 };
+}
+const limits = [{ key: "5h:ada", most: DOLLAR, hours: 5 }];
+const ink: Record<string, Tool> = {
+  find: tool({
+    about: "Finds a thing",
+    input: z.object({ what: z.string() }),
+    run: ({ what }) => Promise.resolve(`Found ${what}`),
+  }),
+};
+const question = (threadId: string, text: string) => ({
+  id: crypto.randomUUID(),
+  threadId,
+  text,
+  model: "scripted",
+  instructions: "Be brief.",
+});
+
+async function start(threadId: string, text: string, userId = "ada") {
+  const got = await ask(db, userId, question(threadId, text));
+  if (typeof got === "string") throw new Error(got);
+  return got.run;
+}
+async function talk(
+  threadId: string,
+  text: string,
+  m: Model,
+  more: { tools?: Record<string, Tool>; limits?: typeof limits } = {},
+) {
+  const run = await start(threadId, text);
+  const heard: Part[] = [];
+  const status = await answer({
+    db,
+    run,
+    instructions: "Be brief.",
+    model: m,
+    limits,
+    onPart: (p) => heard.push(p),
+    ...more,
+  });
+  return { run, status, heard };
+}
+const roles = async (threadId: string) => (await readEntries(db, threadId)).map((e) => e.message.role);
+const held = async () => (await db.select().from(windows)).map((w) => w.held);
+const quiet = async <T>(work: () => Promise<T>) => {
+  const log = spyOn(console, "error").mockImplementation(() => {});
+  try {
+    return await work();
+  } finally {
+    log.mockRestore();
+  }
+};
+
+test("answers, and writes down the words, the cost and every piece", async () => {
+  const thread = crypto.randomUUID();
+  const { run, status, heard } = await talk(thread, "Hello", model({ say: "Hello Ada." }));
+  expect(status).toBe("done");
+  expect(heard.at(-1)).toEqual({ type: "end", status: "done" });
+  expect(await roles(thread)).toEqual(["user", "assistant"]);
+  const [row] = await db.select().from(usage);
+  expect(row).toMatchObject({ userId: "ada", about: run.id, output: 2 });
+  expect(await held()).toEqual([0]);
+  const saved = await readPieces(db, "ada", run.id, 0);
+  const text = saved!.rows.flatMap((r) => r.parts).flatMap((p) => (p.type === "text" ? [p.text] : []));
+  expect(text.join("")).toBe("Hello Ada.");
+});
+
+test("every request begins with the whole one before it", async () => {
+  const thread = crypto.randomUUID();
+  const odd = { find: tool({ ...ink.find!, input: z.object({ zeta: z.string(), what: z.string(), a: z.number() }) }) };
+  const m = model(
+    { say: "Looking.", use: [{ name: "find", input: { zeta: "z", what: "ink", a: 1 } }] },
+    { say: "Here." },
+    { say: "Bye." },
+  );
+  await talk(thread, "Find ink", m, { tools: odd });
+  await talk(thread, "Thanks", m, { tools: odd });
+  const [one, two, three] = seen.map((r) => ({
+    prompt: r.prompt.map((p) => JSON.stringify(p)),
+    tools: JSON.stringify(r.tools),
+  }));
+  expect(two!.prompt.slice(0, one!.prompt.length)).toEqual(one!.prompt);
+  expect(three!.prompt.slice(0, two!.prompt.length)).toEqual(two!.prompt);
+  expect([two!.tools, three!.tools]).toEqual([one!.tools, one!.tools]);
+  expect(three!.prompt.join("")).toContain('"zeta":"z","what":"ink","a":1');
+});
+
+test("a tool that fails, hangs on wrong input or does not exist gives the model an answer to work with", async () => {
+  const thread = crypto.randomUUID();
+  const tools = {
+    ...ink,
+    bad: tool({ about: "Fails", input: z.object({}), run: () => Promise.reject(new Error("secret host")) }),
+  };
+  const use = [
+    { name: "bad", input: {} },
+    { name: "find", input: { what: 3 } },
+    { name: "gone", input: {} },
+  ];
+  const { status, heard } = await quiet(() => talk(thread, "Try", model({ use }, { say: "Sorry." }), { tools }));
+  expect(status).toBe("done");
+  expect(heard.flatMap((p) => (p.type === "result" ? [p.ok] : []))).toEqual([false, false, false]);
+  const sent = JSON.stringify(seen[1]!.prompt);
+  expect(sent).toContain("The tool failed");
+  expect(sent).not.toContain("secret host");
+});
+
+test("a model that never stops using tools has to answer in the end", async () => {
+  const again = { use: [{ name: "find", input: { what: "more" } }] };
+  const { status } = await talk(
+    crypto.randomUUID(),
+    "Go",
+    model(...Array.from({ length: 7 }, () => again), { say: "Enough." }),
+    { tools: ink },
+  );
+  expect(status).toBe("done");
+  expect(seen).toHaveLength(8);
+  expect(seen.map((r) => r.toolChoice?.type)).toEqual([...Array.from({ length: 7 }, () => "auto" as const), "none"]);
+});
+
+test("stop keeps what was said, pays for it, and the conversation goes on", async () => {
+  const thread = crypto.randomUUID();
+  const run = await start(thread, "Tell me everything");
+  const long = model({ say: "word ".repeat(400), slow: 5 });
+  const going = answer({ db, run, instructions: "Be brief.", model: long, limits });
+  await Bun.sleep(200);
+  await stop(db, "bob", run.id);
+  await Bun.sleep(500);
+  expect((await lastRun(db, "ada", thread))!.status).toBe("working");
+  await stop(db, "ada", run.id);
+  expect(await going).toBe("stopped");
+  expect(await roles(thread)).toEqual(["user", "assistant"]);
+  expect((await db.select().from(usage))[0]!.cost).toBeGreaterThan(0);
+  expect(await held()).toEqual([0]);
+  expect((await talk(thread, "Shorter", model({ say: "Ok." }))).status).toBe("done");
+});
+
+test("a provider that is down costs nothing, one that breaks off keeps the words", async () => {
+  const thread = crypto.randomUUID();
+  expect((await quiet(() => talk(thread, "One", model({ down: true })))).status).toBe("modelDown");
+  expect(await db.select().from(usage)).toEqual([]);
+  expect(await held()).toEqual([0]);
+  seen = [];
+  expect((await quiet(() => talk(thread, "Two", model({ say: "Half an", breaks: true })))).status).toBe("modelDown");
+  expect(await roles(thread)).toEqual(["user", "user", "assistant"]);
+  expect(await db.select().from(usage)).toHaveLength(1);
+});
+
+test("a full limit stops the answer before the model is asked", async () => {
+  const { status, heard } = await talk(crypto.randomUUID(), "Hi", model(), { limits: [{ ...limits[0]!, most: 10 }] });
+  expect(status).toBe("limit");
+  expect(heard.at(-1)).toEqual({ type: "end", status: "limit", until: expect.any(String) as string });
+  expect(seen).toEqual([]);
+});
+
+test("one answer at a time, and the same question twice is one question", async () => {
+  const thread = crypto.randomUUID();
+  const first = question(thread, "One");
+  const [a, b] = await Promise.all([ask(db, "ada", first), ask(db, "ada", first)]);
+  expect([a, b].map((x) => typeof x !== "string" && x.again)).toContain(true);
+  expect([a, b].map((x) => typeof x !== "string" && x.again)).toContain(false);
+  expect(await ask(db, "ada", question(thread, "Two"))).toBe("busy");
+  expect(await roles(thread)).toEqual(["user"]);
+});
+
+test("nobody reaches the conversation of somebody else", async () => {
+  const thread = crypto.randomUUID();
+  const run = await start(thread, "Private");
+  expect(await ask(db, "bob", question(thread, "Let me in"))).toBe("missing");
+  expect(await ask(db, "bob", { ...question(crypto.randomUUID(), "Same number"), id: run.id })).toBe("busy");
+  expect(await lastRun(db, "bob", thread)).toBeUndefined();
+  expect(await readPieces(db, "bob", run.id, 0)).toBeUndefined();
+});
+
+test("a server that died in the middle of a tool leaves a conversation that still works", async () => {
+  const thread = crypto.randomUUID();
+  const run = await start(thread, "Find ink");
+  const inside = Promise.withResolvers<void>();
+  const late = Promise.withResolvers<string>();
+  const hangs = tool({
+    about: "Hangs",
+    input: z.object({}),
+    run: () => {
+      inside.resolve();
+      return late.promise;
+    },
+  });
+  const dead = answer({
+    db,
+    run,
+    instructions: "",
+    model: model({ use: [{ name: "hangs", input: {} }] }),
+    tools: { hangs },
+    limits,
+  });
+  await inside.promise;
+  await db
+    .update(runs)
+    .set({ beat: sql`now() - interval '1 minute'` })
+    .where(eq(runs.id, run.id));
+  // Somebody asks again before the old server gives its next sign of life.
+  const next = await start(thread, "Still there?");
+  late.resolve("Late");
+  expect(["interrupted", "stopped"]).toContain(await dead);
+  expect(await roles(thread)).toEqual(["user", "assistant", "tool", "user"]);
+  seen = [];
+  expect(await answer({ db, run: next, instructions: "", model: model({ say: "Yes." }), limits })).toBe("done");
+  expect(await roles(thread)).toEqual(["user", "assistant", "tool", "user", "assistant"]);
+});

@@ -1,0 +1,31 @@
+import { env } from "./env.server.ts";
+
+export interface Mail {
+  to: string;
+  subject: string;
+  text: string;
+}
+
+/** Whether mail can be sent. Without it nobody confirms an address, and there is no way back from a lost password. */
+export const mailWorks = () => !!env().MAIL_KEY || process.env.NODE_ENV !== "production";
+
+/** Sends one mail through Resend. For another service change the request here, nothing else knows about it. */
+export async function sendMail({ to, subject, text }: Mail) {
+  const { MAIL_KEY, MAIL_FROM, MAIL_URL = "https://api.resend.com/emails" } = env();
+  if (!MAIL_KEY) {
+    // Never in production: the links in these mails open accounts, and logs are read by many.
+    if (process.env.NODE_ENV === "production") throw new Error("MAIL_KEY is missing");
+    // Development: the mail is in the terminal.
+    console.info(`\n── mail to ${to}\n${subject}\n\n${text}\n──\n`);
+    return;
+  }
+  const answer = await fetch(MAIL_URL, {
+    method: "POST",
+    // Resend refuses requests that don't say who they are.
+    headers: { authorization: `Bearer ${MAIL_KEY}`, "content-type": "application/json", "user-agent": "site/1.0" },
+    body: JSON.stringify({ from: MAIL_FROM, to, subject, text }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  // This ends up in the log, so it doesn't name the person.
+  if (!answer.ok) throw new Error(`The mail service answered ${answer.status}`);
+}
