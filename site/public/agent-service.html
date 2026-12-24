@@ -184,7 +184,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .grid { display: grid; gap: var(--gap, var(--space-6)); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 17rem)), 1fr)); }
   .scroll { position: relative; overflow-x: auto; } /* relative keeps .sr labels inside */
   .muted { color: var(--color-text-muted); }
-  .figure { font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); font-variant-numeric: tabular-nums; }
+  .figure { font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .skip { position: absolute; inset: var(--space-2) auto auto var(--space-2); z-index: 9; padding: var(--space-3); background: var(--color-surface-raised); }
   .sr, .skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; white-space: nowrap; }
 
@@ -220,6 +220,8 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 
   /* Panels and data */
   .card { padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
+  /* Nobody needs a field for a password as wide as a desk. */
+  .card:has(.input) { max-width: var(--measure-text); }
   .badge {
     display: inline-flex; align-items: center; gap: var(--space-1); padding: 0.15em 0.65em; border-radius: var(--radius-full);
     background: var(--color-surface-sunken); color: var(--color-text-muted); font-size: var(--step--1); font-weight: 550; white-space: nowrap;
@@ -234,10 +236,18 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .table :is(.num, time, .button) { white-space: nowrap; }
   .table .num { text-align: end; font-variant-numeric: tabular-nums; }
   .empty { padding: var(--space-12) var(--space-6); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-lg); text-align: center; justify-items: center; }
+  .empty > .button { justify-self: center; }
   .notice { padding: var(--space-3) var(--space-4); border-inline-start: 3px solid currentColor; background: var(--color-surface-sunken); }
   .notice.danger { color: var(--color-danger); }
   .notice.success { color: var(--color-success); }
-  .skeleton { border-radius: var(--radius-sm); background: var(--color-surface-sunken); animation: pulse 1.2s ease-in-out infinite alternate; }
+/* The line at the top of the window while something is on its way. It waits a moment, so a fast answer never shows it.
+     With .leaving a new page is coming, and the old one below steps back. */
+  .progress { position: fixed; inset: 0 0 auto; z-index: 9; height: 3px; overflow: hidden; background: color-mix(in oklab, var(--color-accent) 25%, transparent); pointer-events: none; opacity: 0; animation: progress-in var(--duration-sm) 200ms forwards; }
+  .progress::before { content: ""; display: block; height: 100%; background: var(--color-accent); animation: progress-on 1.4s linear infinite; }
+  main { transition: opacity var(--duration-sm); }
+  body:has(.progress.leaving) main { opacity: 0.5; transition-delay: 400ms; }
+  @keyframes progress-in { to { opacity: 1; } }
+  @keyframes progress-on { from { translate: -100%; } to { translate: 100%; } }
   @keyframes pulse { to { opacity: 0.45; } }
   dialog.card { width: min(100% - 2rem, 30rem); margin: auto; color: inherit; box-shadow: 0 24px 64px rgb(0 0 0 / 0.28); }
   dialog::backdrop { background: rgb(0 0 0 / 0.45); }
@@ -255,6 +265,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   /* On a phone the buttons stay beside the name. The links go below them when both do not fit. */
   @media (max-width: 30rem) {
     .bar { column-gap: var(--space-2); }
+    .bar .brand { font-size: var(--step-0); }
     .bar nav { order: 1; }
     .bar:has(.button.quiet ~ .button.quiet) nav { flex-basis: 100%; }
   }

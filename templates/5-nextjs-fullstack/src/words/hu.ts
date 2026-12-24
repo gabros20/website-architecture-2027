@@ -12,6 +12,7 @@ export const hu: Words = {
   links,
   ...studio, // example
   skip: "Ugrás a tartalomhoz",
+  loading: "Betöltés",
   nav: { label: "Főmenü", account: "Fiókom", signIn: "Belépés", signOut: "Kilépés" },
   missing: {
     title: "Itt nincs semmi",

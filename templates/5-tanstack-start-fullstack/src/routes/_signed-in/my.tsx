@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { cancelReservation, myReservations } from "../../features/reservations/functions.ts";
+import { Progress } from "../../lib/Progress.tsx";
 import { titled } from "../../lib/seo.ts";
 import { problem, useWords } from "../../words/index.ts";
 
@@ -17,20 +18,24 @@ function MyReservations() {
   const t = words.mine;
   const date = new Intl.DateTimeFormat(words.intl, { dateStyle: "medium", timeZone: "UTC" });
   const [error, setError] = useState("");
+  const [dropping, setDropping] = useState(false);
 
   async function drop(id: string) {
     setError("");
+    setDropping(true);
     try {
       await cancelReservation({ data: { id } });
     } catch (caught) {
       setError(problem(words, caught));
     }
     await router.invalidate();
+    setDropping(false);
   }
 
   return (
     <div className="page section stack">
       <h1>{t.heading}</h1>
+      {dropping && <Progress />}
       {error && (
         <p className="notice danger" role="alert">
           {error}
@@ -67,7 +72,7 @@ function MyReservations() {
                     </td>
                     <td>{days}</td>
                     <td className="num">
-                      <button className="button" onClick={() => void drop(id)}>
+                      <button className="button" disabled={dropping} onClick={() => void drop(id)}>
                         {t.cancel}
                         <span className="sr"> {tool}</span>
                       </button>

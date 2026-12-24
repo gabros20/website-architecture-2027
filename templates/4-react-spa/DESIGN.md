@@ -135,6 +135,8 @@ Controls use `md`, panels `lg`, pills `full`. Depth comes from surface colour an
 
 `sm` for feedback, `md` for things that enter or leave, `lg` for one arrival per page. Motion follows the user's reduced-motion setting everywhere.
 
+What a person waits for shows itself the same way everywhere: `progress`, a line at the top of the window. It waits a moment, so a fast answer never shows it. When a new page is coming, `progress leaving` also lets the old one step back. The button that started it is off until the answer is there. Never say "nothing here yet" before the answer has come.
+
 ## Do and don't
 
 | Do | Don't |

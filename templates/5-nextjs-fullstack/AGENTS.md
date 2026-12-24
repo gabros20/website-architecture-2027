@@ -17,7 +17,7 @@ Next.js changes fast. Its docs for the installed version are in `node_modules/ne
 | `src/server/` | Database, schema, login and settings. Never reaches the browser |
 | `src/proxy.ts` | Runs before every page: the language, the security policy, the cross-site check |
 | `next.config.ts` | The other security headers, size limits, what goes into the server's folder |
-| `src/lib/` | Shared pieces: `Link`, `Field`, `seo`, `Expected`. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, smaller and set up for the security policy |
+| `src/lib/` | Shared pieces: `Progress`, `Link`, `Field`, `seo`, `Expected`. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, smaller and set up for the security policy |
 | `drizzle/` | Database migrations, made by `bun run db:generate` |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this site only) |
 | `tests/e2e/` | Browser tests against the built server. `pages.spec.ts` checks every page in `config.pages` |
@@ -46,7 +46,7 @@ Teams, a staff area, notices, payments and other webhooks, background jobs, long
 7. **Read data before the first `<Suspense>` or `loading.tsx` when it decides the status.** Once a page has started to stream, `notFound()` answers 200 and `redirect()` runs in the browser.
 8. **Write the test first and see it fail.** Logic gets a unit test, queries a test on the in-memory Postgres, behaviour a browser test.
 9. A migration must work with the version that is still running: add first, remove one release later. Never edit one that was released.
-10. A button that needs React stays off until React is there: `disabled={!useReady()}`. An early click is lost otherwise. Every form also has `method="post"`, so its fields can never get into the address.
+10. A button that needs React stays off until React is there: `disabled={!useReady()}`. An early click is lost otherwise. While its answer is on the way, the button is off and `<Progress />` shows the line at the top. `Link` shows it by itself. Every form also has `method="post"`, so its fields can never get into the address.
 11. A new file in `public/` goes into the `matcher` of `proxy.ts`, or it is taken for a page.
 12. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`. Never edit `tokens.css`: it is generated.
 

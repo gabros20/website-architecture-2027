@@ -1,8 +1,8 @@
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { deleteArtifact, getArtifacts } from "../../../features/artifacts/functions.ts";
-import { useReady } from "../../../lib/ready.ts";
 import { titled } from "../../../lib/seo.ts";
+import { useChange } from "../../../lib/useChange.tsx";
 import { useWords } from "../../../words/index.ts";
 
 export const Route = createFileRoute("/_signed-in/artifacts/")({
@@ -14,18 +14,15 @@ export const Route = createFileRoute("/_signed-in/artifacts/")({
 
 function Artifacts() {
   const all = Route.useLoaderData();
-  const router = useRouter();
   const t = useWords().artifacts;
   const [sure, setSure] = useState<string>();
-  const ready = useReady();
-  async function remove(id: string) {
-    await deleteArtifact({ data: id });
-    await router.invalidate();
-  }
+  const { change, off, wrong } = useChange();
+  const remove = (id: string) => change(() => deleteArtifact({ data: id }));
   return (
     <div className="page section stack">
       <h1>{t.title}</h1>
       <p className="muted readable">{t.lead}</p>
+      {wrong}
       {all.length ? (
         <ul className="files">
           {all.map(({ id, title, kind, version }) => (
@@ -36,7 +33,7 @@ function Artifacts() {
               {sure === id ? (
                 <span className="cluster small">
                   {t.sure}
-                  <button className="button" onClick={() => void remove(id)}>
+                  <button className="button" disabled={off} onClick={() => void remove(id)}>
                     {t.yes}
                   </button>
                   <button className="button quiet" onClick={() => setSure(undefined)}>
@@ -51,7 +48,7 @@ function Artifacts() {
                   </span>
                   <button
                     className="button quiet"
-                    disabled={!ready}
+                    disabled={off}
                     aria-label={t.delete(title)}
                     onClick={() => setSure(id)}
                   >

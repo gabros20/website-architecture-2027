@@ -9,7 +9,22 @@
     <script src="/theme.js"></script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- What people see until the first page is ready. -->
+      <div class="page bar">
+        <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+          <g id="rays">
+            <path id="ray" d="M22 0h8l-5 18h-4z" />
+            <use href="#ray" transform="rotate(30 24 24)" />
+            <use href="#ray" transform="rotate(60 24 24)" />
+          </g>
+          <use href="#rays" transform="rotate(90 24 24)" />
+          <use href="#rays" transform="rotate(180 24 24)" />
+          <use href="#rays" transform="rotate(270 24 24)" />
+        </svg>
+      </div>
+      <span class="progress"></span>
+    </div>
     <noscript>This app needs JavaScript. <span lang="hu">Az alkalmazáshoz JavaScript kell.</span></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

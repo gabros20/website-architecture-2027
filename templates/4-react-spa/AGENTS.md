@@ -12,7 +12,7 @@ A React app behind a login. It talks to an API that already exists; this project
 | `src/features/<name>/` | One feature: `api.ts` (its queries and changes), schemas and logic with tests, its components |
 | `src/lib/http.ts` | The one place that calls the API. Checks every answer against a schema. A form gets the refused fields in `error.fields`. FormData goes as it is, so files work. `createHttp(send)` makes one with another source: a test, sample data |
 | `src/main.tsx` | Query and router. `failed` sees every error of the API once: a 401 leads to the login, and an error service goes there |
-| `src/lib/` | Shared pieces: `Field`, the error, missing and waiting pages. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, 14 KB smaller, set up for the security policy |
+| `src/lib/` | Shared pieces: `Field`, the error and missing pages, `Progress` (the line at the top while something is on its way). Import `z` from `zod.ts` here, never from the package: it is Zod Mini, 14 KB smaller, set up for the security policy |
 | `mock/api.ts` | A stand-in API in memory, for development and tests. Also the contract with the backend. It has the login, and each feature adds a file beside it. `mock/browser.ts` runs it inside the browser |
 | `src/words/` | Every word of the app, one file per language, and the language store. `product.*.ts` has the name and the description: change it first |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this app only) |

@@ -4,9 +4,10 @@ import { createContext, use, type ReactNode } from "react";
 import type { Problem, Words } from "./index.ts";
 import type { Locale } from "./locales.ts";
 
-/** What every component in the browser may need: the language, and the sentences for things that go wrong. */
+/** What every component in the browser may need: the language, and the sentences for waiting and for things that go wrong. */
 interface Language {
   locale: Locale;
+  loading: string;
   problems: Words["problems"];
   broken: Words["broken"];
 }

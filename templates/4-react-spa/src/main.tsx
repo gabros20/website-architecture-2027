@@ -3,7 +3,7 @@ import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { createRoot } from "react-dom/client";
 import { sessionEnded, whenSessionChanges } from "./features/session/api.ts";
 import { HttpError } from "./lib/http.ts";
-import { ErrorPage, MissingPage, WaitingPage } from "./lib/pages.tsx";
+import { ErrorPage, MissingPage } from "./lib/pages.tsx";
 import { routeTree } from "./routeTree.gen.ts";
 import { setLang, startLang } from "./words/index.ts";
 import "./styles/index.css";
@@ -45,12 +45,11 @@ const router = createRouter({
   scrollRestoration: true,
   defaultErrorComponent: ErrorPage,
   defaultNotFoundComponent: MissingPage,
-  defaultPendingComponent: WaitingPage,
 });
 
-// A new page moves focus to its content, so a screen reader says where it is.
+// A new page moves focus to its content, so a screen reader says where it is. The view stays at the menu.
 router.subscribe("onRendered", ({ fromLocation, pathChanged }) => {
-  if (fromLocation && pathChanged) document.querySelector<HTMLElement>("main")?.focus();
+  if (fromLocation && pathChanged) document.querySelector<HTMLElement>("main")?.focus({ preventScroll: true });
 });
 
 // A new document shows nothing of the person before.
@@ -66,6 +65,8 @@ declare module "@tanstack/react-router" {
 // with one, the bundler splits the first load into many small files that compress worse.
 async function start() {
   await setLang(lang).catch(() => setLang("en"));
+  // Until the first page is ready, index.html shows its logo and the line at the top.
+  await router.load();
   // Every route has its own title. The one from index.html would stay in the page behind it, in English.
   document.querySelector("title")?.remove();
   createRoot(document.querySelector("#app")!).render(

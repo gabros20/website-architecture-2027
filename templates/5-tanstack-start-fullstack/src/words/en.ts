@@ -13,6 +13,7 @@ export const en = {
   links,
   ...studio, // example
   skip: "Skip to the content",
+  loading: "Loading",
   nav: { label: "Main", account: "Account", signIn: "Sign in", signOut: "Sign out" },
   missing: {
     title: "Nothing here",

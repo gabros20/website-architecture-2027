@@ -36,6 +36,7 @@ export const en = {
   team,
   schedules,
   skip: "Skip to the content",
+  loading: "Loading",
   nav: {
     label: "Main",
     chat: "Chat",

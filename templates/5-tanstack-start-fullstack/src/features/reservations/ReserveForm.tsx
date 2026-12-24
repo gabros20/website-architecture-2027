@@ -2,6 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useState, type SubmitEvent } from "react";
 import { z } from "../../lib/zod.ts";
 import { Field } from "../../lib/Field.tsx";
+import { Progress } from "../../lib/Progress.tsx";
 import { useReady } from "../../lib/ready.ts";
 import { problem, useWords } from "../../words/index.ts";
 import { makeReservation } from "./functions.ts";
@@ -39,6 +40,7 @@ export function ReserveForm({ toolId }: { toolId: string }) {
   return (
     <form className="card stack" method="post" noValidate onSubmit={(event) => void send(event)}>
       <h2>{words.form.heading}</h2>
+      {state.sending && <Progress />}
       <Field label={words.form.from} wrong={wrong.from && problem(words, wrong.from[0])}>
         {(props) => <input className="input" name="from" type="date" min={today()} {...props} />}
       </Field>

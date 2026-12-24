@@ -42,6 +42,18 @@ async function attempt(work: () => Promise<unknown>) {
   }
 }
 
+let running = 0;
+/** The same for something that a person waits for: the line at the top shows it, and its buttons can't be pressed again. */
+async function wait(work: () => Promise<unknown>, ...buttons: HTMLElement[]) {
+  const press = (off: boolean) => buttons.forEach((button) => ((button as HTMLButtonElement).disabled = off));
+  running++;
+  at("progress").hidden = false;
+  press(true);
+  await attempt(work);
+  press(false);
+  at("progress").hidden = !--running;
+}
+
 /** Keeps one element for each key, so whoever is on one with the keyboard stays there while the list changes. */
 function keep<T>(list: HTMLElement, items: T[], keyOf: (item: T) => string, drawn: (item: T) => HTMLElement) {
   const old = new Map([...list.children].map((child) => [(child as HTMLElement).dataset.key, child as HTMLElement]));
@@ -69,6 +81,8 @@ const known = new Map<string, Task>();
 const PAGE = 100;
 let isAll = false;
 let chosen = "";
+/** The first answer is here. Before it, "No task yet" would only be a guess. */
+let isRead = false;
 
 function question({ task, call, tool, fields }: Question) {
   const item = make("li", "card stack");
@@ -82,8 +96,7 @@ function question({ task, call, tool, fields }: Question) {
   for (const yes of [true, false]) {
     const button = make("button", yes ? "button main" : "button", yes ? "Yes, do it" : "No");
     button.addEventListener("click", () => {
-      for (const one of buttons.children) (one as HTMLButtonElement).disabled = true;
-      void attempt(() => client.answer(task, call, yes)).then(look);
+      void wait(() => client.answer(task, call, yes).finally(look), ...(buttons.children as Iterable<HTMLElement>));
     });
     buttons.append(button);
   }
@@ -113,6 +126,7 @@ function inOrder(tasks: Task[]): Task[] {
 }
 
 function draw() {
+  if (!isRead) return;
   const tasks = [...known.values()].toSorted((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   // The row has to change with the choice too.
   keep(at("tasks"), inOrder(tasks), ({ id }) => id, row);
@@ -142,6 +156,7 @@ async function look() {
       client.tasks({ state: "waiting" }),
       chosen ? client.task(chosen).catch(() => undefined) : undefined,
     ]);
+    isRead = true;
     for (const task of [...tasks, ...waiting]) known.set(task.id, task);
     if (one) known.set(one.id, one);
     // A task that somebody removed is missing where it would be.
@@ -232,35 +247,37 @@ function choose() {
 at("start").addEventListener("submit", (event) => {
   event.preventDefault();
   const [agent, text] = [at("agent") as HTMLSelectElement, at("text") as HTMLTextAreaElement];
-  void attempt(async () => {
+  const send = at("start").querySelector("button")!;
+  void wait(async () => {
     const task = await client.start(agent.value, text.value);
     known.set(task.id, task);
     text.value = "";
     (at("new") as HTMLDetailsElement).open = false;
     location.hash = task.id;
-  });
+  }, send);
 });
 at("say").addEventListener("submit", (event) => {
   event.preventDefault();
   const words = at("words") as HTMLInputElement;
-  void attempt(async () => {
+  const send = at("say").querySelector("button")!;
+  void wait(async () => {
     await client.tell(chosen, words.value);
     words.value = "";
     if (!isListening) void listen();
-  }).then(look);
+  }, send).then(look);
 });
-at("stop").addEventListener("click", () => void attempt(() => client.stop(chosen)).then(look));
+at("stop").addEventListener("click", () => void wait(() => client.stop(chosen), at("stop")).then(look));
 at("older").addEventListener(
   "click",
   () =>
-    void attempt(async () => {
+    void wait(async () => {
       const last = [...known.values()].toSorted((a, b) => (a.createdAt < b.createdAt ? -1 : 1))[0]!;
       const tasks = await client.tasks({ before: last.id });
       for (const task of tasks) known.set(task.id, task);
       isAll = tasks.length < PAGE;
       at("older").hidden = isAll;
       draw();
-    }),
+    }, at("older")),
 );
 window.addEventListener("hashchange", choose);
 
@@ -268,6 +285,8 @@ let agents: AgentCard[] = [];
 const describe = () =>
   (at("about").textContent = agents.find(({ name }) => name === (at("agent") as HTMLSelectElement).value)?.about ?? "");
 at("agent").addEventListener("change", describe);
+// The first look goes first: what waits for a yes is more urgent than the list of agents.
+void wait(look);
 await attempt(async () => {
   agents = await client.agents();
   at("agent").append(...agents.map(({ name }) => make("option", "", name)));

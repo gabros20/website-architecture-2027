@@ -11,6 +11,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { callAuth, whenAccountChanges } from "../features/account/account.ts";
 import { getUser } from "../features/account/functions.ts";
 import { brand } from "../lib/brand.ts";
+import { PageProgress } from "../lib/PageProgress.tsx";
+import { Progress } from "../lib/Progress.tsx";
 import { env } from "../server/env.server.ts";
 import type { Context } from "../router.tsx";
 import styles from "../styles/index.css?url";
@@ -63,16 +65,20 @@ function Shell({ children }: { children: ReactNode }) {
   const here = useRouterState({ select: (state) => state.location.href });
 
   const [stillIn, setStillIn] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
   // Another person signed in, or this one left, in another tab. A new document shows nothing of the one before.
   useEffect(() => whenAccountChanges(() => location.reload()), []);
 
   async function leave() {
+    setLeaving(true);
     const failed = await callAuth("sign-out");
-    setStillIn(failed);
     // Somebody at a shared computer has to know that the account is still open.
-    if (failed) return;
-    await router.navigate({ to: "/" });
-    await router.invalidate();
+    setStillIn(failed);
+    if (!failed) {
+      await router.navigate({ to: "/" });
+      await router.invalidate();
+    }
+    setLeaving(false);
   }
 
   return (
@@ -85,6 +91,8 @@ function Shell({ children }: { children: ReactNode }) {
         <a className="skip" href="#main">
           {words.skip}
         </a>
+        <PageProgress />
+        {leaving && <Progress />}
         <header className="page bar">
           <Link className="brand" to="/">
             <svg className="mark" viewBox="0 0 48 48" aria-hidden="true">
@@ -107,7 +115,7 @@ function Shell({ children }: { children: ReactNode }) {
             )}
           </nav>
           {user && (
-            <button className="button quiet" onClick={() => void leave()}>
+            <button className="button quiet" disabled={leaving} onClick={() => void leave()}>
               {words.nav.signOut}
             </button>
           )}

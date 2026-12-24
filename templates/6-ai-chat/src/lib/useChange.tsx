@@ -1,11 +1,13 @@
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { problem, useWords } from "../words/index.ts";
+import { Progress } from "./Progress.tsx";
 import { useReady } from "./ready.ts";
 
 /**
  * For buttons and forms that change something on the server. `change` runs one, shows the new state of the page and
- * says whether it worked. `off` is for `disabled`, and `wrong` shows what went wrong.
+ * says whether it worked. `off` is for `disabled`, and `wrong` shows that it is still
+ * running, or what went wrong.
  */
 export function useChange() {
   const router = useRouter();
@@ -26,7 +28,9 @@ export function useChange() {
       setBusy(false);
     }
   }
-  const wrong = failed ? (
+  const wrong = busy ? (
+    <Progress />
+  ) : failed ? (
     <p className="notice danger" role="alert">
       {problem(words, failed)}
     </p>

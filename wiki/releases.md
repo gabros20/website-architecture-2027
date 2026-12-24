@@ -7,6 +7,31 @@ updated: 2026-12-24
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-24, what people see while they wait
+
+`4-react-spa` **1.6.0**, `5-tanstack-start-fullstack` **1.8.0**, `5-nextjs-fullstack` **1.3.0**, `6-ai-chat` **1.2.0**, `7-ai-agents` **1.2.0**, and a smaller step for `0-single-html` **1.4.2**, `1-vite-vanilla` **1.4.2**, `3-astro-react-islands` **1.4.2** and `8-agent-service` **1.1.4**
+
+Every screen that can wait, photographed on a slow connection, on a phone and a desktop, in light and dark. On a fast one none of this showed:
+
+- **A click showed nothing.** For as long as the server took, the menu named the new page above the old one. Now a line runs at the top of the window, and after half a second the old page steps back. A fast answer shows neither. The same line stands for signing in and out, booking, saving and deleting.
+- **The React app began with an empty window** (4). Now `index.html` has the logo and the line, until the first page is ready. Its grey boxes are gone: in dark mode nobody could see them, and they took the menu away.
+- **Three pages said something false while they loaded.** "You haven't added any files yet" next to a file that was being read (6, 7), and "No task yet" on the watch page (8).
+- **A second click gave an agent the same task twice** (8), and a delete that failed said nothing (6, 7).
+- **Changing the page on a phone scrolled past the menu** (4), because the focus moves to the content.
+- **Shape:** the menu takes two rows on a phone and not three (5, 6), forms are as wide as a line of text and not as the window, the name of a machine stands above its photo, and buttons in empty boxes stand in the middle.
+
+One of the new tests passed although the line could not be seen: another animation in 7 had the same name, and Playwright calls an element visible that is see-through. The tests ask for the opacity now.
+
+| Template | Lines you own | JavaScript of the heaviest page |
+| --- | --- | --- |
+| `4-react-spa` | 2,570 | 99.7 KB |
+| `5-tanstack-start-fullstack` | 3,498 | 110.8 KB |
+| `5-nextjs-fullstack` | 3,495 | 187.9 KB |
+| `6-ai-chat` | 8,731 | 113.6 KB |
+| `7-ai-agents` | 18,431 | 121.0 KB |
+
+The CSS of all of them stays below 5.2 KB, and no package was added.
+
 ## 2026-12-24, OpenAI and OpenRouter with real keys
 
 `6-ai-chat` **1.1.3**, `7-ai-agents` **1.1.3**, `8-agent-service` **1.1.3**

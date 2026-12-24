@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { useId, useState } from "react";
+import { Progress } from "../../lib/Progress.tsx";
 import { useReady } from "../../lib/ready.ts";
 import { problem, useWords } from "../../words/index.ts";
 import { saveLink } from "./functions.ts";
@@ -57,6 +58,7 @@ export function AddLink() {
           {t.linkHint}
         </p>
       </div>
+      {busy && <Progress />}
       {!!failed && (
         <p className="notice danger" role="alert">
           {problem(words, failed)}

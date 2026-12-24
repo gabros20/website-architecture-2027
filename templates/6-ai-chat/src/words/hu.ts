@@ -17,6 +17,7 @@ export const hu: Words = {
   files,
   feedback,
   skip: "Ugrás a tartalomhoz",
+  loading: "Betöltés",
   nav: {
     label: "Főmenü",
     chat: "Beszélgetés",

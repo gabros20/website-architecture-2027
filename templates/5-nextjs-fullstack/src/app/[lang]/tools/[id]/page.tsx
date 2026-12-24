@@ -36,9 +36,9 @@ export default async function ToolPage({ params }: Props) {
   return (
     <div className="page section split">
       <div className="stack">
-        <img className="photo" src={`/photos/${tool.id}.webp`} alt="" width="960" height="640" fetchPriority="high" />
         <h1>{tool.name}</h1>
         <p className="muted">{tool.note}</p>
+        <img className="photo" src={`/photos/${tool.id}.webp`} alt="" width="960" height="640" fetchPriority="high" />
         <dl className="facts">
           <dt>{t.price}</dt>
           <dd>{t.perDay(money(words, tool.day))}</dd>

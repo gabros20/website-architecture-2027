@@ -2,7 +2,7 @@
 .lead {
   font-size: var(--step-1);
 }
-.narrow > form {
+.narrow > .card {
   max-width: 26rem;
   margin-inline: auto;
 }
@@ -454,6 +454,10 @@ h1 {
 }
 .made .scroll {
   max-height: 20rem;
+}
+/* The tabs belong to the menu above them. */
+.section:has(> .tabs) {
+  padding-block-start: var(--space-4);
 }
 .tabs {
   gap: var(--space-1) var(--space-6);

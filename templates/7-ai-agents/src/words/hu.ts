@@ -35,6 +35,7 @@ export const hu: Words = {
   team,
   schedules,
   skip: "Ugrás a tartalomhoz",
+  loading: "Betöltés",
   nav: {
     label: "Főmenü",
     chat: "Beszélgetés",

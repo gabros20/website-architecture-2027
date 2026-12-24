@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode, type SubmitEvent } from "react";
 import { Field } from "../../lib/Field.tsx";
+import { Progress } from "../../lib/Progress.tsx";
 import { useReady } from "../../lib/ready.ts";
 import { z } from "../../lib/zod.ts";
 import { useProblem } from "../../words/client.tsx";
@@ -17,12 +18,14 @@ interface Props {
   /** What the button says. */
   send: string;
   done: () => void;
+  /** Another page follows. Until it is there, the form stays busy. */
+  leaves?: boolean;
   /** More buttons and links, beside it. */
   children?: ReactNode;
 }
 
 /** A form that talks to the login service. It shows what is wrong under each field, and one answer for the rest. */
-export function AuthForm({ call, schema, fields = [], extra, send, done, children }: Props) {
+export function AuthForm({ call, schema, fields = [], extra, send, done, leaves, children }: Props) {
   const say = useProblem();
   const ready = useReady();
   const [wrong, setWrong] = useState<Partial<Record<string, string[]>>>({});
@@ -42,7 +45,7 @@ export function AuthForm({ call, schema, fields = [], extra, send, done, childre
     setSending(true);
     const problem = await callAuth(call, { ...result.data, ...extra });
     setFailed(problem);
-    setSending(false);
+    if (problem || !leaves) setSending(false);
     if (problem) return;
     form.reset();
     done();
@@ -51,6 +54,7 @@ export function AuthForm({ call, schema, fields = [], extra, send, done, childre
   return (
     // post: sent before the scripts have loaded, a form would otherwise put the password into the address.
     <form className="stack" method="post" noValidate onSubmit={(event) => void submit(event)}>
+      {sending && <Progress />}
       {fields.map(({ label, ...input }) => (
         <Field key={input.name} label={label} wrong={wrong[input.name] && say(wrong[input.name]![0]!)}>
           {(props) => <input className="input" {...input} {...props} />}

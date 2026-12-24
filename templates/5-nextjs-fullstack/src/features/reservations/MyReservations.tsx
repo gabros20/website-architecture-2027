@@ -1,6 +1,7 @@
 "use client";
 
-import { startTransition, useState } from "react";
+import { useState, useTransition } from "react";
+import { Progress } from "../../lib/Progress.tsx";
 import { useProblem } from "../../words/client.tsx";
 import type { Words } from "../../words/index.ts";
 import { cancelReservation } from "./actions.ts";
@@ -17,6 +18,7 @@ interface Row {
 export function MyReservations({ rows, t }: { rows: Row[]; t: Words["mine"] }) {
   const say = useProblem();
   const [error, setError] = useState<string | null>(null);
+  const [dropping, startTransition] = useTransition();
 
   function drop(id: string) {
     setError(null);
@@ -28,6 +30,7 @@ export function MyReservations({ rows, t }: { rows: Row[]; t: Words["mine"] }) {
 
   return (
     <>
+      {dropping && <Progress />}
       {error && (
         <p className="notice danger" role="alert">
           {say(error)}
@@ -55,7 +58,7 @@ export function MyReservations({ rows, t }: { rows: Row[]; t: Words["mine"] }) {
                   </td>
                   <td>{days}</td>
                   <td className="num">
-                    <button className="button" onClick={() => drop(id)}>
+                    <button className="button" disabled={dropping} onClick={() => drop(id)}>
                       {t.cancel}
                       <span className="sr"> {machine}</span>
                     </button>

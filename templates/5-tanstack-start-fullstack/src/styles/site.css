@@ -2,7 +2,7 @@
 .lead {
   font-size: var(--step-1);
 }
-.narrow > form {
+.narrow > .card {
   max-width: 26rem;
   margin-inline: auto;
 }

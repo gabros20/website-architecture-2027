@@ -18,6 +18,7 @@ export const en = {
   files,
   feedback,
   skip: "Skip to the content",
+  loading: "Loading",
   nav: {
     label: "Main",
     chat: "Chat",

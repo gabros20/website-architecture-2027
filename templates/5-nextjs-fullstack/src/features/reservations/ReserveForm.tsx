@@ -3,6 +3,7 @@
 import { startTransition, useState, type SubmitEvent } from "react";
 import { z } from "../../lib/zod.ts";
 import { Field } from "../../lib/Field.tsx";
+import { Progress } from "../../lib/Progress.tsx";
 import { useReady } from "../../lib/ready.ts";
 import { useProblem } from "../../words/client.tsx";
 import type { Words } from "../../words/index.ts";
@@ -38,6 +39,7 @@ export function ReserveForm({ toolId, t }: { toolId: string; t: Words["form"] })
   return (
     <form className="card stack" method="post" noValidate onSubmit={send}>
       <h2>{t.heading}</h2>
+      {state.sending && <Progress />}
       <Field label={t.from} wrong={wrong.from && say(wrong.from[0]!)}>
         {(props) => <input className="input" name="from" type="date" min={today()} {...props} />}
       </Field>

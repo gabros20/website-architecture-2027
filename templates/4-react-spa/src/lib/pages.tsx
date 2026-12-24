@@ -40,13 +40,3 @@ export function ErrorPage({ error }: ErrorComponentProps) {
     </main>
   );
 }
-
-export function WaitingPage() {
-  const words = useWords();
-  return (
-    <div className="page section stack" role="status" aria-label={words.loading}>
-      <div className="skeleton" style={{ height: "3rem", width: "40%" }} />
-      <div className="skeleton" style={{ height: "14rem" }} />
-    </div>
-  );
-}

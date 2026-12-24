@@ -4,6 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLanguage, useProblem } from "../../words/client.tsx";
 import { delocalize, locales, localize, names } from "../../words/locales.ts";
+import { Progress } from "../../lib/Progress.tsx";
 import { callAuth, whenAccountChanges } from "./account.ts";
 
 /** The same page in the other languages. An ordinary link: another language is another document. */
@@ -30,19 +31,22 @@ export function SignOut({ label }: { label: string }) {
   const { locale } = useLanguage();
   const say = useProblem();
   const [stillIn, setStillIn] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
 
   async function leave() {
+    setLeaving(true);
     const failed = await callAuth("sign-out");
-    setStillIn(failed);
     // Somebody at a shared computer has to know that the account is still open.
-    if (failed) return;
+    setStillIn(failed);
+    if (failed) return setLeaving(false);
     // A new document, so nothing this person saw stays in the memory of the tab.
-    location.replace(localize("/", locale));
+    return location.replace(localize("/", locale));
   }
 
   return (
     <>
-      <button className="button quiet" onClick={() => void leave()}>
+      {leaving && <Progress />}
+      <button className="button quiet" disabled={leaving} onClick={() => void leave()}>
         {label}
       </button>
       {stillIn && (

@@ -28,11 +28,11 @@ const structured = {
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(structured).replaceAll("<", "\\u003c")} />
   <div class="page section plan">
     <div class="stack" style="--gap: var(--space-8)">
-      <Photo id={tool.id} sizes="(min-width: 64rem) 50vw, 100vw" first />
       <div class="stack">
         <h1>{name}</h1>
         <p class="muted">{note}</p>
       </div>
+      <Photo id={tool.id} sizes="(min-width: 64rem) 50vw, 100vw" first />
       <dl class="facts">
         <dt>{w.tool.price}</dt>
         <dd>{fill(w.perDay, { price: day })}</dd>

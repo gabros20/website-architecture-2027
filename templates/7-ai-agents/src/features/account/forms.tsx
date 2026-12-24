@@ -66,6 +66,7 @@ export function SignIn({ next = "/account", error, mail, google, t }: SignInProp
         // The mail that confirms an address brings the visitor back here.
         extra={{ callbackURL: to }}
         send={isNew ? t.send : t.signIn}
+        leaves={!isNew || !mail}
         // A new document: what this tab remembers was made for a visitor without an account.
         done={() => (isNew && mail ? setSent(true) : location.replace(to))}
       >
@@ -226,6 +227,7 @@ export function DeleteAccount({ hasPassword, t }: { hasPassword: boolean; t: Wor
             : []
         }
         send={t.send}
+        leaves
         done={() => location.replace(localize("/", locale))}
       />
     </section>
