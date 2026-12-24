@@ -2,6 +2,7 @@ import type { Words } from "./index.ts";
 import { account, links, signIn } from "./account.hu.ts";
 import { chat, usage } from "./chat.hu.ts";
 import { activity } from "./activity.hu.ts";
+import { apps } from "./apps.hu.ts";
 import { artifacts } from "./artifacts.hu.ts";
 import { builds } from "./builds.hu.ts";
 import { connections } from "./connections.hu.ts";
@@ -25,6 +26,7 @@ export const hu: Words = {
   files,
   feedback,
   activity,
+  apps,
   artifacts,
   builds,
   connections,
@@ -109,6 +111,8 @@ export const hu: Words = {
     voiceDown: "Ezt most nem sikerült leírni. Próbáld újra egy kicsit később.",
     connectionUrl: "Ez nem egy szolgáltatás címe. A cím így kezdődik: https://",
     connected: "Ez a szolgáltatás már össze van kapcsolva.",
+    connectionOwn: "Ez ennek az oldalnak a saját címe. Más alkalmazásoknak add meg.",
+    appExpired: "Ez túl sokáig tartott. Kezdd újra az alkalmazásban.",
     connectionsFull: "Több szolgáltatás már nem fér el. Előbb válassz le egyet.",
     toolsFull: "Túl sok eszköz van bekapcsolva. Kapcsolj ki egyet, amelyik nem kell.",
     noConnection: "Ez a kapcsolat már nem létezik.",

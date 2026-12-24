@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { service } from "../../../scripts/service.ts";
 import type { Db } from "../../server/db.server.ts";
+import { env } from "../../server/env.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { user } from "../account/tables.server.ts";
 import { use, type Asker } from "../chat/tool.server.ts";
@@ -167,4 +168,11 @@ test("disconnecting takes the tools and the rules along, and the same address ca
   await db.insert(rules).values({ userId: "ada", tool: "localhost_add" });
   await disconnect(db, "ada", id);
   expect([await listConnections(db, "ada"), await db.select().from(rules)]).toEqual([[], []]);
+});
+
+test("the assistant can't be connected to itself: it would ask itself without end", async () => {
+  const own = `${env().SITE_URL}/api/mcp`;
+  const wrong = await connect(db, "ada", own, undefined, BACK).catch((error: Error) => error.message);
+  expect(wrong).toBe("connectionOwn");
+  expect(await listConnections(db, "ada")).toEqual([]);
 });

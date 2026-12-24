@@ -526,3 +526,13 @@ h1 {
 .runs td:first-child {
   min-width: 12rem;
 }
+/* The question whether another app gets in */
+.allow {
+  max-width: var(--measure-text);
+  overflow-wrap: anywhere;
+}
+/* The address that people copy into another app */
+.address {
+  overflow-wrap: anywhere;
+  user-select: all;
+}

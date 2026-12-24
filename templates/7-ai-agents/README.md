@@ -27,6 +27,7 @@ Without a key the answers come from a script, and everything around them is real
 - **It builds software, and your check decides.** Say what should change in a project on GitHub. It works in a sandbox, your own command has to pass in a second, fresh one, another model reads the change, and you get a pull request. It can't merge, and no key of yours is ever in the sandbox. Off until you connect a GitHub App.
 - **It gets better from real mistakes.** People say what was wrong and what would have been right. `bun run cases --try` asks those questions again after you changed the instructions, and tells you whether the answers improved.
 - **It works with the services you already use.** People connect them over MCP and decide for each tool whether it's off, asks first or may simply read.
+- **Your other programs can ask it.** Give Claude, ChatGPT or an editor its address, and they can search your files and ask your assistant. You let each one in yourself, and take it back with one click. Off until you switch it on.
 - **Instructions hidden in a page stay harmless.** An assistant that has read a stranger's text and your private data can't send anything without asking you.
 - **You can cut in.** What you write while it works joins before its next step.
 - **Conversations that stay cheap.** Providers charge about a twentieth for a beginning they have already read. Every request here begins with exactly the bytes of the one before, and a test holds that.

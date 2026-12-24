@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Apps } from "../../../features/apps/Apps.tsx";
+import { getApps } from "../../../features/apps/functions.ts";
 import { AddConnection, ConnectionCard } from "../../../features/connections/Connections.tsx";
 import { getConnections } from "../../../features/connections/functions.ts";
 import { titled } from "../../../lib/seo.ts";
@@ -8,13 +10,16 @@ export const Route = createFileRoute("/_signed-in/assistant/connections")({
   // The login of a service sends people back with this when it didn't work.
   validateSearch: (search): { failed?: boolean } => (search.failed ? { failed: true } : {}),
   head: ({ match }) => ({ meta: [{ title: titled(match.context.words.connections.title) }] }),
-  loader: () => getConnections(),
+  loader: async () => {
+    const [connections, apps] = await Promise.all([getConnections(), getApps()]);
+    return { connections, apps };
+  },
   staleTime: 0,
   component: Connections,
 });
 
 function Connections() {
-  const connections = Route.useLoaderData();
+  const { connections, apps } = Route.useLoaderData();
   const { failed } = Route.useSearch();
   const t = useWords().connections;
   return (
@@ -31,6 +36,7 @@ function Connections() {
       ))}
       {!connections.length && <p className="empty">{t.none}</p>}
       <AddConnection />
+      {apps && <Apps {...apps} />}
     </>
   );
 }

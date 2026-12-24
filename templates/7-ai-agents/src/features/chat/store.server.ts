@@ -94,10 +94,13 @@ export interface Question {
   instructions: string;
   /** The time zone of the person. With it the question says when it was asked. */
   zone?: string | undefined;
+  /** Another app asks for the person. What it writes could come from anywhere, and the answer goes back to it. */
+  fromApp?: boolean;
 }
 
 /** Writes the question down and opens a run for its answer. Says "busy" while another answer is being made. */
-export async function ask(db: Db, userId: string, { id, threadId, text, files, zone, model, instructions }: Question) {
+export async function ask(db: Db, userId: string, question: Question) {
+  const { id, threadId, text, files, zone, model, instructions, fromApp } = question;
   return db.transaction(async (tx) => {
     const title = text.trim().replace(/\s+/g, " ").slice(0, 80);
     await tx.insert(threads).values({ id: threadId, userId, title, model, instructions }).onConflictDoNothing();
@@ -113,6 +116,9 @@ export async function ask(db: Db, userId: string, { id, threadId, text, files, z
       .from(runs)
       .where(and(eq(runs.id, id), eq(runs.threadId, threadId)));
     if (known) return { run: known, thread, again: true };
+    // An app can't say no for the person either.
+    if (fromApp && (await waits(tx, threadId))) return "busy" as const;
+    if (fromApp) await tx.update(threads).set({ strangers: true }).where(eq(threads.id, threadId));
     // Whoever writes something else instead of a yes or no has decided too. Helpers go on.
     await giveUp(tx, threadId, ["waiting"]);
     const [run] = await tx
@@ -134,6 +140,14 @@ export async function ask(db: Db, userId: string, { id, threadId, text, files, z
     return { run, thread, again: false };
   });
 }
+
+const waits = async (tx: Db, threadId: string) =>
+  (
+    await tx
+      .select({ id: runs.id })
+      .from(runs)
+      .where(and(eq(runs.threadId, threadId), eq(runs.status, "waiting")))
+  ).length > 0;
 
 async function lastRun(tx: Db, threadId: string, before: number) {
   const [run] = await tx

@@ -47,6 +47,8 @@ const Env = z.object({
   /** A GitHub of your own (Enterprise Server). */
   GITHUB_URL: z.optional(z.url()),
   INSIDE_HOSTS: z.optional(z.string()),
+  /** Lets other apps log in and use the assistant. */
+  APPS: z.optional(z.literal("on")),
   CRON_SECRET: z.optional(z.string().check(z.minLength(16))),
   DATABASE_CONNECTIONS: z.optional(z.coerce.number().check(z.multipleOf(1), z.gte(1))),
 });
@@ -74,6 +76,8 @@ export function env() {
   if (result.data.PICTURE_NAME && !result.data.MODEL_URL) throw new Error("PICTURE_NAME needs MODEL_URL");
   if (!result.data.SPEECH_URL !== !result.data.SPEECH_NAME) throw new Error("SPEECH_URL and SPEECH_NAME go together");
   if (!result.data.VOICE_URL !== !result.data.VOICE_NAME) throw new Error("VOICE_URL and VOICE_NAME go together");
+  const { APPS, SITE_URL } = result.data;
+  if (APPS && !/^https:|^http:\/\/localhost(:|$)/.test(SITE_URL)) throw new Error("APPS needs a SITE_URL with https");
   if (result.data.SANDBOX?.startsWith("http") && !result.data.SANDBOX_KEY) throw new Error("SANDBOX needs SANDBOX_KEY");
   const { GITHUB_APP, GITHUB_APP_ID, GITHUB_APP_SECRET, GITHUB_APP_KEY } = result.data;
   const github = [GITHUB_APP, GITHUB_APP_ID, GITHUB_APP_SECRET, GITHUB_APP_KEY].filter(Boolean).length;

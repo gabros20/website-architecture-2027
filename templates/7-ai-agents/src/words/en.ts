@@ -3,6 +3,7 @@
 import { account, links, signIn } from "./account.en.ts";
 import { chat, usage } from "./chat.en.ts";
 import { activity } from "./activity.en.ts";
+import { apps } from "./apps.en.ts";
 import { artifacts } from "./artifacts.en.ts";
 import { builds } from "./builds.en.ts";
 import { connections } from "./connections.en.ts";
@@ -26,6 +27,7 @@ export const en = {
   files,
   feedback,
   activity,
+  apps,
   artifacts,
   builds,
   connections,
@@ -110,6 +112,8 @@ export const en = {
     voiceDown: "We couldn't write this down. Try again in a moment.",
     connectionUrl: "This is not an address of a service. It begins with https://",
     connected: "This service is already connected.",
+    connectionOwn: "This is the address of this site itself. Give it to other apps.",
+    appExpired: "That took too long. Start again in the app.",
     connectionsFull: "You've no room for more services. Disconnect one first.",
     toolsFull: "Too many tools are on. Switch off one that you don't need.",
     noConnection: "This connection doesn't exist any more.",

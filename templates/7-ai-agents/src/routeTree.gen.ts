@@ -17,13 +17,16 @@ import { Route as NewPasswordRouteImport } from './routes/new-password'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as DotwellKnownSplatRouteImport } from './routes/[.]well-known/$'
 import { Route as SignedInAccountRouteImport } from './routes/_signed-in/account'
+import { Route as SignedInAllowRouteImport } from './routes/_signed-in/allow'
 import { Route as SignedInAssistantRouteRouteImport } from './routes/_signed-in/assistant/route'
 import { Route as SignedInChatRouteRouteImport } from './routes/_signed-in/chat/route'
 import { Route as SignedInUsageRouteImport } from './routes/_signed-in/usage'
 import { Route as ApiConnectionsRouteImport } from './routes/api/connections'
 import { Route as ApiGithubRouteImport } from './routes/api/github'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiRunsRouteImport } from './routes/api/runs'
 import { Route as ApiSpeechRouteImport } from './routes/api/speech'
 import { Route as ApiVoiceRouteImport } from './routes/api/voice'
@@ -43,11 +46,13 @@ import { Route as SignedInFilesIndexRouteImport } from './routes/_signed-in/file
 import { Route as SignedInFilesIdRouteImport } from './routes/_signed-in/files/$id'
 import { Route as ApiArtifactsIdRouteImport } from './routes/api/artifacts/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiAuthJwksRouteImport } from './routes/api/auth/jwks'
 import { Route as ApiChatIndexRouteImport } from './routes/api/chat/index'
 import { Route as ApiFilesIndexRouteImport } from './routes/api/files/index'
 import { Route as ApiFilesLookRouteImport } from './routes/api/files/look'
 import { Route as SignedInAssistantRunsIndexRouteImport } from './routes/_signed-in/assistant/runs/index'
 import { Route as SignedInAssistantRunsIdRouteImport } from './routes/_signed-in/assistant/runs/$id'
+import { Route as ApiAuthOauth2SplatRouteImport } from './routes/api/auth/oauth2/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,9 +93,19 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownSplatRoute = DotwellKnownSplatRouteImport.update({
+  id: '/.well-known/$',
+  path: '/.well-known/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignedInAccountRoute = SignedInAccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => SignedInRouteRoute,
+} as any)
+const SignedInAllowRoute = SignedInAllowRouteImport.update({
+  id: '/allow',
+  path: '/allow',
   getParentRoute: () => SignedInRouteRoute,
 } as any)
 const SignedInAssistantRouteRoute = SignedInAssistantRouteRouteImport.update({
@@ -121,6 +136,11 @@ const ApiGithubRoute = ApiGithubRouteImport.update({
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMcpRoute = ApiMcpRouteImport.update({
+  id: '/api/mcp',
+  path: '/api/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiRunsRoute = ApiRunsRouteImport.update({
@@ -220,6 +240,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthJwksRoute = ApiAuthJwksRouteImport.update({
+  id: '/api/auth/jwks',
+  path: '/api/auth/jwks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatIndexRoute = ApiChatIndexRouteImport.update({
   id: '/api/chat/',
   path: '/api/chat/',
@@ -246,6 +271,11 @@ const SignedInAssistantRunsIdRoute = SignedInAssistantRunsIdRouteImport.update({
   path: '/runs/$id',
   getParentRoute: () => SignedInAssistantRouteRoute,
 } as any)
+const ApiAuthOauth2SplatRoute = ApiAuthOauth2SplatRouteImport.update({
+  id: '/api/auth/oauth2/$',
+  path: '/api/auth/oauth2/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -257,11 +287,14 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/assistant': typeof SignedInAssistantRouteRouteWithChildren
   '/chat': typeof SignedInChatRouteRouteWithChildren
+  '/.well-known/$': typeof DotwellKnownSplatRoute
   '/account': typeof SignedInAccountRoute
+  '/allow': typeof SignedInAllowRoute
   '/usage': typeof SignedInUsageRoute
   '/api/connections': typeof ApiConnectionsRoute
   '/api/github': typeof ApiGithubRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/api/runs': typeof ApiRunsRoute
   '/api/speech': typeof ApiSpeechRoute
   '/api/voice': typeof ApiVoiceRoute
@@ -277,6 +310,7 @@ export interface FileRoutesByFullPath {
   '/files/$id': typeof SignedInFilesIdRoute
   '/api/artifacts/$id': typeof ApiArtifactsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/auth/jwks': typeof ApiAuthJwksRoute
   '/api/files/look': typeof ApiFilesLookRoute
   '/artifacts/': typeof SignedInArtifactsIndexRoute
   '/assistant/': typeof SignedInAssistantIndexRoute
@@ -285,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/api/chat/': typeof ApiChatIndexRoute
   '/api/files/': typeof ApiFilesIndexRoute
   '/assistant/runs/$id': typeof SignedInAssistantRunsIdRoute
+  '/api/auth/oauth2/$': typeof ApiAuthOauth2SplatRoute
   '/assistant/runs/': typeof SignedInAssistantRunsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -295,11 +330,14 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/.well-known/$': typeof DotwellKnownSplatRoute
   '/account': typeof SignedInAccountRoute
+  '/allow': typeof SignedInAllowRoute
   '/usage': typeof SignedInUsageRoute
   '/api/connections': typeof ApiConnectionsRoute
   '/api/github': typeof ApiGithubRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/api/runs': typeof ApiRunsRoute
   '/api/speech': typeof ApiSpeechRoute
   '/api/voice': typeof ApiVoiceRoute
@@ -315,6 +353,7 @@ export interface FileRoutesByTo {
   '/files/$id': typeof SignedInFilesIdRoute
   '/api/artifacts/$id': typeof ApiArtifactsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/auth/jwks': typeof ApiAuthJwksRoute
   '/api/files/look': typeof ApiFilesLookRoute
   '/artifacts': typeof SignedInArtifactsIndexRoute
   '/assistant': typeof SignedInAssistantIndexRoute
@@ -323,6 +362,7 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatIndexRoute
   '/api/files': typeof ApiFilesIndexRoute
   '/assistant/runs/$id': typeof SignedInAssistantRunsIdRoute
+  '/api/auth/oauth2/$': typeof ApiAuthOauth2SplatRoute
   '/assistant/runs': typeof SignedInAssistantRunsIndexRoute
 }
 export interface FileRoutesById {
@@ -337,11 +377,14 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_signed-in/assistant': typeof SignedInAssistantRouteRouteWithChildren
   '/_signed-in/chat': typeof SignedInChatRouteRouteWithChildren
+  '/.well-known/$': typeof DotwellKnownSplatRoute
   '/_signed-in/account': typeof SignedInAccountRoute
+  '/_signed-in/allow': typeof SignedInAllowRoute
   '/_signed-in/usage': typeof SignedInUsageRoute
   '/api/connections': typeof ApiConnectionsRoute
   '/api/github': typeof ApiGithubRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/mcp': typeof ApiMcpRoute
   '/api/runs': typeof ApiRunsRoute
   '/api/speech': typeof ApiSpeechRoute
   '/api/voice': typeof ApiVoiceRoute
@@ -357,6 +400,7 @@ export interface FileRoutesById {
   '/_signed-in/files/$id': typeof SignedInFilesIdRoute
   '/api/artifacts/$id': typeof ApiArtifactsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/auth/jwks': typeof ApiAuthJwksRoute
   '/api/files/look': typeof ApiFilesLookRoute
   '/_signed-in/artifacts/': typeof SignedInArtifactsIndexRoute
   '/_signed-in/assistant/': typeof SignedInAssistantIndexRoute
@@ -365,6 +409,7 @@ export interface FileRoutesById {
   '/api/chat/': typeof ApiChatIndexRoute
   '/api/files/': typeof ApiFilesIndexRoute
   '/_signed-in/assistant/runs/$id': typeof SignedInAssistantRunsIdRoute
+  '/api/auth/oauth2/$': typeof ApiAuthOauth2SplatRoute
   '/_signed-in/assistant/runs/': typeof SignedInAssistantRunsIndexRoute
 }
 export interface FileRouteTypes {
@@ -379,11 +424,14 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/assistant'
     | '/chat'
+    | '/.well-known/$'
     | '/account'
+    | '/allow'
     | '/usage'
     | '/api/connections'
     | '/api/github'
     | '/api/health'
+    | '/api/mcp'
     | '/api/runs'
     | '/api/speech'
     | '/api/voice'
@@ -399,6 +447,7 @@ export interface FileRouteTypes {
     | '/files/$id'
     | '/api/artifacts/$id'
     | '/api/auth/$'
+    | '/api/auth/jwks'
     | '/api/files/look'
     | '/artifacts/'
     | '/assistant/'
@@ -407,6 +456,7 @@ export interface FileRouteTypes {
     | '/api/chat/'
     | '/api/files/'
     | '/assistant/runs/$id'
+    | '/api/auth/oauth2/$'
     | '/assistant/runs/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -417,11 +467,14 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
+    | '/.well-known/$'
     | '/account'
+    | '/allow'
     | '/usage'
     | '/api/connections'
     | '/api/github'
     | '/api/health'
+    | '/api/mcp'
     | '/api/runs'
     | '/api/speech'
     | '/api/voice'
@@ -437,6 +490,7 @@ export interface FileRouteTypes {
     | '/files/$id'
     | '/api/artifacts/$id'
     | '/api/auth/$'
+    | '/api/auth/jwks'
     | '/api/files/look'
     | '/artifacts'
     | '/assistant'
@@ -445,6 +499,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/files'
     | '/assistant/runs/$id'
+    | '/api/auth/oauth2/$'
     | '/assistant/runs'
   id:
     | '__root__'
@@ -458,11 +513,14 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_signed-in/assistant'
     | '/_signed-in/chat'
+    | '/.well-known/$'
     | '/_signed-in/account'
+    | '/_signed-in/allow'
     | '/_signed-in/usage'
     | '/api/connections'
     | '/api/github'
     | '/api/health'
+    | '/api/mcp'
     | '/api/runs'
     | '/api/speech'
     | '/api/voice'
@@ -478,6 +536,7 @@ export interface FileRouteTypes {
     | '/_signed-in/files/$id'
     | '/api/artifacts/$id'
     | '/api/auth/$'
+    | '/api/auth/jwks'
     | '/api/files/look'
     | '/_signed-in/artifacts/'
     | '/_signed-in/assistant/'
@@ -486,6 +545,7 @@ export interface FileRouteTypes {
     | '/api/chat/'
     | '/api/files/'
     | '/_signed-in/assistant/runs/$id'
+    | '/api/auth/oauth2/$'
     | '/_signed-in/assistant/runs/'
   fileRoutesById: FileRoutesById
 }
@@ -498,17 +558,21 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SignInRoute: typeof SignInRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
   ApiConnectionsRoute: typeof ApiConnectionsRoute
   ApiGithubRoute: typeof ApiGithubRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiMcpRoute: typeof ApiMcpRoute
   ApiRunsRoute: typeof ApiRunsRoute
   ApiSpeechRoute: typeof ApiSpeechRoute
   ApiVoiceRoute: typeof ApiVoiceRoute
   ApiArtifactsIdRoute: typeof ApiArtifactsIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiAuthJwksRoute: typeof ApiAuthJwksRoute
   ApiFilesLookRoute: typeof ApiFilesLookRoute
   ApiChatIndexRoute: typeof ApiChatIndexRoute
   ApiFilesIndexRoute: typeof ApiFilesIndexRoute
+  ApiAuthOauth2SplatRoute: typeof ApiAuthOauth2SplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -569,11 +633,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/$': {
+      id: '/.well-known/$'
+      path: '/.well-known/$'
+      fullPath: '/.well-known/$'
+      preLoaderRoute: typeof DotwellKnownSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_signed-in/account': {
       id: '/_signed-in/account'
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof SignedInAccountRouteImport
+      parentRoute: typeof SignedInRouteRoute
+    }
+    '/_signed-in/allow': {
+      id: '/_signed-in/allow'
+      path: '/allow'
+      fullPath: '/allow'
+      preLoaderRoute: typeof SignedInAllowRouteImport
       parentRoute: typeof SignedInRouteRoute
     }
     '/_signed-in/assistant': {
@@ -616,6 +694,13 @@ declare module '@tanstack/react-router' {
       path: '/api/health'
       fullPath: '/api/health'
       preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mcp': {
+      id: '/api/mcp'
+      path: '/api/mcp'
+      fullPath: '/api/mcp'
+      preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/runs': {
@@ -751,6 +836,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/jwks': {
+      id: '/api/auth/jwks'
+      path: '/api/auth/jwks'
+      fullPath: '/api/auth/jwks'
+      preLoaderRoute: typeof ApiAuthJwksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat/': {
       id: '/api/chat/'
       path: '/api/chat'
@@ -785,6 +877,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/assistant/runs/$id'
       preLoaderRoute: typeof SignedInAssistantRunsIdRouteImport
       parentRoute: typeof SignedInAssistantRouteRoute
+    }
+    '/api/auth/oauth2/$': {
+      id: '/api/auth/oauth2/$'
+      path: '/api/auth/oauth2/$'
+      fullPath: '/api/auth/oauth2/$'
+      preLoaderRoute: typeof ApiAuthOauth2SplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -838,6 +937,7 @@ interface SignedInRouteRouteChildren {
   SignedInAssistantRouteRoute: typeof SignedInAssistantRouteRouteWithChildren
   SignedInChatRouteRoute: typeof SignedInChatRouteRouteWithChildren
   SignedInAccountRoute: typeof SignedInAccountRoute
+  SignedInAllowRoute: typeof SignedInAllowRoute
   SignedInUsageRoute: typeof SignedInUsageRoute
   SignedInArtifactsIdRoute: typeof SignedInArtifactsIdRoute
   SignedInFilesIdRoute: typeof SignedInFilesIdRoute
@@ -849,6 +949,7 @@ const SignedInRouteRouteChildren: SignedInRouteRouteChildren = {
   SignedInAssistantRouteRoute: SignedInAssistantRouteRouteWithChildren,
   SignedInChatRouteRoute: SignedInChatRouteRouteWithChildren,
   SignedInAccountRoute: SignedInAccountRoute,
+  SignedInAllowRoute: SignedInAllowRoute,
   SignedInUsageRoute: SignedInUsageRoute,
   SignedInArtifactsIdRoute: SignedInArtifactsIdRoute,
   SignedInFilesIdRoute: SignedInFilesIdRoute,
@@ -869,17 +970,21 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SignInRoute: SignInRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  DotwellKnownSplatRoute: DotwellKnownSplatRoute,
   ApiConnectionsRoute: ApiConnectionsRoute,
   ApiGithubRoute: ApiGithubRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiMcpRoute: ApiMcpRoute,
   ApiRunsRoute: ApiRunsRoute,
   ApiSpeechRoute: ApiSpeechRoute,
   ApiVoiceRoute: ApiVoiceRoute,
   ApiArtifactsIdRoute: ApiArtifactsIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiAuthJwksRoute: ApiAuthJwksRoute,
   ApiFilesLookRoute: ApiFilesLookRoute,
   ApiChatIndexRoute: ApiChatIndexRoute,
   ApiFilesIndexRoute: ApiFilesIndexRoute,
+  ApiAuthOauth2SplatRoute: ApiAuthOauth2SplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -2,6 +2,7 @@ import type { ListToolsResult, MCPClient } from "@ai-sdk/mcp";
 import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
+import { env } from "../../server/env.server.ts";
 import { Refused } from "../../server/outside.server.ts";
 import { rules } from "../runs/tables.server.ts";
 import { finishLogin, opened, reach, sealed, SignIn, changeSecret, type Connection } from "./client.server.ts";
@@ -66,6 +67,8 @@ const nameOf = (host: string) => {
 export async function connect(db: Db, userId: string, address: string, token: string | undefined, back: string) {
   const url = new URL(address);
   url.hash = "";
+  // It would ask itself, and that would ask itself again.
+  if (url.origin === new URL(env().SITE_URL).origin) throw new Expected("connectionOwn");
   const known = await db.select().from(connections).where(eq(connections.userId, userId));
   if (known.length >= MOST) throw new Expected("connectionsFull");
   if (known.some((row) => row.url === url.href)) throw new Expected("connected");

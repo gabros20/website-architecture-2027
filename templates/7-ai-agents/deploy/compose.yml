@@ -41,6 +41,7 @@ services:
       OPENAI_KEY: ${OPENAI_KEY:-}
       OPENROUTER_KEY: ${OPENROUTER_KEY:-}
       INSIDE_HOSTS: ${INSIDE_HOSTS:-}
+      APPS: ${APPS:-}
       MODEL_URL: ${MODEL_URL:-}
       MODEL_NAME: ${MODEL_NAME:-}
       MODEL_KEY: ${MODEL_KEY:-}

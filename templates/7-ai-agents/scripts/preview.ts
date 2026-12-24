@@ -1,10 +1,12 @@
 // bun run preview: the built server with an empty database in memory. The browser tests run against it, and they create
 // accounts and bookings, so a DATABASE_URL in your shell is ignored. What it mails is at the port ten higher: http://localhost:4418/<address>.
 import { join } from "node:path";
+import { app } from "./app.ts";
 import { boxes, BOX_KEY } from "./boxes.ts";
 import { github } from "./github.ts";
 import { listener } from "./listener.ts";
 import { mailbox } from "./mailbox.ts";
+import { APP_HOST } from "./names.ts";
 import { service } from "./service.ts";
 
 const root = join(import.meta.dirname, "..");
@@ -22,7 +24,9 @@ const hub = github(
   { "README.md": "# Ink\n", "check.sh": "test -s README.md\n" },
   { port: Number(port) + 30, back: `http://localhost:${port}/api/github` },
 );
-const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
+// An app that wants to use the assistant, forty higher.
+const ink = app(Number(port) + 40);
+const server = Bun.spawn([process.execPath, "--preload", "./scripts/names.ts", ".output/server/index.mjs"], {
   cwd: root,
   stdio: ["ignore", "inherit", "inherit"],
   env: {
@@ -36,7 +40,9 @@ const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
     GOOGLE_SECRET: "test",
     MAIL_FROM: "Tests <tests@example.com>",
     MAIL_URL: mail.url.href,
-    INSIDE_HOSTS: `localhost,127.0.0.1:${port}`,
+    INSIDE_HOSTS: `localhost,127.0.0.1:${port},${APP_HOST}`,
+    APPS: "on",
+    ...ink.settings,
     SANDBOX: sandbox.url,
     SANDBOX_KEY: BOX_KEY,
     ...hub.settings,
@@ -49,5 +55,5 @@ const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
 });
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => server.kill());
 const code = await server.exited;
-await Promise.all([sandbox.stop(), hub.stop()]);
+await Promise.all([sandbox.stop(), hub.stop(), ink.stop()]);
 process.exit(code);

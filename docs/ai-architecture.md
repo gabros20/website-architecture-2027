@@ -210,8 +210,8 @@ Read and compared on 24 December 2026.
 | | Decision | Level |
 | --- | --- | --- |
 | MCP, using others | `@ai-sdk/mcp`, version 2026-07-28 of the protocol. Only servers with a web address: one that starts a program would run a stranger's command on our server. Every person switches tools on one by one, and a changed description switches a tool off until someone looks | 2 |
-| MCP, being used | `createMcpHandler` of `@modelcontextprotocol/server`: a request in, a response out, no session store. It checks neither who calls nor from where, so that part is ours | 2, optional |
-| Logging in to our MCP server | Better Auth with `@better-auth/mcp`, on the accounts of the template. Its guarded fetch is made for Node, so it needs a test on Bun first | 2, optional |
+| MCP, being used | `createMcpHandler` of `@modelcontextprotocol/server`: a request in, a response out, no session store. It checks neither who calls nor from where, so that part is ours. Built in `features/apps`, off by default | 2, optional |
+| Logging in to our MCP server | Better Auth with `@better-auth/mcp`, on the accounts of the template. Apps are known by the address of their own description (CIMD), so nobody registers. That address is opened with our guarded fetch | 2, optional |
 | Agent Skills, `AGENTS.md` | Yes, plain files. A skill can't give itself rights | 3 |
 | A2A | One address for agents of other companies. Our own helpers are function calls and rows | 4 |
 | ACP (Agent Client Protocol) | To drive a coding agent inside the sandbox. IBM's protocol with the same letters is archived | 5 |
@@ -262,7 +262,7 @@ Read and compared on 24 December 2026.
 
 ## 13. Order of work
 
-**State, 24 December 2026.** Steps 1 and 2 stand: `templates/6-ai-chat`. Step 3 stands in `templates/7-ai-agents`: runs, tools, approvals, web pages, MCP connections and artifacts. So do steps 4 and 5: memory, skills, schedules, feedback, helpers and plans. Step 6 stands too: the sandbox, and the way from a sentence to a pull request. Every answer has a page with its steps, times and costs. The public demos come with step 7. What building it changed in this plan:
+**State, 24 December 2026.** Steps 1 and 2 stand: `templates/6-ai-chat`. Step 3 stands in `templates/7-ai-agents`: runs, tools, approvals, web pages, MCP in both directions and artifacts. So do steps 4 and 5: memory, skills, schedules, feedback, helpers and plans. Step 6 stands too: the sandbox, and the way from a sentence to a pull request. Every answer has a page with its steps, times and costs. The public demos come with step 7. What building it changed in this plan:
 
 - What both templates have in common is in `shared/ai`. Their engines differ on purpose: a chat needs no leases and no approvals.
 - No `useChat`. The server already saves its own list of parts for reloads, and the browser reads the same list with 60 lines instead of 30 KB.
@@ -285,6 +285,7 @@ Read and compared on 24 December 2026.
 - Calls that renew the same login at the same moment used up its one-time refresh token, and the person was signed out (found by a test). They now share one renewal. Two servers at the same moment still rely on the library trying again.
 - A service that lets nobody register, such as GitHub, needs a key from the person. A login with a client that you registered there yourself isn't built.
 - Not tested yet: a real MCP service on the internet. The tests use one made with the official package, with its login.
+- Our own MCP server offers few tools on purpose: the files, and one question to the assistant. Everything else stays behind that question, with its approvals and limits. A login token of an app can't be taken back before it ends, so each call also asks whether the person's yes still stands. **Tested with the official client library in the new and the 2025 version of the protocol, not yet with Claude or ChatGPT themselves:** they need a public address.
 - Bun closes a connection that is quiet for ten seconds, so a stream needs a sign of life more often than that (tested).
 - An answer goes on after its visitor has left, on Vercel too: our build hands the work to `waitUntil` (tested with a stand-in for Vercel).
 

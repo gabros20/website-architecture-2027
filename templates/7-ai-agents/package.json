@@ -78,6 +78,8 @@
     "@ai-sdk/openai": "4.0.142",
     "@ai-sdk/openai-compatible": "3.0.109",
     "@ai-sdk/provider": "4.0.43",
+    "@better-auth/cimd": "1.7.31",
+    "@better-auth/mcp": "1.7.31",
     "@openrouter/ai-sdk-provider": "3.1.0",
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-start": "1.170.1",

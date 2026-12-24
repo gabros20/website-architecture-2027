@@ -18,6 +18,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/server/page.server.ts` | Reads a page of the internet as text, without menus and adverts |
 | `src/features/artifacts/` | What the assistant makes: texts, tables, charts, pages, with every version. `Chart.tsx` draws, `frame.ts` locks pages in. See Artifacts |
 | `src/features/connections/` | Services that people connect over MCP. `client.server.ts` speaks to them, `store.server.ts` keeps what they offer. See Connections |
+| `src/features/apps/` | Other programs that use the assistant of a person, over MCP. `login.server.ts` lets them in, `tools.server.ts` says what they can do. See Apps |
 | `src/features/memory/` | What the assistant knows about a person, with their page for it. See Memory |
 | `src/features/skills/` | How a person wants a kind of task done. `skill.ts` reads and writes `SKILL.md` files. See Skills |
 | `src/features/schedules/` | What the assistant does at a certain time. `when.ts` is the calendar. See Schedules |
@@ -195,6 +196,19 @@ People connect services that speak MCP by their address, with the login of the s
 5. **Keys and logins are sealed with `BETTER_AUTH_SECRET`** and never go to the browser, the model or the log. With a new secret everybody has to sign in to their services again.
 
 `bun run preview` starts a small service to try it with: connect `http://localhost:4428/mcp`, switch on `add`, and write "localhost_add Water the plants" into the chat. `scripts/service.ts` is that service, and the tests use it too.
+
+## Apps
+
+The other direction: with `APPS=on`, programs such as Claude or ChatGPT can use the assistant of a person. They get the address `/api/mcp`, send the person to the page `/allow`, and work after a yes.
+
+1. **Their tools are in `apps/tools.server.ts`:** reading the files, asking the assistant, and reading an answer that took longer. Nothing else of the site is open to them. A tool you add there works for every app that is already in, so say it in `apps.rights` of the words too.
+2. **An app never says yes for the person.** What needs a yes waits here, and the app gets the address of the conversation. While a question waits, the app can't add to that conversation either.
+3. **What an app writes counts as a stranger's text.** It may have read it anywhere.
+4. **The yes is asked for with every call** (`mayAsk`). The login of an app is good for an hour, so "disconnect" couldn't work at once without this. A new password disconnects all apps.
+5. **An app is known by an address where it describes itself,** and nobody registers. We open that address with `outside()`, and only for somebody who is signed in. The page shows it because the app chose its name itself.
+6. **The login package has many more addresses,** also for administrators. Only those in `calls` (`login.server.ts`) are answered.
+
+In a browser the page `/allow` gets its request as one signed text. Pass it on unchanged, or the login refuses it. `bun run preview` has an app with a certificate of its own (`scripts/app.ts`, needs `openssl`), and `tests/e2e/apps.spec.ts` does what it would do.
 
 ## Files
 
