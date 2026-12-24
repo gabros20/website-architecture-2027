@@ -3,6 +3,7 @@
 import { join } from "node:path";
 import { listener } from "./listener.ts";
 import { mailbox } from "./mailbox.ts";
+import { service } from "./service.ts";
 
 const root = join(import.meta.dirname, "..");
 const { config } = (await Bun.file(join(root, "package.json")).json()) as {
@@ -10,6 +11,8 @@ const { config } = (await Bun.file(join(root, "package.json")).json()) as {
 };
 const port = process.env.PORT ?? String(config.port);
 const mail = mailbox(Number(port) + 10);
+// A service with tools to connect, twenty higher: http://localhost:4428/mcp.
+service(Number(port) + 20);
 const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
   cwd: root,
   stdio: ["ignore", "inherit", "inherit"],
@@ -24,6 +27,7 @@ const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
     GOOGLE_SECRET: "test",
     MAIL_FROM: "Tests <tests@example.com>",
     MAIL_URL: mail.url.href,
+    INSIDE_HOSTS: "localhost",
     VOICE_URL: listener().url.origin,
     VOICE_NAME: "test",
     BETTER_AUTH_SECRET: crypto.randomUUID() + crypto.randomUUID(),

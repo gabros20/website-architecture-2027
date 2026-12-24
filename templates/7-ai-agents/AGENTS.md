@@ -15,6 +15,8 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/features/files/` | The files people add. `read.ts` reads them in the browser, `store.server.ts` searches. See Files |
 | `src/features/web/` | Reading pages of the internet |
 | `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
+| `src/features/connections/` | Services that people connect over MCP. `client.server.ts` speaks to them, `store.server.ts` keeps what they offer. See Connections |
+| `src/server/seal.server.ts` | Locks keys and logins before they go into the database |
 | `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
@@ -71,11 +73,23 @@ Test it with `scripted()` from `server/scripted.server.ts`: a model that says wh
 | `confirm` | Asks first. **Also every tool that says nothing** |
 | `deny` | Never runs |
 
-1. **A tool takes the person from `asker`, never from its input.** The model can be talked into writing any id. Its errors go to the log, and the model only hears that it failed.
+1. **A tool takes the person from `asker`, never from its input.** The model can be talked into writing any id. Its errors go to the log, and the model only hears that it failed. For a reason that helps it, `throw new Refused("…")`.
 2. **Say what comes back:** `gives: ["strangers"]` for text that somebody else could have written, `["private"]` for what only this person may see. **Say `sends: true`** when something leaves for the outside, and an address on the internet counts. Once a conversation has read both kinds, everything that sends asks first, also when the person said "don't ask again". This is what protects against instructions hidden in a page. Do not weaken it for convenience.
 3. **Give `asker.key` to the other service as its idempotency key.** Only then may the tool be `repeatable`.
 4. **An address from a person or a model is opened with `outside()`, never with `fetch`.** It refuses your own network and the secrets of a cloud, checks every redirect, and connects to the address it checked. Hand it to libraries that fetch by themselves, or switch that off.
 5. **A yes belongs to one exact call.** The person sees every field as our code wrote it down. Never show the model's own summary there.
+
+## Connections
+
+People connect services that speak MCP by their address, with the login of the service or with a key. What a service offers is a stranger's word, so:
+
+1. **Every tool starts switched off.** The person chooses for each one: off, ask first, or "it only reads". What the service claims about its tools is shown and decides nothing.
+2. **The model sees the description that the person saw.** It is saved, and only "Look for changes" loads a new one. A tool that changed goes off, and "don't ask me again" is forgotten.
+3. **The result of a connected tool counts as private and as a stranger's text.** So after one of them, everything that sends asks first.
+4. **Only services with a web address.** One that starts a program would run a stranger's command on your server.
+5. **Keys and logins are sealed with `BETTER_AUTH_SECRET`** and never go to the browser, the model or the log. With a new secret everybody has to sign in to their services again.
+
+`bun run preview` starts a small service to try it with: connect `http://localhost:4428/mcp`, switch on `add`, and write "localhost_add Water the plants" into the chat. `scripts/service.ts` is that service, and the tests use it too.
 
 ## Files
 

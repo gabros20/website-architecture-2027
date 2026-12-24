@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import type { Asker } from "../chat/tool.server.ts";
+import { use, type Asker } from "../chat/tool.server.ts";
 import { readHtml } from "./page.server.ts";
 import { webTools } from "./tools.server.ts";
 
@@ -44,30 +44,30 @@ test("reading a page never calls anybody else", async () => {
     expect((await readHtml(article, url)).url).toBe(url);
 });
 
-const open = (path: string, from?: number) =>
-  webTools.open_page!.run({ url: new URL(path, here).href, from }, {
-    signal: new AbortController().signal,
-  } as Asker) as Promise<{ title: string; text: string; next?: number }>;
+const open = async (path: string, from?: number) => {
+  const { signal } = new AbortController();
+  const { ok, text } = await use(webTools, "open_page", { url: new URL(path, here).href, from }, { signal } as Asker);
+  return ok ? (JSON.parse(text) as { title: string; text: string; next?: number }) : text;
+};
 
 test("the tool gives a page in parts, and says in plain words why something didn't work", async () => {
   expect(await open("/ink")).toMatchObject({ title: "All about ink" });
-  expect((await open("/data")).text).toBe('{"blue":4}');
-  const first = await open("/long");
-  expect(first.next).toBe(18_000);
-  let all = first.text;
-  for (let at = first.next; at;) {
+  expect(await open("/data")).toMatchObject({ text: '{"blue":4}' });
+  let all = "";
+  for (let at: number | undefined = 0; at !== undefined;) {
     const part = await open("/long", at);
+    if (typeof part === "string") throw new Error(part);
     all += part.text;
     at = part.next;
   }
   expect(all).toBe("word ".repeat(8000));
-  expect([await open("/gone"), await open("/pdf"), await open("https://10.0.0.1/")] as unknown[]).toEqual([
-    "Not possible: The page answered 404",
-    "Not possible: This is not a page but application/pdf. The person can add it as a file",
-    "Not possible: Not a public address",
+  expect([await open("/gone"), await open("/pdf"), await open("https://10.0.0.1/")]).toEqual([
+    "The page answered 404",
+    "This is not a page but application/pdf. The person can add it as a file",
+    "Not a public address",
   ]);
   // The reason comes from inside, so it stays inside.
-  expect((await open("http://localhost:1/")) as unknown).toBe("The page could not be read.");
+  expect(await open("http://localhost:1/")).toBe("The tool failed");
 });
 
 test("an address that the person wrote needs no question, one that the model made up does", () => {

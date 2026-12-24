@@ -19,7 +19,9 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SignedInAccountRouteImport } from './routes/_signed-in/account'
 import { Route as SignedInChatRouteRouteImport } from './routes/_signed-in/chat/route'
+import { Route as SignedInConnectionsRouteImport } from './routes/_signed-in/connections'
 import { Route as SignedInUsageRouteImport } from './routes/_signed-in/usage'
+import { Route as ApiConnectionsRouteImport } from './routes/api/connections'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiRunsRouteImport } from './routes/api/runs'
 import { Route as ApiVoiceRouteImport } from './routes/api/voice'
@@ -80,10 +82,20 @@ const SignedInChatRouteRoute = SignedInChatRouteRouteImport.update({
   path: '/chat',
   getParentRoute: () => SignedInRouteRoute,
 } as any)
+const SignedInConnectionsRoute = SignedInConnectionsRouteImport.update({
+  id: '/connections',
+  path: '/connections',
+  getParentRoute: () => SignedInRouteRoute,
+} as any)
 const SignedInUsageRoute = SignedInUsageRouteImport.update({
   id: '/usage',
   path: '/usage',
   getParentRoute: () => SignedInRouteRoute,
+} as any)
+const ApiConnectionsRoute = ApiConnectionsRouteImport.update({
+  id: '/api/connections',
+  path: '/api/connections',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
@@ -146,7 +158,9 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/chat': typeof SignedInChatRouteRouteWithChildren
   '/account': typeof SignedInAccountRoute
+  '/connections': typeof SignedInConnectionsRoute
   '/usage': typeof SignedInUsageRoute
+  '/api/connections': typeof ApiConnectionsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/runs': typeof ApiRunsRoute
   '/api/voice': typeof ApiVoiceRoute
@@ -167,7 +181,9 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/account': typeof SignedInAccountRoute
+  '/connections': typeof SignedInConnectionsRoute
   '/usage': typeof SignedInUsageRoute
+  '/api/connections': typeof ApiConnectionsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/runs': typeof ApiRunsRoute
   '/api/voice': typeof ApiVoiceRoute
@@ -191,7 +207,9 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_signed-in/chat': typeof SignedInChatRouteRouteWithChildren
   '/_signed-in/account': typeof SignedInAccountRoute
+  '/_signed-in/connections': typeof SignedInConnectionsRoute
   '/_signed-in/usage': typeof SignedInUsageRoute
+  '/api/connections': typeof ApiConnectionsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/runs': typeof ApiRunsRoute
   '/api/voice': typeof ApiVoiceRoute
@@ -215,7 +233,9 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/chat'
     | '/account'
+    | '/connections'
     | '/usage'
+    | '/api/connections'
     | '/api/health'
     | '/api/runs'
     | '/api/voice'
@@ -236,7 +256,9 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sitemap.xml'
     | '/account'
+    | '/connections'
     | '/usage'
+    | '/api/connections'
     | '/api/health'
     | '/api/runs'
     | '/api/voice'
@@ -259,7 +281,9 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_signed-in/chat'
     | '/_signed-in/account'
+    | '/_signed-in/connections'
     | '/_signed-in/usage'
+    | '/api/connections'
     | '/api/health'
     | '/api/runs'
     | '/api/voice'
@@ -281,6 +305,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SignInRoute: typeof SignInRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiConnectionsRoute: typeof ApiConnectionsRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiRunsRoute: typeof ApiRunsRoute
   ApiVoiceRoute: typeof ApiVoiceRoute
@@ -361,12 +386,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInChatRouteRouteImport
       parentRoute: typeof SignedInRouteRoute
     }
+    '/_signed-in/connections': {
+      id: '/_signed-in/connections'
+      path: '/connections'
+      fullPath: '/connections'
+      preLoaderRoute: typeof SignedInConnectionsRouteImport
+      parentRoute: typeof SignedInRouteRoute
+    }
     '/_signed-in/usage': {
       id: '/_signed-in/usage'
       path: '/usage'
       fullPath: '/usage'
       preLoaderRoute: typeof SignedInUsageRouteImport
       parentRoute: typeof SignedInRouteRoute
+    }
+    '/api/connections': {
+      id: '/api/connections'
+      path: '/api/connections'
+      fullPath: '/api/connections'
+      preLoaderRoute: typeof ApiConnectionsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/health': {
       id: '/api/health'
@@ -457,6 +496,7 @@ const SignedInChatRouteRouteWithChildren =
 interface SignedInRouteRouteChildren {
   SignedInChatRouteRoute: typeof SignedInChatRouteRouteWithChildren
   SignedInAccountRoute: typeof SignedInAccountRoute
+  SignedInConnectionsRoute: typeof SignedInConnectionsRoute
   SignedInUsageRoute: typeof SignedInUsageRoute
   SignedInFilesIdRoute: typeof SignedInFilesIdRoute
   SignedInFilesIndexRoute: typeof SignedInFilesIndexRoute
@@ -465,6 +505,7 @@ interface SignedInRouteRouteChildren {
 const SignedInRouteRouteChildren: SignedInRouteRouteChildren = {
   SignedInChatRouteRoute: SignedInChatRouteRouteWithChildren,
   SignedInAccountRoute: SignedInAccountRoute,
+  SignedInConnectionsRoute: SignedInConnectionsRoute,
   SignedInUsageRoute: SignedInUsageRoute,
   SignedInFilesIdRoute: SignedInFilesIdRoute,
   SignedInFilesIndexRoute: SignedInFilesIndexRoute,
@@ -483,6 +524,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SignInRoute: SignInRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiConnectionsRoute: ApiConnectionsRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiRunsRoute: ApiRunsRoute,
   ApiVoiceRoute: ApiVoiceRoute,

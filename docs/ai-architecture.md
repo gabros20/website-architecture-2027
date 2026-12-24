@@ -241,7 +241,7 @@ Read and compared on 24 December 2026.
 
 ## 13. Order of work
 
-**State, 24 December 2026.** Steps 1 and 2 stand: `templates/6-ai-chat`. Of step 3 the runs, tools and approvals stand in `templates/7-ai-agents`; MCP and artifacts are next. The public demos come with step 7. What building it changed in this plan:
+**State, 24 December 2026.** Steps 1 and 2 stand: `templates/6-ai-chat`. Of step 3 the runs, tools, approvals, web pages and MCP connections stand in `templates/7-ai-agents`; artifacts are next. The public demos come with step 7. What building it changed in this plan:
 
 - What both templates have in common is in `shared/ai`. Their engines differ on purpose: a chat needs no leases and no approvals.
 - No `useChat`. The server already saves its own list of parts for reloads, and the browser reads the same list with 60 lines instead of 30 KB.
@@ -257,6 +257,10 @@ Read and compared on 24 December 2026.
 - A poisoned page, with a model that obeys it: nothing leaves without a question, in the same answer or a later one (tested with the real tools).
 - A server that opened an existing local database never ended after a stop signal, and open Postgres connections can hold one for 20 seconds, while Docker kills after 10. `src/server/stop.ts` ends it 3 seconds after the last request, in all three TanStack templates.
 - React empties a box that people typed into before it started. The chat takes the text over (`useTyped.ts`).
+- MCP needs no list of allowed servers. We save each tool as the person saw it, so a description that changes later never reaches the model by itself.
+- Calls that renew the same login at the same moment used up its one-time refresh token, and the person was signed out (found by a test). They now share one renewal. Two servers at the same moment still rely on the library trying again.
+- A service that lets nobody register, such as GitHub, needs a key from the person. A login with a client that you registered there yourself isn't built.
+- Not tested yet: a real MCP service on the internet. The tests use one made with the official package, with its login.
 - Bun closes a connection that is quiet for ten seconds, so a stream needs a sign of life more often than that (tested).
 - An answer goes on after its visitor has left, on Vercel too: our build hands the work to `waitUntil` (tested with a stand-in for Vercel).
 

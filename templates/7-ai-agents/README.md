@@ -1,6 +1,6 @@
 # AI agents
 
-Stone 7 of the [template collection](../../README.md). An assistant that does things: it uses tools, asks before it changes anything outside, and goes on after a crash. **Still being built.** MCP, artifacts, memory, teams of agents and a sandbox come next, in the order of [the plan](../../docs/ai-architecture.md).
+Stone 7 of the [template collection](../../README.md). An assistant that does things: it uses tools, asks before it changes anything outside, and goes on after a crash. **Still being built.** Artifacts, memory, teams of agents and a sandbox come next, in the order of [the plan](../../docs/ai-architecture.md).
 
 ```bash
 bun install
@@ -18,6 +18,7 @@ Without a key the answers come from a script, and everything around them is real
 - **Work that survives.** Every step is saved before the next one starts. We killed the server in the middle of an answer: the next one finished it by itself after 32 seconds, 30 of them to be sure that the first one is gone.
 - **Nothing happens twice.** A tool that was running when the server died runs again only if that can do no harm. Otherwise the assistant says that it isn't certain.
 - **It asks first.** Every tool that changes something outside waits for a yes to this exact call, for days if it has to. A yes works once.
+- **It works with the services you already use.** People connect them over MCP and decide for each tool whether it's off, asks first or may simply read.
 - **Instructions hidden in a page stay harmless.** An assistant that has read a stranger's text and your private data can't send anything without asking you.
 - **You can cut in.** What you write while it works joins before its next step.
 - **Conversations that stay cheap.** Providers charge about a twentieth for a beginning they have already read. Every request here begins with exactly the bytes of the one before, and a test holds that.

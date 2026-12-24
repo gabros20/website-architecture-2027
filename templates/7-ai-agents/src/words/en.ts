@@ -2,6 +2,7 @@
 // The words of the front page are in home.en.ts, of signing in and the account in account.en.ts.
 import { account, links, signIn } from "./account.en.ts";
 import { chat, usage } from "./chat.en.ts";
+import { connections } from "./connections.en.ts";
 import { files } from "./files.en.ts";
 import { footer, home } from "./home.en.ts";
 
@@ -15,11 +16,13 @@ export const en = {
   chat,
   usage,
   files,
+  connections,
   skip: "Skip to the content",
   nav: {
     label: "Main",
     chat: "Chat",
     files: "Files",
+    connections: "Connections",
     usage: "Usage",
     account: "Account",
     signIn: "Sign in",
@@ -56,6 +59,13 @@ export const en = {
     voiceEmpty: "We didn't hear any words. Try again a little closer to the microphone.",
     voiceLong: "This recording is too long. It can last five minutes.",
     voiceDown: "We couldn't write this down. Try again in a moment.",
+    connectionUrl: "This is not an address of a service. It begins with https://",
+    connected: "This service is already connected.",
+    connectionsFull: "You've no room for more services. Disconnect one first.",
+    toolsFull: "Too many tools are on. Switch off one that you don't need.",
+    noConnection: "This connection doesn't exist any more.",
+    needsToken: "This service only lets people in with a key. You get one from the service.",
+    notReachable: "We can't reach a service with tools at this address.",
     interrupted: "This answer was cut off. Ask again to get a new one.",
     email: "This address looks incomplete. It should look like ada@example.com",
     password: "Use at least 10 characters.",

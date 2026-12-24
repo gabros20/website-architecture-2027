@@ -1,5 +1,6 @@
-import { tool as declare, type ToolSet } from "ai";
+import { jsonSchema, tool as declare, type ToolSet } from "ai";
 import type { Db } from "../../server/db.server.ts";
+import { Refused } from "../../server/outside.server.ts";
 import { z } from "../../lib/zod.ts";
 import type { Traits } from "../runs/policy.ts";
 
@@ -17,6 +18,8 @@ export interface Tool<Input extends z.ZodMiniType = z.ZodMiniType> extends Omit<
   /** Tells the model when to use it, and what comes back. */
   about: string;
   input: Input;
+  /** For tools from elsewhere: what the model sees instead of `input`. They check their input themselves. */
+  schema?: Record<string, unknown>;
   /** Something leaves for the outside: a mail, or an address with words in it. A function may look at the input, and at
    * what the person wrote. */
   sends?: boolean | ((input: z.output<Input>, said: string) => boolean);
@@ -35,7 +38,10 @@ export const declared = (tools: Record<string, Tool>): ToolSet =>
   Object.fromEntries(
     Object.keys(tools)
       .toSorted()
-      .map((name) => [name, declare({ description: tools[name]!.about, inputSchema: tools[name]!.input })]),
+      .map((name) => {
+        const { about, input, schema } = tools[name]!;
+        return [name, declare({ description: about, inputSchema: schema ? jsonSchema(schema) : input })];
+      }),
   );
 
 /** Finds the tool and reads its input. Says what is wrong when that doesn't work. */
@@ -62,6 +68,8 @@ export async function use(tools: Record<string, Tool>, name: string, input: unkn
     return { ok: true, text: text.length > LONGEST ? cut : text };
   } catch (error) {
     if (asker.signal.aborted) throw asker.signal.reason;
+    // Written for the model and the person.
+    if (error instanceof Refused) return { ok: false, text: error.message.slice(0, LONGEST) };
     // The reason goes to our log. The model could repeat it to the person.
     console.error(error);
     return { ok: false, text: signal.aborted ? `No answer after ${SECONDS} seconds` : "The tool failed" };

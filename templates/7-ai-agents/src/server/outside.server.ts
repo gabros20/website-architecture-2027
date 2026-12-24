@@ -25,7 +25,7 @@ export const isPublic = (address: string) =>
     ? given.check(address, "ipv6") && !inside.check(address, "ipv6")
     : isIP(address) === 4 && !inside.check(address, "ipv4");
 
-/** Somebody gave us an address that we don't call, or too much came back. The reason may be shown to them. */
+/** Something didn't work, and the reason may be read by the model and the person. Every other error stays inside. */
 export class Refused extends Error {}
 
 export interface Wanted {

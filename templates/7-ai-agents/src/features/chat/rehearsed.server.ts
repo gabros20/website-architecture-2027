@@ -9,6 +9,13 @@ export function rehearsed({ prompt, tools }: LanguageModelV4CallOptions): Line {
   const question = asked?.type === "text" ? asked.text : "";
   if (last?.role === "user" && /\be-?mail\b/i.test(question) && tools?.some((t) => t.name === "mail_me"))
     return { use: [{ name: "mail_me", input: { subject: "What you asked for", text: question } }] };
+  // Whoever writes the name of a tool gets to see it work: "localhost_find ink".
+  const named = tools?.find((t) => t.type === "function" && question.includes(t.name));
+  if (last?.role === "user" && named?.type === "function") {
+    const words = question.replace(named.name, "").trim();
+    const names = Object.keys((named.inputSchema as { properties?: object }).properties ?? {});
+    return { use: [{ name: named.name, input: Object.fromEntries(names.map((name) => [name, words])) }] };
+  }
   if (last?.role === "user" && tools?.some((t) => t.name === "search_files"))
     return { use: [{ name: "search_files", input: { query: question.slice(0, 500) } }] };
 
@@ -16,6 +23,8 @@ export function rehearsed({ prompt, tools }: LanguageModelV4CallOptions): Line {
   if (result?.type === "tool-result" && result.toolName === "mail_me")
     return { say: result.output.type === "text" ? "The email is on its way." : "All right, I didn't send it." };
   const text = result?.type === "tool-result" && result.output.type === "text" ? result.output.value : "";
+  if (result?.type === "tool-result" && result.toolName === named?.name)
+    return { say: `The tool said: ${text || "nothing"}` };
   const [first] = sourcesIn(true, text).sources ?? [];
   const passage = first && (JSON.parse(text) as { sources: { text: string }[] }).sources[0]!.text.slice(0, 300);
   const found = first ? `This fits best in your files [${first.n}]:\n\n> ${passage!.replaceAll("\n", "\n> ")}\n\n` : "";

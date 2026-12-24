@@ -1,5 +1,4 @@
 import { z } from "../../lib/zod.ts";
-import { Refused } from "../../server/outside.server.ts";
 import { tool, type Tool } from "../chat/tool.server.ts";
 import { readPage } from "./page.server.ts";
 
@@ -15,14 +14,9 @@ export const webTools: Record<string, Tool> = {
     sends: ({ url }, said) => !said.includes(url),
     input: z.object({ url: z.url().check(z.maxLength(2000)), from: z.optional(z.int().check(z.gte(0))) }),
     run: async ({ url, from = 0 }, { signal }) => {
-      try {
-        const { title, text } = await readPage(url, signal);
-        const rest = text.length - from - ROOM;
-        return { title, text: text.slice(from, from + ROOM), ...(rest > 0 && { next: from + ROOM }) };
-      } catch (error) {
-        // Only our own reasons. What went wrong inside could tell something about your network.
-        return error instanceof Refused ? `Not possible: ${error.message}` : "The page could not be read.";
-      }
+      const { title, text } = await readPage(url, signal);
+      const rest = text.length - from - ROOM;
+      return { title, text: text.slice(from, from + ROOM), ...(rest > 0 && { next: from + ROOM }) };
     },
   }),
 };

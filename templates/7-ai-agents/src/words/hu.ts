@@ -1,6 +1,7 @@
 import type { Words } from "./index.ts";
 import { account, links, signIn } from "./account.hu.ts";
 import { chat, usage } from "./chat.hu.ts";
+import { connections } from "./connections.hu.ts";
 import { files } from "./files.hu.ts";
 import { footer, home } from "./home.hu.ts";
 
@@ -14,11 +15,13 @@ export const hu: Words = {
   chat,
   usage,
   files,
+  connections,
   skip: "Ugrás a tartalomhoz",
   nav: {
     label: "Főmenü",
     chat: "Beszélgetés",
     files: "Fájlok",
+    connections: "Kapcsolatok",
     usage: "Felhasználás",
     account: "Fiókom",
     signIn: "Belépés",
@@ -56,6 +59,13 @@ export const hu: Words = {
     voiceEmpty: "Egy szót sem hallottunk. Próbáld újra, kicsit közelebb a mikrofonhoz.",
     voiceLong: "Túl hosszú ez a felvétel. Legfeljebb öt perc lehet.",
     voiceDown: "Ezt most nem sikerült leírni. Próbáld újra egy kicsit később.",
+    connectionUrl: "Ez nem egy szolgáltatás címe. A cím így kezdődik: https://",
+    connected: "Ez a szolgáltatás már össze van kapcsolva.",
+    connectionsFull: "Több szolgáltatás már nem fér el. Előbb válassz le egyet.",
+    toolsFull: "Túl sok eszköz van bekapcsolva. Kapcsolj ki egyet, amelyik nem kell.",
+    noConnection: "Ez a kapcsolat már nem létezik.",
+    needsToken: "Ide csak kulccsal lehet belépni. A kulcsot a szolgáltatónál kapod meg.",
+    notReachable: "Ezen a címen nem érünk el eszközöket kínáló szolgáltatást.",
     interrupted: "Ez a válasz félbeszakadt. Kérdezd meg újra.",
     email: "Ez a cím hiányosnak tűnik. Valami ilyesmi kell: ada@example.com",
     password: "Legalább 10 karakter legyen.",

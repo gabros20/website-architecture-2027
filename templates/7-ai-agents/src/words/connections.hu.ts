@@ -1,0 +1,25 @@
+import type { Words } from "./index.ts";
+
+export const connections: Words["connections"] = {
+  title: "Kapcsolatok",
+  lead: "Kapcsold össze azt, amit úgyis használsz, például a naptáradat vagy a teendőidet. Az asszisztens így utána tud nézni ott a dolgoknak, és el is intézhet helyetted ezt-azt. MCP-n keresztül beszélnek egymással.",
+  address: "A szolgáltatás címe",
+  hint: "Ezt a szolgáltatónál találod meg. Gyakran /mcp a vége.",
+  key: "Kulcs, ha kaptál hozzá",
+  add: "Összekapcsolás",
+  none: "Még semmit sem kapcsoltál össze.",
+  signIn: "Belépés ott",
+  away: "Ide újra be kell lépned.",
+  look: "Változások keresése",
+  remove: (name) => `Leválasztás: ${name}`,
+  sure: "Leválasztod? Az asszisztens utána nem fér hozzá.",
+  yes: "Leválasztás",
+  no: "Megtartom",
+  tools: "Mit tehet ott az asszisztens?",
+  choose: "Először minden ki van kapcsolva. Csak azt kapcsold be, amire szükséged van.",
+  empty: "Ez a szolgáltatás nem kínál eszközöket.",
+  modes: { off: "Kikapcsolva", ask: "Előbb kérdezzen meg", read: "Csak olvas, ne kérdezzen" },
+  reads: "A szolgáltató szerint ez csak olvas.",
+  changed: "A szolgáltató ezen változtatott, ezért kikapcsoltuk. Olvasd el újra, mielőtt bekapcsolod.",
+  failed: "Belépés nélkül jöttél vissza, így nem kapcsoltunk össze semmit.",
+};

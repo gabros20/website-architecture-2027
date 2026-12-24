@@ -238,3 +238,23 @@ h1 {
 .recording span {
   font-variant-numeric: tabular-nums;
 }
+.connection {
+  --gap: var(--space-3);
+}
+.connection h2 {
+  font-size: var(--step-1);
+}
+.connection h3 {
+  font-size: inherit;
+}
+.connection .files {
+  max-width: none;
+}
+.connection .files li > div {
+  --gap: var(--space-1);
+  flex: 1 1 18rem;
+  overflow-wrap: anywhere;
+}
+.connection select {
+  width: auto;
+}
