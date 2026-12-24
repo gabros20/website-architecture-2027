@@ -85,6 +85,8 @@ The code that uses the data must not change between them. A test runs the same c
 
 Ten Vercel projects from this one repository. Each has its folder as Root Directory and builds only when something in that folder changed (`git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- . || exit 1`). A push to `main` updates them.
 
+Vercel's free plan allows 100 deployments a day for all projects together, and a skipped one counts too. A push to `main` costs up to ten, so collect commits and push a finished milestone. Over the limit a project keeps its last version, and the next push after the reset brings it up to date. `bun run smoke` in `site/` then says whether the index is complete.
+
 | Project | Folder | Settings |
 | --- | --- | --- |
 | `website-architecture-2027` | `site` | none |
