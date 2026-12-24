@@ -466,6 +466,9 @@
       "tanstack/src/server/stop.ts": "src/server/stop.ts"
     },
     "ai": {
+      "ai/tests/e2e/delete.spec.ts": "tests/e2e/delete.spec.ts",
+      "ai/src/lib/useChange.tsx": "src/lib/useChange.tsx",
+      "ai/src/routes/_signed-in/chat/$id.tsx": "src/routes/_signed-in/chat/$id.tsx",
       "ai/tests/e2e/typing.spec.ts": "tests/e2e/typing.spec.ts",
       "ai/src/features/chat/useFollow.ts": "src/features/chat/useFollow.ts",
       "ai/src/features/chat/useTyped.ts": "src/features/chat/useTyped.ts",

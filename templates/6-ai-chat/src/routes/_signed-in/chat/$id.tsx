@@ -2,6 +2,7 @@ import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 import { Chat } from "../../../features/chat/Chat.tsx";
 import { getThread, removeThread } from "../../../features/chat/functions.ts";
+import { useChange } from "../../../lib/useChange.tsx";
 import { z } from "../../../lib/zod.ts";
 import { useWords } from "../../../words/index.ts";
 
@@ -22,16 +23,17 @@ function Conversation() {
   const router = useRouter();
   const t = useWords().chat;
   const [sure, setSure] = useState(false);
+  const { change, off, wrong } = useChange();
   const refresh = useCallback(
     () => void router.invalidate({ filter: (r) => r.routeId === "/_signed-in/chat" }),
     [router],
   );
 
-  async function remove() {
-    await removeThread({ data: id });
-    await router.navigate({ to: "/chat" });
-    refresh();
-  }
+  const remove = () =>
+    change(async () => {
+      await removeThread({ data: id });
+      await router.navigate({ to: "/chat" });
+    });
   return (
     <div className="stack conversation">
       {thread && (
@@ -39,7 +41,7 @@ function Conversation() {
           {sure ? (
             <>
               {t.sure}
-              <button className="button" onClick={() => void remove()}>
+              <button className="button" disabled={off} onClick={() => void remove()}>
                 {t.yes}
               </button>
               <button className="button quiet" onClick={() => setSure(false)}>
@@ -53,6 +55,7 @@ function Conversation() {
           )}
         </p>
       )}
+      {wrong}
       <Chat
         key={id}
         id={id}

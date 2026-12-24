@@ -61,7 +61,7 @@ test("the assistant remembers, the person corrects and deletes it", async ({ pag
   await ask(page, "Remember that I have a cat");
   await page.getByRole("button", { name: "Delete this conversation" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Delete this conversation" })).toBeHidden();
+  await expect(page.getByText("You wrote: “Remember that I have a cat”")).toHaveCount(0);
   await page.goto("/assistant/memory");
   await expect(page.getByText("I write with green ink")).toBeVisible();
   await expect(page.getByText("I have a cat")).toBeHidden();
