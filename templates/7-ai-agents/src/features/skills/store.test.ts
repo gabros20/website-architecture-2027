@@ -98,6 +98,8 @@ test("a draft says when the assistant had read text of strangers before", async 
   await talk(thread, "Hello");
   const by = { userId: "ada", threadId: thread };
   await draftSkill(db, { ...by, call: "1" }, ink);
+  // The newest comes first, and two within one millisecond are equally new.
+  await Bun.sleep(2);
   await db.update(threads).set({ strangers: true }).where(eq(threads.id, thread));
   await draftSkill(db, { ...by, call: "2" }, ink);
   // The same call after a crash.

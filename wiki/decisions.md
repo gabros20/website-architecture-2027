@@ -176,3 +176,13 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 - **One window for all of them,** 5 KB without a framework, from the same address, loaded with the first click.
 
 **Changes if** a site has so many pages that their list no longer fits into a request, or visitors have to find their conversations again on another device.
+
+## D27. Pages of strangers are read once, in pieces, by our own reader
+
+2026-12-24. Measured with pages made to hurt and with twelve real ones.
+
+- **Defuddle finds an article better than we do, and it could stop the server.** It needs a tree and goes over it many times, in one go. 50 KB of boxes in boxes took more than ten seconds, and all that time nobody else got an answer. A limit on the size doesn't help, 23 KB already took four.
+- **Ours has 250 lines and no tree.** It takes `<main>` or the article, leaves out menus, adverts and what a person can't see, and stops for others after every 32 KB. On the twelve pages it took 8 to 95 ms instead of 39 to 1,333, and lost only the addresses of pictures. On front pages it finds more.
+- **A process of its own would have worked too,** but not in the same way on Vercel and on your own server, and it needs a time limit that ordinary long pages would run into.
+
+**Changes if** agents often read pages where menus and adverts aren't marked as such. Then a service that reads pages is the next step, not a heavier library here.

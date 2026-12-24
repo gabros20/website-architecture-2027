@@ -27,6 +27,7 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `src/features/chat/` | The conversation as the model gets it |
 | `src/features/usage/` | The ledger. `limits.ts` has the four budgets of a task |
 | `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
+| `src/server/page.server.ts` | Reads a page as text. `html.ts` goes over it once, in pieces, so no page can hold up the server. Keep it that way: no tree, no library that builds one |
 | `src/server/models.server.ts` | The models with their prices |
 | `Dockerfile`, `vercel.json` | The container, and how Vercel runs it twice: a function that answers with `AT_ONCE=0`, a daemon that works |
 | `deploy/` | The proxy, the runner for sandboxes and `compose.yml` with two copies. New settings go into `compose.yml` too |

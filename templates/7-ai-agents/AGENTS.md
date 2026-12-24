@@ -15,7 +15,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/features/files/` | The files people add. `read.ts` reads them in the browser, `store.server.ts` searches. See Files |
 | `src/features/web/` | Reading pages of the internet |
 | `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
-| `src/server/page.server.ts` | Reads a page of the internet as text, without menus and adverts |
+| `src/server/page.server.ts` | Reads a page of the internet as text. `html.ts` goes over it once, in pieces, so no page can hold up the server. Keep it that way: no tree, no library that builds one |
 | `src/features/artifacts/` | What the assistant makes: texts, tables, charts, pages, with every version. `Chart.tsx` draws, `frame.ts` locks pages in. See Artifacts |
 | `src/features/connections/` | Services that people connect over MCP. `client.server.ts` speaks to them, `store.server.ts` keeps what they offer. See Connections |
 | `src/features/apps/` | Other programs that use the assistant of a person, over MCP and A2A. `login.server.ts` lets them in, `tools.server.ts` and `agent.server.ts` say what they can do. See Apps |

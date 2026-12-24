@@ -7,6 +7,21 @@ updated: 2026-12-24
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-24, a page can no longer stop the server
+
+`6-ai-chat` **1.1.1**, `7-ai-agents` **1.1.1**, `8-agent-service` **1.1.1**
+
+**Take this one if you use any of the three.** Somebody who gave the chat a link, or a page that an agent opened, could keep the server busy for minutes, and nobody else got an answer. Why, and what replaced it: D27.
+
+| Page | Before | Now | The server stands still for |
+| --- | --- | --- | --- |
+| 50 KB, boxes in boxes | more than 10 s | 5 ms | 5 ms at most |
+| 2 MB, ordinary paragraphs | more than 20 s | 0.3 s | 73 ms at most |
+| 2 MB, eleven other kinds made to hurt | up to more than 20 s | 0.3 s at most | 78 ms at most |
+| Twelve real pages, 32 KB to 1.8 MB | 39 to 1,333 ms | 8 to 95 ms | the same or less |
+
+Old pages in another character set than UTF-8 are read right now. 22 packages fewer in each template: 353, 401 and 181, and with them a version of `domutils` with a known hole.
+
 ## 2026-12-24, an agent on a website that already exists
 
 `8-agent-service` **1.1.0**, `5-tanstack-start-fullstack` **1.7.0**, `5-nextjs-fullstack` **1.2.0**, `6-ai-chat` **1.1.0**, `7-ai-agents` **1.1.0**

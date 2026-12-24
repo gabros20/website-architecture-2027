@@ -15,7 +15,7 @@ A chat with a language model, on accounts and a database of your own. The server
 | `src/features/feedback/` | Was the answer right? `cases.server.ts` turns corrected answers into tests. See Feedback |
 | `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers. `trace.server.ts` sends answers to a service for traces |
 | `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
-| `src/server/page.server.ts` | Reads a page of the internet as text, without menus and adverts |
+| `src/server/page.server.ts` | Reads a page of the internet as text. `html.ts` goes over it once, in pieces, so no page can hold up the server. Keep it that way: no tree, no library that builds one |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
 | `src/lib/brand.ts` | The name of the product |
 | `src/words/` | Every sentence a visitor reads, one file per language. `home.*.ts` is the front page. See Languages |

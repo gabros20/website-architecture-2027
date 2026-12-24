@@ -161,7 +161,7 @@ Level 1 keeps the text and not the file, so no document is ever opened on the se
 | Both together | Rank fusion: a place in either list counts, in both counts more | A reranker, once a test asks for it |
 | PDF | `unpdf`, in the browser. On a server only in a separate process with limits | Mistral OCR or Docling, for thousands of pages |
 | Office | `mammoth`, `read-excel-file` | |
-| Links | Our own guarded fetch and Defuddle | Firecrawl, Jina |
+| Links | Our own guarded fetch and a reader that goes over the page once (`html.ts`, on `htmlparser2`) | Firecrawl, Jina |
 | Pictures and scans | One call to a cheap model: caption, keywords, text. A scanned page word for word | |
 | Files | S3. Cloudflare R2, or Garage on your server. A folder in development | |
 
@@ -281,7 +281,7 @@ Read and compared on 24 December 2026.
 - Streaming through Caddy with compression arrives word by word (tested).
 - Killed with `kill -9` in the middle of an answer, the built server is replaced by the next one, which finishes the answer by itself after 32 seconds (tested on the same database).
 - Our own address lookup is honoured by `node:https` in Bun and Node, but only with a new connection for each request, and never for an address written as numbers. The guarded fetch does and tests both. `ipaddr.js` isn't needed, `BlockList` of Node knows the ranges.
-- Defuddle calls other services by itself for some sites. We switch that off.
+- Our first page reader, Defuddle, was a way to stop the whole server: a page of 50 KB with boxes in boxes took longer than ten seconds, and one with 10,000 `div`s more than eight, in which nobody else got an answer (measured). The reader that replaced it goes over the page once, in pieces, and lets others through in between. 2 MB made to hurt take at most 0.3 seconds and hold the server for 78 ms.
 - A poisoned page, with a model that obeys it: nothing leaves without a question, in the same answer or a later one (tested with the real tools).
 - A server that opened an existing local database never ended after a stop signal, and open Postgres connections can hold one for 20 seconds, while Docker kills after 10. `src/server/stop.ts` ends it 3 seconds after the last request, in all three TanStack templates.
 - React empties a box that people typed into before it started. The chat takes the text over (`useTyped.ts`).
