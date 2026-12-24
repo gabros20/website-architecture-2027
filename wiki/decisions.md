@@ -144,3 +144,12 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 - **The chat window is ours too.** 18.8 KB instead of 66.7 KB with `useChat` and `react-markdown` (`bench/ai-chat`, both without React). The server already saves the parts of an answer for reloads, so the browser only reads that list.
 - **The page shows a recording, not a live run.** A public page that starts jobs would be work for anybody who holds down a key.
 **Changes if** steps get much shorter than a second, for example with small models on the same machine. Then several steps could share one save.
+
+## D24. AI comes to an existing project through a door, not as packages
+
+2026-12-24. Designed, not built. The whole plan with what we rejected: [AI in a project that already exists](../docs/ai-in-existing-projects.md).
+- **The AI templates stay full-stack projects.** Their server gets plain HTTP addresses for everything a screen needs, so it can also run headless behind a website.
+- **Beside or inside.** A site without a server forwards `/ai/*` to the AI server, under one address and without CORS. A TanStack full-stack project gets the code itself.
+- **Inside is a computed difference, not a copy.** Measured: the chat merged into the full-stack demo adds 127 files and conflicts in 7, at 10 places.
+- **A limit per visitor address is not the safety net of a public chat.** Vercel hides that address from a server behind it. Visitors share a daily budget of their own.
+**Changes if** answers don't stream through the forwarding, or projects can't run a second server.

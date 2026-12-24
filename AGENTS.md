@@ -15,6 +15,7 @@ This repository is a collection of web templates, one per stepping stone from a 
 | Pick a stack or migrate an existing project | [skills/web-templates/SKILL.md](skills/web-templates/SKILL.md) |
 | Know why the ladder and `2-astro-vanilla` are built this way | [docs/architecture-final.md](docs/architecture-final.md) |
 | Work on the AI chat and agent templates | [docs/ai-architecture.md](docs/ai-architecture.md): what is decided, what was left out, what is not proven yet |
+| Add AI to a project that already exists | [docs/ai-in-existing-projects.md](docs/ai-in-existing-projects.md): designed, not built yet |
 
 ## Rules
 
