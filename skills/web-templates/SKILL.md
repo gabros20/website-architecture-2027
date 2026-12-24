@@ -1,11 +1,11 @@
 ---
 name: web-templates
-description: Pick, start, grow or migrate a web project with the nine ready templates in gabros20/website-architecture-2027 (one HTML file, Vite, Astro, Astro with React, React app, full-stack with TanStack Start or Next.js, AI chat, AI agents). Use when starting any website, landing page, report, prototype, dashboard, web app, SaaS, chat with a language model, RAG app, AI assistant or agent system; when asked which stack or framework to use; when a project has outgrown its stack or carries one it does not need; or when rebuilding an existing site on a new stack and switching the old one off.
+description: Pick, start, grow or migrate a web project with the ten ready templates in gabros20/website-architecture-2027 (one HTML file, Vite, Astro, Astro with React, React app, full-stack with TanStack Start or Next.js, AI chat, AI agents, headless agent service). Use when starting any website, landing page, report, prototype, dashboard, web app, SaaS, chat with a language model, RAG app, AI assistant, agent system, agent server, agent team or software factory; when asked which stack or framework to use; when a project has outgrown its stack or carries one it does not need; or when rebuilding an existing site on a new stack and switching the old one off.
 ---
 
 # Web templates
 
-Nine starting points, each complete with design system, tests, hosting and instructions for agents. Your job is to pick the lowest one that covers the need, copy it, and let its own `AGENTS.md` take over.
+Ten starting points, each complete with design system, tests, hosting and instructions for agents. Your job is to pick the lowest one that covers the need, copy it, and let its own `AGENTS.md` take over.
 
 ## 1. Pick
 
@@ -13,6 +13,7 @@ Ask from the top. The first yes decides.
 
 | Question | Template |
 | --- | --- |
+| Agents without pages: they work on a server for a website, a terminal, a desktop app or other agents, or many of them work as a team? | `8-agent-service` Bun and Postgres, HTTP, no accounts |
 | An assistant that uses tools, asks before it acts, remembers, works on a schedule, sends out helpers or changes code? | `7-ai-agents` the chat below, plus a run engine in Postgres |
 | A chat with a language model, over the person's own files, with limits on its cost? | `6-ai-chat` TanStack Start, Postgres with pgvector, any provider |
 | Public pages plus accounts and its own data? | `5-tanstack-start-fullstack` TanStack Start, Postgres, Better Auth |
@@ -26,6 +27,7 @@ Ask from the top. The first yes decides.
 - Say the pick and the reason in one sentence, then start. Ask only if two answers lead to different templates.
 - Not reasons to go higher: animation, 3D, page transitions, a contact form, search, dark mode, "we might need it later".
 - One question with one answer from a model, inside another product, is no reason for `6-ai-chat`: the `recipes` skill of the full-stack templates has it in one file. A chat that only answers is no reason for `7-ai-agents`.
+- **`7-ai-agents` or `8-agent-service`?** If people sign in and talk to it in the browser, 7. If programs talk to it, 8. A site that already exists can keep its stack and hand its work to an 8 beside it: its server holds the key.
 - A website and an app can be two projects: `2-astro-vanilla` on the main address, `4-react-spa` or a full-stack one on `app.`.
 - The user names another framework, or the project already has one that works: use that. Offer the design system and the checks from a template, not the stack.
 

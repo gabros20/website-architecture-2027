@@ -4,9 +4,9 @@
 
 # Web templates
 
-Nine starting points for the web, from one HTML file to an assistant that works for days. Each folder in [`templates/`](templates/) is complete on its own: copy it, give it to a coding agent, build the product. We improve the templates here, once, and every new project starts from the latest version.
+Ten starting points for the web, from one HTML file to a server full of agents. Each folder in [`templates/`](templates/) is complete on its own: copy it, give it to a coding agent, build the product. We improve the templates here, once, and every new project starts from the latest version.
 
-**See them live:** [website-architecture-2027.vercel.app](https://website-architecture-2027.vercel.app) shows all nine and helps to choose one.
+**See them live:** [website-architecture-2027.vercel.app](https://website-architecture-2027.vercel.app) shows all ten and helps to choose one.
 
 ## Pick one
 
@@ -14,6 +14,7 @@ Ask from the top. The first yes decides.
 
 | Question | Template | Status |
 | --- | --- | --- |
+| Agents that work on a server of their own, for a website, a terminal, a desktop app or each other? | [`8-agent-service`](templates/8-agent-service/README.md) | ready |
 | A chat with a language model, with saved conversations and limits on its cost? | [`6-ai-chat`](templates/6-ai-chat/README.md) | ready |
 | An assistant that uses tools, asks before it changes anything outside, and goes on after a crash? | [`7-ai-agents`](templates/7-ai-agents/README.md) | ready |
 | Public pages plus a logged-in app with its own data? | [`5-tanstack-start-fullstack`](templates/5-tanstack-start-fullstack/README.md) | ready |

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<title>{{meta.title}}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{meta.description}}">
+<meta property="og:title" content="{{meta.title}}">
+<meta property="og:description" content="{{meta.description}}">
+<meta property="og:type" content="website">
+{{alternates}}
+{{head}}
+
+{{accent}}
+/* This page. The tokens, the kit and the icon above come from src/page.html. */
+.poster { padding-block: clamp(1.5rem, 5vw, 4rem) var(--space-section); }
+.poster h1 { margin-inline-start: -0.05em; font-size: clamp(3rem, 11vw, 9rem); line-height: 0.88; letter-spacing: -0.06em; overflow-wrap: anywhere; }
+.poster .lead { max-width: 36ch; margin-block: var(--space-8); font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; }
+.part { padding-block: var(--space-section); }
+.part > header { display: grid; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-text); }
+.part h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacing: -0.045em; }
+.part > header p { font-size: var(--step-1); line-height: 1.4; }
+.rows { display: grid; gap: var(--space-12); }
+.two { display: grid; gap: var(--space-8) var(--space-12); }
+.two > * { min-width: 0; }
+/* The recording: a line for each task, a block for each step, and a number in it for the server. */
+.player { --server-1: var(--color-accent); --server-2: color-mix(in oklab, var(--color-accent) 32%, var(--color-surface-raised)); }
+.lanes { position: relative; display: grid; gap: var(--space-1); margin-top: var(--space-6); }
+.lane { display: grid; grid-template-columns: 1.75rem 1fr; align-items: center; }
+.lane > span { color: var(--color-text-muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 1.5rem; background: var(--color-surface-sunken); clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.lane { background: linear-gradient(var(--color-border), var(--color-border)) no-repeat 1.75rem 50% / 100% 1px; }
+.track b { position: absolute; top: 0; bottom: 0; left: var(--from); width: calc(var(--long) - 2px); min-width: 2px; overflow: hidden; padding-inline-start: 0.25em; font-size: 0.75rem; font-weight: 550; line-height: 1.5rem; }
+.s1 { background: var(--server-1); color: var(--color-on-accent); }
+.s2 { background: var(--server-2); color: var(--color-text); }
+.s3 { border: 2px solid var(--color-accent); background: var(--color-surface-raised); color: var(--color-text); }
+.track .s3 { line-height: calc(1.5rem - 4px); }
+.lost { border: 1px solid var(--color-danger); background: repeating-linear-gradient(135deg, var(--color-surface-raised) 0 4px, color-mix(in oklab, var(--color-danger) 45%, var(--color-surface-raised)) 4px 6px); color: transparent; }
+.now { position: absolute; inset-block: calc(-1 * var(--space-2)); left: calc(1.75rem + (100% - 1.75rem) * var(--part)); width: 2px; background: var(--color-text); }
+.axis { position: relative; height: 1.5rem; margin-inline-start: 1.75rem; color: var(--color-text-muted); font-size: var(--step--1); }
+.axis span { position: absolute; left: var(--from); translate: -50% 0; white-space: nowrap; }
+.axis span:first-child { translate: 0 0; }
+.axis span:last-child { translate: -100% 0; }
+.legend { margin-top: var(--space-6); gap: var(--space-2) var(--space-6); font-size: var(--step--1); }
+.legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legend i { width: 1.5rem; height: 1rem; }
+.controls { display: grid; grid-template-columns: auto 1fr 4.5rem; align-items: center; gap: var(--space-4); margin-top: var(--space-4); }
+.controls input { width: 100%; min-height: var(--measure-control); margin: 0; accent-color: var(--color-accent); }
+.controls output { text-align: end; font-variant-numeric: tabular-nums; }
+.controls .button { min-width: 6.5rem; }
+.counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-block: var(--space-8); }
+.counts p { display: grid; gap: var(--space-2); align-content: start; }
+/* Code, bars and lists */
+pre { overflow-x: auto; padding: var(--space-4) var(--space-6); border-radius: var(--radius-lg); background: var(--color-text); color: var(--color-surface); font: 0.875rem / 1.6 var(--font-mono); tab-size: 2; }
+.codes { display: grid; gap: var(--space-8) var(--space-12); }
+.bar-row { display: grid; grid-template-columns: 9.5rem 1fr 5.5rem; gap: var(--space-3); align-items: center; padding-block: var(--space-1); }
+.bar-row i { height: 0.75rem; width: max(3px, var(--w)); background: var(--color-border-strong); }
+.bar-row b { font: var(--weight-figure) var(--step-1) / 1 var(--font-figure); text-align: end; white-space: nowrap; }
+.bar-row.ours i { background: var(--color-accent); }
+.points { display: grid; gap: var(--space-6) var(--space-12); padding: 0; list-style: none; }
+.points li { display: grid; gap: var(--space-2); align-content: start; padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+.points .small { overflow-wrap: anywhere; }
+.steps { display: grid; list-style: decimal; gap: var(--space-4); padding-inline-start: 1.5em; }
+.steps ::marker { color: var(--color-accent); font-weight: 650; }
+.plain { display: grid; list-style: disc; gap: var(--space-2); padding-inline-start: 1.25em; }
+@media (min-width: 60rem) {
+  .part > header { grid-template-columns: 6fr 5fr; }
+  .two, .codes, .points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 30rem) {
+  .bar-row { grid-template-columns: 7rem 1fr 4.5rem; }
+  .controls { grid-template-columns: 1fr auto; }
+  .controls input { grid-column: 1 / -1; grid-row: 2; }
+  .axis span:nth-child(even) { display: none; }
+  .track b { color: transparent; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#try">{{skip}}</a>
+<header class="page bar">
+  <a class="brand" href="#top">{{mark}}{{meta.title}}</a>
+  <nav aria-label="{{nav.label}}">
+    <a href="#try">{{nav.try}}</a>
+    <a href="#why">{{nav.why}}</a>
+    <a href="#how">{{nav.how}}</a>
+    <a href="#safe">{{nav.safe}}</a>
+  </nav>
+  {{switch}}
+  <button class="button quiet" data-do="theme">{{theme}}</button>
+</header>
+
+<main id="top">
+  <section class="page poster">
+    <h1>{{meta.title}}</h1>
+    <p class="lead">{{hero}}</p>
+    <p class="cluster muted"><span class="badge">{{step}}</span> <span id="weight"></span> <a href="{{index}}">{{all}}</a></p>
+  </section>
+
+  <section class="page part" id="try">
+    <header><h2>{{try.title}}</h2><p>{{try.intro}}</p></header>
+    <div class="rows">
+      <div class="player" id="player">
+        <h3 id="choose">{{try.choose}}</h3>
+        <div class="cluster" role="group" aria-labelledby="choose" style="margin-top: var(--space-4)">{{runs}}</div>
+        <div id="lanes" class="lanes" role="img"></div>
+        <div id="axis" class="axis" aria-hidden="true"></div>
+        <div class="controls">
+          <button class="button" data-do="play" id="play">{{try.play}}</button>
+          <input type="range" id="time" min="0" step="100" aria-label="{{try.time}}">
+          <output for="time" id="clock"></output>
+        </div>
+        <p class="cluster legend">
+          <span><i class="s1"></i> {{server1}}</span><span><i class="s2"></i> {{server2}}</span><span id="newer"><i class="s3"></i> {{try.newer}}</span><span><i class="lost"></i> {{try.broken}}</span>
+        </p>
+        <div class="counts">
+          <p><span class="figure" id="finished"></span> <span class="small muted">{{finished}}</span></p>
+          <p><span class="figure" id="lost"></span> <span class="small muted">{{try.lost}}</span></p>
+          <p><span class="figure" id="twice"></span> <span class="small muted">{{try.twice}}</span></p>
+        </div>
+        <p id="story" class="story" aria-live="polite"></p>
+        <p class="small muted" style="margin-top: var(--space-4)">{{try.note}}</p>
+      </div>
+      <div class="stack">
+        <h3>{{clients.title}}</h3>
+        <p>{{clients.intro}}</p>
+        <div class="codes">
+          <div class="stack"><h4>{{clients.site}}</h4><pre tabindex="0"><code>import { connect } from "./client.ts";
+
+const agents = connect(url, process.env.AGENT_KEY!);
+const answer = await agents.run("researcher", question);</code></pre></div>
+          <div class="stack"><h4>{{clients.terminal}}</h4><pre tabindex="0"><code>bun run agent ask researcher "How is paper made?"
+bun run agent list waiting
+cat log.txt | bun run agent ask researcher "What broke?" -</code></pre></div>
+          <div class="stack"><h4>{{clients.http}}</h4><pre tabindex="0"><code>curl https://agents.example/v1/tasks \
+  -H "Authorization: Bearer $AGENT_KEY" \
+  --json '{ "id": "4b0c6b2e-8f0e-4b8e-9d57-0a4d2f6f1c11",
+            "agent": "researcher",
+            "text": "How is paper made?" }'</code></pre></div>
+          <div class="stack"><h4>{{clients.agent}}</h4><pre tabindex="0"><code>---
+about: Takes a bigger question and splits it up
+team: [researcher, clerk]
+dollars: 2
+---</code></pre></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page part" id="why">
+    <header><h2>{{why.title}}</h2><p>{{why.intro}}</p></header>
+    <div class="rows">
+      <div class="two">{{bars}}</div>
+      <p class="small muted">{{why.note}}</p>
+      <div class="stack"><h3>{{why.others}}</h3><ul class="points">{{others}}</ul></div>
+    </div>
+  </section>
+
+  <section class="page part" id="how">
+    <header><h2>{{how.title}}</h2><p>{{how.intro}}</p></header>
+    <div class="two">
+      <div class="stack">
+        <h3>{{how.folder}}</h3>
+        <pre tabindex="0"><code>agents/invoices/
+  agent.md
+  tools/file_invoice.ts
+  skills/vat/SKILL.md</code></pre>
+        <pre tabindex="0"><code>---
+about: Sorts incoming invoices by supplier and month
+tools: [open_page, file_invoice]
+dollars: 0.20
+---
+Read the invoice. Find the supplier, the date and
+the total. Ask when one of them is missing.</code></pre>
+        <h3>{{how.change}}</h3>
+        <p>{{how.changeText}}</p>
+      </div>
+      <div class="stack"><h3>{{how.path}}</h3><ol class="steps">{{path}}</ol></div>
+    </div>
+  </section>
+
+  <section class="page part" id="grow">
+    <header><h2>{{grow.title}}</h2><p>{{grow.intro}}</p></header>
+    <ul class="points">{{grow}}</ul>
+  </section>
+
+  <section class="page part" id="safe">
+    <header><h2>{{safe.title}}</h2><p>{{safe.intro}}</p></header>
+    <ul class="points">{{claims}}</ul>
+    <p class="notice" style="margin-top: var(--space-12)">{{safe.open}}</p>
+  </section>
+
+  <section class="page part" id="fits">
+    <header><h2>{{fits.title}}</h2></header>
+    <div class="rows">
+      <div class="two">
+        <div class="stack"><h3>{{fits.yes}}</h3><ul class="plain">{{yes}}</ul></div>
+        <div class="stack"><h3>{{fits.no}}</h3><ul class="plain">{{no}}</ul></div>
+      </div>
+      <div class="stack"><h3>{{fits.start}}</h3><pre tabindex="0"><code>bun run new agent-service my-agents</code></pre><p><a href="{{index}}">{{all}}</a></p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="page section"><p class="small muted">{{footer}}</p></footer>
+
+<script>
+"use strict";
+/* The recording and the words come from bench/agent-swarm/results.json and words/service.*.ts, see scripts/page.ts.
+   A step is [task, step, server, from, to, finished], in milliseconds. */
+const T = {{client}};
+const $ = (id) => document.getElementById(id);
+const make = (tag, more = {}, style = {}) => {
+  const el = Object.assign(document.createElement(tag), more);
+  for (const [name, value] of Object.entries(style)) el.style.setProperty(name, value);
+  return el;
+};
+const seconds = (ms) => T.seconds.replace("{n}", (ms / 1000).toLocaleString(T.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+
+let run = T.runs.plug;
+let at = 0;
+let playing = 0;
+
+/* Draws one recording. Moving through its time only shifts an edge, so nothing is drawn again. */
+function show(name) {
+  run = T.runs[name];
+  const end = run.end;
+  const part = (ms) => `${((ms / end) * 100).toFixed(2)}%`;
+  const lanes = Array.from({ length: T.tasks }, (_, i) => {
+    const track = make("div", { className: "track" });
+    for (const [task, , server, from, to, ok] of run.steps)
+      if (task === i + 1) track.append(make("b", { className: ok ? `s${server}` : "lost", textContent: server }, { "--from": part(from), "--long": part(to - from) }));
+    const lane = make("div", { className: "lane" });
+    lane.append(make("span", { textContent: i + 1 }), track);
+    return lane;
+  });
+  $("lanes").replaceChildren(...lanes, make("i", { className: "now" }));
+  $("lanes").setAttribute("aria-label", run.story);
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((p) => make("span", { textContent: T.seconds.replace("{n}", Math.round((end * p) / 1000)) }, { "--from": `${p * 100}%` }));
+  $("axis").replaceChildren(...ticks);
+  $("newer").hidden = !run.steps.some((s) => s[2] === 3);
+  $("story").textContent = run.story;
+  $("time").max = end;
+  for (const button of document.querySelectorAll("[data-run]")) button.setAttribute("aria-pressed", button.dataset.run === name);
+}
+
+/* Everything that depends on the time. */
+function move(to) {
+  at = Math.min(Math.max(to, 0), run.end);
+  const past = run.steps.filter((s) => s[4] <= at);
+  const good = past.filter((s) => s[5]).map((s) => `${s[0]}/${s[1]}`);
+  $("lanes").style.setProperty("--at", `${(at / run.end) * 100}%`);
+  $("lanes").style.setProperty("--part", at / run.end);
+  $("time").value = at;
+  $("time").setAttribute("aria-valuetext", seconds(at));
+  $("clock").textContent = seconds(at);
+  $("finished").textContent = new Set(good).size;
+  $("lost").textContent = past.length - good.length;
+  $("twice").textContent = good.length - new Set(good).size;
+}
+
+/* Four times as fast as it was. */
+function play(from) {
+  stop();
+  if (from >= run.end) from = 0;
+  const start = performance.now();
+  const frame = (now) => {
+    move(from + Math.max(0, now - start) * 4);
+    if (at < run.end) playing = requestAnimationFrame(frame);
+    else stop();
+  };
+  playing = requestAnimationFrame(frame);
+  $("play").textContent = T.pause;
+}
+function stop() {
+  cancelAnimationFrame(playing);
+  playing = 0;
+  $("play").textContent = T.play;
+}
+
+const actions = {
+  run(el) {
+    stop();
+    show(el.dataset.run);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) move(run.end);
+    else play(0);
+  },
+  play: () => (playing ? stop() : play(at)),
+  theme() {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+  },
+};
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-do]");
+  if (el) actions[el.dataset.do](el);
+});
+$("time").addEventListener("input", (e) => { stop(); move(Number(e.target.value)); });
+show("plug");
+move(run.end);
+addEventListener("load", () => {
+  const bytes = performance.getEntriesByType("navigation")[0]?.encodedBodySize;
+  if (bytes) $("weight").textContent = T.weight.replace("{kb}", (bytes / 1024).toLocaleString(T.locale, { maximumFractionDigits: 1 }));
+});
+</script>
+</body>
+</html>

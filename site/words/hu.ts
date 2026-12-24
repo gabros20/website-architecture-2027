@@ -4,18 +4,18 @@ import type { Words } from "./en.ts";
 export const hu: Words = {
   meta: {
     title: "Websablonok",
-    description: "Kilenc kiindulópont, egyetlen HTML-fájltól az AI-asszisztensig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.",
+    description: "Tíz kiindulópont, egyetlen HTML-fájltól az agentekkel teli szerverig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.",
   },
   skip: "Ugrás a tartalomhoz",
   brand: "Websablonok",
   nav: { label: "Az oldal részei", choose: "Választó", demos: "Demók", compare: "Összevetés" },
   theme: "Téma",
-  hero: "Kilencféleképpen vághatsz bele egy weboldalba, egy alkalmazásba vagy egy AI-asszisztensbe. Válaszd a legkisebbet, amelyik még elbírja a feladatot.",
-  stair: "A kilenc sablon",
+  hero: "Tízféleképpen vághatsz bele egy weboldalba, egy alkalmazásba vagy valamibe, amiben AI is van. Válaszd a legkisebbet, amelyik még elbírja a feladatot.",
+  stair: "A tíz sablon",
   choose: {
     title: "Neked melyik kell?",
     intro: "Kapcsold be, amire ma szükséged van. Ami talán jövőre jön elő, az ráér, mert mindegyik sablonról fel lehet lépni a következőre.",
-    noScript: "Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a kilenc demónál ott van, mire való.",
+    noScript: "Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a tíz demónál ott van, mire való.",
     needs: {
       pages: "Néhány oldal",
       packages: "npm-csomagok vagy nehéz 3D",
@@ -25,6 +25,7 @@ export const hu: Words = {
       data: "Saját adatbázis",
       chat: "AI-chat",
       agent: "AI, ami el is intézi",
+      service: "Agentek külön szerveren",
     },
     why: [
       "Eddig semmi olyat nem kapcsoltál be, amihez egy fájlnál több kellene.",
@@ -35,8 +36,9 @@ export const hu: Words = {
       "Az oldalak, a fiókok és az adatbázis egy projektben vannak, úgyhogy egyetlen típushiba mindhármat megállítja. Ha a csapatod Next.js-ben dolgozik, abból is van változat.",
       "A kérdésekre egy modell válaszol a feltöltött fájlokból, és azt is megmutatja, hol olvasta. Fiókok, mentett beszélgetések és költési keret is van benne.",
       "Az asszisztens eszközöket használ, megkérdez, mielőtt bármi kimenne, és leállás után folytatja. Amit a chat tud, azt ez is tudja.",
+      "Az agentek saját szerveren dolgoznak, és bármelyik weboldal, terminál vagy alkalmazás adhat nekik feladatot. Nincsenek oldalak és fiókok, úgyhogy egy gépen sok agent elfér.",
     ],
-    both: "Vidd mindkettőt. A weboldal megy a fő címedre, az alkalmazás pedig sajátot kap, például app.example.com. Így mindkettő olyan kicsi maradhat, amilyen csak lehet.",
+    both: "Vidd mindkettőt. Az egyik megy a fő címedre, a másik pedig sajátot kap, például app.example.com. Így mindkettő olyan kicsi maradhat, amilyen csak lehet.",
     and: " és ",
     open: "Nyisd meg: {name}",
   },
@@ -103,6 +105,12 @@ export const hu: Words = {
       line: "Asszisztens, amelyik el is intézi, de előbb megkérdez.",
       for: "olyan asszisztens kell, amelyik utánanéz, ír, elküld, időzítve dolgozik vagy kódot módosít, egyedül vagy segítőkkel.",
       show: "Húzd ki a szervert, miközben az asszisztens papírt rendel, és nézd meg, melyik program rendel kétszer.",
+    },
+    "8-agent-service": {
+      name: "Agentszerver",
+      line: "Kis szerver agenteknek, weboldal nélkül.",
+      for: "olyan agentek kellenek, amelyek akkor is dolgoznak, amikor senki sem figyel, akár egy weboldalnak, akár a terminálnak, akár egymásnak.",
+      show: "Adj tizenkét feladatot két szervernek, kapcsold le az egyiket, és nézd meg, hogyan fejez be mindent a másik.",
     },
   },
   twice: {

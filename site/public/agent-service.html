@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent service</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small server that runs AI agents for a website, a terminal or another agent. Watch it lose a machine in the middle of twelve tasks and finish them all.">
+<meta property="og:title" content="Agent service">
+<meta property="og:description" content="A small server that runs AI agents for a website, a terminal or another agent. Watch it lose a machine in the middle of twelve tasks and finish them all.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://website-architecture-2027.vercel.app/agent-service">
+<link rel="alternate" hreflang="en" href="https://website-architecture-2027.vercel.app/agent-service">
+<link rel="alternate" hreflang="hu" href="https://website-architecture-2027.vercel.app/hu/agent-service">
+<link rel="alternate" hreflang="x-default" href="https://website-architecture-2027.vercel.app/agent-service">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='%23ed4021'%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(0 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(30 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(60 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(90 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(120 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(150 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(180 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(210 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(240 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(270 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(300 24 24)'/%3E%3Cpath d='M22 0h8l-5 18h-4z' transform='rotate(330 24 24)'/%3E%3C/svg%3E">
+<script>
+/* Before first paint: the theme the reader chose last time. */
+try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+<style>
+/* tokens:start */
+/* Generated from DESIGN.md by scripts/tokens.ts. Do not edit: change DESIGN.md, run bun run tokens. */
+:root {
+  color-scheme: light dark;
+  --color-surface: #f9f8f4;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #efede7;
+  --color-text: #181715;
+  --color-text-muted: #5c5956;
+  --color-border: #d9d7d0;
+  --color-border-strong: #85827c;
+  --color-accent: #181715;
+  --color-accent-soft: #e4e1d8;
+  --color-on-accent: #ffffff;
+  --color-success: #1f6b3a;
+  --color-warning: #8a5200;
+  --color-danger: #b3151d;
+  --color-focus: #0053cb;
+  --color-code-key: #ff7b72;
+  --color-code-string: #79c0ff;
+  --color-code-call: #d2a8ff;
+  --color-code-tag: #7ee787;
+  --color-code-value: #ffa657;
+  --color-code-comment: #9198a1;
+  --font-text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --weight-text: 400;
+  --leading-text: 1.55;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --weight-display: 650;
+  --leading-display: 1.05;
+  --tracking-display: -0.03em;
+  --font-figure: ui-serif, "New York", Charter, Cambria, "Times New Roman", serif;
+  --weight-figure: 500;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --step-0: clamp(1rem, 0.9792rem + 0.0926vw, 1.0625rem);
+  --step-1: clamp(1.1875rem, 1.125rem + 0.2778vw, 1.375rem);
+  --step-2: clamp(1.625rem, 1.4167rem + 0.9259vw, 2.25rem);
+  --step-3: clamp(2.5rem, 1.6667rem + 3.7037vw, 5rem);
+  --step--1: 0.875rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-section: clamp(3rem, 2rem + 4.4444vw, 6rem);
+  --space-gutter: clamp(1.125rem, 0.6667rem + 2.037vw, 2.5rem);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+  --measure-text: 62ch;
+  --measure-page: 76rem;
+  --measure-control: 2.75rem;
+  --duration-sm: 140ms;
+  --duration-md: 240ms;
+  --duration-lg: 600ms;
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-surface: #121110;
+    --color-surface-raised: #1c1b19;
+    --color-surface-sunken: #0a0a09;
+    --color-text: #ecebe6;
+    --color-text-muted: #b0ada7;
+    --color-border: #34322f;
+    --color-border-strong: #85827c;
+    --color-accent: #ecebe6;
+    --color-accent-soft: #34322f;
+    --color-on-accent: #121110;
+    --color-success: #7bcf98;
+    --color-warning: #f0b45a;
+    --color-danger: #ff9a94;
+    --color-focus: #8ab8ff;
+    --color-code-key: #ca1625;
+    --color-code-string: #0560d6;
+    --color-code-call: #8335e9;
+    --color-code-tag: #03772a;
+    --color-code-value: #ae4304;
+    --color-code-comment: #59636e;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #121110;
+  --color-surface-raised: #1c1b19;
+  --color-surface-sunken: #0a0a09;
+  --color-text: #ecebe6;
+  --color-text-muted: #b0ada7;
+  --color-border: #34322f;
+  --color-border-strong: #85827c;
+  --color-accent: #ecebe6;
+  --color-accent-soft: #34322f;
+  --color-on-accent: #121110;
+  --color-success: #7bcf98;
+  --color-warning: #f0b45a;
+  --color-danger: #ff9a94;
+  --color-focus: #8ab8ff;
+  --color-code-key: #ca1625;
+  --color-code-string: #0560d6;
+  --color-code-call: #8335e9;
+  --color-code-tag: #03772a;
+  --color-code-value: #ae4304;
+  --color-code-comment: #59636e;
+}
+/* tokens:end */
+/* kit:start */
+/* The kit: a reset, the elements, a few layout helpers and the controls, all from tokens.css.
+   The same file on every template, so markup moves between them unchanged. Everything sits in layers:
+   any rule you write outside a layer wins without a fight. */
+@layer reset, base, kit;
+
+/* Set on one element, never inherited by the ones inside it. */
+@property --gap { syntax: "*"; inherits: false; }
+@property --min { syntax: "*"; inherits: false; }
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { -webkit-text-size-adjust: none; text-size-adjust: none; scrollbar-gutter: stable; }
+  body { min-height: 100vh; min-height: 100dvh; }
+  img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
+  button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  ul[class], ol[class] { padding: 0; list-style: none; }
+  [hidden] { display: none !important; }
+}
+
+@layer base {
+  body {
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: var(--weight-text) var(--step-0) / var(--leading-text) var(--font-text);
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: var(--weight-display); text-wrap: balance; }
+  h1 { font-size: var(--step-3); line-height: var(--leading-display); letter-spacing: var(--tracking-display); }
+  h2 { font-size: var(--step-2); line-height: 1.15; letter-spacing: -0.02em; }
+  h3 { font-size: var(--step-1); line-height: 1.3; letter-spacing: -0.01em; }
+  p, li { max-width: var(--measure-text); text-wrap: pretty; }
+  small, .small { font-size: var(--step--1); }
+  a { color: inherit; text-decoration-color: var(--color-accent); text-underline-offset: 0.2em; }
+  a:hover { color: var(--color-accent); }
+  code { font: 0.9em var(--font-mono); }
+  hr { border: 0; border-top: 1px solid var(--color-border); }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  ::selection { background: var(--color-accent-soft); }
+}
+
+@layer kit {
+  /* Layout */
+  .page { width: min(100% - 2 * var(--space-gutter), var(--measure-page)); margin-inline: auto; }
+  .section { padding-block: var(--space-section); }
+  .stack { display: grid; gap: var(--gap, var(--space-4)); align-content: start; }
+  .stack > :where(.button, .badge) { justify-self: start; }
+  .stack > *, .grid > * { min-width: 0; }
+  .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, var(--space-3)); }
+  .between { justify-content: space-between; }
+  .grid { display: grid; gap: var(--gap, var(--space-6)); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 17rem)), 1fr)); }
+  .scroll { position: relative; overflow-x: auto; } /* relative keeps .sr labels inside */
+  .muted { color: var(--color-text-muted); }
+  .figure { font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); font-variant-numeric: tabular-nums; }
+  .skip { position: absolute; inset: var(--space-2) auto auto var(--space-2); z-index: 9; padding: var(--space-3); background: var(--color-surface-raised); }
+  .sr, .skip:not(:focus) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; padding: 0; white-space: nowrap; }
+
+  /* Buttons. A link that acts like a button takes .button too. */
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    min-height: var(--measure-control); padding: 0 var(--space-4);
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+    background: var(--color-surface-raised); color: var(--color-text);
+    font-weight: 550; line-height: 1.2; text-decoration: none; cursor: pointer;
+    transition: background var(--duration-sm) var(--ease-out), scale var(--duration-sm) var(--ease-out);
+  }
+  .button:hover { background: var(--color-surface-sunken); color: var(--color-text); }
+  .button:active { scale: 0.98; }
+  .button.main { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); }
+  .button.main:hover { background: color-mix(in oklab, var(--color-accent) 88%, var(--color-text)); }
+  .button.quiet { border-color: transparent; background: transparent; }
+  .button.quiet:hover { background: var(--color-surface-sunken); }
+  .button:disabled, .button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+  .button[aria-pressed="true"], .button[aria-current="page"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }
+
+  /* Forms: label, control, then .hint or .error inside a .field */
+  .field { display: grid; gap: var(--space-2); }
+  .field > label { font-weight: 550; }
+  .field .hint { color: var(--color-text-muted); font-size: var(--step--1); }
+  .field .error { color: var(--color-danger); font-size: var(--step--1); }
+  .input {
+    width: 100%; min-height: var(--measure-control); padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border-strong); border-radius: var(--radius-md);
+    background: var(--color-surface-raised); font-size: max(1rem, var(--step-0));
+  }
+  .input[aria-invalid="true"] { border-color: var(--color-danger); }
+
+  /* Panels and data */
+  .card { padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
+  .badge {
+    display: inline-flex; align-items: center; gap: var(--space-1); padding: 0.15em 0.65em; border-radius: var(--radius-full);
+    background: var(--color-surface-sunken); color: var(--color-text-muted); font-size: var(--step--1); font-weight: 550; white-space: nowrap;
+  }
+  .badge::before { content: ""; width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; }
+  .badge.success { color: var(--color-success); }
+  .badge.warning { color: var(--color-warning); }
+  .badge.danger { color: var(--color-danger); }
+  .table { width: 100%; border-collapse: collapse; }
+  .table :is(th, td) { padding: var(--space-3) var(--space-4) var(--space-3) 0; border-bottom: 1px solid var(--color-border); text-align: start; vertical-align: baseline; }
+  .table th { color: var(--color-text-muted); font-size: var(--step--1); font-weight: 550; white-space: nowrap; }
+  .table :is(.num, time, .button) { white-space: nowrap; }
+  .table .num { text-align: end; font-variant-numeric: tabular-nums; }
+  .empty { padding: var(--space-12) var(--space-6); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-lg); text-align: center; justify-items: center; }
+  .notice { padding: var(--space-3) var(--space-4); border-inline-start: 3px solid currentColor; background: var(--color-surface-sunken); }
+  .notice.danger { color: var(--color-danger); }
+  .notice.success { color: var(--color-success); }
+  .skeleton { border-radius: var(--radius-sm); background: var(--color-surface-sunken); animation: pulse 1.2s ease-in-out infinite alternate; }
+  @keyframes pulse { to { opacity: 0.45; } }
+  dialog.card { width: min(100% - 2rem, 30rem); margin: auto; color: inherit; box-shadow: 0 24px 64px rgb(0 0 0 / 0.28); }
+  dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+
+  /* The site bar */
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); min-height: 4rem; padding-block: var(--space-2); }
+  .bar .brand { margin-inline-end: auto; font-weight: 650; letter-spacing: -0.02em; text-decoration: none; font-size: var(--step-1); }
+  .bar .brand:has(.mark) { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .mark { flex: none; width: 1.5rem; height: 1.5rem; fill: currentColor; transition: rotate var(--duration-lg) var(--ease-out-expo); }
+  .brand:hover .mark { rotate: 90deg; }
+  .bar .button.quiet { padding-inline: var(--space-2); margin-inline-end: calc(-1 * var(--space-2)); }
+  .bar nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+  .bar nav a { display: inline-flex; align-items: center; min-height: var(--measure-control); text-decoration-color: transparent; }
+  .bar nav a[aria-current="page"] { text-decoration-color: var(--color-accent); }
+  /* On a phone the buttons stay beside the name. The links go below them when both do not fit. */
+  @media (max-width: 30rem) {
+    .bar { column-gap: var(--space-2); }
+    .bar nav { order: 1; }
+    .bar:has(.button.quiet ~ .button.quiet) nav { flex-basis: 100%; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+/* kit:end */
+
+:root { --color-accent: #33566b; --color-accent-soft: #dfe9ef; --color-on-accent: #ffffff; }
+:root[data-theme="dark"] { --color-accent: #9cc3da; --color-accent-soft: #1b2b35; --color-on-accent: #08131a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --color-accent: #9cc3da; --color-accent-soft: #1b2b35; --color-on-accent: #08131a; } }
+/* This page. The tokens, the kit and the icon above come from src/page.html. */
+.poster { padding-block: clamp(1.5rem, 5vw, 4rem) var(--space-section); }
+.poster h1 { margin-inline-start: -0.05em; font-size: clamp(3rem, 11vw, 9rem); line-height: 0.88; letter-spacing: -0.06em; overflow-wrap: anywhere; }
+.poster .lead { max-width: 36ch; margin-block: var(--space-8); font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; }
+.part { padding-block: var(--space-section); }
+.part > header { display: grid; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-text); }
+.part h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacing: -0.045em; }
+.part > header p { font-size: var(--step-1); line-height: 1.4; }
+.rows { display: grid; gap: var(--space-12); }
+.two { display: grid; gap: var(--space-8) var(--space-12); }
+.two > * { min-width: 0; }
+/* The recording: a line for each task, a block for each step, and a number in it for the server. */
+.player { --server-1: var(--color-accent); --server-2: color-mix(in oklab, var(--color-accent) 32%, var(--color-surface-raised)); }
+.lanes { position: relative; display: grid; gap: var(--space-1); margin-top: var(--space-6); }
+.lane { display: grid; grid-template-columns: 1.75rem 1fr; align-items: center; }
+.lane > span { color: var(--color-text-muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+.track { position: relative; height: 1.5rem; background: var(--color-surface-sunken); clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.lane { background: linear-gradient(var(--color-border), var(--color-border)) no-repeat 1.75rem 50% / 100% 1px; }
+.track b { position: absolute; top: 0; bottom: 0; left: var(--from); width: calc(var(--long) - 2px); min-width: 2px; overflow: hidden; padding-inline-start: 0.25em; font-size: 0.75rem; font-weight: 550; line-height: 1.5rem; }
+.s1 { background: var(--server-1); color: var(--color-on-accent); }
+.s2 { background: var(--server-2); color: var(--color-text); }
+.s3 { border: 2px solid var(--color-accent); background: var(--color-surface-raised); color: var(--color-text); }
+.track .s3 { line-height: calc(1.5rem - 4px); }
+.lost { border: 1px solid var(--color-danger); background: repeating-linear-gradient(135deg, var(--color-surface-raised) 0 4px, color-mix(in oklab, var(--color-danger) 45%, var(--color-surface-raised)) 4px 6px); color: transparent; }
+.now { position: absolute; inset-block: calc(-1 * var(--space-2)); left: calc(1.75rem + (100% - 1.75rem) * var(--part)); width: 2px; background: var(--color-text); }
+.axis { position: relative; height: 1.5rem; margin-inline-start: 1.75rem; color: var(--color-text-muted); font-size: var(--step--1); }
+.axis span { position: absolute; left: var(--from); translate: -50% 0; white-space: nowrap; }
+.axis span:first-child { translate: 0 0; }
+.axis span:last-child { translate: -100% 0; }
+.legend { margin-top: var(--space-6); gap: var(--space-2) var(--space-6); font-size: var(--step--1); }
+.legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.legend i { width: 1.5rem; height: 1rem; }
+.controls { display: grid; grid-template-columns: auto 1fr 4.5rem; align-items: center; gap: var(--space-4); margin-top: var(--space-4); }
+.controls input { width: 100%; min-height: var(--measure-control); margin: 0; accent-color: var(--color-accent); }
+.controls output { text-align: end; font-variant-numeric: tabular-nums; }
+.controls .button { min-width: 6.5rem; }
+.counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); margin-block: var(--space-8); }
+.counts p { display: grid; gap: var(--space-2); align-content: start; }
+/* Code, bars and lists */
+pre { overflow-x: auto; padding: var(--space-4) var(--space-6); border-radius: var(--radius-lg); background: var(--color-text); color: var(--color-surface); font: 0.875rem / 1.6 var(--font-mono); tab-size: 2; }
+.codes { display: grid; gap: var(--space-8) var(--space-12); }
+.bar-row { display: grid; grid-template-columns: 9.5rem 1fr 5.5rem; gap: var(--space-3); align-items: center; padding-block: var(--space-1); }
+.bar-row i { height: 0.75rem; width: max(3px, var(--w)); background: var(--color-border-strong); }
+.bar-row b { font: var(--weight-figure) var(--step-1) / 1 var(--font-figure); text-align: end; white-space: nowrap; }
+.bar-row.ours i { background: var(--color-accent); }
+.points { display: grid; gap: var(--space-6) var(--space-12); padding: 0; list-style: none; }
+.points li { display: grid; gap: var(--space-2); align-content: start; padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+.points .small { overflow-wrap: anywhere; }
+.steps { display: grid; list-style: decimal; gap: var(--space-4); padding-inline-start: 1.5em; }
+.steps ::marker { color: var(--color-accent); font-weight: 650; }
+.plain { display: grid; list-style: disc; gap: var(--space-2); padding-inline-start: 1.25em; }
+@media (min-width: 60rem) {
+  .part > header { grid-template-columns: 6fr 5fr; }
+  .two, .codes, .points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 30rem) {
+  .bar-row { grid-template-columns: 7rem 1fr 4.5rem; }
+  .controls { grid-template-columns: 1fr auto; }
+  .controls input { grid-column: 1 / -1; grid-row: 2; }
+  .axis span:nth-child(even) { display: none; }
+  .track b { color: transparent; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#try">Skip to the content</a>
+<header class="page bar">
+  <a class="brand" href="#top"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path id="ray" d="M22 0h8l-5 18h-4z"/><use href="#ray" transform="rotate(30 24 24)"/><use href="#ray" transform="rotate(60 24 24)"/><use href="#ray" transform="rotate(90 24 24)"/><use href="#ray" transform="rotate(120 24 24)"/><use href="#ray" transform="rotate(150 24 24)"/><use href="#ray" transform="rotate(180 24 24)"/><use href="#ray" transform="rotate(210 24 24)"/><use href="#ray" transform="rotate(240 24 24)"/><use href="#ray" transform="rotate(270 24 24)"/><use href="#ray" transform="rotate(300 24 24)"/><use href="#ray" transform="rotate(330 24 24)"/></svg>Agent service</a>
+  <nav aria-label="Page">
+    <a href="#try">Try it</a>
+    <a href="#why">Why</a>
+    <a href="#how">How</a>
+    <a href="#safe">Safety</a>
+  </nav>
+  <a class="button quiet" href="/hu/agent-service" hreflang="hu" lang="hu">Magyar</a>
+  <button class="button quiet" data-do="theme">Theme</button>
+</header>
+
+<main id="top">
+  <section class="page poster">
+    <h1>Agent service</h1>
+    <p class="lead">A small server that runs agents. Give it a task from a website, a terminal or another agent, and it keeps at it until the task is done.</p>
+    <p class="cluster muted"><span class="badge">Step 8</span> <span id="weight"></span> <a href="/">See all the templates</a></p>
+  </section>
+
+  <section class="page part" id="try">
+    <header><h2>What can it do?</h2><p>The service has no pages of its own, so what you see here is a recording. Twelve tasks, two servers, one Postgres. You decide what happens after three seconds.</p></header>
+    <div class="rows">
+      <div class="player" id="player">
+        <h3 id="choose">After three seconds</h3>
+        <div class="cluster" role="group" aria-labelledby="choose" style="margin-top: var(--space-4)"><button class="button" data-do="run" data-run="calm" aria-pressed="false">Nothing happens</button><button class="button" data-do="run" data-run="plug" aria-pressed="true">Server 1 loses power</button><button class="button" data-do="run" data-run="update" aria-pressed="false">A new version arrives</button></div>
+        <div id="lanes" class="lanes" role="img"></div>
+        <div id="axis" class="axis" aria-hidden="true"></div>
+        <div class="controls">
+          <button class="button" data-do="play" id="play">Play</button>
+          <input type="range" id="time" min="0" step="100" aria-label="Time">
+          <output for="time" id="clock"></output>
+        </div>
+        <p class="cluster legend">
+          <span><i class="s1"></i> Server 1</span><span><i class="s2"></i> Server 2</span><span id="newer"><i class="s3"></i> Server 3, the new version</span><span><i class="lost"></i> Broken off</span>
+        </p>
+        <div class="counts">
+          <p><span class="figure" id="finished"></span> <span class="small muted">steps finished, of 48</span></p>
+          <p><span class="figure" id="lost"></span> <span class="small muted">broken off</span></p>
+          <p><span class="figure" id="twice"></span> <span class="small muted">finished twice</span></p>
+        </div>
+        <p id="story" class="story" aria-live="polite"></p>
+        <p class="small muted" style="margin-top: var(--space-4)">We recorded the built server on Postgres 17.12 on 24 December 2026. A script plays the model and takes one to three seconds for each step.</p>
+      </div>
+      <div class="stack">
+        <h3>Ask it from anywhere</h3>
+        <p>The client makes up the id of a task, sends it and listens. If the line drops, it sends the same thing again and gets the same task back. So a bad connection never starts anything twice.</p>
+        <div class="codes">
+          <div class="stack"><h4>From the server of your website</h4><pre tabindex="0"><code>import { connect } from "./client.ts";
+
+const agents = connect(url, process.env.AGENT_KEY!);
+const answer = await agents.run("researcher", question);</code></pre></div>
+          <div class="stack"><h4>From a terminal</h4><pre tabindex="0"><code>bun run agent ask researcher "How is paper made?"
+bun run agent list waiting
+cat log.txt | bun run agent ask researcher "What broke?" -</code></pre></div>
+          <div class="stack"><h4>From anything that speaks HTTP</h4><pre tabindex="0"><code>curl https://agents.example/v1/tasks \
+  -H "Authorization: Bearer $AGENT_KEY" \
+  --json '{ "id": "4b0c6b2e-8f0e-4b8e-9d57-0a4d2f6f1c11",
+            "agent": "researcher",
+            "text": "How is paper made?" }'</code></pre></div>
+          <div class="stack"><h4>From another agent</h4><pre tabindex="0"><code>---
+about: Takes a bigger question and splits it up
+team: [researcher, clerk]
+dollars: 2
+---</code></pre></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page part" id="why">
+    <header><h2>Why this one?</h2><p>Agents also run inside a web app, and our AI agents template does exactly that. This one leaves out the app. What's left starts fast and stays small, so you can run many of them.</p></header>
+    <div class="rows">
+      <div class="two"><div><h3>Until the first answer</h3>
+<div class="bar-row ours"><span>Agent service</span><i style="--w: 55.3%"></i><b>83 ms</b></div>
+<div class="bar-row"><span>AI agents, the whole app</span><i style="--w: 100.0%"></i><b>150 ms</b></div></div>
+<div><h3>Memory while it has nothing to do</h3>
+<div class="bar-row ours"><span>Agent service</span><i style="--w: 45.3%"></i><b>53 MB</b></div>
+<div class="bar-row"><span>AI agents, the whole app</span><i style="--w: 100.0%"></i><b>117 MB</b></div></div></div>
+      <p class="small muted">The middle of five starts on 24 December 2026, on an Apple M3 Pro with Postgres beside it.</p>
+      <div class="stack"><h3>Where the others win</h3><ul class="points"><li><h3>AI agents, step 7</h3><p>People sign in and work with it in the browser. It has accounts, pages, a memory of each person and schedules. If that's what you're building, start there.</p></li>
+<li><h3>eve from Vercel</h3><p>It comes with channels such as Slack and shows every run on Vercel. In return it wants Node and a workflow engine, where ours wants Bun and a Postgres. We read its code and didn't measure it.</p></li>
+<li><h3>A plain script</h3><p>One agent, one task, and you're watching. Then a script is enough, and you can start it again yourself.</p></li></ul></div>
+    </div>
+  </section>
+
+  <section class="page part" id="how">
+    <header><h2>How does it work?</h2><p>An agent is a folder with one text file in it. A new folder is a new agent, and the server does the rest.</p></header>
+    <div class="two">
+      <div class="stack">
+        <h3>The folder</h3>
+        <pre tabindex="0"><code>agents/invoices/
+  agent.md
+  tools/file_invoice.ts
+  skills/vat/SKILL.md</code></pre>
+        <pre tabindex="0"><code>---
+about: Sorts incoming invoices by supplier and month
+tools: [open_page, file_invoice]
+dollars: 0.20
+---
+Read the invoice. Find the supplier, the date and
+the total. Ask when one of them is missing.</code></pre>
+        <h3>One real change</h3>
+        <p>You'd like an agent that sorts incoming invoices. Make a folder, write down what it's for, what it may use and what it may spend, and restart. You haven't touched any code.</p>
+      </div>
+      <div class="stack"><h3>The way of a task</h3><ol class="steps"><li>The task is a row in Postgres before the client hears that it was accepted.</li>
+<li>A server with a free place takes it for half a minute, and keeps renewing that while it works.</li>
+<li>Before every call to a model it puts the money for it aside. When the budget is used up, the task stops there.</li>
+<li>After every step it saves what happened, so any other server could take the next one.</li>
+<li>A tool that changes something outside waits until somebody says yes to exactly this call.</li></ol></div>
+    </div>
+  </section>
+
+  <section class="page part" id="grow">
+    <header><h2>How does it grow?</h2><p>You start with one command on your own machine. Everything after that is optional.</p></header>
+    <ul class="points"><li><h3>On your machine</h3><p>It brings its own database and answers from a script, so you need no Docker, no account and no key to try it.</p></li>
+<li><h3>More servers</h3><p>Start the same image again. The copies find their work in Postgres, and there's no queue to look after.</p></li>
+<li><h3>More agents</h3><p>One agent can ask others. When you already know the steps, write a short program instead. Three come along, and one of them turns a sentence into a branch that your own tests have passed.</p></li>
+<li><h3>A website around it</h3><p>Your site keeps the key on its server and passes requests on. If people should sign in and find their conversations again, take AI agents.</p></li></ul>
+  </section>
+
+  <section class="page part" id="safe">
+    <header><h2>Is it safe?</h2><p>Every line here has a test in the template that fails when it stops being true.</p></header>
+    <ul class="points"><li><p>Everybody sees only their own tasks. For everyone else they don't exist.</p><p class="small muted">Test: <span lang="en">the tasks of others don't exist: another key, and another person of the same key</span></p></li>
+<li><p>An agent can't approve its own work, because its key isn't allowed to.</p><p class="small muted">Test: <span lang="en">a yes needs a right of its own, which the key of an agent doesn't have</span></p></li>
+<li><p>A budget holds, however many tasks start at the same moment.</p><p class="small muted">Test: <span lang="en">a group has one budget, whoever starts its tasks and however many run at once</span></p></li>
+<li><p>A web page can't talk an agent into sending your private data. It has to ask you first.</p><p class="small muted">Test: <span lang="en">words of strangers and private data in one conversation: from then on nothing leaves without a yes</span></p></li>
+<li><p>Code from a model runs in a closed box with no secrets in it.</p><p class="small muted">Test: <span lang="en">the network is closed unless the model asks for it, and then the two of three rule holds</span></p></li>
+<li><p>Start a team of agents again after a crash, and nothing is done a second time.</p><p class="small muted">Test: <span lang="en">a swarm is killed, its server too, and started again it has done everything once</span></p></li></ul>
+    <p class="notice" style="margin-top: var(--space-12)">What we haven't shown yet is how good the teams are with a real model, more than a hundred tasks in one process, and a run on Vercel, whose daemons are still in beta.</p>
+  </section>
+
+  <section class="page part" id="fits">
+    <header><h2>Is it right for you?</h2></header>
+    <div class="rows">
+      <div class="two">
+        <div class="stack"><h3>A good fit for</h3><ul class="plain"><li>work that goes on while nobody is looking</li>
+<li>one set of agents for a website, a terminal and a desktop app</li>
+<li>many agents at once, on servers of your own</li></ul></div>
+        <div class="stack"><h3>Look elsewhere for</h3><ul class="plain"><li>an assistant that people open in the browser</li>
+<li>a chat that answers questions from your documents</li>
+<li>a single model call inside another product</li></ul></div>
+      </div>
+      <div class="stack"><h3>Start with</h3><pre tabindex="0"><code>bun run new agent-service my-agents</code></pre><p><a href="/">See all the templates</a></p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="page section"><p class="small muted">The tasks in the recording are made up. The times are ours.</p></footer>
+
+<script>
+"use strict";
+/* The recording and the words come from bench/agent-swarm/results.json and words/service.*.ts, see scripts/page.ts.
+   A step is [task, step, server, from, to, finished], in milliseconds. */
+const T = {"tasks":12,"runs":{"calm":{"end":9759,"steps":[[1,1,2,197,1377,1],[1,2,2,1406,3486,1],[1,3,2,3512,4514,1],[1,4,2,4539,6439,1],[2,1,2,192,2632,1],[2,2,2,2651,4011,1],[2,3,2,4032,6292,1],[2,4,2,6323,7503,1],[3,1,2,183,1904,1],[3,2,2,1930,4550,1],[3,3,2,4578,6118,1],[3,4,2,6139,8580,1],[4,1,2,174,1176,1],[4,2,2,1209,3110,1],[4,3,2,3135,5935,1],[4,4,2,5954,7674,1],[5,1,2,187,2448,1],[5,2,2,2470,3651,1],[5,3,2,3668,5748,1],[5,4,2,5764,6764,1],[6,1,2,200,1742,1],[6,2,2,1772,4212,1],[6,3,2,4233,5593,1],[6,4,2,5618,7879,1],[7,1,1,623,3423,1],[7,2,1,3447,5167,1],[7,3,1,5185,7806,1],[7,4,1,7839,9380,1],[8,1,1,644,2724,1],[8,2,1,2748,3749,1],[8,3,1,3782,5682,1],[8,4,1,5707,8507,1],[9,1,1,642,2002,1],[9,2,1,2021,4281,1],[9,3,1,4307,5488,1],[9,4,1,5505,7586,1],[10,1,1,630,3252,1],[10,2,1,3270,4812,1],[10,3,1,4834,7274,1],[10,4,1,7297,8657,1],[11,1,1,638,2538,1],[11,2,1,2564,5366,1],[11,3,1,5386,7106,1],[11,4,1,7139,9759,1],[12,1,1,635,1816,1],[12,2,1,1842,3923,1],[12,3,1,3940,4940,1],[12,4,1,4965,6865,1]],"story":"Server 2 hears about the tasks first and takes six, server 1 takes the rest. Nobody shares them out. Both ask the database, and it gives each task to only one of them. After 9.8 seconds all twelve are done."},"plug":{"end":39961,"steps":[[1,1,2,192,1372,1],[1,2,2,1416,3496,1],[1,3,2,3523,4524,1],[1,4,2,4559,6461,1],[2,1,2,184,2626,1],[2,2,2,2646,4006,1],[2,3,2,4028,6289,1],[2,4,2,6325,7505,1],[3,1,2,177,1899,1],[3,2,2,1920,4540,1],[3,3,2,4575,6115,1],[3,4,2,6138,8578,1],[4,1,2,188,1189,1],[4,2,2,1217,3118,1],[4,3,2,3152,5953,1],[4,4,2,5972,7693,1],[5,1,1,762,3005,0],[5,1,2,31069,33331,1],[5,2,2,33362,34543,1],[5,3,2,34595,36677,1],[5,4,2,36740,37742,1],[6,1,1,786,2327,1],[6,2,1,2383,3005,0],[6,2,2,33069,35509,1],[6,3,2,35568,36930,1],[6,4,2,37006,39266,1],[7,1,1,782,3005,0],[7,1,2,31084,33886,1],[7,2,2,33963,35683,1],[7,3,2,35739,38361,1],[7,4,2,38420,39961,1],[8,1,1,776,2857,1],[8,2,1,2880,3005,0],[8,2,2,33062,34063,1],[8,3,2,34142,36043,1],[8,4,2,36109,38910,1],[9,1,1,771,2132,1],[9,2,1,2157,3005,0],[9,2,2,33074,35334,1],[9,3,2,35405,36585,1],[9,4,2,36657,38738,1],[10,1,1,779,3005,0],[10,1,2,31077,33699,1],[10,2,2,33731,35273,1],[10,3,2,35344,37786,1],[10,4,2,37820,39181,1],[11,1,2,201,2102,1],[11,2,2,2119,4920,1],[11,3,2,4941,6661,1],[11,4,2,6684,9306,1],[12,1,2,196,1376,1],[12,2,2,1419,3500,1],[12,3,2,3527,4527,1],[12,4,2,4566,6466,1]],"story":"Server 1 goes down with 6 steps half done. Its tasks then wait for about half a minute, because server 2 can't know whether the other one is gone or just slow. After that it carries on behind the last finished step, and every step ends up finished exactly once."},"update":{"end":10456,"steps":[[1,1,2,163,1344,1],[1,2,2,1380,3461,1],[1,3,2,3481,4482,1],[1,4,2,4518,6419,1],[2,1,2,161,2602,1],[2,2,2,2619,3980,1],[2,3,2,3998,6259,1],[2,4,2,6285,7465,1],[3,1,2,148,1868,1],[3,2,2,1893,4514,1],[3,3,2,4542,6082,1],[3,4,2,6102,8544,1],[4,1,2,156,1157,1],[4,2,2,1184,3084,1],[4,3,2,3115,5915,1],[4,4,2,5934,7654,1],[5,1,2,166,2426,1],[5,2,2,2448,3629,1],[5,3,2,3647,5727,1],[5,4,2,5744,6744,1],[6,1,2,159,1699,1],[6,2,2,1722,4162,1],[6,3,2,4183,5544,1],[6,4,2,5570,7830,1],[7,1,1,916,3716,1],[7,2,3,4094,5814,1],[7,3,3,5835,8457,1],[7,4,3,8480,10020,1],[8,1,1,907,2987,1],[8,2,3,3094,4094,1],[8,3,3,4121,6022,1],[8,4,3,6045,8845,1],[9,1,1,911,2273,1],[9,2,1,2322,4583,1],[9,3,3,5093,6273,1],[9,4,3,6302,8382,1],[10,1,1,926,3547,1],[10,2,3,4092,5632,1],[10,3,3,5659,8099,1],[10,4,3,8121,9481,1],[11,1,1,899,2799,1],[11,2,1,2825,5626,1],[11,3,3,6081,7802,1],[11,4,3,7834,10456,1],[12,1,1,920,2100,1],[12,2,1,2127,4208,1],[12,3,3,5090,6090,1],[12,4,3,6114,8016,1]],"story":"Server 1 is asked to stop. It finishes the step it's on, hands its tasks back and leaves. The new server has them within a second, so you can ship on a Friday afternoon."}},"play":"Play","pause":"Pause","seconds":"{n} s","weight":"This page weighs {kb} KB","locale":"en-GB"};
+const $ = (id) => document.getElementById(id);
+const make = (tag, more = {}, style = {}) => {
+  const el = Object.assign(document.createElement(tag), more);
+  for (const [name, value] of Object.entries(style)) el.style.setProperty(name, value);
+  return el;
+};
+const seconds = (ms) => T.seconds.replace("{n}", (ms / 1000).toLocaleString(T.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+
+let run = T.runs.plug;
+let at = 0;
+let playing = 0;
+
+/* Draws one recording. Moving through its time only shifts an edge, so nothing is drawn again. */
+function show(name) {
+  run = T.runs[name];
+  const end = run.end;
+  const part = (ms) => `${((ms / end) * 100).toFixed(2)}%`;
+  const lanes = Array.from({ length: T.tasks }, (_, i) => {
+    const track = make("div", { className: "track" });
+    for (const [task, , server, from, to, ok] of run.steps)
+      if (task === i + 1) track.append(make("b", { className: ok ? `s${server}` : "lost", textContent: server }, { "--from": part(from), "--long": part(to - from) }));
+    const lane = make("div", { className: "lane" });
+    lane.append(make("span", { textContent: i + 1 }), track);
+    return lane;
+  });
+  $("lanes").replaceChildren(...lanes, make("i", { className: "now" }));
+  $("lanes").setAttribute("aria-label", run.story);
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((p) => make("span", { textContent: T.seconds.replace("{n}", Math.round((end * p) / 1000)) }, { "--from": `${p * 100}%` }));
+  $("axis").replaceChildren(...ticks);
+  $("newer").hidden = !run.steps.some((s) => s[2] === 3);
+  $("story").textContent = run.story;
+  $("time").max = end;
+  for (const button of document.querySelectorAll("[data-run]")) button.setAttribute("aria-pressed", button.dataset.run === name);
+}
+
+/* Everything that depends on the time. */
+function move(to) {
+  at = Math.min(Math.max(to, 0), run.end);
+  const past = run.steps.filter((s) => s[4] <= at);
+  const good = past.filter((s) => s[5]).map((s) => `${s[0]}/${s[1]}`);
+  $("lanes").style.setProperty("--at", `${(at / run.end) * 100}%`);
+  $("lanes").style.setProperty("--part", at / run.end);
+  $("time").value = at;
+  $("time").setAttribute("aria-valuetext", seconds(at));
+  $("clock").textContent = seconds(at);
+  $("finished").textContent = new Set(good).size;
+  $("lost").textContent = past.length - good.length;
+  $("twice").textContent = good.length - new Set(good).size;
+}
+
+/* Four times as fast as it was. */
+function play(from) {
+  stop();
+  if (from >= run.end) from = 0;
+  const start = performance.now();
+  const frame = (now) => {
+    move(from + Math.max(0, now - start) * 4);
+    if (at < run.end) playing = requestAnimationFrame(frame);
+    else stop();
+  };
+  playing = requestAnimationFrame(frame);
+  $("play").textContent = T.pause;
+}
+function stop() {
+  cancelAnimationFrame(playing);
+  playing = 0;
+  $("play").textContent = T.play;
+}
+
+const actions = {
+  run(el) {
+    stop();
+    show(el.dataset.run);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) move(run.end);
+    else play(0);
+  },
+  play: () => (playing ? stop() : play(at)),
+  theme() {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+  },
+};
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-do]");
+  if (el) actions[el.dataset.do](el);
+});
+$("time").addEventListener("input", (e) => { stop(); move(Number(e.target.value)); });
+show("plug");
+move(run.end);
+addEventListener("load", () => {
+  const bytes = performance.getEntriesByType("navigation")[0]?.encodedBodySize;
+  if (bytes) $("weight").textContent = T.weight.replace("{kb}", (bytes / 1024).toLocaleString(T.locale, { maximumFractionDigits: 1 }));
+});
+</script>
+</body>
+</html>

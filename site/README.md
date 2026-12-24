@@ -1,11 +1,11 @@
 # Index of the web templates
 
-One page that shows the nine templates, helps to choose one, and leads to each demo, in English and in Hungarian. It is built with the smallest of them, [Single HTML file](../templates/0-single-html/README.md).
+One page that shows the ten templates, helps to choose one, and leads to each demo, in English and in Hungarian. It is built with the smallest of them, [Single HTML file](../templates/0-single-html/README.md).
 
 ```bash
 bun install
 bun run dev        # opens the page
-bun run demos      # opens all nine demos, weighs them and takes their pictures
+bun run demos      # opens all ten demos, weighs them and takes their pictures
 bun run generate   # writes names, figures and hosting files
 bun run check
 ```

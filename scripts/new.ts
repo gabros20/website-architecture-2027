@@ -18,7 +18,7 @@ const wanted = args.includes('--blank') || args.includes('--english');
 const blank = wanted && !!t.demo;
 const english = blank && args.includes('--english') && !t.alone;
 if (args.includes('--english') && t.alone) console.warn(`! ${t.id} keeps its two languages: its content is written in both`);
-if (wanted && !blank) console.warn(`! ${t.id} has no blank version yet: its sample content comes along`);
+if (wanted && !blank) console.warn(`! ${t.id} has no example to leave out, so all of it comes along`);
 const target = resolve(process.env.INIT_CWD ?? process.cwd(), dest);
 if (existsSync(target) && readdirSync(target).length) { console.error(`✖ ${target} is not empty`); process.exit(1); }
 

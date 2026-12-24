@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "bun@1.5.0",
   "scripts": {
-    "dev": "bun ./public/index.html ./public/hu/index.html",
+    "dev": "bun ./public/index.html ./public/hu/index.html ./public/agent-service.html ./public/hu/agent-service.html",
     "tokens": "bun scripts/tokens.ts",
     "hosting": "bun scripts/hosting.ts",
     "generate": "bun run tokens && bun run page && bun run hosting",
@@ -33,7 +33,9 @@
       "fallback": "404",
       "inline": [
         "public/index.html",
-        "public/hu/index.html"
+        "public/hu/index.html",
+        "public/agent-service.html",
+        "public/hu/agent-service.html"
       ],
       "redirects": {
         "/single-html": "https://web-templates-single-html.vercel.app",

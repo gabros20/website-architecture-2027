@@ -1,7 +1,8 @@
 // The terminal as a client. The result goes to stdout and everything else to stderr, so it fits into a pipe.
 import { connect, Ended, Refusal, type Part, type Task } from "./client.ts";
 
-const HELP = `agent ask <agent> [words]    starts a task and waits. Without words it reads stdin
+const HELP = `agent ask <agent> [words]    starts a task and waits. Without words it reads stdin, and a - as the
+                             last word adds stdin to them
 agent watch <id>             listens to a task
 agent list [state]           the newest tasks
 agent say <id> <words>       more words for a task
@@ -90,7 +91,10 @@ async function main(): Promise<number> {
     return command === undefined || command === "help" ? 0 : 2;
   }
   if (command === "ask") {
-    const text = words || (process.stdin.isTTY ? "" : (await Bun.stdin.text()).trim());
+    // Only when it is asked to: a program that starts this one may leave a pipe open and never write into it.
+    const more = others.at(-1) === "-" && others.pop();
+    const piped = more || (!words && !process.stdin.isTTY) ? (await Bun.stdin.text()).trim() : "";
+    const text = [others.join(" "), piped].filter(Boolean).join("\n\n");
     if (text) return listen((await client.start(first, text)).id);
   }
   if (command === "watch") return listen(first);

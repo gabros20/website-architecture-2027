@@ -7,6 +7,35 @@ updated: 2026-12-24
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-24, agents without a web app
+
+`8-agent-service` **1.0.0** (new)
+
+A small server that takes tasks over HTTP, works on them and says how it goes. A website, a terminal, a desktop app or another agent is the client. Why it is a template of its own: D25 and [the agent as a service](../docs/agent-architecture.md). It runs without a key and without Docker: a script plays the model, everything around it is real. [The demo](https://website-architecture-2027.vercel.app/agent-service) replays a recorded run and sits on the index, because the service has no pages.
+
+| What it does | Proof |
+| --- | --- |
+| A server dies in the middle of its tasks, another one finishes them, and no step is finished twice | `kill -9` on one of two built servers with twelve tasks: 48 of 48 steps after 40 seconds, 30 of them waiting |
+| A new version arrives without breaking anything off | the same twelve tasks: 10.7 seconds, 0 steps broken off, 9.8 without the change |
+| The same request twice starts one task | test on Postgres, the id comes from the client |
+| Everybody sees only their own tasks, and an agent can't say yes to itself | unit tests on every address |
+| A group of agents has one budget, however many run at once | race test on Postgres 17 |
+| Private data and the words of strangers in one conversation: nothing leaves without a yes | unit test |
+| Code from a model runs in a box without secrets, and the network is closed until the model asks | test with a sandbox in Docker |
+| Three programs that use many agents: research, swarm, factory. Started again after a crash they do nothing twice | test with the built server |
+| One image in two roles, so Vercel can answer in a function and work in a daemon | tried as two containers here, 30 tasks in 3 seconds |
+
+### Numbers
+
+| Template | Lines you own | Words for agents | Packages | Ready after | Memory, idle |
+| --- | --- | --- | --- | --- | --- |
+| `8-agent-service` | 6,098 | 1,241 | 203 | 83 ms | 53 MB |
+| `7-ai-agents`, for comparison | 17,999 | 6,563 | 423 | 150 ms | 117 MB |
+
+Median of five starts, Apple M3 Pro, Postgres 17 beside it (`bench/agent-swarm`).
+
+**Not tested yet:** any of the three programs with a real model, or against one agent with the same money. More than a hundred tasks in one process, gVisor, Vercel Sandbox, and the service on Vercel itself, where containers and daemons are in beta.
+
 ## 2026-12-24, a chat and an assistant
 
 `6-ai-chat` **1.0.0** (new), `7-ai-agents` **1.0.0** (new)

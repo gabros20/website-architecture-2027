@@ -2,7 +2,7 @@
 
 An agent that runs alone, without a web app, and that any client can talk to. Research teams, swarms and software factories are made from many of them. Written 24 December 2026. `measured` means we ran it here, `read` means source code or official docs, `opinion` is a judgement. The reports behind it are in [research/ai](research/ai/README.md), numbers 9 to 17.
 
-**Status:** being built. Section 9 has the order of work and says what stands.
+**Status:** released as `8-agent-service` 1.0.0. Section 9 has the order of work and says what stands.
 
 ## 1. The answer
 
@@ -156,6 +156,8 @@ Our own engine behind a bare Bun server, on a laptop with an M chip, before it h
 | The same from source, without a build | 90 ms | 81 MB |
 | `7-ai-agents`, the whole app | 149 ms | 105 MB |
 
+With the database open and the server ready for its first task it is 83 ms and 53 MB, against 150 ms and 117 MB for the app (`bench/agent-swarm`, 24 December 2026).
+
 React was not the weight. The reader for web pages and four packages for model services were. A check in the template keeps start, memory and size below a limit.
 
 For comparison: eve needs Node 24, a compiler and a workflow engine, 118 packages with 73 MB (read). Hermes asks for 1 GB for a container (read). fx is lighter than ours, a single program of about 9 MB, but it is a coding agent for one person's terminal (read).
@@ -167,7 +169,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 3. **Done. Groups and budgets,** `ask_agent`, `search_web`, `research` and `swarm`. A test kills the program and the server in the middle of twelve tasks and starts both again: all twelve are done, and there are twelve tasks, not thirteen.
 4. **Done. Sandboxes and skills,** with the files of `7-ai-agents`, which now live once in `shared/`. Memory and schedules are not coming, see section 10.
 5. **Done with a script as the model. `factory`,** from a sentence to a branch or a draft pull request. A test runs it with the built server: the builder's command takes longer than an answer waits, so the task sleeps and a clock brings it back. Started again, the program does nothing twice.
-6. **A page to watch them: done.** Then the index, the guides, the release.
+6. **Done. A page to watch them,** a demo that replays a recorded run on the index, the guides, the release.
 
 ## 10. The design under attack
 

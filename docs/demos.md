@@ -1,8 +1,8 @@
 # Demo pages
 
-**In short:** every template is its own demo. It says what it is, shows what it can do, and proves why this stack was picked. All nine use one look, one page order and one set of measurements. An index links them.
+**In short:** every template is its own demo. It says what it is, shows what it can do, and proves why this stack was picked. All ten use one look, one page order and one set of measurements. An index links them.
 
-Status: 24 December 2026. All nine and the index are in English and Hungarian, each written on its own ([voice](voice.md)). Done: `0-single-html`, `1-vite-vanilla`, `2-astro-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack`, `5-nextjs-fullstack`, `6-ai-chat`, `7-ai-agents`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
+Status: 24 December 2026. All ten and the index are in English and Hungarian, each written on its own ([voice](voice.md)). Done: `0-single-html`, `1-vite-vanilla`, `2-astro-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack`, `5-nextjs-fullstack`, `6-ai-chat`, `7-ai-agents`, `8-agent-service`. The last one has no pages, so its demo is a page of the index: `site/src/agent-service.html`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
 
 ## The seven sections
 
@@ -31,6 +31,7 @@ Each answers one question a visitor has. The order is the same everywhere, so tw
 | Full-stack Next.js | The same, for a team that knows Next.js | The same app, with the path of a Server Action instead of a server function | The same app made with TanStack Start |
 | AI chat | Your documents, your limits, any provider | A calculator: how long a conversation gets, and what it costs when every request begins with the same bytes. The chat behind the login is real, a script plays the model | A chat window made with `useChat` (`bench/ai-chat`) |
 | AI agents | It asks first, and survives a crash | Pull the plug: choose when the server dies and see what each program does. Recorded from real code by a test | A loop inside the request, made with the AI SDK (`bench/agent-steps`) |
+| Agent service | A server you can switch off | Twelve tasks on two servers: nothing happens, one loses power, or a new version arrives. Recorded from the built server | The whole app of `7-ai-agents`, by start and memory (`bench/agent-swarm`) |
 
 ## Smooth scrolling is measured, not claimed
 
@@ -49,6 +50,7 @@ A result can change a template. Each benchmark lives in `bench/`, runs with one 
 | Astro or Next.js for a site with a few React parts? | A page to read and a planner, same React files (done, `bench/nextjs-islands`) | `3-astro-react-islands` |
 | Does a chat need `useChat`? | The same chat window twice, by weight (done, `bench/ai-chat`) | `6-ai-chat`, `7-ai-agents` |
 | What does it cost to save every step? | Our engine and a plain loop, on Postgres 17 (done, `bench/agent-steps`) | `7-ai-agents` |
+| What do agents cost without an app around them, and do tasks survive a dead server? | The service and the app of step 7, on Postgres 17 (done, `bench/agent-swarm`) | `8-agent-service` |
 | Can an agent climb a step? | An agent moves a feature up one step: files kept, files changed, tests passed, tokens | all, and the `climb` skill |
 
 Rules: same behaviour is proven by a test before anything is measured. Runs alternate. We publish medians, ranges, versions and the machine. We say when the alternative wins.
@@ -67,7 +69,7 @@ The code that uses the data must not change between them. A test runs the same c
 
 ## The look
 
-- Paperweight's paper colours, type, grid and logo, for all nine. One accent each: ink `#181715`, violet `#6838A8`, vermilion `#BC2408`, cobalt `#204ABE`, teal `#006761`, raspberry `#9C2363`, amber `#8A4B00`, moss `#3F6212`, umber `#6B3F14`, slate `#33566B`. All pass 4.5:1 on the paper colour.
+- Paperweight's paper colours, type, grid and logo, for all ten. One accent each: ink `#181715`, violet `#6838A8`, vermilion `#BC2408`, cobalt `#204ABE`, teal `#006761`, raspberry `#9C2363`, amber `#8A4B00`, moss `#3F6212`, umber `#6B3F14`, slate `#33566B`. All pass 4.5:1 on the paper colour.
 - Titles name the stack. The print studio is only sample content.
 - Photos and 3D objects belong to the Astro demo. The others use drawings, type and a few photos within their weight limit.
 - `bun run new <template> <folder> --blank` starts without the demo content. A full-stack project then has accounts, mail and an empty database schema. Lines that belong to the example end with `example`, `scripts/new.ts` takes them out, and the gate builds and tests every blank copy.

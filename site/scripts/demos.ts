@@ -56,6 +56,8 @@ const demos: Demo[] = [
   { id: "5-nextjs-fullstack", build: "bun run build", server: ["bun", "run", "preview"], shot: { en: "/", hu: "/hu", at: below } },
   { id: "6-ai-chat", build: "bun run build", server: ["bun", "run", "preview"], shot: { en: "/", hu: "/hu", at: ".planner" } },
   { id: "7-ai-agents", build: "bun run build", server: ["bun", "run", "preview"], shot: { en: "/", hu: "/hu", at: ".plug" } },
+  // It has no pages of its own, so its demo is a page of this index.
+  { id: "8-agent-service", dist: "../../site/public", first: "/agent-service", shot: { en: "/agent-service", hu: "/hu/agent-service", at: "#player" } },
 ];
 const only = process.argv.slice(2).filter((a) => !a.startsWith("-"));
 /** The first one. Each demo with a server gets its own. */

@@ -18,6 +18,8 @@ const EXPECT: Record<string, { title?: string; lang?: string; here?: true }> = {
   "/nextjs": { title: "Next.js" },
   "/ai-chat": { title: "AI chat" },
   "/ai-agents": { title: "AI agents" },
+  "/agent-service": { title: "Agent service", lang: "en", here: true },
+  "/hu/agent-service": { title: "Agentszerver", lang: "hu", here: true },
   "/en/effects/": { title: "Paperweight" },
   "/en/work/astro/": { title: "Paperweight", lang: "en" },
   "/hu/munkak/astro/": { title: "Paperweight", lang: "hu" },

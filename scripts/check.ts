@@ -95,6 +95,14 @@ for (const [page, line] of claims) {
   for (const name of names) if (!tests.some((t) => t.includes(name))) errors.push(`templates/${page} names the test "${name}", which does not exist`);
 }
 
+// The agent service has no pages: what is said about it is a page of the index.
+{
+  const { service } = (await import(join(root, 'site/words/service.en.ts'))) as { service: { safe: { list: string[][] } } };
+  const dir = join(root, 'templates/8-agent-service');
+  const tests = await Promise.all([...new Bun.Glob('{src,tests,teams,watch}/**/*.test.ts').scanSync(dir)].map((f) => Bun.file(join(dir, f)).text()));
+  for (const [, name] of service.safe.list) if (!tests.some((t) => t.includes(`"${name}"`))) errors.push(`site/words/service.en.ts names the test "${name}", which does not exist`);
+}
+
 if (Bun.spawnSync([process.execPath, 'scripts/sync.ts', '--check'], { cwd: root, stderr: 'inherit' }).exitCode) errors.push('shared files drifted');
 
 for (const e of errors) console.error(`✖ ${e}`);

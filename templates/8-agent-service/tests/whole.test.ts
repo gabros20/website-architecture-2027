@@ -95,6 +95,8 @@ test("a server that is told to stop hands its task over at once", async () => {
 test("the terminal: the result on stdout, the rest on stderr, and a question ends with 3", async () => {
   const asked = await agent(["ask", "researcher"], "Hello from a pipe\n");
   expect(asked).toMatchObject({ code: 0, out: expect.stringContaining("You wrote: Hello from a pipe") as string });
+  const both = await agent(["ask", "researcher", "What broke?", "-"], "disk full\n");
+  expect(both.out).toContain("What broke?\n\ndisk full");
   const note = await agent(["ask", "clerk", "Note:", "buy ink"]);
   expect(note).toMatchObject({ code: 3, out: "" });
   expect(note.err).toContain("note: buy ink");

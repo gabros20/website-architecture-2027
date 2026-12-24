@@ -1,6 +1,6 @@
 # Agent service
 
-Stone 8 of the [template collection](../../README.md), still being built. Agents without a website: a server that takes tasks, works on them and says how it goes. A website, a terminal, a desktop app or another agent can be the client. [The plan behind it](../../docs/agent-architecture.md) says why it is built this way and what comes next.
+Stone 8 of the [template collection](../../README.md). Agents without a website: a server that takes tasks, works on them and says how it goes. A website, a terminal, a desktop app or another agent can be the client. [The plan behind it](../../docs/agent-architecture.md) says why it is built this way and what is not proven yet. [See it lose a server](https://website-architecture-2027.vercel.app/agent-service) in the middle of twelve tasks.
 
 ```bash
 bun install
