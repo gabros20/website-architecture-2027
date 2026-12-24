@@ -10,6 +10,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import type { ModelMessage } from "ai";
 import { created, updated } from "../../server/columns.ts";
@@ -38,6 +39,10 @@ export const threads = pgTable(
     strangers: boolean().default(false).notNull(),
     private: boolean().default(false).notNull(),
     tools: json().$type<Shown[]>(),
+    /** Empty for a conversation with the person. A helper has the name of its member, or "" without one. */
+    helper: text(),
+    /** The conversation that gave this one its task. Then its first question comes from a model, not from the person. */
+    from: uuid().references((): AnyPgColumn => threads.id, { onDelete: "cascade" }),
     /** Its beginning is in the notes, up to this entry. */
     notes: integer(),
     /** Thinking before this entry stays out: something before it has changed since. */
@@ -47,7 +52,7 @@ export const threads = pgTable(
     createdAt: created,
     updatedAt: updated,
   },
-  (t) => [index().on(t.userId, t.updatedAt)],
+  (t) => [index().on(t.userId, t.updatedAt), index().on(t.from)],
 );
 
 /** What was said, exactly as the model got it or gave it. Only ever added to. The column is json and not jsonb, which
@@ -98,7 +103,7 @@ export const runs = pgTable(
     // One answer at a time, however many tabs ask.
     uniqueIndex("one_answer")
       .on(t.threadId)
-      .where(sql`${t.status} in ('working', 'waiting')`),
+      .where(sql`${t.status} in ('working', 'waiting', 'away')`),
   ],
 );
 

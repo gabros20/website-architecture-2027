@@ -85,7 +85,7 @@ export const propose = (db: Db, { userId, threadId, call, title, question, mail,
     await tx.insert(schedules).values({ ...wish, model, strangers, state: "draft" });
   });
 
-const over = (status: Status) => status !== "working" && status !== "waiting";
+const over = (status: Status) => !["working", "waiting", "away"].includes(status);
 const failed = (status: Status) => over(status) && status !== "done" && status !== "stopped";
 
 /** Starts what is due. Answers with those that paused themselves. */

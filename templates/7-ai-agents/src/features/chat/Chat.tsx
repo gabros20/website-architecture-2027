@@ -10,6 +10,7 @@ import { Voice } from "../voice/Voice.tsx";
 import { Feedback } from "../feedback/Feedback.tsx";
 import { writeMemory } from "../memory/functions.ts";
 import { Approval } from "../runs/Approval.tsx";
+import { Helpers } from "../team/Tasks.tsx";
 import { sayMore, stopAnswer } from "./functions.ts";
 import { Copy, Markdown, Quoted, SourceLink } from "./Markdown.tsx";
 import type { Part } from "./part.ts";
@@ -199,7 +200,8 @@ const Answer = memo(({ turn: { id, parts, status }, opinion, known, goOn, again 
   const words = useWords();
   const t = words.chat;
   const done = new Map(parts.flatMap((p) => (p.type === "result" ? [[p.id, p] as const] : [])));
-  const working = status === "working";
+  // Its helpers are at work, so the answer is still being made.
+  const working = status === "working" || status === "away";
   const last = parts.at(-1);
   const text = parts.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("\n\n");
   const sources = quoted(text, known);
@@ -228,11 +230,11 @@ const Answer = memo(({ turn: { id, parts, status }, opinion, known, goOn, again 
             (working || status === "waiting") &&
             !done.has(part.id) && <Approval key={part.id} run={id} part={part} goOn={() => void goOn(id)} />
           ) : (
-            <Step key={i} part={part} done={done} />
+            <Step key={i} run={id} part={part} done={done} />
           ),
         )}
       </Quoted>
-      {working && last?.type !== "text" && <p className="muted pending">{t.thinking}</p>}
+      {status === "working" && last?.type !== "text" && <p className="muted pending">{t.thinking}</p>}
       {status === "stopped" && <p className="small muted">{t.stopped}</p>}
       {!["stopped", "done", "waiting", "working"].includes(status) && (
         <p className="notice">{problem(words, status)}</p>
@@ -270,13 +272,16 @@ function useKnown(turns: Turn[]) {
 }
 
 /** What a tool did, in one line. */
-function Step({ part, done }: { part: Part; done: Map<string, Part & { type: "result" }> }) {
+function Step({ run, part, done }: { run: string; part: Part; done: Map<string, Part & { type: "result" }> }) {
   const t = useWords().chat;
   if (part.type !== "tool") return null;
   const result = done.get(part.id);
   const state = result ? (result.ok ? "success" : "danger") : "";
   // A tool that reads a file by its number says which one it was.
   const about = part.about || [...new Set(result?.sources?.map((s) => s.title))].join(", ");
+  // What the app told the assistant at the beginning has no helpers.
+  if (part.name === "ask_team" && !part.id.startsWith("given-"))
+    return <Helpers run={run} call={part.id} over={!!result} />;
   if (result?.made) return <MadeCard made={result.made} />;
   return (
     <p className="step small">

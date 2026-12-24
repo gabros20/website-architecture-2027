@@ -1,8 +1,8 @@
 import type { Made } from "../artifacts/artifact.ts";
 import type { Source } from "./sources.ts";
 
-/** How an answer stands. "waiting" is for a person. The codes after "stopped" have a sentence in `problems`. */
-export type Status = "working" | "waiting" | "done" | "stopped" | "modelDown" | "limit" | "interrupted";
+/** How an answer stands. "waiting" is for a person, "away" for its helpers. The codes after "stopped" have a sentence in `problems`. */
+export type Status = "working" | "waiting" | "away" | "done" | "stopped" | "modelDown" | "limit" | "interrupted";
 
 /** What the browser hears while an answer is made. */
 export type Part =

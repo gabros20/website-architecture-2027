@@ -19,6 +19,7 @@ export const skillTools: Record<string, Tool> = {
     },
   }),
   save_skill: tool({
+    own: true,
     risk: "draft_only",
     repeatable: true,
     about:

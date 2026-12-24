@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, gte, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, isNull, lt, sql } from "drizzle-orm";
 import type { ModelMessage } from "ai";
 import type { Db } from "../../server/db.server.ts";
 import { asked, type Added } from "./added.ts";
@@ -27,17 +27,22 @@ export const readEntries = (db: Db, threadId: string, from = 0) =>
     .where(and(eq(entries.threadId, threadId), gte(entries.seq, from)))
     .orderBy(asc(entries.seq));
 
-/** What the person wrote in a conversation. Not the files that came with it. */
-export const wordsOf = async (db: Db, threadId: string) =>
-  (await readEntries(db, threadId))
-    .flatMap(({ message }) => (message.role === "user" ? [textOf(message)] : []))
-    .join("\n");
+/** What the person wrote in a conversation. Not the files that came with it, and not the task that a helper got from a
+ * model: a poisoned page could put an address in there. What the person wrote where the task comes from does count. */
+export async function wordsOf(db: Db, threadId: string): Promise<string> {
+  const [thread] = await db.select({ from: threads.from }).from(threads).where(eq(threads.id, threadId));
+  const own = (await readEntries(db, threadId)).flatMap(({ message }) =>
+    message.role === "user" ? [textOf(message)] : [],
+  );
+  const { from } = thread!;
+  return (from ? [await wordsOf(db, from), ...own.slice(1)] : own).join("\n");
+}
 
 export const listThreads = (db: Db, userId: string) =>
   db
     .select({ id: threads.id, title: threads.title, updatedAt: threads.updatedAt })
     .from(threads)
-    .where(eq(threads.userId, userId))
+    .where(and(eq(threads.userId, userId), isNull(threads.helper)))
     .orderBy(desc(threads.updatedAt))
     .limit(100);
 
@@ -106,8 +111,8 @@ export async function ask(db: Db, userId: string, { id, threadId, text, files, z
       .from(runs)
       .where(and(eq(runs.id, id), eq(runs.threadId, threadId)));
     if (known) return { run: known, thread, again: true };
-    // Whoever writes something else instead of a yes or no has decided too.
-    await giveUp(tx, threadId);
+    // Whoever writes something else instead of a yes or no has decided too. Helpers go on.
+    await giveUp(tx, threadId, ["waiting"]);
     const [run] = await tx
       .insert(runs)
       .values({ id, threadId, userId, seq: thread.length })
@@ -163,15 +168,17 @@ export async function* follow(db: Db, userId: string, id: string): AsyncGenerato
     for (const { seq, parts } of now.rows) {
       seen = seq;
       for (const part of parts) {
+        // Its helpers are at work. It goes on by itself, so whoever listens stays.
+        if (part.type === "end" && part.status === "away") continue;
         yield part;
         if (part.type === "end") return;
       }
     }
     // The server that made it is gone, so nobody wrote an end.
-    if (now.status !== "working") {
+    if (now.status !== "working" && now.status !== "away") {
       yield { type: "end", status: now.status };
       return;
     }
-    await new Promise((done) => setTimeout(done, 300));
+    await new Promise((done) => setTimeout(done, now.status === "away" ? 1_000 : 300));
   }
 }

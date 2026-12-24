@@ -6,6 +6,9 @@ import type { Turn } from "./view.ts";
 /** How often a lost connection is tried again before the page says so. */
 const TRIES = 6;
 
+/** It is being made, by the assistant or by its helpers. */
+const isBusy = (turn?: Turn) => turn?.status === "working" || turn?.status === "away";
+
 /** Something else instead of a yes or no: what waited for it is over. */
 const over = (turn: Turn): Turn => (turn.status === "waiting" ? { ...turn, status: "stopped" } : turn);
 
@@ -16,7 +19,7 @@ const over = (turn: Turn): Turn => (turn.status === "waiting" ? { ...turn, statu
 export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
   const [turns, setTurns] = useState(saved);
   /** The answer that was being made when the page opened. */
-  const [open] = useState(() => saved.findLast((turn) => turn.status === "working")?.id);
+  const [open] = useState(() => saved.findLast((turn) => isBusy(turn))?.id);
   const [failed, setFailed] = useState<string | null>(null);
   const reading = useRef<AbortController | null>(null);
 
@@ -27,7 +30,7 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
     const stop = (reading.current = new AbortController());
     const again = () => fetch(`/api/chat?run=${id}`, { signal: stop.signal });
     for (let tries = 0; tries <= TRIES; tries++) {
-      let ended = false;
+      let [ended, away] = [false, false];
       try {
         const response = await (tries ? again() : first());
         if (!response.ok) {
@@ -44,7 +47,8 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
         change((turn) => ({ ...turn, parts: [] }));
         for await (const part of readEvents<Part>(response)) {
           if (stop.signal.aborted) return null;
-          if (part.type === "end") ended = true;
+          // While its helpers work the answer has no end. The next connection hears how it goes on.
+          if (part.type === "end") [ended, away] = [part.status !== "away", part.status === "away"];
           change((turn) =>
             part.type === "end" ? { ...turn, status: part.status } : { ...turn, parts: addPart([...turn.parts], part) },
           );
@@ -53,6 +57,7 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
         if (stop.signal.aborted) return null;
       }
       if (ended) return null;
+      if (away) continue;
       await new Promise((done) => setTimeout(done, 500 * 2 ** tries));
       if (stop.signal.aborted) return null;
     }
@@ -97,5 +102,5 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
     return !code;
   };
 
-  return { turns, failed, send, goOn, busy: turns.at(-1)?.status === "working" };
+  return { turns, failed, send, goOn, busy: isBusy(turns.at(-1)) };
 }

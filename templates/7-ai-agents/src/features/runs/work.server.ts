@@ -65,6 +65,8 @@ export async function work(
   const run = await claim(db, id);
   if (!run) return undefined;
   const gone = new AbortController();
+  // Stopped while it waited for a server: then it doesn't even begin.
+  if (run.stop) gone.abort(new Stopped());
   const late = Date.now() + seconds * 1000;
   let [waiting, seq]: [Part[], number] = [[], 0];
 
@@ -157,7 +159,8 @@ async function steps(
     const open = openCalls(request.messages);
     if (open.length) {
       try {
-        if (!(await operate({ db, run, tools, tell, save, signal }, open))) return { status: "waiting" };
+        const waits = await operate({ db, run, tools, tell, save, signal }, open);
+        if (waits) return { status: waits };
       } catch (error) {
         if (signal.reason instanceof Stopped) continue;
         throw error;

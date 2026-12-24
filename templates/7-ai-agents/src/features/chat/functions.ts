@@ -9,6 +9,7 @@ import { opinionsOf } from "../feedback/store.server.ts";
 import { deleteConversation } from "../memory/store.server.ts";
 import { goOn, keepAlive } from "../runs/start.server.ts";
 import { decide, say, stop } from "../runs/store.server.ts";
+import { advanceFor } from "../team/plans.server.ts";
 import { listThreads, readTurns } from "./store.server.ts";
 
 const Id = z.uuid();
@@ -32,7 +33,10 @@ export const stopAnswer = createServerFn({ method: "POST" })
   .middleware([signedIn])
   .validator(Id)
   .handler(async ({ context, data }) => {
-    await stop(await getDb(), context.user.id, data);
+    const db = await getDb();
+    await stop(db, context.user.id, data);
+    // Its helpers stop as well.
+    await advanceFor(db, data);
   });
 
 /** The yes or no to one exact call. True when nothing else is open and the answer goes on. */

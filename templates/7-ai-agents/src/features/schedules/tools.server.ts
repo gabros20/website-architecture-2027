@@ -6,6 +6,7 @@ import { Plan } from "./when.ts";
 
 export const scheduleTools: Record<string, Tool> = {
   propose_schedule: tool({
+    own: true,
     risk: "draft_only",
     repeatable: true,
     about:

@@ -3,6 +3,7 @@ import type { Db } from "../../server/db.server.ts";
 import { readEntries } from "../chat/store.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import { remind } from "../memory/store.server.ts";
+import { introduce } from "../team/store.server.ts";
 import { offer } from "../skills/store.server.ts";
 
 export interface Given {
@@ -17,6 +18,6 @@ export interface Given {
 export async function begin(tx: Db, { userId, threadId }: { userId: string; threadId: string }): Promise<Given[]> {
   const [thread] = await tx.select({ notes: threads.notes }).from(threads).where(eq(threads.id, threadId));
   const heard = JSON.stringify(await readEntries(tx, threadId, thread!.notes ?? 0));
-  const given = [await offer(tx, userId, heard), await remind(tx, userId, heard)];
+  const given = [await introduce(tx, userId, heard), await offer(tx, userId, heard), await remind(tx, userId, heard)];
   return given.filter((g) => g !== undefined);
 }

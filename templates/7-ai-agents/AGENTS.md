@@ -20,6 +20,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/features/memory/` | What the assistant knows about a person, with their page for it. See Memory |
 | `src/features/skills/` | How a person wants a kind of task done. `skill.ts` reads and writes `SKILL.md` files. See Skills |
 | `src/features/schedules/` | What the assistant does at a certain time. `when.ts` is the calendar. See Schedules |
+| `src/features/team/` | Helpers and plans. `plans.server.ts` brings a plan as far as it gets, `store.server.ts` decides what a helper may use. See Teams |
 | `src/server/seal.server.ts` | Locks keys and logins before they go into the database |
 | `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/feedback/` | Was the answer right? `cases.server.ts` turns corrected answers into tests. See Feedback |
@@ -96,6 +97,18 @@ A schedule is a question that asks itself. Each time it becomes a new conversati
 4. **After three failures in a row it pauses itself** and tells the person.
 5. **Mails never contain the answer,** only a link to it. A server that dies between the end of an answer and its mail sends none.
 6. **The clock is the same one that looks for lost runs:** every five seconds on your own server, the cron of `/api/runs` on Vercel. With one cron a day everything happens at that hour.
+
+## Teams
+
+A task for a helper is a conversation of its own with one run, so a helper can crash, stop, ask and be read like any other answer. Two ways lead there: `ask_team` gives up to five tasks to helpers and the answer waits, `propose_plan` writes a plan that the person starts under `/assistant/plans`.
+
+1. **`advance()` is the only thing that moves a plan.** It locks the plan, reads how each helper stands and does what is next. Whoever ends a helper calls it, and so does the clock. Calling it once more does no harm, so nothing has to arrive: a helper whose server died counts as ended when its run does.
+2. **An answer that waits for helpers has the state `away`.** It costs nothing and belongs to no server. A tool gets there by returning `Later`. `answerCall()` brings the result back, and the answer goes on.
+3. **A helper has no more rights than who sent it.** Without a name from the team it only gets tools that read. A member gets what the person ticked. Nobody gets the tools with `own: true`, which belong to the person's own conversation: memory, skills, schedules and helpers. So helpers can't send helpers.
+4. **What one has read counts for the next.** `strangers` and `private` go along with a task and come back with its result. The task itself is text from a model, so an address in it is not one that the person wrote.
+5. **One dollar for all helpers of a plan,** on top of the person's own limits, and 20 minutes for each one. The time stands still while it waits for the person. `limitOf` and `MINUTES` in `plans.server.ts`.
+6. **Helpers don't talk to each other.** What one found is handed to the tasks that name it in `after`, with its sources.
+7. Deleting a conversation deletes its helpers and its plans. Deleting a memory doesn't reach a task or a plan that repeats it in other words.
 
 ## Runs
 

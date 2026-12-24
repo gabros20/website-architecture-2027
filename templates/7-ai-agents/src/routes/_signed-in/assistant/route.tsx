@@ -12,6 +12,8 @@ function Assistant() {
         <Link to="/assistant/memory">{words.memory.title}</Link>
         <Link to="/assistant/skills">{words.skills.title}</Link>
         <Link to="/assistant/schedules">{words.schedules.title}</Link>
+        <Link to="/assistant/plans">{words.team.plans.title}</Link>
+        <Link to="/assistant/team">{words.team.title}</Link>
         <Link to="/assistant/connections">{words.connections.title}</Link>
       </nav>
       <Outlet />

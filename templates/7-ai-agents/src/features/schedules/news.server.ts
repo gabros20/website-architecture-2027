@@ -11,7 +11,7 @@ import { schedules } from "./tables.server.ts";
 
 /** Tells the person how a scheduled answer went, when they want a mail. For every other answer this does nothing. */
 export async function tellOwner(db: Db, runId: string, status: Status | undefined) {
-  if (!status || status === "working" || status === "stopped") return;
+  if (!status || status === "working" || status === "away" || status === "stopped") return;
   const [row] = await db
     .select({ schedule: schedules, threadId: runs.threadId })
     .from(schedules)

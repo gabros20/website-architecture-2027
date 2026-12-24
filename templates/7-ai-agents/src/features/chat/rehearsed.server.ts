@@ -30,6 +30,19 @@ const samples: Record<string, object> = {
     repeat: "week",
     mail: true,
   },
+  team: {
+    tasks: [
+      { title: "Blue ink", task: "Find out what blue ink costs, and say where it stands." },
+      { title: "Red ink", task: "Find out what red ink costs, and say where it stands." },
+    ],
+  },
+  plan: {
+    title: "A letter to the ink shop",
+    tasks: [
+      { title: "Look up the last order", task: "Look in the files for the last order of ink." },
+      { title: "Write the letter", task: "Write a short letter that orders the same again.", after: [1] },
+    ],
+  },
   skill: {
     name: "ink-order",
     description: "Orders ink. Use it when ink runs low or somebody asks for ink.",
@@ -69,6 +82,10 @@ export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): L
     return { use: [{ name: "save_skill", input: samples.skill }] };
   if (last?.role === "user" && /\bevery (?:day|morning|week|friday)\b/i.test(question))
     return { use: [{ name: "propose_schedule", input: samples.schedule }] };
+  if (last?.role === "user" && /\bask the team\b/i.test(question) && tools?.some((t) => t.name === "ask_team"))
+    return { use: [{ name: "ask_team", input: samples.team }] };
+  if (last?.role === "user" && /\bmake a plan\b/i.test(question) && tools?.some((t) => t.name === "propose_plan"))
+    return { use: [{ name: "propose_plan", input: samples.plan }] };
   const made =
     last?.role === "user" && ["chart", "table", "page"].find((name) => new RegExp(`\\b${name}\\b`, "i").test(question));
   if (made && tools?.some((t) => t.name === `save_${made}`))
@@ -89,6 +106,12 @@ export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): L
   const text = result?.type === "tool-result" && result.output.type === "text" ? result.output.value : "";
   if (result?.type === "tool-result" && result.toolName === "propose_schedule")
     return { say: "I've prepared it. Look at it under Schedules and switch it on if it's right." };
+  if (result?.type === "tool-result" && result.toolName === "propose_plan")
+    return { say: "I've written a plan. Read it under Plans and start it if it's right." };
+  if (result?.type === "tool-result" && result.toolName === "ask_team") {
+    const { results } = JSON.parse(text) as { results: { task: string; ended: string }[] };
+    return { say: `The helpers are back:\n\n${results.map((r) => `- ${r.task}: ${r.ended}`).join("\n")}` };
+  }
   if (result?.type === "tool-result" && result.toolName === "save_skill")
     return { say: "I've written a draft. Read it under Skills and switch it on if it's right." };
   if (result?.type === "tool-result" && result.toolName === "use_skill")

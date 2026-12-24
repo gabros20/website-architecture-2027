@@ -7,6 +7,7 @@ import { connections } from "./connections.en.ts";
 import { memory } from "./memory.en.ts";
 import { schedules } from "./schedules.en.ts";
 import { skills } from "./skills.en.ts";
+import { team } from "./team.en.ts";
 import { feedback } from "./feedback.en.ts";
 import { files } from "./files.en.ts";
 import { footer, home } from "./home.en.ts";
@@ -26,6 +27,7 @@ export const en = {
   connections,
   memory,
   skills,
+  team,
   schedules,
   skip: "Skip to the content",
   nav: {
@@ -76,6 +78,14 @@ export const en = {
     scheduleDay: "Choose a day and a time.",
     schedulePast: "This time is already over. Choose a later one.",
     schedulesFull: "You've no room for more schedules. Delete one first.",
+    memberName: "Give it a name of up to 40 characters.",
+    memberAbout: "Write what it is good at, in up to 500 characters.",
+    memberText: "How it works can be up to 10,000 characters long.",
+    memberTaken: "There is already somebody with this name.",
+    teamFull: "The team can have 30 helpers. Delete one first.",
+    taskTitle: "Give the task a name of up to 80 characters.",
+    taskText: "Write what to do, in up to 8,000 characters.",
+    planGone: "This plan doesn't exist any more.",
     noArtifact: "This artifact doesn't exist any more.",
     noFile: "This file doesn't exist any more.",
     voiceDenied: "The microphone is blocked. Allow it for this page in your browser, then try again.",

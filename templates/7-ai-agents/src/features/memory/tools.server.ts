@@ -21,6 +21,7 @@ export const memoryTools: Record<string, Tool> = {
     },
   }),
   remember: tool({
+    own: true,
     risk: "safe_write",
     repeatable: true,
     about:
@@ -38,6 +39,7 @@ export const memoryTools: Record<string, Tool> = {
     },
   }),
   forget: tool({
+    own: true,
     risk: "confirm",
     repeatable: true,
     about: "Deletes a memory when the person asks for it. `text`: what it says, exactly, so the person sees what goes.",

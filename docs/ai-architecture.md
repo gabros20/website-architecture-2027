@@ -2,7 +2,7 @@
 
 Two new steps on the ladder, one engine underneath. Everything runs on one server with Docker and Postgres, or on Vercel. Written 24 December 2026 from eight research reports and the owner's notes. `measured` means we ran it here, `read` means we read it in the source or the official docs, `opinion` is a judgement.
 
-**Status:** plan. Nothing of it is built yet. Section 13 says in which order it gets built and what has to be proven first.
+**Status:** being built. Section 13 says in which order, what stands and what has to be proven. Paragraphs that begin with “as built” say where the code went another way.
 
 ## 1. The short version
 
@@ -199,6 +199,8 @@ No memory product by default. In independent tests the full conversation beats f
 - **No heartbeat.** OpenClaw removed its own in favour of ordinary schedules (read). A schedule pauses itself after repeated failures.
 - **The screen** is a list of runs, a board and the transcript of each helper with a stop button.
 
+**As built:** a task is a conversation of its own with one run. Helpers don't claim tasks from a board: one function, `advance()`, looks at a plan and starts what can start, so an order of tasks needs no second mechanism. It locks the plan, and ten servers at once started each of nine tasks exactly once on a real Postgres. An answer that waits for its helpers sleeps as a row. A helper that crashed three times, one that took too long, one without money and one that a person stopped all end the wait. The form for the answer is a sentence in the instructions, not a schema: what comes back is text with its sources. Helpers of helpers don't exist, so the depth is one. Whether a real model gives good tasks to its helpers is not tested.
+
 ## 10. Protocols
 
 Read and compared on 24 December 2026.
@@ -252,7 +254,7 @@ Read and compared on 24 December 2026.
 
 ## 13. Order of work
 
-**State, 24 December 2026.** Steps 1 and 2 stand: `templates/6-ai-chat`. Step 3 stands in `templates/7-ai-agents`: runs, tools, approvals, web pages, MCP connections and artifacts. Step 4 is next. The public demos come with step 7. What building it changed in this plan:
+**State, 24 December 2026.** Steps 1 and 2 stand: `templates/6-ai-chat`. Step 3 stands in `templates/7-ai-agents`: runs, tools, approvals, web pages, MCP connections and artifacts. So do steps 4 and 5: memory, skills, schedules, feedback, helpers and plans. Step 6 is next. The public demos come with step 7. What building it changed in this plan:
 
 - What both templates have in common is in `shared/ai`. Their engines differ on purpose: a chat needs no leases and no approvals.
 - No `useChat`. The server already saves its own list of parts for reloads, and the browser reads the same list with 60 lines instead of 30 KB.

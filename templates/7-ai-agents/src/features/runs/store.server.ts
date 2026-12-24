@@ -4,6 +4,7 @@ import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
 import { resultOf } from "../chat/calls.ts";
 import type { Given } from "./begin.server.ts";
+import type { Seen } from "./policy.ts";
 import type { Part, Status } from "../chat/part.ts";
 import { append } from "../chat/store.server.ts";
 import { pieces, runs, threads } from "../chat/tables.server.ts";
@@ -174,17 +175,57 @@ export const seenBy = async (tx: Db, threadId: string) => {
 };
 
 /**
- * What happened to these calls. When a person has to decide about one of them first, the run waits for that, and this
- * says undefined. Both in one change: a yes that comes in between would find nobody waiting.
+ * What happened to these calls. When a person has to decide about one of them first, or helpers are still at it, the run
+ * waits for that, and this says so. Both in one change: a yes that comes in between would find nobody waiting.
  */
 export const answersTo = (db: Db, run: Run, calls: ToolCallPart[]) =>
   mine(db, run, async (tx) => {
     const rows = await readOperations(tx, [run.id]);
     const found = calls.map((call) => rows.find((r) => r.callId === call.toolCallId)!);
-    if (!found.some((op) => op.status === "asked")) return found;
-    await close(tx, run, "waiting");
-    return undefined;
+    const status = openIn(found);
+    if (status === "working") return found;
+    await close(tx, run, status);
+    return status;
   });
+
+/** What a run with these calls waits for. A question to a person comes first: only they can see it. */
+const openIn = (all: Operation[]) =>
+  all.some((op) => op.status === "asked")
+    ? ("waiting" as const)
+    : all.some((op) => op.status === "away")
+      ? ("away" as const)
+      : ("working" as const);
+
+/** Something it waited for has come. When that was the last thing, the run can go on. Says whether it can. */
+async function resume(tx: Db, run: Run) {
+  if (run.status !== "waiting" && run.status !== "away") return false;
+  const status = openIn(await readOperations(tx, [run.id]));
+  if (status === "working") await tx.delete(pieces).where(eq(pieces.runId, run.id));
+  await tx.update(runs).set({ status, until: null }).where(eq(runs.id, run.id));
+  return status !== "waiting";
+}
+
+/** The result of a call that was open: see `Later` in tool.server.ts. `seen` is what the one who worked on it has read,
+ * and from now on this conversation counts as having read it too. */
+export async function answerCall(tx: Db, runId: string, key: string, { text, seen }: { text: string; seen: Seen }) {
+  const [run] = await tx.select().from(runs).where(eq(runs.id, runId)).for("update");
+  const [op] = await tx
+    .update(operations)
+    .set({ status: "done", result: text })
+    .where(
+      and(
+        eq(operations.runId, runId),
+        eq(operations.callId, key.slice(runId.length + 1)),
+        eq(operations.status, "away"),
+      ),
+    )
+    .returning();
+  if (!op) return;
+  const before = await seenBy(tx, run!.threadId);
+  const now = { strangers: before.strangers || seen.strangers, private: before.private || seen.private };
+  await tx.update(threads).set(now).where(eq(threads.id, run!.threadId));
+  await resume(tx, run!);
+}
 
 const NO = "The person said no. Don't try the same thing another way. Ask what they want instead, if that helps.";
 const GONE = "This did not happen. The person stopped it, or wrote something else instead.";
@@ -204,7 +245,7 @@ export const decide = (db: Db, userId: string, { run, call, yes, always }: Decis
     const [row] = await tx
       .select()
       .from(runs)
-      .where(and(eq(runs.id, run), eq(runs.userId, userId), inArray(runs.status, ["working", "waiting"])))
+      .where(and(eq(runs.id, run), eq(runs.userId, userId), inArray(runs.status, ["working", "waiting", "away"])))
       .for("update");
     if (!row) throw new Expected("decided");
     const [op] = await tx
@@ -222,37 +263,34 @@ export const decide = (db: Db, userId: string, { run, call, yes, always }: Decis
       .returning();
     if (!op) throw new Expected("decided");
     if (always && op.status === "ready") await tx.insert(rules).values({ userId, tool: op.tool }).onConflictDoNothing();
-    const open = (await readOperations(tx, [run])).some((o) => o.status === "asked");
-    if (row.status !== "waiting" || open) return false;
-    await tx.delete(pieces).where(eq(pieces.runId, run));
-    await tx.update(runs).set({ status: "working", until: null }).where(eq(runs.id, run));
-    return true;
+    return resume(tx, row);
   });
 
-/** Words for a run that is working. False when it is over: then they are a new question. */
+/** Words for a run that is working, or whose helpers are. False when it is over: then they are a new question. */
 export const say = (db: Db, userId: string, run: string, text: string) =>
   db.transaction(async (tx) => {
     const [row] = await tx
       .select({ id: runs.id })
       .from(runs)
-      .where(and(eq(runs.id, run), eq(runs.userId, userId), eq(runs.status, "working")))
+      .where(and(eq(runs.id, run), eq(runs.userId, userId), inArray(runs.status, ["working", "away"])))
       .for("update");
     if (row) await tx.insert(inbox).values({ runId: run, text });
     return !!row;
   });
 
-/** Ends a run that waits for its person, because they said something else instead. */
-export async function giveUp(tx: Db, threadId: string) {
+/** Ends a run that waits, because the person said something else instead, or stopped it. Its helpers stop too: see
+ * `advance` in team/plans.server.ts. */
+export async function giveUp(tx: Db, threadId: string, waits: Status[] = ["waiting", "away"]) {
   const ended = await tx
     .update(runs)
     .set({ status: "stopped", until: null })
-    .where(and(eq(runs.threadId, threadId), eq(runs.status, "waiting")))
+    .where(and(eq(runs.threadId, threadId), inArray(runs.status, waits)))
     .returning({ id: runs.id });
   for (const { id } of ended)
     await tx
       .update(operations)
       .set({ status: "refused", result: GONE, decidedAt: new Date() })
-      .where(and(eq(operations.runId, id), inArray(operations.status, ["asked", "ready"])));
+      .where(and(eq(operations.runId, id), inArray(operations.status, ["asked", "ready", "away"])));
 }
 
 /** Somebody pressed stop. A run that works hears of it within a second, one that waits is over at once. */
@@ -261,7 +299,7 @@ export const stop = (db: Db, userId: string, id: string) =>
     const [run] = await tx
       .update(runs)
       .set({ stop: true })
-      .where(and(eq(runs.id, id), eq(runs.userId, userId), inArray(runs.status, ["working", "waiting"])))
+      .where(and(eq(runs.id, id), eq(runs.userId, userId), inArray(runs.status, ["working", "waiting", "away"])))
       .returning();
-    if (run?.status === "waiting") await giveUp(tx, run.threadId);
+    if (run && run.status !== "working") await giveUp(tx, run.threadId);
   });

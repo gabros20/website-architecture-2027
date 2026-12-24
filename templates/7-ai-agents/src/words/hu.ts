@@ -6,6 +6,7 @@ import { connections } from "./connections.hu.ts";
 import { memory } from "./memory.hu.ts";
 import { schedules } from "./schedules.hu.ts";
 import { skills } from "./skills.hu.ts";
+import { team } from "./team.hu.ts";
 import { feedback } from "./feedback.hu.ts";
 import { files } from "./files.hu.ts";
 import { footer, home } from "./home.hu.ts";
@@ -25,6 +26,7 @@ export const hu: Words = {
   connections,
   memory,
   skills,
+  team,
   schedules,
   skip: "Ugrás a tartalomhoz",
   nav: {
@@ -76,6 +78,14 @@ export const hu: Words = {
     scheduleDay: "Válassz napot és időpontot.",
     schedulePast: "Ez az időpont már elmúlt. Válassz egy későbbit.",
     schedulesFull: "Nem fér el több időzítés. Előbb törölj egyet.",
+    memberName: "Adj neki egy legfeljebb 40 karakteres nevet.",
+    memberAbout: "Írd le legfeljebb 500 karakterben, mihez ért.",
+    memberText: "A munkamódszer leírása legfeljebb 10 000 karakter lehet.",
+    memberTaken: "Ilyen nevű segítőd már van.",
+    teamFull: "A csapatban legfeljebb 30 segítő lehet. Előbb törölj egyet.",
+    taskTitle: "Adj a feladatnak egy legfeljebb 80 karakteres nevet.",
+    taskText: "Írd le legfeljebb 8000 karakterben, mi a teendő.",
+    planGone: "Ez a terv már nem létezik.",
     noArtifact: "Ez az anyag már nem létezik.",
     noFile: "Ez a fájl már nincs meg.",
     voiceDenied: "A böngésző nem engedi a mikrofont. Engedélyezd ennek az oldalnak, és próbáld újra.",

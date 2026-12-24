@@ -24,7 +24,7 @@ interface Work {
   signal: AbortSignal;
 }
 
-/** Does what the model asked for. False when a person has to decide about something first. */
+/** Does what the model asked for. When a person has to decide about something first, or helpers are at it, it says so. */
 export async function operate(work: Work, calls: ToolCallPart[]) {
   const { db, run, tools, tell } = work;
   const all = await prepare(work, calls);
@@ -40,17 +40,17 @@ export async function operate(work: Work, calls: ToolCallPart[]) {
 
   await work.save();
   const done = await answersTo(db, run, calls);
-  if (!done) return false;
+  if (!Array.isArray(done)) return done;
   const content = calls.map((call, i) => resultOf(call, done[i]!.status === "done", done[i]!.result ?? ""));
   await mine(db, run, (tx) => append(tx, run.threadId, [{ role: "tool", content }]));
-  return true;
+  return undefined;
 }
 
 /** Writes down every call before anything happens, and what may happen with it. After a crash it finds them here. */
 const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
   mine(db, run, async (tx) => {
     const known = await readOperations(tx, [run.id]);
-    const lost = known.filter((op) => op.status === "running");
+    const lost = known.filter((op) => op.status === "running" || op.status === "away");
     for (const op of lost) {
       const again = Object.hasOwn(tools, op.tool) && mayRepeat(tools[op.tool]!);
       await tx
@@ -107,7 +107,12 @@ async function perform({ db, run, tools, tell, signal }: Work, op: Operation) {
   const row = and(eq(operations.runId, run.id), eq(operations.callId, op.callId));
   await mine(db, run, (tx) => tx.update(operations).set({ status: "running", lease: run.lease }).where(row));
   const asker = { db, userId: run.userId, threadId: run.threadId, key: `${run.id}:${op.callId}`, signal };
-  const { ok, text } = await use(tools, op.tool, op.input, asker);
+  const { ok, text, later } = await use(tools, op.tool, op.input, asker);
+  if (later) {
+    await mine(db, run, (tx) => tx.update(operations).set({ status: "away" }).where(row));
+    await later.begin();
+    return;
+  }
   const [done] = await mine(db, run, (tx) =>
     tx
       .update(operations)

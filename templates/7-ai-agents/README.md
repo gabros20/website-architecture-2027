@@ -1,6 +1,6 @@
 # AI agents
 
-Stone 7 of the [template collection](../../README.md). An assistant that does things: it uses tools, asks before it changes anything outside, and goes on after a crash. **Still being built.** Teams of agents and a sandbox come next, in the order of [the plan](../../docs/ai-architecture.md).
+Stone 7 of the [template collection](../../README.md). An assistant that does things: it uses tools, asks before it changes anything outside, and goes on after a crash. **Still being built.** A sandbox for code comes next, in the order of [the plan](../../docs/ai-architecture.md).
 
 ```bash
 bun install
@@ -22,6 +22,7 @@ Without a key the answers come from a script, and everything around them is real
 - **It remembers you, and you can look.** What you said about yourself counts in every later conversation. What it only concluded waits until you agree. You can correct and delete everything on one page.
 - **You teach it once.** Say “make this a skill”, read the draft, and it does the task the same way next time. `SKILL.md` files from elsewhere work too. A skill never gives it rights.
 - **It comes back by itself.** A reminder tomorrow at eight, a summary every Friday. It proposes, you switch it on, and a mail tells you when the answer is there or needs your yes. After three failures it stops and says so.
+- **Helpers share the work.** The assistant sends up to five at once and goes on when they are back. For bigger work it proposes a plan, and you start it. You can look into every helper, answer it or stop it. One that fails or takes too long never holds up the rest, and all of them together have a budget.
 - **It gets better from real mistakes.** People say what was wrong and what would have been right. `bun run cases --try` asks those questions again after you changed the instructions, and tells you whether the answers improved.
 - **It works with the services you already use.** People connect them over MCP and decide for each tool whether it's off, asks first or may simply read.
 - **Instructions hidden in a page stay harmless.** An assistant that has read a stranger's text and your private data can't send anything without asking you.

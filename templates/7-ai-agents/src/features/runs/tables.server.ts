@@ -8,11 +8,11 @@ const run = uuid("run_id")
   .references(() => runs.id, { onDelete: "cascade" });
 
 /**
- * asked: a person has to say yes. ready: it may run. running: it started, and may have happened. done, failed,
- * refused: there is an answer for the model. unknown: the server stopped in the middle, and running it again could do
+ * asked: a person has to say yes. ready: it may run. running: it started, and may have happened. away: helpers work
+ * on it. done, failed, refused: there is an answer for the model. unknown: the server stopped in the middle, and running it again could do
  * it twice.
  */
-export type OperationStatus = "asked" | "ready" | "running" | "done" | "failed" | "refused" | "unknown";
+export type OperationStatus = "asked" | "ready" | "running" | "away" | "done" | "failed" | "refused" | "unknown";
 
 /** One call of a tool. It is here before anything happens, so a crash never hides what may have happened. */
 export const operations = pgTable(

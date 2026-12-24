@@ -8,6 +8,7 @@ import { memoryTools } from "../memory/tools.server.ts";
 import { mailTools } from "../mail/tools.server.ts";
 import { scheduleTools } from "../schedules/tools.server.ts";
 import { skillTools } from "../skills/tools.server.ts";
+import { teamTools } from "../team/tools.server.ts";
 import { webTools } from "../web/tools.server.ts";
 
 /** Everything the assistant can do for this person. A new tool goes into its feature, and here. */
@@ -20,6 +21,7 @@ export const toolsOf = async (db: Db, userId: string): Promise<Record<string, To
   ...memoryTools,
   ...scheduleTools,
   ...skillTools,
+  ...teamTools,
   ...webTools,
   look_back: tool({ risk: "read", ...lookBack }),
 });

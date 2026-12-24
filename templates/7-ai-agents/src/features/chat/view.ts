@@ -67,11 +67,22 @@ export function toTurns(
             const op = operations.find((o) => o.runId === run.id && o.callId === id);
             if (op?.status === "asked") turn.parts.push(askPart(op));
             else if (op?.result != null) turn.parts.push(resultPart(op));
-            else if (!op || run.status !== "working") turn.parts.push({ type: "result", id, ok: false });
+            else if (!op || !["working", "waiting", "away"].includes(run.status))
+              turn.parts.push({ type: "result", id, ok: false });
           }
     }
     return turn;
   });
+}
+
+/** What an answer said last. */
+export function lastWords(entries: { message: ModelMessage }[]) {
+  const last = entries.findLast(({ message }) => message.role === "assistant")?.message.content ?? "";
+  if (typeof last === "string") return last.trim();
+  return last
+    .flatMap((part) => (part.type === "text" ? [part.text] : []))
+    .join("")
+    .trim();
 }
 
 export const textOf = ({ content }: ModelMessage) =>
