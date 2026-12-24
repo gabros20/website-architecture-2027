@@ -19,6 +19,7 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `src/features/usage/` | The ledger. `limits.ts` has the four budgets of a task |
 | `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
 | `src/server/models.server.ts` | The models with their prices |
+| `deploy/` | The container, the proxy and `compose.yml` with two copies. New settings go into `compose.yml` too |
 | `tests/whole.test.ts` | The built server as a process of its own, killed in the middle of a task |
 
 ## Commands

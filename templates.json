@@ -675,6 +675,7 @@
       "scripts/ci.ts": "scripts/ci.ts",
       ".githooks/pre-push": ".githooks/pre-push",
       "deploy/harden.sh": "deploy/harden.sh",
+      "deploy/VPS.md": "deploy/VPS.md",
       ".agents/skills/ship/SKILL.md": ".agents/skills/ship/SKILL.md",
       "CLAUDE.md": "CLAUDE.md",
       "gitignore": ".gitignore"

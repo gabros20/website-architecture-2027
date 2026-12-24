@@ -150,8 +150,8 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 
 ## 9. Order of work
 
-1. **The service:** folders, keys, nine addresses, the client, on the engine's files as they are. Proof: kill it in the middle of a task, and the next one finishes.
-2. **The command line,** the Dockerfile, the compose file with two copies, Vercel.
+1. **Done. The service:** folders, keys, nine addresses, the client, on the engine's files as they are. Proof: kill it in the middle of a task, and the next one finishes.
+2. **Done except Vercel. The command line,** the Dockerfile, the compose file with two copies. One of them killed in the middle of forty tasks: all finished after 39 seconds, none twice. One stopped politely: the longest silence was 0.7 seconds (measured 24 Dec 2026).
 3. **Groups and budgets,** `ask_agent`, then `research` and `swarm`. Proof: kill the program and the servers at random, and every task still happened once.
 4. **Sandbox, skills, memory, schedules** as parts you switch on, with their files from `7-ai-agents`.
 5. **`factory`,** from a sentence to a pull request.

@@ -55,6 +55,15 @@ console.log(await agents.run("researcher", "Which of these pages mention a refun
 
 ## Put it online
 
-`bun run build` makes the server in `.output`. It needs a Postgres, `DATABASE_URL`, `API_KEY` and `bun run db:migrate` before it starts. The container and Vercel are the next step of [the plan](../../docs/agent-architecture.md).
+On your own server, one file brings everything: two copies of the service, HTTPS, Postgres and a backup every day. [deploy/VPS.md](deploy/VPS.md) prepares the server.
+
+```bash
+export DOCKER_HOST=ssh://deploy@SERVER
+docker compose -f deploy/compose.yml up -d --build     # secrets in deploy/.env, SERVERS=4 for more copies
+```
+
+We killed one of two copies in the middle of forty tasks: the other one finished them all after half a minute, and nothing happened twice. A copy that is asked to stop hands its tasks over in under a second, so nobody notices a new version.
+
+Anywhere else it needs a Postgres, `DATABASE_URL`, `API_KEY` and `bun run db:migrate` before it starts. Vercel comes later in [the plan](../../docs/agent-architecture.md).
 
 `AGENTS.md` has the folder map, the rules and the commands.

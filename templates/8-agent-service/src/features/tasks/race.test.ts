@@ -115,16 +115,12 @@ race(
       ask("POST", "/v1/tasks", { id: crypto.randomUUID(), agent: "plain", text: `Slowly ${i}`, group }),
     );
     let most = 0;
-    const over = (task: Task) => task.state !== "working";
-    const watch = setInterval(() => {
-      void db
-        .select()
-        .from(windows)
-        .then((rows) => {
-          for (const row of rows) if (row.key.endsWith(":poor")) most = Math.max(most, row.used + row.held);
-        });
-    }, 20);
-    const tasks = await all("poor", over);
+    const look = async () => {
+      for (const row of await db.select().from(windows))
+        if (row.key.endsWith(":poor")) most = Math.max(most, row.used + row.held);
+    };
+    const watch = setInterval(() => void look(), 20);
+    const tasks = await all("poor", (task) => task.state !== "working");
     clearInterval(watch);
     expect(new Set(tasks.map((task) => task.state))).toEqual(new Set(["done", "limit"]));
     expect(most).toBeGreaterThan(0);
