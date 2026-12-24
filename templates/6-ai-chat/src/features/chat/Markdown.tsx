@@ -150,7 +150,7 @@ function Table({ header, rows }: Tokens.Table) {
 function Code({ text }: { text: string }) {
   const words = useWords().chat;
   return (
-    <div className="code">
+    <div className="snippet">
       <div className="scroll" role="region" tabIndex={0} aria-label={words.code}>
         <pre>
           <code>{text}</code>

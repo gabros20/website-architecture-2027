@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-24",
+  "machine": "Apple M3 Pro, arm64, darwin",
+  "bun": "1.5.0",
+  "versions": {
+    "@ai-sdk/react": "4.0.212",
+    "ai": "7.1.16",
+    "marked": "18.4.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1"
+  },
+  "kb": {
+    "own": {
+      "brotli": 18.8,
+      "gzip": 20.4
+    },
+    "sdk": {
+      "brotli": 66.7,
+      "gzip": 76.3
+    }
+  }
+}

@@ -295,6 +295,12 @@
       "version": "0.1.0",
       "status": "building",
       "for": "A chat with a language model for signed-in people: saved conversations, several providers, and limits on what it may cost",
+      "demo": [
+        "src/features/demo",
+        "src/styles/explain.css",
+        "src/styles/planner.css",
+        "tests/e2e/demo.spec.ts"
+      ],
       "setup": "bun install",
       "check": "bun run check",
       "ci": "bun run ci",
@@ -305,6 +311,10 @@
         "weigh",
         "site",
         "e2e",
+        "explain",
+        "highlight",
+        "highlight-react",
+        "ai-demo",
         "accounts",
         "ai"
       ],
@@ -464,6 +474,10 @@
     },
     "tanstack": {
       "tanstack/src/server/stop.ts": "src/server/stop.ts"
+    },
+    "ai-demo": {
+      "ai/src/features/demo/Figures.tsx": "src/features/demo/Figures.tsx",
+      "ai/src/features/demo/quote.ts": "src/features/demo/quote.ts"
     },
     "ai": {
       "ai/tests/e2e/delete.spec.ts": "tests/e2e/delete.spec.ts",

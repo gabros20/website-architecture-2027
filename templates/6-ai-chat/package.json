@@ -28,8 +28,8 @@
   },
   "config": {
     "share": {
-      "brand": "Your project",
-      "headline": "Say what it does."
+      "brand": "AI chat",
+      "headline": "Answers from your files, within your limit."
     },
     "port": 4407,
     "ready": "/api/health",

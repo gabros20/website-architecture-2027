@@ -1,0 +1,46 @@
+/* What a conversation costs. */
+.planner {
+  display: grid;
+  gap: var(--space-8) var(--space-12);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+}
+.planner input[type="range"],
+.planner input[type="checkbox"] {
+  accent-color: var(--color-accent);
+}
+.planner label b {
+  font: var(--weight-figure) var(--step-2) / 1 var(--font-figure);
+  font-variant-numeric: tabular-nums;
+}
+.bars {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+}
+.bars dd {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font: var(--weight-figure) clamp(2rem, 1.4rem + 2vw, 3rem) / 1 var(--font-figure);
+  font-variant-numeric: tabular-nums;
+}
+.bars i {
+  block-size: var(--space-3);
+  min-inline-size: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--color-border-strong);
+  transition: inline-size var(--duration-md);
+}
+.bars .ours i {
+  background: var(--color-accent);
+}
+@media (min-width: 60rem) {
+  .planner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .planner > p {
+    grid-column: 1 / -1;
+  }
+}
