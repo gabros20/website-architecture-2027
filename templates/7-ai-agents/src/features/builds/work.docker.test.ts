@@ -22,7 +22,7 @@ test.skipIf(!url)(
       await fill(box, tar, []);
       expect(await isReady(box)).toBe(true);
       const run =
-        "echo two >> src/a.txt && rm 'old name.txt' && echo x > out && printf '\\377' > 'ő.bin' && echo hi > run.sh && chmod +x run.sh";
+        "echo two >> src/a.txt && rm 'old name.txt' && echo x > out && printf '\\377' > 'ø.bin' && echo hi > run.sh && chmod +x run.sh";
       const ref = await box.start(run, { seconds: 20 });
       while ((await box.look(ref)).code === undefined) await Bun.sleep(100);
       const changes = await changesIn(box);
@@ -30,7 +30,7 @@ test.skipIf(!url)(
         ["old name.txt", "100644", true],
         ["run.sh", "100755", false],
         ["src/a.txt", "100644", false],
-        ["ő.bin", "100644", false],
+        ["ø.bin", "100644", false],
       ]);
       await fill(fresh, tar, changes);
       expect(sumOf(await changesIn(fresh))).toBe(sumOf(changes));

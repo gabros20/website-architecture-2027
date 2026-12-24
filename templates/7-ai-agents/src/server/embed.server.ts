@@ -41,7 +41,7 @@ const through = (id: string, model: Exclude<EmbeddingModel, string>, price: numb
   },
 });
 
-/** Voyage reads Hungarian and other small languages best among those we compared. Its format is its own. */
+/** Voyage reads small languages best among those we compared. Its format is its own. */
 const voyage = (key: string): Embedder => ({
   id: "voyage-4-lite",
   price: 0.02,

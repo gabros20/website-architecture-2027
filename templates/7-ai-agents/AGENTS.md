@@ -243,7 +243,7 @@ The rows of `usage` say for each call of a model when it began, when its first w
 With `OTEL_EXPORTER_OTLP_ENDPOINT` set, the clock also sends each answer to that service a minute after it is over: Langfuse, Grafana, or any collector that takes OpenTelemetry as JSON. What a helper did stands below the call that sent it.
 
 1. **Only numbers and ids leave.** What people ask, what tools find and what the model says stays in the database. So does the name of a tool that isn't in `chat.tools`, because a model can make one up. `trace.test.ts` looks for a hidden word in everything that is sent.
-2. **A new kind of call** outside of an answer gets a word in `Task` in `usage/tables.server.ts` and in `tasks` of `activity.en.ts` and `activity.hu.ts`.
+2. **A new kind of call** outside of an answer gets a word in `Task` in `usage/tables.server.ts` and in `tasks` of the `activity` words.
 3. **Nothing waits for the service.** When it is away, the clock tries again every minute for an hour. On Vercel that needs a cron that runs more often than once an hour.
 
 ## More

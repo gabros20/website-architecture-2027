@@ -47,10 +47,17 @@ export function Chat({ id, saved, opinions, models, model, voice: hears, speech,
   const [text, setText] = useTyped(box);
   // The words go into the box instead of straight to the model: a name that was heard wrong is easy to correct there.
   const voice = useVoice(useRouter().options.context.locale, (heard) => {
-    setText((now) => (now.trim() ? `${now.trimEnd()} ${heard}` : heard));
+    setText((typed) => (typed.trim() ? `${typed.trimEnd()} ${heard}` : heard));
     box.current?.focus();
   });
-  const waiting = turns.at(-1)?.status === "waiting";
+  const [added, setAdded] = useState<{ run: string; text: string }[]>([]);
+  const now = turns.at(-1);
+  /** Said in between. The assistant reads it before its next step, and until then only this page knows it. */
+  const unread = added.filter(
+    ({ run, text: mine }) =>
+      busy && run === now?.id && !now.parts.some((part) => part.type === "said" && part.text === mine),
+  );
+  const waiting = now?.status === "waiting";
   const listening = voice.state !== "off";
   const ready = useReady();
   const said =
@@ -71,22 +78,28 @@ export function Chat({ id, saved, opinions, models, model, voice: hears, speech,
     event?.preventDefault();
     const question = text.trim();
     if (!question || reading || listening) return;
-    const added = uploads.filter((u) => u.ready);
+    const attached = uploads.filter((u) => u.ready);
     // Who asks from further up wants to see the answer.
     follow();
     setText("");
     // While it works, the words join the answer that is being made. Unless that has just ended.
-    if (
-      busy &&
-      !added.length &&
-      (await sayMore({ data: { run: turns.at(-1)!.id, text: question } }).catch(() => false))
-    )
-      return;
+    if (busy && !attached.length) {
+      const more = { run: now!.id, text: question };
+      setAdded((all) => [...all, more]);
+      if (await sayMore({ data: more }).catch(() => false)) return;
+      setAdded((all) => all.filter((one) => one !== more));
+    }
     set([]);
     // A question that was refused comes back with its files, so nobody has to do it twice.
-    if (await send(question, chosen, added)) return;
-    setText((now) => now || question);
-    set(added);
+    if (await send(question, chosen, attached)) return;
+    setText((typed) => typed || question);
+    set(attached);
+  }
+  function stop() {
+    // Nobody reads these any more, so the person gets them back.
+    setText((typed) => [...unread.map((one) => one.text), typed].filter(Boolean).join("\n"));
+    setAdded([]);
+    void stopAnswer({ data: now!.id });
   }
   /** Enter sends, except on a phone, where it is the only way to a new line. Not while an input method, such as for Japanese, is choosing a word. */
   function keys(event: KeyboardEvent) {
@@ -124,6 +137,12 @@ export function Chat({ id, saved, opinions, models, model, voice: hears, speech,
       ) : (
         <p className="muted">{t.hint}</p>
       )}
+      {unread.map((one, i) => (
+        <p key={i} className="question muted">
+          <span className="sr">{t.said}: </span>
+          {one.text}
+        </p>
+      ))}
       <form className="ask stack" method="post" onSubmit={(event) => void submit(event)}>
         {away && turns.length > 0 && (
           <button type="button" className="button small to-end" onClick={toEnd}>
@@ -171,11 +190,12 @@ export function Chat({ id, saved, opinions, models, model, voice: hears, speech,
             <span className="small muted">{models.find((m) => m.id === chosen)?.name}</span>
           )}
           {busy && !text.trim() ? (
-            <button type="button" className="button" onClick={() => void stopAnswer({ data: turns.at(-1)!.id })}>
+            <button key="stop" type="button" className="button" onClick={stop}>
               {t.stop}
             </button>
           ) : (
-            <button className="button main" disabled={!ready || reading || listening || !text.trim()}>
+            // A button of its own. Stop puts words back into the box, and as the same button it would send them.
+            <button key="send" className="button main" disabled={!ready || reading || listening || !text.trim()}>
               {t.send}
             </button>
           )}

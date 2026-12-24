@@ -60,8 +60,8 @@ if (blank) {
       rest = rest
         .replace(new RegExp(`^.*\\b${mark}:start\\b.*\\n[^]*?^.*\\b${mark}:end\\b.*\\n`, 'gm'), '')
         .replace(new RegExp(`^.*(?:// ${mark}|/\\* ${mark} \\*/|<!-- ${mark} -->)\\n`, 'gm'), '');
-    // A list or an object whose only line went away closes on the line it opened, as the formatter writes it.
-    if (rest !== text) rest = rest.replace(/([[{])\n\s*([\]}])/g, '$1$2');
+    // Two empty lines around what went away become one, and a list or an object whose only line went away closes on the line it opened, as the formatter writes it.
+    if (rest !== text) rest = rest.replace(/\n{3,}/g, '\n\n').replace(/\n+$/, '\n').replace(/([[{])\n\s*([\]}])/g, '$1$2');
     if (rest !== text) await Bun.write(join(target, f), rest);
   }
   // Our picture and our words must not stand for your project when somebody shares a link.

@@ -17,7 +17,7 @@ test("without a service the device reads the answer, in the language of the text
         speak(line: SpeechSynthesisUtterance) {
           said.push(line);
           reading.push(line);
-          setTimeout(() => line.dispatchEvent(new Event("start")));
+          queueMicrotask(() => line.dispatchEvent(new Event("start")));
         },
         cancel() {
           const all = reading;
@@ -35,13 +35,11 @@ test("without a service the device reads the answer, in the language of the text
   });
   await open(page, "/sign-in?next=/chat");
   await signUp(page, person);
-  await expect(page.getByLabel("Your question")).toBeVisible();
-  await open(page, "/hu/chat");
-  await page.getByLabel("Kérdésed").fill("How long does ink dry?");
-  await page.getByRole("button", { name: "Küldés" }).click();
-  const aloud = page.getByRole("button", { name: "Felolvasás" });
+  await page.getByLabel("Your question").fill("How long does ink dry?");
+  await page.getByRole("button", { name: "Send" }).click();
+  const aloud = page.getByRole("button", { name: "Read aloud" });
   await aloud.click({ timeout: 15_000 });
-  const quiet = page.getByRole("button", { name: "Elég a felolvasásból" });
+  const quiet = page.getByRole("button", { name: "Stop reading" });
   await expect(quiet).toBeFocused();
   const lines = await page.evaluate(() => (window as unknown as Said).said.map(({ text, lang }) => ({ text, lang })));
   expect(lines[0]).toEqual({ text: "You wrote: “How long does ink dry?”", lang: "en" });

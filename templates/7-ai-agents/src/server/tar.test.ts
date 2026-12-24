@@ -8,11 +8,11 @@ const folder = await mkdtemp(join(tmpdir(), "tar-"));
 afterAll(() => rm(folder, { recursive: true }));
 
 test("the tar of this machine unpacks it, with long names, bytes and rights", async () => {
-  const long = `${"folder/".repeat(20)}árvíztűrő.txt`;
+  const long = `${"folder/".repeat(20)}smørbrød.txt`;
   const bytes = new Uint8Array(1500).map((_, i) => i % 256);
   const files = [
     { path: "a.txt", content: "Hi" },
-    { path: long, content: "Tükörfúrógép" },
+    { path: long, content: "På smørbrød" },
     { path: "bin/run.sh", content: "echo", mode: 0o755 },
     { path: "bytes", content: bytes },
     { path: "empty", content: "" },

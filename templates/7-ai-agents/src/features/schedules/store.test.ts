@@ -144,8 +144,8 @@ test("nobody touches the schedules of somebody else", async () => {
   expect(await store.listSchedules(db, "ada")).toEqual([]);
 });
 
-test("mails how it went, without the answer, and in the language of the person", async () => {
-  await store.saveSchedule(db, "ada", { ...wish(), locale: "hu" }, "m"); // hungarian
+test("mails how it went, without the answer", async () => {
+  await save();
   await store.startDue(db, later(3));
   const { runId } = await only();
   await tellOwner(db, runId!, "working");
@@ -154,10 +154,20 @@ test("mails how it went, without the answer, and in the language of the person",
   await tellOwner(db, runId!, "waiting");
   await tellOwner(db, runId!, "limit");
   expect(mails[0]).toContain("ada@example.com");
-  expect(mails[0]).toContain("A döntésedre vár: Ink"); // hungarian
-  expect(mails[0]).toMatch(/\/hu\/chat\/[0-9a-f-]{36}/); // hungarian
-  expect(mails[1]).toContain("Nem sikerült: Ink"); // hungarian
+  expect(mails[0]).toContain("Your decision: Ink");
+  expect(mails[0]).toMatch(/\/chat\/[0-9a-f-]{36}/);
+  expect(mails[1]).toContain("It didn't work: Ink");
   await db.update(schedules).set({ mail: false });
   await tellOwner(db, runId!, "done");
   expect(mails).toHaveLength(2);
 });
+
+// hungarian:start
+test("a mail speaks the language in which the person planned", async () => {
+  await store.saveSchedule(db, "ada", { ...wish(), locale: "hu" }, "m");
+  await store.startDue(db, later(3));
+  await tellOwner(db, (await only()).runId!, "waiting");
+  expect(mails[0]).toContain("A döntésedre vár: Ink");
+  expect(mails[0]).toMatch(/\/hu\/chat\/[0-9a-f-]{36}/);
+});
+// hungarian:end

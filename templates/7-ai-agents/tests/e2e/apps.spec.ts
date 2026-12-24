@@ -85,15 +85,24 @@ test("an app asks for the assistant, the person lets it in, and later takes that
   expect((await page.request.post("/api/mcp", { headers, data: {} })).status()).toBe(403);
 });
 
-test("a no sends the person back without anything, also in Hungarian", async ({ page, person }) => {
+test("a no sends the person back without anything", async ({ page, person }) => {
+  await sentHere(page, person);
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "No", exact: true }).click();
+  const back = await answered(page);
+  expect([back.get("error"), back.get("code")]).toEqual(["access_denied", null]);
+});
+
+// hungarian:start
+test("an app is let in or not in Hungarian too", async ({ page, person }) => {
   await sentHere(page, person);
   await page.goto(page.url().replace("/allow", "/hu/allow"));
   await expect(page.getByRole("heading", { name: "Beengeded? Ink" })).toBeVisible();
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Nem", exact: true }).click();
-  const back = await answered(page);
-  expect([back.get("error"), back.get("code")]).toEqual(["access_denied", null]);
+  expect((await answered(page)).get("error")).toBe("access_denied");
 });
+// hungarian:end
 
 test("a made-up request shows no app", async ({ page, person }) => {
   await register(page, person);

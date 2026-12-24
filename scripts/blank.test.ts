@@ -15,8 +15,12 @@ const files = (to: string) => new Bun.Glob('**/*').scanSync({ cwd: to, dot: true
 
 // One that is still being built has no demo, and so no blank version either.
 const finished = templates.filter((t) => t.status === 'ready' && !t.alone && t.stone > 0);
-// Words of the demos that are finished. Another subject needs words of its own here.
-const example = /machine|\breserv|tools\b|booked|studio|toolshed|example -->|\/\/ example|foglal|\bgép|race\.|\bloans?\b|\blend|kölcsön|nyomda|booklet|\bfold\b|füzet|hajtogat|planner|features\/plan|tervez/i;
+// Words of the demos. Another subject needs words of its own here.
+const marks = String.raw`example -->|(//|/\*) example|(?<!LM )studio|nyomda|\breserv`;
+const PRINT = new RegExp(String.raw`${marks}|machine|tools\b|booked|toolshed|foglal|\bgép|race\.|\bloans?\b|\blend|kölcsön|booklet|\bfold\b|füzet|hajtogat|planner|features/plan|tervez`, 'i');
+// Tools, machines and recordings are everyday words in these two.
+const AI = new RegExp(String.raw`${marks}|planner|csúszka|\bplug\b|konnektor|recording\.json`, 'i');
+const wordsOf = (id: string) => (id.includes('-ai-') ? AI : PRINT);
 
 for (const { id } of finished)
   describe(id, () => {
@@ -25,9 +29,9 @@ for (const { id } of finished)
       start(id, to, '--blank');
       const traces: string[] = [];
       for (const file of files(to)) {
-        if (/^(\.git|\.agents|deploy)\/|\.(webp|png|lock)$|^(DESIGN|README|template)\./.test(file)) continue;
+        if (/^(\.git|\.agents|deploy)\/|\.(webp|png|lock|docx)$|^(DESIGN|README|template)\./.test(file)) continue;
         for (const [i, line] of (await Bun.file(join(to, file)).text()).split('\n').entries())
-          if (example.test(line)) traces.push(`${file}:${i + 1} ${line.trim().slice(0, 90)}`);
+          if (wordsOf(id).test(line)) traces.push(`${file}:${i + 1} ${line.trim().slice(0, 90)}`);
       }
       expect(traces).toEqual([]);
     });
@@ -59,6 +63,8 @@ for (const { id } of finished)
     });
   });
 
+// Files can be Hungarian although the pages are not, so the search in them keeps that language.
+const SEARCH = /to_tsvector/;
 const hungarian = /\bhu\b|magyar|hungarian|[áéíóöőúüű]/i;
 for (const { id } of finished)
   test(`${id} --english has no trace of a second language, and no unfinished lines`, async () => {
@@ -66,10 +72,10 @@ for (const { id } of finished)
     start(id, to, '--english');
     const traces: string[] = [];
     for (const file of files(to)) {
-      if (/^(\.git|\.agents|deploy)\/|\.(webp|png|lock)$|^(DESIGN|README|template)\./.test(file)) continue;
+      if (/^(\.git|\.agents|deploy)\/|\.(webp|png|lock|docx)$|^(DESIGN|README|template)\./.test(file)) continue;
       if (/(^|\/)hu(\/|\.)|\.hu\./.test(file)) traces.push(file);
       const text = await Bun.file(join(to, file)).text();
-      for (const [i, line] of text.split('\n').entries()) if (hungarian.test(line) || example.test(line)) traces.push(`${file}:${i + 1} ${line.trim().slice(0, 90)}`);
+      for (const [i, line] of text.split('\n').entries()) if ((hungarian.test(line) && !SEARCH.test(line)) || wordsOf(id).test(line)) traces.push(`${file}:${i + 1} ${line.trim().slice(0, 90)}`);
     }
     expect(traces).toEqual([]);
   });

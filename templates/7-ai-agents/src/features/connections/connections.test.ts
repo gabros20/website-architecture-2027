@@ -88,13 +88,13 @@ test("a tool that the service changed goes off, and forgets that it may run with
 });
 
 test("a login leads to the service and back, and the access renews itself", async () => {
-  const { go } = await connect(db, "ada", `${notes.url}/mcp`, undefined, "/hu/connections");
+  const { go } = await connect(db, "ada", `${notes.url}/mcp`, undefined, "/files");
   expect((await only()).status).toBe("signIn");
   const back = await logIn(go!);
   expect(back.pathname).toBe("/api/connections");
   // Somebody else can't use the code.
   expect(await comeBack(db, "bob", back.searchParams)).toEqual({ ok: false });
-  expect(await comeBack(db, "ada", back.searchParams)).toEqual({ ok: true, back: "/hu/connections" });
+  expect(await comeBack(db, "ada", back.searchParams)).toEqual({ ok: true, back: "/files" });
   expect(await comeBack(db, "ada", back.searchParams)).toEqual({ ok: false });
   const { id, status, tools } = await only();
   expect([status, tools.length]).toEqual(["ready", 3]);

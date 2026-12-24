@@ -43,15 +43,21 @@ test("nobody finds, reads, names or deletes the file of somebody else", async ()
   expect(await found("ada", "secret launch")).toEqual(["The secret launch is in May."]);
 });
 
-test("words are found in other forms, in Hungarian and English, with and without accents", async () => {
+test("words are found in other forms, with and without accents", async () => {
+  await put("ada", "a.md", "# House\n\nThe façades are painted on Saturdays.");
+  await put("ada", "b.md", "# Prices\n\nPrinting a booklet costs 12 euros.");
+  expect(await found("ada", "a facade on Saturday")).toEqual(["The façades are painted on Saturdays."]);
+  expect(await found("ada", "what is the cost of booklets")).toEqual(["Printing a booklet costs 12 euros."]);
+});
+
+// hungarian:start
+test("Hungarian words are found in other forms, with and without accents", async () => {
   await put("ada", "a.md", "# Nyitvatartás\n\nA könyvtárakban szombaton is nyomtathatsz.");
   await put("ada", "b.md", "# Prices\n\nPrinting a booklet costs 12 euros.");
-  const [hungarian, english] = ["A könyvtárakban szombaton is nyomtathatsz.", "Printing a booklet costs 12 euros."];
-  expect(await found("ada", "Mikor van nyitva a könyvtár?")).toEqual([hungarian]);
-  expect(await found("ada", "konyvtarakban")).toEqual([hungarian]);
-  expect(await found("ada", "nyitvatartas")).toEqual([hungarian]);
-  expect(await found("ada", "what is the cost of booklets")).toEqual([english]);
+  for (const question of ["Mikor van nyitva a könyvtár?", "konyvtarakban", "nyitvatartas"])
+    expect(await found("ada", question)).toEqual(["A könyvtárakban szombaton is nyomtathatsz."]);
 });
+// hungarian:end
 
 test("a question of fillers or signs finds nothing and breaks nothing", async () => {
   await put("ada", "a.txt", "The path is C:\\temp and it's called O'Neil & co | (draft).");

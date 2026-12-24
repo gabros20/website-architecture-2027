@@ -48,8 +48,8 @@ test("reads Word and Excel, and says what is wrong with a file it can't read", a
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   await page.getByRole("link", { name: "handbook.docx" }).click();
-  await expect(page.getByText("Minden árvíztűrő tükörfúrógép-kezelőnek huszonöt nap jár.")).toBeVisible();
-  await expect(page.getByText("Május | 3")).toBeVisible();
+  await expect(page.getByText("Everybody on Smørbrød Street gets twenty-five days.")).toBeVisible();
+  await expect(page.getByText("May | 3")).toBeVisible();
   const address = page.url();
   await page.getByRole("link", { name: "All files" }).click();
   await page.getByRole("link", { name: "stock.xlsx" }).click();

@@ -104,8 +104,8 @@ test("unpacks, but not without end", async () => {
 });
 
 test("sends what it is told and nothing else, and forgets cookies", async () => {
-  const answer = await outside(here, { method: "POST", body: "árvíz", headers: { "x-one": "1" } });
-  expect(await answer.text()).toBe("POST árvíz");
+  const answer = await outside(here, { method: "POST", body: "smørbrød", headers: { "x-one": "1" } });
+  expect(await answer.text()).toBe("POST smørbrød");
   expect(answer.headers.get("set-cookie")).toBeNull();
   const headers = Object.keys(Object.fromEntries(seen.at(-1)!.headers)).toSorted();
   expect(headers).toEqual(["accept-encoding", "connection", "content-length", "host", "user-agent", "x-one"]);

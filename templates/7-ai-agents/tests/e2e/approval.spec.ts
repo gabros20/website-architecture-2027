@@ -60,7 +60,25 @@ test("words in between reach the answer that is being made", async ({ page, pers
   await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
   await question(page).fill("Blue, please");
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(page.getByText("You added: Blue, please")).toBeVisible();
-  await expect(page.getByText("You wrote: “Blue, please”")).toBeVisible();
+  // They stand there at once, long before the assistant gets to them.
+  await expect(page.getByText("You added: Blue, please")).toBeVisible({ timeout: 2000 });
+  await expect(page.getByText("counts against your limits")).toBeHidden();
+  await expect(page.getByText("You wrote: “Blue, please”")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("You added: Blue, please")).toHaveCount(1);
   await expect(status(page)).toHaveText("The answer is ready.", { timeout: 20_000 });
+});
+
+test("words that the assistant hasn't read yet come back when somebody presses stop", async ({ page, person }) => {
+  await register(page, person);
+  await open(page, "/chat");
+  await signIn(page, person);
+  await page.waitForLoadState("networkidle");
+  await question(page).fill("Tell me something, slowly");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
+  await question(page).fill("Blue, please");
+  await page.getByRole("button", { name: "Send" }).click();
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(question(page)).toHaveValue("Blue, please");
+  await expect(page.getByText("You added: Blue, please")).toBeHidden();
 });

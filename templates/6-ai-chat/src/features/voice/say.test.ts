@@ -88,7 +88,8 @@ test("a long text is cut between sentences, and nothing gets lost", () => {
 });
 
 test("the voice fits the text, and the page decides when nobody can tell", () => {
-  expect(languageOf("The ink is in the shop, and that is all of it.", "hu")).toBe("en");
+  expect(languageOf("The ink is in the shop, and that is all of it.", "hu")).toBe("en"); // hungarian
+  expect(languageOf("42", "en")).toBe("en");
   expect(languageOf("42", "hu")).toBe("hu"); // hungarian
   expect(languageOf("Az a baj, hogy a tinta nem olcsó, és el is fogyott.", "en")).toBe("hu"); // hungarian
 });

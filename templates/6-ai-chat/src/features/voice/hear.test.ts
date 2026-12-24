@@ -9,6 +9,7 @@ import { hold, settle } from "../usage/store.server.ts";
 import { usage, windows } from "../usage/tables.server.ts";
 import { hear } from "./hear.server.ts";
 import { MOST } from "./limits.ts";
+import { locales } from "../../words/locales.ts";
 
 let db: Db;
 beforeAll(async () => {
@@ -107,29 +108,35 @@ test("each service gets the fields it knows, and a file it can recognise", async
         fields,
       });
       return Response.json({
-        text: "Szia.",
+        text: "Hello.",
         audio_duration_secs: 2.5,
         usage: { type: "duration", seconds: 3 },
       });
     },
   });
   const url = server.url.origin;
+  const others: string[] = locales.filter((l) => l !== "en");
   const sound = new Blob([new Uint8Array(100)], { type: "audio/mp4" });
-  expect(await elevenLabs("k", url).hear(sound, "hu")).toEqual({ text: "Szia.", seconds: 2.5 });
-  expect(await openAi("k", url).hear(sound, "hu")).toEqual({ text: "Szia.", seconds: 3 });
-  expect(await own(url, "whisper").hear(sound, "hu")).toEqual({ text: "Szia." });
+  expect(await elevenLabs("k", url).hear(sound, "en")).toEqual({ text: "Hello.", seconds: 2.5 });
+  expect(await openAi("k", url).hear(sound, "en")).toEqual({ text: "Hello.", seconds: 3 });
+  expect(await own(url, "whisper").hear(sound, "en")).toEqual({ text: "Hello." });
   expect(got).toEqual([
     {
       path: "/speech-to-text",
       key: "k",
       file: "voice.mp4 100",
-      fields: ["model_id=scribe_v3", "language_code=hu", "secondary_language_codes=en", "tag_audio_events=false"],
+      fields: [
+        "model_id=scribe_v3",
+        "language_code=en",
+        ...others.map((l) => `secondary_language_codes=${l}`),
+        "tag_audio_events=false",
+      ],
     },
     {
       path: "/audio/transcriptions",
       key: "Bearer k",
       file: "voice.mp4 100",
-      fields: ["model=gpt-transcribe", "languages[]=hu", "languages[]=en"],
+      fields: ["model=gpt-transcribe", "languages[]=en", ...others.map((l) => `languages[]=${l}`)],
     },
     { path: "/audio/transcriptions", key: null, file: "voice.mp4 100", fields: ["model=whisper"] },
   ]);

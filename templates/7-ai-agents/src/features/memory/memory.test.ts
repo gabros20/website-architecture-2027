@@ -115,7 +115,7 @@ test("forgetting reaches every conversation that heard it, and the thinking abou
   const two = crypto.randomUUID();
   await talk(two, "Hello");
   for (const thread of [one, two]) expect(await inThread(thread)).toContain("Mimi");
-  const kept = "- wants blue ink\n- has a cat called  mimi.\n- lives in Pécs";
+  const kept = "- wants blue ink\n- has a cat called  mimi.\n- lives in Århus";
   await db.insert(notes).values({ threadId: two, seq: 1, text: kept });
   const [cat] = await seek(db, "ada", "mimi");
   await forget(db, "bob", cat!.memory);
@@ -126,7 +126,7 @@ test("forgetting reaches every conversation that heard it, and the thinking abou
     const [row] = await db.select().from(threads).where(eq(threads.id, thread));
     expect(row!.clean).toBe(row!.length);
   }
-  expect(await inThread(two)).toContain("- wants blue ink\\n- lives in Pécs");
+  expect(await inThread(two)).toContain("- wants blue ink\\n- lives in Århus");
   // The rest stays, and both conversations go on.
   expect(await inThread(two)).toContain("Lives in Budapest");
   for (const thread of [one, two]) {
@@ -152,8 +152,8 @@ test("a correction replaces the old memory everywhere, and keeps the new one", a
   ]);
   await accept(db, "ada", (await listMemories(db, "ada"))[0]!.id);
   expect(await states()).toEqual([["Lives in Rome", "active"]]);
-  await write(db, "ada", "Lives in Pécs", (await listMemories(db, "ada"))[0]!.id);
-  expect(await states()).toEqual([["Lives in Pécs", "active"]]);
+  await write(db, "ada", "Lives in Århus", (await listMemories(db, "ada"))[0]!.id);
+  expect(await states()).toEqual([["Lives in Århus", "active"]]);
 });
 
 test("a deleted conversation takes along what was learned there, also out of the others", async () => {

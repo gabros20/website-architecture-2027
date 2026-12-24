@@ -31,7 +31,7 @@ test("writes what it can read again", () => {
 });
 
 test("makes a name out of what people write", () => {
-  expect(nameOf("  Heti jelentés: Űrlap! ")).toBe("heti-jelentes-urlap");
+  expect(nameOf("  Weekly report: Señal! ")).toBe("weekly-report-senal");
   expect(nameOf(`${"a".repeat(63)} b`)).toBe("a".repeat(63));
   for (const name of ["", "A", "-a", "a--b", "a-", "a".repeat(65)])
     expect(Skill.safeParse({ name, description: "x", text: "x" }).success).toBe(false);
