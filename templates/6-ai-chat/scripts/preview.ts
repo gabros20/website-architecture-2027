@@ -1,10 +1,13 @@
 // bun run preview: the built server with an empty database in memory. The browser tests run against it, and they create
 // accounts and bookings, so a DATABASE_URL in your shell is ignored. What it mails is at the port ten higher: http://localhost:4417/<address>.
 import { join } from "node:path";
+import { listener } from "./listener.ts";
 import { mailbox } from "./mailbox.ts";
 
 const root = join(import.meta.dirname, "..");
-const { config } = (await Bun.file(join(root, "package.json")).json()) as { config: { port: number } };
+const { config } = (await Bun.file(join(root, "package.json")).json()) as {
+  config: { port: number };
+};
 const port = process.env.PORT ?? String(config.port);
 const mail = mailbox(Number(port) + 10);
 const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
@@ -21,6 +24,8 @@ const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
     GOOGLE_SECRET: "test",
     MAIL_FROM: "Tests <tests@example.com>",
     MAIL_URL: mail.url.href,
+    VOICE_URL: listener().url.origin,
+    VOICE_NAME: "test",
     BETTER_AUTH_SECRET: crypto.randomUUID() + crypto.randomUUID(),
   },
 });

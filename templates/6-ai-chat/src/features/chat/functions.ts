@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "../../lib/zod.ts";
 import { getDb } from "../../server/db.server.ts";
+import { listener } from "../../server/listen.server.ts";
 import { models } from "../../server/models.server.ts";
 import { signedIn } from "../account/functions.ts";
 import { deleteThread, listThreads, readTurns, stop } from "./store.server.ts";
@@ -11,12 +12,13 @@ export const getThreads = createServerFn()
   .middleware([signedIn])
   .handler(async ({ context }) => listThreads(await getDb(), context.user.id));
 
-/** A conversation and the models to choose from. A number nobody used yet is a new conversation. */
+/** A conversation, the models to choose from and whether people can speak. A number nobody used yet is a new conversation. */
 export const getThread = createServerFn()
   .middleware([signedIn])
   .validator(Id)
   .handler(async ({ context, data }) => ({
     thread: await readTurns(await getDb(), context.user.id, data),
+    voice: !!listener(),
     models: models().map(({ id, name }) => ({ id, name })),
   }));
 

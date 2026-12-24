@@ -21,6 +21,7 @@ import { Route as SignedInAccountRouteImport } from './routes/_signed-in/account
 import { Route as SignedInChatRouteRouteImport } from './routes/_signed-in/chat/route'
 import { Route as SignedInUsageRouteImport } from './routes/_signed-in/usage'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiVoiceRouteImport } from './routes/api/voice'
 import { Route as SignedInChatIndexRouteImport } from './routes/_signed-in/chat/index'
 import { Route as SignedInChatIdRouteImport } from './routes/_signed-in/chat/$id'
 import { Route as SignedInFilesIndexRouteImport } from './routes/_signed-in/files/index'
@@ -88,6 +89,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVoiceRoute = ApiVoiceRouteImport.update({
+  id: '/api/voice',
+  path: '/api/voice',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignedInChatIndexRoute = SignedInChatIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof SignedInAccountRoute
   '/usage': typeof SignedInUsageRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/voice': typeof ApiVoiceRoute
   '/chat/$id': typeof SignedInChatIdRoute
   '/files/$id': typeof SignedInFilesIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/account': typeof SignedInAccountRoute
   '/usage': typeof SignedInUsageRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/voice': typeof ApiVoiceRoute
   '/chat/$id': typeof SignedInChatIdRoute
   '/files/$id': typeof SignedInFilesIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -177,6 +185,7 @@ export interface FileRoutesById {
   '/_signed-in/account': typeof SignedInAccountRoute
   '/_signed-in/usage': typeof SignedInUsageRoute
   '/api/health': typeof ApiHealthRoute
+  '/api/voice': typeof ApiVoiceRoute
   '/_signed-in/chat/$id': typeof SignedInChatIdRoute
   '/_signed-in/files/$id': typeof SignedInFilesIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -199,6 +208,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/usage'
     | '/api/health'
+    | '/api/voice'
     | '/chat/$id'
     | '/files/$id'
     | '/api/auth/$'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/usage'
     | '/api/health'
+    | '/api/voice'
     | '/chat/$id'
     | '/files/$id'
     | '/api/auth/$'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/_signed-in/account'
     | '/_signed-in/usage'
     | '/api/health'
+    | '/api/voice'
     | '/_signed-in/chat/$id'
     | '/_signed-in/files/$id'
     | '/api/auth/$'
@@ -258,6 +270,7 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  ApiVoiceRoute: typeof ApiVoiceRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiChatIndexRoute: typeof ApiChatIndexRoute
   ApiFilesIndexRoute: typeof ApiFilesIndexRoute
@@ -347,6 +360,13 @@ declare module '@tanstack/react-router' {
       path: '/api/health'
       fullPath: '/api/health'
       preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/voice': {
+      id: '/api/voice'
+      path: '/api/voice'
+      fullPath: '/api/voice'
+      preLoaderRoute: typeof ApiVoiceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_signed-in/chat/': {
@@ -444,6 +464,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiHealthRoute: ApiHealthRoute,
+  ApiVoiceRoute: ApiVoiceRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiChatIndexRoute: ApiChatIndexRoute,
   ApiFilesIndexRoute: ApiFilesIndexRoute,

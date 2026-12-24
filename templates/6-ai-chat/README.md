@@ -1,6 +1,6 @@
 # AI chat
 
-Stone 6 of the [template collection](../../README.md). A chat with a language model, on your own accounts, your own database and your own limits. **Still being built:** voice input and a public demo come next.
+Stone 6 of the [template collection](../../README.md). A chat with a language model, on your own accounts, your own database and your own limits. **Still being built:** a public demo comes next.
 
 ```bash
 bun install
@@ -19,6 +19,7 @@ Without a key the answers come from a script, and everything around them is real
 - **Conversations that stay cheap.** Providers charge about a twentieth for a beginning they have already read. Every request here begins with exactly the bytes of the one before, and a test holds that.
 - **Limits that hold.** Money is put aside before each call and settled after it, for five hours, for a week, and for the whole site in a day. Fifty questions at once can't get past.
 - **Your files, with sources.** Add PDF, Word, Excel, Markdown or text. The model searches them, and every number in its answer leads to the passage. An invented number stays plain text. The browser reads the files, so no document is ever opened on your server.
+- **Dictate instead of typing.** The words land in the question box, where you can correct them. ElevenLabs, OpenAI or a Whisper server of your own writes them down, and the button only shows up when one is connected.
 - **Any provider.** Anthropic, OpenAI, everything on OpenRouter, or your own server. One file has the list and the prices.
 - **Safe to show.** What a model writes becomes elements, never HTML. A picture becomes a link, because its address could carry your words to a stranger.
 - Accounts, mails, English and Hungarian, light and dark, and the checks of `5-tanstack-start-fullstack`.

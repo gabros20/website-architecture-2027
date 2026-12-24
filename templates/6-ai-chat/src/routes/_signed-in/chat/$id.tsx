@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_signed-in/chat/$id")({
 
 function Conversation() {
   const { id } = Route.useParams();
-  const { thread, models } = Route.useLoaderData();
+  const { thread, models, voice } = Route.useLoaderData();
   const router = useRouter();
   const t = useWords().chat;
   const [sure, setSure] = useState(false);
@@ -53,7 +53,15 @@ function Conversation() {
           )}
         </p>
       )}
-      <Chat key={id} id={id} saved={thread?.turns ?? []} models={models} model={thread?.model} onEnd={refresh} />
+      <Chat
+        key={id}
+        id={id}
+        saved={thread?.turns ?? []}
+        models={models}
+        model={thread?.model}
+        voice={voice}
+        onEnd={refresh}
+      />
     </div>
   );
 }

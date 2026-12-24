@@ -2,8 +2,7 @@ import { and, asc, eq, isNull, lt, ne, or, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import type { Embedder } from "../../server/embed.server.ts";
 import { costOf, tokensIn } from "../usage/cost.ts";
-import { limitsOf } from "../usage/limits.ts";
-import { hold, record, settle } from "../usage/store.server.ts";
+import { pay } from "../usage/pay.server.ts";
 import { files, passages } from "./tables.server.ts";
 
 /** How many passages go to the model at once. */
@@ -20,20 +19,11 @@ async function meaningsOf(
 ) {
   const cost = (fresh: number) =>
     costOf({ fresh, cached: 0, written: 0, output: 0 }, { input: price, cached: 0, written: 0, output: 0 });
-  const held = await hold(db, userId, limitsOf(userId), cost(tokensIn(texts.join(""))));
-  if (!held.ok) return undefined;
-  const got = await embed(texts, as).catch((error: unknown) => console.error(error));
-  // It never answered, so it cost nothing.
-  if (!got) {
-    await settle(db, held.id, 0);
-    return undefined;
-  }
-  await db.transaction(async (tx) => {
-    await settle(tx, held.id, cost(got.tokens));
-    const row = { userId, model: id, fresh: got.tokens, cached: 0, written: 0, output: 0, reported: false };
-    await record(tx, { ...row, cost: cost(got.tokens) });
+  const paid = await pay(db, userId, id, cost(tokensIn(texts.join(""))), async () => {
+    const { meanings, tokens } = await embed(texts, as);
+    return { got: meanings, tokens, cost: cost(tokens) };
   });
-  return got.meanings;
+  return paid.ok ? paid.got : undefined;
 }
 
 export const meaningOf = async (db: Db, userId: string, embedder: Embedder, question: string) =>

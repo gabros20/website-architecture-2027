@@ -1,8 +1,11 @@
+import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useReady } from "../../lib/ready.ts";
 import { problem, useWords } from "../../words/index.ts";
 import { AddFiles, Uploads } from "../files/AddFiles.tsx";
 import { useUploads } from "../files/useUploads.ts";
+import { useVoice } from "../voice/useVoice.ts";
+import { Voice } from "../voice/Voice.tsx";
 import { stopAnswer } from "./functions.ts";
 import { Copy, Markdown, Quoted, SourceLink } from "./Markdown.tsx";
 import type { Part } from "./part.ts";
@@ -16,24 +19,43 @@ interface ChatProps {
   models: { id: string; name: string }[];
   /** The model of this conversation. It has none before the first question. */
   model?: string | undefined;
+  /** Something here can write down what people say. */
+  voice: boolean;
   /** An answer ended: the list of conversations may have changed. */
   onEnd: () => void;
 }
 
-export function Chat({ id, saved, models, model, onEnd }: ChatProps) {
+export function Chat({ id, saved, models, model, voice: hears, onEnd }: ChatProps) {
   const words = useWords();
   const t = words.chat;
   const { turns, failed, send, busy } = useAnswer(id, saved, onEnd);
   const { uploads, set, busy: reading, ...files } = useUploads();
   const [text, setText] = useState("");
   const [chosen, setChosen] = useState(model ?? models[0]!.id);
+  const box = useRef<HTMLTextAreaElement>(null);
+  // The words go into the box instead of straight to the model: a name that was heard wrong is easy to correct there.
+  const voice = useVoice(useRouter().options.context.locale, (heard) => {
+    setText((now) => (now.trim() ? `${now.trimEnd()} ${heard}` : heard));
+    box.current?.focus();
+  });
+  const listening = voice.state !== "off";
   const ready = useReady();
+  const said =
+    voice.state === "on"
+      ? t.listening
+      : voice.state === "writing"
+        ? t.writingDown
+        : busy
+          ? t.writing
+          : turns.length && !listening
+            ? t.ready
+            : "";
   useFollow();
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     const question = text.trim();
-    if (!question || busy || reading) return;
+    if (!question || busy || reading || listening) return;
     const added = uploads.filter((u) => u.ready);
     setText("");
     set([]);
@@ -80,15 +102,16 @@ export function Chat({ id, saved, models, model, onEnd }: ChatProps) {
         <p className="muted">{t.hint}</p>
       )}
       <form className="ask stack" method="post" onSubmit={(event) => void submit(event)}>
-        {failed && (
+        {(failed ?? voice.failed) && (
           <p className="notice danger" role="alert">
-            {problem(words, failed)}
+            {problem(words, failed ?? voice.failed)}
           </p>
         )}
         <label className="sr" htmlFor="question">
           {t.label}
         </label>
         <textarea
+          ref={box}
           id="question"
           name="question"
           className="input"
@@ -102,7 +125,10 @@ export function Chat({ id, saved, models, model, onEnd }: ChatProps) {
         />
         <Uploads uploads={uploads} leaveOut={files.leaveOut} />
         <div className="cluster between">
-          <AddFiles add={files.add} />
+          <div className="cluster">
+            <AddFiles add={files.add} />
+            {hears && <Voice {...voice} />}
+          </div>
           {models.length > 1 && !turns.length ? (
             <label className="cluster small">
               {t.model}
@@ -122,14 +148,14 @@ export function Chat({ id, saved, models, model, onEnd }: ChatProps) {
               {t.stop}
             </button>
           ) : (
-            <button className="button main" disabled={!ready || reading || !text.trim()}>
+            <button className="button main" disabled={!ready || reading || listening || !text.trim()}>
               {t.send}
             </button>
           )}
         </div>
         {/* Read aloud once, instead of every word as it comes. */}
         <p className="sr" role="status">
-          {busy ? t.writing : turns.length ? t.ready : ""}
+          {said}
         </p>
       </form>
     </div>

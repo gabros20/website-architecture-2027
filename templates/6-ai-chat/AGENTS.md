@@ -11,6 +11,7 @@ A chat with a language model, on accounts and a database of your own. The server
 | `src/features/<name>/` | One feature: `tables.server.ts` (its tables), `store.server.ts` (its queries, with the columns a visitor may see), `functions.ts` (what the browser may call), logic with tests, components |
 | `src/features/chat/` | The conversations. `answer.server.ts` makes an answer, `store.server.ts` has the queries, `useAnswer.ts` listens in the browser. See The chat |
 | `src/features/files/` | The files people add. `read.ts` reads them in the browser, `store.server.ts` searches. See Files |
+| `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
 | `src/lib/brand.ts` | The name of the product |
@@ -40,7 +41,7 @@ A question becomes a **run**: up to eight calls of the model, with tools in betw
 
 1. **Only ever add to a conversation.** `entries` holds each message as the model got it or gave it. Never change, shorten or reorder one, and keep the column `json`: `jsonb` sorts the keys. A provider recognises the beginning of a request byte by byte. One changed byte makes the whole conversation cost full price again, and some models refuse it.
 2. **What changes goes to the end.** Instructions, model and tools of a conversation stay as they were when it began. Today's news belongs into a tool result or the next question, not into the instructions.
-3. **Every call goes through `hold` and `settle`.** Without them it costs money that no limit sees. That includes a title, a summary, and anything else you add.
+3. **Every call goes through `hold` and `settle`.** Without them it costs money that no limit sees. `pay()` in `usage/pay.server.ts` does both for a call that answers at once, such as a title or a summary.
 4. **A tool takes the person from `asker`, never from its input.** The model can be talked into writing any id. Its errors go to the log, and the model only hears that it failed.
 5. **Text that came from outside is never an instruction.** Files, pages and mails go in as tool results. A tool that changes something needs a person who agrees: that is `7-ai-agents`, not this template.
 6. **The browser stops listening, the answer goes on.** Only `stop()` ends it. A server that dies leaves a run without a sign of life, and after 30 seconds it counts as interrupted.
@@ -54,6 +55,14 @@ The browser reads a file and sends only its text, so the server never opens a PD
 3. **A tool that finds something answers with `{ sources: [{ source, title, page, file, at, … }] }`.** The model quotes `[12]`, and the page makes a link of it only when a tool really gave that number.
 4. **Another kind of file:** a reader in `read.ts` and its ending in `kinds.ts`. It gives the text by page, with `#` before headings. Scans need a model that reads pictures.
 5. **The original file is not kept.** A product that needs it takes `uploads` from the `recipes` skill.
+
+## Voice
+
+The browser records, `/api/voice` sends the recording to a service, and the words land in the question box. The person reads them before they send anything. We keep no recording.
+
+1. **Another service:** a function that returns a `Listener` in `server/listen.server.ts`, with its price for an hour.
+2. **A test never opens a real microphone.** `voice.spec.ts` gives the page a hum of its own.
+3. **Tell your visitors** in your privacy page which service hears them.
 
 ## More
 

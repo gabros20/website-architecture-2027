@@ -241,7 +241,7 @@ Read and compared on 24 December 2026.
 
 ## 13. Order of work
 
-**State, 24 December 2026.** Step 1 stands, and of step 2 the chat, the files with search and sources, and the usage page: `templates/6-ai-chat`. Voice input and the demo are next. What building it changed in this plan:
+**State, 24 December 2026.** Step 1 stands, and of step 2 the chat, the files with search and sources, voice input and the usage page: `templates/6-ai-chat`. The demo is next. What building it changed in this plan:
 
 - The engine is in the template's own `features/chat` and `features/usage`. It moves to `shared/` when `7-ai-agents` needs the same files, not before.
 - No `useChat`. The server already saves its own list of parts for reloads, and the browser reads the same list with 60 lines instead of 30 KB.

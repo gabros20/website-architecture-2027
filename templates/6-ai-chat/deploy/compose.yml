@@ -45,6 +45,10 @@ services:
       MODEL_KEY: ${MODEL_KEY:-}
       VOYAGE_KEY: ${VOYAGE_KEY:-}
       MEANING_NAME: ${MEANING_NAME:-}
+      ELEVENLABS_KEY: ${ELEVENLABS_KEY:-}
+      VOICE_URL: ${VOICE_URL:-}
+      VOICE_NAME: ${VOICE_NAME:-}
+      VOICE_KEY: ${VOICE_KEY:-}
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

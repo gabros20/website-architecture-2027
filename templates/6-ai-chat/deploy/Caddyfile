@@ -5,12 +5,12 @@
 {$SITE_ADDRESS} {
 	encode zstd gzip
 	header -Server
-	# Only the text of a file is bigger than a form.
-	@files path /api/files
-	request_body @files {
+	# Only the text of a file and a recording are bigger than a form.
+	@big path /api/files /api/voice
+	request_body @big {
 		max_size 4200KB
 	}
-	@rest not path /api/files
+	@rest not path /api/files /api/voice
 	request_body @rest {
 		max_size 200KB
 	}

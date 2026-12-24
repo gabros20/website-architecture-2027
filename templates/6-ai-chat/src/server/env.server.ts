@@ -20,6 +20,10 @@ const Env = z.object({
   MODEL_KEY: z.optional(z.string()),
   VOYAGE_KEY: z.optional(z.string()),
   MEANING_NAME: z.optional(z.string()),
+  ELEVENLABS_KEY: z.optional(z.string()),
+  VOICE_URL: z.optional(z.url()),
+  VOICE_NAME: z.optional(z.string()),
+  VOICE_KEY: z.optional(z.string()),
   DATABASE_CONNECTIONS: z.optional(z.coerce.number().check(z.multipleOf(1), z.gte(1))),
 });
 
@@ -43,6 +47,7 @@ export function env() {
   if (!result.data.GOOGLE_ID !== !result.data.GOOGLE_SECRET) throw new Error("GOOGLE_ID and GOOGLE_SECRET go together");
   if (!result.data.MODEL_URL !== !result.data.MODEL_NAME) throw new Error("MODEL_URL and MODEL_NAME go together");
   if (result.data.MEANING_NAME && !result.data.MODEL_URL) throw new Error("MEANING_NAME needs MODEL_URL");
+  if (!result.data.VOICE_URL !== !result.data.VOICE_NAME) throw new Error("VOICE_URL and VOICE_NAME go together");
   cached = result.data;
   return cached;
 }

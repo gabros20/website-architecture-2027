@@ -204,3 +204,15 @@ h1 {
 .sources h3 {
   font-size: inherit;
 }
+/* Voice */
+.recording::before {
+  content: "";
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--color-danger);
+  animation: pulse 0.8s ease-in-out infinite alternate;
+}
+.recording span {
+  font-variant-numeric: tabular-nums;
+}
