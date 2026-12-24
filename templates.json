@@ -375,8 +375,13 @@
       "ci": "bun run ci",
       "shared": [
         "service",
-        "engine"
-      ]
+        "engine",
+        "look"
+      ],
+      "accent": {
+        "light": ["#33566b", "#dfe9ef", "#ffffff"],
+        "dark": ["#9cc3da", "#1b2b35", "#08131a"]
+      }
     }
   ],
   "shared": {
@@ -658,6 +663,11 @@
       "engine/deploy/SANDBOX.md": "deploy/SANDBOX.md",
       "engine/deploy/sandbox/Dockerfile": "deploy/sandbox/Dockerfile",
       "engine/deploy/sandbox/runner.ts": "deploy/sandbox/runner.ts"
+    },
+    "look": {
+      "DESIGN.md": "DESIGN.md",
+      "scripts/tokens.ts": "scripts/tokens.ts",
+      "kit.css": "watch/kit.css"
     },
     "service": {
       "ai/src/features/chat/bill.server.ts": "src/features/chat/bill.server.ts",

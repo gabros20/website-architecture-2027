@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Agents at work</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./page.css" />
+    <script type="module" src="./page.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the tasks</a>
+    <header class="page bar">
+      <h1 class="brand">Agents at work</h1>
+      <p class="small muted" id="sum" role="status"></p>
+    </header>
+    <p class="page notice danger" id="trouble" role="alert" hidden></p>
+
+    <main class="page" id="main" tabindex="-1">
+      <div class="stack side">
+        <section class="stack" id="waiting" aria-labelledby="waiting-title" hidden>
+          <h2 id="waiting-title">Waiting for you</h2>
+          <ul class="stack" id="questions"></ul>
+        </section>
+
+        <details class="card" id="new">
+          <summary>Give an agent a task</summary>
+          <form class="stack" id="start">
+            <div class="field">
+              <label for="agent">Agent</label>
+              <select class="input" id="agent" name="agent" required></select>
+              <p class="hint" id="about"></p>
+            </div>
+            <div class="field">
+              <label for="text">Task</label>
+              <textarea class="input" id="text" name="text" rows="3" maxlength="100000" required></textarea>
+            </div>
+            <button class="button main">Start</button>
+          </form>
+        </details>
+
+        <section class="stack" aria-labelledby="tasks-title">
+          <h2 id="tasks-title">Tasks</h2>
+          <ul id="tasks"></ul>
+          <p class="empty muted" id="none" hidden>No task yet. Give one to an agent above, or from the terminal.</p>
+          <button class="button" id="older" hidden>Older ones</button>
+        </section>
+      </div>
+
+      <article class="stack" id="task" hidden>
+        <a class="back" href="#">All tasks</a>
+        <header class="stack">
+          <h2 id="title" tabindex="-1"></h2>
+          <p class="cluster small muted" id="facts"></p>
+        </header>
+        <div class="log" id="log" role="log" aria-label="What the agent does"></div>
+        <form class="cluster" id="say">
+          <label class="sr" for="words">More words for this task</label>
+          <input class="input" id="words" name="words" placeholder="Add something" autocomplete="off" required />
+          <button class="button">Send</button>
+          <button class="button" type="button" id="stop">Stop the task</button>
+        </form>
+      </article>
+      <p class="empty muted" id="pick">Pick a task to see what its agent does.</p>
+    </main>
+  </body>
+</html>

@@ -13,6 +13,7 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `src/client.ts` | The client, without dependencies. `src/cli.ts` is the terminal, built on it |
 | `src/features/tasks/` | What a caller sees: tasks, events, messages, answers. `task.ts` has every type that leaves the server |
 | `src/features/team/` | `ask_agent`: helpers are tasks with a `parent`. `comeBack` brings their results, whoever finished them |
+| `watch/` | A page with every task. `serve.ts` runs on your own machine and adds the key, `page.ts` is a client like the terminal. Its colours come from `DESIGN.md` |
 | `teams/` | Programs that use many agents. `team.ts` has the budget, the places, the reading and the second try. `factory.ts` goes from a sentence to a branch |
 | `agents/<name>/skills/<skill>/SKILL.md` | Steps for a kind of task, read when they are needed |
 | `src/features/sandbox/` | A small Linux for each task. `tools.server.ts` has the four tools, `store.server.ts` waits for long commands, `project.server.ts` puts a project in and takes changes out |
@@ -32,6 +33,8 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | --- | --- |
 | `bun run dev` | The server with its own database, new after every change |
 | `bun run agent ask <agent> "…"` | A task from the terminal. `bun run agent help` lists the rest |
+| `bun run watch` | A page that shows all tasks and takes your yes or no |
+| `bun run tokens` | Writes `watch/tokens.css` after a change in `DESIGN.md` |
 | `bun run agents` | Reads all agent folders and names the first mistake |
 | `bun run key add <name> --may read,work --dollars 5` | A key for a caller, shown once |
 | `bun run check` | Agents, types, lint, format and tests. Run it after every edit |

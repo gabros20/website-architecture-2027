@@ -8,6 +8,8 @@ bun run dev                                  # http://localhost:4409, with its o
 bun run agent ask researcher "Say hello"     # in a second terminal
 ```
 
+`bun run watch` opens a page with every task on http://localhost:4419: what each agent does and spends, and the questions that wait for your yes. Point `AGENT_URL` and `AGENT_KEY` to another service to watch that one.
+
 Without a key the answers come from a script, and everything around them is real. Put `ANTHROPIC_KEY`, `OPENAI_KEY` or `OPENROUTER_KEY` into `.env` for a real model, or `MODEL_URL` and `MODEL_NAME` for one on your own machine.
 
 **Good for** work that runs without anybody looking, for several clients, or for many agents at once.

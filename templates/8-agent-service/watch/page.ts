@@ -1,0 +1,284 @@
+// The page of `bun run watch`, with the same client file as the terminal. No framework: it has two lists and one log.
+import { connect, isOver, type AgentCard, type Part, type Question, type Task } from "../src/client.ts";
+import { addPart } from "../src/features/chat/part.ts";
+
+const client = connect(location.origin, "", { patience: 5 });
+const at = (id: string) => document.getElementById(id)!;
+/** An element with text in it. Text of a model only ever gets into the page this way, never as markup. */
+function make<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = "") {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = text;
+  return element;
+}
+
+const STATES: Record<Task["state"], [words: string, look: string]> = {
+  working: ["at work", ""],
+  waiting: ["waits for you", "warning"],
+  away: ["waits for others", ""],
+  done: ["done", "success"],
+  stopped: ["stopped", "danger"],
+  limit: ["at its limit", "danger"],
+  modelDown: ["model is away", "danger"],
+  interrupted: ["broke off", "danger"],
+};
+const badge = (state: Task["state"]) => make("span", `badge ${STATES[state][1]}`, STATES[state][0]);
+const dollars = ({ spent, most }: Task["dollars"]) => `$${spent.toFixed(spent < 0.1 ? 4 : 2)} of $${most}`;
+const clock = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
+const day = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+function when(moment: string) {
+  const date = new Date(moment);
+  return date.toDateString() === new Date().toDateString() ? clock.format(date) : day.format(date);
+}
+
+/** Runs what a person asked for. What went wrong is a sentence at the top of the page. */
+async function attempt(work: () => Promise<unknown>) {
+  try {
+    await work();
+    at("trouble").hidden = true;
+  } catch (error) {
+    at("trouble").textContent = error instanceof Error ? error.message : String(error);
+    at("trouble").hidden = false;
+  }
+}
+
+/** Keeps one element for each key, so whoever is on one with the keyboard stays there while the list changes. */
+function keep<T>(list: HTMLElement, items: T[], keyOf: (item: T) => string, drawn: (item: T) => HTMLElement) {
+  const old = new Map([...list.children].map((child) => [(child as HTMLElement).dataset.key, child as HTMLElement]));
+  items.forEach((item, i) => {
+    const key = keyOf(item);
+    const text = JSON.stringify(item);
+    let element = old.get(key);
+    old.delete(key);
+    if (element?.dataset.is !== text) {
+      const next = drawn(item);
+      next.dataset.key = key;
+      next.dataset.is = text;
+      const had = element?.contains(document.activeElement);
+      element?.replaceWith(next);
+      if (had) next.querySelector<HTMLElement>("a, button")?.focus();
+      element = next;
+    }
+    if (list.children[i] !== element) list.insertBefore(element, list.children[i] ?? null);
+  });
+  for (const gone of old.values()) gone.remove();
+}
+
+const known = new Map<string, Task>();
+/** So many the service gives at once. */
+const PAGE = 100;
+let isAll = false;
+let chosen = "";
+
+function question({ task, call, tool, fields }: Question) {
+  const item = make("li", "card stack");
+  const list = make("dl");
+  for (const [name, value] of fields) {
+    const field = make("div");
+    field.append(make("dt", "", name), make("dd", "", value));
+    list.append(field);
+  }
+  const buttons = make("div", "cluster");
+  for (const yes of [true, false]) {
+    const button = make("button", yes ? "button main" : "button", yes ? "Yes, do it" : "No");
+    button.addEventListener("click", () => {
+      for (const one of buttons.children) (one as HTMLButtonElement).disabled = true;
+      void attempt(() => client.answer(task, call, yes)).then(look);
+    });
+    buttons.append(button);
+  }
+  const from = known.get(task);
+  const link = make("a", "small", from ? `${from.agent}: ${from.title}` : "The task");
+  link.href = `#${task}`;
+  item.append(make("h3", "", tool), link, list, buttons);
+  return item;
+}
+
+function row(task: Task) {
+  const item = make("li", task.parent && known.has(task.parent) ? "helper" : "");
+  const link = make("a");
+  link.href = `#${task.id}`;
+  if (task.id === chosen) link.setAttribute("aria-current", "true");
+  const facts = [task.agent, dollars(task.dollars), when(task.createdAt)];
+  link.append(make("span", "name", task.title), badge(task.state), make("span", "small muted", facts.join(" · ")));
+  item.append(link);
+  return item;
+}
+
+/** The newest first, and helpers under the task that they work for. */
+function inOrder(tasks: Task[]): Task[] {
+  const below = Map.groupBy(tasks, ({ parent }) => (parent && known.has(parent) ? parent : ""));
+  const from = (id: string): Task[] => (below.get(id) ?? []).flatMap((task) => [task, ...from(task.id)]);
+  return from("");
+}
+
+function draw() {
+  const tasks = [...known.values()].toSorted((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  // The row has to change with the choice too.
+  keep(at("tasks"), inOrder(tasks), ({ id }) => id, row);
+  for (const link of at("tasks").querySelectorAll("a"))
+    if (link.hash === `#${chosen}`) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  at("none").hidden = tasks.length > 0;
+  const count = (...states: Task["state"][]) => tasks.filter((task) => states.includes(task.state)).length;
+  const [busy, open] = [count("working", "away"), count("waiting")];
+  at("sum").textContent = [
+    busy ? `${busy} at work` : "Nobody at work",
+    ...(open ? [`${open} waiting for you`] : []),
+  ].join(", ");
+  const task = known.get(chosen);
+  if (!task) return;
+  at("title").textContent = task.title;
+  const facts = [task.agent, dollars(task.dollars), ...(task.group ? [task.group] : [])];
+  at("facts").replaceChildren(badge(task.state), ...facts.map((fact) => make("span", "", fact)));
+  at("stop").hidden = isOver(task.state);
+}
+
+/** Looks what is new. Questions have their own request: the one that waits longest may be on no page of the list. */
+async function look() {
+  await attempt(async () => {
+    const [tasks, waiting, one] = await Promise.all([
+      client.tasks(),
+      client.tasks({ state: "waiting" }),
+      chosen ? client.task(chosen).catch(() => undefined) : undefined,
+    ]);
+    for (const task of [...tasks, ...waiting]) known.set(task.id, task);
+    if (one) known.set(one.id, one);
+    // A task that somebody removed is missing where it would be.
+    const here = new Set(tasks.map((task) => task.id));
+    const from = tasks.length === PAGE ? tasks.at(-1)!.createdAt : "";
+    for (const task of known.values()) if (!here.has(task.id) && task.createdAt > from) known.delete(task.id);
+    at("older").hidden = isAll || tasks.length < PAGE;
+    const questions = waiting.flatMap((task) => task.questions);
+    at("waiting").hidden = !questions.length;
+    keep(at("questions"), questions, ({ call }) => call, question);
+    document.title = questions.length ? `(${questions.length}) Agents at work` : "Agents at work";
+    draw();
+  });
+}
+
+function show(part: Part) {
+  if (part.type === "text") return make("div", "", part.text);
+  if (part.type === "tool") return make("div", "tool", `${part.name} ${part.about}`);
+  if (part.type === "result" && !part.ok) return make("div", "tool failed", "That didn't work");
+  if (part.type === "ask") return make("div", "tool", `${part.name} waits for a yes`);
+  if (part.type === "said") return make("div", "said", part.text);
+  // Nothing to see, but each part keeps its place.
+  const nothing = make("div");
+  nothing.hidden = true;
+  return nothing;
+}
+
+let leave = new AbortController();
+let isListening = false;
+/** Shows one task from its first event on, and goes on as long as somebody looks at it. */
+async function follow(id: string) {
+  leave.abort();
+  leave = new AbortController();
+  const { signal } = leave;
+  const log = at("log");
+  log.replaceChildren();
+  const parts: Part[] = [];
+  let turn = "";
+  let from = 0;
+  for await (const event of connect(location.origin, "", { signal, patience: 600 }).events(id)) {
+    if (signal.aborted) return;
+    // An answer to later words begins anew, and what was said before stays above it.
+    if (event.turn !== turn) from = parts.length;
+    turn = event.turn;
+    const now = parts.splice(from);
+    let same = now.length - 1;
+    for (const part of event.parts) {
+      if (part.type === "all") same = -1;
+      addPart(now, part);
+    }
+    parts.push(...now);
+    const keepUntil = from + Math.max(same, 0);
+    while (log.children.length > keepUntil) log.lastElementChild!.remove();
+    log.append(...parts.slice(keepUntil).map(show));
+    if (event.parts.some((part) => part.type === "end" || part.type === "ask")) void look();
+  }
+}
+
+async function listen() {
+  isListening = true;
+  const id = chosen;
+  // Whoever went on to another task has left this one on purpose.
+  await attempt(async () => {
+    try {
+      await follow(id);
+    } catch (error) {
+      if (id === chosen) throw error;
+    }
+  });
+  if (id === chosen) isListening = false;
+}
+
+function choose() {
+  chosen = /^#([0-9a-f-]{36})$/.exec(location.hash)?.[1] ?? "";
+  at("task").hidden = !chosen;
+  at("pick").hidden = !!chosen;
+  if (!chosen) leave.abort();
+  else {
+    at("title").textContent = "";
+    at("facts").replaceChildren();
+    void listen();
+    at("title").focus();
+  }
+  draw();
+  void look();
+}
+
+at("start").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const [agent, text] = [at("agent") as HTMLSelectElement, at("text") as HTMLTextAreaElement];
+  void attempt(async () => {
+    const task = await client.start(agent.value, text.value);
+    known.set(task.id, task);
+    text.value = "";
+    (at("new") as HTMLDetailsElement).open = false;
+    location.hash = task.id;
+  });
+});
+at("say").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const words = at("words") as HTMLInputElement;
+  void attempt(async () => {
+    await client.tell(chosen, words.value);
+    words.value = "";
+    if (!isListening) void listen();
+  }).then(look);
+});
+at("stop").addEventListener("click", () => void attempt(() => client.stop(chosen)).then(look));
+at("older").addEventListener(
+  "click",
+  () =>
+    void attempt(async () => {
+      const last = [...known.values()].toSorted((a, b) => (a.createdAt < b.createdAt ? -1 : 1))[0]!;
+      const tasks = await client.tasks({ before: last.id });
+      for (const task of tasks) known.set(task.id, task);
+      isAll = tasks.length < PAGE;
+      at("older").hidden = isAll;
+      draw();
+    }),
+);
+window.addEventListener("hashchange", choose);
+
+let agents: AgentCard[] = [];
+const describe = () =>
+  (at("about").textContent = agents.find(({ name }) => name === (at("agent") as HTMLSelectElement).value)?.about ?? "");
+at("agent").addEventListener("change", describe);
+await attempt(async () => {
+  agents = await client.agents();
+  at("agent").append(...agents.map(({ name }) => make("option", "", name)));
+  describe();
+});
+choose();
+// Without a task there is nothing to watch, so the first thing to do is open.
+await attempt(async () => {
+  (at("new") as HTMLDetailsElement).open = !(await client.tasks()).length;
+});
+// Nobody looks, nobody asks. Whoever comes back sees the newest at once.
+const glance = () => void (document.hidden || look());
+setInterval(glance, 2_000);
+document.addEventListener("visibilitychange", glance);

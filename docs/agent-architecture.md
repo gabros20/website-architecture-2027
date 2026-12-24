@@ -136,7 +136,8 @@ Files that decide how a project is checked are named at the top of the result. W
 
 | Client | How |
 | --- | --- |
-| Terminal | `bun agent ask researcher "…"`. The question from the arguments or stdin, the result on stdout, the rest on stderr. Exit code 0 done, 1 failed, 3 waits for a person. `watch` shows all tasks |
+| Terminal | `bun agent ask researcher "…"`. The question from the arguments or stdin, the result on stdout, the rest on stderr. Exit code 0 done, 1 failed, 3 waits for a person |
+| A page to watch | `bun run watch`: every task with its helpers, what they do and spend, and a yes or no to each question. A small program on your own machine serves it and adds the key, so the service has no pages and the browser no key |
 | Web app | Its server holds the key and passes requests on. `6-ai-chat`, `5-*` and `7-ai-agents` can all do it |
 | Static site | The site forwards to a server that holds the key. See [AI in a project that already exists](ai-in-existing-projects.md) |
 | Desktop, phone | The same client file, 0 dependencies. A key for each person |
@@ -166,7 +167,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 3. **Done. Groups and budgets,** `ask_agent`, `search_web`, `research` and `swarm`. A test kills the program and the server in the middle of twelve tasks and starts both again: all twelve are done, and there are twelve tasks, not thirteen.
 4. **Done. Sandboxes and skills,** with the files of `7-ai-agents`, which now live once in `shared/`. Memory and schedules are not coming, see section 10.
 5. **Done with a script as the model. `factory`,** from a sentence to a branch or a draft pull request. A test runs it with the built server: the builder's command takes longer than an answer waits, so the task sleeps and a clock brings it back. Started again, the program does nothing twice.
-6. **A page to watch them,** the index, the guides, the release.
+6. **A page to watch them: done.** Then the index, the guides, the release.
 
 ## 10. The design under attack
 
@@ -189,6 +190,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 | **Whoever watches many agents holds many keys that can say yes** | The best target there is. A watching key has `read`. Saying yes takes a key of its own |
 | **A model reads a poisoned page and starts helpers** | What it has read marks it, the mark goes along with each task and comes back with each result. After strangers and private data, everything that sends asks first |
 | **Vercel has no clock** | The free plan runs a cron once a day. A task goes on by starting the next function, but one that died waits for the cron. Say so, and recommend a server for agents |
+| **The page to watch can say yes, so any site could make it** | It listens on this machine only, takes no request that its own page didn't send, and answers to no name but localhost. A test tries each of the three |
 | **Nine addresses today, thirty in a year** | The test compares them with this page. A new one needs a line here first |
 
 ## 11. Not proven yet
