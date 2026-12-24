@@ -79,11 +79,13 @@ test("refuses everything that is not a public https address, however it is writt
 });
 
 test("connects to the address it checked, and asks for it only once", async () => {
+  // Exactly there: another program may hold the port of a server that listens everywhere, only for 127.0.0.1.
+  using exact = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => new Response("that one") });
   // A name that no real server knows. A second question, by whoever opens the connection, would get no answer.
   const names = spyOn(dns, "lookup").mockImplementation(((name: string, _: unknown, done: (...a: unknown[]) => void) =>
     done(null, [{ address: name === "one.test" ? "127.0.0.1" : "10.0.0.1", family: 4 }])) as never);
   try {
-    expect(await (await outside(`http://one.test:${server.port}/`)).text()).toBe("GET ");
+    expect(await (await outside(`http://one.test:${exact.port}/`)).text()).toBe("that one");
     expect(names).toHaveBeenCalledTimes(1);
     await expect(outside("https://looks-public.test/")).rejects.toThrow("Not a public address");
   } finally {
