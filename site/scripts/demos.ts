@@ -54,6 +54,8 @@ const demos: Demo[] = [
   { id: "4-react-spa", build: "VITE_SAMPLE_DATA=true bun run build", dist: "dist", shot: { en: "/", hu: "/?lang=hu", at: below } },
   { id: "5-tanstack-start-fullstack", build: "bun run build", server: ["bun", "run", "preview"], shot: { en: "/", hu: "/hu", at: below } },
   { id: "5-nextjs-fullstack", build: "bun run build", server: ["bun", "run", "preview"], shot: { en: "/", hu: "/hu", at: below } },
+  { id: "6-ai-chat", build: "bun run build", server: ["bun", "run", "preview"], shot: { en: "/", hu: "/hu", at: ".planner" } },
+  { id: "7-ai-agents", build: "bun run build", server: ["bun", "run", "preview"], shot: { en: "/", hu: "/hu", at: ".plug" } },
 ];
 const only = process.argv.slice(2).filter((a) => !a.startsWith("-"));
 /** The first one. Each demo with a server gets its own. */

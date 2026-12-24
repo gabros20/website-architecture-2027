@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <title>Web templates</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Seven ways to start, from a single HTML file to a full-stack app. Open each demo, see what it weighs, and take the smallest one that does the job.">
+<meta name="description" content="Nine ways to start, from a single HTML file to an AI assistant. Open each demo, see what it weighs, and take the smallest one that does the job.">
 <meta property="og:title" content="Web templates">
-<meta property="og:description" content="Seven ways to start, from a single HTML file to a full-stack app. Open each demo, see what it weighs, and take the smallest one that does the job.">
+<meta property="og:description" content="Nine ways to start, from a single HTML file to an AI assistant. Open each demo, see what it weighs, and take the smallest one that does the job.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://website-architecture-2027.vercel.app/">
 <link rel="alternate" hreflang="en" href="https://website-architecture-2027.vercel.app/">
@@ -274,7 +274,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .poster p { max-width: 36ch; margin-top: var(--space-8); font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; }
 /* The staircase: columns that get taller on a wide screen, bars that get longer on a phone. */
 .stair { display: grid; gap: var(--space-1); margin-top: var(--space-12); }
-.stair a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: calc(60% + var(--step) * 8%); min-height: 3.5rem; padding: var(--space-3) var(--space-4); background: var(--tint); color: var(--on-tint); font-weight: 600; line-height: 1.15; text-decoration: none; }
+.stair a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: calc(60% + var(--step) * 5.7%); min-height: 3.5rem; padding: var(--space-3) var(--space-4); background: var(--tint); color: var(--on-tint); font-weight: 600; line-height: 1.15; text-decoration: none; }
 .stair b { order: 1; font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); }
 .part { padding-block: var(--space-section); }
 .part > header { display: grid; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-text); }
@@ -306,8 +306,8 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .bar-row.ours i { background: var(--color-text); }
 .command { padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-text); color: var(--color-surface); font-size: var(--step-1); }
 @media (min-width: 60rem) {
-  .stair { grid-template-columns: repeat(7, 1fr); align-items: end; }
-  .stair a { flex-direction: column; align-items: start; width: auto; min-height: calc(6.5rem + var(--step) * 2.75rem); transition: translate var(--duration-md) var(--ease-out); }
+  .stair { grid-template-columns: repeat(9, 1fr); align-items: end; }
+  .stair a { flex-direction: column; align-items: start; width: auto; min-height: calc(6.5rem + var(--step) * 2.25rem); transition: translate var(--duration-md) var(--ease-out); }
   .stair b { order: 0; }
   .stair a:hover { translate: 0 -0.5rem; }
   .part > header { grid-template-columns: 6fr 5fr; }
@@ -336,8 +336,8 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 <main id="top">
   <section class="page poster">
     <h1>Web templates</h1>
-    <p>Seven ways to start a website or an app. Take the smallest one that does the job.</p>
-    <nav class="stair" aria-label="The seven templates">
+    <p>Nine ways to start a website, an app or an AI assistant. Take the smallest one that does the job.</p>
+    <nav class="stair" aria-label="The nine templates">
   <a href="#single-html" class="tint" style="--light: #181715; --dark: #ecebe6; --step: 0"><b>0</b><span>Single HTML file</span></a>
   <a href="#vite" class="tint" style="--light: #6838a8; --dark: #c3a4f0; --step: 1"><b>1</b><span>Vite + vanilla TypeScript</span></a>
   <a href="#astro" class="tint" style="--light: #bc2408; --dark: #ff7a5c; --step: 2"><b>2</b><span>Astro + vanilla JS</span></a>
@@ -345,6 +345,8 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   <a href="#react-app" class="tint" style="--light: #006761; --dark: #5cc9c0; --step: 4"><b>4</b><span>React app</span></a>
   <a href="#full-stack" class="tint" style="--light: #9c2363; --dark: #f59ac4; --step: 5"><b>5</b><span>Full-stack TanStack</span></a>
   <a href="#nextjs" class="tint" style="--light: #8a4b00; --dark: #f2ae5e; --step: 5"><b>5</b><span>Full-stack Next.js</span></a>
+  <a href="#ai-chat" class="tint" style="--light: #3f6212; --dark: #b9d982; --step: 6"><b>6</b><span>AI chat</span></a>
+  <a href="#ai-agents" class="tint" style="--light: #6b3f14; --dark: #e2b27c; --step: 7"><b>7</b><span>AI agents</span></a>
 </nav>
   </section>
 
@@ -354,7 +356,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
       <p>Switch on what you need today. Whatever you might need next year can wait, since every template has a way up to the next one.</p>
     </header>
     <div class="cluster" id="needs"></div>
-    <div class="answer stack" id="answer" aria-live="polite"><p>This chooser needs JavaScript, so it stays quiet without it. Each of the seven demos below says what it's for.</p></div>
+    <div class="answer stack" id="answer" aria-live="polite"><p>This chooser needs JavaScript, so it stays quiet without it. Each of the nine demos below says what it's for.</p></div>
   </section>
 
   <section class="page part" id="demos">
@@ -433,6 +435,26 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     <div class="cluster between"><a class="button main" href="/nextjs">Open the demo</a><p class="small muted"><span class="figure">194.6 KB</span> of JavaScript</p></div>
   </div>
 </article>
+<article class="demo tint" id="ai-chat" style="--light: #3f6212; --dark: #b9d982" data-step="6" data-name="AI chat" data-command="bun run new ai-chat my-project --blank">
+  <a class="shot" href="/ai-chat" tabindex="-1" aria-hidden="true"><img src="/shots/6-ai-chat.en.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <div class="stack">
+    <h3><b>6</b> AI chat</h3>
+    <p class="lead">A chat that reads your files and keeps to your budget.</p>
+    <p><strong>Pick it for</strong> a chat with a language model for people who sign in, such as a help desk, a tutor or an assistant that knows your documents.</p>
+    <p><strong>In the demo</strong> Drag a slider and watch what a long conversation costs. Then sign in and ask something. A script plays the model, so it's free.</p>
+    <div class="cluster between"><a class="button main" href="/ai-chat">Open the demo</a><p class="small muted"><span class="figure">113.5 KB</span> of JavaScript</p></div>
+  </div>
+</article>
+<article class="demo tint" id="ai-agents" style="--light: #6b3f14; --dark: #e2b27c" data-step="7" data-name="AI agents" data-command="bun run new ai-agents my-project --blank">
+  <a class="shot" href="/ai-agents" tabindex="-1" aria-hidden="true"><img src="/shots/7-ai-agents.en.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <div class="stack">
+    <h3><b>7</b> AI agents</h3>
+    <p class="lead">An assistant that gets things done, and asks first.</p>
+    <p><strong>Pick it for</strong> an assistant that looks things up, writes, sends, works on a schedule or changes code, alone or with helpers.</p>
+    <p><strong>In the demo</strong> Pull the plug on the server while the assistant is ordering paper, and see who orders twice.</p>
+    <div class="cluster between"><a class="button main" href="/ai-agents">Open the demo</a><p class="small muted"><span class="figure">120.8 KB</span> of JavaScript</p></div>
+  </div>
+</article>
     </div>
     <p class="small muted" style="margin-top: var(--space-12)">This is the JavaScript on the first page of each demo, compressed and measured in a browser on 24 December 2026. The single HTML file carries the words of both languages in its script. The Astro page draws a glass effect in WebGL. The React app carries its own sample server.</p>
   </section>
@@ -468,6 +490,11 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   <div class="bar-row ours"><span>Full-stack TanStack</span><i style="--w: 57.3%"></i><b>106.2 KB</b></div>
   <div class="bar-row"><span>Next.js</span><i style="--w: 100.0%"></i><b>185.5 KB</b></div>
 </article>
+<article>
+  <h3>A chat window, React not counted</h3>
+  <div class="bar-row ours"><span>AI chat</span><i style="--w: 10.1%"></i><b>18.8 KB</b></div>
+  <div class="bar-row"><span>useChat</span><i style="--w: 36.0%"></i><b>66.7 KB</b></div>
+</article>
     </div>
     <p class="small muted" style="margin-top: var(--space-8)">These are compressed JavaScript, except the first pair, which weighs the whole page. The demo pages also tell you where the other one wins.</p>
   </section>
@@ -486,7 +513,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 <script>
 "use strict";
 /* ── Data. Edit this first. The words come from words/, the templates are written into the page by scripts/page.ts. ── */
-const T = {"base":"","needs":{"pages":"A few pages","packages":"npm packages or heavy 3D","content":"Many pages or languages","parts":"Parts that work like an app","login":"A login","data":"A database of its own"},"why":["Nothing you've switched on needs more than one file.","You get TypeScript, npm packages and shared parts on top of plain HTML, and no framework ever reaches the browser.","It builds every page from your content, so page 200 only costs you a text file.","Your pages stay static, and React loads only for the parts that need it.","Everything happens behind the login, and the data comes from an API you already have.","Pages, accounts and the database live in one project, so a single type error stops all three. There's a second version for teams that work with Next.js."],"both":"Take both. The website goes on your main address and the app gets its own, such as app.example.com. That way each one stays as small as it can.","and":" and ","open":"Open {name}"};
+const T = {"base":"","needs":{"pages":"A few pages","packages":"npm packages or heavy 3D","content":"Many pages or languages","parts":"Parts that work like an app","login":"A login","data":"A database of its own","chat":"A chat with an AI","agent":"An AI that does things"},"why":["Nothing you've switched on needs more than one file.","You get TypeScript, npm packages and shared parts on top of plain HTML, and no framework ever reaches the browser.","It builds every page from your content, so page 200 only costs you a text file.","Your pages stay static, and React loads only for the parts that need it.","Everything happens behind the login, and the data comes from an API you already have.","Pages, accounts and the database live in one project, so a single type error stops all three. There's a second version for teams that work with Next.js.","People ask, a model answers from their own files and says where it read it. Accounts, saved conversations and spending limits are in there too.","The assistant uses tools, asks you before anything goes out, and carries on after a crash. Everything the chat can do is in it as well."],"both":"Take both. The website goes on your main address and the app gets its own, such as app.example.com. That way each one stays as small as it can.","and":" and ","open":"Open {name}"};
 const NEEDS = Object.entries(T.needs);
 
 /* ── Engines: small helpers. Keep the ones you use. ── */
@@ -528,7 +555,7 @@ const state = store("needs", { needs: [] }, ({ needs }) => ({ needs: NEEDS.map((
 /** The smallest template for these needs. A content site with accounts is two projects: a website and an app. */
 function pick(needs) {
   const has = (id) => needs.includes(id);
-  const app = has("data") ? [5] : has("login") ? [4] : [];
+  const app = has("agent") ? [7] : has("chat") ? [6] : has("data") ? [5] : has("login") ? [4] : [];
   if (has("content")) return [has("parts") && !app.length ? 3 : 2, ...app];
   if (app.length) return app;
   return [has("parts") ? 3 : has("pages") || has("packages") ? 1 : 0];

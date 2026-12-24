@@ -1,11 +1,11 @@
 ---
 name: web-templates
-description: Pick, start, grow or migrate a web project with the seven ready templates in gabros20/website-architecture-2027 (one HTML file, Vite, Astro, Astro with React, React app, full-stack with TanStack Start or Next.js). Use when starting any website, landing page, report, prototype, dashboard, web app or SaaS; when asked which stack or framework to use; when a project has outgrown its stack or carries one it does not need; or when rebuilding an existing site on a new stack and switching the old one off.
+description: Pick, start, grow or migrate a web project with the nine ready templates in gabros20/website-architecture-2027 (one HTML file, Vite, Astro, Astro with React, React app, full-stack with TanStack Start or Next.js, AI chat, AI agents). Use when starting any website, landing page, report, prototype, dashboard, web app, SaaS, chat with a language model, RAG app, AI assistant or agent system; when asked which stack or framework to use; when a project has outgrown its stack or carries one it does not need; or when rebuilding an existing site on a new stack and switching the old one off.
 ---
 
 # Web templates
 
-Seven starting points, each complete with design system, tests, hosting and instructions for agents. Your job is to pick the lowest one that covers the need, copy it, and let its own `AGENTS.md` take over.
+Nine starting points, each complete with design system, tests, hosting and instructions for agents. Your job is to pick the lowest one that covers the need, copy it, and let its own `AGENTS.md` take over.
 
 ## 1. Pick
 
@@ -13,6 +13,8 @@ Ask from the top. The first yes decides.
 
 | Question | Template |
 | --- | --- |
+| An assistant that uses tools, asks before it acts, remembers, works on a schedule, sends out helpers or changes code? | `7-ai-agents` the chat below, plus a run engine in Postgres |
+| A chat with a language model, over the person's own files, with limits on its cost? | `6-ai-chat` TanStack Start, Postgres with pgvector, any provider |
 | Public pages plus accounts and its own data? | `5-tanstack-start-fullstack` TanStack Start, Postgres, Better Auth |
 | The same, and the team knows Next.js or the host is made for it? | `5-nextjs-fullstack` Next.js, Postgres, Better Auth |
 | An app behind a login, on an API that exists? | `4-react-spa` React, TanStack Router and Query |
@@ -23,6 +25,7 @@ Ask from the top. The first yes decides.
 
 - Say the pick and the reason in one sentence, then start. Ask only if two answers lead to different templates.
 - Not reasons to go higher: animation, 3D, page transitions, a contact form, search, dark mode, "we might need it later".
+- One question with one answer from a model, inside another product, is no reason for `6-ai-chat`: the `recipes` skill of the full-stack templates has it in one file. A chat that only answers is no reason for `7-ai-agents`.
 - A website and an app can be two projects: `2-astro-vanilla` on the main address, `4-react-spa` or a full-stack one on `app.`.
 - The user names another framework, or the project already has one that works: use that. Offer the design system and the checks from a template, not the stack.
 
@@ -42,6 +45,7 @@ If this repository is already on the machine, use that copy. Then, in the new fo
 3. Brand it with its `brand` skill: values go into `DESIGN.md` and nowhere else.
 4. Replace the sample content. Search for "Paperweight" until nothing is left.
    A full-stack project has a `recipes` skill with tested code for teams, a staff area, notices, webhooks, jobs, lists, credits, an API, uploads and AI answers. Read it before building one of these.
+   An AI project answers from a script until a model has a key or an address in `.env`, so everything can be built and tested for free.
 5. Commit, then build the first real page or task, test first.
 
 `template.json` records the template and version, so later improvements can be compared with it.

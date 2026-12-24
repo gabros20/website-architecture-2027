@@ -101,7 +101,7 @@ test("every short address leads somewhere, in the language of its page", () => {
   const moved: Record<string, string> = pkg.config.hosting.redirects;
   for (const { lang, base } of LANGUAGES) {
     const links = [...sources[lang]!.matchAll(new RegExp(`href="(${base}/[\\w-]+)"(?! hreflang)`, "g"))].map((m) => m[1]!);
-    expect(new Set(links).size).toBe(7);
+    expect(new Set(links).size).toBe(9);
     for (const link of links) {
       expect(moved[link]).toStartWith("https://");
       if (lang === "hu") expect(moved[link]).toMatch(/\/hu\/?$|\?lang=hu$/);
@@ -140,7 +140,8 @@ for (const { lang, words, path, other, otherPath } of LANGUAGES)
     });
 
     test(`${lang}: picks the smallest template for what you need`, async () => {
-      const names = await js<string[]>("[...document.querySelectorAll('[data-step]')].map((el) => el.dataset.name)");
+      // Two templates share step 5. The first one is the one we recommend.
+      const names = await js<string[]>("[0, 1, 2, 3, 4, 5, 6, 7].map((step) => document.querySelector(`[data-step=\"${step}\"]`).dataset.name)");
       const cases: [string[], number[]][] = [
         [[], [0]],
         [["pages"], [1]],
@@ -153,6 +154,10 @@ for (const { lang, words, path, other, otherPath } of LANGUAGES)
         [["data"], [5]],
         [["content", "login"], [2, 4]],
         [["content", "parts", "data"], [2, 5]],
+        [["chat"], [6]],
+        [["chat", "login", "data"], [6]],
+        [["chat", "agent"], [7]],
+        [["content", "agent"], [2, 7]],
       ];
       for (const [needs, steps] of cases) {
         await js(`state.set({ needs: ${JSON.stringify(needs)} })`);

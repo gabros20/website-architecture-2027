@@ -16,6 +16,8 @@ const EXPECT: Record<string, { title?: string; lang?: string; here?: true }> = {
   "/react-app": { title: "React app" },
   "/full-stack": { title: "TanStack Start" },
   "/nextjs": { title: "Next.js" },
+  "/ai-chat": { title: "AI chat" },
+  "/ai-agents": { title: "AI agents" },
   "/en/effects/": { title: "Paperweight" },
   "/en/work/astro/": { title: "Paperweight", lang: "en" },
   "/hu/munkak/astro/": { title: "Paperweight", lang: "hu" },

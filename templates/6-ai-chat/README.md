@@ -1,6 +1,6 @@
 # AI chat
 
-Stone 6 of the [template collection](../../README.md). A chat with a language model, on your own accounts, your own database and your own limits. **Still being built:** a public demo comes next.
+Stone 6 of the [template collection](../../README.md). A chat with a language model, on your own accounts, your own database and your own limits.
 
 ```bash
 bun install

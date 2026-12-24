@@ -2,7 +2,7 @@
 
 Two new steps on the ladder, one engine underneath. Everything runs on one server with Docker and Postgres, or on Vercel. Written 24 December 2026 from eight research reports and the owner's notes. `measured` means we ran it here, `read` means we read it in the source or the official docs, `opinion` is a judgement.
 
-**Status:** being built. Section 13 says in which order, what stands and what has to be proven. Paragraphs that begin with “as built” say where the code went another way.
+**Status:** built, in both templates. Section 13 says what building it changed, section 16 what nobody has proven yet. Paragraphs that begin with “as built” say where the code went another way.
 
 ## 1. The short version
 
@@ -263,7 +263,7 @@ Read and compared on 24 December 2026.
 
 ## 13. Order of work
 
-**State, 24 December 2026.** Steps 1 and 2 stand: `templates/6-ai-chat`. Step 3 stands in `templates/7-ai-agents`: runs, tools, approvals, web pages, MCP in both directions and artifacts. So do steps 4 and 5: memory, skills, schedules, feedback, helpers and plans. Step 6 stands too: the sandbox, and the way from a sentence to a pull request. Every answer has a page with its steps, times and costs. The public demos come with step 7. What building it changed in this plan:
+**State, 24 December 2026.** Steps 1 and 2 stand: `templates/6-ai-chat`. Step 3 stands in `templates/7-ai-agents`: runs, tools, approvals, web pages, MCP in both directions and artifacts. So do steps 4 and 5: memory, skills, schedules, feedback, helpers and plans. Step 6 stands too: the sandbox, and the way from a sentence to a pull request. Every answer has a page with its steps, times and costs. The start pages of step 7 stand, in English and Hungarian. What building it changed in this plan:
 
 - What both templates have in common is in `shared/ai`. Their engines differ on purpose: a chat needs no leases and no approvals.
 - No `useChat`. The server already saves its own list of parts for reloads, and the browser reads the same list with 60 lines instead of 30 KB.
@@ -292,6 +292,8 @@ Read and compared on 24 December 2026.
 - Building it found a mistake of ours: a run that was stopped while it waited still told new listeners that it waits. The engine corrects its last piece now (tested).
 - The A2A library sends the text of every error to the other side, also of one from the database. Only its own errors get through here (tested).
 - Bun closes a connection that is quiet for ten seconds, so a stream needs a sign of life more often than that (tested).
+- One saved step costs 17 ms on a Postgres next door, and 63 short queries (measured, `bench/agent-steps`). With a database 1 ms away it is about 80 ms. A model call takes seconds.
+- The loop of the AI SDK, with its own way to ask a person, runs an approved tool twice when the server dies inside it and the person tries again. Ours runs it once and says that it can't be sure (recorded by a test, `features/demo/recording.test.ts`).
 - An answer goes on after its visitor has left, on Vercel too: our build hands the work to `waitUntil` (tested with a stand-in for Vercel).
 
 Each step ends tested, committed and pushed. A step that fails its proof changes this document.

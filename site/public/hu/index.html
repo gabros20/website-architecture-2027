@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <title>Websablonok</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Hét kiindulópont, egyetlen HTML-fájltól a full-stack alkalmazásig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.">
+<meta name="description" content="Kilenc kiindulópont, egyetlen HTML-fájltól az AI-asszisztensig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.">
 <meta property="og:title" content="Websablonok">
-<meta property="og:description" content="Hét kiindulópont, egyetlen HTML-fájltól a full-stack alkalmazásig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.">
+<meta property="og:description" content="Kilenc kiindulópont, egyetlen HTML-fájltól az AI-asszisztensig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://website-architecture-2027.vercel.app/hu">
 <link rel="alternate" hreflang="en" href="https://website-architecture-2027.vercel.app/">
@@ -274,7 +274,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .poster p { max-width: 36ch; margin-top: var(--space-8); font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; }
 /* The staircase: columns that get taller on a wide screen, bars that get longer on a phone. */
 .stair { display: grid; gap: var(--space-1); margin-top: var(--space-12); }
-.stair a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: calc(60% + var(--step) * 8%); min-height: 3.5rem; padding: var(--space-3) var(--space-4); background: var(--tint); color: var(--on-tint); font-weight: 600; line-height: 1.15; text-decoration: none; }
+.stair a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: calc(60% + var(--step) * 5.7%); min-height: 3.5rem; padding: var(--space-3) var(--space-4); background: var(--tint); color: var(--on-tint); font-weight: 600; line-height: 1.15; text-decoration: none; }
 .stair b { order: 1; font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); }
 .part { padding-block: var(--space-section); }
 .part > header { display: grid; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-text); }
@@ -306,8 +306,8 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .bar-row.ours i { background: var(--color-text); }
 .command { padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-text); color: var(--color-surface); font-size: var(--step-1); }
 @media (min-width: 60rem) {
-  .stair { grid-template-columns: repeat(7, 1fr); align-items: end; }
-  .stair a { flex-direction: column; align-items: start; width: auto; min-height: calc(6.5rem + var(--step) * 2.75rem); transition: translate var(--duration-md) var(--ease-out); }
+  .stair { grid-template-columns: repeat(9, 1fr); align-items: end; }
+  .stair a { flex-direction: column; align-items: start; width: auto; min-height: calc(6.5rem + var(--step) * 2.25rem); transition: translate var(--duration-md) var(--ease-out); }
   .stair b { order: 0; }
   .stair a:hover { translate: 0 -0.5rem; }
   .part > header { grid-template-columns: 6fr 5fr; }
@@ -336,8 +336,8 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 <main id="top">
   <section class="page poster">
     <h1>Websablonok</h1>
-    <p>Hétféleképpen vághatsz bele egy weboldalba vagy alkalmazásba. Válaszd a legkisebbet, amelyik még elbírja a feladatot.</p>
-    <nav class="stair" aria-label="A hét sablon">
+    <p>Kilencféleképpen vághatsz bele egy weboldalba, egy alkalmazásba vagy egy AI-asszisztensbe. Válaszd a legkisebbet, amelyik még elbírja a feladatot.</p>
+    <nav class="stair" aria-label="A kilenc sablon">
   <a href="#single-html" class="tint" style="--light: #181715; --dark: #ecebe6; --step: 0"><b>0</b><span>Egyetlen HTML-fájl</span></a>
   <a href="#vite" class="tint" style="--light: #6838a8; --dark: #c3a4f0; --step: 1"><b>1</b><span>Vite + vanilla TypeScript</span></a>
   <a href="#astro" class="tint" style="--light: #bc2408; --dark: #ff7a5c; --step: 2"><b>2</b><span>Astro + vanilla JS</span></a>
@@ -345,6 +345,8 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   <a href="#react-app" class="tint" style="--light: #006761; --dark: #5cc9c0; --step: 4"><b>4</b><span>React-alkalmazás</span></a>
   <a href="#full-stack" class="tint" style="--light: #9c2363; --dark: #f59ac4; --step: 5"><b>5</b><span>Full-stack TanStack</span></a>
   <a href="#nextjs" class="tint" style="--light: #8a4b00; --dark: #f2ae5e; --step: 5"><b>5</b><span>Full-stack Next.js</span></a>
+  <a href="#ai-chat" class="tint" style="--light: #3f6212; --dark: #b9d982; --step: 6"><b>6</b><span>AI-chat</span></a>
+  <a href="#ai-agents" class="tint" style="--light: #6b3f14; --dark: #e2b27c; --step: 7"><b>7</b><span>AI-agentek</span></a>
 </nav>
   </section>
 
@@ -354,7 +356,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
       <p>Kapcsold be, amire ma szükséged van. Ami talán jövőre jön elő, az ráér, mert mindegyik sablonról fel lehet lépni a következőre.</p>
     </header>
     <div class="cluster" id="needs"></div>
-    <div class="answer stack" id="answer" aria-live="polite"><p>Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a hét demónál ott van, mire való.</p></div>
+    <div class="answer stack" id="answer" aria-live="polite"><p>Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a kilenc demónál ott van, mire való.</p></div>
   </section>
 
   <section class="page part" id="demos">
@@ -433,6 +435,26 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     <div class="cluster between"><a class="button main" href="/hu/nextjs">Nyisd meg a demót</a><p class="small muted"><span class="figure">194,6 KB</span> JavaScript</p></div>
   </div>
 </article>
+<article class="demo tint" id="ai-chat" style="--light: #3f6212; --dark: #b9d982" data-step="6" data-name="AI-chat" data-command="bun run new ai-chat my-project --blank">
+  <a class="shot" href="/hu/ai-chat" tabindex="-1" aria-hidden="true"><img src="/shots/6-ai-chat.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <div class="stack">
+    <h3><b>6</b> AI-chat</h3>
+    <p class="lead">Chat, amelyik olvassa a fájljaidat, és tartja a keretet.</p>
+    <p><strong>Neked való, ha</strong> bejelentkezett embereknek kell chat egy nyelvi modellel, például ügyfélszolgálat, korrepetitor vagy a dokumentumaidat ismerő asszisztens.</p>
+    <p><strong>A demóban</strong> Húzd el a csúszkát, és nézd meg, mennyibe kerül egy hosszú beszélgetés. Aztán lépj be, és kérdezz. A modellt egy szkript játssza, úgyhogy ingyen van.</p>
+    <div class="cluster between"><a class="button main" href="/hu/ai-chat">Nyisd meg a demót</a><p class="small muted"><span class="figure">113,5 KB</span> JavaScript</p></div>
+  </div>
+</article>
+<article class="demo tint" id="ai-agents" style="--light: #6b3f14; --dark: #e2b27c" data-step="7" data-name="AI-agentek" data-command="bun run new ai-agents my-project --blank">
+  <a class="shot" href="/hu/ai-agents" tabindex="-1" aria-hidden="true"><img src="/shots/7-ai-agents.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
+  <div class="stack">
+    <h3><b>7</b> AI-agentek</h3>
+    <p class="lead">Asszisztens, amelyik el is intézi, de előbb megkérdez.</p>
+    <p><strong>Neked való, ha</strong> olyan asszisztens kell, amelyik utánanéz, ír, elküld, időzítve dolgozik vagy kódot módosít, egyedül vagy segítőkkel.</p>
+    <p><strong>A demóban</strong> Húzd ki a szervert, miközben az asszisztens papírt rendel, és nézd meg, melyik program rendel kétszer.</p>
+    <div class="cluster between"><a class="button main" href="/hu/ai-agents">Nyisd meg a demót</a><p class="small muted"><span class="figure">120,8 KB</span> JavaScript</p></div>
+  </div>
+</article>
     </div>
     <p class="small muted" style="margin-top: var(--space-12)">Ennyi JavaScript van a demók első oldalán, tömörítve. Böngészőben mértük, a mérés napja 2026. december 24. Az egyetlen HTML-fájl szkriptjében mindkét nyelv szövege benne van. Az Astro-oldal egy üveghatást rajzol WebGL-ben. A React-alkalmazás a saját mintaszerverét is magával hozza.</p>
   </section>
@@ -468,6 +490,11 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   <div class="bar-row ours"><span>Full-stack TanStack</span><i style="--w: 57.3%"></i><b>106,2 KB</b></div>
   <div class="bar-row"><span>Next.js</span><i style="--w: 100.0%"></i><b>185,5 KB</b></div>
 </article>
+<article>
+  <h3>Chatablak, a React nélkül számolva</h3>
+  <div class="bar-row ours"><span>AI-chat</span><i style="--w: 10.1%"></i><b>18,8 KB</b></div>
+  <div class="bar-row"><span>useChat</span><i style="--w: 36.0%"></i><b>66,7 KB</b></div>
+</article>
     </div>
     <p class="small muted" style="margin-top: var(--space-8)">Ezek tömörített JavaScript-méretek, kivéve az első párt, ott a teljes oldalt mértük. A demók oldalain azt is megírjuk, miben jobb a másik.</p>
   </section>
@@ -486,7 +513,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 <script>
 "use strict";
 /* ── Data. Edit this first. The words come from words/, the templates are written into the page by scripts/page.ts. ── */
-const T = {"base":"/hu","needs":{"pages":"Néhány oldal","packages":"npm-csomagok vagy nehéz 3D","content":"Sok oldal vagy több nyelv","parts":"Alkalmazásszerű részek","login":"Bejelentkezés","data":"Saját adatbázis"},"why":["Eddig semmi olyat nem kapcsoltál be, amihez egy fájlnál több kellene.","A sima HTML mellé TypeScriptet, npm-csomagokat és közös elemeket kapsz, a böngészőhöz pedig semmilyen framework nem jut el.","Minden oldalt a tartalmadból épít fel, úgyhogy a 200. oldalhoz is elég megírnod egy szövegfájlt.","Az oldalak statikusak maradnak, a React pedig csak azokhoz a részekhez töltődik be, amelyeknek tényleg kell.","Minden a bejelentkezés mögött történik, az adatok pedig egy meglévő API-ból jönnek.","Az oldalak, a fiókok és az adatbázis egy projektben vannak, úgyhogy egyetlen típushiba mindhármat megállítja. Ha a csapatod Next.js-ben dolgozik, abból is van változat."],"both":"Vidd mindkettőt. A weboldal megy a fő címedre, az alkalmazás pedig sajátot kap, például app.example.com. Így mindkettő olyan kicsi maradhat, amilyen csak lehet.","and":" és ","open":"Nyisd meg: {name}"};
+const T = {"base":"/hu","needs":{"pages":"Néhány oldal","packages":"npm-csomagok vagy nehéz 3D","content":"Sok oldal vagy több nyelv","parts":"Alkalmazásszerű részek","login":"Bejelentkezés","data":"Saját adatbázis","chat":"AI-chat","agent":"AI, ami el is intézi"},"why":["Eddig semmi olyat nem kapcsoltál be, amihez egy fájlnál több kellene.","A sima HTML mellé TypeScriptet, npm-csomagokat és közös elemeket kapsz, a böngészőhöz pedig semmilyen framework nem jut el.","Minden oldalt a tartalmadból épít fel, úgyhogy a 200. oldalhoz is elég megírnod egy szövegfájlt.","Az oldalak statikusak maradnak, a React pedig csak azokhoz a részekhez töltődik be, amelyeknek tényleg kell.","Minden a bejelentkezés mögött történik, az adatok pedig egy meglévő API-ból jönnek.","Az oldalak, a fiókok és az adatbázis egy projektben vannak, úgyhogy egyetlen típushiba mindhármat megállítja. Ha a csapatod Next.js-ben dolgozik, abból is van változat.","A kérdésekre egy modell válaszol a feltöltött fájlokból, és azt is megmutatja, hol olvasta. Fiókok, mentett beszélgetések és költési keret is van benne.","Az asszisztens eszközöket használ, megkérdez, mielőtt bármi kimenne, és leállás után folytatja. Amit a chat tud, azt ez is tudja."],"both":"Vidd mindkettőt. A weboldal megy a fő címedre, az alkalmazás pedig sajátot kap, például app.example.com. Így mindkettő olyan kicsi maradhat, amilyen csak lehet.","and":" és ","open":"Nyisd meg: {name}"};
 const NEEDS = Object.entries(T.needs);
 
 /* ── Engines: small helpers. Keep the ones you use. ── */
@@ -528,7 +555,7 @@ const state = store("needs", { needs: [] }, ({ needs }) => ({ needs: NEEDS.map((
 /** The smallest template for these needs. A content site with accounts is two projects: a website and an app. */
 function pick(needs) {
   const has = (id) => needs.includes(id);
-  const app = has("data") ? [5] : has("login") ? [4] : [];
+  const app = has("agent") ? [7] : has("chat") ? [6] : has("data") ? [5] : has("login") ? [4] : [];
   if (has("content")) return [has("parts") && !app.length ? 3 : 2, ...app];
   if (app.length) return app;
   return [has("parts") ? 3 : has("pages") || has("packages") ? 1 : 0];

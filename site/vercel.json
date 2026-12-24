@@ -42,6 +42,26 @@
       "permanent": false
     },
     {
+      "source": "/ai-chat",
+      "destination": "https://web-templates-ai-chat.vercel.app",
+      "permanent": false
+    },
+    {
+      "source": "/ai-agents",
+      "destination": "https://web-templates-ai-agents.vercel.app",
+      "permanent": false
+    },
+    {
+      "source": "/hu/ai-chat",
+      "destination": "https://web-templates-ai-chat.vercel.app/hu",
+      "permanent": false
+    },
+    {
+      "source": "/hu/ai-agents",
+      "destination": "https://web-templates-ai-agents.vercel.app/hu",
+      "permanent": false
+    },
+    {
       "source": "/hu/astro",
       "destination": "https://web-templates-astro.vercel.app/hu/",
       "permanent": false
@@ -163,7 +183,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-8bqeBmx3OXosSreGjBoHqy0iHjQj3mLES9a/kzQnN9c=' 'sha256-9iyiJ9MAUaDAhwfZ+q+4U69fslNCEm3fpuQJoK1/3Iw=' 'sha256-8bqeBmx3OXosSreGjBoHqy0iHjQj3mLES9a/kzQnN9c=' 'sha256-E75iuHuPy/ls9UDivYdqMOaawpX5R/pmKYGTO0exIP8='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-8bqeBmx3OXosSreGjBoHqy0iHjQj3mLES9a/kzQnN9c=' 'sha256-3nb0V9dR6sjkMxf50kgDUC1YnavKDhQmfFrXqdClBZ0=' 'sha256-8bqeBmx3OXosSreGjBoHqy0iHjQj3mLES9a/kzQnN9c=' 'sha256-CNfza3HOgxrlfFr9LilbFJkB4/RLOd9i9FApx2aDuQY='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         },
         {
           "key": "Strict-Transport-Security",

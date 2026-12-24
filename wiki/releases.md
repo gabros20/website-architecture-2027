@@ -7,6 +7,36 @@ updated: 2026-12-24
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-24, a chat and an assistant
+
+`6-ai-chat` **1.0.0** (new), `7-ai-agents` **1.0.0** (new)
+
+Two steps on top of `5-tanstack-start-fullstack`, for products with a language model in them. The choice of two, the engine and what we left out: D22, D23 and [the AI templates](../docs/ai-architecture.md). Both work without a key: a script plays the model, everything around it is real.
+
+| Template | What it does | Proof |
+| --- | --- | --- |
+| both | An answer goes on after a reload, a lost connection or on another device | browser test |
+| both | Limits for five hours, a week and the whole site hold with 50 questions at once | test on Postgres 17 |
+| both | Every request begins with exactly the bytes of the one before, so the provider charges less for it | unit test |
+| both | Files and pages with sources. An invented source number stays plain text | unit and browser tests |
+| both | What a model writes never becomes HTML | unit and browser tests |
+| 7 | A killed server is replaced, and the answer is finished | `kill -9` on the built server: done after 32 seconds, 30 of them waiting |
+| 7 | A yes counts for one exact call, once | unit and browser tests |
+| 7 | A page with hidden instructions gets nothing out without a question | test with a model that obeys the page |
+| 7 | Helpers, schedules, memory, skills, artifacts, MCP in both directions, A2A, AG-UI | unit and browser tests, with stand-ins for the other side |
+| 7 | From a sentence to a pull request, decided by your own check | tests with a stand-in for GitHub and a sandbox in Docker |
+
+### Numbers
+
+| Template | Lines you own | Words for agents | Packages | Heaviest page, compressed |
+| --- | --- | --- | --- | --- |
+| `6-ai-chat` | 8,258 | 3,476 | 375 | html 6.8 KB, css 3.9 KB, js 113.5 KB, later 23.8 KB |
+| `7-ai-agents` | 17,871 | 6,563 | 423 | html 7.0 KB, css 4.9 KB, js 120.8 KB, later 29.0 KB |
+
+The chat window weighs 18.8 KB without React, the same one made with `useChat` and `react-markdown` 66.7 KB. A saved step of the agent costs 17 ms and 63 short queries with Postgres next door.
+
+**Not tested yet:** real models and what they make of the instructions, real speech and embedding services, Claude or ChatGPT as an MCP client, an A2A agent of another company, a ready-made AG-UI client such as CopilotKit, Langfuse or Grafana, gVisor, Vercel Sandbox, a real GitHub App, Safari and Firefox for the chat, and long runs on Vercel.
+
 ## 2026-12-24, templates that real products can start from
 
 `5-tanstack-start-fullstack` **1.6.0**, `5-nextjs-fullstack` **1.1.0**, `4-react-spa` **1.5.0**, `0-single-html`, `1-vite-vanilla`, `3-astro-react-islands` **1.4.0**

@@ -1,8 +1,8 @@
 # Demo pages
 
-**In short:** every template is its own demo. It says what it is, shows what it can do, and proves why this stack was picked. All seven use one look, one page order and one set of measurements. An index links them.
+**In short:** every template is its own demo. It says what it is, shows what it can do, and proves why this stack was picked. All nine use one look, one page order and one set of measurements. An index links them.
 
-Status: 23 December 2026. All seven and the index are in English and Hungarian, each written on its own ([voice](voice.md)). Done: `0-single-html`, `1-vite-vanilla`, `2-astro-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack`, `5-nextjs-fullstack`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
+Status: 24 December 2026. All nine and the index are in English and Hungarian, each written on its own ([voice](voice.md)). Done: `0-single-html`, `1-vite-vanilla`, `2-astro-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack`, `5-nextjs-fullstack`, `6-ai-chat`, `7-ai-agents`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
 
 ## The seven sections
 
@@ -29,6 +29,8 @@ Each answers one question a visitor has. The order is the same everywhere, so tw
 | React app | Every click answers at once | Stock list: sign in, filter, issue, return. A switch makes the server fail, and the change undoes itself | Next.js, and other ways to fetch data |
 | Full-stack TanStack | Accounts, data and pages in one project | Book a press by the day. A live race lets 50 people try for one day, and one gets it | The same app made with Next.js |
 | Full-stack Next.js | The same, for a team that knows Next.js | The same app, with the path of a Server Action instead of a server function | The same app made with TanStack Start |
+| AI chat | Your documents, your limits, any provider | A calculator: how long a conversation gets, and what it costs when every request begins with the same bytes. The chat behind the login is real, a script plays the model | A chat window made with `useChat` (`bench/ai-chat`) |
+| AI agents | It asks first, and survives a crash | Pull the plug: choose when the server dies and see what each program does. Recorded from real code by a test | A loop inside the request, made with the AI SDK (`bench/agent-steps`) |
 
 ## Smooth scrolling is measured, not claimed
 
@@ -45,6 +47,8 @@ A result can change a template. Each benchmark lives in `bench/`, runs with one 
 | TanStack Start or Next.js? | The same app twice: weight, server speed, build time, memory, code | `5-tanstack-start-fullstack` |
 | Astro or Next.js for content? | The same pages twice (exists for one page) | `2-astro-vanilla` |
 | Astro or Next.js for a site with a few React parts? | A page to read and a planner, same React files (done, `bench/nextjs-islands`) | `3-astro-react-islands` |
+| Does a chat need `useChat`? | The same chat window twice, by weight (done, `bench/ai-chat`) | `6-ai-chat`, `7-ai-agents` |
+| What does it cost to save every step? | Our engine and a plain loop, on Postgres 17 (done, `bench/agent-steps`) | `7-ai-agents` |
 | Can an agent climb a step? | An agent moves a feature up one step: files kept, files changed, tests passed, tokens | all, and the `climb` skill |
 
 Rules: same behaviour is proven by a test before anything is measured. Runs alternate. We publish medians, ranges, versions and the machine. We say when the alternative wins.
@@ -63,7 +67,7 @@ The code that uses the data must not change between them. A test runs the same c
 
 ## The look
 
-- Paperweight's paper colours, type, grid and logo, for all seven. One accent each: ink `#181715`, violet `#6838A8`, vermilion `#BC2408`, cobalt `#204ABE`, teal `#006761`, raspberry `#9C2363`, amber `#8A4B00`. All pass 4.5:1 on the paper colour.
+- Paperweight's paper colours, type, grid and logo, for all nine. One accent each: ink `#181715`, violet `#6838A8`, vermilion `#BC2408`, cobalt `#204ABE`, teal `#006761`, raspberry `#9C2363`, amber `#8A4B00`, moss `#3F6212`, umber `#6B3F14`. All pass 4.5:1 on the paper colour.
 - Titles name the stack. The print studio is only sample content.
 - Photos and 3D objects belong to the Astro demo. The others use drawings, type and a few photos within their weight limit.
 - `bun run new <template> <folder> --blank` starts without the demo content. A full-stack project then has accounts, mail and an empty database schema. Lines that belong to the example end with `example`, `scripts/new.ts` takes them out, and the gate builds and tests every blank copy.
@@ -79,7 +83,7 @@ The code that uses the data must not change between them. A test runs the same c
 
 ## Where they run
 
-Eight Vercel projects from this one repository. Each has its folder as Root Directory and builds only when something in that folder changed (`git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- . || exit 1`). A push to `main` updates them.
+Ten Vercel projects from this one repository. Each has its folder as Root Directory and builds only when something in that folder changed (`git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- . || exit 1`). A push to `main` updates them.
 
 | Project | Folder | Settings |
 | --- | --- | --- |
@@ -91,5 +95,7 @@ Eight Vercel projects from this one repository. Each has its folder as Root Dire
 | `web-templates-react-app` | `templates/4-react-spa` | `SITE_URL`, `VITE_SAMPLE_DATA=true` |
 | `web-templates-full-stack` | `templates/5-tanstack-start-fullstack` | `SITE_URL`, `BETTER_AUTH_SECRET`, `DATABASE_URL` from a Neon database (free plan, Frankfurt) |
 | `web-templates-nextjs` | `templates/5-nextjs-fullstack` | the same three, with a Neon database of its own |
+| `web-templates-ai-chat` | `templates/6-ai-chat` | the same three, with a Neon database of its own. No key of a model, so a script answers |
+| `web-templates-ai-agents` | `templates/7-ai-agents` | the same, and `CRON_SECRET` |
 
 The addresses are `https://<project>.vercel.app`. The index forwards its short addresses there, see `site/package.json`.

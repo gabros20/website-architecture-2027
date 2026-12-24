@@ -271,7 +271,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .poster p { max-width: 36ch; margin-top: var(--space-8); font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; }
 /* The staircase: columns that get taller on a wide screen, bars that get longer on a phone. */
 .stair { display: grid; gap: var(--space-1); margin-top: var(--space-12); }
-.stair a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: calc(60% + var(--step) * 8%); min-height: 3.5rem; padding: var(--space-3) var(--space-4); background: var(--tint); color: var(--on-tint); font-weight: 600; line-height: 1.15; text-decoration: none; }
+.stair a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: calc(60% + var(--step) * 5.7%); min-height: 3.5rem; padding: var(--space-3) var(--space-4); background: var(--tint); color: var(--on-tint); font-weight: 600; line-height: 1.15; text-decoration: none; }
 .stair b { order: 1; font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); }
 .part { padding-block: var(--space-section); }
 .part > header { display: grid; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-text); }
@@ -303,8 +303,8 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .bar-row.ours i { background: var(--color-text); }
 .command { padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-text); color: var(--color-surface); font-size: var(--step-1); }
 @media (min-width: 60rem) {
-  .stair { grid-template-columns: repeat(7, 1fr); align-items: end; }
-  .stair a { flex-direction: column; align-items: start; width: auto; min-height: calc(6.5rem + var(--step) * 2.75rem); transition: translate var(--duration-md) var(--ease-out); }
+  .stair { grid-template-columns: repeat(9, 1fr); align-items: end; }
+  .stair a { flex-direction: column; align-items: start; width: auto; min-height: calc(6.5rem + var(--step) * 2.25rem); transition: translate var(--duration-md) var(--ease-out); }
   .stair b { order: 0; }
   .stair a:hover { translate: 0 -0.5rem; }
   .part > header { grid-template-columns: 6fr 5fr; }
@@ -424,7 +424,7 @@ const state = store("needs", { needs: [] }, ({ needs }) => ({ needs: NEEDS.map((
 /** The smallest template for these needs. A content site with accounts is two projects: a website and an app. */
 function pick(needs) {
   const has = (id) => needs.includes(id);
-  const app = has("data") ? [5] : has("login") ? [4] : [];
+  const app = has("agent") ? [7] : has("chat") ? [6] : has("data") ? [5] : has("login") ? [4] : [];
   if (has("content")) return [has("parts") && !app.length ? 3 : 2, ...app];
   if (app.length) return app;
   return [has("parts") ? 3 : has("pages") || has("packages") ? 1 : 0];

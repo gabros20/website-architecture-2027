@@ -1,6 +1,6 @@
 # AI agents
 
-Stone 7 of the [template collection](../../README.md). An assistant that does things: it uses tools, asks before it changes anything outside, and goes on after a crash. **Not released yet.** [The plan](../../docs/ai-architecture.md) says what is still to come and what nobody has tried so far.
+Stone 7 of the [template collection](../../README.md). An assistant that does things: it uses tools, asks before it changes anything outside, and goes on after a crash. [The plan behind it](../../docs/ai-architecture.md) says why it is built this way, and what nobody has tried yet.
 
 ```bash
 bun install

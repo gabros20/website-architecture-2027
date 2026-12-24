@@ -4,9 +4,9 @@
 
 # Web templates
 
-Seven starting points for the web, from one HTML file to a full-stack app. Each folder in [`templates/`](templates/) is complete on its own: copy it, give it to a coding agent, build the product. We improve the templates here, once, and every new project starts from the latest version.
+Nine starting points for the web, from one HTML file to an assistant that works for days. Each folder in [`templates/`](templates/) is complete on its own: copy it, give it to a coding agent, build the product. We improve the templates here, once, and every new project starts from the latest version.
 
-**See them live:** [website-architecture-2027.vercel.app](https://website-architecture-2027.vercel.app) shows all seven and helps to choose one.
+**See them live:** [website-architecture-2027.vercel.app](https://website-architecture-2027.vercel.app) shows all nine and helps to choose one.
 
 ## Pick one
 
@@ -14,8 +14,8 @@ Ask from the top. The first yes decides.
 
 | Question | Template | Status |
 | --- | --- | --- |
-| A chat with a language model, with saved conversations and limits on its cost? | [`6-ai-chat`](templates/6-ai-chat/README.md) | being built |
-| An assistant that uses tools, asks before it changes anything outside, and goes on after a crash? | [`7-ai-agents`](templates/7-ai-agents/README.md) | being built |
+| A chat with a language model, with saved conversations and limits on its cost? | [`6-ai-chat`](templates/6-ai-chat/README.md) | ready |
+| An assistant that uses tools, asks before it changes anything outside, and goes on after a crash? | [`7-ai-agents`](templates/7-ai-agents/README.md) | ready |
 | Public pages plus a logged-in app with its own data? | [`5-tanstack-start-fullstack`](templates/5-tanstack-start-fullstack/README.md) | ready |
 | The same, for a team or a host that works with Next.js? | [`5-nextjs-fullstack`](templates/5-nextjs-fullstack/README.md) | ready |
 | An app behind a login, talking to an API that exists? | [`4-react-spa`](templates/4-react-spa/README.md) | ready |
@@ -44,7 +44,7 @@ bun run new 2-astro-vanilla ~/Projects/my-site   # copies the template, starts a
 | [`wiki/`](wiki/README.md) | Research, decisions, sources and release notes, with dates and numbers |
 | [`skills/web-templates`](skills/web-templates/SKILL.md) | The skill that picks a template, starts a project, and migrates an old one |
 | [`docs/architecture-final.md`](docs/architecture-final.md) | The spec behind `2-astro-vanilla` and the ladder |
-| [`docs/ai-architecture.md`](docs/ai-architecture.md) | The plan for the AI chat and agent templates, not built yet |
+| [`docs/ai-architecture.md`](docs/ai-architecture.md) | Why the AI chat and agent templates are built this way, and what is not proven yet |
 | [`docs/`](docs/), `bench/`, `context/` | Earlier drafts, research and benchmarks |
 | [`AGENTS.md`](AGENTS.md) | Instructions for coding agents |
 

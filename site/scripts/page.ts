@@ -7,8 +7,8 @@ import { hu } from "../words/hu.ts";
 
 const root = join(import.meta.dirname, "../..");
 const json = (path: string) => Bun.file(join(root, path)).json();
-const [catalog, { demos, measured }, single, vite, islands, next] = await Promise.all(
-  ["templates.json", "site/demos.json", ...["single-html", "vite-react", "nextjs-islands", "nextjs-fullstack"].map((b) => `bench/${b}/results.json`)].map(json),
+const [catalog, { demos, measured }, single, vite, islands, next, chat] = await Promise.all(
+  ["templates.json", "site/demos.json", ...["single-html", "vite-react", "nextjs-islands", "nextjs-fullstack", "ai-chat"].map((b) => `bench/${b}/results.json`)].map(json),
 );
 
 /** One that is still being built has no demo yet. */
@@ -23,6 +23,8 @@ const OWN: Record<string, { go: string; start: string }> = {
   "4-react-spa": { go: "react-app", start: "react-spa" },
   "5-tanstack-start-fullstack": { go: "full-stack", start: "tanstack" },
   "5-nextjs-fullstack": { go: "nextjs", start: "nextjs" },
+  "6-ai-chat": { go: "ai-chat", start: "ai-chat" },
+  "7-ai-agents": { go: "ai-agents", start: "ai-agents" },
 };
 
 /** Every language: its words, its address, where its short links start and how it writes numbers. */
@@ -68,6 +70,7 @@ ${rows.map((r: any) => `  <a href="#${r.go}" class="tint" style="${r.colors}; --
     [p.read, "Astro", islands.weight.Astro["/how-lending-works"].js, "Next.js", islands.weight["Next.js"]["/how-lending-works"].js],
     [p.plan, "Astro + React", islands.weight.Astro["/plan"].js, "Next.js", islands.weight["Next.js"]["/plan"].js],
     [p.list, name("5-tanstack-start-fullstack"), start[0], "Next.js", start[1]],
+    [p.chat, name("6-ai-chat"), chat.kb.own.brotli, "useChat", chat.kb.sdk.brotli],
   ];
   const most = Math.max(...twice.map((t) => t[4]));
   const bar = (label: string, kb: number, ours: boolean) =>

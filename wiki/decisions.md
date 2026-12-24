@@ -136,3 +136,11 @@ Left to the project, and named under "Before a real launch" in both `AGENTS.md`:
 - **A conversation only grows, and is stored as `json`.** Measured: `jsonb` reorders keys, `json` keeps every byte. Providers charge more for a changed beginning, and current Claude models can refuse it.
 - **Limits reserve before a call and settle after it.** Measured on Postgres 17: 50 at once against a limit of 10 let 10 through. Settling without a fixed order of locks deadlocked, with one it did not.
 **Changes if** an engine covers all four, or the first proof of the plan fails.
+
+## D23. The agent engine saves every step, and we pay for it in queries
+
+2026-12-24. Measured on Postgres 17 next to the app: a saved step costs 17 ms and 63 short queries, a plain loop 0.1 ms and none (`bench/agent-steps`). A database 1 ms away makes it about 80 ms. We keep it, because a model call takes seconds.
+What it buys is on the start page of `7-ai-agents`, recorded by a test from both programs. The server dies while an approved tool places an order. The loop of the AI SDK orders again when the person retries. Ours orders once and says that it can't be sure.
+- **The chat window is ours too.** 18.8 KB instead of 66.7 KB with `useChat` and `react-markdown` (`bench/ai-chat`, both without React). The server already saves the parts of an answer for reloads, so the browser only reads that list.
+- **The page shows a recording, not a live run.** A public page that starts jobs would be work for anybody who holds down a key.
+**Changes if** steps get much shorter than a second, for example with small models on the same machine. Then several steps could share one save.

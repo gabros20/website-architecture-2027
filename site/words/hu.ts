@@ -4,18 +4,18 @@ import type { Words } from "./en.ts";
 export const hu: Words = {
   meta: {
     title: "Websablonok",
-    description: "Hét kiindulópont, egyetlen HTML-fájltól a full-stack alkalmazásig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.",
+    description: "Kilenc kiindulópont, egyetlen HTML-fájltól az AI-asszisztensig. Nézd meg a demókat, hogy melyik mennyit nyom, és vidd a legkisebbet, ami elég.",
   },
   skip: "Ugrás a tartalomhoz",
   brand: "Websablonok",
   nav: { label: "Az oldal részei", choose: "Választó", demos: "Demók", compare: "Összevetés" },
   theme: "Téma",
-  hero: "Hétféleképpen vághatsz bele egy weboldalba vagy alkalmazásba. Válaszd a legkisebbet, amelyik még elbírja a feladatot.",
-  stair: "A hét sablon",
+  hero: "Kilencféleképpen vághatsz bele egy weboldalba, egy alkalmazásba vagy egy AI-asszisztensbe. Válaszd a legkisebbet, amelyik még elbírja a feladatot.",
+  stair: "A kilenc sablon",
   choose: {
     title: "Neked melyik kell?",
     intro: "Kapcsold be, amire ma szükséged van. Ami talán jövőre jön elő, az ráér, mert mindegyik sablonról fel lehet lépni a következőre.",
-    noScript: "Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a hét demónál ott van, mire való.",
+    noScript: "Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a kilenc demónál ott van, mire való.",
     needs: {
       pages: "Néhány oldal",
       packages: "npm-csomagok vagy nehéz 3D",
@@ -23,6 +23,8 @@ export const hu: Words = {
       parts: "Alkalmazásszerű részek",
       login: "Bejelentkezés",
       data: "Saját adatbázis",
+      chat: "AI-chat",
+      agent: "AI, ami el is intézi",
     },
     why: [
       "Eddig semmi olyat nem kapcsoltál be, amihez egy fájlnál több kellene.",
@@ -31,6 +33,8 @@ export const hu: Words = {
       "Az oldalak statikusak maradnak, a React pedig csak azokhoz a részekhez töltődik be, amelyeknek tényleg kell.",
       "Minden a bejelentkezés mögött történik, az adatok pedig egy meglévő API-ból jönnek.",
       "Az oldalak, a fiókok és az adatbázis egy projektben vannak, úgyhogy egyetlen típushiba mindhármat megállítja. Ha a csapatod Next.js-ben dolgozik, abból is van változat.",
+      "A kérdésekre egy modell válaszol a feltöltött fájlokból, és azt is megmutatja, hol olvasta. Fiókok, mentett beszélgetések és költési keret is van benne.",
+      "Az asszisztens eszközöket használ, megkérdez, mielőtt bármi kimenne, és leállás után folytatja. Amit a chat tud, azt ez is tudja.",
     ],
     both: "Vidd mindkettőt. A weboldal megy a fő címedre, az alkalmazás pedig sajátot kap, például app.example.com. Így mindkettő olyan kicsi maradhat, amilyen csak lehet.",
     and: " és ",
@@ -88,6 +92,18 @@ export const hu: Words = {
       for: "ugyanaz kell, mint a TanStackes változatnál, de a csapatod a Next.js-t ismeri, vagy a tárhelyedet ahhoz szabták.",
       show: "Foglalj le egy gépet, aztán nézd meg, mit kapsz a több JavaScriptért.",
     },
+    "6-ai-chat": {
+      name: "AI-chat",
+      line: "Chat, amelyik olvassa a fájljaidat, és tartja a keretet.",
+      for: "bejelentkezett embereknek kell chat egy nyelvi modellel, például ügyfélszolgálat, korrepetitor vagy a dokumentumaidat ismerő asszisztens.",
+      show: "Húzd el a csúszkát, és nézd meg, mennyibe kerül egy hosszú beszélgetés. Aztán lépj be, és kérdezz. A modellt egy szkript játssza, úgyhogy ingyen van.",
+    },
+    "7-ai-agents": {
+      name: "AI-agentek",
+      line: "Asszisztens, amelyik el is intézi, de előbb megkérdez.",
+      for: "olyan asszisztens kell, amelyik utánanéz, ír, elküld, időzítve dolgozik vagy kódot módosít, egyedül vagy segítőkkel.",
+      show: "Húzd ki a szervert, miközben az asszisztens papírt rendel, és nézd meg, melyik program rendel kétszer.",
+    },
   },
   twice: {
     title: "Mit fizetsz a többért?",
@@ -98,6 +114,7 @@ export const hu: Words = {
       read: "Egy oldal olvasnivalóval",
       plan: "Egy oldal tervezővel",
       list: "Lista adatbázisból",
+      chat: "Chatablak, a React nélkül számolva",
     },
     note: "Ezek tömörített JavaScript-méretek, kivéve az első párt, ott a teljes oldalt mértük. A demók oldalain azt is megírjuk, miben jobb a másik.",
   },

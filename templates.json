@@ -292,8 +292,8 @@
       "id": "6-ai-chat",
       "stone": 6,
       "name": "AI chat",
-      "version": "0.1.0",
-      "status": "building",
+      "version": "1.0.0",
+      "status": "ready",
       "for": "A chat with a language model for signed-in people: saved conversations, several providers, and limits on what it may cost",
       "demo": [
         "src/features/demo",
@@ -327,8 +327,8 @@
       "id": "7-ai-agents",
       "stone": 7,
       "name": "AI agents",
-      "version": "0.1.0",
-      "status": "building",
+      "version": "1.0.0",
+      "status": "ready",
       "for": "An assistant that does things: it uses tools and other services, asks before it changes anything outside, and goes on after a crash",
       "demo": [
         "src/features/demo",

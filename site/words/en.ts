@@ -2,18 +2,18 @@
 export const en = {
   meta: {
     title: "Web templates",
-    description: "Seven ways to start, from a single HTML file to a full-stack app. Open each demo, see what it weighs, and take the smallest one that does the job.",
+    description: "Nine ways to start, from a single HTML file to an AI assistant. Open each demo, see what it weighs, and take the smallest one that does the job.",
   },
   skip: "Skip to the content",
   brand: "Web templates",
   nav: { label: "Page", choose: "Choose", demos: "Demos", compare: "Compare" },
   theme: "Theme",
-  hero: "Seven ways to start a website or an app. Take the smallest one that does the job.",
-  stair: "The seven templates",
+  hero: "Nine ways to start a website, an app or an AI assistant. Take the smallest one that does the job.",
+  stair: "The nine templates",
   choose: {
     title: "Which one do you need?",
     intro: "Switch on what you need today. Whatever you might need next year can wait, since every template has a way up to the next one.",
-    noScript: "This chooser needs JavaScript, so it stays quiet without it. Each of the seven demos below says what it's for.",
+    noScript: "This chooser needs JavaScript, so it stays quiet without it. Each of the nine demos below says what it's for.",
     needs: {
       pages: "A few pages",
       packages: "npm packages or heavy 3D",
@@ -21,6 +21,8 @@ export const en = {
       parts: "Parts that work like an app",
       login: "A login",
       data: "A database of its own",
+      chat: "A chat with an AI",
+      agent: "An AI that does things",
     },
     why: [
       "Nothing you've switched on needs more than one file.",
@@ -29,6 +31,8 @@ export const en = {
       "Your pages stay static, and React loads only for the parts that need it.",
       "Everything happens behind the login, and the data comes from an API you already have.",
       "Pages, accounts and the database live in one project, so a single type error stops all three. There's a second version for teams that work with Next.js.",
+      "People ask, a model answers from their own files and says where it read it. Accounts, saved conversations and spending limits are in there too.",
+      "The assistant uses tools, asks you before anything goes out, and carries on after a crash. Everything the chat can do is in it as well.",
     ],
     both: "Take both. The website goes on your main address and the app gets its own, such as app.example.com. That way each one stays as small as it can.",
     and: " and ",
@@ -87,6 +91,18 @@ export const en = {
       for: "the same job as the TanStack version, when your team knows Next.js or your host is made for it.",
       show: "Book a machine, then read what you get for the extra JavaScript.",
     },
+    "6-ai-chat": {
+      name: "AI chat",
+      line: "A chat that reads your files and keeps to your budget.",
+      for: "a chat with a language model for people who sign in, such as a help desk, a tutor or an assistant that knows your documents.",
+      show: "Drag a slider and watch what a long conversation costs. Then sign in and ask something. A script plays the model, so it's free.",
+    },
+    "7-ai-agents": {
+      name: "AI agents",
+      line: "An assistant that gets things done, and asks first.",
+      for: "an assistant that looks things up, writes, sends, works on a schedule or changes code, alone or with helpers.",
+      show: "Pull the plug on the server while the assistant is ordering paper, and see who orders twice.",
+    },
   },
   twice: {
     title: "What does more cost you?",
@@ -97,6 +113,7 @@ export const en = {
       read: "A page to read",
       plan: "A page with a planner",
       list: "A list from a database",
+      chat: "A chat window, React not counted",
     },
     note: "These are compressed JavaScript, except the first pair, which weighs the whole page. The demo pages also tell you where the other one wins.",
   },
