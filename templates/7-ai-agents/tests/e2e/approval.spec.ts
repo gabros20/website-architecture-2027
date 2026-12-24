@@ -55,6 +55,11 @@ test("words in between reach the answer that is being made", async ({ page, pers
   await open(page, "/chat");
   await signIn(page, person);
   await page.waitForLoadState("networkidle");
+  // A slow connection: what the person adds must not overtake the question.
+  await page.route("**/api/chat", async (route) => {
+    await new Promise((done) => setTimeout(done, 700));
+    await route.continue();
+  });
   await question(page).fill("Tell me something, slowly");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
@@ -73,6 +78,10 @@ test("words that the assistant hasn't read yet come back when somebody presses s
   await open(page, "/chat");
   await signIn(page, person);
   await page.waitForLoadState("networkidle");
+  await page.route("**/api/chat", async (route) => {
+    await new Promise((done) => setTimeout(done, 700));
+    await route.continue();
+  });
   await question(page).fill("Tell me something, slowly");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
@@ -81,4 +90,7 @@ test("words that the assistant hasn't read yet come back when somebody presses s
   await page.getByRole("button", { name: "Stop" }).click();
   await expect(question(page)).toHaveValue("Blue, please");
   await expect(page.getByText("You added: Blue, please")).toBeHidden();
+  // They are in the box and nowhere else.
+  await expect(page.getByText("You stopped this answer.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "You asked" })).toHaveCount(1);
 });

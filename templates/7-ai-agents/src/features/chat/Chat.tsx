@@ -40,7 +40,7 @@ interface ChatProps {
 export function Chat({ id, saved, opinions, models, model, voice: hears, speech, onEnd }: ChatProps) {
   const words = useWords();
   const t = words.chat;
-  const { turns, failed, send, goOn, busy } = useAnswer(id, saved, onEnd);
+  const { turns, failed, send, begun, goOn, busy } = useAnswer(id, saved, onEnd);
   const { uploads, set, busy: reading, ...files } = useUploads();
   const [chosen, setChosen] = useState(model ?? models[0]!.id);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -51,6 +51,8 @@ export function Chat({ id, saved, opinions, models, model, voice: hears, speech,
     box.current?.focus();
   });
   const [added, setAdded] = useState<{ run: string; text: string }[]>([]);
+  /** How often stop was pressed. Words that were on their way by then are not sent. */
+  const stops = useRef(0);
   const now = turns.at(-1);
   /** Said in between. The assistant reads it before its next step, and until then only this page knows it. */
   const unread = added.filter(
@@ -86,7 +88,11 @@ export function Chat({ id, saved, opinions, models, model, voice: hears, speech,
     if (busy && !attached.length) {
       const more = { run: now!.id, text: question };
       setAdded((all) => [...all, more]);
-      if (await sayMore({ data: more }).catch(() => false)) return;
+      // Nothing can be added to a question that is still on its way.
+      const before = stops.current;
+      await begun.current;
+      if (stops.current !== before || (await sayMore({ data: more }).catch(() => false))) return;
+      if (stops.current !== before) return;
       setAdded((all) => all.filter((one) => one !== more));
     }
     set([]);
@@ -96,10 +102,11 @@ export function Chat({ id, saved, opinions, models, model, voice: hears, speech,
     set(attached);
   }
   function stop() {
+    stops.current++;
     // Nobody reads these any more, so the person gets them back.
     setText((typed) => [...unread.map((one) => one.text), typed].filter(Boolean).join("\n"));
     setAdded([]);
-    void stopAnswer({ data: now!.id });
+    void begun.current.then(() => stopAnswer({ data: now!.id }));
   }
   /** Enter sends, except on a phone, where it is the only way to a new line. Not while an input method, such as for Japanese, is choosing a word. */
   function keys(event: KeyboardEvent) {

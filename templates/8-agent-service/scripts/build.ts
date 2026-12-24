@@ -49,16 +49,20 @@ if (sent > 10_000) {
 }
 const code = made.outputs.filter((o) => o.path.endsWith(".js"));
 const kb = (bytes: number) => Math.round(bytes / 1000);
-// What the first file imports loads with it, wherever the build has put it.
+// What loads before the first request: the first file, the server that it starts, and everything those two import.
 const reader = new Bun.Transpiler({ loader: "js" });
-const start = new Set([code[0]!.path]);
+const first = join(out, "main.js");
+const start = new Set([first]);
 for (const path of start)
   for (const { kind, path: next } of reader.scanImports(await Bun.file(path).text()))
-    if (kind === "import-statement" && next.startsWith(".")) start.add(join(out, next));
+    if (next.startsWith(".") && (kind === "import-statement" || path === first)) start.add(join(out, next));
 const size = code.filter((o) => start.has(o.path)).reduce((sum, o) => sum + o.size, 0);
 // Models and readers load when a task needs them. An import in the wrong place would bring them all to the start.
-if (size > 200_000) {
-  console.error(`✖ The start weighs ${kb(size)} KB, the limit is 200. Import big packages where they are used`);
+const LIMIT = 1_400_000;
+if (size > LIMIT || start.size < 3) {
+  console.error(
+    `✖ The start weighs ${kb(size)} KB, the limit is ${kb(LIMIT)}. Import big packages where they are used`,
+  );
   process.exit(1);
 }
 console.log(

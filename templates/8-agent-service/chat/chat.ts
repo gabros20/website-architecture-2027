@@ -80,6 +80,8 @@ function build() {
   let kept = readKept();
   let heard = 0;
   let busy = false;
+  /** The service has the newest question, or has refused it. Before that nothing can be stopped or deleted. */
+  let begun: Promise<unknown> = Promise.resolve();
   const answers = new Map<string, { parts: Part[]; place: HTMLElement }>();
 
   function keep(to: Kept | undefined) {
@@ -152,23 +154,29 @@ function build() {
   async function ask(text: string) {
     const id = crypto.randomUUID();
     const now: Kept = kept ?? { id, said: [] };
+    kept = now;
+    again.hidden = false;
     now.said.push([id, text]);
     show(id, text);
     work(true);
     try {
-      if (now.id === id) await client.start("", text, { id });
-      else await client.tell(now.id, text, id);
-      keep(now);
+      const sent = now.id === id ? client.start("", text, { id }) : client.tell(now.id, text, id);
+      begun = sent.catch(() => {});
+      await sent;
     } catch (error) {
+      // For whoever builds the site. The visitor only reads that nobody answers.
+      console.warn(error);
+      if (kept !== now) return;
       work(false);
       now.said.pop();
       if (error instanceof Refusal && error.status === 404) forget();
       else draw(id, say.away);
-      // For whoever builds the site. The visitor only reads that nobody answers.
-      console.warn(error);
+      if (!now.said.length) keep(undefined);
       words.value ||= text;
       return;
     }
+    if (kept !== now) return;
+    keep(now);
     await listen(now, id);
   }
 
@@ -183,7 +191,8 @@ function build() {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     if (busy) {
-      if (kept) void client.stop(kept.id).catch(() => {});
+      const now = kept;
+      if (now) void begun.then(() => client.stop(now.id)).catch(() => {});
       return;
     }
     const text = words.value.trim();
@@ -202,7 +211,7 @@ function build() {
     const old = kept;
     forget();
     words.focus();
-    if (old) void client.remove(old.id).catch(() => {});
+    if (old) void begun.then(() => client.remove(old.id)).catch(() => {});
   });
 
   /** Somebody else may sit here by now, signed in as another person. Nothing is seen before the service knows them. */

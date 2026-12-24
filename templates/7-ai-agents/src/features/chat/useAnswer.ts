@@ -22,6 +22,8 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
   const [open] = useState(() => saved.findLast((turn) => isBusy(turn))?.id);
   const [failed, setFailed] = useState<string | null>(null);
   const reading = useRef<AbortController | null>(null);
+  /** The server has the newest question, or has refused it. */
+  const begun = useRef<Promise<unknown>>(Promise.resolve());
 
   /** Reads one answer to its end. When the connection breaks it starts again from the beginning of the answer. */
   const read = useCallback(async (id: string, first: () => Promise<Response>) => {
@@ -90,17 +92,17 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
       ...all.map(over),
       { id, question: text, files: files.map((f) => f.name), parts: [], status: "working" },
     ]);
-    const code = await read(id, () =>
-      fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, threadId, text, model, zone, files: files.map((f) => f.id) }),
-      }),
-    );
+    const first = fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, threadId, text, model, zone, files: files.map((f) => f.id) }),
+    });
+    begun.current = first.catch(() => {});
+    const code = await read(id, () => first);
     setFailed(code);
     onEnd();
     return !code;
   };
 
-  return { turns, failed, send, goOn, busy: isBusy(turns.at(-1)) };
+  return { turns, failed, send, begun, goOn, busy: isBusy(turns.at(-1)) };
 }

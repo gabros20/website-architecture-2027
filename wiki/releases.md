@@ -20,6 +20,14 @@ updated: 2026-12-24
 | 2 MB, eleven other kinds made to hurt | up to more than 20 s | 0.3 s at most | 78 ms at most |
 | Twelve real pages, 32 KB to 1.8 MB | 39 to 1,333 ms | 8 to 95 ms | the same or less |
 
+Three more, found because one browser test failed once in ten minutes of tests. Each has a test with a slow connection now:
+
+- Words that somebody added right after their question overtook it. They came back into the box without a message (7).
+- Stop, pressed before the question had arrived, stopped nothing (6, 7 and the chat window of 8).
+- Added words that came back after a stop were sent as a new question as well (7).
+
+The build of 8 checks the weight of its start again. It had looked at the wrong file and said 108 KB, the truth is 1.3 MB, of which 105 KB are ours. It still starts in 60 ms.
+
 Old pages in another character set than UTF-8 are read right now. 22 packages fewer in each template: 353, 401 and 181, and with them a version of `domutils` with a known hole.
 
 ## 2026-12-24, an agent on a website that already exists

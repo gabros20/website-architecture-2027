@@ -94,6 +94,18 @@ test("stop ends the answer and keeps what is there", async ({ page, person }) =>
   await expect(question(page)).toBeEnabled();
 });
 
+test("stop works before the question has arrived", async ({ page, person }) => {
+  await enter(page, person);
+  await page.route("**/api/chat", async (route) => {
+    await new Promise((sent) => setTimeout(sent, 700));
+    await route.continue();
+  });
+  await ask(page, "Tell me something, slowly");
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByText("You stopped this answer.")).toBeVisible();
+  await expect(page.getByText("counts against your limits")).toHaveCount(0);
+});
+
 test("somebody else sees nothing of a conversation and can't write into it", async ({ page, person, stranger }) => {
   test.slow(); // a long way through many pages
   await enter(page, person);

@@ -1,4 +1,3 @@
-import { htmlToText } from "./html.ts";
 import { outside, Refused } from "./outside.server.ts";
 
 export interface Page {
@@ -42,7 +41,8 @@ export function decode(bytes: Uint8Array, type: string) {
 }
 
 /** A page that is there already. */
-export const readHtml = async (html: string, url: string): Promise<Page> => ({
-  url,
-  ...(await htmlToText(html, url, LONGEST)),
-});
+export async function readHtml(html: string, url: string): Promise<Page> {
+  // Most servers never read a page, so the reader loads with the first one.
+  const { htmlToText } = await import("./html.ts");
+  return { url, ...(await htmlToText(html, url, LONGEST)) };
+}

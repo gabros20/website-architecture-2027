@@ -27,11 +27,13 @@ const headers = {
 };
 /** Another cookie, or none: what a sign-out leaves behind. */
 let isSomebodyElse = false;
+/** A slow connection: a new question takes so many milliseconds. */
+let slow = 0;
 /** Forwards /api/* like Vercel and Caddy do for the static templates. */
 const site = Bun.serve({
   port: 0,
   idleTimeout: 30,
-  fetch(request) {
+  async fetch(request) {
     const { pathname, search } = new URL(request.url);
     if (!pathname.startsWith("/api/")) {
       const text = pages[pathname];
@@ -40,6 +42,7 @@ const site = Bun.serve({
     const passed = new Headers(request.headers);
     passed.set("Host", new URL(service).host);
     if (isSomebodyElse) passed.delete("Cookie");
+    if (request.method === "POST" && pathname.endsWith("/tasks")) await Bun.sleep(slow);
     return fetch(service + pathname + search, {
       method: request.method,
       headers: passed,
@@ -182,3 +185,26 @@ test("every control has a name, the page stays as wide as the phone, and nothing
   expect(await js(`${inside("textarea")}[0].labels.length`)).toBe(1);
   expect(logs).toEqual([]);
 });
+
+test("stop and delete count for a question that is still on its way", async () => {
+  slow = 400;
+  await openChat("/");
+  const send = (text: string) =>
+    js(`(() => { ${inside("textarea")}[0].value = "${text}"; ${inside("form")}[0].requestSubmit(); })()`);
+  const press = (selector: string) => js(`${inside(selector)}[0].click()`);
+  await send("Tell me something, slowly");
+  await Bun.sleep(50);
+  await press(".main");
+  await until(`${inside(".answer")}[0].textContent.includes("Stopped")`);
+
+  await press(".quiet");
+  await send("Tell me something, slowly");
+  await Bun.sleep(50);
+  await press(".quiet");
+  await Bun.sleep(1000);
+  expect(await texts(".log *")).toEqual([]);
+  expect(await js("sessionStorage.getItem('ai-chat')")).toBe(null);
+  const left = await js<{ tasks: unknown[] }>("fetch('/api/ai/v1/tasks').then((r) => r.json())");
+  expect(left.tasks).toEqual([]);
+  slow = 0;
+}, 30_000);

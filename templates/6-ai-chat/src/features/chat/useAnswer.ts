@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readEvents } from "../../lib/sse.ts";
+import { stopAnswer } from "./functions.ts";
 import { addPart, type Part } from "./part.ts";
 import type { Turn } from "./view.ts";
 
@@ -16,6 +17,8 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
   const [open] = useState(() => saved.findLast((turn) => turn.status === "working")?.id);
   const [failed, setFailed] = useState<string | null>(null);
   const reading = useRef<AbortController | null>(null);
+  /** The server has the newest question, or has refused it. */
+  const begun = useRef<Promise<unknown>>(Promise.resolve());
 
   /** Reads one answer to its end. When the connection breaks it starts again from the beginning of the answer. */
   const read = useCallback(async (id: string, first: () => Promise<Response>) => {
@@ -70,17 +73,24 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     setFailed(null);
     setTurns((all) => [...all, { id, question: text, files: files.map((f) => f.name), parts: [], status: "working" }]);
-    const code = await read(id, () =>
-      fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, threadId, text, model, zone, files: files.map((f) => f.id) }),
-      }),
-    );
+    const first = fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, threadId, text, model, zone, files: files.map((f) => f.id) }),
+    });
+    begun.current = first.catch(() => {});
+    const code = await read(id, () => first);
     setFailed(code);
     onEnd();
     return !code;
   };
 
-  return { turns, failed, send, busy: turns.at(-1)?.status === "working" };
+  /** Nothing can be stopped that is still on its way. */
+  const stop = async () => {
+    const { id } = turns.at(-1)!;
+    await begun.current;
+    await stopAnswer({ data: id });
+  };
+
+  return { turns, failed, send, stop, busy: turns.at(-1)?.status === "working" };
 }

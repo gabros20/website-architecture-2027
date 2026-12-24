@@ -8,7 +8,6 @@ import { ReadAloud } from "../voice/ReadAloud.tsx";
 import { useVoice } from "../voice/useVoice.ts";
 import { Voice } from "../voice/Voice.tsx";
 import { Feedback } from "../feedback/Feedback.tsx";
-import { stopAnswer } from "./functions.ts";
 import { Copy, Markdown, Quoted, SourceLink } from "./Markdown.tsx";
 import type { Part } from "./part.ts";
 import { quoted, type Source } from "./sources.ts";
@@ -36,7 +35,7 @@ interface ChatProps {
 export function Chat({ id, saved, opinions, models, model, voice: hears, speech, onEnd }: ChatProps) {
   const words = useWords();
   const t = words.chat;
-  const { turns, failed, send, busy } = useAnswer(id, saved, onEnd);
+  const { turns, failed, send, stop, busy } = useAnswer(id, saved, onEnd);
   const { uploads, set, busy: reading, ...files } = useUploads();
   const [chosen, setChosen] = useState(model ?? models[0]!.id);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -156,7 +155,7 @@ export function Chat({ id, saved, opinions, models, model, voice: hears, speech,
             <span className="small muted">{models.find((m) => m.id === chosen)?.name}</span>
           )}
           {busy ? (
-            <button type="button" className="button" onClick={() => void stopAnswer({ data: turns.at(-1)!.id })}>
+            <button type="button" className="button" onClick={() => void stop()}>
               {t.stop}
             </button>
           ) : (
