@@ -79,6 +79,26 @@ For something every morning, a line in cron is enough. The date is part of the t
 0 7 * * *  cd /srv/agents && date +"Look for news about paper. Today is \%F" | bun run swarm researcher --name news
 ```
 
+## A chat on your website
+
+Set `SITE_URL=https://your-site.example`, let your site forward `/api/*` to this service (`config.hosting.api` in the static templates), and add a button:
+
+```html
+<button type="button" data-chat data-away="Nobody answers right now">Ask us</button>
+<script>
+  document.querySelector("[data-chat]").onclick = ({ currentTarget: button }) =>
+    import("/api/ai/chat.js").then((chat) => chat.open(), () => (button.textContent = button.dataset.away));
+</script>
+```
+
+Visitors ask the agent `guide`, which reads your pages when it is asked, so there is nothing to teach or to keep up to date. Its words are in `agents/guide/agent.md`. The window weighs 5 KB, loads with the first click and takes the colours of your site. All visitors together may spend `SITE_DOLLARS` a day, two unless you say otherwise.
+
+**In an app with its own login,** copy `src/front.ts` into a route and say who is signed in. The full-stack templates have a recipe for it, `agents`:
+
+```ts
+export const POST = front({ service: AGENT_URL, key: AGENT_KEY, agent: "guide", who: async () => (await getUser())?.id });
+```
+
 ## A client in four lines
 
 ```ts

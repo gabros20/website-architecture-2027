@@ -1,0 +1,79 @@
+import { createHmac } from "node:crypto";
+import { join } from "node:path";
+import { and, eq, lt, notExists, sql } from "drizzle-orm";
+import { handle, type Parts } from "../../app.ts";
+import { front } from "../../front.ts";
+import { user } from "../account/tables.server.ts";
+import { setKey } from "../callers/store.server.ts";
+import { callers } from "../callers/tables.server.ts";
+import { threads } from "../chat/tables.server.ts";
+import type { Db } from "../../server/db.server.ts";
+
+const NAME = "visitors";
+/** After so many days without a word a visitor and everything they asked are deleted. */
+const DAYS = 30;
+
+interface Site {
+  url: string;
+  agent: string;
+  /** For all visitors, in a day. One of them can use up a quarter of it. */
+  dollars: number;
+  /** The first key of the service. */
+  secret: string;
+}
+
+/** Opens the door for the visitors of one site. Every copy of the service makes the same key, so none of them locks out
+ * the others, and nobody has to write it down. */
+export async function openFor({ url, agent, dollars, secret }: Site, parts: Parts) {
+  const found = parts.agents.get(agent);
+  if (!found) throw new Error(`SITE_AGENT: there is no agent "${agent}"`);
+  const key = createHmac("sha256", secret).update(NAME).digest("hex");
+  await setKey(await parts.db(), NAME, key, ["read", "work", "for"], dollars);
+  return front({
+    service: (request) => (new URL(request.url).pathname === "/chat.js" ? chatFile() : handle(parts, request)),
+    key,
+    agent,
+    site: new URL(url).origin,
+    dollars: found.dollars,
+    day: dollars / 4,
+  });
+}
+
+export const forgetVisitors = async (db: Db, days = DAYS) => {
+  const old = sql`now() - interval '1 day' * ${days}`;
+  const active = db
+    .select({ id: threads.id })
+    .from(threads)
+    .where(and(eq(threads.userId, user.id), sql`${threads.updatedAt} >= ${old}`));
+  const gone = await db
+    .delete(user)
+    .where(and(eq(user.caller, NAME), lt(user.createdAt, old), notExists(active)))
+    .returning({ id: user.id });
+  return gone.length;
+};
+
+/** When the door is closed again, its key opens nothing. */
+export const closeDoor = (db: Db) => db.update(callers).set({ hash: null }).where(eq(callers.name, NAME));
+
+let made: Promise<string> | undefined;
+/** The chat window as one file. The build has made it, and in development it is made with the first look. */
+export async function chatFile() {
+  const built = Bun.file(join(import.meta.dirname, "chat.js"));
+  made ??= (await built.exists()) ? built.text() : makeChat();
+  return new Response(await made, {
+    headers: {
+      "Content-Type": "text/javascript; charset=utf-8",
+      "Cache-Control": "public, max-age=600",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
+async function makeChat() {
+  const { outputs } = await Bun.build({
+    entrypoints: [join(import.meta.dirname, "../../../chat/chat.ts")],
+    target: "browser",
+    minify: true,
+  });
+  return outputs[0]!.text();
+}

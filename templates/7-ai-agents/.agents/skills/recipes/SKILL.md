@@ -1,6 +1,6 @@
 ---
 name: recipes
-description: Tested building blocks for what most products need next. Teams and roles, a staff area, notices and live pages, webhooks and payments, background jobs, long lists with search and export, limits and credits, a public API with keys, uploads, and answers from an AI model. Read the matching file before you build one of these here.
+description: Tested building blocks for what most products need next. Teams and roles, a staff area, notices and live pages, webhooks and payments, background jobs, long lists with search and export, limits and credits, a public API with keys, uploads, answers from an AI model, and agents that work beside the app. Read the matching file before you build one of these here.
 ---
 
 # Recipes
@@ -19,6 +19,7 @@ The template has none of this built in, because no two products need the same. E
 | Programs or a phone app that use your data | [public-api.md](references/public-api.md) |
 | Files from visitors | [uploads.md](references/uploads.md) |
 | Text from an AI model | [ai.md](references/ai.md) |
+| A chat, or agents that work beside the app | [agents.md](references/agents.md) |
 
 ## How
 

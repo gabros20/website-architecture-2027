@@ -11,6 +11,10 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `src/app.ts` | The nine addresses with the right each one needs. It takes a `Request` and gives a `Response`, nothing more |
 | `src/main.ts` | The server around it: settings, start, stop |
 | `src/client.ts` | The client, without dependencies. `src/cli.ts` is the terminal, built on it |
+| `src/front.ts` | The door for browsers: who is asking, which agent, how much money. No imports, because apps copy it. The recipe `agents` of the full-stack templates has the same file, and a check of the collection compares them |
+| `src/features/visitors/` | Opens the door when `SITE_URL` is set, and forgets visitors after 30 quiet days |
+| `chat/` | The window on a website, one file for the browser. `words.ts` has its languages, `markdown.ts` turns answers into elements |
+| `src/features/web/site.server.ts` | `read_site`: the pages of `SITE_URL` and of nobody else |
 | `src/features/tasks/` | What a caller sees: tasks, events, messages, answers. `task.ts` has every type that leaves the server |
 | `src/features/team/` | `ask_agent`: helpers are tasks with a `parent`. `comeBack` brings their results, whoever finished them |
 | `watch/` | A page with every task. `serve.ts` runs on your own machine and adds the key, `page.ts` is a client like the terminal. Its colours come from `DESIGN.md` |
@@ -26,6 +30,7 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `src/server/models.server.ts` | The models with their prices |
 | `Dockerfile`, `vercel.json` | The container, and how Vercel runs it twice: a function that answers with `AT_ONCE=0`, a daemon that works |
 | `deploy/` | The proxy, the runner for sandboxes and `compose.yml` with two copies. New settings go into `compose.yml` too |
+| `tests/visitors.test.ts` | A website, the built service and a visitor in a real browser |
 | `tests/whole.test.ts` | The built server as a process of its own, killed in the middle of a task |
 
 ## Commands
@@ -79,4 +84,5 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 10. Files that touch the database or a secret end in `.server.ts`. Import `z` from `lib/zod.ts`.
 11. Write the test first and see it fail. Unit tests run on `openPglite("memory")` and never call a real provider.
 12. Migrations add first and remove a release later. Never edit one that was released.
-13. A new address needs a reason that two clients have. Nine can still be read in one minute.
+13. **What a visitor sends is an id and a text.** The agent, the money and the person come from `front()`, never from the browser. An agent that visitors reach has only tools with `risk: "read"` that show what everybody may see.
+14. A new address needs a reason that two clients have. Nine can still be read in one minute.

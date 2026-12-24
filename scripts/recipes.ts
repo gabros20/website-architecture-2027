@@ -11,7 +11,7 @@ if (!process.argv[2] || !(await Bun.file(join(project, 'src/server/schema.ts')).
   process.exit(1);
 }
 const folder = join(root, 'shared/fullstack/recipes/references');
-const block = /^```ts title="([^"]+)"\n([^]*?)^```$/gm;
+const block = /^```tsx? title="([^"]+)"\n([^]*?)^```$/gm;
 const code = new Map<string, string>();
 
 for (const name of readdirSync(folder)) {

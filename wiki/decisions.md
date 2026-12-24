@@ -147,7 +147,7 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 
 ## D24. AI comes to an existing project through a door, not as packages
 
-2026-12-24. Designed, not built. The whole plan with what we rejected: [AI in a project that already exists](../docs/ai-in-existing-projects.md).
+2026-12-24. **Replaced by D26** on the same day, before it was built. The page has the new plan, and what became of this one with what we rejected: [AI in a project that already exists](../docs/ai-in-existing-projects.md).
 - **The AI templates stay full-stack projects.** Their server gets plain HTTP addresses for everything a screen needs, so it can also run headless behind a website.
 - **Beside or inside.** A site without a server forwards `/ai/*` to the AI server, under one address and without CORS. A TanStack full-stack project gets the code itself.
 - **Inside is a computed difference, not a copy.** Measured: the chat merged into the full-stack demo adds 127 files and conflicts in 7, at 10 places.
@@ -165,3 +165,14 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 - **The engine is the one of `7-ai-agents`,** kept once in `shared/`. Measured without the web app: 66 ms to start and 51 MB, against 149 ms and 105 MB.
 
 **Changes if** eve runs on Bun with only Postgres and puts money aside before a call, or the AI SDK's HarnessAgent becomes stable without a sandbox.
+
+## D26. AI comes to an existing project through a door, not through a merge
+
+2026-12-24. Built and tried with a static site, TanStack Start and Next.js: [AI in a project that already exists](../docs/ai-in-existing-projects.md).
+
+- **The agent service runs beside the project.** One file without dependencies stands between it and the browser: it holds the key, says who is asking, and fixes the agent and the money.
+- **A static site forwards `/api/*` and adds a button.** A visitor is a random number in a cookie. An app mounts the same file in a route and passes on its own login.
+- **The agent reads the site when it is asked,** from `llms.txt` or the sitemap. No crawler and no index, so nothing is ever out of date.
+- **One window for all of them,** 5 KB without a framework, from the same address, loaded with the first click.
+
+**Changes if** a site has so many pages that their list no longer fits into a request, or visitors have to find their conversations again on another device.

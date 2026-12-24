@@ -47,6 +47,9 @@ services:
       MODEL_WINDOW: ${MODEL_WINDOW:-}
       SANDBOX: ${SANDBOX:-}
       SANDBOX_KEY: ${SANDBOX_KEY:-}
+      SITE_URL: ${SITE_URL:-}
+      SITE_AGENT: ${SITE_AGENT:-guide}
+      SITE_DOLLARS: ${SITE_DOLLARS:-2}
       SEARCH_KEY: ${SEARCH_KEY:-}
       SEARCH_URL: ${SEARCH_URL:-}
       INSIDE_HOSTS: ${INSIDE_HOSTS:-}

@@ -26,6 +26,7 @@ export function rehearsed({ prompt, tools = [] }: LanguageModelV4CallOptions): L
   const others = [...words.matchAll(/\bask ([\w-]+):\s*(.+?)(?=\s*\bask [\w-]+:|$)/gi)];
   if (others.length && has("ask_agent"))
     return { use: others.map(([, to, task]) => ({ name: "ask_agent", input: { to: to!.toLowerCase(), task } })) };
+  if (has("read_site")) return { use: [{ name: "read_site", input: { page: /\bpage:\s*(\S+)/i.exec(words)?.[1] } }] };
   const url = /https?:\/\/[^\s"<>]+[^\s"<>.,)]/.exec(words)?.[0];
   if (url && has("open_page")) return { use: [{ name: "open_page", input: { url } }] };
   const note = /note:?\s+(.+)/i.exec(words)?.[1];

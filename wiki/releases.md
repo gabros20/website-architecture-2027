@@ -7,6 +7,34 @@ updated: 2026-12-24
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-24, an agent on a website that already exists
+
+`8-agent-service` **1.1.0**, `5-tanstack-start-fullstack` **1.7.0**, `5-nextjs-fullstack` **1.2.0**, `6-ai-chat` **1.1.0**, `7-ai-agents` **1.1.0**
+
+One small file stands between the browser and the agent service. A static site gets a chat with one setting and a button, an app with its own login gets it with a recipe. Why this way and not by merging the chat template into the project: D26 and [AI in a project that already exists](../docs/ai-in-existing-projects.md).
+
+| What it does | Proof |
+| --- | --- |
+| A visitor asks from a page with a strict security policy, and the agent answers from the pages of that site | test in a real browser with the built service |
+| The browser chooses neither the agent nor the money, and other sites get nothing | unit tests of the door |
+| The agent reads no other site, also when a page forwards | unit test |
+| The next person at the same computer sees nothing of the conversation before | test in a real browser |
+| Visitors who said nothing for a month are deleted with everything they asked | unit test |
+| The recipe `agents` works in TanStack Start and Next.js: the person who is signed in gets an answer, somebody else 404, nobody 401 | two fresh projects, built, in Chrome on a desktop and a phone |
+| A project made with `--english` has no Hungarian in it, also when the template has no example to leave out | test for every template |
+
+### Numbers
+
+| Template | Lines you own | Words for agents | Packages |
+| --- | --- | --- | --- |
+| `8-agent-service` | 6,880 | 1,394 | 203 |
+| `6-ai-chat` | 8,317 | 3,476 | 375 |
+| `7-ai-agents` | 18,002 | 6,563 | 423 |
+
+The door and the window added 782 lines and no package. The window is 5.4 KB compressed, and the build fails above 10 KB. The full-stack templates only got the recipe.
+
+**Not tested yet:** a real model that visitors try to lead away from the site, and an answer that streams through a rewrite between two Vercel projects.
+
 ## 2026-12-24, agents without a web app
 
 `8-agent-service` **1.0.0** (new)

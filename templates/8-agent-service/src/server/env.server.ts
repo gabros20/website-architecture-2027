@@ -12,6 +12,11 @@ const Env = z.object({
   /** So many tasks one server works on at a time. They mostly wait for models. With 0 it only answers, and others work. */
   AT_ONCE: z.prefault(z.coerce.number().check(z.multipleOf(1), z.gte(0)), 20),
   AGENTS: z.prefault(z.string(), "agents"),
+  /** A website whose visitors may ask one agent, see src/front.ts. Without it nobody gets in without a key. */
+  SITE_URL: z.optional(z.url()),
+  SITE_AGENT: z.prefault(z.string(), "guide"),
+  /** All visitors together, in a day. */
+  SITE_DOLLARS: z.prefault(z.coerce.number().check(z.gt(0)), 2),
   ANTHROPIC_KEY: z.optional(z.string()),
   OPENAI_KEY: z.optional(z.string()),
   OPENROUTER_KEY: z.optional(z.string()),
@@ -54,5 +59,8 @@ export function env() {
   if (!MODEL_URL !== !MODEL_NAME) throw new Error("MODEL_URL and MODEL_NAME go together");
   if (SANDBOX && SANDBOX !== "vercel" && !SANDBOX_KEY) throw new Error("SANDBOX needs its SANDBOX_KEY");
   cached = result.data;
+  // The site is ours, so it may stand in our own network, or run on this machine while you build it.
+  if (cached.SITE_URL)
+    cached.INSIDE_HOSTS = [cached.INSIDE_HOSTS, new URL(cached.SITE_URL).host].filter(Boolean).join();
   return cached;
 }

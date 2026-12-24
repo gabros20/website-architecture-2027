@@ -451,7 +451,7 @@ the total. Ask when one of them is missing.</code></pre>
     <ul class="points"><li><h3>A saját gépeden</h3><p>Hozza a saját adatbázisát, és egy szkript válaszol, úgyhogy a kipróbálásához nem kell se Docker, se fiók, se kulcs.</p></li>
 <li><h3>Több szerver</h3><p>Indítsd el még egyszer ugyanazt az image-et. A példányok a Postgresben találják meg a munkát, külön sort nem kell üzemeltetned.</p></li>
 <li><h3>Több agent</h3><p>Egy agent másokat is megkérhet. Ha viszont előre tudod a lépéseket, írj rá inkább egy rövid programot. Hármat készen kapsz, az egyik egy mondatból csinál olyan branchet, amelyen a saját tesztjeid már átmentek.</p></li>
-<li><h3>Weboldal köré</h3><p>Az oldalad a szerverén tartja a kulcsot, és továbbadja a kéréseket. Ha az emberek be is jelentkeznének, és viszont akarják látni a beszélgetéseiket, vidd az AI-agenteket.</p></li></ul>
+<li><h3>A weboldaladon</h3><p>Egy beállításban megadod az oldalad címét, és kiteszel egy gombot. A látogató kérdez, az agent pedig az oldalaidból válaszol. Ha az alkalmazásodba be kell jelentkezni, ugyanezt az ajtót használod, és te mondod meg, ki kérdez.</p></li></ul>
   </section>
 
   <section class="page part" id="safe">
@@ -460,6 +460,8 @@ the total. Ask when one of them is missing.</code></pre>
 <li><p>Egy agent nem hagyhatja jóvá a saját munkáját, mert a kulcsának nincs hozzá joga.</p><p class="small muted">Teszt: <span lang="en">a yes needs a right of its own, which the key of an agent doesn't have</span></p></li>
 <li><p>A keret akkor is tart, ha egyszerre indul el egy csomó feladat.</p><p class="small muted">Teszt: <span lang="en">a group has one budget, whoever starts its tasks and however many run at once</span></p></li>
 <li><p>Egy weboldal nem veheti rá az agentet, hogy elküldje a személyes adataidat. Előbb téged kell megkérdeznie.</p><p class="small muted">Teszt: <span lang="en">words of strangers and private data in one conversation: from then on nothing leaves without a yes</span></p></li>
+<li><p>A weboldalad látogatója nem választhat se agentet, se keretet.</p><p class="small muted">Teszt: <span lang="en">the browser chooses neither the agent nor the money, and no way leads past the list</span></p></li>
+<li><p>Más weboldalak nem használhatják az agentedet.</p><p class="small muted">Teszt: <span lang="en">another site gets nothing, also with an old browser that doesn't say where it comes from</span></p></li>
 <li><p>A modell kódja zárt dobozban fut, amelyben nincs semmilyen titok.</p><p class="small muted">Teszt: <span lang="en">the network is closed unless the model asks for it, and then the two of three rule holds</span></p></li>
 <li><p>Ha összeomlás után újraindítasz egy agentcsapatot, semmit sem csinál meg még egyszer.</p><p class="small muted">Teszt: <span lang="en">a swarm is killed, its server too, and started again it has done everything once</span></p></li></ul>
     <p class="notice" style="margin-top: var(--space-12)">Azt még nem mutattuk meg, mennyire jók a csapatok valódi modellel, mi történik száznál több feladattal egy folyamatban, és hogyan fut a Vercelen, ahol a daemonok még bétában vannak.</p>

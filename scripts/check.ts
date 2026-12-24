@@ -95,6 +95,12 @@ for (const [page, line] of claims) {
   for (const name of names) if (!tests.some((t) => t.includes(name))) errors.push(`templates/${page} names the test "${name}", which does not exist`);
 }
 
+// The door for browsers is written once, in the agent service. Full-stack projects get it with a recipe.
+{
+  const [ours, recipe] = await Promise.all(['templates/8-agent-service/src/front.ts', 'shared/fullstack/recipes/references/agents.md'].map((f) => Bun.file(join(root, f)).text()));
+  if (!recipe!.includes(`\n${ours}\`\`\``)) errors.push('shared/fullstack/recipes/references/agents.md: its front.ts differs from templates/8-agent-service/src/front.ts');
+}
+
 // The agent service has no pages: what is said about it is a page of the index.
 {
   const { service } = (await import(join(root, 'site/words/service.en.ts'))) as { service: { safe: { list: string[][] } } };

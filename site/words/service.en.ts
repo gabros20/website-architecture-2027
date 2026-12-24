@@ -80,7 +80,7 @@ export const service = {
       ["On your machine", "It brings its own database and answers from a script, so you need no Docker, no account and no key to try it."],
       ["More servers", "Start the same image again. The copies find their work in Postgres, and there's no queue to look after."],
       ["More agents", "One agent can ask others. When you already know the steps, write a short program instead. Three come along, and one of them turns a sentence into a branch that your own tests have passed."],
-      ["A website around it", "Your site keeps the key on its server and passes requests on. If people should sign in and find their conversations again, take AI agents."],
+      ["On your website", "Name your site in one setting and add a button. Visitors ask, and an agent answers from your pages. An app with its own login uses the same door and says who is signed in."],
     ],
   },
   safe: {
@@ -92,6 +92,8 @@ export const service = {
       ["An agent can't approve its own work, because its key isn't allowed to.", "a yes needs a right of its own, which the key of an agent doesn't have"],
       ["A budget holds, however many tasks start at the same moment.", "a group has one budget, whoever starts its tasks and however many run at once"],
       ["A web page can't talk an agent into sending your private data. It has to ask you first.", "words of strangers and private data in one conversation: from then on nothing leaves without a yes"],
+      ["A visitor of your website chooses neither the agent nor the money.", "the browser chooses neither the agent nor the money, and no way leads past the list"],
+      ["Other websites can't use your agent.", "another site gets nothing, also with an old browser that doesn't say where it comes from"],
       ["Code from a model runs in a closed box with no secrets in it.", "the network is closed unless the model asks for it, and then the two of three rule holds"],
       ["Start a team of agents again after a crash, and nothing is done a second time.", "a swarm is killed, its server too, and started again it has done everything once"],
     ],

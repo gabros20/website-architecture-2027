@@ -17,11 +17,11 @@ const LONGEST = 2_000_000;
 // It would ask other services about some sites, past our own checks.
 const never = () => Promise.reject(new Error("The reader may not call anybody"));
 
-/** Reads a page of the internet as text: the article, without menus and adverts. */
-export async function readPage(address: string, signal?: AbortSignal): Promise<Page> {
+/** Reads a page of the internet as text: the article, without menus and adverts. `only` keeps it on one site. */
+export async function readPage(address: string, signal?: AbortSignal, only?: string): Promise<Page> {
   const url = new URL(address);
   const accept = "text/html, text/plain, text/markdown, application/json;q=0.9, */*;q=0.1";
-  const answer = await outside(url, { headers: { accept }, hops: 5, most: LONGEST, signal });
+  const answer = await outside(url, { headers: { accept }, hops: 5, most: LONGEST, signal, only });
   if (!answer.ok) throw new Refused(`The page answered ${answer.status}`);
   const [, kind = "", sub = ""] = /^(\w+)\/([\w.+-]+)/.exec(answer.headers.get("content-type") ?? "") ?? [];
   if (/^(html|xhtml\+xml)$/.test(sub)) return readHtml(await answer.text(), url.href);

@@ -1,0 +1,163 @@
+/* The window takes the colours and the type of the site: the names are those of DESIGN.md, and the values behind the
+   commas are for a site that has other names. */
+:host {
+  --text: var(--color-text, #181715);
+  --muted: var(--color-text-muted, #5c5956);
+  --surface: var(--color-surface-raised, #fff);
+  --soft: var(--color-surface-sunken, #efede7);
+  --line: var(--color-border-strong, #85827c);
+  --accent: var(--color-accent, #33566b);
+  --on-accent: var(--color-on-accent, #fff);
+  --focus: var(--color-focus, #0053cb);
+}
+dialog {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(26rem, 100vw);
+  max-width: none;
+  height: min(40rem, 100vh);
+  height: min(40rem, 100dvh);
+  max-height: none;
+  margin: auto 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem 0 0 0;
+  background: var(--surface);
+  color: var(--text);
+  font: 1rem / 1.5 var(--font-text, system-ui, sans-serif);
+}
+dialog:not([open]) {
+  display: none;
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+header,
+form {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+header {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  border-bottom: 1px solid var(--soft);
+}
+h2,
+p,
+ul,
+ol,
+pre {
+  margin: 0;
+}
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+header p,
+.small {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+header p {
+  grid-column: 1 / -1;
+}
+.log {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.asked {
+  align-self: end;
+  max-width: 85%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--soft);
+  white-space: pre-wrap;
+}
+.answer {
+  display: grid;
+  gap: 0.75rem;
+}
+.answer p {
+  white-space: pre-line;
+}
+.answer ul,
+.answer ol {
+  padding-inline-start: 1.25em;
+}
+pre {
+  overflow-x: auto;
+  padding: 0.75rem;
+  background: var(--soft);
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 4.5rem;
+  resize: none;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: inherit;
+  /* Smaller than 16 px, and an iPhone zooms into the page. */
+  font: inherit;
+}
+textarea::placeholder {
+  color: var(--muted);
+}
+form > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+form {
+  border-top: 1px solid var(--soft);
+}
+button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+button.main {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+button.quiet {
+  padding-inline: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+[hidden] {
+  display: none !important;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}

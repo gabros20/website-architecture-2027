@@ -25,7 +25,7 @@
     "lint": "bun lint --no-script --max-warnings 0",
     "format": "bun fmt --no-script",
     "formatted": "bun fmt --no-script --check",
-    "unit": "bun test src teams watch --parallel --timeout 20000",
+    "unit": "bun test src teams watch chat --parallel --timeout 20000",
     "whole": "bun test tests --parallel --timeout 60000",
     "check": "bun scripts/ci.ts --check",
     "ci": "bun scripts/ci.ts",

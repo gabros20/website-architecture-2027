@@ -81,7 +81,7 @@ export const service: ServiceWords = {
       ["A saját gépeden", "Hozza a saját adatbázisát, és egy szkript válaszol, úgyhogy a kipróbálásához nem kell se Docker, se fiók, se kulcs."],
       ["Több szerver", "Indítsd el még egyszer ugyanazt az image-et. A példányok a Postgresben találják meg a munkát, külön sort nem kell üzemeltetned."],
       ["Több agent", "Egy agent másokat is megkérhet. Ha viszont előre tudod a lépéseket, írj rá inkább egy rövid programot. Hármat készen kapsz, az egyik egy mondatból csinál olyan branchet, amelyen a saját tesztjeid már átmentek."],
-      ["Weboldal köré", "Az oldalad a szerverén tartja a kulcsot, és továbbadja a kéréseket. Ha az emberek be is jelentkeznének, és viszont akarják látni a beszélgetéseiket, vidd az AI-agenteket."],
+      ["A weboldaladon", "Egy beállításban megadod az oldalad címét, és kiteszel egy gombot. A látogató kérdez, az agent pedig az oldalaidból válaszol. Ha az alkalmazásodba be kell jelentkezni, ugyanezt az ajtót használod, és te mondod meg, ki kérdez."],
     ],
   },
   safe: {
@@ -93,6 +93,8 @@ export const service: ServiceWords = {
       ["Egy agent nem hagyhatja jóvá a saját munkáját, mert a kulcsának nincs hozzá joga.", "a yes needs a right of its own, which the key of an agent doesn't have"],
       ["A keret akkor is tart, ha egyszerre indul el egy csomó feladat.", "a group has one budget, whoever starts its tasks and however many run at once"],
       ["Egy weboldal nem veheti rá az agentet, hogy elküldje a személyes adataidat. Előbb téged kell megkérdeznie.", "words of strangers and private data in one conversation: from then on nothing leaves without a yes"],
+      ["A weboldalad látogatója nem választhat se agentet, se keretet.", "the browser chooses neither the agent nor the money, and no way leads past the list"],
+      ["Más weboldalak nem használhatják az agentedet.", "another site gets nothing, also with an old browser that doesn't say where it comes from"],
       ["A modell kódja zárt dobozban fut, amelyben nincs semmilyen titok.", "the network is closed unless the model asks for it, and then the two of three rule holds"],
       ["Ha összeomlás után újraindítasz egy agentcsapatot, semmit sem csinál meg még egyszer.", "a swarm is killed, its server too, and started again it has done everything once"],
     ],

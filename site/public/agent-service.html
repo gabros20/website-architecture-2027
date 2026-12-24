@@ -451,7 +451,7 @@ the total. Ask when one of them is missing.</code></pre>
     <ul class="points"><li><h3>On your machine</h3><p>It brings its own database and answers from a script, so you need no Docker, no account and no key to try it.</p></li>
 <li><h3>More servers</h3><p>Start the same image again. The copies find their work in Postgres, and there's no queue to look after.</p></li>
 <li><h3>More agents</h3><p>One agent can ask others. When you already know the steps, write a short program instead. Three come along, and one of them turns a sentence into a branch that your own tests have passed.</p></li>
-<li><h3>A website around it</h3><p>Your site keeps the key on its server and passes requests on. If people should sign in and find their conversations again, take AI agents.</p></li></ul>
+<li><h3>On your website</h3><p>Name your site in one setting and add a button. Visitors ask, and an agent answers from your pages. An app with its own login uses the same door and says who is signed in.</p></li></ul>
   </section>
 
   <section class="page part" id="safe">
@@ -460,6 +460,8 @@ the total. Ask when one of them is missing.</code></pre>
 <li><p>An agent can't approve its own work, because its key isn't allowed to.</p><p class="small muted">Test: <span lang="en">a yes needs a right of its own, which the key of an agent doesn't have</span></p></li>
 <li><p>A budget holds, however many tasks start at the same moment.</p><p class="small muted">Test: <span lang="en">a group has one budget, whoever starts its tasks and however many run at once</span></p></li>
 <li><p>A web page can't talk an agent into sending your private data. It has to ask you first.</p><p class="small muted">Test: <span lang="en">words of strangers and private data in one conversation: from then on nothing leaves without a yes</span></p></li>
+<li><p>A visitor of your website chooses neither the agent nor the money.</p><p class="small muted">Test: <span lang="en">the browser chooses neither the agent nor the money, and no way leads past the list</span></p></li>
+<li><p>Other websites can't use your agent.</p><p class="small muted">Test: <span lang="en">another site gets nothing, also with an old browser that doesn't say where it comes from</span></p></li>
 <li><p>Code from a model runs in a closed box with no secrets in it.</p><p class="small muted">Test: <span lang="en">the network is closed unless the model asks for it, and then the two of three rule holds</span></p></li>
 <li><p>Start a team of agents again after a crash, and nothing is done a second time.</p><p class="small muted">Test: <span lang="en">a swarm is killed, its server too, and started again it has done everything once</span></p></li></ul>
     <p class="notice" style="margin-top: var(--space-12)">What we haven't shown yet is how good the teams are with a real model, more than a hundred tasks in one process, and a run on Vercel, whose daemons are still in beta.</p>

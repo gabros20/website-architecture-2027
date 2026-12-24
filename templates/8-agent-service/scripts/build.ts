@@ -36,6 +36,17 @@ const made = await Bun.build({
   external: ["@electric-sql/pglite"],
 });
 rmSync(entry);
+const chat = await Bun.build({
+  entrypoints: [join(root, "chat/chat.ts")],
+  outdir: out,
+  target: "browser",
+  minify: true,
+});
+const sent = Bun.gzipSync(await chat.outputs[0]!.arrayBuffer()).length;
+if (sent > 10_000) {
+  console.error(`✖ The chat window weighs ${sent} bytes compressed, the limit is 10,000`);
+  process.exit(1);
+}
 const code = made.outputs.filter((o) => o.path.endsWith(".js"));
 const kb = (bytes: number) => Math.round(bytes / 1000);
 // What the first file imports loads with it, wherever the build has put it.
@@ -50,4 +61,6 @@ if (size > 200_000) {
   console.error(`✖ The start weighs ${kb(size)} KB, the limit is 200. Import big packages where they are used`);
   process.exit(1);
 }
-console.log(`✔ .output: ${kb(size)} KB to start, ${kb(code.reduce((sum, o) => sum + o.size, 0))} KB in all`);
+console.log(
+  `✔ .output: ${kb(size)} KB to start, ${kb(code.reduce((sum, o) => sum + o.size, 0))} KB in all, ${(sent / 1000).toFixed(1)} KB for the chat window`,
+);

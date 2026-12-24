@@ -139,7 +139,7 @@ Files that decide how a project is checked are named at the top of the result. W
 | Terminal | `bun agent ask researcher "…"`. The question from the arguments or stdin, the result on stdout, the rest on stderr. Exit code 0 done, 1 failed, 3 waits for a person |
 | A page to watch | `bun run watch`: every task with its helpers, what they do and spend, and a yes or no to each question. A small program on your own machine serves it and adds the key, so the service has no pages and the browser no key |
 | Web app | Its server holds the key and passes requests on. `6-ai-chat`, `5-*` and `7-ai-agents` can all do it |
-| Static site | The site forwards to a server that holds the key. See [AI in a project that already exists](ai-in-existing-projects.md) |
+| A website or an app, for its visitors | `src/front.ts`, the door: it holds the key and says who is asking. In the service with `SITE_URL`, or in a route of the app. A chat window of 5 KB comes along. See [AI in a project that already exists](ai-in-existing-projects.md) |
 | Desktop, phone | The same client file, 0 dependencies. A key for each person |
 | Another agent | The tool `ask_agent` with the address and key of the other service |
 | Claude, ChatGPT, agents of others | MCP and A2A as translations of the same nine addresses. Built in `7-ai-agents`, they move over when somebody needs them |

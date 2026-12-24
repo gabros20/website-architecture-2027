@@ -16,9 +16,9 @@ if (!t || !dest) {
 }
 const wanted = args.includes('--blank') || args.includes('--english');
 const blank = wanted && !!t.demo;
-const english = blank && args.includes('--english') && !t.alone;
+const english = args.includes('--english') && !t.alone;
 if (args.includes('--english') && t.alone) console.warn(`! ${t.id} keeps its two languages: its content is written in both`);
-if (wanted && !blank) console.warn(`! ${t.id} has no example to leave out, so all of it comes along`);
+if (wanted && !blank && !english) console.warn(`! ${t.id} has no example to leave out, so all of it comes along`);
 const target = resolve(process.env.INIT_CWD ?? process.cwd(), dest);
 if (existsSync(target) && readdirSync(target).length) { console.error(`✖ ${target} is not empty`); process.exit(1); }
 
@@ -47,6 +47,8 @@ if (blank) {
     }
     await Bun.write(to, text);
   }
+}
+if (blank || english) {
   if (english) for (const f of new Bun.Glob('**/*').scanSync({ cwd: target, dot: true })) {
     if (/(^|\/)hu\/|(^|[/.])hu\.|(^|\/)languages?\.spec\.ts$/.test(f)) rmSync(join(target, f));
     // The sentence for visitors without JavaScript speaks both languages.
@@ -56,7 +58,7 @@ if (blank) {
   for (const f of new Bun.Glob('**/{*.{ts,tsx,astro,css,md},.env.example}').scanSync({ cwd: target, dot: true })) {
     const text = await Bun.file(join(target, f)).text();
     let rest = text;
-    for (const mark of english ? ['example', 'hungarian'] : ['example'])
+    for (const mark of [...(blank ? ['example'] : []), ...(english ? ['hungarian'] : [])])
       rest = rest
         .replace(new RegExp(`^.*\\b${mark}:start\\b.*\\n[^]*?^.*\\b${mark}:end\\b.*\\n`, 'gm'), '')
         .replace(new RegExp(`^.*(?:// ${mark}|/\\* ${mark} \\*/|<!-- ${mark} -->)\\n`, 'gm'), '');
@@ -64,6 +66,8 @@ if (blank) {
     if (rest !== text) rest = rest.replace(/\n{3,}/g, '\n\n').replace(/\n+$/, '\n').replace(/([[{])\n\s*([\]}])/g, '$1$2');
     if (rest !== text) await Bun.write(join(target, f), rest);
   }
+}
+if (blank) {
   // Our picture and our words must not stand for your project when somebody shares a link.
   for (const picture of ['share.png', 'share.hu.png'].map((f) => join(target, 'public', f)))
     if (existsSync(picture)) await Bun.write(picture, Bun.file(join(root, 'shared/blank/share.png')));

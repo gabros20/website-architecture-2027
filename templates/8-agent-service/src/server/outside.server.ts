@@ -35,6 +35,8 @@ export interface Wanted {
   signal?: AbortSignal | null | undefined;
   /** How many times it may lead somewhere else. Each new address is checked like the first. */
   hops?: number;
+  /** The only origin it may lead to, for pages of one site. */
+  only?: string;
   /** More bytes than this, unpacked, end it. */
   most?: number;
 }
@@ -45,10 +47,11 @@ export interface Wanted {
  * its usual port: http becomes https. The hosts in INSIDE_HOSTS are yours and may be anything. Nothing of ours goes along, no cookie and no key.
  */
 export async function outside(address: string | URL, wanted: Wanted = {}): Promise<Response> {
-  const { hops = 0, signal } = wanted;
+  const { hops = 0, only, signal } = wanted;
   const stop = AbortSignal.any([AbortSignal.timeout(30_000), ...(signal ? [signal] : [])]);
   let url = new URL(address);
   for (let hop = 0; ; hop++) {
+    if (only && url.origin !== only) throw new Refused(`Only pages of ${only}`);
     const answer = await call(url, wanted, stop);
     const next = answer.headers.location;
     if (!next || ![301, 302, 303, 307, 308].includes(answer.statusCode!)) return asResponse(answer, wanted.most);
