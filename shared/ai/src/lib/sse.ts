@@ -1,13 +1,15 @@
+/** Bun closes a connection that is quiet for ten seconds, and proxies do it after a minute. */
+export const BEAT = 5_000;
+
 /** Sends a list that is still growing, one JSON line at a time. The browser may leave: nothing here stops because of it. */
-export function sendEvents(source: AsyncIterable<unknown>) {
+export function sendEvents(source: AsyncIterable<unknown>, every = BEAT) {
   const text = new TextEncoder();
   let beat: ReturnType<typeof setInterval>;
   let gone = false;
   const body = new ReadableStream<Uint8Array>({
     start(out) {
       const say = (line: string) => !gone && out.enqueue(text.encode(`${line}\n\n`));
-      // Bun closes a connection that is quiet for ten seconds, and proxies do it after a minute.
-      beat = setInterval(() => say(":"), 5_000);
+      beat = setInterval(() => say(":"), every);
       void (async () => {
         try {
           for await (const event of source) {

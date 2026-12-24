@@ -5,7 +5,7 @@ import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { scripted, type Line } from "../../server/scripted.server.ts";
-import { user } from "../account/tables.server.ts";
+import { onlyPeople } from "../account/people.ts";
 import { DOLLAR } from "../usage/cost.ts";
 import { usage, windows } from "../usage/tables.server.ts";
 import type { Model } from "../chat/model.ts";
@@ -25,8 +25,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   seen = [];
-  await db.delete(user);
-  for (const id of ["ada", "bob"]) await db.insert(user).values({ id, name: id, email: `${id}@example.com` });
+  await onlyPeople(db, "ada", "bob");
 });
 
 const price = { input: 2, cached: 0.1, written: 2.5, output: 10 };
@@ -343,6 +342,18 @@ test("when the time of a host is up, the next one goes on after the last step", 
   expect(seen).toHaveLength(0);
   expect((await go(run.id, m, { tools: ink })).status).toBe("done");
   expect(await roles(thread)).toEqual(["user", "assistant", "tool", "assistant"]);
+});
+
+test("a server that is told to go gives its run back after the step, and nothing waits for half a minute", async () => {
+  const run = await start(crypto.randomUUID(), "Find ink");
+  const m = model(calls("find", { what: "ink" }), { say: "Here it is." });
+  const leave = new AbortController();
+  const find = tool({ ...ink.find!, run: () => (leave.abort(), Promise.resolve("Found ink")) });
+  const setup = () => ({ model: m, limits, tools: { find } });
+  expect(await work(db, run.id, setup, { leave: leave.signal })).toBe("working");
+  expect(await toDo(db)).toEqual([run.id]);
+  expect((await go(run.id, m, { tools: ink })).status).toBe("done");
+  expect(seen).toHaveLength(2);
 });
 
 test("waits for a yes, does exactly what was asked, and only once", async () => {

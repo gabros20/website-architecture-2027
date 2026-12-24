@@ -1,5 +1,3 @@
-import { Defuddle } from "defuddle/node";
-import { parseHTML } from "linkedom";
 import { outside, Refused } from "./outside.server.ts";
 
 export interface Page {
@@ -33,6 +31,8 @@ export async function readPage(address: string, signal?: AbortSignal): Promise<P
 }
 
 export async function readHtml(html: string, url: string): Promise<Page> {
+  // Together they take a few megabytes and most servers never read a page, so they load with the first one.
+  const [{ Defuddle }, { parseHTML }] = await Promise.all([import("defuddle/node"), import("linkedom")]);
   const { document } = parseHTML(html);
   const { title, content, author, published, site, description } = await Defuddle(document, url, {
     markdown: true,

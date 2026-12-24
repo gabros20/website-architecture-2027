@@ -55,7 +55,7 @@ You find sources. Give each claim the address and the exact words it rests on.
 | --- | --- | --- |
 | `GET /health` | public | It is alive, and the database answers |
 | `GET /v1/agents` | read | The agents here: what each is for, its tools and what they may do, its version |
-| `POST /v1/tasks` | work | `{ id, agent, text, dollars?, group? }`. The caller makes the `id`. The same one again is the same task |
+| `POST /v1/tasks` | work | `{ id, agent, text, dollars?, group? }`. The caller makes the `id`. The same one again is the same task. A `group` is `{ name, dollars }`: the first task of a group sets the budget, and all share it |
 | `GET /v1/tasks` | read | The newest first. `?state=waiting` is everything that needs somebody, `?group=` is one team |
 | `GET /v1/tasks/:id` | read | State, result, open questions, what it cost |
 | `GET /v1/tasks/:id/events` | read | Everything that happened, then what happens. `?after=` goes on behind the last one seen |
@@ -177,7 +177,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 
 ## 11. Not proven yet
 
-- How many tasks one process holds at once, and what each one adds in memory.
+- More than a hundred tasks in one process. A hundred at once took it from 51 to 161 MB, about 1 MB each, with a script as the model (measured 24 Dec 2026, M3 Pro, Postgres 17 beside it). It was ready 60 ms after the start.
 - Two hundred tasks at once against one Postgres.
 - Any of the three programs with real models, and against a single agent with the same money.
 - gVisor under the sandbox, and the service on Vercel.

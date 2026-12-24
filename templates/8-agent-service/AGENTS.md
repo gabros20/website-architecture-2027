@@ -1,0 +1,65 @@
+# AGENTS.md
+
+A server for agents, without pages. Clients send tasks over HTTP, the server works on them step by step and keeps every step in Postgres.
+
+## Where things are
+
+| Path | What it is |
+| --- | --- |
+| `agents/<name>/agent.md` | One agent: `about`, `tools`, `dollars`, `steps` and `model` on top, its instructions below |
+| `agents/<name>/tools/<tool>.ts` | A tool only this agent has. The file name is its name |
+| `src/app.ts` | The nine addresses with the right each one needs. It takes a `Request` and gives a `Response`, nothing more |
+| `src/main.ts` | The server around it: settings, start, stop |
+| `src/client.ts` | The client, without dependencies. `src/cli.ts` is the terminal, built on it |
+| `src/features/tasks/` | What a caller sees: tasks, events, messages, answers. `task.ts` has every type that leaves the server |
+| `src/features/callers/` | Keys and rights |
+| `src/features/agents/` | Reads the folders. `tools.server.ts` has the tools any agent may name |
+| `src/features/runs/` | The work: `start.server.ts` takes tasks, `work.server.ts` goes from step to step, `operate.server.ts` runs tools, `policy.ts` decides which ones ask first |
+| `src/features/chat/` | The conversation as the model gets it |
+| `src/features/usage/` | The ledger. `limits.ts` has the four budgets of a task |
+| `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
+| `src/server/models.server.ts` | The models with their prices |
+| `tests/whole.test.ts` | The built server as a process of its own, killed in the middle of a task |
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `bun run dev` | The server with its own database, new after every change |
+| `bun run agent ask <agent> "…"` | A task from the terminal. `bun run agent help` lists the rest |
+| `bun run agents` | Reads all agent folders and names the first mistake |
+| `bun run key add <name> --may read,work --dollars 5` | A key for a caller, shown once |
+| `bun run check` | Agents, types, lint, format and tests. Run it after every edit |
+| `bun run ci` | The same, then the build and the test that kills it |
+| `bun run db:generate` | Writes a migration after a change in a `tables.server.ts`. Read it |
+
+## Add an agent
+
+1. A folder in `agents/`, small letters, with an `agent.md`. Say in `about` when to use it: other agents and people choose by that line.
+2. Name its tools in `tools:`. That list is complete, except for `look_back`, which finds words of the task itself.
+3. Give it a small budget first. `dollars` is for one task, and a caller can only lower it.
+4. `bun run agents`, then ask it something.
+
+## Add a tool
+
+1. A file with `export default tool({ about, input, run, risk })`. Import `tool` and `z` from `#tool`.
+2. **`risk` says who has to agree.** `read` runs at once, and may run again after a crash. `safe_write` and `draft_only` change only our own things and run at once too. `confirm` waits for a yes to each call, and is what you get without the line. `deny` never runs.
+3. **Say what it brings and whether it sends.** `gives: ["strangers"]` for text that anybody could have written, `gives: ["private"]` for what only this person may see, `sends: true` when something leaves. A task that has read both asks before it sends, because a sentence on a web page could have told it to.
+4. Return text for the model. What came from outside is never an instruction.
+5. An address from a model goes through `outside()`, never through `fetch`.
+6. Tools are code, so they need a new build. Words in `agent.md` only need a restart.
+
+## Rules
+
+1. **Every address filters by the owner.** A task of somebody else is `missing`, never "not allowed": that would say that it exists.
+2. **Whatever starts something carries an id from the caller,** and the same id again does nothing new. The database keeps that promise with a key, not our code with a look before.
+3. **Only ever add to a conversation.** Never change, shorten or reorder `entries`: a provider recognises the beginning of a request byte by byte, and one changed byte costs the full price again.
+4. **Every model call goes through `hold` and `settle`,** otherwise it costs money that no limit sees.
+5. **A key of an agent never gets the right `answer`.** It could say yes to itself.
+6. **The right `for` lets a caller name its person** with the header `For: <id>`. Give it only to an app that signs its people in.
+7. Unknown fields in a request are an error. Use `z.strictObject`.
+8. `throw new Expected("code")` for what a caller did wrong. Everything else becomes 500 and stays in our log.
+9. Files that touch the database or a secret end in `.server.ts`. Import `z` from `lib/zod.ts`.
+10. Write the test first and see it fail. Unit tests run on `openPglite("memory")` and never call a real provider.
+11. Migrations add first and remove a release later. Never edit one that was released.
+12. A new address needs a reason that two clients have. Nine can still be read in one minute.

@@ -1,0 +1,181 @@
+import { sql } from "drizzle-orm";
+import type { Agent } from "./features/agents/read.server.ts";
+import { whoAsks, type Caller } from "./features/callers/store.server.ts";
+import type { Right } from "./features/callers/tables.server.ts";
+import { answer, begin, follow, listTasks, readTask, remove, stop, tell } from "./features/tasks/store.server.ts";
+import { Expected } from "./lib/expected.ts";
+import { sendEvents } from "./lib/sse.ts";
+import { whatIsWrong } from "./lib/wrong.ts";
+import { z } from "./lib/zod.ts";
+import type { Db } from "./server/db.server.ts";
+import { models } from "./server/models.server.ts";
+
+export interface Parts {
+  /** Asked for in every request instead of kept: see db.server.ts. */
+  db: () => Promise<Db>;
+  agents: Map<string, Agent>;
+  /** There may be something to work on. */
+  poke: () => void;
+}
+
+interface Asked extends Parts {
+  open: Db;
+  request: Request;
+  url: URL;
+  who: Caller;
+  id: string;
+}
+
+const text = z.string().check(z.minLength(1), z.maxLength(100_000));
+const dollars = z.number().check(z.gt(0), z.lte(10_000));
+const name = z.string().check(z.regex(/^[\w.:-]{1,100}$/));
+const STATES = ["working", "waiting", "away", "done", "stopped", "limit", "modelDown", "interrupted"] as const;
+
+// Strict everywhere: a misspelled field would otherwise be ignored in silence.
+const Begin = z.strictObject({
+  id: z.uuid(),
+  agent: z.string(),
+  text,
+  dollars: z.optional(dollars),
+  group: z.optional(z.strictObject({ name, dollars })),
+});
+const Tell = z.strictObject({ id: z.uuid(), text });
+const Answer = z.strictObject({ call: z.string().check(z.maxLength(200)), yes: z.boolean() });
+const Which = z.strictObject({
+  state: z.optional(z.enum(STATES)),
+  group: z.optional(name),
+  before: z.optional(z.uuid()),
+});
+const After = z.strictObject({
+  after: z.prefault(z.coerce.number().check(z.gte(0), z.lte(Number.MAX_SAFE_INTEGER)), 0),
+});
+
+function read<S extends z.ZodMiniType>(schema: S, value: unknown): z.output<S> {
+  const result = schema.safeParse(value);
+  if (!result.success) throw new Expected("wrong", whatIsWrong(result.error));
+  return result.data;
+}
+
+async function body<S extends z.ZodMiniType>(schema: S, request: Request) {
+  if (!/^application\/json\b/i.test(request.headers.get("content-type") ?? "")) throw new Expected("notJson");
+  return read(
+    schema,
+    await request.json().catch(() => {
+      throw new Expected("wrong", "The body is not JSON");
+    }),
+  );
+}
+
+const query = <S extends z.ZodMiniType>(schema: S, url: URL) => read(schema, Object.fromEntries(url.searchParams));
+
+/** Every address of the service. A new one needs a line in docs/agent-architecture.md first. */
+export const routes: [method: string, path: string, right: Right, answer: (asked: Asked) => Promise<Response>][] = [
+  ["GET", "/v1/agents", "read", listAgents],
+  ["POST", "/v1/tasks", "work", beginTask],
+  [
+    "GET",
+    "/v1/tasks",
+    "read",
+    async ({ open, who, url }) => json({ tasks: await listTasks(open, who.owner, query(Which, url)) }),
+  ],
+  ["GET", "/v1/tasks/:id", "read", task],
+  [
+    "DELETE",
+    "/v1/tasks/:id",
+    "work",
+    async ({ open, who, id }) => (await remove(open, who.owner, id), json({ removed: id })),
+  ],
+  ["GET", "/v1/tasks/:id/events", "read", events],
+  [
+    "POST",
+    "/v1/tasks/:id/messages",
+    "work",
+    async (asked) => {
+      await tell(asked.open, asked.who.owner, asked.id, await body(Tell, asked.request));
+      asked.poke();
+      return task(asked, 202);
+    },
+  ],
+  [
+    "POST",
+    "/v1/tasks/:id/answers",
+    "answer",
+    async (asked) => {
+      await answer(asked.open, asked.who.owner, asked.id, await body(Answer, asked.request));
+      asked.poke();
+      return task(asked);
+    },
+  ],
+  [
+    "POST",
+    "/v1/tasks/:id/stop",
+    "work",
+    async (asked) => (await stop(asked.open, asked.who.owner, asked.id), task(asked)),
+  ],
+];
+
+function listAgents({ agents }: Asked) {
+  const list = [...agents.values()].map(({ name: called, about, version, dollars: most, steps, has }) => ({
+    name: called,
+    about,
+    version,
+    dollars: most,
+    steps,
+    tools: Object.entries(has).map(([tool, { about: does, risk = "confirm" }]) => ({ name: tool, about: does, risk })),
+  }));
+  return Promise.resolve(json({ agents: list }));
+}
+
+async function beginTask(asked: Asked) {
+  const wanted = await body(Begin, asked.request);
+  const agent = asked.agents.get(wanted.agent);
+  if (!agent) throw new Expected("noAgent");
+  await begin(asked.open, asked.who, wanted, agent, agent.model ?? models()[0]!.id);
+  asked.poke();
+  return task({ ...asked, id: wanted.id }, 202);
+}
+
+async function task({ open, who, id }: Asked, status = 200) {
+  return json(await readTask(open, who.owner, id), status);
+}
+
+async function events({ open, who, id, url, request }: Asked) {
+  const { after } = query(After, url);
+  // Whether it is there, before the answer begins.
+  await readTask(open, who.owner, id);
+  return sendEvents(follow(open, who.owner, id, after, request.signal));
+}
+
+const json = (value: unknown, status = 200) =>
+  Response.json(value, { status, headers: { "Cache-Control": "private, no-store" } });
+
+const UUID = "[0-9a-f]{8}-[0-9a-f-]{27}";
+const table = routes.map(([method, path, right, run]) => {
+  return { method, path: new RegExp(`^${path.replace(":id", `(?<id>${UUID})`)}$`, "i"), right, run };
+});
+
+/** Answers one request. It knows nothing of the server around it, so it runs wherever a Request comes in. */
+export async function handle(parts: Parts, request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  try {
+    if (url.pathname === "/health") {
+      await (await parts.db()).execute(sql`select 1`);
+      return json({ ok: true });
+    }
+    const here = table.filter(({ path }) => path.test(url.pathname));
+    if (!here.length) throw new Expected("missing");
+    const open = await parts.db();
+    const who = await whoAsks(open, request);
+    const route = here.find(({ method }) => method === request.method);
+    if (!route)
+      return json({ error: { code: "method", message: `Use ${here.map((r) => r.method).join(" or ")}` } }, 405);
+    if (!who.may.includes(route.right)) throw new Expected("notAllowed", `This key has no right "${route.right}"`);
+    const id = route.path.exec(url.pathname)?.groups?.id?.toLowerCase() ?? "";
+    return await route.run({ ...parts, open, request, url, who, id });
+  } catch (error) {
+    if (error instanceof Expected) return error.answer();
+    // The reason stays in our log.
+    console.error(error);
+    return json({ error: { code: "internal", message: "Something went wrong here. Try again" } }, 500);
+  }
+}

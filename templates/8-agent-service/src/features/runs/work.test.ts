@@ -1,0 +1,555 @@
+import { beforeAll, beforeEach, expect, spyOn, test } from "bun:test";
+import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
+import { and, eq, sql } from "drizzle-orm";
+import { z } from "../../lib/zod.ts";
+import type { Db } from "../../server/db.server.ts";
+import { openPglite } from "../../server/pglite.server.ts";
+import { scripted, type Line } from "../../server/scripted.server.ts";
+import { onlyPeople } from "../account/people.ts";
+import { DOLLAR } from "../usage/cost.ts";
+import { usage, windows } from "../usage/tables.server.ts";
+import type { Model } from "../chat/model.ts";
+import { addPart, type Part } from "../chat/part.ts";
+import { ask, readEntries, readPieces, readTurns } from "../chat/store.server.ts";
+import { runs, threads } from "../chat/tables.server.ts";
+import { tool, type Tool } from "../chat/tool.server.ts";
+import type { Traits } from "./policy.ts";
+import { claim, decide, readOperations, say, savePiece, stop, toDo } from "./store.server.ts";
+import { operations, rules } from "./tables.server.ts";
+import { work } from "./work.server.ts";
+
+let db: Db;
+let seen: LanguageModelV4CallOptions[] = [];
+beforeAll(async () => {
+  db = await openPglite("memory");
+});
+beforeEach(async () => {
+  seen = [];
+  await onlyPeople(db, "ada", "bob");
+});
+
+const price = { input: 2, cached: 0.1, written: 2.5, output: 10 };
+/** A model that says these lines one after the other. */
+function model(...lines: Line[]): Model {
+  const next = (request: LanguageModelV4CallOptions) => {
+    seen.push(request);
+    return lines[seen.length - 1] ?? { say: "Nothing more." };
+  };
+  return { id: "scripted", name: "Script", model: scripted(next), price, output: 100, window: 100_000 };
+}
+const limits = [{ key: "5h:ada", most: DOLLAR, hours: 5 }];
+const ink: Record<string, Tool> = {
+  find: tool({
+    about: "Finds a thing",
+    risk: "read",
+    input: z.object({ what: z.string() }),
+    run: ({ what }) => Promise.resolve(`Found ${what}`),
+  }),
+};
+const question = (threadId: string, text: string) => ({
+  id: crypto.randomUUID(),
+  threadId,
+  text,
+  model: "scripted",
+  instructions: "Be brief.",
+});
+
+async function start(threadId: string, text: string, userId = "ada") {
+  const got = await ask(db, userId, question(threadId, text));
+  if (typeof got === "string") throw new Error(got);
+  return got.run;
+}
+async function talk(
+  threadId: string,
+  text: string,
+  m: Model,
+  more: { tools?: Record<string, Tool>; limits?: typeof limits } = {},
+) {
+  const run = await start(threadId, text);
+  return { run, ...(await go(run.id, m, more)) };
+}
+/** One server working on a run. */
+async function go(id: string, m: Model, more: { tools?: Record<string, Tool>; limits?: typeof limits } = {}) {
+  const heard: Part[] = [];
+  const status = await work(db, id, () => ({ model: m, limits, ...more }), { onPart: (p) => heard.push(p) });
+  return { status, heard };
+}
+const statusOf = async (id: string) => (await db.select().from(runs).where(eq(runs.id, id)))[0]!.status;
+const lastOf = async (id: string) => (await readPieces(db, "ada", id, 0))!.rows.at(-1)?.parts.at(-1);
+const roles = async (threadId: string) => (await readEntries(db, threadId)).map((e) => e.message.role);
+const held = async () => (await db.select().from(windows)).map((w) => w.held);
+const quiet = async <T>(does: () => Promise<T>) => {
+  const log = spyOn(console, "error").mockImplementation(() => {});
+  try {
+    return await does();
+  } finally {
+    log.mockRestore();
+  }
+};
+
+test("answers, and writes down the words, the cost and every piece", async () => {
+  const thread = crypto.randomUUID();
+  const { run, status, heard } = await talk(thread, "Hello", model({ say: "Hello Ada." }));
+  expect(status).toBe("done");
+  expect(heard.at(-1)).toEqual({ type: "end", status: "done" });
+  expect(await roles(thread)).toEqual(["user", "assistant"]);
+  const [row] = await db.select().from(usage);
+  expect(row).toMatchObject({ userId: "ada", about: run.id, output: 2 });
+  expect(await held()).toEqual([0]);
+  const saved = await readPieces(db, "ada", run.id, 0);
+  const text = saved!.rows.flatMap((r) => r.parts).flatMap((p) => (p.type === "text" ? [p.text] : []));
+  expect(text.join("")).toBe("Hello Ada.");
+});
+
+test("every request begins with the whole one before it", async () => {
+  const thread = crypto.randomUUID();
+  const odd = { find: tool({ ...ink.find!, input: z.object({ zeta: z.string(), what: z.string(), a: z.number() }) }) };
+  const m = model(
+    { say: "Looking.", use: [{ name: "find", input: { zeta: "z", what: "ink", a: 1 } }] },
+    { say: "Here." },
+    { say: "Bye." },
+  );
+  await talk(thread, "Find ink", m, { tools: odd });
+  await talk(thread, "Thanks", m, { tools: odd });
+  const [one, two, three] = seen.map((r) => ({
+    prompt: r.prompt.map((p) => JSON.stringify(p)),
+    tools: JSON.stringify(r.tools),
+  }));
+  expect(two!.prompt.slice(0, one!.prompt.length)).toEqual(one!.prompt);
+  expect(three!.prompt.slice(0, two!.prompt.length)).toEqual(two!.prompt);
+  expect([two!.tools, three!.tools]).toEqual([one!.tools, one!.tools]);
+  expect(three!.prompt.join("")).toContain('"zeta":"z","what":"ink","a":1');
+});
+
+test("a tool that fails, hangs on wrong input or does not exist gives the model an answer to work with", async () => {
+  const thread = crypto.randomUUID();
+  const tools = {
+    ...ink,
+    bad: tool({
+      about: "Fails",
+      risk: "read",
+      input: z.object({}),
+      run: () => Promise.reject(new Error("secret host")),
+    }),
+  };
+  const use = [
+    { name: "bad", input: {} },
+    { name: "find", input: { what: 3 } },
+    { name: "gone", input: {} },
+  ];
+  const { status, heard } = await quiet(() => talk(thread, "Try", model({ use }, { say: "Sorry." }), { tools }));
+  expect(status).toBe("done");
+  expect(heard.flatMap((p) => (p.type === "result" ? [p.ok] : []))).toEqual([false, false, false]);
+  const sent = JSON.stringify(seen[1]!.prompt);
+  expect(sent).toContain("The tool failed");
+  expect(sent).not.toContain("secret host");
+});
+
+test("a model that never stops using tools has to answer in the end", async () => {
+  const again = { use: [{ name: "find", input: { what: "more" } }] };
+  const { status } = await talk(
+    crypto.randomUUID(),
+    "Go",
+    model(...Array.from({ length: 29 }, () => again), { say: "Enough." }),
+    { tools: ink },
+  );
+  expect(status).toBe("done");
+  expect(seen).toHaveLength(30);
+  expect(seen.map((r) => r.toolChoice?.type)).toEqual([...Array.from({ length: 29 }, () => "auto" as const), "none"]);
+});
+
+test("stop keeps what was said, pays for it, and the conversation goes on", async () => {
+  const thread = crypto.randomUUID();
+  const run = await start(thread, "Tell me everything");
+  const long = model({ say: "word ".repeat(400), slow: 5 });
+  const going = go(run.id, long);
+  await Bun.sleep(200);
+  await stop(db, "bob", run.id);
+  await Bun.sleep(500);
+  expect(await statusOf(run.id)).toBe("working");
+  await stop(db, "ada", run.id);
+  expect((await going).status).toBe("stopped");
+  expect(await roles(thread)).toEqual(["user", "assistant"]);
+  expect((await db.select().from(usage))[0]!.cost).toBeGreaterThan(0);
+  expect(await held()).toEqual([0]);
+  expect((await talk(thread, "Shorter", model({ say: "Ok." }))).status).toBe("done");
+});
+
+test("a provider that is down costs nothing, one that breaks off keeps the words", async () => {
+  const thread = crypto.randomUUID();
+  expect((await quiet(() => talk(thread, "One", model({ down: true })))).status).toBe("modelDown");
+  // It is free, but whoever looks for the reason finds it.
+  expect(await db.select().from(usage)).toMatchObject([{ failed: true, cost: 0, output: 0 }]);
+  await db.delete(usage);
+  expect(await held()).toEqual([0]);
+  seen = [];
+  expect((await quiet(() => talk(thread, "Two", model({ say: "Half an", breaks: true })))).status).toBe("modelDown");
+  expect(await roles(thread)).toEqual(["user", "user", "assistant"]);
+  expect(await db.select().from(usage)).toHaveLength(1);
+});
+
+test("a full limit stops the answer before the model is asked", async () => {
+  const { status, heard } = await talk(crypto.randomUUID(), "Hi", model(), { limits: [{ ...limits[0]!, most: 10 }] });
+  expect(status).toBe("limit");
+  expect(heard.at(-1)).toEqual({ type: "end", status: "limit", until: expect.any(String) as string });
+  expect(seen).toEqual([]);
+});
+
+test("one answer at a time, and the same question twice is one question", async () => {
+  const thread = crypto.randomUUID();
+  const first = question(thread, "One");
+  const [a, b] = await Promise.all([ask(db, "ada", first), ask(db, "ada", first)]);
+  expect([a, b].map((x) => typeof x !== "string" && x.again)).toContain(true);
+  expect([a, b].map((x) => typeof x !== "string" && x.again)).toContain(false);
+  expect(await ask(db, "ada", question(thread, "Two"))).toBe("busy");
+  expect(await roles(thread)).toEqual(["user"]);
+});
+
+test("nobody reaches the conversation of somebody else", async () => {
+  const thread = crypto.randomUUID();
+  const run = await start(thread, "Private");
+  expect(await ask(db, "bob", question(thread, "Let me in"))).toBe("missing");
+  expect(await ask(db, "bob", { ...question(crypto.randomUUID(), "Same number"), id: run.id })).toBe("busy");
+  expect(await readTurns(db, "bob", thread)).toBeUndefined();
+  expect(await readPieces(db, "bob", run.id, 0)).toBeUndefined();
+});
+
+// What follows is about servers that die, and about people who decide.
+
+const calls = (name: string, ...inputs: unknown[]): Line => ({ use: inputs.map((input) => ({ name, input })) });
+/** A tool that changes something, counts, and can hang until the server is gone. */
+function counter(traits: Traits = { risk: "safe_write" }) {
+  const count = { ran: [] as unknown[], keys: new Set<string>(), hang: false, inside: Promise.withResolvers<void>() };
+  const run = async (input: { to: string }, { key }: { key: string }) => {
+    count.ran.push(input);
+    count.keys.add(key);
+    count.inside.resolve();
+    if (count.hang) await new Promise(() => {});
+    return `Done for ${input.to}`;
+  };
+  return Object.assign(count, {
+    tools: { act: tool({ about: "Acts", input: z.object({ to: z.string() }), ...traits, run }) },
+  });
+}
+const reads = (gives: "strangers" | "private") =>
+  tool({ about: "Reads", risk: "read", gives: [gives], input: z.object({}), run: () => Promise.resolve("Text") });
+/** Half a minute passes without a sign of life. */
+const dies = (id: string) =>
+  db
+    .update(runs)
+    .set({ until: sql`now() - interval '1 second'` })
+    .where(eq(runs.id, id));
+const wait = async (traits: Traits, thread: string = crypto.randomUUID(), input = { to: "bob" }) => {
+  const act = counter(traits);
+  const m = model(calls("act", input), { say: "All done." });
+  const { run, status, heard } = await talk(thread, "Act", m, { tools: act.tools });
+  const [op] = await readOperations(db, [run.id]);
+  return { act, m, run, status, heard, thread, call: op!.callId };
+};
+
+test("a server dies during a tool: one that can be repeated runs again, any other one never does", async () => {
+  for (const repeatable of [true, false]) {
+    seen = [];
+    const thread = crypto.randomUUID();
+    const run = await start(thread, "Act");
+    const act = counter({ risk: "safe_write", repeatable });
+    act.hang = true;
+    const m = model(calls("act", { to: "bob" }), { say: "All done." });
+    void go(run.id, m, act);
+    await act.inside.promise;
+    expect(await toDo(db)).toEqual([]);
+    await dies(run.id);
+    expect(await toDo(db)).toEqual([run.id]);
+    act.hang = false;
+    const { status, heard } = await go(run.id, m, act);
+    expect(status).toBe("done");
+    expect(act.ran).toHaveLength(repeatable ? 2 : 1);
+    expect(act.keys.size).toBe(1);
+    expect(heard[0]).toMatchObject({ type: "all", parts: [{ type: "tool", name: "act" }] });
+    const result = heard.find((p) => p.type === "result");
+    expect(result).toMatchObject(repeatable ? { ok: true } : { ok: false, why: "unknown" });
+    expect(JSON.stringify(seen[1]!.prompt)).toContain(repeatable ? "Done for bob" : "may or may not have happened");
+    expect(await roles(thread)).toEqual(["user", "assistant", "tool", "assistant"]);
+    await db.delete(threads);
+  }
+});
+
+test("a server dies before a tool, or right after it: it runs once", async () => {
+  for (const when of ["ready", "done"] as const) {
+    seen = [];
+    const run = await start(crypto.randomUUID(), "Act");
+    const act = counter();
+    const m = model(calls("act", { to: "bob" }), { say: "All done." });
+    // The state a dead server leaves: the call is written down, and so is what came of it.
+    const lost = await claim(db, run.id);
+    const made = { type: "tool-call" as const, toolCallId: "1", toolName: "act", input: { to: "bob" } };
+    const { stepped } = await import("./store.server.ts");
+    await db.transaction((tx) => stepped(tx, lost!, [{ role: "assistant", content: [made] }]));
+    const row = { runId: run.id, callId: "1", tool: "act", input: { to: "bob" }, expiresAt: new Date() };
+    await db.insert(operations).values({ ...row, status: when, result: when === "done" ? "Done before" : null });
+    await dies(run.id);
+    seen.push({} as LanguageModelV4CallOptions);
+    expect((await go(run.id, m, act)).status).toBe("done");
+    expect(act.ran).toHaveLength(when === "done" ? 0 : 1);
+    expect(JSON.stringify(seen[1]!.prompt)).toContain(when === "done" ? "Done before" : "Done for bob");
+    await db.delete(threads);
+  }
+});
+
+test("a server that comes back late can't write any more, and what it paid for is counted", async () => {
+  const thread = crypto.randomUUID();
+  const run = await start(thread, "Hello");
+  const inside = Promise.withResolvers<void>();
+  const slow = model({ say: "Too late ".repeat(150), slow: 5 });
+  const old = work(db, run.id, () => ({ model: slow, limits }), { onPart: () => inside.resolve() });
+  await inside.promise;
+  await dies(run.id);
+  expect((await go(run.id, model({}, { say: "Hello Ada." }))).status).toBe("done");
+  expect(await old).toBeUndefined();
+  expect(await roles(thread)).toEqual(["user", "assistant"]);
+  expect(JSON.stringify(await readEntries(db, thread))).not.toContain("Too late");
+  expect(await db.select().from(usage)).toHaveLength(2);
+  expect(await held()).toEqual([0]);
+});
+
+test("ten servers, one run: one of them works", async () => {
+  const run = await start(crypto.randomUUID(), "Hello");
+  const all = await Promise.all(Array.from({ length: 10 }, () => claim(db, run.id)));
+  expect(all.filter(Boolean)).toHaveLength(1);
+  const mineNow = all.find(Boolean)!;
+  expect(await savePiece(db, mineNow, 1, [])).toBe(true);
+  await expect(savePiece(db, { ...mineNow, lease: 0 }, 2, [])).rejects.toThrow();
+});
+
+test("a run that kills every server is given up", async () => {
+  const run = await start(crypto.randomUUID(), "Hello");
+  for (let i = 0; i < 4; i++) {
+    expect(await claim(db, run.id)).toBeDefined();
+    await dies(run.id);
+  }
+  expect(await claim(db, run.id)).toBeUndefined();
+  expect(await statusOf(run.id)).toBe("interrupted");
+});
+
+test("when the time of a host is up, the next one goes on after the last step", async () => {
+  const thread = crypto.randomUUID();
+  const run = await start(thread, "Find ink");
+  const m = model(calls("find", { what: "ink" }), { say: "Here it is." });
+  const setup = () => ({ model: m, limits, tools: ink });
+  // No time at all: it takes the run and gives it back.
+  expect(await work(db, run.id, setup, { seconds: -1 })).toBe("working");
+  expect(await toDo(db)).toEqual([run.id]);
+  expect(seen).toHaveLength(0);
+  expect((await go(run.id, m, { tools: ink })).status).toBe("done");
+  expect(await roles(thread)).toEqual(["user", "assistant", "tool", "assistant"]);
+});
+
+test("a server that is told to go gives its run back after the step, and nothing waits for half a minute", async () => {
+  const run = await start(crypto.randomUUID(), "Find ink");
+  const m = model(calls("find", { what: "ink" }), { say: "Here it is." });
+  const leave = new AbortController();
+  const find = tool({ ...ink.find!, run: () => (leave.abort(), Promise.resolve("Found ink")) });
+  const setup = () => ({ model: m, limits, tools: { find } });
+  expect(await work(db, run.id, setup, { leave: leave.signal })).toBe("working");
+  expect(await toDo(db)).toEqual([run.id]);
+  expect((await go(run.id, m, { tools: ink })).status).toBe("done");
+  expect(seen).toHaveLength(2);
+});
+
+test("waits for a yes, does exactly what was asked, and only once", async () => {
+  const { act, m, run, status, heard, thread, call } = await wait({ risk: "confirm" });
+  expect(status).toBe("waiting");
+  expect(act.ran).toEqual([]);
+  expect(heard).toContainEqual({ type: "ask", id: call, name: "act", fields: [["to", "bob"]] });
+  expect((await readTurns(db, "ada", thread))!.turns[0]!.parts.at(-1)).toMatchObject({ type: "ask", id: call });
+  // Nobody takes it while it waits, and nobody else decides.
+  expect(await toDo(db)).toEqual([]);
+  await expect(decide(db, "bob", { run: run.id, call, yes: true })).rejects.toThrow("decided");
+  await expect(decide(db, "ada", { run: run.id, call: "other", yes: true })).rejects.toThrow("decided");
+  const twice = await Promise.allSettled([1, 2].map(() => decide(db, "ada", { run: run.id, call, yes: true })));
+  expect(twice.map((t) => t.status).toSorted()).toEqual(["fulfilled", "rejected"]);
+  expect((await go(run.id, m, act)).status).toBe("done");
+  expect(act.ran).toEqual([{ to: "bob" }]);
+  await expect(decide(db, "ada", { run: run.id, call, yes: true })).rejects.toThrow("decided");
+  expect(await roles(thread)).toEqual(["user", "assistant", "tool", "assistant"]);
+});
+
+test("a tool that says nothing about itself has to ask, and one that is switched off never runs", async () => {
+  expect((await wait({})).status).toBe("waiting");
+  seen = [];
+  const { status, act, heard } = await wait({ risk: "deny" });
+  expect(status).toBe("done");
+  expect(act.ran).toEqual([]);
+  expect(heard.find((p) => p.type === "result")).toMatchObject({ ok: false, why: "refused" });
+});
+
+test("a no is told to the model, and a yes that comes too late counts as nothing", async () => {
+  const no = await wait({ risk: "confirm" });
+  expect(await decide(db, "ada", { run: no.run.id, call: no.call, yes: false })).toBe(true);
+  expect((await go(no.run.id, no.m, no.act)).status).toBe("done");
+  expect(no.act.ran).toEqual([]);
+  expect(JSON.stringify(seen.at(-1)!.prompt)).toContain("The person said no");
+  seen = [];
+  const late = await wait({ risk: "confirm" });
+  await db.update(operations).set({ expiresAt: new Date(Date.now() - 1000) });
+  await decide(db, "ada", { run: late.run.id, call: late.call, yes: true, always: true });
+  expect((await go(late.run.id, late.m, late.act)).status).toBe("done");
+  expect(late.act.ran).toEqual([]);
+  expect(await db.select().from(rules)).toEqual([]);
+});
+
+test("'don't ask again' is for this person and this tool", async () => {
+  const first = await wait({ risk: "confirm" });
+  await decide(db, "ada", { run: first.run.id, call: first.call, yes: true, always: true });
+  expect(await db.select().from(rules)).toMatchObject([{ userId: "ada", tool: "act" }]);
+  seen = [];
+  const second = await wait({ risk: "confirm" });
+  expect(second.status).toBe("done");
+  expect(second.act.ran).toHaveLength(1);
+});
+
+test("two calls at once: what was done stays done when the person writes something else instead of a yes", async () => {
+  const thread = crypto.randomUUID();
+  const act = counter({ risk: "confirm" });
+  const both: Line = { use: [...calls("find", { what: "ink" }).use!, ...calls("act", { to: "bob" }).use!] };
+  const { status, run } = await talk(thread, "Both", model(both), { tools: { ...ink, ...act.tools } });
+  expect(status).toBe("waiting");
+  const [op] = (await readOperations(db, [run.id])).filter((o) => o.tool === "act");
+  seen = [];
+  expect((await talk(thread, "Never mind", model({ say: "Fine." }))).status).toBe("done");
+  expect(await statusOf(run.id)).toBe("stopped");
+  const sent = JSON.stringify(seen[0]!.prompt);
+  expect(sent).toContain("Found ink");
+  expect(sent).toContain("This did not happen");
+  await expect(decide(db, "ada", { run: run.id, call: op!.callId, yes: true })).rejects.toThrow("decided");
+});
+
+test("stop ends a run that waits, and nothing of it happens later", async () => {
+  const { act, run, call, m } = await wait({ risk: "confirm" });
+  await stop(db, "bob", run.id);
+  expect(await statusOf(run.id)).toBe("waiting");
+  await stop(db, "ada", run.id);
+  expect(await statusOf(run.id)).toBe("stopped");
+  await expect(decide(db, "ada", { run: run.id, call, yes: true })).rejects.toThrow("decided");
+  expect((await go(run.id, m, act)).status).toBeUndefined();
+  expect(act.ran).toEqual([]);
+  // Whoever starts to listen now hears how it stands now, not that it still waits.
+  expect(await lastOf(run.id)).toEqual({ type: "end", status: "stopped" });
+});
+
+test("after a yes, while helpers are still at it, nobody hears any more that a yes is missing", async () => {
+  const act = counter({ risk: "confirm" });
+  const thread = crypto.randomUUID();
+  const { run, status } = await talk(thread, "Both", model(calls("act", { to: "bob" }, { to: "eve" })), act);
+  expect(status).toBe("waiting");
+  const [helper, asked] = await readOperations(db, [run.id]);
+  await db.update(operations).set({ status: "away" }).where(eq(operations.callId, helper!.callId));
+  await decide(db, "ada", { run: run.id, call: asked!.callId, yes: true });
+  expect(await statusOf(run.id)).toBe("away");
+  expect(await lastOf(run.id)).toEqual({ type: "end", status: "away" });
+});
+
+test("words of strangers and private data in one conversation: from then on nothing leaves without a yes", async () => {
+  const sends = counter({ risk: "read", sends: true });
+  const tools = { ...sends.tools, page: reads("strangers"), file: reads("private") };
+  await db.insert(rules).values({ userId: "ada", tool: "act" });
+  const thread = crypto.randomUUID();
+  const one = await talk(thread, "Go", model(calls("page", {}), calls("act", { to: "a" }), { say: "Ok." }), { tools });
+  expect(one.status).toBe("done");
+  seen = [];
+  // A new run, much later. The conversation still knows, and the rule of the person does not help.
+  const two = await talk(thread, "Go", model(calls("file", {}), calls("act", { to: "b" })), { tools });
+  expect(two.status).toBe("waiting");
+  seen = [];
+  // All in one breath: what is about to be read counts already.
+  const m = model({ use: [calls("act", { to: "c" }), calls("page", {}), calls("file", {})].flatMap((c) => c.use!) });
+  expect((await talk(crypto.randomUUID(), "Go", m, { tools })).status).toBe("waiting");
+  expect(sends.ran).toEqual([{ to: "a" }]);
+});
+
+test("words in between join before the next step, never between a call and its result", async () => {
+  const thread = crypto.randomUUID();
+  const run = await start(thread, "Find ink");
+  const talks = tool({
+    about: "Finds",
+    risk: "read",
+    input: z.object({}),
+    run: async () => {
+      expect(await say(db, "bob", run.id, "Mine")).toBe(false);
+      return (await say(db, "ada", run.id, "Blue, please")) ? "Found" : "Lost";
+    },
+  });
+  const m = model(calls("find", {}), { say: "Blue ink." });
+  const { status, heard } = await go(run.id, m, { tools: { find: talks } });
+  expect(status).toBe("done");
+  expect(await roles(thread)).toEqual(["user", "assistant", "tool", "user", "assistant"]);
+  expect(heard).toContainEqual({ type: "said", text: "Blue, please" });
+  expect(await say(db, "ada", run.id, "Too late")).toBe(false);
+  // The page shows the same after a reload.
+  const turn = (await readTurns(db, "ada", thread))!.turns[0]!;
+  expect(turn.question).toBe("Find ink");
+  const live = heard.reduce<Part[]>((all, part) => (part.type === "end" ? all : addPart(all, part)), []);
+  expect(turn.parts).toEqual(live);
+});
+
+test("words written while a server dies in a tool wait until the tool has its result", async () => {
+  const thread = crypto.randomUUID();
+  const run = await start(thread, "Act");
+  const act = counter({ risk: "safe_write", repeatable: true });
+  act.hang = true;
+  const m = model(calls("act", { to: "bob" }), { say: "All done." });
+  void go(run.id, m, act);
+  await act.inside.promise;
+  expect(await say(db, "ada", run.id, "And quickly")).toBe(true);
+  await dies(run.id);
+  act.hang = false;
+  expect((await go(run.id, m, act)).status).toBe("done");
+  expect(await roles(thread)).toEqual(["user", "assistant", "tool", "user", "assistant"]);
+});
+
+test("words that arrive with the last sentence of an answer are still answered", async () => {
+  const thread = crypto.randomUUID();
+  const run = await start(thread, "Hello");
+  const lines: Line[] = [{ say: "Hello." }, { say: "Blue." }];
+  let said: Promise<boolean> | undefined;
+  const m = model(...lines);
+  const status = await work(db, run.id, () => ({ model: m, limits }), {
+    onPart: () => void (said ??= say(db, "ada", run.id, "And which colour?")),
+  });
+  expect(await said).toBe(true);
+  expect(status).toBe("done");
+  expect(await roles(thread)).toEqual(["user", "assistant", "user", "assistant"]);
+});
+
+test("a tool that is gone after an update gives the model an answer instead of a crash", async () => {
+  const { run, call, m } = await wait({ risk: "confirm" });
+  await decide(db, "ada", { run: run.id, call, yes: true });
+  expect((await quiet(() => go(run.id, m, { tools: {} }))).status).toBe("done");
+  const [op] = await db
+    .select()
+    .from(operations)
+    .where(and(eq(operations.runId, run.id), eq(operations.callId, call)));
+  expect(op).toMatchObject({ status: "failed", result: "There is no such tool" });
+});
+
+test("the person sees everything that would happen, also what tries to hide", async () => {
+  const { heard } = await wait({ risk: "confirm" }, crypto.randomUUID(), { to: "bob\u202e\u200b\nline two" });
+  expect(heard.find((p) => p.type === "ask")).toMatchObject({ fields: [["to", "bob[U+202E][U+200B]\nline two"]] });
+});
+
+test("an answer that reads more than fits goes on from notes", async () => {
+  const thread = crypto.randomUUID();
+  const page = "The ink dries slowly on this paper. ".repeat(200);
+  const read = tool({ about: "Reads", risk: "read", input: z.object({}), run: () => Promise.resolve(page) });
+  const round: Line = { use: [{ name: "read", input: {} }] };
+  const m = { ...model(round, round, { say: "Read two pages." }, round, { say: "All done." }), window: 5_500 };
+  const { status, heard } = await talk(thread, "Read order 77-X", m, { tools: { read } });
+  expect(status).toBe("done");
+  expect(heard.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("")).toBe("All done.");
+  const after = JSON.stringify(seen[3]!.prompt);
+  for (const kept of ["Read two pages.", "77-X"]) expect(after).toContain(kept);
+  expect(after).not.toContain("dries slowly");
+  // The conversation is still whole.
+  expect(await roles(thread)).toHaveLength(8);
+  expect(await db.select().from(usage)).toHaveLength(5);
+});

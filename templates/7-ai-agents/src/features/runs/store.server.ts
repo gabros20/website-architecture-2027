@@ -3,7 +3,6 @@ import { and, asc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
 import { resultOf } from "../chat/calls.ts";
-import type { Given } from "./begin.server.ts";
 import type { Seen } from "./policy.ts";
 import type { Part, Status } from "../chat/part.ts";
 import { append } from "../chat/store.server.ts";
@@ -69,25 +68,35 @@ export const mine = <T>(db: Db, run: Run, work: (tx: Db) => Promise<T>) =>
 
 /** Locks a run and says whether it is still ours. */
 export async function isMine(tx: Db, run: Run) {
-  const [row] = await tx
-    .select({ id: runs.id })
-    .from(runs)
-    .where(and(eq(runs.id, run.id), eq(runs.lease, run.lease), eq(runs.status, "working")))
-    .for("update");
+  const [row] = await tx.select({ id: runs.id }).from(runs).where(ours(run)).for("update");
   return !!row;
 }
 
-/** Saves the next piece of the answer and keeps the run for another while. */
-export const savePiece = (db: Db, run: Run, seq: number, parts: Part[]) =>
-  mine(db, run, async (tx) => {
-    if (parts.length) await tx.insert(pieces).values({ runId: run.id, seq: run.lease * PIECES + seq, parts });
-    const [now] = await tx
+const ours = (run: Run) => and(eq(runs.id, run.id), eq(runs.lease, run.lease), eq(runs.status, "working"));
+
+/** Saves the next piece of the answer and keeps the run for another while. One statement, because this happens a few
+ * times a second for every answer. Says whether to go on: nobody pressed stop. */
+export async function savePiece(db: Db, run: Run, seq: number, parts: Part[]) {
+  const kept = db.$with("kept").as(
+    db
       .update(runs)
       .set({ until: ahead(SECONDS) })
-      .where(eq(runs.id, run.id))
-      .returning({ stop: runs.stop });
-    return !now!.stop;
-  });
+      .where(ours(run))
+      .returning({ id: runs.id, stop: runs.stop }),
+  );
+  const put = sql`insert into ${pieces} (run_id, seq, parts) select id, ${run.lease * PIECES + seq}::integer, ${JSON.stringify(parts)}::json from kept returning 1`;
+  const saved = db.$with("saved", { one: sql<number>`1`.as("one") }).as(put);
+  const [now] = await (parts.length ? db.with(kept, saved) : db.with(kept)).select({ stop: kept.stop }).from(kept);
+  if (!now) throw new Lost();
+  return !now.stop;
+}
+
+/** Whether to go on, when there is nothing to save. */
+export async function stillOn(db: Db, run: Run) {
+  const [now] = await db.select({ stop: runs.stop }).from(runs).where(ours(run));
+  if (!now) throw new Lost();
+  return !now.stop;
+}
 
 /** Writes down a call of the model. The run has come one step further. */
 export async function stepped(tx: Db, run: Run, messages: ModelMessage[]) {
@@ -96,6 +105,11 @@ export async function stepped(tx: Db, run: Run, messages: ModelMessage[]) {
     .update(runs)
     .set({ steps: sql`${runs.steps} + 1`, crashes: 0 })
     .where(eq(runs.id, run.id));
+}
+
+export interface Given {
+  tool: string;
+  result: string;
 }
 
 /** What the model should know before it answers, as if it had looked it up: calls of tools with their results, and both

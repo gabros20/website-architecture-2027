@@ -9,7 +9,8 @@ const dirs = readdirSync(join(root, 'templates'), { withFileTypes: true }).filte
 for (const d of dirs) if (!templates.some((t) => t.id === d)) errors.push(`templates/${d} is not in templates.json`);
 for (const t of templates) {
   if (!dirs.includes(t.id)) errors.push(`templates.json names ${t.id}, but the folder is missing`);
-  for (const f of ['AGENTS.md', 'README.md', 'DESIGN.md']) if (!existsSync(join(root, 'templates', t.id, f))) errors.push(`templates/${t.id} has no ${f}`);
+  // A service without pages has no design.
+  for (const f of ['AGENTS.md', 'README.md', ...(t.shared?.includes('service') ? [] : ['DESIGN.md'])]) if (!existsSync(join(root, 'templates', t.id, f))) errors.push(`templates/${t.id} has no ${f}`);
 }
 
 const docs = ['README.md', 'AGENTS.md', 'site/README.md', 'site/AGENTS.md', 'docs/demos.md', ...new Bun.Glob('{wiki,skills}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];

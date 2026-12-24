@@ -1,0 +1,41 @@
+import { handle } from "./app.ts";
+import { readAgents } from "./features/agents/read.server.ts";
+import { setFirstKey } from "./features/callers/store.server.ts";
+import { worker } from "./features/runs/start.server.ts";
+import { freeAll } from "./features/tasks/store.server.ts";
+import { getDb } from "./server/db.server.ts";
+import { env } from "./server/env.server.ts";
+import { models } from "./server/models.server.ts";
+
+const { AGENTS, API_KEY, DATABASE_URL, DOLLARS_A_DAY, PORT } = env();
+const [agents, db] = await Promise.all([
+  readAgents(
+    AGENTS,
+    models().map((model) => model.id),
+  ),
+  getDb(),
+]);
+await setFirstKey(db, API_KEY, DOLLARS_A_DAY);
+if (DATABASE_URL.startsWith("pglite:")) await freeAll(db);
+
+const team = worker(getDb, agents);
+const server = Bun.serve({
+  port: PORT,
+  maxRequestBodySize: 1_000_000,
+  // A stream says something every five seconds, see lib/sse.ts.
+  idleTimeout: 30,
+  fetch: (request) => handle({ db: getDb, agents, poke: () => team.poke() }, request),
+});
+team.poke();
+console.log(`${agents.size} agents on ${server.url.href}: ${[...agents.keys()].join(", ")}`);
+
+/** A host asks a server to stop and kills it about ten seconds later. Tasks go back after their step, and what takes
+ * longer is taken over by the next server after half a minute. */
+async function leave() {
+  void server.stop();
+  console.log(`Stopping. Giving back ${team.busy()} tasks`);
+  await Promise.race([team.stop(), Bun.sleep(8_000)]);
+  process.exit(0);
+}
+process.once("SIGTERM", () => void leave());
+process.once("SIGINT", () => void leave());

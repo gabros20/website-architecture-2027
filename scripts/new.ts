@@ -92,9 +92,10 @@ if (existsSync(pkgFile)) {
   if (blank && existsSync(join(target, 'scripts/hosting.ts'))) Bun.spawnSync([process.execPath, 'scripts/hosting.ts'], { cwd: target });
 }
 const commit = Bun.spawnSync(['git', 'rev-parse', '--short', 'HEAD'], { cwd: root }).stdout.toString().trim();
-// The template's README links back to this repo with a relative path, which a copy no longer has.
+// The template's README links back to this repo with relative paths, which a copy no longer has.
 const readme = Bun.file(join(target, 'README.md'));
-if (await readme.exists()) await Bun.write(readme, (await readme.text()).replaceAll('](../../README.md)', '](https://github.com/gabros20/website-architecture-2027)'));
+const home = '](https://github.com/gabros20/website-architecture-2027';
+if (await readme.exists()) await Bun.write(readme, (await readme.text()).replaceAll('](../../README.md)', `${home})`).replaceAll('](../../', `${home}/blob/main/`));
 await Bun.write(join(target, 'template.json'), `${JSON.stringify({ template: t.id, version: t.version, commit }, null, 2)}\n`);
 Bun.spawnSync(['git', 'init', '-q', '-b', 'main'], { cwd: target });
 console.log(`✔ ${t.name} ${t.version} → ${target} (${files.length} files)\n  next: cd ${target} && ${t.setup}\n  then read AGENTS.md`);

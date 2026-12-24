@@ -1,0 +1,26 @@
+import { env } from "../../server/env.server.ts";
+import { DOLLAR } from "./cost.ts";
+import type { Limit } from "./store.server.ts";
+
+/** Everybody together. This one always holds, whatever a task or a caller may spend. */
+export const limitsOf = (_owner?: string): Limit[] => [
+  { key: "day:everybody", most: env().DOLLARS_A_DAY * DOLLAR, hours: 24, shared: true },
+];
+
+interface Money {
+  id: string;
+  owner: string;
+  most: number;
+  group: { name: string; most: number } | null;
+  caller: { name: string; dollars: number };
+}
+
+/** What one task counts against. All of them have to have room before a model is called. */
+export const limitsOfTask = ({ id, owner, most, group, caller }: Money): Limit[] => [
+  { key: `task:${id}`, most },
+  ...(group ? [{ key: groupKey(owner, group.name), most: group.most }] : []),
+  { key: `day:${caller.name}`, most: caller.dollars * DOLLAR, hours: 24, shared: true },
+  ...limitsOf(),
+];
+
+export const groupKey = (owner: string, group: string) => `group:${owner}:${group}`;

@@ -1,0 +1,51 @@
+import { z } from "../lib/zod.ts";
+
+const whole = z.coerce.number().check(z.multipleOf(1), z.gte(1));
+
+const Env = z.object({
+  DATABASE_URL: z.string().check(z.minLength(1)),
+  /** The first key. It may do everything. More of them: bun run key add <name>. */
+  API_KEY: z.string().check(z.minLength(32)),
+  PORT: z.prefault(whole, 4409),
+  /** Everybody together, for models. When it is gone, tasks stop until tomorrow. */
+  DOLLARS_A_DAY: z.prefault(z.coerce.number().check(z.gt(0)), 20),
+  /** So many tasks one server works on at a time. They mostly wait for models. */
+  AT_ONCE: z.prefault(whole, 20),
+  AGENTS: z.prefault(z.string(), "agents"),
+  ANTHROPIC_KEY: z.optional(z.string()),
+  OPENAI_KEY: z.optional(z.string()),
+  OPENROUTER_KEY: z.optional(z.string()),
+  MODEL_URL: z.optional(z.url()),
+  MODEL_NAME: z.optional(z.string()),
+  MODEL_KEY: z.optional(z.string()),
+  /** How many tokens it takes at once. Ask its server: many are set to less than the model can do. */
+  MODEL_WINDOW: z.optional(z.coerce.number().check(z.gte(4_000))),
+  /** A model at MODEL_URL that sees pictures. */
+  PICTURE_NAME: z.optional(z.string()),
+  /** Hosts in your own network that tools may open. */
+  INSIDE_HOSTS: z.optional(z.string()),
+  DATABASE_CONNECTIONS: z.optional(whole),
+});
+
+/** Development needs no settings. Production has to give the first two. */
+export const development = {
+  DATABASE_URL: "pglite:.data/db",
+  API_KEY: "development-only-key-not-for-production",
+};
+
+let cached: z.infer<typeof Env> | undefined;
+
+/** The settings, checked once. A missing one stops the server with its name instead of failing later. */
+export function env() {
+  if (cached) return cached;
+  const given = Object.fromEntries(Object.entries(process.env).filter(([, value]) => value));
+  const production = process.env.NODE_ENV === "production";
+  const result = Env.safeParse(production ? given : { ...development, ...given });
+  if (!result.success)
+    throw new Error(`Missing or wrong settings: ${result.error.issues.map((i) => i.path.join(".")).join(", ")}`);
+  const { API_KEY, MODEL_URL, MODEL_NAME } = result.data;
+  if (production && API_KEY === development.API_KEY) throw new Error("API_KEY is the one for development");
+  if (!MODEL_URL !== !MODEL_NAME) throw new Error("MODEL_URL and MODEL_NAME go together");
+  cached = result.data;
+  return cached;
+}

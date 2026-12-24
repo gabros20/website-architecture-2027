@@ -13,7 +13,6 @@ import type { Tool } from "../chat/tool.server.ts";
 import { resultPart, toTurns } from "../chat/view.ts";
 import { mostOf } from "../usage/cost.ts";
 import { hold, type Limit } from "../usage/store.server.ts";
-import type { Given } from "./begin.server.ts";
 import { operate } from "./operate.server.ts";
 import {
   claim,
@@ -25,8 +24,11 @@ import {
   readOperations,
   release,
   savePiece,
+  SECONDS,
   stepped,
+  stillOn,
   takeWords,
+  type Given,
   type Run,
 } from "./store.server.ts";
 
@@ -34,6 +36,8 @@ import {
 const STEPS = 30;
 /** Pieces are saved this often. The page gets every word at once. */
 const EVERY = 350;
+/** While nothing new is there, it only looks this often whether somebody pressed stop. */
+const LOOK = 1_000;
 
 export interface Setup {
   model: Model;
@@ -49,6 +53,8 @@ export interface Options {
   onPart?: ((part: Part) => void) | undefined;
   /** After so many seconds it gives the run back between two steps. For hosts that stop a function after a while. */
   seconds?: number | undefined;
+  /** The same, once this is given: the server is about to stop. */
+  leave?: AbortSignal | undefined;
 }
 
 type End = { status: Status; until?: string };
@@ -62,15 +68,17 @@ export async function work(
   db: Db,
   id: string,
   setup: (run: Run, model: string) => Setup | Promise<Setup>,
-  { onPart, seconds = Infinity }: Options = {},
+  { onPart, seconds = Infinity, leave }: Options = {},
 ): Promise<Status | undefined> {
   const run = await claim(db, id);
   if (!run) return undefined;
   const gone = new AbortController();
   // Stopped while it waited for a server: then it doesn't even begin.
   if (run.stop) gone.abort(new Stopped());
-  const late = Date.now() + seconds * 1000;
+  const end = Date.now() + seconds * 1000;
+  const late = () => Date.now() > end || !!leave?.aborted;
   let [waiting, seq]: [Part[], number] = [[], 0];
+  let [looked, kept] = [Date.now(), Date.now()];
 
   // One save at a time, in order. It also keeps the run ours, and hears when somebody presses stop.
   let saving = Promise.resolve();
@@ -78,14 +86,19 @@ export async function work(
     await last;
     const parts = waiting;
     waiting = [];
-    if (!(await savePiece(db, run!, ++seq, parts))) gone.abort(new Stopped());
+    const quiet = !parts.length && Date.now() - kept < (SECONDS * 1000) / 3;
+    looked = Date.now();
+    if (!quiet) kept = looked;
+    if (!(await (quiet ? stillOn(db, run!) : savePiece(db, run!, ++seq, parts)))) gone.abort(new Stopped());
   }
   const save = () => (saving = saveAfter(saving));
   const tell = (part: Part) => {
     addPart(waiting, part);
     onPart?.(part);
   };
-  const timer = setInterval(() => void save().catch((error: unknown) => gone.abort(error)), EVERY);
+  const timer = setInterval(() => {
+    if (waiting.length || Date.now() - looked >= LOOK) void save().catch((error: unknown) => gone.abort(error));
+  }, EVERY);
 
   try {
     // Somebody was here before. Who listens gets what is there already, once and in one part.
@@ -94,9 +107,9 @@ export async function work(
       await savePiece(db, run, ++seq, [all]);
       onPart?.(all);
     }
-    const end = await steps(db, run, setup, { tell, save, signal: gone.signal, late });
-    if (end.status !== "working") onPart?.({ type: "end", ...end });
-    return end.status;
+    const over = await steps(db, run, setup, { tell, save, signal: gone.signal, late });
+    if (over.status !== "working") onPart?.({ type: "end", ...over });
+    return over.status;
   } catch (error) {
     // The run is somebody else's now, or the database is away. Then the next server goes on from the last step.
     if (error instanceof Lost) return undefined;
@@ -116,7 +129,7 @@ interface Going {
   tell: (part: Part) => void;
   save: () => Promise<void>;
   signal: AbortSignal;
-  late: number;
+  late: () => boolean;
 }
 
 async function steps(
@@ -149,7 +162,7 @@ async function steps(
   for (let step = run.steps + 1; ;) {
     if (signal.reason instanceof Stopped) return (await end("stopped"))!;
     signal.throwIfAborted();
-    if (Date.now() > late) {
+    if (late()) {
       await save();
       await release(db, run);
       return { status: "working" };

@@ -63,6 +63,15 @@ for (const { id } of finished)
     });
   });
 
+test('a link in the README of a new project leads somewhere', async () => {
+  for (const { id } of templates) {
+    const to = join(made, 'links', id);
+    start(id, to);
+    const text = (await Bun.file(join(to, 'README.md')).text()).replace(/```[\s\S]*?```/g, '');
+    for (const [, link] of text.matchAll(/\]\((?!https?:|mailto:|#)([^)#\s]+)/g)) expect([id, link, existsSync(join(to, link!))]).toEqual([id, link, true]);
+  }
+}, 30_000);
+
 // Files can be Hungarian although the pages are not, so the search in them keeps that language.
 const SEARCH = /to_tsvector/;
 const hungarian = /\bhu\b|magyar|hungarian|[áéíóöőúüű]/i;

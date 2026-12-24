@@ -1,0 +1,126 @@
+// The built server as a program of its own, with its clients: what no test inside one process can show.
+import { afterAll, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { connect, stepId, type Event } from "../src/client.ts";
+
+const PORT = 5409;
+const url = `http://localhost:${PORT}`;
+const key = "a-key-only-for-this-test-with-many-letters";
+const dir = mkdtempSync(join(tmpdir(), "service-"));
+let server: Bun.Subprocess | undefined;
+afterAll(async () => {
+  server?.kill(9);
+  await server?.exited;
+  rmSync(dir, { recursive: true, force: true });
+});
+
+const env = { PATH: process.env.PATH!, AGENT_URL: url, AGENT_KEY: key };
+const start = (more: Record<string, string> = {}) =>
+  (server = Bun.spawn([process.execPath, ".output/main.js"], {
+    env: {
+      ...env,
+      NODE_ENV: "production",
+      PORT: String(PORT),
+      API_KEY: key,
+      DATABASE_URL: `pglite:${dir}/db`,
+      ...more,
+    },
+    stdout: "ignore",
+    stderr: "inherit",
+  }));
+const agent = async (args: string[], stdin = "") => {
+  const run = Bun.spawn([process.execPath, "src/cli.ts", ...args], {
+    env,
+    stdin: new Blob([stdin]),
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  const [out, err, code] = await Promise.all([
+    new Response(run.stdout).text(),
+    new Response(run.stderr).text(),
+    run.exited,
+  ]);
+  return { out: out.trim(), err, code };
+};
+const client = connect(url, key);
+const words = (events: Event[]) =>
+  events
+    .flatMap((event) => event.parts)
+    // Another server went on: what it sends first replaces everything before.
+    .reduce((all, part) => {
+      if (part.type === "all") return part.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
+      return part.type === "text" ? all + part.text : all;
+    }, "");
+
+test("the server dies in the middle of an answer, twice, and the client gets the whole answer", async () => {
+  start();
+  const id = await stepId("test", "count");
+  const heard: Event[] = [];
+  let deaths = 0;
+  const result = await client.run("researcher", "Slowly count from one to twenty and back again", {
+    id,
+    onEvent(event) {
+      heard.push(event);
+      if (deaths < 2 && heard.length % 3 === 0) {
+        deaths++;
+        server!.kill(9);
+        void server!.exited.then(() => start());
+      }
+    },
+  });
+  expect(deaths).toBe(2);
+  expect(result).toContain("back again");
+  expect(words(heard)).toBe(result);
+  for (let i = 1; i < heard.length; i++) expect(heard[i]!.n).toBeGreaterThanOrEqual(heard[i - 1]!.n);
+  // The program that asked starts again too: the same step gives the same task.
+  expect(await client.run("researcher", "Slowly count from one to twenty and back again", { id })).toBe(result);
+  expect(await client.tasks()).toHaveLength(1);
+});
+
+test("a server that is told to stop hands its task over at once", async () => {
+  const { id } = await client.start("researcher", "Slowly say something");
+  await Bun.sleep(300);
+  const old = server!;
+  old.kill("SIGTERM");
+  expect(await old.exited).toBe(0);
+  start();
+  const at = Date.now();
+  for await (const _ of client.events(id));
+  expect((await client.task(id)).state).toBe("done");
+  expect(Date.now() - at).toBeLessThan(10_000);
+});
+
+test("the terminal: the result on stdout, the rest on stderr, and a question ends with 3", async () => {
+  const asked = await agent(["ask", "researcher"], "Hello from a pipe\n");
+  expect(asked).toMatchObject({ code: 0, out: expect.stringContaining("You wrote: Hello from a pipe") as string });
+  const note = await agent(["ask", "clerk", "Note:", "buy ink"]);
+  expect(note).toMatchObject({ code: 3, out: "" });
+  expect(note.err).toContain("note: buy ink");
+  const id = /agent no ([\w-]+)/.exec(note.err)![1]!;
+  expect((await agent(["list", "waiting"])).out).toContain(id);
+  expect(await agent(["no", id])).toMatchObject({ code: 0, out: expect.stringContaining("said no") as string });
+  expect((await agent(["agents"])).out).toContain("researcher");
+  expect((await agent(["dance", "now"])).code).toBe(2);
+  expect((await agent(["ask", "nobody", "Hi"])).code).toBe(1);
+}, 20_000);
+
+const tries = async (more: Record<string, string>) => {
+  const run = Bun.spawn([process.execPath, ".output/main.js"], {
+    env: { PATH: env.PATH, NODE_ENV: "production", PORT: "5410", ...more },
+    stdout: "ignore",
+    stderr: "pipe",
+  });
+  return { err: await new Response(run.stderr).text(), code: await run.exited };
+};
+test("in production it doesn't start without its settings, or with a new tool that no build has seen", async () => {
+  const good = { DATABASE_URL: "pglite:memory", API_KEY: key };
+  const settings = await tries({ DATABASE_URL: "pglite:memory" });
+  expect(settings).toMatchObject({ code: 1, err: expect.stringContaining("settings: API_KEY") as string });
+  const front = "---\nabout: A\ntools: [act]\n---\nDo it.\n";
+  await Bun.write(join(dir, "agents/new/agent.md"), front);
+  await Bun.write(join(dir, "agents/new/tools/act.ts"), "export default {};");
+  const tool = await tries({ ...good, AGENTS: join(dir, "agents") });
+  expect(tool).toMatchObject({ code: 1, err: expect.stringContaining("needs a new build") as string });
+}, 20_000);

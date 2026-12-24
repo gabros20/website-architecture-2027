@@ -3,13 +3,9 @@ import type { Db } from "../../server/db.server.ts";
 import { readEntries } from "../chat/store.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import { remind } from "../memory/store.server.ts";
+import type { Given } from "./store.server.ts";
 import { introduce } from "../team/store.server.ts";
 import { offer } from "../skills/store.server.ts";
-
-export interface Given {
-  tool: string;
-  result: string;
-}
 
 /**
  * What the model should know before it answers, as if it had called these tools. Each one gets what this conversation

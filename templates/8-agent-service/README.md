@@ -1,0 +1,60 @@
+# Agent service
+
+Stone 8 of the [template collection](../../README.md), still being built. Agents without a website: a server that takes tasks, works on them and says how it goes. A website, a terminal, a desktop app or another agent can be the client. [The plan behind it](../../docs/agent-architecture.md) says why it is built this way and what comes next.
+
+```bash
+bun install
+bun run dev                                  # http://localhost:4409, with its own database. No Docker, no key
+bun run agent ask researcher "Say hello"     # in a second terminal
+```
+
+Without a key the answers come from a script, and everything around them is real. Put `ANTHROPIC_KEY`, `OPENAI_KEY` or `OPENROUTER_KEY` into `.env` for a real model, or `MODEL_URL` and `MODEL_NAME` for one on your own machine.
+
+**Good for** work that runs without anybody looking, for several clients, or for many agents at once.
+**Not for** an assistant that people open in a browser and sign in to. `7-ai-agents` has the accounts and the pages.
+
+## An agent is a folder
+
+```
+agents/clerk/
+  agent.md               what it is for, what it may use and spend, and its instructions
+  tools/write_note.ts    a tool only this agent has
+```
+
+```md
+---
+about: Writes notes down, and asks before each one
+tools: [write_note]
+dollars: 0.20
+---
+You keep a notebook for the people you work for. …
+```
+
+A new folder is a new agent. `bun run agents` checks them all and names the file when something is wrong.
+
+## A client in four lines
+
+```ts
+import { connect } from "./client.ts";
+
+const agents = connect("https://agents.example", process.env.AGENT_KEY!);
+console.log(await agents.run("researcher", "Which of these pages mention a refund?"));
+```
+
+`src/client.ts` has no dependencies. Copy it into your project together with the types it imports, or speak HTTP yourself: there are nine addresses, and `curl` is enough.
+
+## What is inside
+
+- **Work that survives.** A test kills the server twice in the middle of an answer. The client notices a pause and gets the whole answer, once.
+- **Sending twice does it once.** The caller makes the id of a task. After a lost connection it sends the same thing again and finds the same task.
+- **It asks first.** A tool that changes something outside waits for a yes to this exact call. The key of an agent can't give one.
+- **Limits that hold.** Dollars per task, per group of tasks, per caller and per day, put aside before each call. Six tasks that start together can't get past the budget of their group.
+- **A key for each caller,** with its own rights. One caller never sees the tasks of another, and an app can ask for each of its people separately.
+- **Small.** Ready after 60 ms, 51 MB at rest, 161 MB while it works on a hundred tasks at once (M3 Pro, a script as the model, its own Postgres).
+- **Any number of servers.** They share the work through Postgres. Nothing else is needed, no queue and no Redis.
+
+## Put it online
+
+`bun run build` makes the server in `.output`. It needs a Postgres, `DATABASE_URL`, `API_KEY` and `bun run db:migrate` before it starts. The container and Vercel are the next step of [the plan](../../docs/agent-architecture.md).
+
+`AGENTS.md` has the folder map, the rules and the commands.

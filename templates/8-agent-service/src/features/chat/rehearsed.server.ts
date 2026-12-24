@@ -1,0 +1,27 @@
+import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
+import type { Line } from "../../server/scripted.server.ts";
+
+/** What the script says as long as there is no key for a model. It uses the tools it has, so you can try everything:
+ * give it an address, ask for a note, or ask it to answer slowly. */
+export function rehearsed({ prompt, tools = [] }: LanguageModelV4CallOptions): Line {
+  const has = (name: string) => tools.some((tool) => tool.name === name);
+  const last = prompt.at(-1);
+  const asked = prompt.findLast((message) => message.role === "user")?.content ?? [];
+  // The first part has the words. The second one says when they were written.
+  const words = typeof asked !== "string" && asked[0]?.type === "text" ? asked[0].text : "";
+  const slow = /slowly/i.test(words) ? 60 : 0;
+  if (last?.role === "tool") {
+    const found = last.content.flatMap((part) =>
+      part.type === "tool-result" && (part.output.type === "text" || part.output.type === "error-text")
+        ? [part.output.value]
+        : [],
+    );
+    return { say: `This came back: ${found.join(" ").replace(/\s+/g, " ").slice(0, 300)}`, slow };
+  }
+  const url = /https?:\/\/[^\s"<>]+[^\s"<>.,)]/.exec(words)?.[0];
+  if (url && has("open_page")) return { use: [{ name: "open_page", input: { url } }] };
+  const note = /note:?\s+(.+)/i.exec(words)?.[1];
+  if (note && has("write_note"))
+    return { say: "I'll write that down.", use: [{ name: "write_note", input: { note } }] };
+  return { say: `I'm a script, because there is no key for a model yet. You wrote: ${words.slice(0, 200)}`, slow };
+}

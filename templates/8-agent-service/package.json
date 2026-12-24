@@ -1,0 +1,65 @@
+{
+  "name": "agent-service",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "imports": {
+    "#tool": "./src/tool.ts"
+  },
+  "scripts": {
+    "dev": "bun --watch src/main.ts",
+    "agent": "bun src/cli.ts",
+    "build": "bun scripts/build.ts",
+    "start": "NODE_ENV=production bun .output/main.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "bun scripts/migrate.ts",
+    "key": "bun scripts/key.ts",
+    "agents": "bun scripts/agents.ts",
+    "types": "bun check --no-script",
+    "lint": "bun lint --no-script --max-warnings 0",
+    "format": "bun fmt --no-script",
+    "formatted": "bun fmt --no-script --check",
+    "unit": "bun test src --parallel --timeout 20000",
+    "whole": "bun test tests --timeout 60000",
+    "check": "bun scripts/ci.ts --check",
+    "ci": "bun scripts/ci.ts",
+    "prepare": "test -e .git && git config core.hooksPath .githooks || true"
+  },
+  "config": {
+    "port": 4409,
+    "ci": [
+      [
+        "agents",
+        "types",
+        "lint",
+        "formatted",
+        "unit"
+      ],
+      [
+        "build"
+      ],
+      [
+        "whole"
+      ]
+    ]
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "4.0.125",
+    "@ai-sdk/openai": "4.0.142",
+    "@ai-sdk/openai-compatible": "3.0.109",
+    "@ai-sdk/provider": "4.0.43",
+    "@openrouter/ai-sdk-provider": "3.1.0",
+    "ai": "7.1.16",
+    "defuddle": "0.19.13",
+    "drizzle-orm": "0.45.4",
+    "linkedom": "0.18.15",
+    "postgres": "4.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@types/bun": "1.5.0",
+    "bun": "1.5.0",
+    "drizzle-kit": "0.31.11"
+  }
+}

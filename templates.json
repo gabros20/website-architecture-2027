@@ -351,7 +351,8 @@
         "highlight-react",
         "ai-demo",
         "accounts",
-        "ai"
+        "ai",
+        "engine"
       ],
       "accent": {
         "light": ["#6b3f14", "#f3e6d8", "#ffffff"],
@@ -361,6 +362,21 @@
         "light": { "chart-1": "#257de0", "chart-2": "#f47230", "chart-3": "#00b894", "chart-4": "#f2a600", "chart-5": "#ee7fac", "chart-6": "#008a17" },
         "dark": { "chart-1": "#338ced", "chart-2": "#e76624", "chart-3": "#00a888", "chart-4": "#d28e05", "chart-5": "#e24d8b", "chart-6": "#0aac23" }
       }
+    },
+    {
+      "id": "8-agent-service",
+      "stone": 8,
+      "name": "Agent service",
+      "version": "0.1.0",
+      "status": "building",
+      "for": "Agents without a web app: a small server that takes tasks from a website, a terminal, a desktop app or another agent",
+      "setup": "bun install",
+      "check": "bun run check",
+      "ci": "bun run ci",
+      "shared": [
+        "service",
+        "engine"
+      ]
     }
   ],
   "shared": {
@@ -490,6 +506,7 @@
       "ai/src/features/demo/quote.ts": "src/features/demo/quote.ts"
     },
     "ai": {
+      "ai/src/server/db.server.ts": "src/server/db.server.ts",
       "ai/tests/e2e/delete.spec.ts": "tests/e2e/delete.spec.ts",
       "ai/src/lib/useChange.tsx": "src/lib/useChange.tsx",
       "ai/src/routes/_signed-in/chat/$id.tsx": "src/routes/_signed-in/chat/$id.tsx",
@@ -607,6 +624,59 @@
       "fullstack/src/features/catalogue/machine.ts": "src/features/catalogue/machine.ts",
       "fullstack/src/words/studio.en.ts": "src/words/studio.en.ts",
       "fullstack/src/words/studio.hu.ts": "src/words/studio.hu.ts"
+    },
+    "engine": {
+      "engine/src/features/chat/tables.server.ts": "src/features/chat/tables.server.ts",
+      "engine/src/features/chat/store.server.ts": "src/features/chat/store.server.ts",
+      "engine/src/features/chat/view.ts": "src/features/chat/view.ts",
+      "engine/src/features/chat/part.ts": "src/features/chat/part.ts",
+      "engine/src/features/chat/calls.ts": "src/features/chat/calls.ts",
+      "engine/src/features/chat/tool.server.ts": "src/features/chat/tool.server.ts",
+      "engine/src/features/runs/operate.server.ts": "src/features/runs/operate.server.ts",
+      "engine/src/features/runs/policy.ts": "src/features/runs/policy.ts",
+      "engine/src/features/runs/store.server.ts": "src/features/runs/store.server.ts",
+      "engine/src/features/runs/tables.server.ts": "src/features/runs/tables.server.ts",
+      "engine/src/features/runs/work.server.ts": "src/features/runs/work.server.ts",
+      "engine/src/features/runs/work.test.ts": "src/features/runs/work.test.ts",
+      "engine/src/features/artifacts/artifact.ts": "src/features/artifacts/artifact.ts",
+      "engine/src/features/web/tools.server.ts": "src/features/web/tools.server.ts"
+    },
+    "service": {
+      "ai/src/features/chat/bill.server.ts": "src/features/chat/bill.server.ts",
+      "ai/src/features/chat/once.server.ts": "src/features/chat/once.server.ts",
+      "ai/src/features/chat/sent.server.ts": "src/features/chat/sent.server.ts",
+      "ai/src/features/chat/call.server.ts": "src/features/chat/call.server.ts",
+      "ai/src/features/chat/notes.server.ts": "src/features/chat/notes.server.ts",
+      "ai/src/features/chat/exact.ts": "src/features/chat/exact.ts",
+      "ai/src/features/chat/exact.test.ts": "src/features/chat/exact.test.ts",
+      "ai/src/features/chat/model.ts": "src/features/chat/model.ts",
+      "ai/src/features/chat/added.ts": "src/features/chat/added.ts",
+      "ai/src/features/chat/now.ts": "src/features/chat/now.ts",
+      "ai/src/features/chat/sources.ts": "src/features/chat/sources.ts",
+      "ai/src/features/usage/cost.ts": "src/features/usage/cost.ts",
+      "ai/src/features/usage/pay.server.ts": "src/features/usage/pay.server.ts",
+      "ai/src/features/usage/store.server.ts": "src/features/usage/store.server.ts",
+      "ai/src/features/usage/tables.server.ts": "src/features/usage/tables.server.ts",
+      "ai/src/features/files/unread.server.ts": "src/features/files/unread.server.ts",
+      "ai/src/lib/sse.ts": "src/lib/sse.ts",
+      "ai/src/lib/sse.test.ts": "src/lib/sse.test.ts",
+      "ai/src/server/db.server.ts": "src/server/db.server.ts",
+      "ai/src/server/models.server.ts": "src/server/models.server.ts",
+      "ai/src/server/scripted.server.ts": "src/server/scripted.server.ts",
+      "ai/src/server/outside.server.ts": "src/server/outside.server.ts",
+      "ai/src/server/page.server.ts": "src/server/page.server.ts",
+      "fullstack/src/lib/zod.ts": "src/lib/zod.ts",
+      "fullstack/src/lib/log.server.ts": "src/lib/log.server.ts",
+      "fullstack/src/server/columns.ts": "src/server/columns.ts",
+      "fullstack/scripts/migrate.ts": "scripts/migrate.ts",
+      "fullstack/drizzle.config.ts": "drizzle.config.ts",
+      "bunfig.toml": "bunfig.toml",
+      "scripts/ci.ts": "scripts/ci.ts",
+      ".githooks/pre-push": ".githooks/pre-push",
+      "deploy/harden.sh": "deploy/harden.sh",
+      ".agents/skills/ship/SKILL.md": ".agents/skills/ship/SKILL.md",
+      "CLAUDE.md": "CLAUDE.md",
+      "gitignore": ".gitignore"
     }
   }
 }
