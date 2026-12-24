@@ -13,9 +13,12 @@ const start = (id: string, to: string, ...more: string[]) =>
   expect(Bun.spawnSync([process.execPath, 'scripts/new.ts', id, to, ...more], { cwd: root }).exitCode).toBe(0);
 const files = (to: string) => new Bun.Glob('**/*').scanSync({ cwd: to, dot: true });
 
+// One that is still being built has no demo, and so no blank version either.
+const finished = templates.filter((t) => t.status === 'ready' && !t.alone && t.stone > 0);
+// Words of the demos that are finished. Another subject needs words of its own here.
 const example = /machine|\breserv|tools\b|booked|studio|toolshed|example -->|\/\/ example|foglal|\bgép|race\.|\bloans?\b|\blend|kölcsön|nyomda|booklet|\bfold\b|füzet|hajtogat|planner|features\/plan|tervez/i;
 
-for (const { id } of templates.filter((t) => !t.alone && t.stone > 0))
+for (const { id } of finished)
   describe(id, () => {
     const to = join(made, id, 'My Shop');
     test('--blank has no trace of the print studio', async () => {
@@ -57,7 +60,7 @@ for (const { id } of templates.filter((t) => !t.alone && t.stone > 0))
   });
 
 const hungarian = /\bhu\b|magyar|hungarian|[áéíóöőúüű]/i;
-for (const { id } of templates.filter((t) => !t.alone && t.stone > 0))
+for (const { id } of finished)
   test(`${id} --english has no trace of a second language, and no unfinished lines`, async () => {
     const to = join(made, `${id}-english`);
     start(id, to, '--english');

@@ -188,16 +188,22 @@ No memory product by default. In independent tests the full conversation beats f
 
 ## 10. Protocols
 
-| | Decision |
-| --- | --- |
-| MCP | Both directions. Tools of outside servers go through `policy()`, and a changed description turns a tool off until someone looks. Our own server logs people in with the accounts of the template |
-| Agent Skills, `AGENTS.md` | Yes, plain files |
-| A2A | Level 4, one address, for agents of other companies |
-| ACP | Level 5, to drive a coding agent inside the sandbox |
-| AG-UI | As an adapter over our log, not as its format |
-| A2UI | Left out |
+Read and compared on 24 December 2026.
 
-**Open:** the protocol report is still being written. This table is a first answer.
+| | Decision | Level |
+| --- | --- | --- |
+| MCP, using others | `@ai-sdk/mcp`, version 2026-07-28 of the protocol. Only servers with a web address: one that starts a program would run a stranger's command on our server. Every person switches tools on one by one, and a changed description switches a tool off until someone looks | 2 |
+| MCP, being used | `createMcpHandler` of `@modelcontextprotocol/server`: a request in, a response out, no session store. It checks neither who calls nor from where, so that part is ours | 2, optional |
+| Logging in to our MCP server | Better Auth with `@better-auth/mcp`, on the accounts of the template. Its guarded fetch is made for Node, so it needs a test on Bun first | 2, optional |
+| Agent Skills, `AGENTS.md` | Yes, plain files. A skill can't give itself rights | 3 |
+| A2A | One address for agents of other companies. Our own helpers are function calls and rows | 4 |
+| ACP (Agent Client Protocol) | To drive a coding agent inside the sandbox. IBM's protocol with the same letters is archived | 5 |
+| AG-UI | An adapter that translates our events, when a client asks for it. Its browser package weighs 86 KB (read) | optional |
+| A2UI | Left out. Our own components draw checked data | |
+
+- **Broken connections:** the new MCP has no sessions and no way to continue a stream, a client just calls again. So every tool of ours that changes something needs a key against doing it twice.
+- **Continuing a chat with AI SDK's own way needs Redis** (read). Ours reads the saved pieces from Postgres.
+- **One guarded fetch** for every address a person or a model gives us: links, MCP servers, their login pages. It checks the address it really connects to, and nothing else may call the outside with such an address.
 
 ## 11. Artifacts and sandboxes
 
