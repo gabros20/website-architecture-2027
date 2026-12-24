@@ -2,8 +2,15 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 import { alert, linkFor, open, signUp, test } from "./person.ts";
 
-/** A day of its own for each test and browser. */
-const someDay = () => new Date(Date.now() + (20 + Math.floor(Math.random() * 330)) * 864e5).toISOString().slice(0, 10);
+/**
+ * Day number `n` of this browser. All of them share one database, so every browser and every repeat gets five weeks of
+ * its own, and each call in this file a number of its own. A random day is taken once in a while.
+ */
+function someDay(n: 0 | 1 | 2 | 3 | 4) {
+  const { config, project, repeatEachIndex } = test.info();
+  const browser = config.projects.findIndex((p) => p.name === project.name) + repeatEachIndex * config.projects.length;
+  return new Date(Date.now() + (20 + ((browser * 35 + n * 7) % 330)) * 864e5).toISOString().slice(0, 10);
+}
 
 test("a visitor signs up, reserves, sees it and cancels it", async ({ page, person }) => {
   await open(page, "/tools/platen-press");
@@ -11,7 +18,7 @@ test("a visitor signs up, reserves, sees it and cancels it", async ({ page, pers
   await signUp(page, person);
   await expect(page).toHaveURL("/tools/platen-press");
 
-  const day = someDay();
+  const day = someDay(0);
   await page.getByLabel("Collect on").fill(day);
   await page.getByLabel("Days").fill("1");
   await page.getByRole("button", { name: "Reserve" }).click();
@@ -34,7 +41,7 @@ test("another site can't call an action, and nobody can without an account", asy
   await expect(page).toHaveURL("/tools/platen-press");
   await page.waitForLoadState("networkidle");
   const call = page.waitForRequest((r) => r.method() === "POST" && "next-action" in r.headers());
-  await page.getByLabel("Collect on").fill(someDay());
+  await page.getByLabel("Collect on").fill(someDay(1));
   await page.getByRole("button", { name: "Reserve" }).click();
   const id = (await (await call).allHeaders())["next-action"]!;
   await expect(page.getByRole("status")).toContainText("Reserved");
@@ -44,7 +51,7 @@ test("another site can't call an action, and nobody can without an account", asy
       headers: { "next-action": id, "content-type": "text/plain;charset=UTF-8", ...headers },
       data,
     });
-  const wanted = JSON.stringify([{ toolId: "platen-press", from: someDay(), days: "1" }]);
+  const wanted = JSON.stringify([{ toolId: "platen-press", from: someDay(2), days: "1" }]);
   const own = { origin: baseURL!, "sec-fetch-site": "same-origin" };
   expect((await send({ origin: "https://evil.example", "sec-fetch-site": "cross-site" }, wanted)).status()).toBe(403);
   // An old browser sends no Sec-Fetch-Site. Then Next.js compares the origin with the host.
@@ -61,7 +68,7 @@ test("a booking shows up on pages that were loaded before it", async ({ page, pe
   await expect(page.getByRole("heading", { name: "Nothing reserved yet" })).toBeVisible();
   await page.getByRole("link", { name: "See the machines" }).click();
   await page.getByRole("link", { name: "Guillotine" }).click();
-  await page.getByLabel("Collect on").fill(someDay());
+  await page.getByLabel("Collect on").fill(someDay(3));
   await page.getByRole("button", { name: "Reserve" }).click();
   await expect(page.getByRole("status")).toContainText("Reserved");
   await page.getByRole("link", { name: "My reservations" }).click();
@@ -88,7 +95,7 @@ test("a Hungarian visitor signs up, comes back in Hungarian, reserves and cancel
   await page.getByRole("button", { name: "Belépés" }).click();
   await expect(page).toHaveURL("/hu/tools/platen-press");
 
-  await page.getByLabel("Átvétel napja").fill(someDay());
+  await page.getByLabel("Átvétel napja").fill(someDay(4));
   await page.getByLabel("Napok száma").fill("1");
   await page.getByRole("button", { name: "Lefoglalás" }).click();
   await expect(page.getByRole("status")).toContainText("Lefoglaltad");

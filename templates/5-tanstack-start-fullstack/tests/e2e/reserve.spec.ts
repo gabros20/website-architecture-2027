@@ -2,8 +2,15 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 import { alert, linkFor, open, signUp, test } from "./person.ts";
 
-/** A day of its own for each test and browser. */
-const someDay = () => new Date(Date.now() + (20 + Math.floor(Math.random() * 330)) * 864e5).toISOString().slice(0, 10);
+/**
+ * Day number `n` of this browser. All of them share one database, so every browser and every repeat gets five weeks of
+ * its own, and each call in this file a number of its own. A random day is taken once in a while.
+ */
+function someDay(n: 0 | 1 | 2 | 3 | 4) {
+  const { config, project, repeatEachIndex } = test.info();
+  const browser = config.projects.findIndex((p) => p.name === project.name) + repeatEachIndex * config.projects.length;
+  return new Date(Date.now() + (20 + ((browser * 35 + n * 7) % 330)) * 864e5).toISOString().slice(0, 10);
+}
 
 test("a visitor signs up, reserves, sees it and cancels it", async ({ page, person }) => {
   await open(page, "/tools/platen-press");
@@ -11,7 +18,7 @@ test("a visitor signs up, reserves, sees it and cancels it", async ({ page, pers
   await signUp(page, person);
   await expect(page).toHaveURL("/tools/platen-press");
 
-  const day = someDay();
+  const day = someDay(0);
   await page.getByLabel("Collect on").fill(day);
   await page.getByLabel("Days").fill("1");
   await page.getByRole("button", { name: "Reserve" }).click();
@@ -47,7 +54,7 @@ test("a Hungarian visitor signs up, comes back in Hungarian, reserves and cancel
   await page.getByRole("button", { name: "Belépés" }).click();
   await expect(page).toHaveURL("/hu/tools/platen-press");
 
-  await page.getByLabel("Átvétel napja").fill(someDay());
+  await page.getByLabel("Átvétel napja").fill(someDay(1));
   await page.getByLabel("Napok száma").fill("1");
   await page.getByRole("button", { name: "Lefoglalás" }).click();
   await expect(page.getByRole("status")).toContainText("Lefoglaltad");
