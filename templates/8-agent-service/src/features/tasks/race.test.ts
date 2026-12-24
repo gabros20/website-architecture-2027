@@ -127,7 +127,8 @@ race(
     const watch = setInterval(() => void look(), 20);
     const tasks = await all("poor", (task) => task.state !== "working");
     clearInterval(watch);
-    expect(new Set(tasks.map((task) => task.state))).toEqual(new Set(["done", "limit"]));
+    // They wait for each other's money, and there is enough for all of them.
+    expect(new Set(tasks.map((task) => task.state))).toEqual(new Set(["done"]));
     expect(most).toBeGreaterThan(0);
     expect(most).toBeLessThanOrEqual(0.3 * DOLLAR);
     // Nothing stays put aside.
