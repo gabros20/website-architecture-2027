@@ -33,7 +33,7 @@ function model(...lines: Line[]): Model {
     seen.push(request);
     return lines[seen.length - 1] ?? { say: "Nothing more." };
   };
-  return { id: "scripted", name: "Script", model: scripted(next), price, output: 100 };
+  return { id: "scripted", name: "Script", model: scripted(next), price, output: 100, window: 100_000 };
 }
 const limits = [{ key: "5h:ada", most: DOLLAR, hours: 5 }];
 const ink: Record<string, Tool> = {
@@ -67,7 +67,6 @@ async function talk(
   const status = await answer({
     db,
     run,
-    instructions: "Be brief.",
     model: m,
     limits,
     onPart: (p) => heard.push(p),
@@ -156,7 +155,7 @@ test("stop keeps what was said, pays for it, and the conversation goes on", asyn
   const thread = crypto.randomUUID();
   const run = await start(thread, "Tell me everything");
   const long = model({ say: "word ".repeat(400), slow: 5 });
-  const going = answer({ db, run, instructions: "Be brief.", model: long, limits });
+  const going = answer({ db, run, model: long, limits });
   await Bun.sleep(200);
   await stop(db, "bob", run.id);
   await Bun.sleep(500);
@@ -222,7 +221,6 @@ test("a server that died in the middle of a tool leaves a conversation that stil
   const dead = answer({
     db,
     run,
-    instructions: "",
     model: model({ use: [{ name: "hangs", input: {} }] }),
     tools: { hangs },
     limits,
@@ -238,6 +236,23 @@ test("a server that died in the middle of a tool leaves a conversation that stil
   expect(["interrupted", "stopped"]).toContain(await dead);
   expect(await roles(thread)).toEqual(["user", "assistant", "tool", "user"]);
   seen = [];
-  expect(await answer({ db, run: next, instructions: "", model: model({ say: "Yes." }), limits })).toBe("done");
+  expect(await answer({ db, run: next, model: model({ say: "Yes." }), limits })).toBe("done");
   expect(await roles(thread)).toEqual(["user", "assistant", "tool", "user", "assistant"]);
+});
+
+test("an answer that reads more than fits goes on from notes", async () => {
+  const thread = crypto.randomUUID();
+  const page = "The ink dries slowly on this paper. ".repeat(200);
+  const read = tool({ about: "Reads", input: z.object({}), run: () => Promise.resolve(page) });
+  const round: Line = { use: [{ name: "read", input: {} }] };
+  const m = { ...model(round, round, { say: "Read two pages." }, round, { say: "All done." }), window: 5_500 };
+  const { status, heard } = await talk(thread, "Read order 77-X", m, { tools: { read } });
+  expect(status).toBe("done");
+  expect(heard.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("")).toBe("All done.");
+  const after = JSON.stringify(seen[3]!.prompt);
+  for (const kept of ["Read two pages.", "77-X"]) expect(after).toContain(kept);
+  expect(after).not.toContain("dries slowly");
+  // The conversation is still whole.
+  expect(await roles(thread)).toHaveLength(8);
+  expect(await db.select().from(usage)).toHaveLength(5);
 });

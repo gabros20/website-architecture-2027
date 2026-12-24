@@ -34,7 +34,10 @@ export const chat = {
   toEnd: "Go to the end",
   sources: "Sources",
   place: (title: string, page: number) => `${title}, page ${page}`,
-  tools: { list_files: "Files", search_files: "Search", read_file: "Read" } as Record<string, string>,
+  tools: { list_files: "Files", search_files: "Search", read_file: "Read", look_back: "Looking back" } as Record<
+    string,
+    string
+  >,
 };
 
 export const usage = {

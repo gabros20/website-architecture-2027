@@ -6,10 +6,12 @@ import type { Problem } from "../../words/index.ts";
 import { namesOf } from "../files/store.server.ts";
 import { fileTools } from "../files/tools.server.ts";
 import { limitsOf } from "../usage/limits.ts";
-import { answer } from "./answer.server.ts";
+import { answer, type Work } from "./answer.server.ts";
 import { instructionsFor } from "./instructions.ts";
+import { lookBack, tidy } from "./notes.server.ts";
 import type { Part } from "./part.ts";
 import { ask, follow } from "./store.server.ts";
+import { tool } from "./tool.server.ts";
 
 const Question = z.object({
   id: z.uuid(),
@@ -39,18 +41,29 @@ export async function talk(db: Db, userId: string, request: Request) {
 
   const { run, thread } = asked;
   const parts = channel<Part>();
-  const work = answer({
+  const work = finish({
     db,
     run,
-    instructions: thread.instructions,
     model: findModel(thread.model),
-    tools: fileTools,
+    tools: { ...fileTools, look_back: tool(lookBack) },
     limits: limitsOf(userId),
-    onPart: (part) => parts.push(part),
-  })
-    .catch((error: unknown) => console.error(error))
-    .finally(() => parts.close());
+    // Who listens is free at the end of the answer. The work goes on for a moment when the conversation gets long.
+    onPart: (part) => {
+      parts.push(part);
+      if (part.type === "end") parts.close();
+    },
+  }).finally(() => parts.close());
   // Vercel stops a function when its visitor leaves, unless it is told to wait.
   (request as { waitUntil?: (promise: Promise<unknown>) => void }).waitUntil?.(work);
   return sendEvents(parts);
+}
+
+/** The answer, then notes for the next question when the conversation gets long. Never fails: our log says what went wrong. */
+async function finish(work: Work) {
+  try {
+    const { db, run, model, limits } = work;
+    if ((await answer(work)) === "done") await tidy(db, { ...run, about: run.id, model, limits });
+  } catch (error) {
+    console.error(error);
+  }
 }

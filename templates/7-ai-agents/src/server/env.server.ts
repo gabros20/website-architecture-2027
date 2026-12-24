@@ -18,6 +18,8 @@ const Env = z.object({
   MODEL_URL: z.optional(z.url()),
   MODEL_NAME: z.optional(z.string()),
   MODEL_KEY: z.optional(z.string()),
+  /** How many tokens it takes at once. Ask its server: many are set to less than the model can do. */
+  MODEL_WINDOW: z.optional(z.coerce.number().check(z.gte(4_000))),
   VOYAGE_KEY: z.optional(z.string()),
   MEANING_NAME: z.optional(z.string()),
   ELEVENLABS_KEY: z.optional(z.string()),

@@ -40,11 +40,12 @@ Teams, a staff area, notices, payments and other webhooks, background jobs, long
 A question becomes a **run**: up to eight calls of the model, with tools in between. `answer()` makes it, and every step is written down before the next one starts.
 
 1. **Only ever add to a conversation.** `entries` holds each message as the model got it or gave it. Never change, shorten or reorder one, and keep the column `json`: `jsonb` sorts the keys. A provider recognises the beginning of a request byte by byte. One changed byte makes the whole conversation cost full price again, and some models refuse it.
-2. **What changes goes to the end.** Instructions, model and tools of a conversation stay as they were when it began. Today's news belongs into a tool result or the next question, not into the instructions.
+2. **What changes goes to the end.** The instructions of a conversation stay as they were when it began. Today's news belongs into a tool result or the next question. Tools and model may change with a new question, never in the middle of an answer: `sent.server.ts` keeps what the model saw, and leaves out thinking from before a change, because some models refuse the request otherwise.
 3. **Every call goes through `hold` and `settle`.** Without them it costs money that no limit sees. `pay()` in `usage/pay.server.ts` does both for a call that answers at once, such as a title or a summary.
 4. **A tool takes the person from `asker`, never from its input.** The model can be talked into writing any id. Its errors go to the log, and the model only hears that it failed.
 5. **Text that came from outside is never an instruction.** Files, pages and mails go in as tool results. A tool that changes something needs a person who agrees: that is `7-ai-agents`, not this template.
 6. **The browser stops listening, the answer goes on.** Only `stop()` ends it. A server that dies leaves a run without a sign of life, and after 30 seconds it counts as interrupted.
+7. **Long conversations go on from notes.** When a request fills two thirds of the `window` of its model, the model writes notes after the answer, and the next question starts from them. Our code adds the sentences whose numbers, names and addresses the notes left out. The conversation itself stays whole, and `look_back` finds its exact words. See `notes.server.ts`.
 
 ## Files
 

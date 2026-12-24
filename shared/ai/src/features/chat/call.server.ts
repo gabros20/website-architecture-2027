@@ -1,6 +1,6 @@
 import { isStepCount, streamText, type ModelMessage } from "ai";
-import type { Model } from "../chat/model.ts";
-import { aboutOf, type Part } from "../chat/part.ts";
+import type { Model } from "./model.ts";
+import { aboutOf, type Part } from "./part.ts";
 
 type Request = Pick<Parameters<typeof streamText>[0], "instructions" | "tools"> & { messages: ModelMessage[] };
 

@@ -61,9 +61,8 @@ test("the page shows the same while an answer is made and after a reload", async
   await answer({
     db,
     run: asked.run,
-    instructions: "",
     tools: fileTools,
-    model: { id: "scripted", name: "", model, price, output: 10 },
+    model: { id: "scripted", name: "", model, price, output: 10, window: 100_000 },
     limits: [{ key: "x", most: DOLLAR }],
     onPart: (part) => heard.push(part),
   });

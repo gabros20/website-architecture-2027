@@ -60,6 +60,7 @@ export const chat: Words["chat"] = {
     list_files: "Fájlok",
     search_files: "Keresés",
     read_file: "Olvasás",
+    look_back: "Visszakeresés",
     mail_me: "E-mail neked",
     open_page: "Weboldal",
     save_text: "Szöveg",

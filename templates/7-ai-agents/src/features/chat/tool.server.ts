@@ -1,4 +1,3 @@
-import { jsonSchema, tool as declare, type ToolSet } from "ai";
 import type { Db } from "../../server/db.server.ts";
 import { Refused } from "../../server/outside.server.ts";
 import { z } from "../../lib/zod.ts";
@@ -32,17 +31,6 @@ export const tool = <Input extends z.ZodMiniType>(t: Tool<Input>) => t as unknow
 /** Longer results are cut before the model sees them for the first time. Cutting them later would change the past. */
 const LONGEST = 20_000;
 const SECONDS = 30;
-
-/** The tools as the model sees them, always in the same order. It can only ask for one: we run it. */
-export const declared = (tools: Record<string, Tool>): ToolSet =>
-  Object.fromEntries(
-    Object.keys(tools)
-      .toSorted()
-      .map((name) => {
-        const { about, input, schema } = tools[name]!;
-        return [name, declare({ description: about, inputSchema: schema ? jsonSchema(schema) : input })];
-      }),
-  );
 
 /** Finds the tool and reads its input. Says what is wrong when that doesn't work. */
 export function check(tools: Record<string, Tool>, name: string, input: unknown) {

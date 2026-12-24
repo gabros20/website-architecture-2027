@@ -10,6 +10,9 @@ import { scripted } from "./scripted.server.ts";
 const free = { input: 0, cached: 0, written: 0, output: 0 };
 /** The longest answer in one call. More of it also has to be put aside for every call. */
 const output = 16_000;
+/** The longest request, with its answer. These models take a million tokens, but every call pays for all of them, and
+ * the more there is to read, the more a model overlooks. */
+const window = 200_000;
 
 const claudeOptions = () => ({
   anthropic: { cacheControl: { type: "ephemeral" as const }, thinking: { type: "adaptive" as const } },
@@ -31,7 +34,7 @@ const routerOptions = (threadId: string) => ({
  * change a model: https://models.dev has all of them in one file. These are from 24 December 2026.
  */
 export function models(): Model[] {
-  const { ANTHROPIC_KEY, OPENAI_KEY, OPENROUTER_KEY, MODEL_URL, MODEL_NAME, MODEL_KEY } = env();
+  const { ANTHROPIC_KEY, OPENAI_KEY, OPENROUTER_KEY, MODEL_URL, MODEL_NAME, MODEL_KEY, MODEL_WINDOW = 32_000 } = env();
   const list: Model[] = [];
   if (ANTHROPIC_KEY) {
     const claude = createAnthropic({ apiKey: ANTHROPIC_KEY });
@@ -42,6 +45,7 @@ export function models(): Model[] {
         model: claude("claude-sonnet-5-6"),
         price: { input: 2, cached: 0.1, written: 2.5, output: 10 },
         output,
+        window,
         options: claudeOptions,
       },
       {
@@ -50,6 +54,7 @@ export function models(): Model[] {
         model: claude("claude-opus-5-6"),
         price: { input: 4, cached: 0.2, written: 5, output: 20 },
         output,
+        window,
         options: claudeOptions,
       },
     );
@@ -68,6 +73,7 @@ export function models(): Model[] {
         long: { over: 272_000, input: 4, cached: 0.2, written: 5, output: 15 },
       },
       output,
+      window,
       options: openaiOptions,
     });
   }
@@ -79,13 +85,21 @@ export function models(): Model[] {
       model: router("z-ai/glm-5.4"),
       price: { input: 1.4, cached: 0.26, written: 1.4, output: 4.4 },
       output,
+      window,
       options: routerOptions,
     });
   }
   // Ollama, vLLM, LM Studio or any other server that speaks the format of OpenAI.
   if (MODEL_URL && MODEL_NAME) {
     const own = createOpenAICompatible({ name: "own", baseURL: MODEL_URL, apiKey: MODEL_KEY, includeUsage: true });
-    list.push({ id: `own:${MODEL_NAME}`, name: MODEL_NAME, model: own(MODEL_NAME), price: free, output });
+    list.push({
+      id: `own:${MODEL_NAME}`,
+      name: MODEL_NAME,
+      model: own(MODEL_NAME),
+      price: free,
+      output: Math.min(output, Math.floor(MODEL_WINDOW / 4)),
+      window: MODEL_WINDOW,
+    });
   }
   // Without a key the whole app still works, with answers from a script.
   return list.length
@@ -97,6 +111,7 @@ export function models(): Model[] {
           model: scripted(rehearsed),
           price: { input: 2, cached: 0.1, written: 2.5, output: 10 },
           output,
+          window,
         },
       ];
 }

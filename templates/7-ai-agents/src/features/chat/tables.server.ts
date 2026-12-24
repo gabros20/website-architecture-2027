@@ -15,6 +15,7 @@ import type { ModelMessage } from "ai";
 import { created, updated } from "../../server/columns.ts";
 import { user } from "../account/tables.server.ts";
 import type { Part, Status } from "./part.ts";
+import type { Shown } from "./sent.server.ts";
 
 const owner = text("user_id")
   .notNull()
@@ -23,8 +24,8 @@ const thread = uuid("thread_id")
   .notNull()
   .references(() => threads.id, { onDelete: "cascade" });
 
-/** A conversation. Model and instructions stay as they were when it began: a change in the middle costs money, and some
- * models refuse it. */
+/** A conversation, and how the model gets to see it. Its instructions stay as they were when it began: a change in the
+ * middle costs money, and some models refuse it. Tools and model may change with a new question. See sent.server.ts. */
 export const threads = pgTable(
   "threads",
   {
@@ -36,6 +37,11 @@ export const threads = pgTable(
     /** It has read words of strangers, or something private. See runs/policy.ts. */
     strangers: boolean().default(false).notNull(),
     private: boolean().default(false).notNull(),
+    tools: json().$type<Shown[]>(),
+    /** Its beginning is in the notes, up to this entry. */
+    notes: integer(),
+    /** Thinking before this entry stays out: something before it has changed since. */
+    clean: integer().default(0).notNull(),
     /** How many entries it has. The next one gets this number. */
     length: integer().default(0).notNull(),
     createdAt: created,
@@ -49,6 +55,13 @@ export const threads = pgTable(
 export const entries = pgTable(
   "entries",
   { threadId: thread, seq: integer().notNull(), message: json().$type<ModelMessage>().notNull(), createdAt: created },
+  (t) => [primaryKey({ columns: [t.threadId, t.seq] })],
+);
+
+/** What the model wrote down about the beginning of a long conversation. The conversation itself stays as it is. */
+export const notes = pgTable(
+  "notes",
+  { threadId: thread, seq: integer().notNull(), text: text().notNull(), createdAt: created },
   (t) => [primaryKey({ columns: [t.threadId, t.seq] })],
 );
 

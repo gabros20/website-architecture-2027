@@ -11,6 +11,8 @@ export interface Model {
   price: Price;
   /** The longest answer we pay for in one call, in tokens. */
   output: number;
+  /** Tokens for one request with its answer. Before a conversation grows longer, notes take the place of its beginning. */
+  window: number;
   /** What this provider needs to keep the beginning of a conversation ready. */
   options?: (threadId: string) => Parameters<typeof streamText>[0]["providerOptions"];
 }

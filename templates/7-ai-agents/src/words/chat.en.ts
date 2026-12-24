@@ -59,6 +59,7 @@ export const chat = {
     list_files: "Files",
     search_files: "Search",
     read_file: "Read",
+    look_back: "Looking back",
     mail_me: "Email to you",
     open_page: "Web page",
     save_text: "Text",

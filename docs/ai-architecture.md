@@ -93,22 +93,25 @@ The order of a request, from what never changes to what changes each time:
 
 | | Part | Changes |
 | --- | --- | --- |
-| 1 | Tools, in a fixed order | Never within a conversation. More tools arrive at the end, through tool search |
+| 1 | Tools, in a fixed order | Only with a new question, and then thinking from before stays out |
 | 2 | Instructions, without date or name | Never within a conversation |
 | 3 | What we know about the person, as it was at the start | With a new conversation or a summary |
-| 4 | Summary of older turns | Only when a new one takes over |
+| 4 | Notes on older turns, as the result of a tool | Only when new ones take over |
 | 5 | The conversation | Only grows |
 | 6 | The new question, then documents, memories and changed facts | New |
 
-**Adding context safely** is one function, `addContext()`. It appends in the shape the provider allows and stores it with the turn: a system message in the middle of a conversation where the model takes one, or a tool call with its result written by us. Text that strangers can edit, such as web pages, files and memories, only ever arrives as a tool result. Leaving it out later is not possible, and that is the point.
+**Adding context safely:** it goes to the end, as a tool call with its result written by us, and is stored with the turn. Text that strangers can edit, such as web pages, files and memories, only ever arrives as a tool result. Leaving it out later is not possible, and that is the point.
 
 ### Long conversations
 
-1. A large tool result is cut **before** it is sent the first time. The whole of it is stored, and the model gets a tool to read more.
-2. At about two thirds of the window a job writes a summary, while the person keeps working. The provider's own function where it has one, ours elsewhere.
-3. The next turn starts from the summary. The messages stay in the database and can be searched.
+1. A large tool result is cut **before** it is sent the first time. A tool to read more gives the rest.
+2. When a request fills two thirds of the window, the model writes notes right after its answer, while the person reads. The request for them is the usual one with a question more, so the provider has nearly all of it ready and charges a tenth. Our window is 200,000 tokens, also where the model takes a million: every call pays for all of them.
+3. The next question starts from the notes and the last round. The conversation stays whole in the database, and the tool `look_back` finds its exact words.
+4. An answer that reads more than fits writes notes in the middle and goes on.
 
-**Observational memory** (from Mastra) keeps dated notes instead of one summary. Mastra reports 84 to 95 percent on a memory test. A user test found that exact values were lost in conversations with many tool calls: 45 percent against 61 with the full text (reported). Ours keeps ids, amounts and paths word for word, and swaps only where a summary would. It comes at level 3, with a test for exact values, and stays only if it beats the plain summary.
+**What we took from observational memory** (Mastra): dated notes that only get added to, instead of a summary that is retold each time. Mastra reports 84 to 95 percent on a memory test. A user test found that exact values were lost in conversations with many tool calls, 45 percent against 61 with the full text (reported). So our code compares: sentences of the conversation with a number, a name of a file or an address that the notes don't contain are added to them word for word, the newest first, up to 8,000 characters. A test with a model that forgets everything proves that part. **Not measured:** how good the notes of a real model are.
+
+**Tools may change between two questions.** A release rewords one, or somebody connects a service. The newest Claude models check that nothing before their own thinking has changed, and refuse the request otherwise ([docs](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks), read). So a conversation keeps the tools as the model saw them, takes over new ones with the next question, and leaves out thinking from before that point.
 
 ## 5. Tools, approvals and trust
 

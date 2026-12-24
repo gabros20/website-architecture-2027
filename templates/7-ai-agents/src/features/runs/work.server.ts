@@ -1,15 +1,17 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { openCalls } from "../chat/calls.ts";
+import { callModel } from "../chat/call.server.ts";
 import type { Model } from "../chat/model.ts";
+import { tooLong, startFromNotes, writeNotes } from "../chat/notes.server.ts";
 import { addPart, type Part, type Status } from "../chat/part.ts";
+import { readSent, renew, shown } from "../chat/sent.server.ts";
 import { readEntries } from "../chat/store.server.ts";
 import { threads } from "../chat/tables.server.ts";
-import { declared, type Tool } from "../chat/tool.server.ts";
+import type { Tool } from "../chat/tool.server.ts";
 import { toTurns } from "../chat/view.ts";
 import { costOf, mostOf, tokensIn } from "../usage/cost.ts";
 import { hold, record, settle, type Limit } from "../usage/store.server.ts";
-import { callModel } from "./call.server.ts";
 import { operate } from "./operate.server.ts";
 import {
   claim,
@@ -118,6 +120,10 @@ async function steps(
   const [thread] = await db.select().from(threads).where(eq(threads.id, run.threadId));
   const { model, tools = {}, limits } = await setup(run, thread!.model);
   const { tell, save, signal, late } = going;
+  if (!run.steps || thread!.model !== model.id) {
+    const now = await shown(tools);
+    await mine(db, run, (tx) => renew(tx, run, model.id, now));
+  }
   /** Ends the run. Undefined when the person has written something more in the meantime: then it goes on. */
   const end = async (status: Status, when?: Date | null): Promise<End | undefined> => {
     await save();
@@ -137,8 +143,9 @@ async function steps(
     }
 
     for (const text of await mine(db, run, (tx) => wordsIfClosed(tx, run))) tell({ type: "said", text });
-    const messages = (await readEntries(db, run.threadId)).map((entry) => entry.message);
-    const open = openCalls(messages);
+    const sent = await readSent(db, run.threadId);
+    const { request, size } = sent;
+    const open = openCalls(request.messages);
     if (open.length) {
       try {
         if (!(await operate({ db, run, tools, tell, save, signal }, open))) return { status: "waiting" };
@@ -149,15 +156,24 @@ async function steps(
       continue;
     }
     // The answer is there. A server that stopped right here had only the end left to write.
-    if (messages.at(-1)!.role === "assistant" || step > STEPS) {
+    if (request.messages.at(-1)!.role === "assistant" || step > STEPS) {
       const over = await end("done");
       if (over) return over;
       step = Math.min(step, STEPS);
       continue;
     }
 
-    const request = { instructions: thread!.instructions, tools: declared(tools), messages };
-    const size = tokensIn(JSON.stringify([request.instructions, messages, Object.values(tools).map((t) => t.about)]));
+    if (tooLong(sent, model)) {
+      tell({ type: "thinking" });
+      const { threadId, userId } = run;
+      const notes = await writeNotes(db, sent, { threadId, userId, about: run.id, model, limits, signal });
+      if (notes?.ok) {
+        await mine(db, run, (tx) => startFromNotes(tx, threadId, notes.cut));
+        continue;
+      }
+      if (signal.aborted) continue;
+      if (notes) return (await end(notes.why, "until" in notes ? notes.until : undefined))!;
+    }
     const held = await hold(db, run.userId, limits, mostOf(size, model.output, model.price));
     if (!held.ok) return (await end("limit", held.until))!;
     const call = await callModel(model, run.threadId, request, { last: step >= STEPS, tell, signal });

@@ -1,5 +1,6 @@
 import type { Db } from "../../server/db.server.ts";
-import type { Tool } from "../chat/tool.server.ts";
+import { lookBack } from "../chat/notes.server.ts";
+import { tool, type Tool } from "../chat/tool.server.ts";
 import { artifactTools } from "../artifacts/tools.server.ts";
 import { connectedTools } from "../connections/tools.server.ts";
 import { fileTools } from "../files/tools.server.ts";
@@ -14,4 +15,5 @@ export const toolsOf = async (db: Db, userId: string): Promise<Record<string, To
   ...fileTools,
   ...mailTools,
   ...webTools,
+  look_back: tool({ risk: "read", ...lookBack }),
 });

@@ -60,7 +60,7 @@ test("the page shows the same while an answer is made and after a reload", async
   const price = { input: 1, cached: 1, written: 1, output: 1 };
   const setup = () => ({
     tools: fileTools,
-    model: { id: "scripted", name: "", model, price, output: 10 },
+    model: { id: "scripted", name: "", model, price, output: 10, window: 100_000 },
     limits: [{ key: "x", most: DOLLAR }],
   });
   await work(db, asked.run.id, setup, { onPart: (part) => heard.push(part) });

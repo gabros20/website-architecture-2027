@@ -44,7 +44,7 @@ async function talk(threadId: string, text: string, ...lines: Line[]) {
   const price = { input: 1, cached: 1, written: 1, output: 1 };
   const heard: Part[] = [];
   const setup = async () => ({
-    model: { id: "m", name: "", model, price, output: 10 },
+    model: { id: "m", name: "", model, price, output: 10, window: 100_000 },
     tools: await toolsOf(db, "ada"),
     limits: [{ key: "ada", most: DOLLAR }],
   });

@@ -36,7 +36,11 @@ export async function talk(db: Db, userId: string, request: Request) {
   if (asked.again) return sendEvents(follow(db, userId, asked.run.id));
 
   const parts = channel<Part>();
-  const work = goOn(db, asked.run.id, (part) => parts.push(part)).finally(() => parts.close());
+  // Who listens is free at the end of the answer. The work goes on for a moment when the conversation gets long.
+  const work = goOn(db, asked.run.id, (part) => {
+    parts.push(part);
+    if (part.type === "end") parts.close();
+  }).finally(() => parts.close());
   keepAlive(request, work);
   return sendEvents(parts);
 }

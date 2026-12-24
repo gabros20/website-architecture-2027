@@ -35,7 +35,7 @@ export const chat: Words["chat"] = {
   toEnd: "Ugrás a végére",
   sources: "Források",
   place: (title, page) => `${title}, ${page}. oldal`,
-  tools: { list_files: "Fájlok", search_files: "Keresés", read_file: "Olvasás" },
+  tools: { list_files: "Fájlok", search_files: "Keresés", read_file: "Olvasás", look_back: "Visszakeresés" },
 };
 
 export const usage: Words["usage"] = {

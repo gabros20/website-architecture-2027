@@ -2,9 +2,10 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { findModel } from "../../server/models.server.ts";
+import { tidy } from "../chat/notes.server.ts";
 import type { Part } from "../chat/part.ts";
 import { limitsOf } from "../usage/limits.ts";
-import { toDo } from "./store.server.ts";
+import { toDo, type Run } from "./store.server.ts";
 import { toolsOf } from "./tools.server.ts";
 import { work } from "./work.server.ts";
 
@@ -16,12 +17,15 @@ const AT_ONCE = 5;
 /** Works on a run until it is over. Never fails: what goes wrong is in our log, and another server tries again. */
 export async function goOn(db: Db, id: string, onPart?: (part: Part) => void) {
   try {
-    const setup = async (run: { userId: string }, model: string) => ({
-      model: findModel(model),
-      tools: await toolsOf(db, run.userId),
-      limits: limitsOf(run.userId),
-    });
-    if ((await work(db, id, setup, { onPart, seconds: SECONDS })) === "working") await next();
+    let after: Parameters<typeof tidy>[1] | undefined;
+    const setup = async ({ threadId, userId }: Run, name: string) => {
+      const [model, limits] = [findModel(name), limitsOf(userId)];
+      after = { threadId, userId, about: id, model, limits };
+      return { model, tools: await toolsOf(db, userId), limits };
+    };
+    const status = await work(db, id, setup, { onPart, seconds: SECONDS });
+    if (status === "working") await next();
+    if (status === "done") await tidy(db, after!);
   } catch (error) {
     console.error(error);
   }

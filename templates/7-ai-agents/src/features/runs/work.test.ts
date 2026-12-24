@@ -36,7 +36,7 @@ function model(...lines: Line[]): Model {
     seen.push(request);
     return lines[seen.length - 1] ?? { say: "Nothing more." };
   };
-  return { id: "scripted", name: "Script", model: scripted(next), price, output: 100 };
+  return { id: "scripted", name: "Script", model: scripted(next), price, output: 100, window: 100_000 };
 }
 const limits = [{ key: "5h:ada", most: DOLLAR, hours: 5 }];
 const ink: Record<string, Tool> = {
@@ -507,4 +507,21 @@ test("a tool that is gone after an update gives the model an answer instead of a
 test("the person sees everything that would happen, also what tries to hide", async () => {
   const { heard } = await wait({ risk: "confirm" }, crypto.randomUUID(), { to: "bob\u202e\u200b\nline two" });
   expect(heard.find((p) => p.type === "ask")).toMatchObject({ fields: [["to", "bob[U+202E][U+200B]\nline two"]] });
+});
+
+test("an answer that reads more than fits goes on from notes", async () => {
+  const thread = crypto.randomUUID();
+  const page = "The ink dries slowly on this paper. ".repeat(200);
+  const read = tool({ about: "Reads", risk: "read", input: z.object({}), run: () => Promise.resolve(page) });
+  const round: Line = { use: [{ name: "read", input: {} }] };
+  const m = { ...model(round, round, { say: "Read two pages." }, round, { say: "All done." }), window: 5_500 };
+  const { status, heard } = await talk(thread, "Read order 77-X", m, { tools: { read } });
+  expect(status).toBe("done");
+  expect(heard.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("")).toBe("All done.");
+  const after = JSON.stringify(seen[3]!.prompt);
+  for (const kept of ["Read two pages.", "77-X"]) expect(after).toContain(kept);
+  expect(after).not.toContain("dries slowly");
+  // The conversation is still whole.
+  expect(await roles(thread)).toHaveLength(8);
+  expect(await db.select().from(usage)).toHaveLength(5);
 });
