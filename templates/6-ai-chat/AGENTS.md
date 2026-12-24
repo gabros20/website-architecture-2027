@@ -97,7 +97,7 @@ The rows of `usage` say for each call of a model when it began, when its first w
 
 **Test it** with `scripted()` from `server/scripted.server.ts`: a model that says what the test tells it, and shows the test what it was asked. Never call a real provider in a test.
 
-**The race test** needs a real Postgres, since the one inside the tests does one thing at a time: `RACE_URL=postgres://… bun test race` on an empty database. Run it after every change in `features/usage/`.
+**The race test** needs a real Postgres, since the one inside the tests does one thing at a time: `RACE_URL=postgres://… bun test usage/race` on an empty database. Run it after every change in `features/usage/`.
 
 ## Rules
 

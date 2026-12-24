@@ -230,7 +230,7 @@ With `OTEL_EXPORTER_OTLP_ENDPOINT` set, the clock also sends each answer to that
 
 ## More
 
-**The race test** needs a real Postgres, since the one inside the tests does one thing at a time: `RACE_URL=postgres://… bun test race` on an empty database. Run it after every change in `features/usage/`.
+**The race test** needs a real Postgres, since the one inside the tests does one thing at a time: `RACE_URL=postgres://… bun test usage/race` on an empty database. Run it after every change in `features/usage/`.
 
 ## Rules
 

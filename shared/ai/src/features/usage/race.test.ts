@@ -1,5 +1,5 @@
 // Many calls at the same moment. The database inside the tests does one thing at a time and can't show this, so it needs
-// a real, empty Postgres: RACE_URL=postgres://… bun test race. `bun run images` does that before a release.
+// a real, empty Postgres: RACE_URL=postgres://… bun test usage/race. `bun run images` does that before a release.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";

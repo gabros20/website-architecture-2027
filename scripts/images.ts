@@ -25,7 +25,9 @@ for (const { id } of catalog.templates) {
 for (const { id } of catalog.templates) {
   const folder = join(root, "templates", id);
   if (wanted.length && !wanted.includes(id)) continue;
-  if (![...new Bun.Glob("src/**/race.test.ts").scanSync(folder)].length) continue;
+  // Their whole paths: the name alone would also find trace.test.ts.
+  const races = [...new Bun.Glob("src/**/race.test.ts").scanSync(folder)].map((file) => `./${file}`);
+  if (!races.length) continue;
   // With the search by meaning, which one template needs and the others don't mind.
   const name = `web-templates-race-${process.pid}`;
   await $`docker run -d --rm --name ${name} -e POSTGRES_PASSWORD=test -p 127.0.0.1::5432 pgvector/pgvector:pg17`.quiet();
@@ -34,7 +36,7 @@ for (const { id } of catalog.templates) {
     // Asked over the network: during its very first start Postgres answers only inside the container.
     for (let i = 0; i < 60 && (await $`docker exec ${name} pg_isready -h 127.0.0.1 -U postgres`.quiet().nothrow()).exitCode; i++) await Bun.sleep(250);
     const url = `postgres://postgres:test@127.0.0.1:${port}/postgres`;
-    const race = await $`bun test race.test --timeout 60000`.cwd(folder).env({ ...process.env, RACE_URL: url }).quiet().nothrow();
+    const race = await $`bun test ${races} --timeout 60000`.cwd(folder).env({ ...process.env, RACE_URL: url }).quiet().nothrow();
     if (race.exitCode === 0) console.log(`✔ ${id} race`);
     else console.error(`${race.stderr.toString()}✖ ${id} race`);
     failed ||= race.exitCode !== 0;
