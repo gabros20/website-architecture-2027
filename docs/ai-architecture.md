@@ -241,7 +241,7 @@ Read and compared on 24 December 2026.
 
 ## 13. Order of work
 
-**State, 24 December 2026.** Step 1 stands, and of step 2 the chat, the files with search and sources, voice input and the usage page: `templates/6-ai-chat`. The demo is next. What building it changed in this plan:
+**State, 24 December 2026.** Step 1 stands, and of step 2 the chat, the files with search and sources, voice input and the usage page: `templates/6-ai-chat`. Its public demo comes with step 7. What building it changed in this plan:
 
 - The engine is in the template's own `features/chat` and `features/usage`. It moves to `shared/` when `7-ai-agents` needs the same files, not before.
 - No `useChat`. The server already saves its own list of parts for reloads, and the browser reads the same list with 60 lines instead of 30 KB.
@@ -251,6 +251,7 @@ Read and compared on 24 December 2026.
 - No index for meanings at level 1. Comparing all 100,000 passages of one person took 0.14 seconds on Postgres 17, 0.35 on one core (measured on a laptop).
 - pgvector can only be created by an administrator (tested). Our compose file does it during setup, because the app's own role isn't one.
 - Streaming through Caddy with compression arrives word by word (tested).
+- An answer goes on after its visitor has left, on Vercel too: our build hands the work to `waitUntil` (tested with a stand-in for Vercel).
 
 Each step ends tested, committed and pushed. A step that fails its proof changes this document.
 

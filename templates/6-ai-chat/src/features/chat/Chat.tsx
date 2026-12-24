@@ -1,5 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useReady } from "../../lib/ready.ts";
 import { problem, useWords } from "../../words/index.ts";
 import { AddFiles, Uploads } from "../files/AddFiles.tsx";
@@ -50,13 +50,15 @@ export function Chat({ id, saved, models, model, voice: hears, onEnd }: ChatProp
           : turns.length && !listening
             ? t.ready
             : "";
-  useFollow();
+  const { away, follow } = useFollow();
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
     const question = text.trim();
     if (!question || busy || reading || listening) return;
     const added = uploads.filter((u) => u.ready);
+    // Who asks from further up wants to see the answer.
+    follow();
     setText("");
     set([]);
     // A question that was refused comes back with its files, so nobody has to do it twice.
@@ -64,19 +66,15 @@ export function Chat({ id, saved, models, model, voice: hears, onEnd }: ChatProp
     setText((now) => now || question);
     set(added);
   }
-  /** Enter sends. Not while an input method, such as for Japanese, is choosing a word. */
+  /** Enter sends, except on a phone, where it is the only way to a new line. Not while an input method, such as for Japanese, is choosing a word. */
   function keys(event: KeyboardEvent) {
     if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+    if (matchMedia("(hover: none) and (pointer: coarse)").matches) return;
     event.preventDefault();
     void submit();
   }
 
-  // A later answer may quote what an earlier one found.
-  const known = new Map(
-    turns
-      .flatMap((turn) => turn.parts.flatMap((p) => (p.type === "result" ? (p.sources ?? []) : [])))
-      .map((s) => [s.n, s]),
-  );
+  const known = useKnown(turns);
   return (
     <div className="chat">
       <h1 className={turns.length ? "sr" : undefined}>{turns[0]?.question.slice(0, 80) ?? t.empty}</h1>
@@ -102,6 +100,11 @@ export function Chat({ id, saved, models, model, voice: hears, onEnd }: ChatProp
         <p className="muted">{t.hint}</p>
       )}
       <form className="ask stack" method="post" onSubmit={(event) => void submit(event)}>
+        {away && turns.length > 0 && (
+          <button type="button" className="button small to-end" onClick={toEnd}>
+            {t.toEnd}
+          </button>
+        )}
         {(failed ?? voice.failed) && (
           <p className="notice danger" role="alert">
             {problem(words, failed ?? voice.failed)}
@@ -118,7 +121,6 @@ export function Chat({ id, saved, models, model, voice: hears, onEnd }: ChatProp
           rows={2}
           maxLength={50_000}
           placeholder={t.label}
-          enterKeyHint="send"
           value={text}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={keys}
@@ -168,7 +170,8 @@ interface AnswerProps {
   again?: (() => void) | undefined;
 }
 
-function Answer({ turn: { parts, status }, known, again }: AnswerProps) {
+/** Kept as it is while another answer grows. Reading a long conversation again with every word would be slow. */
+const Answer = memo(({ turn: { parts, status }, known, again }: AnswerProps) => {
   const words = useWords();
   const t = words.chat;
   const done = new Map(parts.flatMap((p) => (p.type === "result" ? [[p.id, p] as const] : [])));
@@ -210,6 +213,14 @@ function Answer({ turn: { parts, status }, known, again }: AnswerProps) {
       )}
     </div>
   );
+});
+
+/** Every source of the conversation by its number. A later answer may quote what an earlier one found. */
+function useKnown(turns: Turn[]) {
+  const found = turns.flatMap((turn) => turn.parts.flatMap((p) => (p.type === "result" ? (p.sources ?? []) : [])));
+  // The same sources give the same map, so the answers above don't change with every word below.
+  const key = JSON.stringify(found);
+  return useMemo(() => new Map((JSON.parse(key) as Source[]).map((s) => [s.n, s])), [key]);
 }
 
 /** What a tool did, in one line. */
@@ -227,15 +238,26 @@ function Step({ part, done }: { part: Part; done: Map<string, Part & { type: "re
   );
 }
 
-/** Keeps the end of the answer in view, unless the reader scrolled up. */
+const toEnd = () => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+
+/** Keeps the end of the answer in view, unless the reader scrolled up. Then there is a button that goes back. */
 function useFollow() {
   const near = useRef(true);
+  const place = useRef(0);
+  const [away, setAway] = useState(false);
   useEffect(() => {
-    const look = () => (near.current = innerHeight + scrollY > document.documentElement.scrollHeight - 160);
+    const look = () => {
+      place.current = scrollY;
+      near.current = innerHeight + scrollY > document.documentElement.scrollHeight - 160;
+      setAway(!near.current);
+    };
     addEventListener("scroll", look, { passive: true });
     return () => removeEventListener("scroll", look);
   }, []);
   useEffect(() => {
-    if (near.current) scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+    // The browser reports scrolling a moment later. A word that comes in between must not pull the reader back.
+    if (near.current && scrollY >= place.current) toEnd();
+    place.current = scrollY;
   });
+  return { away, follow: () => (near.current = true) };
 }

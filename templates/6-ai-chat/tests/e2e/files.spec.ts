@@ -21,7 +21,7 @@ test("an answer quotes a file, and the link leads to the place", async ({ page, 
   await choose(page, "prices.pdf");
   await expect(page.getByRole("button", { name: "Leave out prices.pdf" })).toBeVisible();
   await page.getByLabel("Your question").fill("How much is the linocut course?");
-  await page.getByLabel("Your question").press("Enter");
+  await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByRole("status")).toHaveText("The answer is ready.", { timeout: 15_000 });
   await expect(page.getByRole("button", { name: "Leave out prices.pdf" })).toHaveCount(0);
 

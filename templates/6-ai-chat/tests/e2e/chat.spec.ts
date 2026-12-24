@@ -5,7 +5,7 @@ import { alert, open, register, signIn, test, type Person } from "./person.ts";
 const question = (page: Page) => page.getByLabel("Your question");
 async function ask(page: Page, text: string) {
   await question(page).fill(text);
-  await question(page).press("Enter");
+  await page.getByRole("button", { name: "Send" }).click();
 }
 /** A new person at an address that needs an account. */
 async function enter(page: Page, person: Person, path = "/chat") {
@@ -38,6 +38,37 @@ test("a question gets an answer, and both are still there after a reload", async
   await open(page, "/usage");
   await expect(page.getByRole("cell", { name: "scripted" })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("Enter sends on a computer, and starts a new line on a phone", async ({ page, person, isMobile }) => {
+  await enter(page, person);
+  await question(page).fill("One");
+  await question(page).press("Shift+Enter");
+  await question(page).press("Enter");
+  if (isMobile) await expect(question(page)).toHaveValue("One\n\n");
+  else await expect(page.getByText("You wrote: “One”")).toBeVisible();
+});
+
+test("somebody who reads further up stays there, and one button goes back to the end", async ({ page, person }) => {
+  await enter(page, person);
+  await ask(page, "A long question.\n".repeat(80));
+  await done(page);
+  const end = page.getByRole("button", { name: "Go to the end" });
+  await expect(end).toBeHidden();
+  await page.evaluate(() => scrollTo({ top: 200, behavior: "instant" }));
+  await expect(end).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await end.click();
+  await expect(end).toBeHidden();
+
+  await page.evaluate(() => scrollTo({ top: 200, behavior: "instant" }));
+  await expect(end).toBeVisible();
+  await ask(page, "And another one");
+  const answer = page.getByText("You wrote: “And another one”");
+  await expect(answer).toBeInViewport();
+  await page.evaluate(() => scrollTo({ top: 200, behavior: "instant" }));
+  await done(page);
+  expect(await page.evaluate(() => scrollY)).toBe(200);
 });
 
 test("a reload in the middle goes on with the same answer", async ({ page, person }) => {

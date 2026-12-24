@@ -108,6 +108,14 @@ h3 {
   padding-block: var(--space-3) var(--space-4);
   background: var(--color-surface);
 }
+.to-end {
+  position: absolute;
+  inset-block-end: 100%;
+  justify-self: center;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: fit-content;
+}
 .ask textarea {
   field-sizing: content;
   max-height: 40vh;
