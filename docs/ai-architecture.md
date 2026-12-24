@@ -255,6 +255,8 @@ Read and compared on 24 December 2026.
 - Our own address lookup is honoured by `node:https` in Bun and Node, but only with a new connection for each request, and never for an address written as numbers. The guarded fetch does and tests both. `ipaddr.js` isn't needed, `BlockList` of Node knows the ranges.
 - Defuddle calls other services by itself for some sites. We switch that off.
 - A poisoned page, with a model that obeys it: nothing leaves without a question, in the same answer or a later one (tested with the real tools).
+- A server that opened an existing local database never ended after a stop signal, and open Postgres connections can hold one for 20 seconds, while Docker kills after 10. `src/server/stop.ts` ends it 3 seconds after the last request, in all three TanStack templates.
+- React empties a box that people typed into before it started. The chat takes the text over (`useTyped.ts`).
 - Bun closes a connection that is quiet for ten seconds, so a stream needs a sign of life more often than that (tested).
 - An answer goes on after its visitor has left, on Vercel too: our build hands the work to `waitUntil` (tested with a stand-in for Vercel).
 

@@ -1,5 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
-import { memo, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { memo, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useReady } from "../../lib/ready.ts";
 import { problem, useWords } from "../../words/index.ts";
 import { AddFiles, Uploads } from "../files/AddFiles.tsx";
@@ -12,6 +12,8 @@ import { Copy, Markdown, Quoted, SourceLink } from "./Markdown.tsx";
 import type { Part } from "./part.ts";
 import { quoted, type Source } from "./sources.ts";
 import { useAnswer } from "./useAnswer.ts";
+import { toEnd, useFollow } from "./useFollow.ts";
+import { useTyped } from "./useTyped.ts";
 import type { Turn } from "./view.ts";
 
 interface ChatProps {
@@ -31,9 +33,9 @@ export function Chat({ id, saved, models, model, voice: hears, onEnd }: ChatProp
   const t = words.chat;
   const { turns, failed, send, goOn, busy } = useAnswer(id, saved, onEnd);
   const { uploads, set, busy: reading, ...files } = useUploads();
-  const [text, setText] = useState("");
   const [chosen, setChosen] = useState(model ?? models[0]!.id);
   const box = useRef<HTMLTextAreaElement>(null);
+  const [text, setText] = useTyped(box);
   // The words go into the box instead of straight to the model: a name that was heard wrong is easy to correct there.
   const voice = useVoice(useRouter().options.context.locale, (heard) => {
     setText((now) => (now.trim() ? `${now.trimEnd()} ${heard}` : heard));
@@ -264,28 +266,4 @@ function Step({ part, done }: { part: Part; done: Map<string, Part & { type: "re
       {result?.why && <span className="muted"> {t[result.why]}</span>}
     </p>
   );
-}
-
-const toEnd = () => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
-
-/** Keeps the end of the answer in view, unless the reader scrolled up. Then there is a button that goes back. */
-function useFollow() {
-  const near = useRef(true);
-  const place = useRef(0);
-  const [away, setAway] = useState(false);
-  useEffect(() => {
-    const look = () => {
-      place.current = scrollY;
-      near.current = innerHeight + scrollY > document.documentElement.scrollHeight - 160;
-      setAway(!near.current);
-    };
-    addEventListener("scroll", look, { passive: true });
-    return () => removeEventListener("scroll", look);
-  }, []);
-  useEffect(() => {
-    // The browser reports scrolling a moment later. A word that comes in between must not pull the reader back.
-    if (near.current && scrollY >= place.current) toEnd();
-    place.current = scrollY;
-  });
-  return { away, follow: () => (near.current = true) };
 }

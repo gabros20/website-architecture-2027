@@ -11,8 +11,8 @@ export default defineConfig({
     // Nitro turns the build into a server for a host. Vercel sets its own preset, everything else runs on Bun.
     nitro({
       preset: process.env.NITRO_PRESET ?? (process.env.VERCEL ? "vercel" : "bun"),
-      // Goes on with answers that a stopped server left behind.
-      plugins: ["./src/server/clock.ts"],
+      // The clock goes on with answers that a stopped server left behind.
+      plugins: ["./src/server/clock.ts", "./src/server/stop.ts"],
       compressPublicAssets: { brotli: true, gzip: true },
       // The development database stays out of the server. Only tests and the dev server load it.
       rolldownConfig: { external: ["@electric-sql/pglite", "@electric-sql/pglite-pgvector"] },

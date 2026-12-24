@@ -224,6 +224,7 @@
       "check": "bun run check",
       "ci": "bun run ci",
       "shared": [
+        "tanstack",
         "ready",
         "core",
         "weigh",
@@ -298,6 +299,7 @@
       "check": "bun run check",
       "ci": "bun run ci",
       "shared": [
+        "tanstack",
         "ready",
         "core",
         "weigh",
@@ -322,6 +324,7 @@
       "check": "bun run check",
       "ci": "bun run ci",
       "shared": [
+        "tanstack",
         "ready",
         "core",
         "weigh",
@@ -455,7 +458,13 @@
       "fullstack/src/words/account.en.ts": "src/words/account.en.ts",
       "fullstack/src/words/account.hu.ts": "src/words/account.hu.ts"
     },
+    "tanstack": {
+      "tanstack/src/server/stop.ts": "src/server/stop.ts"
+    },
     "ai": {
+      "ai/tests/e2e/typing.spec.ts": "tests/e2e/typing.spec.ts",
+      "ai/src/features/chat/useFollow.ts": "src/features/chat/useFollow.ts",
+      "ai/src/features/chat/useTyped.ts": "src/features/chat/useTyped.ts",
       "ai/src/features/chat/Markdown.test.tsx": "src/features/chat/Markdown.test.tsx",
       "ai/src/features/chat/Markdown.tsx": "src/features/chat/Markdown.tsx",
       "ai/src/features/chat/added.ts": "src/features/chat/added.ts",
