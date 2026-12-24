@@ -6,11 +6,11 @@
 	encode zstd gzip
 	header -Server
 	# Only the text of a file and a recording are bigger than a form.
-	@big path /api/files /api/voice
+	@big path /api/files /api/files/look /api/voice
 	request_body @big {
 		max_size 4200KB
 	}
-	@rest not path /api/files /api/voice
+	@rest not path /api/files /api/files/look /api/voice
 	request_body @rest {
 		max_size 200KB
 	}

@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { About } from "../../../features/files/About.tsx";
 import { getFile } from "../../../features/files/functions.ts";
 import { titled } from "../../../lib/seo.ts";
 import { z } from "../../../lib/zod.ts";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/_signed-in/files/$id")({
 });
 
 function File() {
-  const { id, name, pages, passages, next, from } = Route.useLoaderData();
+  const { id, name, pages, about, passages, next, from } = Route.useLoaderData();
   const { at } = Route.useSearch();
   const t = useWords().files;
   return (
@@ -35,6 +36,7 @@ function File() {
         <Link to="/files">{t.back}</Link>
       </p>
       <h1>{name}</h1>
+      {about?.kind === "link" && <About about={about} />}
       {from > 0 && (
         <p>
           <Link to="/files/$id" params={{ id }} search={{ from: Math.max(0, from - 20) }}>

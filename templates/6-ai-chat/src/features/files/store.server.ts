@@ -4,6 +4,7 @@ import type { Db } from "../../server/db.server.ts";
 import type { Embedder } from "../../server/embed.server.ts";
 import { user } from "../account/tables.server.ts";
 import { cut } from "./cut.ts";
+import type { About } from "./kinds.ts";
 import { meaningOf, readMeanings } from "./meaning.server.ts";
 import { files, passages, plain } from "./tables.server.ts";
 
@@ -18,6 +19,7 @@ export interface NewFile {
   id: string;
   name: string;
   pages: string[];
+  about?: About;
 }
 
 /** Postgres refuses the character 0, and the others mean nothing in a text. */
@@ -25,7 +27,7 @@ export interface NewFile {
 const clean = (text: string) => text.toWellFormed().replace(/[\0-\x08\x0b-\x1f\x7f]/g, "");
 
 /** Adds the text of a file, cut into passages. From here on words find it. `readMeanings` does the rest. */
-export async function addFile(db: Db, userId: string, { id, name, pages }: NewFile) {
+export async function addFile(db: Db, userId: string, { id, name, pages, about }: NewFile) {
   const cuts = cut(pages.map((page) => clean(page.replaceAll("\r\n", "\n"))));
   if (!cuts.length) throw new Expected("fileEmpty");
   if (cuts.length > PASSAGES) throw new Expected("fileLong");
@@ -41,7 +43,7 @@ export async function addFile(db: Db, userId: string, { id, name, pages }: NewFi
     const title = clean(name).replace(/\s+/g, " ").trim().slice(0, 200) || "file";
     const [added] = await tx
       .insert(files)
-      .values({ id, userId, name: title, pages: pages.length, letters })
+      .values({ id, userId, name: title, pages: pages.length, letters, about })
       .onConflictDoNothing()
       .returning({ id: files.id });
     if (!added) return;
@@ -54,7 +56,7 @@ export async function addFile(db: Db, userId: string, { id, name, pages }: NewFi
 
 export const listFiles = (db: Db, userId: string) =>
   db
-    .select({ id: files.id, name: files.name, pages: files.pages, createdAt: files.createdAt })
+    .select({ id: files.id, name: files.name, pages: files.pages, about: files.about, createdAt: files.createdAt })
     .from(files)
     .where(eq(files.userId, userId))
     .orderBy(desc(files.createdAt), asc(files.name));
@@ -86,7 +88,7 @@ const columns = {
 /** Passages of a file in their order. Undefined when there is no such file, or it is somebody else's. */
 export async function readFrom(db: Db, userId: string, id: string, from: number, many: number) {
   const [file] = await db
-    .select({ id: files.id, name: files.name, pages: files.pages })
+    .select({ id: files.id, name: files.name, pages: files.pages, about: files.about })
     .from(files)
     .where(and(eq(files.id, id), eq(files.userId, userId)));
   if (!file) return undefined;

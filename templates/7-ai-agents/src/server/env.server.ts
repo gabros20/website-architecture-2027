@@ -26,6 +26,13 @@ const Env = z.object({
   VOICE_URL: z.optional(z.url()),
   VOICE_NAME: z.optional(z.string()),
   VOICE_KEY: z.optional(z.string()),
+  /** A model at MODEL_URL that sees pictures. */
+  PICTURE_NAME: z.optional(z.string()),
+  ELEVENLABS_VOICE: z.optional(z.string()),
+  SPEECH_URL: z.optional(z.url()),
+  SPEECH_NAME: z.optional(z.string()),
+  SPEECH_VOICE: z.optional(z.string()),
+  SPEECH_KEY: z.optional(z.string()),
   /** "vercel", or the address of your own runner. */
   SANDBOX: z.optional(z.union([z.literal("vercel"), z.url()])),
   SANDBOX_KEY: z.optional(z.string().check(z.minLength(32))),
@@ -60,6 +67,8 @@ export function env() {
   if (!result.data.GOOGLE_ID !== !result.data.GOOGLE_SECRET) throw new Error("GOOGLE_ID and GOOGLE_SECRET go together");
   if (!result.data.MODEL_URL !== !result.data.MODEL_NAME) throw new Error("MODEL_URL and MODEL_NAME go together");
   if (result.data.MEANING_NAME && !result.data.MODEL_URL) throw new Error("MEANING_NAME needs MODEL_URL");
+  if (result.data.PICTURE_NAME && !result.data.MODEL_URL) throw new Error("PICTURE_NAME needs MODEL_URL");
+  if (!result.data.SPEECH_URL !== !result.data.SPEECH_NAME) throw new Error("SPEECH_URL and SPEECH_NAME go together");
   if (!result.data.VOICE_URL !== !result.data.VOICE_NAME) throw new Error("VOICE_URL and VOICE_NAME go together");
   if (result.data.SANDBOX?.startsWith("http") && !result.data.SANDBOX_KEY) throw new Error("SANDBOX needs SANDBOX_KEY");
   const { GITHUB_APP, GITHUB_APP_ID, GITHUB_APP_SECRET, GITHUB_APP_KEY } = result.data;

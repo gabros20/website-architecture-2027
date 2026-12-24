@@ -31,8 +31,10 @@ Without a key the answers come from a script, and everything around them is real
 - **You can cut in.** What you write while it works joins before its next step.
 - **Conversations that stay cheap.** Providers charge about a twentieth for a beginning they have already read. Every request here begins with exactly the bytes of the one before, and a test holds that.
 - **Limits that hold.** Money is put aside before each call and settled after it, for five hours, for a week, and for the whole site in a day. Fifty questions at once can't get past.
-- **Your files, with sources.** Add PDF, Word, Excel, Markdown or text. The model searches them, and every number in its answer leads to the passage. An invented number stays plain text. The browser reads the files, so no document is ever opened on your server.
+- **Your files, with sources.** Add PDF, Word, Excel, Markdown or text, or a page by its address. The model searches them, and every number in its answer leads to the passage. An invented number stays plain text. The browser reads the files, so no document is ever opened on your server.
+- **Scans and pictures too.** A small model writes down what stands on a scanned page, and says what a picture shows. Nobody keeps the picture.
 - **Dictate instead of typing.** The words land in the question box, where you can correct them. ElevenLabs, OpenAI or a Whisper server of your own writes them down, and the button only shows up when one is connected.
+- **Listen to an answer.** The voices of the device read it for free. With ElevenLabs or a speech server of your own it sounds better.
 - **Any provider.** Anthropic, OpenAI, everything on OpenRouter, or your own server. One file has the list and the prices.
 - **Safe to show.** What a model writes becomes elements, never HTML. A picture becomes a link, because its address could carry your words to a stranger.
 - Accounts, mails, English and Hungarian, light and dark, and the checks of `5-tanstack-start-fullstack`.

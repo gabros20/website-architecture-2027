@@ -52,11 +52,11 @@ export function Uploads({ uploads, leaveOut }: Pick<ReturnType<typeof useUploads
   if (!uploads.length) return null;
   return (
     <ul className="uploads small" aria-live="polite">
-      {uploads.map(({ id, name, ready, failed }) => (
+      {uploads.map(({ id, name, ready, failed, at }) => (
         <li key={id} className={failed ? "notice danger" : "badge"}>
           <span>
             {name}
-            {failed ? `: ${problem(words, failed)}` : !ready && ` ${t.reading}`}
+            {failed ? `: ${problem(words, failed)}` : !ready && ` ${t.reading} ${at ?? ""}`}
           </span>
           {(ready || failed) && (
             <button type="button" className="leave" aria-label={t.leaveOut(name)} onClick={() => leaveOut(id)}>

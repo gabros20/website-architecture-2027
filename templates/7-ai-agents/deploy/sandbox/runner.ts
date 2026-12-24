@@ -89,7 +89,7 @@ async function create(name: string): Promise<Box> {
   const { Id: id } = (await (
     await docker("POST", `/containers/create?name=${name}`, {
       Image: SANDBOX_IMAGE,
-      Cmd: ["sh", "-c", "mkdir -p /box/work /box/home && exec sleep infinity"],
+      Cmd: ["sleep", "infinity"],
       WorkingDir: "/box",
       Labels: { box: name },
       HostConfig: {

@@ -1,6 +1,6 @@
 import { z } from "../../lib/zod.ts";
 import { tool, type Tool } from "../chat/tool.server.ts";
-import { readPage } from "./page.server.ts";
+import { readPage } from "../../server/page.server.ts";
 
 const ROOM = 18_000;
 

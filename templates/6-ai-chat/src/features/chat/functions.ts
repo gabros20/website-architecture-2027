@@ -3,6 +3,7 @@ import { z } from "../../lib/zod.ts";
 import { getDb } from "../../server/db.server.ts";
 import { listener } from "../../server/listen.server.ts";
 import { models } from "../../server/models.server.ts";
+import { speaker } from "../../server/speak.server.ts";
 import { signedIn } from "../account/functions.ts";
 import { opinionsOf } from "../feedback/store.server.ts";
 import { deleteThread, listThreads, readTurns, stop } from "./store.server.ts";
@@ -13,7 +14,7 @@ export const getThreads = createServerFn()
   .middleware([signedIn])
   .handler(async ({ context }) => listThreads(await getDb(), context.user.id));
 
-/** A conversation, the models to choose from and whether people can speak. A number nobody used yet is a new conversation. */
+/** A conversation, the models to choose from and whether a service listens or reads aloud. A number nobody used yet is a new conversation. */
 export const getThread = createServerFn()
   .middleware([signedIn])
   .validator(Id)
@@ -21,6 +22,7 @@ export const getThread = createServerFn()
     thread: await readTurns(await getDb(), context.user.id, data),
     opinions: await opinionsOf(await getDb(), context.user.id, data),
     voice: !!listener(),
+    speech: !!speaker(),
     models: models().map(({ id, name }) => ({ id, name })),
   }));
 

@@ -153,10 +153,10 @@ Level 1 keeps the text and not the file, so no document is ever opened on the se
 | Vectors | pgvector, `halfvec(1024)` | |
 | Words | Postgres full text, English and Hungarian, also without accents | BM25 extension, one SQL function to change |
 | Both together | Rank fusion: a place in either list counts, in both counts more | A reranker, once a test asks for it |
-| PDF | `unpdf`, in the browser. On a server only in a separate process with limits | Scans: Mistral OCR, or Docling on your server |
+| PDF | `unpdf`, in the browser. On a server only in a separate process with limits | Mistral OCR or Docling, for thousands of pages |
 | Office | `mammoth`, `read-excel-file` | |
 | Links | Our own guarded fetch and Defuddle | Firecrawl, Jina |
-| Pictures | One call to a cheap model: caption, keywords, text | |
+| Pictures and scans | One call to a cheap model: caption, keywords, text. A scanned page word for word | |
 | Files | S3. Cloudflare R2, or Garage on your server. A folder in development | |
 
 - **The model searches by itself.** It has `search` and `read_document`, and can look again. It names each passage by a number, and the page links only numbers that a tool really gave.
@@ -164,7 +164,9 @@ Level 1 keeps the text and not the file, so no document is ever opened on the se
 - **A new version appears at once,** when all of it is ready. Deleting a file deletes its parts, vectors and derived files.
 - **MinIO is out:** its repository is archived (read). So is Daytona's.
 
-**Speech:** record in the browser, upload, transcribe, then the same loop. ElevenLabs Scribe is first for Hungarian, 5.1 percent wrong words in the vendor's own number for an older version (reported). Live calls need a media server and are left out.
+**Pictures, scans and links as built:** the browser finds the pages of a PDF that are only a picture, draws them itself and sends them one by one, three at once, at most 100 in a file. A page that has text never goes to a model. Drawing also leaves out what a camera hides in a photo. The server passes the picture on, counts it against the person's limits and keeps nothing. What a picture shows, or who wrote a page and when, is kept in its own column next to the text. The test uses a real black-and-white fax scan and looks at every picture that leaves the browser. The chat model gets the description and not the picture, so a question about a detail nobody described has no answer.
+
+**Speech:** record in the browser, upload, transcribe, then the same loop. ElevenLabs Scribe is first for Hungarian, 5.1 percent wrong words in the vendor's own number for an older version (reported). Live calls need a media server and are left out. Answers are read aloud by the voices of the device, which cost nothing, or by ElevenLabs or an own server in pieces of 600 letters. OpenAI is not in the list: its speech models end on 6 January 2027, and what follows them only works as a live conversation (read).
 
 ## 8. Memory and learning
 
@@ -326,6 +328,6 @@ Each can be added when a project needs it. None is needed to start.
 - Whether the scripted loop behaves the same with each real provider. That needs keys.
 - gVisor: whether it starts our box at all, how fast it installs packages, and whether Bun runs well in it.
 - Vercel Sandbox, and a real GitHub App.
-- How good Hungarian search and OCR are. The template gets a small test for both.
+- How good Hungarian search is, how well a real model reads scans and describes pictures, and how a real voice sounds. The tests use stand-ins.
 - Whether every browser stops all ways out of an artifact frame.
 - Behaviour with hundreds of live answers. The numbers so far are arithmetic.

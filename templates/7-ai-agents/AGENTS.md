@@ -15,6 +15,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/features/files/` | The files people add. `read.ts` reads them in the browser, `store.server.ts` searches. See Files |
 | `src/features/web/` | Reading pages of the internet |
 | `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
+| `src/server/page.server.ts` | Reads a page of the internet as text, without menus and adverts |
 | `src/features/artifacts/` | What the assistant makes: texts, tables, charts, pages, with every version. `Chart.tsx` draws, `frame.ts` locks pages in. See Artifacts |
 | `src/features/connections/` | Services that people connect over MCP. `client.server.ts` speaks to them, `store.server.ts` keeps what they offer. See Connections |
 | `src/features/memory/` | What the assistant knows about a person, with their page for it. See Memory |
@@ -26,7 +27,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/server/github.server.ts` | GitHub as an app: who may write where, the files of a commit, a pull request. `deploy/GITHUB.md` says how to create the app |
 | `src/features/builds/` | From a task to a pull request. See Builds |
 | `src/server/seal.server.ts` | Locks keys and logins before they go into the database |
-| `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
+| `src/features/voice/` | Dictating a question and reading answers aloud. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/feedback/` | Was the answer right? `cases.server.ts` turns corrected answers into tests. See Feedback |
 | `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
@@ -197,13 +198,16 @@ People connect services that speak MCP by their address, with the login of the s
 
 ## Files
 
-The browser reads a file and sends only its text, so the server never opens a PDF or a Word file. The server cuts it into passages, and three tools let the model list, search and read them.
+The browser reads a file and sends only its text, so the server never opens a PDF or a Word file. A picture or a scanned page is drawn anew in the browser, small and without the place where it was taken, and goes through `/api/files/look` to a model that sees. The server cuts the text into passages, and three tools let the model list, search and read them.
 
 1. **Every query on `passages` asks for `userId`.** It comes from the session, and `store.test.ts` tries it as somebody else.
 2. **Words work at once, meanings come later.** `readMeanings` goes on wherever it stopped, also after a change of the model. Without a key for one, or without budget, words alone find a lot.
 3. **A tool that finds something answers with `{ sources: [{ source, title, page, file, at, … }] }`.** The model quotes `[12]`, and the page makes a link of it only when a tool really gave that number.
-4. **Another kind of file:** a reader in `read.ts` and its ending in `kinds.ts`. It gives the text by page, with `#` before headings. Scans need a model that reads pictures.
-5. **The original file is not kept.** A product that needs it takes `uploads` from the `recipes` skill.
+4. **Another kind of file:** a reader in `read.ts` and its ending in `kinds.ts`. It gives the text by page, with `#` before headings.
+5. **The original file is not kept, and neither is a picture.** The chat model reads the description of a picture, not the picture itself. A product that needs the original takes `uploads` from the `recipes` skill.
+6. **A page by its address** goes through `readPage`, the same way as the assistant's own reading. It is kept once and never looked at again.
+7. **What is known besides the text** stands in the column `about`: what a picture shows with words to search for, or the author, date and address of a page. A browser can only send the first kind.
+8. **The model that sees** is `reader()` in `server/models.server.ts`. With a server of your own it is `PICTURE_NAME`, so no picture leaves it.
 
 ## Voice
 
@@ -211,7 +215,8 @@ The browser records, `/api/voice` sends the recording to a service, and the word
 
 1. **Another service:** a function that returns a `Listener` in `server/listen.server.ts`, with its price for an hour.
 2. **A test never opens a real microphone.** `voice.spec.ts` gives the page a hum of its own.
-3. **Tell your visitors** in your privacy page which service hears them.
+3. **Tell your visitors** in your privacy page which services hear them, look at their pictures and read answers aloud.
+4. **Reading aloud** needs no service: the voices of the device do it. `server/speak.server.ts` has the services that sound better, and `voice/pieces.ts` decides what is read. Code, steps and numbers of sources are not.
 
 ## More
 

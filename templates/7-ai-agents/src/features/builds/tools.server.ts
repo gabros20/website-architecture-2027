@@ -6,18 +6,16 @@ import { hasGithub, openProject } from "../../server/github.server.ts";
 import { models } from "../../server/models.server.ts";
 import { Refused } from "../../server/outside.server.ts";
 import { boxOf, hasSandbox } from "../../server/sandbox.server.ts";
-import { callModel } from "../chat/call.server.ts";
 import type { Model } from "../chat/model.ts";
 import { lookBack } from "../chat/notes.server.ts";
+import { askOnce, jsonIn } from "../chat/once.server.ts";
 import { readEntries } from "../chat/store.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import { textOf } from "../chat/view.ts";
 import { tool, type Asker, type Tool } from "../chat/tool.server.ts";
 import { MINUTES, plain, runFor, tellOf, type Endings, type How } from "../sandbox/store.server.ts";
 import { toolsFor } from "../sandbox/tools.server.ts";
-import { costOf, mostOf, tokensIn } from "../usage/cost.ts";
 import { limitsOf } from "../usage/limits.ts";
-import { pay } from "../usage/pay.server.ts";
 import { reviewInstructions, Wish } from "./build.ts";
 import { limitOfBuild, listBuilds, listProjects, makeBuild, projectNamed, type Build } from "./store.server.ts";
 import { builds, type Review } from "./tables.server.ts";
@@ -209,36 +207,27 @@ async function read({ db, userId, threadId, signal, key }: Asker, build: typeof 
     message.role === "user" ? [textOf(message)] : [],
   );
   const content = `<task>\n${[build.task, ...later.slice(1)].join("\n\n").slice(0, 20_000)}\n</task>\n\n<change>\n${diff}\n</change>`;
-  const size = tokensIn(reviewInstructions + content);
-  const paid = await pay(
-    db,
+  const made = await askOnce(db, {
+    instructions: reviewInstructions,
+    messages: [{ role: "user", content }],
     userId,
-    model.id,
-    mostOf(size, model.output, model.price),
-    async () => {
-      const request = { instructions: reviewInstructions, messages: [{ role: "user" as const, content }] };
-      const made = await callModel(model, `review-${build.id}`, request, { last: true, tell: () => {}, signal });
-      if (!made.reached) throw made.error;
-      const tokens = made.tokens ?? { fresh: size, cached: 0, written: 0, output: tokensIn(made.text) };
-      const cost = made.cost ?? costOf(tokens, model.price);
-      return { got: made.error ? "" : made.text, cost, tokens, reported: made.cost !== undefined };
-    },
-    { about: key.slice(0, key.indexOf(":")), limits: [...limitsOf(userId), limitOfBuild(build.id)] },
-  );
-  if (!paid.ok && paid.why === "limit") throw new Refused("The limit is reached, so nobody can read it now.");
-  if (!paid.ok || !paid.got.trim()) throw new Refused("The one who reads it didn't answer. Submit it again.");
-  const { ok, remarks } = verdictIn(paid.got);
-  return { sum: build.sum!, ok, remarks: remarks.replaceAll("\0", "").slice(0, 6_000) };
+    model,
+    name: `review-${build.id}`,
+    about: key.slice(0, key.indexOf(":")),
+    limits: [...limitsOf(userId), limitOfBuild(build.id)],
+    signal,
+  });
+  if (!made.ok && made.why === "limit") throw new Refused("The limit is reached, so nobody can read it now.");
+  if (!made.ok || !made.text) throw new Refused("The one who reads it didn't answer. Submit it again.");
+  const { ok, remarks } = verdictIn(made.text);
+  return { sum: build.sum!, ok, remarks: remarks.slice(0, 6_000) };
 }
 
 /** What can't be read counts as a remark, never as a yes. */
-export function verdictIn(text: string): z.infer<typeof Verdict> {
-  try {
-    const verdict = Verdict.safeParse(JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)));
-    if (verdict.success) return verdict.data;
-  } catch {}
-  return { ok: false, remarks: text };
-}
+export const verdictIn = (text: string) => {
+  const verdict = Verdict.safeParse(jsonIn(text));
+  return verdict.success ? verdict.data : { ok: false, remarks: text };
+};
 
 /** For the assistant. It can only propose: the person starts a build. */
 export const buildTools = (): Record<string, Tool> =>

@@ -25,6 +25,7 @@ import { Route as ApiConnectionsRouteImport } from './routes/api/connections'
 import { Route as ApiGithubRouteImport } from './routes/api/github'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiRunsRouteImport } from './routes/api/runs'
+import { Route as ApiSpeechRouteImport } from './routes/api/speech'
 import { Route as ApiVoiceRouteImport } from './routes/api/voice'
 import { Route as SignedInArtifactsIndexRouteImport } from './routes/_signed-in/artifacts/index'
 import { Route as SignedInArtifactsIdRouteImport } from './routes/_signed-in/artifacts/$id'
@@ -44,6 +45,7 @@ import { Route as ApiArtifactsIdRouteImport } from './routes/api/artifacts/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiChatIndexRouteImport } from './routes/api/chat/index'
 import { Route as ApiFilesIndexRouteImport } from './routes/api/files/index'
+import { Route as ApiFilesLookRouteImport } from './routes/api/files/look'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -122,6 +124,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
 const ApiRunsRoute = ApiRunsRouteImport.update({
   id: '/api/runs',
   path: '/api/runs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSpeechRoute = ApiSpeechRouteImport.update({
+  id: '/api/speech',
+  path: '/api/speech',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiVoiceRoute = ApiVoiceRouteImport.update({
@@ -221,6 +228,11 @@ const ApiFilesIndexRoute = ApiFilesIndexRouteImport.update({
   path: '/api/files/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFilesLookRoute = ApiFilesLookRouteImport.update({
+  id: '/api/files/look',
+  path: '/api/files/look',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -238,6 +250,7 @@ export interface FileRoutesByFullPath {
   '/api/github': typeof ApiGithubRoute
   '/api/health': typeof ApiHealthRoute
   '/api/runs': typeof ApiRunsRoute
+  '/api/speech': typeof ApiSpeechRoute
   '/api/voice': typeof ApiVoiceRoute
   '/artifacts/$id': typeof SignedInArtifactsIdRoute
   '/assistant/builds': typeof SignedInAssistantBuildsRoute
@@ -251,6 +264,7 @@ export interface FileRoutesByFullPath {
   '/files/$id': typeof SignedInFilesIdRoute
   '/api/artifacts/$id': typeof ApiArtifactsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/files/look': typeof ApiFilesLookRoute
   '/artifacts/': typeof SignedInArtifactsIndexRoute
   '/assistant/': typeof SignedInAssistantIndexRoute
   '/chat/': typeof SignedInChatIndexRoute
@@ -272,6 +286,7 @@ export interface FileRoutesByTo {
   '/api/github': typeof ApiGithubRoute
   '/api/health': typeof ApiHealthRoute
   '/api/runs': typeof ApiRunsRoute
+  '/api/speech': typeof ApiSpeechRoute
   '/api/voice': typeof ApiVoiceRoute
   '/artifacts/$id': typeof SignedInArtifactsIdRoute
   '/assistant/builds': typeof SignedInAssistantBuildsRoute
@@ -285,6 +300,7 @@ export interface FileRoutesByTo {
   '/files/$id': typeof SignedInFilesIdRoute
   '/api/artifacts/$id': typeof ApiArtifactsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/files/look': typeof ApiFilesLookRoute
   '/artifacts': typeof SignedInArtifactsIndexRoute
   '/assistant': typeof SignedInAssistantIndexRoute
   '/chat': typeof SignedInChatIndexRoute
@@ -310,6 +326,7 @@ export interface FileRoutesById {
   '/api/github': typeof ApiGithubRoute
   '/api/health': typeof ApiHealthRoute
   '/api/runs': typeof ApiRunsRoute
+  '/api/speech': typeof ApiSpeechRoute
   '/api/voice': typeof ApiVoiceRoute
   '/_signed-in/artifacts/$id': typeof SignedInArtifactsIdRoute
   '/_signed-in/assistant/builds': typeof SignedInAssistantBuildsRoute
@@ -323,6 +340,7 @@ export interface FileRoutesById {
   '/_signed-in/files/$id': typeof SignedInFilesIdRoute
   '/api/artifacts/$id': typeof ApiArtifactsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/files/look': typeof ApiFilesLookRoute
   '/_signed-in/artifacts/': typeof SignedInArtifactsIndexRoute
   '/_signed-in/assistant/': typeof SignedInAssistantIndexRoute
   '/_signed-in/chat/': typeof SignedInChatIndexRoute
@@ -348,6 +366,7 @@ export interface FileRouteTypes {
     | '/api/github'
     | '/api/health'
     | '/api/runs'
+    | '/api/speech'
     | '/api/voice'
     | '/artifacts/$id'
     | '/assistant/builds'
@@ -361,6 +380,7 @@ export interface FileRouteTypes {
     | '/files/$id'
     | '/api/artifacts/$id'
     | '/api/auth/$'
+    | '/api/files/look'
     | '/artifacts/'
     | '/assistant/'
     | '/chat/'
@@ -382,6 +402,7 @@ export interface FileRouteTypes {
     | '/api/github'
     | '/api/health'
     | '/api/runs'
+    | '/api/speech'
     | '/api/voice'
     | '/artifacts/$id'
     | '/assistant/builds'
@@ -395,6 +416,7 @@ export interface FileRouteTypes {
     | '/files/$id'
     | '/api/artifacts/$id'
     | '/api/auth/$'
+    | '/api/files/look'
     | '/artifacts'
     | '/assistant'
     | '/chat'
@@ -419,6 +441,7 @@ export interface FileRouteTypes {
     | '/api/github'
     | '/api/health'
     | '/api/runs'
+    | '/api/speech'
     | '/api/voice'
     | '/_signed-in/artifacts/$id'
     | '/_signed-in/assistant/builds'
@@ -432,6 +455,7 @@ export interface FileRouteTypes {
     | '/_signed-in/files/$id'
     | '/api/artifacts/$id'
     | '/api/auth/$'
+    | '/api/files/look'
     | '/_signed-in/artifacts/'
     | '/_signed-in/assistant/'
     | '/_signed-in/chat/'
@@ -453,9 +477,11 @@ export interface RootRouteChildren {
   ApiGithubRoute: typeof ApiGithubRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiRunsRoute: typeof ApiRunsRoute
+  ApiSpeechRoute: typeof ApiSpeechRoute
   ApiVoiceRoute: typeof ApiVoiceRoute
   ApiArtifactsIdRoute: typeof ApiArtifactsIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiFilesLookRoute: typeof ApiFilesLookRoute
   ApiChatIndexRoute: typeof ApiChatIndexRoute
   ApiFilesIndexRoute: typeof ApiFilesIndexRoute
 }
@@ -572,6 +598,13 @@ declare module '@tanstack/react-router' {
       path: '/api/runs'
       fullPath: '/api/runs'
       preLoaderRoute: typeof ApiRunsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/speech': {
+      id: '/api/speech'
+      path: '/api/speech'
+      fullPath: '/api/speech'
+      preLoaderRoute: typeof ApiSpeechRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/voice': {
@@ -707,6 +740,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiFilesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/files/look': {
+      id: '/api/files/look'
+      path: '/api/files/look'
+      fullPath: '/api/files/look'
+      preLoaderRoute: typeof ApiFilesLookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -790,9 +830,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGithubRoute: ApiGithubRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiRunsRoute: ApiRunsRoute,
+  ApiSpeechRoute: ApiSpeechRoute,
   ApiVoiceRoute: ApiVoiceRoute,
   ApiArtifactsIdRoute: ApiArtifactsIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiFilesLookRoute: ApiFilesLookRoute,
   ApiChatIndexRoute: ApiChatIndexRoute,
   ApiFilesIndexRoute: ApiFilesIndexRoute,
 }

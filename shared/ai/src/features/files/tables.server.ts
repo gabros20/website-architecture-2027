@@ -1,7 +1,8 @@
 import { sql, type SQL } from "drizzle-orm";
-import { bigint, customType, halfvec, index, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { bigint, customType, halfvec, index, integer, json, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
 import { user } from "../account/tables.server.ts";
+import type { About } from "./kinds.ts";
 
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 const owner = text("user_id")
@@ -20,6 +21,8 @@ export const files = pgTable(
     name: text().notNull(),
     pages: integer().notNull(),
     letters: integer().notNull(),
+    /** What a picture shows, or where a page is from. */
+    about: json().$type<About>(),
     createdAt: created,
   },
   (t) => [index().on(t.userId)],

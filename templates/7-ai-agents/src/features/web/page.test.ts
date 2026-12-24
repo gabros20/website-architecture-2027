@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { use, type Asker } from "../chat/tool.server.ts";
-import { readHtml } from "./page.server.ts";
+import { readHtml } from "../../server/page.server.ts";
 import { webTools } from "./tools.server.ts";
 
 const article = `<!doctype html><title>All about ink</title><nav><a href="/">Home</a> Menu</nav>

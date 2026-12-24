@@ -2,12 +2,11 @@ import type { ModelMessage } from "ai";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
-import { costOf, mostOf, tokensIn } from "../usage/cost.ts";
-import { pay } from "../usage/pay.server.ts";
+import { tokensIn } from "../usage/cost.ts";
 import type { Limit } from "../usage/store.server.ts";
-import { callModel } from "./call.server.ts";
 import { missing } from "./exact.ts";
 import type { Model } from "./model.ts";
+import { askOnce } from "./once.server.ts";
 import { readSent } from "./sent.server.ts";
 import { readEntries } from "./store.server.ts";
 import { entries, notes, threads } from "./tables.server.ts";
@@ -61,7 +60,7 @@ function cutOf({ entries: list }: Sent, model: Model) {
  * there is nothing to shorten.
  */
 export async function writeNotes(db: Db, sent: Sent, work: Work) {
-  const { threadId, userId, about, model, limits, signal = new AbortController().signal } = work;
+  const { threadId, userId, about, model, limits, signal } = work;
   const cut = cutOf(sent, model);
   if (cut <= (sent.thread.notes ?? 0)) return undefined;
   const newest = await newestNotes(db, threadId);
@@ -71,22 +70,19 @@ export async function writeNotes(db: Db, sent: Sent, work: Work) {
   const anew = before.length > LONG;
   const question = anew ? `${WRITE}\n\nTake over from your earlier notes what still matters.` : WRITE;
   const messages: ModelMessage[] = [...sent.request.messages, { role: "user", content: question }];
-  const size = sent.size + tokensIn(question);
-  const call = async () => {
-    const made = await callModel(
-      model,
-      threadId,
-      { ...sent.request, messages },
-      { last: true, tell: () => {}, signal },
-    );
-    if (!made.reached) throw made.error;
-    const tokens = made.tokens ?? { fresh: size, cached: 0, written: 0, output: tokensIn(made.text) };
-    const cost = made.cost ?? costOf(tokens, model.price);
-    return { got: made.error ? "" : made.text.trim(), cost, tokens, reported: made.cost !== undefined };
-  };
-  const paid = await pay(db, userId, model.id, mostOf(size, model.output, model.price), call, { about, limits });
-  if (!paid.ok) return paid;
-  if (!paid.got) return { ok: false as const, why: "modelDown" as const };
+  const made = await askOnce(db, {
+    ...sent.request,
+    messages,
+    userId,
+    model,
+    name: threadId,
+    size: sent.size + tokensIn(question),
+    about,
+    limits,
+    signal,
+  });
+  if (!made.ok) return made;
+  if (!made.text) return { ok: false as const, why: "modelDown" as const };
 
   const covered = sent.entries.filter((e) => e.seq < cut).map((e) => e.message);
   const said = anew ? [before, ...covered.flatMap(wordsIn)] : covered.flatMap(wordsIn);
@@ -94,8 +90,8 @@ export async function writeNotes(db: Db, sent: Sent, work: Work) {
   const open = covered.at(-1)!.role === "tool" ? covered.findLast((m) => m.role === "user") : undefined;
   const text = [
     !anew && before,
-    `Notes from ${new Date().toISOString().slice(0, 10)}\n\n${paid.got}`,
-    block("Said word for word, and not in these notes:", missing(said, before + paid.got)),
+    `Notes from ${new Date().toISOString().slice(0, 10)}\n\n${made.text}`,
+    block("Said word for word, and not in these notes:", missing(said, before + made.text)),
     open && block("The last question of the person, word for word:", [wordsIn(open).join("\n").slice(0, 10_000)]),
   ];
   await db

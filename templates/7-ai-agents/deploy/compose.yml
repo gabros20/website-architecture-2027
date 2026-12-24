@@ -50,6 +50,12 @@ services:
       VOICE_URL: ${VOICE_URL:-}
       VOICE_NAME: ${VOICE_NAME:-}
       VOICE_KEY: ${VOICE_KEY:-}
+      ELEVENLABS_VOICE: ${ELEVENLABS_VOICE:-}
+      SPEECH_URL: ${SPEECH_URL:-}
+      SPEECH_NAME: ${SPEECH_NAME:-}
+      SPEECH_VOICE: ${SPEECH_VOICE:-}
+      SPEECH_KEY: ${SPEECH_KEY:-}
+      PICTURE_NAME: ${PICTURE_NAME:-}
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

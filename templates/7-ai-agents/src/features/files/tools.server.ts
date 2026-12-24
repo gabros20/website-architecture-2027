@@ -29,7 +29,12 @@ export const fileTools: Record<string, Tool> = {
     about: "Lists the files of the person, the newest first.",
     input: z.object({}),
     run: async (_, { db, userId }) =>
-      (await listFiles(db, userId)).map(({ id, name, pages }) => ({ file: id, name, pages })),
+      (await listFiles(db, userId)).map(({ id, name, pages, about }) => ({
+        file: id,
+        name,
+        pages,
+        ...(about && { ...about, summary: about.summary?.slice(0, 150) }),
+      })),
   }),
   search_files: tool({
     ...reads,

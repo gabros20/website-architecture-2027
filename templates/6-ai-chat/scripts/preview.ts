@@ -25,6 +25,7 @@ const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
     MAIL_FROM: "Tests <tests@example.com>",
     MAIL_URL: mail.url.href,
     VOICE_URL: listener().url.origin,
+    INSIDE_HOSTS: `127.0.0.1:${port}`,
     VOICE_NAME: "test",
     BETTER_AUTH_SECRET: crypto.randomUUID() + crypto.randomUUID(),
   },

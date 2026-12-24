@@ -34,6 +34,8 @@ export const Route = createRootRouteWithContext<Context>()({
         `script-src 'self' 'nonce-${ssr.nonce}'`,
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data:",
+        // Answers that are read aloud.
+        "media-src 'self' blob: data:",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

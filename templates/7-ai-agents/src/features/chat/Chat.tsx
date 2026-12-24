@@ -5,6 +5,7 @@ import { problem, useWords } from "../../words/index.ts";
 import { MadeCard } from "../artifacts/View.tsx";
 import { AddFiles, Uploads } from "../files/AddFiles.tsx";
 import { useUploads } from "../files/useUploads.ts";
+import { ReadAloud } from "../voice/ReadAloud.tsx";
 import { useVoice } from "../voice/useVoice.ts";
 import { Voice } from "../voice/Voice.tsx";
 import { Feedback } from "../feedback/Feedback.tsx";
@@ -30,11 +31,13 @@ interface ChatProps {
   model?: string | undefined;
   /** Something here can write down what people say. */
   voice: boolean;
+  /** A service reads answers aloud. Without one the device does. */
+  speech: boolean;
   /** An answer ended: the list of conversations may have changed. */
   onEnd: () => void;
 }
 
-export function Chat({ id, saved, opinions, models, model, voice: hears, onEnd }: ChatProps) {
+export function Chat({ id, saved, opinions, models, model, voice: hears, speech, onEnd }: ChatProps) {
   const words = useWords();
   const t = words.chat;
   const { turns, failed, send, goOn, busy } = useAnswer(id, saved, onEnd);
@@ -108,6 +111,7 @@ export function Chat({ id, saved, opinions, models, model, voice: hears, onEnd }
               </div>
               <h2 className="sr">{t.answer}</h2>
               <Answer
+                speech={speech}
                 turn={turn}
                 opinion={opinions[turn.id]}
                 known={known}
@@ -188,6 +192,7 @@ export function Chat({ id, saved, opinions, models, model, voice: hears, onEnd }
 interface AnswerProps {
   turn: Turn;
   opinion: boolean | undefined;
+  speech: boolean;
   known: Map<number, Source>;
   goOn: (id: string) => Promise<void>;
   again?: (() => void) | undefined;
@@ -196,7 +201,7 @@ interface AnswerProps {
 const remember = (text: string) => writeMemory({ data: { text } });
 
 /** Kept as it is while another answer grows. Reading a long conversation again with every word would be slow. */
-const Answer = memo(({ turn: { id, parts, status }, opinion, known, goOn, again }: AnswerProps) => {
+const Answer = memo(({ turn: { id, parts, status }, opinion, speech, known, goOn, again }: AnswerProps) => {
   const words = useWords();
   const t = words.chat;
   const done = new Map(parts.flatMap((p) => (p.type === "result" ? [[p.id, p] as const] : [])));
@@ -208,6 +213,7 @@ const Answer = memo(({ turn: { id, parts, status }, opinion, known, goOn, again 
   const buttons = (
     <>
       {text && <Copy text={text} label={t.copy} done={t.copied} />}
+      {text && <ReadAloud service={speech} />}
       {again && status !== "done" && status !== "waiting" && (
         <button type="button" className="button quiet small" onClick={again}>
           {t.tryAgain}

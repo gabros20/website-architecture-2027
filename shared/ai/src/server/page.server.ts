@@ -1,12 +1,17 @@
 import { Defuddle } from "defuddle/node";
 import { parseHTML } from "linkedom";
-import { outside, Refused } from "../../server/outside.server.ts";
+import { outside, Refused } from "./outside.server.ts";
 
 export interface Page {
   url: string;
   title: string;
   /** Markdown, or the text as it is. */
   text: string;
+  /** What the page says about itself. */
+  author?: string;
+  published?: string;
+  site?: string;
+  summary?: string;
 }
 
 /** Longer pages are not read: taking them apart would keep the server busy. */
@@ -29,6 +34,10 @@ export async function readPage(address: string, signal?: AbortSignal): Promise<P
 
 export async function readHtml(html: string, url: string): Promise<Page> {
   const { document } = parseHTML(html);
-  const { title, content } = await Defuddle(document, url, { markdown: true, useAsync: false, fetch: never as never });
-  return { url, title, text: content };
+  const { title, content, author, published, site, description } = await Defuddle(document, url, {
+    markdown: true,
+    useAsync: false,
+    fetch: never as never,
+  });
+  return { url, title, text: content, author, published, site, summary: description };
 }

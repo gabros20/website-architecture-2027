@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { AddFiles, Uploads } from "../../../features/files/AddFiles.tsx";
+import { AddLink } from "../../../features/files/AddLink.tsx";
 import { deleteFile, getFiles } from "../../../features/files/functions.ts";
 import { useUploads } from "../../../features/files/useUploads.ts";
 import { useReady } from "../../../lib/ready.ts";
@@ -35,10 +36,11 @@ function Files() {
       <p>
         <AddFiles add={add} />
       </p>
+      <AddLink />
       <Uploads uploads={open} leaveOut={leaveOut} />
       {files.length ? (
         <ul className="files">
-          {files.map(({ id, name, pages }) => (
+          {files.map(({ id, name, pages, about }) => (
             <li key={id} className="cluster between">
               <Link to="/files/$id" params={{ id }}>
                 {name}
@@ -55,7 +57,7 @@ function Files() {
                 </span>
               ) : (
                 <span className="cluster small">
-                  <span className="muted">{t.pages(pages)}</span>
+                  <span className="muted">{about?.kind === "link" ? new URL(about.address).host : t.pages(pages)}</span>
                   <button
                     className="button quiet"
                     disabled={!ready}
