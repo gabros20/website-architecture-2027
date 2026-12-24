@@ -1,0 +1,240 @@
+/* What only this site has. Everything general is in kit.css. */
+.lead {
+  font-size: var(--step-1);
+}
+.narrow > form {
+  max-width: 26rem;
+  margin-inline: auto;
+}
+.narrow h1 {
+  font-size: var(--step-2);
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-6);
+}
+.facts dt {
+  color: var(--color-text-muted);
+}
+.facts dd {
+  margin: 0;
+}
+/* A long word must never widen the page. It breaks only when it has no other room. */
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}
+/* The conversations */
+.chats {
+  display: grid;
+  gap: var(--space-8);
+  padding-block: var(--space-6);
+}
+.threads summary {
+  font-weight: 550;
+  cursor: pointer;
+}
+.threads nav {
+  --gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+.threads nav a:not(.button) {
+  overflow: hidden;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.threads nav a[aria-current="page"]:not(.button) {
+  background: var(--color-surface-sunken);
+}
+.options {
+  justify-content: end;
+}
+.chat {
+  display: grid;
+  gap: var(--space-8);
+  max-width: var(--measure-text);
+}
+.turns {
+  display: grid;
+  gap: var(--space-12);
+}
+.question {
+  justify-self: end;
+  max-width: 85%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+  white-space: pre-wrap;
+}
+.answer {
+  min-width: 0;
+}
+.answer :is(ul, ol) {
+  padding-inline-start: var(--space-6);
+}
+.answer blockquote {
+  padding-inline-start: var(--space-4);
+  border-inline-start: 3px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+}
+.code {
+  display: grid;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+.code pre {
+  overflow-x: auto;
+  padding: var(--space-4) var(--space-4) 0;
+}
+.code .button {
+  justify-self: end;
+}
+.answer .button.quiet {
+  margin-inline-start: calc(-1 * var(--space-4));
+}
+.approval {
+  --gap: var(--space-3);
+  border-color: var(--color-accent);
+}
+.approval h3 {
+  font-size: inherit;
+}
+.approval dd {
+  max-height: 16rem;
+  margin: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.pending {
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+.ask {
+  --gap: var(--space-2);
+  position: sticky;
+  bottom: 0;
+  padding-block: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+}
+.to-end {
+  position: absolute;
+  inset-block-end: 100%;
+  justify-self: center;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: fit-content;
+}
+.ask textarea {
+  field-sizing: content;
+  max-height: 40vh;
+  resize: vertical;
+}
+.ask select {
+  width: auto;
+}
+@media (min-width: 60rem) {
+  .chats {
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+  .threads {
+    position: sticky;
+    top: var(--space-6);
+    align-self: start;
+    max-height: calc(100vh - 2 * var(--space-6));
+    overflow-y: auto;
+  }
+  /* There is room, so the list is always open. Browsers from before 2025 keep it as a fold-out. */
+  .threads::details-content {
+    block-size: auto;
+    content-visibility: visible;
+  }
+  @supports selector(::details-content) {
+    .threads summary {
+      list-style: none;
+      pointer-events: none;
+    }
+    .threads summary::-webkit-details-marker {
+      display: none;
+    }
+  }
+}
+/* The usage page */
+.limits {
+  padding: 0;
+  list-style: none;
+}
+.limits h2 {
+  font-size: var(--step-1);
+}
+.limits meter {
+  display: block;
+  width: 100%;
+  margin-block-end: var(--space-2);
+}
+/* Files */
+.uploads,
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.files {
+  display: grid;
+  gap: 0;
+}
+.files li {
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+.files li > a,
+.passage,
+h1 {
+  overflow-wrap: anywhere;
+}
+.uploads li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.leave {
+  min-width: var(--space-6);
+  min-height: var(--space-6);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.readable,
+.file > * {
+  max-width: var(--measure-text);
+}
+.file h1 {
+  font-size: var(--step-3);
+}
+.written {
+  white-space: pre-wrap;
+}
+.sources h3 {
+  font-size: inherit;
+}
+/* Voice */
+.recording::before {
+  content: "";
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--color-danger);
+  animation: pulse 0.8s ease-in-out infinite alternate;
+}
+.recording span {
+  font-variant-numeric: tabular-nums;
+}

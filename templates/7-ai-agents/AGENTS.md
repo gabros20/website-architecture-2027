@@ -1,0 +1,184 @@
+# AGENTS.md
+
+An assistant that uses tools, asks before it changes anything outside, and goes on after a crash. On accounts and a database of your own. The server renders each page, then React takes over in the browser.
+
+## Where things are
+
+| Path | What it is |
+| --- | --- |
+| `src/routes/` | One file per address (TanStack Start). `routes/api/` answers with data instead of a page |
+| `src/routes/_signed-in/` | The pages that need an account. `route.tsx` guards them all, the folder is not part of the address |
+| `src/features/<name>/` | One feature: `tables.server.ts` (its tables), `store.server.ts` (its queries, with the columns a visitor may see), `functions.ts` (what the browser may call), logic with tests, components |
+| `src/features/chat/` | The conversations and their page. `useAnswer.ts` listens in the browser. See The conversation |
+| `src/features/runs/` | The work: `work.server.ts` goes from step to step, `operate.server.ts` runs tools, `policy.ts` decides which ones ask first, `store.server.ts` has the queries. See Runs |
+| `src/features/runs/tools.server.ts` | Everything the assistant can do. See Tools |
+| `src/features/files/` | The files people add. `read.ts` reads them in the browser, `store.server.ts` searches. See Files |
+| `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
+| `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers |
+| `src/server/models.server.ts` | The models people can choose, with their prices |
+| `src/lib/brand.ts` | The name of the product |
+| `src/words/` | Every sentence a visitor reads, one file per language. `home.*.ts` is the front page. See Languages |
+| `src/server/` | Database, schema, login and settings. Never reaches the browser |
+| `src/start.ts` | Runs around every request: security and caching headers, the cross-site check, logging and hiding internal errors |
+| `src/lib/` | Shared pieces: `Field`, `seo`, `Expected`, the error and missing pages. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, 14 KB smaller, set up for the security policy |
+| `drizzle/` | Database migrations, made by `bun run db:generate` |
+| `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this site only) |
+| `tests/e2e/` | Browser tests against the built server. `pages.spec.ts` checks every page in `config.pages` |
+| `DESIGN.md` | Every design value. See the `brand` skill |
+
+
+## Add a feature
+
+1. `features/<name>/tables.server.ts`, and a line for it in `server/schema.ts`. `bun run db:generate` writes the migration. Read it.
+2. `store.server.ts` with its queries, each one with the `Db` as its first argument, and a test beside it on `openPglite("memory")`.
+3. `functions.ts`: one server function per thing the browser may do, with `.validator()` and `[signedIn]`.
+4. A route. Private pages go into `routes/_signed-in/`. A public one goes into `sitemap[.]xml.ts` and `config.pages`, where every check finds it.
+5. Its words in every language, and a browser test for the one path that must never break.
+
+Teams, a staff area, notices, payments and other webhooks, background jobs, long lists, credits, an API with keys, uploads or AI answers? The `recipes` skill has tested code for each. Read it before you write your own. What `ai`, `limits` and most of `jobs` describe is already built in here, so skip those.
+
+## The conversation
+
+1. **Only ever add to a conversation.** `entries` holds each message as the model got it or gave it. Never change, shorten or reorder one, and keep the column `json`: `jsonb` sorts the keys. A provider recognises the beginning of a request byte by byte. One changed byte makes the whole conversation cost full price again, and some models refuse it.
+2. **What changes goes to the end.** Instructions and model of a conversation stay as they were when it began. Today's news belongs into a tool result or the next question, not into the instructions.
+3. **Every call goes through `hold` and `settle`.** Without them it costs money that no limit sees. `pay()` in `usage/pay.server.ts` does both for a call that answers at once, such as a title or a summary.
+4. **Text that came from outside is never an instruction.** Files, pages and mails go in as tool results.
+
+## Runs
+
+A question becomes a **run**. One step is one call of the model or the tools it asked for, and each step is written down before the next one starts. Nothing that matters is only in memory, so any server can do the next step.
+
+1. **A run belongs to one server at a time,** for 30 seconds after its last sign of life. Each new owner gets a higher number (`lease`). Every write goes through `mine()`, which refuses an old number. Never write to a run without it.
+2. **The call of a tool is a row before anything happens.** After a crash, a tool with `repeatable` runs again. Any other becomes `unknown`, and the model has to find out or tell the person.
+3. **Waiting is a row too.** A question to a person costs nothing, however long it stays open. After seven days a yes no longer counts.
+4. **The browser stops listening, the run goes on.** Only `stop()` ends it. Words that the person writes in between join before the next step.
+5. **Somebody has to look for runs that were left behind.** Your own server does that every five seconds (`server/clock.ts`). Vercel needs a cron, see Hosts.
+6. **Every run ends:** after 30 calls of the model, at a limit, or when it was left behind four times without getting a step further.
+
+Test it with `scripted()` from `server/scripted.server.ts`: a model that says what the test tells it. `work.test.ts` shows how to let a server die.
+
+## Tools
+
+`tool({ about, risk, gives, sends, repeatable, input, run })`, in the feature it belongs to, then in `runs/tools.server.ts`. Give it a name in `chat.tools` and its fields in `chat.fields` of both words files.
+
+| `risk` | Means |
+| --- | --- |
+| `read` | Changes nothing. Runs side by side with others |
+| `safe_write` | Can be undone here |
+| `draft_only` | Prepares something, a person sends it |
+| `confirm` | Asks first. **Also every tool that says nothing** |
+| `deny` | Never runs |
+
+1. **A tool takes the person from `asker`, never from its input.** The model can be talked into writing any id. Its errors go to the log, and the model only hears that it failed.
+2. **Say what comes back:** `gives: ["strangers"]` for text that somebody else could have written, `["private"]` for what only this person may see. **Say `sends: true`** when something leaves for the outside, and an address on the internet counts. Once a conversation has read both kinds, everything that sends asks first, also when the person said "don't ask again". This is what protects against instructions hidden in a page. Do not weaken it for convenience.
+3. **Give `asker.key` to the other service as its idempotency key.** Only then may the tool be `repeatable`.
+4. **A yes belongs to one exact call.** The person sees every field as our code wrote it down. Never show the model's own summary there.
+
+## Files
+
+The browser reads a file and sends only its text, so the server never opens a PDF or a Word file. The server cuts it into passages, and three tools let the model list, search and read them.
+
+1. **Every query on `passages` asks for `userId`.** It comes from the session, and `store.test.ts` tries it as somebody else.
+2. **Words work at once, meanings come later.** `readMeanings` goes on wherever it stopped, also after a change of the model. Without a key for one, or without budget, words alone find a lot.
+3. **A tool that finds something answers with `{ sources: [{ source, title, page, file, at, … }] }`.** The model quotes `[12]`, and the page makes a link of it only when a tool really gave that number.
+4. **Another kind of file:** a reader in `read.ts` and its ending in `kinds.ts`. It gives the text by page, with `#` before headings. Scans need a model that reads pictures.
+5. **The original file is not kept.** A product that needs it takes `uploads` from the `recipes` skill.
+
+## Voice
+
+The browser records, `/api/voice` sends the recording to a service, and the words land in the question box. The person reads them before they send anything. We keep no recording.
+
+1. **Another service:** a function that returns a `Listener` in `server/listen.server.ts`, with its price for an hour.
+2. **A test never opens a real microphone.** `voice.spec.ts` gives the page a hum of its own.
+3. **Tell your visitors** in your privacy page which service hears them.
+
+## More
+
+**The race test** needs a real Postgres, since the one inside the tests does one thing at a time: `RACE_URL=postgres://… bun test race` on an empty database. Run it after every change in `features/usage/`.
+
+## Rules
+
+1. **Every server function is a public address.** Anyone can call it with anything. Give it `.validator(schema)`, and `.middleware([signedIn])` when it needs an account.
+2. **A query for one person filters by that person's id**, in the query itself. A guard in `beforeLoad` only decides what to show. Pages are never cached; a page that is the same for everyone sets its own `Cache-Control`.
+3. **Files that touch the database or a secret end in `.server.ts`.** The build stops when the browser would load one.
+4. **Let the database keep the promise.** A rule that must hold when two people click at once is a key or a constraint, not an `if`.
+5. **`throw new Expected("code")` for problems a visitor can fix**, and add the sentence for that code to `problems` in every words file. Any other error is logged, and the visitor sees a general sentence. Zod messages are codes too.
+6. **A route loads its data in `loader`.** After a change call `router.invalidate()`. Add TanStack Query when something has to refresh by itself.
+7. **Write the test first and see it fail.** Logic gets a unit test, queries a test on the in-memory Postgres, behaviour a browser test.
+8. A migration must work with the version that is still running: add first, remove one release later. Never edit one that was released.
+9. A button that needs React stays off until React is there: `disabled={!useReady()}`. An early click is lost otherwise. Every form also has `method="post"`, so its fields can never get into the address.
+10. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`.
+11. Never edit generated files: `routeTree.gen.ts`, `tokens.css`.
+
+## Languages
+
+English has no prefix, every other language is under its code, such as `/de/about`, with the same paths. The routes know only `/about`: the `rewrite` option in `router.tsx` takes the prefix off and puts it back, so write links as usual. A page has one language, and the switch in the header loads the other one.
+
+- **Words:** `useWords()` in a component, `match.context.words` in `head`. `en.ts` sets the shape, so a key missing elsewhere fails `check`. A visitor downloads only their own language.
+- **Errors:** the server and Better Auth send codes, `problem()` turns them into sentences. An unknown code gets the general one.
+- **Add a language:** write `xx.ts`, `home.xx.ts` and `account.xx.ts`, add it to `words/locales.ts`, `words/index.ts` and `words/mails.ts`, draw `public/share.xx.png`, add it to `saved` in `routes/index.tsx`, and add its pages to `config.pages`.
+- **Remove Hungarian:** delete the `hu.ts` files, `public/share.hu.png`, every line that ends with `hungarian` and what stands between `hungarian:start` and `hungarian:end`, its addresses in `config.pages`, and `tests/e2e/languages.spec.ts`. A new project made with `--english` starts without it. <!-- hungarian -->
+- **Share picture:** `bun run share` writes `public/share.png`. For another language run it with that headline, rename the result to `share.xx.png` and run it again for English.
+
+## Commands
+
+| | |
+| --- | --- |
+| `bun run dev` | Local site with its own database in `.data/`. Nothing to install or start |
+| `bun run check` | After every edit: types, lint, format, unit and database tests, generated files |
+| `bun run ci` | Check, build, weight limits, browser tests. Runs by itself when you push `main` (`.githooks/pre-push`), and nowhere else: GitHub tests nothing |
+| `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
+| `bun run db:generate` | After changing a table. Read the SQL it writes |
+| `bun run db:migrate` | Updates the database in `DATABASE_URL`. Every deployment runs it |
+| `bun run format`, `share`, `generate` | Formatting, the share image, the tokens |
+
+## Hosts
+
+- **Vercel:** set the settings from `.env.example`, with `CRON_SECRET`. A function works for two and a half minutes at most and then starts the next one through `/api/runs`. Add a cron for runs that were left behind: `"crons": [{ "path": "/api/runs", "schedule": "* * * * *" }]` in `vercel.json`. The free plan allows one a day and refuses this one. A deployment builds first, then updates the database. Give previews a database of their own, or a branch changes the live one.
+- **Your server:** `deploy/compose.yml` runs the app, Postgres, Caddy and a daily backup. See `deploy/VPS.md`.
+- **Cloudflare:** `NITRO_PRESET=cloudflare_module bun run build`. Workers may not share a database connection between requests, so `getDb()` and `getAuth()` have to open one per request through Hyperdrive. That part is not in this template.
+- **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Without `advanced.ipAddress.trustedProxies` in `auth.server.ts`, everybody shares one counter. On your own server that is a line in `deploy/Caddyfile`.
+- **Connections:** each running server opens up to ten (`DATABASE_CONNECTIONS`). Many servers need the pooler address of the database.
+
+## Change a part
+
+Each part has one place. Change it there and keep the rest. Do not add a layer "to be able to swap later".
+
+| Part | Where | What stays |
+| --- | --- | --- |
+| Postgres host (Neon, Supabase, RDS, your own) | `DATABASE_URL` | All code |
+| Drizzle → Kysely, Prisma, SQL | `store.server.ts` files, `server/schema.ts`, `server/db.server.ts`, `drizzle/`, both `db:` scripts, the adapter in `auth-options.server.ts` | Server functions, routes, components, the tests' cases |
+| Better Auth → Clerk, WorkOS, Supabase Auth | `server/auth*.server.ts`, `routes/api/auth/`, `features/account/` (`user.server.ts` answers who is asking). Move the accounts | `signedIn` and everything that uses it |
+| Server functions → a public API, also for a phone app | Add a file in `routes/api/`. Check the user with `currentUser()`, the input with the same schema, and call the same `store.server.ts`. Keys: `recipes/references/public-api.md` | Both can exist side by side |
+| Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check its scripts and styles against the policy in `start.ts` | Data, routes, logic |
+| Loader → TanStack Query | Only for data that refreshes by itself. One client per router, never one per server | Loaders of the other pages |
+| Logging → Sentry, Axiom | `quiet` in `start.ts` (server, send `forLog(error)`), `lib/pages.tsx` (browser), `connect-src` in the policy | |
+| Mail service (Resend → Postmark, SES, SMTP) | `sendMail` in `server/mail.server.ts` | What is sent (`words/mails.ts`) and when (`server/auth-options.server.ts`) |
+| Slow or repeated work (mail after a booking, imports) | The job table of `recipes/references/jobs.md`, written in the same transaction as the change, or the queue of your host. Never only after the answer: that work is lost when the server stops | The change itself |
+| Files | `recipes/references/uploads.md`: a store outside (S3, R2), the browser uploads with a signed address, the database keeps the key | |
+| Roles | In a customer's team: `recipes/references/teams.md`. Your own staff: `recipes/references/staff.md`. A table that names the account, asked in the query itself. Never a field a form could send | |
+
+## Accounts and mail
+
+`server/auth-options.server.ts` says how accounts work, `features/account/forms.tsx` has every form, and `words/mails.ts` every mail. In development a mail is printed in the terminal, and in browser tests `linkFor(page, person)` reads it.
+
+- **A link in a mail only opens a page.** What it is for happens when somebody presses the button there, because programs that check mail open every link.
+- **Never put a name into a mail.** Whoever signs up chooses it, and could write to strangers through you.
+- **Deleting an account** deletes the rows that reference `user` with `onDelete: "cascade"`. Give every table with something personal such a reference. Files and paid plans at other services need `user.deleteUser.beforeDelete`.
+- **Sign in with Google** appears when `GOOGLE_ID` and `GOOGLE_SECRET` are set. It opens an existing account only when its address was confirmed here, so nobody can wait for you with an account in your name. Somebody without a password sees that on the account page, and can delete the account within five minutes of signing in.
+- **Another service, such as GitHub or Microsoft**, takes the same five places: its two settings in `env.server.ts`, `socialProviders` in `auth-options.server.ts`, its way back in `arrivals` (`account.ts`), a button in `forms.tsx` and its words. Copy the Google tests. Apple comes back with a POST from its own site, which `ownSite` in `start.ts` refuses, so let `callback/apple` through there.
+- **A hook of the login service** may run in the middle of its transaction. Ask the database there with `getCurrentAdapter()` of Better Auth, never with `getDb()`: that waits for a second connection while it holds the first. `recipes/references/staff.md` has an example.
+- **A new call to the login service** needs a line in `authCalls`, and its codes need sentences in `problems`.
+
+## Security
+
+What already holds, each with a test: the address after a login stays on this site, one person has ten bookings at a time at most (`MOST_AT_ONCE`), five login tries a minute per visitor, only the login calls in `authCalls` are answered, another site can't change anything here with a visitor's login, also not at an address in `api/`, and signing out ends the session on the server and in the other tabs. Whatever is written with `console.error` loses the values of its query first (`lib/log.server.ts`).
+
+**Before a real launch:**
+
+- **Connect mail:** set `MAIL_KEY` and `MAIL_FROM`. From then on an address has to be confirmed before its account opens, a lost password can be replaced, and the sign-up form no longer tells who has an account. Without them anybody can sign up with an address that isn't theirs, so never give rights by address.
+- **Delete `features/demo/`.** Its race writes to the database for anybody. A project made with `--blank` starts without it.
+- **Accounts worth stealing?** The login limit counts per visitor, so many visitors can try one account. Add a second factor and the check for leaked passwords, both are plugins of Better Auth.
+- **Another host than Vercel or `deploy/`?** Limit the size of a request in front of the app. Caddy stops at 200 KB, Vercel at 4.5 MB, the login itself has no limit.
+
+**Skills:** `recipes`, `brand`, `ship`, `climb` in `.agents/skills/`.

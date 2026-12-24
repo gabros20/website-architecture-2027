@@ -1,0 +1,59 @@
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { z } from "../../lib/zod.ts";
+import { getDb } from "../../server/db.server.ts";
+import { listener } from "../../server/listen.server.ts";
+import { models } from "../../server/models.server.ts";
+import { signedIn } from "../account/functions.ts";
+import { goOn, keepAlive } from "../runs/start.server.ts";
+import { decide, say, stop } from "../runs/store.server.ts";
+import { deleteThread, listThreads, readTurns } from "./store.server.ts";
+
+const Id = z.uuid();
+
+export const getThreads = createServerFn()
+  .middleware([signedIn])
+  .handler(async ({ context }) => listThreads(await getDb(), context.user.id));
+
+/** A conversation, the models to choose from and whether people can speak. A number nobody used yet is a new conversation. */
+export const getThread = createServerFn()
+  .middleware([signedIn])
+  .validator(Id)
+  .handler(async ({ context, data }) => ({
+    thread: await readTurns(await getDb(), context.user.id, data),
+    voice: !!listener(),
+    models: models().map(({ id, name }) => ({ id, name })),
+  }));
+
+export const stopAnswer = createServerFn({ method: "POST" })
+  .middleware([signedIn])
+  .validator(Id)
+  .handler(async ({ context, data }) => {
+    await stop(await getDb(), context.user.id, data);
+  });
+
+/** The yes or no to one exact call. True when nothing else is open and the answer goes on. */
+export const decideCall = createServerFn({ method: "POST" })
+  .middleware([signedIn])
+  .validator(
+    z.object({ run: Id, call: z.string().check(z.maxLength(200)), yes: z.boolean(), always: z.optional(z.boolean()) }),
+  )
+  .handler(async ({ context, data }) => {
+    const db = await getDb();
+    const goes = await decide(db, context.user.id, data);
+    if (goes) keepAlive(getRequest(), goOn(db, data.run));
+    return goes;
+  });
+
+/** Words for an answer that is being made. False when it has just ended: then they are a new question. */
+export const sayMore = createServerFn({ method: "POST" })
+  .middleware([signedIn])
+  .validator(z.object({ run: Id, text: z.string().check(z.trim(), z.minLength(1), z.maxLength(50_000)) }))
+  .handler(async ({ context, data }) => say(await getDb(), context.user.id, data.run, data.text));
+
+export const removeThread = createServerFn({ method: "POST" })
+  .middleware([signedIn])
+  .validator(Id)
+  .handler(async ({ context, data }) => {
+    await deleteThread(await getDb(), context.user.id, data);
+  });

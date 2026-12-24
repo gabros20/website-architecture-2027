@@ -1,0 +1,94 @@
+import { beforeAll, beforeEach, expect, test } from "bun:test";
+import { eq, sql } from "drizzle-orm";
+import type { Db } from "../../server/db.server.ts";
+import { openPglite } from "../../server/pglite.server.ts";
+import { user } from "../account/tables.server.ts";
+import { costOf, DOLLAR, mostOf } from "./cost.ts";
+import { hold, left, settle, type Limit } from "./store.server.ts";
+import { holds, windows } from "./tables.server.ts";
+
+let db: Db;
+beforeAll(async () => {
+  db = await openPglite("memory");
+});
+beforeEach(async () => {
+  await db.delete(user);
+  await db.insert(user).values({ id: "ada", name: "Ada", email: "ada@example.com" });
+});
+
+const day = { key: "5h:ada", most: 100, hours: 5 };
+const week = { key: "week:ada", most: 150, hours: 168 };
+const both = [day, week];
+const state = async (key: string) => {
+  const [row] = await db.select().from(windows).where(eq(windows.key, key));
+  return row && [row.used, row.held];
+};
+const taken = async (amount: number, limits: Limit[] = both) => {
+  const got = await hold(db, "ada", limits, amount);
+  if (!got.ok) throw new Error("full");
+  return got.id;
+};
+const later = (key: string) =>
+  db
+    .update(windows)
+    .set({ endsAt: sql`now() - interval '1 second'` })
+    .where(eq(windows.key, key));
+
+test("the real cost takes the place of what was put aside, once", async () => {
+  const id = await taken(60);
+  expect(await state(day.key)).toEqual([0, 60]);
+  await settle(db, id, 25);
+  await settle(db, id, 25);
+  expect(await state(day.key)).toEqual([25, 0]);
+  expect(await state(week.key)).toEqual([25, 0]);
+});
+
+test("a full limit stops the call and names the time, and nothing is put aside anywhere", async () => {
+  await settle(db, await taken(90), 90);
+  const no = await hold(db, "ada", both, 20);
+  expect(no).toEqual({ ok: false, until: expect.any(Date) as Date });
+  expect(await state(week.key)).toEqual([90, 0]);
+});
+
+test("the short window starts again, the week goes on", async () => {
+  await settle(db, await taken(90), 90);
+  await later(day.key);
+  expect((await left(db, both)).map((l) => l.left)).toEqual([1, 0.4]);
+  await settle(db, await taken(50), 50);
+  expect(await state(day.key)).toEqual([50, 0]);
+  expect(await state(week.key)).toEqual([140, 0]);
+});
+
+test("a call that comes back after its window ended does not touch the new one", async () => {
+  const old = await taken(60);
+  await later(day.key);
+  await taken(10);
+  await settle(db, old, 55);
+  expect(await state(day.key)).toEqual([0, 10]);
+  expect(await state(week.key)).toEqual([55, 10]);
+});
+
+test("a call that never comes back counts as spent, and is corrected when it does", async () => {
+  const id = await taken(60);
+  await db.update(holds).set({ until: sql`now() - interval '1 second'` });
+  expect((await hold(db, "ada", both, 50)).ok).toBe(false);
+  expect(await state(day.key)).toEqual([60, 0]);
+  await settle(db, id, 20);
+  expect(await state(day.key)).toEqual([20, 0]);
+});
+
+test("a limit without hours never starts again", async () => {
+  const answer = { key: "answer:1", most: 30 };
+  await settle(db, await taken(30, [answer]), 30);
+  expect(await hold(db, "ada", [answer], 1)).toEqual({ ok: false, until: null });
+});
+
+test("prices become exact whole numbers", () => {
+  const price = { input: 2, cached: 0.1, written: 2.5, output: 10 };
+  expect(costOf({ fresh: 1_000_000, cached: 0, written: 0, output: 0 }, price)).toBe(2 * DOLLAR);
+  expect(costOf({ fresh: 1, cached: 1, written: 1, output: 1 }, price)).toBe(14_600);
+  expect(costOf({ fresh: 0, cached: 1, written: 0, output: 0 }, { ...price, cached: 0.0028 })).toBe(3);
+  const long = { over: 100_000, input: 4, cached: 0.2, written: 5, output: 20 };
+  expect(costOf({ fresh: 100_001, cached: 0, written: 0, output: 0 }, { ...price, long })).toBe(400_004_000);
+  expect(mostOf(1000, 100, price)).toBe(3_500_000);
+});

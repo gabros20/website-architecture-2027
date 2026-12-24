@@ -303,11 +303,36 @@
         "weigh",
         "site",
         "e2e",
-        "accounts"
+        "accounts",
+        "ai"
       ],
       "accent": {
         "light": ["#3f6212", "#e9f0db", "#ffffff"],
         "dark": ["#b9d982", "#28331a", "#141c06"]
+      }
+    },
+    {
+      "id": "7-ai-agents",
+      "stone": 7,
+      "name": "AI agents",
+      "version": "0.1.0",
+      "status": "building",
+      "for": "An assistant that does things: it uses tools and other services, asks before it changes anything outside, and goes on after a crash",
+      "setup": "bun install",
+      "check": "bun run check",
+      "ci": "bun run ci",
+      "shared": [
+        "ready",
+        "core",
+        "weigh",
+        "site",
+        "e2e",
+        "accounts",
+        "ai"
+      ],
+      "accent": {
+        "light": ["#6b3f14", "#f3e6d8", "#ffffff"],
+        "dark": ["#e2b27c", "#3a2814", "#1d1206"]
       }
     }
   ],
@@ -429,6 +454,51 @@
       "fullstack/scripts/mailbox.ts": "scripts/mailbox.ts",
       "fullstack/src/words/account.en.ts": "src/words/account.en.ts",
       "fullstack/src/words/account.hu.ts": "src/words/account.hu.ts"
+    },
+    "ai": {
+      "ai/src/features/chat/Markdown.test.tsx": "src/features/chat/Markdown.test.tsx",
+      "ai/src/features/chat/Markdown.tsx": "src/features/chat/Markdown.tsx",
+      "ai/src/features/chat/added.ts": "src/features/chat/added.ts",
+      "ai/src/features/chat/model.ts": "src/features/chat/model.ts",
+      "ai/src/features/chat/sources.ts": "src/features/chat/sources.ts",
+      "ai/src/features/files/AddFiles.tsx": "src/features/files/AddFiles.tsx",
+      "ai/src/features/files/add.server.ts": "src/features/files/add.server.ts",
+      "ai/src/features/files/cut.test.ts": "src/features/files/cut.test.ts",
+      "ai/src/features/files/cut.ts": "src/features/files/cut.ts",
+      "ai/src/features/files/functions.ts": "src/features/files/functions.ts",
+      "ai/src/features/files/kinds.ts": "src/features/files/kinds.ts",
+      "ai/src/features/files/meaning.server.ts": "src/features/files/meaning.server.ts",
+      "ai/src/features/files/pdf.ts": "src/features/files/pdf.ts",
+      "ai/src/features/files/read.ts": "src/features/files/read.ts",
+      "ai/src/features/files/store.server.ts": "src/features/files/store.server.ts",
+      "ai/src/features/files/tables.server.ts": "src/features/files/tables.server.ts",
+      "ai/src/features/files/useUploads.ts": "src/features/files/useUploads.ts",
+      "ai/src/features/usage/cost.ts": "src/features/usage/cost.ts",
+      "ai/src/features/usage/functions.ts": "src/features/usage/functions.ts",
+      "ai/src/features/usage/limits.ts": "src/features/usage/limits.ts",
+      "ai/src/features/usage/pay.server.ts": "src/features/usage/pay.server.ts",
+      "ai/src/features/usage/race.test.ts": "src/features/usage/race.test.ts",
+      "ai/src/features/usage/store.server.ts": "src/features/usage/store.server.ts",
+      "ai/src/features/usage/store.test.ts": "src/features/usage/store.test.ts",
+      "ai/src/features/usage/tables.server.ts": "src/features/usage/tables.server.ts",
+      "ai/src/features/voice/Voice.tsx": "src/features/voice/Voice.tsx",
+      "ai/src/features/voice/hear.server.ts": "src/features/voice/hear.server.ts",
+      "ai/src/features/voice/hear.test.ts": "src/features/voice/hear.test.ts",
+      "ai/src/features/voice/limits.ts": "src/features/voice/limits.ts",
+      "ai/src/features/voice/useVoice.ts": "src/features/voice/useVoice.ts",
+      "ai/src/lib/sse.ts": "src/lib/sse.ts",
+      "ai/src/lib/sse.test.ts": "src/lib/sse.test.ts",
+      "ai/src/server/embed.server.ts": "src/server/embed.server.ts",
+      "ai/src/server/listen.server.ts": "src/server/listen.server.ts",
+      "ai/src/server/models.server.ts": "src/server/models.server.ts",
+      "ai/src/server/scripted.server.ts": "src/server/scripted.server.ts",
+      "ai/src/words/files.en.ts": "src/words/files.en.ts",
+      "ai/src/words/files.hu.ts": "src/words/files.hu.ts",
+      "ai/src/routes/api/files/index.ts": "src/routes/api/files/index.ts",
+      "ai/src/routes/api/voice.ts": "src/routes/api/voice.ts",
+      "ai/scripts/listener.ts": "scripts/listener.ts",
+      "ai/tests/e2e/voice.spec.ts": "tests/e2e/voice.spec.ts",
+      "ai/tests/e2e/files.spec.ts": "tests/e2e/files.spec.ts"
     },
     "fullstack": {
       "fullstack/deploy/Caddyfile": "deploy/Caddyfile",

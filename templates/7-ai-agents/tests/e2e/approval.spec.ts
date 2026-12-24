@@ -1,0 +1,65 @@
+import { AxeBuilder } from "@axe-core/playwright";
+import { expect, type Page } from "@playwright/test";
+import { open, register, signIn, test, type Person } from "./person.ts";
+
+const question = (page: Page) => page.getByLabel("Your question");
+const status = (page: Page) => page.getByRole("status");
+/** A new person asks for an email, and the assistant asks back. */
+async function askForMail(page: Page, person: Person) {
+  await register(page, person);
+  await open(page, "/chat");
+  await signIn(page, person);
+  await expect(question(page)).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await question(page).fill("Send me an email about ink");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(status(page)).toHaveText("The assistant waits for your answer.");
+}
+
+test("the assistant asks before it sends a mail, also after a reload, and goes on after a yes", async ({
+  page,
+  person,
+}) => {
+  await askForMail(page, person);
+  await page.reload();
+  const card = page.getByRole("region", { name: "May I do this?" });
+  await expect(card).toContainText("Send me an email about ink");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await card.getByRole("button", { name: "Yes, do it" }).click();
+  await expect(page.getByText("The email is on its way.")).toBeVisible();
+  await expect(card).toBeHidden();
+  await expect(status(page)).toHaveText("The answer is ready.");
+  await page.reload();
+  await expect(page.getByText("The email is on its way.")).toBeVisible();
+  await expect(card).toBeHidden();
+});
+
+test("after a no nothing happens, and the conversation goes on", async ({ page, person }) => {
+  await askForMail(page, person);
+  await page.getByRole("region", { name: "May I do this?" }).getByRole("button", { name: "No" }).click();
+  await expect(page.getByText("All right, I didn't send it.")).toBeVisible();
+  await expect(page.getByText("Not done")).toBeVisible();
+});
+
+test("whoever writes something else instead has said no", async ({ page, person }) => {
+  await askForMail(page, person);
+  await question(page).fill("Never mind");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("You wrote: “Never mind”")).toBeVisible();
+  await expect(page.getByRole("region", { name: "May I do this?" })).toBeHidden();
+});
+
+test("words in between reach the answer that is being made", async ({ page, person }) => {
+  await register(page, person);
+  await open(page, "/chat");
+  await signIn(page, person);
+  await page.waitForLoadState("networkidle");
+  await question(page).fill("A long question. ".repeat(20));
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByRole("button", { name: "Stop" })).toBeVisible();
+  await question(page).fill("Blue, please");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("You added: Blue, please")).toBeVisible();
+  await expect(page.getByText("You wrote: “Blue, please”")).toBeVisible();
+  await expect(status(page)).toHaveText("The answer is ready.");
+});

@@ -11,7 +11,7 @@ interface Paid<T> {
 
 /**
  * One call that costs money and answers at once. It puts the most it can cost aside, and writes down the real cost.
- * An answer in a conversation is more than that: see chat/answer.server.ts.
+ * An answer in a conversation is more than that and does its own.
  */
 export async function pay<T>(db: Db, userId: string, model: string, most: number, call: () => Promise<Paid<T>>) {
   const held = await hold(db, userId, limitsOf(userId), most);

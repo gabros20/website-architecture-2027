@@ -1,0 +1,7 @@
+// Every table of the project. Each feature keeps its own, and a new one gets a line here.
+// After a change: bun run db:generate, then read the SQL it wrote.
+export * from "../features/account/tables.server.ts";
+export * from "../features/usage/tables.server.ts";
+export * from "../features/chat/tables.server.ts";
+export * from "../features/files/tables.server.ts";
+export * from "../features/runs/tables.server.ts";

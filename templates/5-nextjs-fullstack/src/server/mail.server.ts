@@ -4,13 +4,15 @@ export interface Mail {
   to: string;
   subject: string;
   text: string;
+  /** The same mail with the same key goes out once, also when it is sent again after a crash. */
+  key?: string;
 }
 
 /** Whether mail can be sent. Without it nobody confirms an address, and there is no way back from a lost password. */
 export const mailWorks = () => !!env().MAIL_KEY || process.env.NODE_ENV !== "production";
 
 /** Sends one mail through Resend. For another service change the request here, nothing else knows about it. */
-export async function sendMail({ to, subject, text }: Mail) {
+export async function sendMail({ to, subject, text, key }: Mail) {
   const { MAIL_KEY, MAIL_FROM, MAIL_URL = "https://api.resend.com/emails" } = env();
   if (!MAIL_KEY) {
     // Never in production: the links in these mails open accounts, and logs are read by many.
@@ -22,7 +24,12 @@ export async function sendMail({ to, subject, text }: Mail) {
   const answer = await fetch(MAIL_URL, {
     method: "POST",
     // Resend refuses requests that don't say who they are.
-    headers: { authorization: `Bearer ${MAIL_KEY}`, "content-type": "application/json", "user-agent": "site/1.0" },
+    headers: {
+      authorization: `Bearer ${MAIL_KEY}`,
+      "content-type": "application/json",
+      "user-agent": "site/1.0",
+      ...(key && { "idempotency-key": key }),
+    },
     body: JSON.stringify({ from: MAIL_FROM, to, subject, text }),
     signal: AbortSignal.timeout(10_000),
   });

@@ -1,0 +1,238 @@
+import type { ModelMessage, ToolCallPart } from "ai";
+import { and, asc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { Expected } from "../../lib/expected.ts";
+import type { Db } from "../../server/db.server.ts";
+import type { Part, Status } from "../chat/part.ts";
+import { append } from "../chat/store.server.ts";
+import { pieces, runs, threads } from "../chat/tables.server.ts";
+import { inbox, operations, rules } from "./tables.server.ts";
+
+export type Run = typeof runs.$inferSelect;
+export type Operation = typeof operations.$inferSelect;
+
+/** For so many seconds a run belongs to a server, from its last sign of life. */
+const SECONDS = 30;
+/** Left behind so often without a finished step: something in it kills the server. */
+const CRASHES = 3;
+/** The numbers of the pieces go on from one server to the next, with room for this many each. */
+const PIECES = 1_000_000;
+/** Days that a question to a person stays open. */
+const DAYS = 7;
+
+const free = or(isNull(runs.until), lt(runs.until, sql`now()`));
+const ahead = (seconds: number) => sql`now() + interval '1 second' * ${seconds}`;
+
+/** Another server has the run now, or it is over. Whoever meets this stops at once and writes nothing more. */
+export class Lost extends Error {}
+
+/** Takes a run that belongs to nobody. Undefined when somebody has it, or there is nothing left to do. */
+export async function claim(db: Db, id: string): Promise<Run | undefined> {
+  return db.transaction(async (tx) => {
+    const [run] = await tx
+      .update(runs)
+      .set({
+        lease: sql`${runs.lease} + 1`,
+        crashes: sql`${runs.crashes} + case when ${runs.until} is null then 0 else 1 end`,
+        until: ahead(SECONDS),
+      })
+      .where(and(eq(runs.id, id), eq(runs.status, "working"), free))
+      .returning();
+    if (!run) return undefined;
+    // The first piece of the new turn has everything so far.
+    if (run.lease > 1) await tx.delete(pieces).where(eq(pieces.runId, id));
+    if (run.crashes <= CRASHES) return run;
+    await tx.update(runs).set({ status: "interrupted", until: null }).where(eq(runs.id, id));
+    return undefined;
+  });
+}
+
+/** Runs that wait for a server, the ones that wait longest first. */
+export const toDo = async (db: Db, most = 5) =>
+  (
+    await db
+      .select({ id: runs.id })
+      .from(runs)
+      .where(and(eq(runs.status, "working"), free))
+      .orderBy(sql`${runs.until} nulls first`, asc(runs.createdAt))
+      .limit(most)
+  ).map((run) => run.id);
+
+/** Every change of a run goes through here: it is locked, and still ours. The number of the lease says so. */
+export const mine = <T>(db: Db, run: Run, work: (tx: Db) => Promise<T>) =>
+  db.transaction(async (tx) => {
+    if (!(await isMine(tx, run))) throw new Lost();
+    return work(tx);
+  });
+
+/** Locks a run and says whether it is still ours. */
+export async function isMine(tx: Db, run: Run) {
+  const [row] = await tx
+    .select({ id: runs.id })
+    .from(runs)
+    .where(and(eq(runs.id, run.id), eq(runs.lease, run.lease), eq(runs.status, "working")))
+    .for("update");
+  return !!row;
+}
+
+/** Saves the next piece of the answer and keeps the run for another while. */
+export const savePiece = (db: Db, run: Run, seq: number, parts: Part[]) =>
+  mine(db, run, async (tx) => {
+    if (parts.length) await tx.insert(pieces).values({ runId: run.id, seq: run.lease * PIECES + seq, parts });
+    const [now] = await tx
+      .update(runs)
+      .set({ until: ahead(SECONDS) })
+      .where(eq(runs.id, run.id))
+      .returning({ stop: runs.stop });
+    return !now!.stop;
+  });
+
+/** Writes down a call of the model. The run has come one step further. */
+export async function stepped(tx: Db, run: Run, messages: ModelMessage[]) {
+  await append(tx, run.threadId, messages);
+  await tx
+    .update(runs)
+    .set({ steps: sql`${runs.steps} + 1`, crashes: 0 })
+    .where(eq(runs.id, run.id));
+}
+
+/** Puts what the person wrote in between into the conversation. */
+export async function takeWords(tx: Db, run: Run) {
+  const words = await tx.delete(inbox).where(eq(inbox.runId, run.id)).returning();
+  const said = words.toSorted((a, b) => a.id - b.id).map((w) => w.text);
+  await append(
+    tx,
+    run.threadId,
+    said.map((text) => ({ role: "user", content: [{ type: "text", text }] })),
+  );
+  return said;
+}
+
+/** Nobody works on the run any more: it is over, or waits. Who listens hears it as the last piece of this turn. */
+async function close(tx: Db, run: Run, status: Status, until?: string) {
+  const end: Part = { type: "end", status, ...(until && { until }) };
+  await tx.insert(pieces).values({ runId: run.id, seq: (run.lease + 1) * PIECES - 1, parts: [end] });
+  await tx.update(runs).set({ status, until: null }).where(eq(runs.id, run.id));
+}
+
+/** Ends a run. Not when the person has just written something more: then it says what, and the run goes on. */
+export const finish = (db: Db, run: Run, status: Status, until?: string) =>
+  mine(db, run, async (tx) => {
+    const said = status === "done" ? await takeWords(tx, run) : [];
+    if (!said.length) await close(tx, run, status, until);
+    return said;
+  });
+
+/** Gives a run back, for the next server that looks. */
+export const release = (db: Db, run: Run) =>
+  mine(db, run, (tx) => tx.update(runs).set({ until: null }).where(eq(runs.id, run.id)));
+
+export const readOperations = (db: Db, runIds: string[]) =>
+  db.select().from(operations).where(inArray(operations.runId, runIds)).orderBy(asc(operations.createdAt));
+
+export const expiry = () => new Date(Date.now() + DAYS * 86_400_000);
+
+export async function rulesOf(db: Db, userId: string) {
+  const rows = await db.select({ tool: rules.tool }).from(rules).where(eq(rules.userId, userId));
+  return new Set(rows.map((r) => r.tool));
+}
+
+export const seenBy = async (tx: Db, threadId: string) => {
+  const [thread] = await tx
+    .select({ strangers: threads.strangers, private: threads.private })
+    .from(threads)
+    .where(eq(threads.id, threadId));
+  return thread!;
+};
+
+/**
+ * What happened to these calls. When a person has to decide about one of them first, the run waits for that, and this
+ * says undefined. Both in one change: a yes that comes in between would find nobody waiting.
+ */
+export const answersTo = (db: Db, run: Run, calls: ToolCallPart[]) =>
+  mine(db, run, async (tx) => {
+    const rows = await readOperations(tx, [run.id]);
+    const found = calls.map((call) => rows.find((r) => r.callId === call.toolCallId)!);
+    if (!found.some((op) => op.status === "asked")) return found;
+    await close(tx, run, "waiting");
+    return undefined;
+  });
+
+const NO = "The person said no. Don't try the same thing another way. Ask what they want instead, if that helps.";
+const GONE = "This did not happen. The person stopped it, or wrote something else instead.";
+const LATE = "Nobody answered in time, so this did not happen.";
+
+export interface Decision {
+  run: string;
+  call: string;
+  yes: boolean;
+  /** Never ask about this tool again. */
+  always?: boolean | undefined;
+}
+
+/** The yes or no of a person, once, for one exact call. True when nothing else is open and the run can go on. */
+export const decide = (db: Db, userId: string, { run, call, yes, always }: Decision) =>
+  db.transaction(async (tx) => {
+    const [row] = await tx
+      .select()
+      .from(runs)
+      .where(and(eq(runs.id, run), eq(runs.userId, userId), inArray(runs.status, ["working", "waiting"])))
+      .for("update");
+    if (!row) throw new Expected("decided");
+    const [op] = await tx
+      .update(operations)
+      .set(
+        yes
+          ? {
+              status: sql`case when ${operations.expiresAt} > now() then 'ready' else 'refused' end`,
+              result: sql`case when ${operations.expiresAt} > now() then null else ${LATE} end`,
+              decidedAt: new Date(),
+            }
+          : { status: "refused", result: NO, decidedAt: new Date() },
+      )
+      .where(and(eq(operations.runId, run), eq(operations.callId, call), eq(operations.status, "asked")))
+      .returning();
+    if (!op) throw new Expected("decided");
+    if (always && op.status === "ready") await tx.insert(rules).values({ userId, tool: op.tool }).onConflictDoNothing();
+    const open = (await readOperations(tx, [run])).some((o) => o.status === "asked");
+    if (row.status !== "waiting" || open) return false;
+    await tx.delete(pieces).where(eq(pieces.runId, run));
+    await tx.update(runs).set({ status: "working", until: null }).where(eq(runs.id, run));
+    return true;
+  });
+
+/** Words for a run that is working. False when it is over: then they are a new question. */
+export const say = (db: Db, userId: string, run: string, text: string) =>
+  db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ id: runs.id })
+      .from(runs)
+      .where(and(eq(runs.id, run), eq(runs.userId, userId), eq(runs.status, "working")))
+      .for("update");
+    if (row) await tx.insert(inbox).values({ runId: run, text });
+    return !!row;
+  });
+
+/** Ends a run that waits for its person, because they said something else instead. */
+export async function giveUp(tx: Db, threadId: string) {
+  const ended = await tx
+    .update(runs)
+    .set({ status: "stopped", until: null })
+    .where(and(eq(runs.threadId, threadId), eq(runs.status, "waiting")))
+    .returning({ id: runs.id });
+  for (const { id } of ended)
+    await tx
+      .update(operations)
+      .set({ status: "refused", result: GONE, decidedAt: new Date() })
+      .where(and(eq(operations.runId, id), inArray(operations.status, ["asked", "ready"])));
+}
+
+/** Somebody pressed stop. A run that works hears of it within a second, one that waits is over at once. */
+export const stop = (db: Db, userId: string, id: string) =>
+  db.transaction(async (tx) => {
+    const [run] = await tx
+      .update(runs)
+      .set({ stop: true })
+      .where(and(eq(runs.id, id), eq(runs.userId, userId), inArray(runs.status, ["working", "waiting"])))
+      .returning();
+    if (run?.status === "waiting") await giveUp(tx, run.threadId);
+  });

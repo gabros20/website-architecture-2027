@@ -1,0 +1,169 @@
+import { and, asc, desc, eq, gt, gte, lt, sql } from "drizzle-orm";
+import type { ModelMessage } from "ai";
+import type { Db } from "../../server/db.server.ts";
+import { asked, type Added } from "./added.ts";
+import { closeCalls } from "./calls.ts";
+import type { Part } from "./part.ts";
+import { giveUp, readOperations } from "../runs/store.server.ts";
+import { toTurns } from "./view.ts";
+import { entries, pieces, runs, threads } from "./tables.server.ts";
+
+/** Adds messages to the end of a conversation. The only way to write into it. */
+export async function append(tx: Db, threadId: string, messages: ModelMessage[]) {
+  if (!messages.length) return;
+  const [thread] = await tx
+    .update(threads)
+    .set({ length: sql`${threads.length} + ${messages.length}`, updatedAt: new Date() })
+    .where(eq(threads.id, threadId))
+    .returning({ length: threads.length });
+  const first = thread!.length - messages.length;
+  await tx.insert(entries).values(messages.map((message, i) => ({ threadId, seq: first + i, message })));
+}
+
+export const readEntries = (db: Db, threadId: string, from = 0) =>
+  db
+    .select({ seq: entries.seq, message: entries.message })
+    .from(entries)
+    .where(and(eq(entries.threadId, threadId), gte(entries.seq, from)))
+    .orderBy(asc(entries.seq));
+
+export const listThreads = (db: Db, userId: string) =>
+  db
+    .select({ id: threads.id, title: threads.title, updatedAt: threads.updatedAt })
+    .from(threads)
+    .where(eq(threads.userId, userId))
+    .orderBy(desc(threads.updatedAt))
+    .limit(100);
+
+export async function readThread(db: Db, userId: string, id: string) {
+  const [thread] = await db
+    .select()
+    .from(threads)
+    .where(and(eq(threads.id, id), eq(threads.userId, userId)));
+  return thread;
+}
+
+/** A whole conversation for its page, or undefined when there is none, or it is somebody else's. */
+export async function readTurns(db: Db, userId: string, id: string) {
+  const thread = await readThread(db, userId, id);
+  if (!thread) return undefined;
+  const all = await db
+    .select({ id: runs.id, seq: runs.seq, status: runs.status })
+    .from(runs)
+    .where(eq(runs.threadId, id))
+    .orderBy(asc(runs.seq));
+  return {
+    title: thread.title,
+    model: thread.model,
+    turns: toTurns(
+      await readEntries(db, id),
+      all,
+      await readOperations(
+        db,
+        all.map((run) => run.id),
+      ),
+    ),
+  };
+}
+
+export const deleteThread = (db: Db, userId: string, id: string) =>
+  db.delete(threads).where(and(eq(threads.id, id), eq(threads.userId, userId)));
+
+export interface Question {
+  /** Made by the browser. Sending the same question twice, after a lost connection, starts one answer. */
+  id: string;
+  threadId: string;
+  text: string;
+  /** Files that came with it. */
+  files?: Added[];
+  /** For a new conversation. */
+  model: string;
+  instructions: string;
+}
+
+/** Writes the question down and opens a run for its answer. Says "busy" while another answer is being made. */
+export async function ask(db: Db, userId: string, { id, threadId, text, files, model, instructions }: Question) {
+  return db.transaction(async (tx) => {
+    const title = text.trim().replace(/\s+/g, " ").slice(0, 80);
+    await tx.insert(threads).values({ id: threadId, userId, title, model, instructions }).onConflictDoNothing();
+    // Locked, so two questions at once wait here for each other.
+    const [thread] = await tx
+      .select()
+      .from(threads)
+      .where(and(eq(threads.id, threadId), eq(threads.userId, userId)))
+      .for("update");
+    if (!thread) return "missing" as const;
+    const [known] = await tx
+      .select()
+      .from(runs)
+      .where(and(eq(runs.id, id), eq(runs.threadId, threadId)));
+    if (known) return { run: known, thread, again: true };
+    // Whoever writes something else instead of a yes or no has decided too.
+    await giveUp(tx, threadId);
+    const [run] = await tx
+      .insert(runs)
+      .values({ id, threadId, userId, seq: thread.length })
+      .onConflictDoNothing()
+      .returning();
+    if (!run) return "busy" as const;
+    const last = await lastRun(tx, threadId, run.seq);
+    const before = last ? await readEntries(tx, threadId, last.seq) : [];
+    const operations = last ? await readOperations(tx, [last.id]) : [];
+    await append(tx, threadId, [
+      ...closeCalls(
+        before.map((e) => e.message),
+        operations,
+      ),
+      asked(text, files),
+    ]);
+    return { run, thread, again: false };
+  });
+}
+
+async function lastRun(tx: Db, threadId: string, before: number) {
+  const [run] = await tx
+    .select({ id: runs.id, seq: runs.seq })
+    .from(runs)
+    .where(and(eq(runs.threadId, threadId), lt(runs.seq, before)))
+    .orderBy(desc(runs.seq))
+    .limit(1);
+  return run;
+}
+
+/** Pieces after a number, and how the answer stands. Undefined when it isn't this person's. */
+export async function readPieces(db: Db, userId: string, id: string, after: number) {
+  // The state first. The other way round, a last piece saved in between would be lost.
+  const [run] = await db
+    .select()
+    .from(runs)
+    .where(and(eq(runs.id, id), eq(runs.userId, userId)));
+  if (!run) return undefined;
+  const rows = await db
+    .select({ seq: pieces.seq, parts: pieces.parts })
+    .from(pieces)
+    .where(and(eq(pieces.runId, id), gt(pieces.seq, after)))
+    .orderBy(asc(pieces.seq));
+  return { status: run.status, rows };
+}
+
+/** The pieces of an answer from the beginning, then the new ones as they come, until it ends. */
+export async function* follow(db: Db, userId: string, id: string): AsyncGenerator<Part> {
+  let seen = 0;
+  for (;;) {
+    const now = await readPieces(db, userId, id, seen);
+    if (!now) return;
+    for (const { seq, parts } of now.rows) {
+      seen = seq;
+      for (const part of parts) {
+        yield part;
+        if (part.type === "end") return;
+      }
+    }
+    // The server that made it is gone, so nobody wrote an end.
+    if (now.status !== "working") {
+      yield { type: "end", status: now.status };
+      return;
+    }
+    await new Promise((done) => setTimeout(done, 300));
+  }
+}

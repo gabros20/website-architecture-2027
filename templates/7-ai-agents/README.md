@@ -1,0 +1,35 @@
+# AI agents
+
+Stone 7 of the [template collection](../../README.md). An assistant that does things: it uses tools, asks before it changes anything outside, and goes on after a crash. **Still being built.** MCP, artifacts, memory, teams of agents and a sandbox come next, in the order of [the plan](../../docs/ai-architecture.md).
+
+```bash
+bun install
+bunx playwright install chromium   # once, for the browser tests
+bun run dev                        # http://localhost:4408, with its own database. No Docker, no key
+```
+
+Without a key the answers come from a script, and everything around them is real. Put `ANTHROPIC_KEY`, `OPENAI_KEY` or `OPENROUTER_KEY` into `.env` for a real model, or `MODEL_URL` and `MODEL_NAME` for one on your own machine (Ollama, vLLM, LM Studio).
+
+**Good for** an assistant that works for a person: looks things up, writes, sends, and takes its time.
+**Not for** a chat that only answers. `6-ai-chat` does that with half the parts.
+
+## What is inside
+
+- **Work that survives.** Every step is saved before the next one starts. We killed the server in the middle of an answer: the next one finished it by itself after 32 seconds, 30 of them to be sure that the first one is gone.
+- **Nothing happens twice.** A tool that was running when the server died runs again only if that can do no harm. Otherwise the assistant says that it isn't certain.
+- **It asks first.** Every tool that changes something outside waits for a yes to this exact call, for days if it has to. A yes works once.
+- **Instructions hidden in a page stay harmless.** An assistant that has read a stranger's text and your private data can't send anything without asking you.
+- **You can cut in.** What you write while it works joins before its next step.
+- **Conversations that stay cheap.** Providers charge about a twentieth for a beginning they have already read. Every request here begins with exactly the bytes of the one before, and a test holds that.
+- **Limits that hold.** Money is put aside before each call and settled after it, for five hours, for a week, and for the whole site in a day. Fifty questions at once can't get past.
+- **Your files, with sources.** Add PDF, Word, Excel, Markdown or text. The model searches them, and every number in its answer leads to the passage. An invented number stays plain text. The browser reads the files, so no document is ever opened on your server.
+- **Dictate instead of typing.** The words land in the question box, where you can correct them. ElevenLabs, OpenAI or a Whisper server of your own writes them down, and the button only shows up when one is connected.
+- **Any provider.** Anthropic, OpenAI, everything on OpenRouter, or your own server. One file has the list and the prices.
+- **Safe to show.** What a model writes becomes elements, never HTML. A picture becomes a link, because its address could carry your words to a stranger.
+- Accounts, mails, English and Hungarian, light and dark, and the checks of `5-tanstack-start-fullstack`.
+
+## Put it online
+
+Copy `.env.example` and fill it in. The database needs pgvector, which Neon, Supabase and RDS have. Then Vercel, or your own server with Postgres, HTTPS and daily backups from one file ([deploy/VPS.md](deploy/VPS.md)).
+
+`AGENTS.md` has the folder map, the rules and the commands.

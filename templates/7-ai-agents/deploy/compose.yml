@@ -1,0 +1,123 @@
+# Settings come from deploy/.env: SITE_ADDRESS (the domain), POSTGRES_PASSWORD, BETTER_AUTH_SECRET.
+# Create both secrets with: openssl rand -hex 32
+# To send mail, add MAIL_KEY and MAIL_FROM. For Google, GOOGLE_ID and GOOGLE_SECRET. For models, their keys. The .env.example of the project explains them.
+# Nothing here is read from a folder on the server, so it also works from your machine with DOCKER_HOST=ssh://…
+x-locked: &locked
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: local } # keeps the last 100 MB
+
+services:
+  web:
+    <<: *locked
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM caddy:2.11-alpine
+        COPY Caddyfile /etc/caddy/Caddyfile
+    restart: unless-stopped
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment: { SITE_ADDRESS: "${SITE_ADDRESS}" }
+    volumes: ["caddy:/data"]
+    read_only: true
+    tmpfs: [/tmp, /config]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    networks: [front]
+    depends_on: { app: { condition: service_healthy } }
+
+  app:
+    <<: *locked
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    restart: unless-stopped
+    environment:
+      SITE_URL: https://${SITE_ADDRESS:?Set SITE_ADDRESS to the domain}
+      DATABASE_URL: &database postgres://app:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/app
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET}
+      MAIL_KEY: ${MAIL_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      GOOGLE_ID: ${GOOGLE_ID:-}
+      GOOGLE_SECRET: ${GOOGLE_SECRET:-}
+      ANTHROPIC_KEY: ${ANTHROPIC_KEY:-}
+      OPENAI_KEY: ${OPENAI_KEY:-}
+      OPENROUTER_KEY: ${OPENROUTER_KEY:-}
+      MODEL_URL: ${MODEL_URL:-}
+      MODEL_NAME: ${MODEL_NAME:-}
+      MODEL_KEY: ${MODEL_KEY:-}
+      VOYAGE_KEY: ${VOYAGE_KEY:-}
+      MEANING_NAME: ${MEANING_NAME:-}
+      ELEVENLABS_KEY: ${ELEVENLABS_KEY:-}
+      VOICE_URL: ${VOICE_URL:-}
+      VOICE_NAME: ${VOICE_NAME:-}
+      VOICE_KEY: ${VOICE_KEY:-}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 768m # when something runs away, the app starts again and the database stays up
+    pids_limit: 200
+    networks: [front, back]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+  # Runs once for every deploy. The new version starts only after it succeeded.
+  migrate:
+    <<: *locked
+    build: { context: .., dockerfile: deploy/Dockerfile, target: build }
+    command: bun run db:migrate
+    environment: { DATABASE_URL: *database }
+    cap_drop: [ALL]
+    networks: [back]
+    depends_on: { db: { condition: service_healthy } }
+
+  # The administrator has no password, so it can only be reached from inside this container:
+  # docker compose -f deploy/compose.yml exec db psql -U postgres app
+  db:
+    <<: *locked
+    image: pgvector/pgvector:pg17 # Postgres with the search by meaning
+    restart: unless-stopped
+    environment: { POSTGRES_DB: app, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    configs: [{ source: roles, target: /docker-entrypoint-initdb.d/roles.sql }]
+    volumes: ["data:/var/lib/postgresql/data"]
+    networks: [back]
+    # Asked over the network: during its very first start Postgres answers only inside the container.
+    healthcheck: { test: [CMD, pg_isready, -h, 127.0.0.1, -U, app], interval: 5s, retries: 12 }
+
+  # One dump a day, named after the weekday, so a week is kept. Copy them off the server:
+  #   docker compose -f deploy/compose.yml cp backup:/backups deploy/
+  # Restore one:
+  #   docker compose -f deploy/compose.yml exec backup \
+  #     pg_restore -h db -U app -d app --clean --if-exists --single-transaction /backups/Mon.dump
+  backup:
+    <<: *locked
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { PGPASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: ["backups:/backups"]
+    cap_drop: [ALL]
+    networks: [back]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    command:
+      - sh
+      - -c
+      - |
+        umask 077
+        while :; do
+          pg_dump -h db -U app -Fc app > /backups/new && mv /backups/new "/backups/$$(date +%a).dump"
+          sleep 86400
+        done
+
+networks:
+  front:
+  back: { internal: true } # The database has no way out, and no way in from the internet.
+volumes:
+  caddy:
+  data:
+  backups:
+configs:
+  # Runs once, on an empty database. The app owns its tables but is no administrator, so a hole in it can't
+  # reach other databases or run programs on the database server.
+  roles:
+    content: |
+      \getenv password POSTGRES_PASSWORD
+      create role app login password :'password';
+      alter database app owner to app;
+      create extension vector;
+      alter role postgres password null;

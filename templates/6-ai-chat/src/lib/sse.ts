@@ -6,8 +6,8 @@ export function sendEvents(source: AsyncIterable<unknown>) {
   const body = new ReadableStream<Uint8Array>({
     start(out) {
       const say = (line: string) => !gone && out.enqueue(text.encode(`${line}\n\n`));
-      // Proxies close a connection that is quiet for a minute.
-      beat = setInterval(() => say(":"), 15_000);
+      // Bun closes a connection that is quiet for ten seconds, and proxies do it after a minute.
+      beat = setInterval(() => say(":"), 5_000);
       void (async () => {
         try {
           for await (const event of source) {
