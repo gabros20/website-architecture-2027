@@ -65,6 +65,8 @@ test("files go in, commands run on them, and what comes back counts as the words
     call("run_command", { command: "cat src/a.txt; exit 3" }),
     call("open_file", { path: "src/a.txt", line: 3 }),
     call("open_file", { path: "gone.txt" }),
+    call("run_command", { command: "printf 'a\\000' > zero" }),
+    call("open_file", { path: "zero" }),
     call("change_file", { path: "src/a.txt", old: "e", new: "E" }),
   ];
   expect(await work(db, id, setup(lines))).toBe("done");
@@ -74,6 +76,8 @@ test("files go in, commands run on them, and what comes back counts as the words
     '{"code":3,"output":"one\\n$& zwei\\nthree\\n"}',
     "three\n",
     "There is no file gone.txt",
+    '{"code":0,"output":""}',
+    "zero is not a text",
     "`old` is there 4 times",
   ]);
   const [thread] = await db.select().from(threads);

@@ -1,6 +1,6 @@
 # AI agents
 
-Stone 7 of the [template collection](../../README.md). An assistant that does things: it uses tools, asks before it changes anything outside, and goes on after a crash. **Still being built.** Building software with it comes next, in the order of [the plan](../../docs/ai-architecture.md).
+Stone 7 of the [template collection](../../README.md). An assistant that does things: it uses tools, asks before it changes anything outside, and goes on after a crash. **Not released yet.** [The plan](../../docs/ai-architecture.md) says what is still to come and what nobody has tried so far.
 
 ```bash
 bun install
@@ -24,6 +24,7 @@ Without a key the answers come from a script, and everything around them is real
 - **It comes back by itself.** A reminder tomorrow at eight, a summary every Friday. It proposes, you switch it on, and a mail tells you when the answer is there or needs your yes. After three failures it stops and says so.
 - **Helpers share the work.** The assistant sends up to five at once and goes on when they are back. For bigger work it proposes a plan, and you start it. You can look into every helper, answer it or stop it. One that fails or takes too long never holds up the rest, and all of them together have a budget.
 - **It can work things out with code.** In a sandbox that has no secret and no network, on Vercel or on your own server with gVisor. A calculation may take ten minutes, and the answer sleeps meanwhile. Off until you set it up.
+- **It builds software, and your check decides.** Say what should change in a project on GitHub. It works in a sandbox, your own command has to pass in a second, fresh one, another model reads the change, and you get a pull request. It can't merge, and no key of yours is ever in the sandbox. Off until you connect a GitHub App.
 - **It gets better from real mistakes.** People say what was wrong and what would have been right. `bun run cases --try` asks those questions again after you changed the instructions, and tells you whether the answers improved.
 - **It works with the services you already use.** People connect them over MCP and decide for each tool whether it's off, asks first or may simply read.
 - **Instructions hidden in a page stay harmless.** An assistant that has read a stranger's text and your private data can't send anything without asking you.

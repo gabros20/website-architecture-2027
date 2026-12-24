@@ -29,6 +29,12 @@ const Env = z.object({
   /** "vercel", or the address of your own runner. */
   SANDBOX: z.optional(z.union([z.literal("vercel"), z.url()])),
   SANDBOX_KEY: z.optional(z.string().check(z.minLength(32))),
+  GITHUB_APP: z.optional(z.string()),
+  GITHUB_APP_ID: z.optional(z.string()),
+  GITHUB_APP_SECRET: z.optional(z.string()),
+  GITHUB_APP_KEY: z.optional(z.string()),
+  /** A GitHub of your own (Enterprise Server). */
+  GITHUB_URL: z.optional(z.url()),
   INSIDE_HOSTS: z.optional(z.string()),
   CRON_SECRET: z.optional(z.string().check(z.minLength(16))),
   DATABASE_CONNECTIONS: z.optional(z.coerce.number().check(z.multipleOf(1), z.gte(1))),
@@ -56,6 +62,10 @@ export function env() {
   if (result.data.MEANING_NAME && !result.data.MODEL_URL) throw new Error("MEANING_NAME needs MODEL_URL");
   if (!result.data.VOICE_URL !== !result.data.VOICE_NAME) throw new Error("VOICE_URL and VOICE_NAME go together");
   if (result.data.SANDBOX?.startsWith("http") && !result.data.SANDBOX_KEY) throw new Error("SANDBOX needs SANDBOX_KEY");
+  const { GITHUB_APP, GITHUB_APP_ID, GITHUB_APP_SECRET, GITHUB_APP_KEY } = result.data;
+  const github = [GITHUB_APP, GITHUB_APP_ID, GITHUB_APP_SECRET, GITHUB_APP_KEY].filter(Boolean).length;
+  if (github && github < 4)
+    throw new Error("GITHUB_APP, GITHUB_APP_ID, GITHUB_APP_SECRET and GITHUB_APP_KEY go together");
   cached = result.data;
   return cached;
 }

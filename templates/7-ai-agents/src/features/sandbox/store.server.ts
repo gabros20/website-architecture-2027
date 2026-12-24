@@ -39,27 +39,31 @@ interface Wish {
   command: string;
   open?: boolean;
   kind?: string;
+  /** Gets the box ready. A call that goes on after a crash finds its command and doesn't do it again. */
+  before?: () => Promise<unknown>;
 }
 
 /** Runs a command for a call. A short one gives its result at once. For a long one the answer goes to sleep. */
 export async function runFor(
   { db, key, signal }: Asker,
-  { box: name, command, open = false, kind = "run" }: Wish,
+  { box: name, command, open = false, kind = "run", before }: Wish,
   endings: Endings,
   { boxes = boxOf, patience = PATIENCE }: How = {},
 ) {
   const [known] = await db.select().from(commands).where(eq(commands.key, key));
   if (!known) {
+    await before?.();
     const ref = await boxes(name).start(command, { seconds: MINUTES * 60, open });
     const until = new Date(Date.now() + (MINUTES + 1) * 60_000);
     const runId = key.slice(0, key.indexOf(":"));
     await db.insert(commands).values({ key, runId, box: name, ref, kind, until });
   }
-  for (const end = Date.now() + patience * 1000; Date.now() < end;) {
+  const end = Date.now() + patience * 1000;
+  for (let wait = 30; Date.now() < end; wait = Math.min(wait * 2, 500)) {
     signal.throwIfAborted();
     const result = await db.transaction((tx) => finish(tx, key, endings, boxes));
     if (result) return result.told;
-    await sleep(500);
+    await sleep(wait);
   }
   return new Later(() => Promise.resolve());
 }

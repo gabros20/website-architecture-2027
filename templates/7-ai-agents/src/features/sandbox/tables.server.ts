@@ -5,7 +5,7 @@ import { runs } from "../chat/tables.server.ts";
 export const commands = pgTable("commands", {
   /** The run and the call that wanted it, so a call starts its command once. */
   key: text().primaryKey(),
-  runId: uuid()
+  runId: uuid("run_id")
     .notNull()
     .references(() => runs.id, { onDelete: "cascade" }),
   box: text().notNull(),

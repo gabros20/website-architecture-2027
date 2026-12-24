@@ -29,7 +29,7 @@ import {
   type Run,
 } from "./store.server.ts";
 
-/** Calls of the model for one answer. The last time it has to answer with what it has. */
+/** Calls of the model for one answer, unless its setup says something else. The last time it has to answer with what it has. */
 const STEPS = 30;
 /** Pieces are saved this often. The page gets every word at once. */
 const EVERY = 350;
@@ -38,6 +38,7 @@ export interface Setup {
   model: Model;
   tools?: Record<string, Tool>;
   limits: Limit[];
+  steps?: number;
   /** What the model should know before it starts. */
   begin?: (tx: Db, run: Run) => Promise<Given[]>;
 }
@@ -124,7 +125,7 @@ async function steps(
   going: Going,
 ): Promise<End> {
   const [thread] = await db.select().from(threads).where(eq(threads.id, run.threadId));
-  const { model, tools = {}, limits, begin } = await setup(run, thread!.model);
+  const { model, tools = {}, limits, begin, steps: most = STEPS } = await setup(run, thread!.model);
   const { tell, save, signal, late } = going;
   if (!run.steps || thread!.model !== model.id) {
     const now = await shown(tools);
@@ -168,10 +169,10 @@ async function steps(
       continue;
     }
     // The answer is there. A server that stopped right here had only the end left to write.
-    if (request.messages.at(-1)!.role === "assistant" || step > STEPS) {
+    if (request.messages.at(-1)!.role === "assistant" || step > most) {
       const over = await end("done");
       if (over) return over;
-      step = Math.min(step, STEPS);
+      step = Math.min(step, most);
       continue;
     }
 
@@ -188,7 +189,7 @@ async function steps(
     }
     const held = await hold(db, run.userId, limits, mostOf(size, model.output, model.price));
     if (!held.ok) return (await end("limit", held.until))!;
-    const call = await callModel(model, run.threadId, request, { last: step >= STEPS, tell, signal });
+    const call = await callModel(model, run.threadId, request, { last: step >= most, tell, signal });
     // The answer, its cost and the end of the hold are one change: never one without the others. What was paid for is
     // counted even when another server has the run by now, and the answer comes too late to be written down.
     const written = await db.transaction(async (tx) => {

@@ -2,6 +2,7 @@
 // accounts and bookings, so a DATABASE_URL in your shell is ignored. What it mails is at the port ten higher: http://localhost:4418/<address>.
 import { join } from "node:path";
 import { boxes, BOX_KEY } from "./boxes.ts";
+import { github } from "./github.ts";
 import { listener } from "./listener.ts";
 import { mailbox } from "./mailbox.ts";
 import { service } from "./service.ts";
@@ -16,6 +17,11 @@ const mail = mailbox(Number(port) + 10);
 service(Number(port) + 20);
 // What the assistant runs in its sandbox happens in a temporary folder here.
 const sandbox = boxes();
+// A GitHub with one project, thirty higher.
+const hub = github(
+  { "README.md": "# Ink\n", "check.sh": "test -s README.md\n" },
+  { port: Number(port) + 30, back: `http://localhost:${port}/api/github` },
+);
 const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
   cwd: root,
   stdio: ["ignore", "inherit", "inherit"],
@@ -33,6 +39,7 @@ const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
     INSIDE_HOSTS: "localhost",
     SANDBOX: sandbox.url,
     SANDBOX_KEY: BOX_KEY,
+    ...hub.settings,
     VOICE_URL: listener().url.origin,
     VOICE_NAME: "test",
     BETTER_AUTH_SECRET: crypto.randomUUID() + crypto.randomUUID(),
@@ -40,5 +47,5 @@ const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
 });
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => server.kill());
 const code = await server.exited;
-await sandbox.stop();
+await Promise.all([sandbox.stop(), hub.stop()]);
 process.exit(code);

@@ -239,6 +239,8 @@ Read and compared on 24 December 2026.
 
 **Factory.** Plan (a person approves, the budget is fixed) → build → **the checks of the template decide, not the model** → a second model reviews only the task and the change → a pull request through a GitHub App → the host builds a preview → a person merges. Merging is the deployment, so the app stores no key of the host. An agent that changes the tests gets flagged.
 
+**Factory as built:** a build is a conversation of a helper with its own tools, so stopping, answering, limits and crashes work like everywhere else. The person writes the command that checks a project. It runs in a second, fresh sandbox, because in the first one the model could have changed git, or left a file behind that git ignores. A test does both, and the check stays red. Only the stored changes go out, and only while the sandbox still holds the same ones. The reviewer sees the task and the change, never the words of the author, and an answer that isn't a clear yes counts as a no. After two rounds a person gets the pull request with the remarks. GitHub is asked through its interface for single files, so there is no git and no key in the sandbox. Previews come from the host that is connected to the project. Tests use a GitHub that lives in memory and checks signatures and logins. **The real GitHub, and how good the changes of a real model are, is not tested yet.**
+
 ## 12. Data
 
 | Tables | Level |
@@ -256,7 +258,7 @@ Read and compared on 24 December 2026.
 
 ## 13. Order of work
 
-**State, 24 December 2026.** Steps 1 and 2 stand: `templates/6-ai-chat`. Step 3 stands in `templates/7-ai-agents`: runs, tools, approvals, web pages, MCP connections and artifacts. So do steps 4 and 5: memory, skills, schedules, feedback, helpers and plans. Step 6 is next. The public demos come with step 7. What building it changed in this plan:
+**State, 24 December 2026.** Steps 1 and 2 stand: `templates/6-ai-chat`. Step 3 stands in `templates/7-ai-agents`: runs, tools, approvals, web pages, MCP connections and artifacts. So do steps 4 and 5: memory, skills, schedules, feedback, helpers and plans. Step 6 stands too: the sandbox, and the way from a sentence to a pull request. The public demos come with step 7. What building it changed in this plan:
 
 - What both templates have in common is in `shared/ai`. Their engines differ on purpose: a chat needs no leases and no approvals.
 - No `useChat`. The server already saves its own list of parts for reloads, and the browser reads the same list with 60 lines instead of 30 KB.
@@ -322,7 +324,8 @@ Each can be added when a project needs it. None is needed to start.
 ## 16. Not proven yet
 
 - Whether the scripted loop behaves the same with each real provider. That needs keys.
-- How fast gVisor installs packages, and whether Bun runs well in it.
+- gVisor: whether it starts our box at all, how fast it installs packages, and whether Bun runs well in it.
+- Vercel Sandbox, and a real GitHub App.
 - How good Hungarian search and OCR are. The template gets a small test for both.
 - Whether every browser stops all ways out of an artifact frame.
 - Behaviour with hundreds of live answers. The numbers so far are arithmetic.

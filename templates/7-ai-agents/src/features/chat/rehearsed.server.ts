@@ -38,6 +38,7 @@ const samples: Record<string, object> = {
   },
   // Longer than an answer waits with its server, so the tests see it sleep.
   command: { command: "sleep 17; expr 12 \\* 45" },
+  build: { project: "ada/ink", title: "News", task: "Add a file NEWS.md that says that ink has a price list now." },
   plan: {
     title: "A letter to the ink shop",
     tasks: [
@@ -56,6 +57,14 @@ const samples: Record<string, object> = {
   },
 };
 
+/** What the one who builds does, one after the other. */
+const building = [
+  { name: "install_packages", input: {} },
+  { name: "write_files", input: { files: [{ path: "NEWS.md", content: "# News\n\nInk has a price list now.\n" }] } },
+  { name: "check", input: {} },
+  { name: "submit", input: { title: "Add news", summary: "There is a page for news now. No model is connected yet." } },
+];
+
 /** What the app gave to this answer by itself: memories and skills. Undefined when it gave nothing. */
 function givenTo(prompt: LanguageModelV4CallOptions["prompt"]) {
   const last = prompt.at(-1);
@@ -67,6 +76,13 @@ function givenTo(prompt: LanguageModelV4CallOptions["prompt"]) {
 
 /** What the app answers while no model is connected. It really looks into the files, so everything can be tried. */
 export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): Line {
+  const since = all.slice(all.findLastIndex((m) => m.role === "user"));
+  if (tools?.some((t) => t.name === "submit")) {
+    const next = building[since.filter((m) => m.role === "assistant").length];
+    return next ? { use: [next] } : { say: "The pull request is open." };
+  }
+  const [top] = all;
+  if (top?.role === "system" && top.content.startsWith("You read a change")) return { say: '{"ok":true,"remarks":""}' };
   // What the app gives at the beginning is not the answer of a tool that this script asked for.
   const known = givenTo(all);
   const prompt = known ? all.slice(0, -2) : all;
@@ -88,6 +104,12 @@ export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): L
     return { use: [{ name: "ask_team", input: samples.team }] };
   if (last?.role === "user" && /\bwork it out\b/i.test(question) && tools?.some((t) => t.name === "run_command"))
     return { use: [{ name: "run_command", input: samples.command }] };
+  if (
+    last?.role === "user" &&
+    /\bbuild (?:me )?news\b/i.test(question) &&
+    tools?.some((t) => t.name === "propose_build")
+  )
+    return { use: [{ name: "propose_build", input: samples.build }] };
   if (last?.role === "user" && /\bmake a plan\b/i.test(question) && tools?.some((t) => t.name === "propose_plan"))
     return { use: [{ name: "propose_plan", input: samples.plan }] };
   const made =
@@ -112,6 +134,8 @@ export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): L
     return { say: "I've prepared it. Look at it under Schedules and switch it on if it's right." };
   if (result?.type === "tool-result" && result.toolName === "run_command")
     return { say: `I've worked it out: ${(JSON.parse(text) as { output: string }).output}` };
+  if (result?.type === "tool-result" && result.toolName === "propose_build")
+    return { say: "I've written down what to build. Read it under Builds and start it if it's right." };
   if (result?.type === "tool-result" && result.toolName === "propose_plan")
     return { say: "I've written a plan. Read it under Plans and start it if it's right." };
   if (result?.type === "tool-result" && result.toolName === "ask_team") {

@@ -22,12 +22,14 @@ import { Route as SignedInAssistantRouteRouteImport } from './routes/_signed-in/
 import { Route as SignedInChatRouteRouteImport } from './routes/_signed-in/chat/route'
 import { Route as SignedInUsageRouteImport } from './routes/_signed-in/usage'
 import { Route as ApiConnectionsRouteImport } from './routes/api/connections'
+import { Route as ApiGithubRouteImport } from './routes/api/github'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiRunsRouteImport } from './routes/api/runs'
 import { Route as ApiVoiceRouteImport } from './routes/api/voice'
 import { Route as SignedInArtifactsIndexRouteImport } from './routes/_signed-in/artifacts/index'
 import { Route as SignedInArtifactsIdRouteImport } from './routes/_signed-in/artifacts/$id'
 import { Route as SignedInAssistantIndexRouteImport } from './routes/_signed-in/assistant/index'
+import { Route as SignedInAssistantBuildsRouteImport } from './routes/_signed-in/assistant/builds'
 import { Route as SignedInAssistantConnectionsRouteImport } from './routes/_signed-in/assistant/connections'
 import { Route as SignedInAssistantMemoryRouteImport } from './routes/_signed-in/assistant/memory'
 import { Route as SignedInAssistantPlansRouteImport } from './routes/_signed-in/assistant/plans'
@@ -107,6 +109,11 @@ const ApiConnectionsRoute = ApiConnectionsRouteImport.update({
   path: '/api/connections',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGithubRoute = ApiGithubRouteImport.update({
+  id: '/api/github',
+  path: '/api/github',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -135,6 +142,11 @@ const SignedInArtifactsIdRoute = SignedInArtifactsIdRouteImport.update({
 const SignedInAssistantIndexRoute = SignedInAssistantIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => SignedInAssistantRouteRoute,
+} as any)
+const SignedInAssistantBuildsRoute = SignedInAssistantBuildsRouteImport.update({
+  id: '/builds',
+  path: '/builds',
   getParentRoute: () => SignedInAssistantRouteRoute,
 } as any)
 const SignedInAssistantConnectionsRoute =
@@ -223,10 +235,12 @@ export interface FileRoutesByFullPath {
   '/account': typeof SignedInAccountRoute
   '/usage': typeof SignedInUsageRoute
   '/api/connections': typeof ApiConnectionsRoute
+  '/api/github': typeof ApiGithubRoute
   '/api/health': typeof ApiHealthRoute
   '/api/runs': typeof ApiRunsRoute
   '/api/voice': typeof ApiVoiceRoute
   '/artifacts/$id': typeof SignedInArtifactsIdRoute
+  '/assistant/builds': typeof SignedInAssistantBuildsRoute
   '/assistant/connections': typeof SignedInAssistantConnectionsRoute
   '/assistant/memory': typeof SignedInAssistantMemoryRoute
   '/assistant/plans': typeof SignedInAssistantPlansRoute
@@ -255,10 +269,12 @@ export interface FileRoutesByTo {
   '/account': typeof SignedInAccountRoute
   '/usage': typeof SignedInUsageRoute
   '/api/connections': typeof ApiConnectionsRoute
+  '/api/github': typeof ApiGithubRoute
   '/api/health': typeof ApiHealthRoute
   '/api/runs': typeof ApiRunsRoute
   '/api/voice': typeof ApiVoiceRoute
   '/artifacts/$id': typeof SignedInArtifactsIdRoute
+  '/assistant/builds': typeof SignedInAssistantBuildsRoute
   '/assistant/connections': typeof SignedInAssistantConnectionsRoute
   '/assistant/memory': typeof SignedInAssistantMemoryRoute
   '/assistant/plans': typeof SignedInAssistantPlansRoute
@@ -291,10 +307,12 @@ export interface FileRoutesById {
   '/_signed-in/account': typeof SignedInAccountRoute
   '/_signed-in/usage': typeof SignedInUsageRoute
   '/api/connections': typeof ApiConnectionsRoute
+  '/api/github': typeof ApiGithubRoute
   '/api/health': typeof ApiHealthRoute
   '/api/runs': typeof ApiRunsRoute
   '/api/voice': typeof ApiVoiceRoute
   '/_signed-in/artifacts/$id': typeof SignedInArtifactsIdRoute
+  '/_signed-in/assistant/builds': typeof SignedInAssistantBuildsRoute
   '/_signed-in/assistant/connections': typeof SignedInAssistantConnectionsRoute
   '/_signed-in/assistant/memory': typeof SignedInAssistantMemoryRoute
   '/_signed-in/assistant/plans': typeof SignedInAssistantPlansRoute
@@ -327,10 +345,12 @@ export interface FileRouteTypes {
     | '/account'
     | '/usage'
     | '/api/connections'
+    | '/api/github'
     | '/api/health'
     | '/api/runs'
     | '/api/voice'
     | '/artifacts/$id'
+    | '/assistant/builds'
     | '/assistant/connections'
     | '/assistant/memory'
     | '/assistant/plans'
@@ -359,10 +379,12 @@ export interface FileRouteTypes {
     | '/account'
     | '/usage'
     | '/api/connections'
+    | '/api/github'
     | '/api/health'
     | '/api/runs'
     | '/api/voice'
     | '/artifacts/$id'
+    | '/assistant/builds'
     | '/assistant/connections'
     | '/assistant/memory'
     | '/assistant/plans'
@@ -394,10 +416,12 @@ export interface FileRouteTypes {
     | '/_signed-in/account'
     | '/_signed-in/usage'
     | '/api/connections'
+    | '/api/github'
     | '/api/health'
     | '/api/runs'
     | '/api/voice'
     | '/_signed-in/artifacts/$id'
+    | '/_signed-in/assistant/builds'
     | '/_signed-in/assistant/connections'
     | '/_signed-in/assistant/memory'
     | '/_signed-in/assistant/plans'
@@ -426,6 +450,7 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiConnectionsRoute: typeof ApiConnectionsRoute
+  ApiGithubRoute: typeof ApiGithubRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiRunsRoute: typeof ApiRunsRoute
   ApiVoiceRoute: typeof ApiVoiceRoute
@@ -528,6 +553,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiConnectionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/github': {
+      id: '/api/github'
+      path: '/api/github'
+      fullPath: '/api/github'
+      preLoaderRoute: typeof ApiGithubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -568,6 +600,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/assistant/'
       preLoaderRoute: typeof SignedInAssistantIndexRouteImport
+      parentRoute: typeof SignedInAssistantRouteRoute
+    }
+    '/_signed-in/assistant/builds': {
+      id: '/_signed-in/assistant/builds'
+      path: '/builds'
+      fullPath: '/assistant/builds'
+      preLoaderRoute: typeof SignedInAssistantBuildsRouteImport
       parentRoute: typeof SignedInAssistantRouteRoute
     }
     '/_signed-in/assistant/connections': {
@@ -672,6 +711,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface SignedInAssistantRouteRouteChildren {
+  SignedInAssistantBuildsRoute: typeof SignedInAssistantBuildsRoute
   SignedInAssistantConnectionsRoute: typeof SignedInAssistantConnectionsRoute
   SignedInAssistantMemoryRoute: typeof SignedInAssistantMemoryRoute
   SignedInAssistantPlansRoute: typeof SignedInAssistantPlansRoute
@@ -683,6 +723,7 @@ interface SignedInAssistantRouteRouteChildren {
 
 const SignedInAssistantRouteRouteChildren: SignedInAssistantRouteRouteChildren =
   {
+    SignedInAssistantBuildsRoute: SignedInAssistantBuildsRoute,
     SignedInAssistantConnectionsRoute: SignedInAssistantConnectionsRoute,
     SignedInAssistantMemoryRoute: SignedInAssistantMemoryRoute,
     SignedInAssistantPlansRoute: SignedInAssistantPlansRoute,
@@ -746,6 +787,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiConnectionsRoute: ApiConnectionsRoute,
+  ApiGithubRoute: ApiGithubRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiRunsRoute: ApiRunsRoute,
   ApiVoiceRoute: ApiVoiceRoute,

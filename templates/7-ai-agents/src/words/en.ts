@@ -3,6 +3,7 @@
 import { account, links, signIn } from "./account.en.ts";
 import { chat, usage } from "./chat.en.ts";
 import { artifacts } from "./artifacts.en.ts";
+import { builds } from "./builds.en.ts";
 import { connections } from "./connections.en.ts";
 import { memory } from "./memory.en.ts";
 import { schedules } from "./schedules.en.ts";
@@ -24,6 +25,7 @@ export const en = {
   files,
   feedback,
   artifacts,
+  builds,
   connections,
   memory,
   skills,
@@ -86,6 +88,11 @@ export const en = {
     taskTitle: "Give the task a name of up to 80 characters.",
     taskText: "Write what to do, in up to 8,000 characters.",
     planGone: "This plan doesn't exist any more.",
+    noProject: "This project isn't connected any more.",
+    noBuild: "This build doesn't exist any more.",
+    projectCheck: "Write down the command that checks the project. Without it nothing can be built there.",
+    projectCommand: "A command can have up to 500 characters.",
+    projectSignIn: "Sign in to GitHub again first.",
     noArtifact: "This artifact doesn't exist any more.",
     noFile: "This file doesn't exist any more.",
     voiceDenied: "The microphone is blocked. Allow it for this page in your browser, then try again.",

@@ -23,6 +23,8 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/features/team/` | Helpers and plans. `plans.server.ts` brings a plan as far as it gets, `store.server.ts` decides what a helper may use. See Teams |
 | `src/server/sandbox.server.ts` | `boxOf(name)`: a computer for code that nobody has read, on Vercel or your own server. `deploy/SANDBOX.md` says what it can't do |
 | `src/features/sandbox/` | Running commands in it, also long ones. See Sandbox |
+| `src/server/github.server.ts` | GitHub as an app: who may write where, the files of a commit, a pull request. `deploy/GITHUB.md` says how to create the app |
+| `src/features/builds/` | From a task to a pull request. See Builds |
 | `src/server/seal.server.ts` | Locks keys and logins before they go into the database |
 | `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/feedback/` | Was the answer right? `cases.server.ts` turns corrected answers into tests. See Feedback |
@@ -123,6 +125,20 @@ Without `SANDBOX` in the settings none of this exists for the assistant.
 5. **Everything that comes out counts as the words of strangers.** It may come from a package.
 
 `scripts/boxes.ts` stands in for the runner in tests, without any lock. The real one is attacked in `sandbox.docker.test.ts` by `bun run images` of the collection.
+
+## Builds
+
+A build is a conversation of a helper that has other tools: a box with the project, `install_packages`, `check` and `submit`. It exists when the settings have a sandbox and a GitHub App.
+
+1. **The check decides, not the model.** `check` takes the changes out of the first box, puts them into a fresh one and runs the command of the person there. Its exit code makes a build green.
+2. **Only what was checked goes out.** `submit` sends the changes from the table, and only while the box still holds the same ones (`sum`). Never read them from the box again at that point.
+3. **Believe nothing that comes from the first box.** Whoever builds may have changed git there. What people and the reader see comes from the fresh one.
+4. **The commands of a project come from a person.** No tool may set them, and no text in the project.
+5. **Another model reads the change.** It gets the task and the change, never what the author says about it. What can't be read as a yes is a no. After two rounds a person gets it with the remarks.
+6. **No key and no login ever goes into a box.** We fetch the files and carry the changes out.
+7. **It never merges.** That is the person's part, and the host deploys from there.
+
+`scripts/github.ts` stands in for GitHub in tests and checks what the real one checks: signatures, which project a key opens, the proof of a login.
 
 ## Runs
 

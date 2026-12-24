@@ -20,11 +20,12 @@ export const toolsFor = (nameOf: (asker: Asker) => Promise<string>, how: How = {
   async function read(asker: Asker, path: string) {
     const bytes = await boxes(await nameOf(asker)).read(path);
     if (!bytes) throw new Refused(`There is no file ${path}`);
-    try {
-      return text.decode(bytes);
-    } catch {
-      throw new Refused(`${path} is not a text`);
-    }
+    // The database takes no zero in a text either.
+    if (!bytes.includes(0))
+      try {
+        return text.decode(bytes);
+      } catch {}
+    throw new Refused(`${path} is not a text`);
   }
   return {
     run_command: tool({
@@ -32,7 +33,7 @@ export const toolsFor = (nameOf: (asker: Asker) => Promise<string>, how: How = {
       repeatable: true,
       gives: ["strangers"],
       sends: ({ network }) => network === true,
-      seconds: 60,
+      seconds: 120,
       about: `Runs a command in bash, in a sandbox of its own: a small Linux with Bun, Node, Python and git, and a folder that keeps its files between commands. Use it to calculate, to work through data, and to write and try out programs. You get the exit code and the end of what it printed. There is no network. With \`network\` it reaches the package registries of npm and Python and nothing else, for installing packages. A command may take ${MINUTES} minutes. Never start one that waits for a key.`,
       input: z.object({
         command: z.string().check(z.minLength(1), z.maxLength(20_000)),
@@ -44,7 +45,7 @@ export const toolsFor = (nameOf: (asker: Asker) => Promise<string>, how: How = {
     write_files: tool({
       risk: "safe_write",
       repeatable: true,
-      seconds: 60,
+      seconds: 120,
       about: "Writes whole files into the folder of the sandbox. A file that is already there is replaced.",
       input: z.object({
         files: z
@@ -59,7 +60,7 @@ export const toolsFor = (nameOf: (asker: Asker) => Promise<string>, how: How = {
     change_file: tool({
       risk: "safe_write",
       gives: ["strangers"],
-      seconds: 60,
+      seconds: 120,
       about:
         "Replaces one piece of a file in the sandbox, which is cheaper than writing it anew. `old` is copied from the file exactly, with enough around it to be there only once.",
       input: z.object({
@@ -78,7 +79,7 @@ export const toolsFor = (nameOf: (asker: Asker) => Promise<string>, how: How = {
     open_file: tool({
       risk: "read",
       gives: ["strangers"],
-      seconds: 60,
+      seconds: 120,
       about: "Reads a text file from the folder of the sandbox. `line`: where to begin in a long one, the first is 1.",
       input: z.object({ path: Path, line: z.optional(z.int().check(z.gte(1))) }),
       run: async ({ path, line = 1 }, asker) => {

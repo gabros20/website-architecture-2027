@@ -2,6 +2,7 @@ import type { Words } from "./index.ts";
 import { account, links, signIn } from "./account.hu.ts";
 import { chat, usage } from "./chat.hu.ts";
 import { artifacts } from "./artifacts.hu.ts";
+import { builds } from "./builds.hu.ts";
 import { connections } from "./connections.hu.ts";
 import { memory } from "./memory.hu.ts";
 import { schedules } from "./schedules.hu.ts";
@@ -23,6 +24,7 @@ export const hu: Words = {
   files,
   feedback,
   artifacts,
+  builds,
   connections,
   memory,
   skills,
@@ -86,6 +88,11 @@ export const hu: Words = {
     taskTitle: "Adj a feladatnak egy legfeljebb 80 karakteres nevet.",
     taskText: "Írd le legfeljebb 8000 karakterben, mi a teendő.",
     planGone: "Ez a terv már nem létezik.",
+    noProject: "Ez a projekt már nincs összekapcsolva.",
+    noBuild: "Ez a fejlesztés már nem létezik.",
+    projectCheck: "Add meg a parancsot, amelyik ellenőrzi a projektet. Enélkül nem lehet dolgozni rajta.",
+    projectCommand: "Egy parancs legfeljebb 500 karakter lehet.",
+    projectSignIn: "Előbb lépj be újra a GitHubra.",
     noArtifact: "Ez az anyag már nem létezik.",
     noFile: "Ez a fájl már nincs meg.",
     voiceDenied: "A böngésző nem engedi a mikrofont. Engedélyezd ennek az oldalnak, és próbáld újra.",

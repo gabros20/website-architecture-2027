@@ -55,7 +55,7 @@ for (const { id } of catalog.templates) {
     const port = (await $`docker port ${name} 8080`.text()).trim().split(":").at(-1);
     const url = `http://127.0.0.1:${port}`;
     for (let i = 0; i < 60 && !(await fetch(`${url}/health`).catch(() => undefined))?.ok; i++) await Bun.sleep(250);
-    const tests = await $`bun test sandbox.docker --timeout 90000`.cwd(join(folder, "../..")).env({ ...process.env, BOX_URL: url, BOX_KEY: key }).quiet().nothrow();
+    const tests = await $`bun test docker.test --timeout 90000`.cwd(join(folder, "../..")).env({ ...process.env, BOX_URL: url, BOX_KEY: key }).quiet().nothrow();
     if (tests.exitCode === 0) console.log(`✔ ${id} sandbox`);
     else console.error(`${tests.stderr.toString()}${await $`docker logs ${name}`.nothrow().text()}✖ ${id} sandbox`);
     failed ||= tests.exitCode !== 0;

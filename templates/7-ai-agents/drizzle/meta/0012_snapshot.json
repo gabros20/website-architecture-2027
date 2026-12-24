@@ -1,5 +1,5 @@
 {
-  "id": "3f38e17e-f0e7-4a74-a030-1bf9ebcea6af",
+  "id": "88ffba4b-bfa1-439d-8038-fbff8c5770b0",
   "prevId": "99dfb5ca-2fe3-49f2-b5c8-10af98cea45f",
   "version": "7",
   "dialect": "postgresql",
@@ -2701,8 +2701,8 @@
           "primaryKey": true,
           "notNull": true
         },
-        "runId": {
-          "name": "runId",
+        "run_id": {
+          "name": "run_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -2734,12 +2734,12 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "commands_runId_runs_id_fk": {
-          "name": "commands_runId_runs_id_fk",
+        "commands_run_id_runs_id_fk": {
+          "name": "commands_run_id_runs_id_fk",
           "tableFrom": "commands",
           "tableTo": "runs",
           "columnsFrom": [
-            "runId"
+            "run_id"
           ],
           "columnsTo": [
             "id"

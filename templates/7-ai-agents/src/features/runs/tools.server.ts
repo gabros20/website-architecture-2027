@@ -2,6 +2,7 @@ import type { Db } from "../../server/db.server.ts";
 import { lookBack } from "../chat/notes.server.ts";
 import { tool, type Tool } from "../chat/tool.server.ts";
 import { artifactTools } from "../artifacts/tools.server.ts";
+import { buildTools, checkEnding } from "../builds/tools.server.ts";
 import { connectedTools } from "../connections/tools.server.ts";
 import { fileTools } from "../files/tools.server.ts";
 import { memoryTools } from "../memory/tools.server.ts";
@@ -18,6 +19,7 @@ export const toolsOf = async (db: Db, userId: string): Promise<Record<string, To
   // Ours come last: a service can't take their place with a tool of the same name.
   ...(await connectedTools(db, userId)),
   ...artifactTools,
+  ...buildTools(),
   ...fileTools,
   ...mailTools,
   ...memoryTools,
@@ -30,4 +32,4 @@ export const toolsOf = async (db: Db, userId: string): Promise<Record<string, To
 });
 
 /** What becomes of a command in a sandbox when it is over, for every tool that starts one. */
-export const endings: Endings = plain;
+export const endings: Endings = { ...plain, ...checkEnding };
