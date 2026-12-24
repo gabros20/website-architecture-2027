@@ -14,6 +14,7 @@ This repository is a collection of web templates, one per stepping stone from a 
 | Know why something is this way, or record research | [wiki/README.md](wiki/README.md) |
 | Pick a stack or migrate an existing project | [skills/web-templates/SKILL.md](skills/web-templates/SKILL.md) |
 | Know why the ladder and `2-astro-vanilla` are built this way | [docs/architecture-final.md](docs/architecture-final.md) |
+| Work on the AI chat and agent templates | [docs/ai-architecture.md](docs/ai-architecture.md): what is decided, in which order it gets built, what has to be proven |
 
 ## Rules
 

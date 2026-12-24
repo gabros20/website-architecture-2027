@@ -127,3 +127,12 @@ Left to the project, and named under "Before a real launch" in both `AGENTS.md`:
 - **Google is built in, and off without its settings.** It touches the login, the settings, the forms and the account page, and a recipe can only add files.
 - **Not covered:** payments end to end, and a connection that stays open for chats. They depend on a service or a product. An upload was tested against the signature Amazon publishes, not against a real store.
 **Changes if** most projects add the same recipe on their first day. Then it belongs into the template.
+
+## D22. AI apps get two templates, one engine and no agent framework
+
+2026-12-24. Planned as `6-ai-chat` and `7-ai-agents`, both on top of the TanStack Start template. The whole plan, with what was left out: [the AI templates](../docs/ai-architecture.md).
+- **Two, because the machinery changes once.** A chat finishes inside one request, an agent outlives it. Assistant, team and factory are folders in the second one that can be deleted.
+- **The loop and the long runs are ours, in Postgres.** None of the engines we compared runs with only Postgres, on Bun, with the in-process database of our tests and on Vercel. AI SDK 7 makes the single model call.
+- **A conversation only grows, and is stored as `json`.** Measured: `jsonb` reorders keys, `json` keeps every byte. Providers charge more for a changed beginning, and current Claude models can refuse it.
+- **Limits reserve before a call and settle after it.** Measured on Postgres 17: 50 at once against a limit of 10 let 10 through. Settling without a fixed order of locks deadlocked, with one it did not.
+**Changes if** an engine covers all four, or the first proof of the plan fails.

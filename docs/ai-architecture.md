@@ -1,0 +1,279 @@
+# The AI templates: architecture
+
+Two new steps on the ladder, one engine underneath. Everything runs on one server with Docker and Postgres, or on Vercel. Written 24 December 2026 from eight research reports and the owner's notes. `measured` means we ran it here, `read` means we read it in the source or the official docs, `opinion` is a judgement.
+
+**Status:** plan. Nothing of it is built yet. Section 13 says in which order it gets built and what has to be proven first.
+
+## 1. The short version
+
+| | |
+| --- | --- |
+| Templates | `6-ai-chat` (a chat that knows your documents) and `7-ai-agents` (agents that act, remember, run for days and work together) |
+| Base | `5-tanstack-start-fullstack`: accounts, Postgres, mail, tests, hosting |
+| Model access | AI SDK 7 for one model call at a time. Any provider, OpenRouter, a gateway, or a model on your own machine |
+| The loop | Ours, small, in Postgres. No agent framework and no workflow engine |
+| Search | pgvector and Postgres full text, in the same database |
+| Long runs | Rows in Postgres. A server can stop in the middle and another one goes on |
+| Money | Our own ledger and limits, checked before every model call |
+| Safety | Code around the model decides. The model only proposes |
+| Extra services | None required. Sandbox, speech, reading scans, web search and trace viewers are off until their setting is there |
+
+## 2. Why two templates, and not five or one
+
+The request names five levels: a chat, an agent with tools, a personal assistant, a team of agents, a software factory.
+
+- **Not one per level.** CopilotKit published OpenMuse, OpenDots and OpenDuet as separate apps, and retired all three into one server with different looks within months (read). Levels 2 to 5 share their run log, approvals, limits and memory. Five copies would drift apart.
+- **Not one for everything.** Most products that want AI want a chat over their own content. That needs no worker, no approvals and no sandbox, and rule 3 of this repository says to start on the lowest step that does the job.
+- **So the line is drawn where the machinery changes:** a chat finishes inside one request. An agent outlives it.
+
+| Level | Where | What it adds |
+| --- | --- | --- |
+| 1 Chat | `6-ai-chat` | Any model, files, answers with sources, limits, usage page, voice input |
+| 2 Agent | `7-ai-agents` | Tools, approvals, runs that survive a restart, MCP, artifacts |
+| 3 Assistant | `7-ai-agents` | Memory, skills, schedules, suggestions to improve itself |
+| 4 Team | `7-ai-agents` | Subagents, a task board agents claim work from, a budget for the whole tree |
+| 5 Factory | `7-ai-agents`, off until configured | Sandbox, GitHub, checks that decide, pull requests |
+
+In `7-ai-agents` each level is a feature folder. Deleting `features/factory` leaves a working team, deleting `features/teams` leaves a working assistant. The gate proves that by building the template without them.
+
+The engine lives in `shared/ai` and is copied into both templates, like `shared/fullstack`. It takes a `Request` and returns a `Response`, so it also works in Next.js. That gets a tested recipe, not a third template.
+
+## 3. The engine
+
+```
+browser ──▶ route ──▶ thread log ──▶ run ──▶ one step at a time ──▶ thread log ──▶ browser
+                          ▲                   │  model call
+                          │                   │  or one tool call ──▶ policy ──▶ approval?
+                          └───────────────────┘                          │
+                                                  limits and ledger ◀────┘
+```
+
+**One step is one model call or one tool call.** After each step the result is a row. The loop is a function that reads the log, does the next step and writes it down. It holds nothing in memory that matters.
+
+### Why no framework
+
+| Option | Why not as the base (24 Dec 2026) |
+| --- | --- |
+| Vercel Workflow SDK | On your own server a killed step can stay locked for four hours ([#6250](https://github.com/vercel/workflow/issues/6250), open, read). Offered as a recipe |
+| DBOS | A good engine, but the team declined PGlite, which our tests and `bun run dev` use, and it does not run on Vercel (read) |
+| Inngest, Trigger.dev, Restate, Temporal | Each needs its own server. Inngest's is SSPL, Restate's is BSL (read) |
+| eve | A critical hole in its self-hosted mode was published on 18 December (read) |
+| pi-durable | The closest design to ours, and we take its rules. "The API changes without notice", and no Postgres storage (read) |
+| Mastra, LangGraph, OpenAI Agents SDK | Each brings its own way to store a conversation, and ours has to stay readable SQL (opinion) |
+| Claude Agent SDK | Only Claude, about 340 MB per platform, its own licence terms (read) |
+
+AI SDK 7 gives us the part that is hard to write: the translation to and from every provider. We call it with tools that have no `execute`, so one call is one step and we run the tools ourselves.
+
+### Rules of the loop
+
+1. **Write the intention first.** Before a tool runs, a row says so. After a crash the row shows that it may have happened. A tool marked safe to repeat runs again, any other becomes `unknown` and a person or a check decides.
+2. **One worker per run.** A run is leased for a short time and the lease has a number. A worker that lost its lease can't write, because its number is old.
+3. **Waiting is a row.** An approval that takes three days costs nothing.
+4. **Closing the tab stops nothing.** Stop is its own request. New words from the person go into an inbox and join before the next step.
+5. **Versions are pinned.** A run keeps the model, the instructions, the tools and the skills it began with.
+6. **Every run ends:** steps, minutes, money, depth and the number of helpers all have a limit.
+
+### Streams
+
+The browser reads the same log. It asks for everything after the last number it has seen, over SSE, so a reload or a second device continues where it was. Text goes out at once and is saved about three times a second. Only the reload path reads the database.
+
+### On Vercel
+
+A function works until most of its time is used, gives the lease back and starts the next one. A cron each minute picks up what fell through. **The free plan runs a cron once a day**, so agents there need Pro or an outside clock. The chat needs neither.
+
+## 4. Messages, and why they never change
+
+Providers keep the beginning of a conversation ready and charge a tenth or less for it, as long as it is the same to the last byte. On current Claude models it is more than money: a changed instruction, tool or earlier message can get the next request refused ([docs](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions), read).
+
+- **The log only grows.** What was sent is never edited.
+- **Content is stored as `json`, not `jsonb`.** `jsonb` reorders the keys of an object, `json` keeps every byte (measured).
+- **A test compares** the request of one turn with the next: the first has to be the beginning of the second. It runs without a key.
+
+The order of a request, from what never changes to what changes each time:
+
+| | Part | Changes |
+| --- | --- | --- |
+| 1 | Tools, in a fixed order | Never within a conversation. More tools arrive at the end, through tool search |
+| 2 | Instructions, without date or name | Never within a conversation |
+| 3 | What we know about the person, as it was at the start | With a new conversation or a summary |
+| 4 | Summary of older turns | Only when a new one takes over |
+| 5 | The conversation | Only grows |
+| 6 | The new question, then documents, memories and changed facts | New |
+
+**Adding context safely** is one function, `addContext()`. It appends in the shape the provider allows and stores it with the turn: a system message in the middle of a conversation where the model takes one, or a tool call with its result written by us. Text that strangers can edit, such as web pages, files and memories, only ever arrives as a tool result. Leaving it out later is not possible, and that is the point.
+
+### Long conversations
+
+1. A large tool result is cut **before** it is sent the first time. The whole of it is stored, and the model gets a tool to read more.
+2. At about two thirds of the window a job writes a summary, while the person keeps working. The provider's own function where it has one, ours elsewhere.
+3. The next turn starts from the summary. The messages stay in the database and can be searched.
+
+**Observational memory** (from Mastra) keeps dated notes instead of one summary. Mastra reports 84 to 95 percent on a memory test. A user test found that exact values were lost in conversations with many tool calls: 45 percent against 61 with the full text (reported). Ours keeps ids, amounts and paths word for word, and swaps only where a summary would. It comes at level 3, with a test for exact values, and stays only if it beats the plain summary.
+
+## 5. Tools, approvals and trust
+
+Every tool, ours or from MCP, goes through one function, `policy()`, right before it runs.
+
+| Risk | Meaning | Example |
+| --- | --- | --- |
+| `read` | Changes nothing | Search documents |
+| `safe_write` | Can be undone here | Edit an artifact |
+| `draft_only` | Prepares, a person sends | Write a mail |
+| `confirm` | Asks first. **Also every tool that says nothing** | Call an unknown API |
+| `deny` | Never | Read a secret |
+
+**Two of three.** A run may not do all three alone: read text from strangers, see private data, and change something outside. The run remembers the first two, its helpers inherit them, and the third then asks a person. No filter finds instructions hidden in a text reliably. A paper by authors from OpenAI, Anthropic and DeepMind broke twelve published defences (reported). So the template removes the ability and does not promise detection.
+
+**An approval belongs to one exact call.** It covers the tool, its arguments, the person and an expiry, and it works once. The signature in AI SDK covers neither the person nor the time (read), so the row in our database decides. The text a person reads is made by our code from the arguments, never by the model.
+
+**Tools act as the person who asks.** They get the account from the session, never from the model, and use the same `store.server.ts` as the pages.
+
+## 6. Money and limits
+
+- **A ledger** with one row per model call: fresh, cached and written input, output, and the cost in whole billionths of a dollar. The cost comes from the provider when it reports one, otherwise from a price list kept in the repository, so a changed price shows up in a diff.
+- **Two windows,** like Claude and ChatGPT: five hours from the first message, and a week. Both are single rows, so "how much is left, and until when" is one read.
+- **Reserve, then settle.** Before each model call the most it can cost is put aside in one SQL statement. Afterwards the real cost replaces it.
+- **One budget per tree.** Helpers draw from the run that started them.
+- **Measured on Postgres 17:** 50 requests at once against a limit of 10 let exactly 10 through, 20 rounds in each of four cases. Settling without a fixed order of locks deadlocked 110 times. With it there were none in 200 reservations, and the sum was exact. PGlite can't show this, because it does one thing at a time, so this one test needs a real Postgres.
+- **Own keys** of a customer are encrypted and only ever go to the address of that provider.
+
+Payment stays a recipe: a webhook adds credits, and our gate decides. Polar for example does not stop anybody at zero (read).
+
+## 7. Documents and search
+
+Upload → store the file → read the text → cut at headings → embed → search both ways.
+
+| Part | Choice | Instead, when you need it |
+| --- | --- | --- |
+| Vectors | pgvector, `halfvec(1024)` | |
+| Words | Postgres full text, English and Hungarian, also without accents | BM25 extension, one SQL function to change |
+| Both together | Rank fusion in one statement | A reranker, once a test asks for it |
+| PDF | `unpdf`, in a separate process with limits | Scans: Mistral OCR, or Docling on your server |
+| Office | `mammoth`, `read-excel-file` | |
+| Links | Our own guarded fetch and Defuddle | Firecrawl, Jina |
+| Pictures | One call to a cheap model: caption, keywords, text | |
+| Files | S3. Cloudflare R2, or Garage on your server. A folder in development | |
+
+- **The model searches by itself.** It has `search` and `read_document`, and can look again. A document that fits goes in whole.
+- **Every query carries the owner,** taken from the session, in the SQL. A test shows that one person never gets a part of another's file.
+- **A new version appears at once,** when all of it is ready. Deleting a file deletes its parts, vectors and derived files.
+- **MinIO is out:** its repository is archived (read). So is Daytona's.
+
+**Speech:** record in the browser, upload, transcribe, then the same loop. ElevenLabs Scribe is first for Hungarian, 5.1 percent wrong words in the vendor's own number for an older version (reported). Live calls need a media server and are left out.
+
+## 8. Memory and learning
+
+**Memory is a table a person can read, correct and delete.** Each row knows where it came from and how far to trust it. What the person said is active. What the agent concluded, or read somewhere, is a suggestion until the person accepts it. Deleting a message deletes what was learned from it.
+
+No memory product by default. In independent tests the full conversation beats fact memory on recall (read), and Mem0 had a leak between customers in October (read).
+
+**Learning, honestly:**
+
+| What | How | When |
+| --- | --- | --- |
+| Feedback | Thumb, reason, corrected answer, kept with the exact versions | Level 1 |
+| Corrections | Become a suggested memory and a test case | Level 3 |
+| Skills it writes | A draft with tests. A person approves it. It never changes its own rights | Level 3 |
+| Better instructions | A script tries changes against your cases and keeps one only if cases it hasn't seen improve | From about 100 cases |
+| Reinforcement learning, fine-tuning | **Not in the template.** It needs thousands of agreed examples and a reward you can trust. OpenAI closed its self-service fine-tuning on 15 December (read). We record what it would need | A project of its own |
+
+## 9. Teams of agents
+
+- **One agent first.** Reported numbers: about four times the tokens of a chat for one agent and fifteen for a team (Anthropic). Four agents reached the same score 20 percent sooner for three times the tokens (Vals AI).
+- **Two ways to work together, both plain:** an agent calls a helper like a tool and gets a short result back, or puts a task on a board and another one claims it. No free talk between agents. What another agent says counts as text from a stranger.
+- **A helper** gets a task, a form for its answer, its own tools, a budget and a deadline. It never gets more rights than its parent, and never the whole conversation.
+- **Reading runs side by side, writing in turn.**
+- **No heartbeat.** OpenClaw removed its own in favour of ordinary schedules (read). A schedule pauses itself after repeated failures.
+- **The screen** is a list of runs, a board and the transcript of each helper with a stop button.
+
+## 10. Protocols
+
+| | Decision |
+| --- | --- |
+| MCP | Both directions. Tools of outside servers go through `policy()`, and a changed description turns a tool off until someone looks. Our own server logs people in with the accounts of the template |
+| Agent Skills, `AGENTS.md` | Yes, plain files |
+| A2A | Level 4, one address, for agents of other companies |
+| ACP | Level 5, to drive a coding agent inside the sandbox |
+| AG-UI | As an adapter over our log, not as its format |
+| A2UI | Left out |
+
+**Open:** the protocol report is still being written. This table is a first answer.
+
+## 11. Artifacts and sandboxes
+
+**Artifacts.** Text, tables, charts and pictures are drawn by our own components from checked data. HTML and React run in a frame without network, cookies or access to the app, and every version is kept. Open WebUI had a critical hole in exactly this place on 17 December (read), so the preview may reach no address of ours. It can't read your session. We don't promise that nothing can ever leave it.
+
+**Sandbox.** One function, `openSandbox()`, with two ways to run:
+
+| | Isolation | Runs on |
+| --- | --- | --- |
+| Vercel Sandbox | Its own small machine (Firecracker) | Vercel, or called from anywhere |
+| Your server | gVisor under Docker, behind a separate runner | Any ordinary server |
+
+- Hetzner's cloud servers can't run virtual machines inside (read), which rules out Firecracker there. gVisor is the best honest answer on a cheap server, and weaker than a machine of its own.
+- **Off until configured,** and it refuses to fall back to ordinary Docker.
+- No secret ever enters it. Model calls go through the app with a token for this run, and the network is closed unless a host is listed.
+
+**Factory.** Plan (a person approves, the budget is fixed) → build → **the checks of the template decide, not the model** → a second model reviews only the task and the change → a pull request through a GitHub App → the host builds a preview → a person merges. Merging is the deployment, so the app stores no key of the host. An agent that changes the tests gets flagged.
+
+## 12. Data
+
+| Tables | Level |
+| --- | --- |
+| `threads`, `entries`, `usage`, `limits`, `reservations`, `feedback` | 1 |
+| `documents`, `document_versions`, `chunks`, `files` | 1 |
+| `runs`, `events`, `inbox`, `operations`, `approvals`, `approval_rules`, `connections`, `artifacts`, `artifact_versions` | 2 |
+| `memories`, `summaries`, `skills`, `schedules` | 3 |
+| `tasks` | 4 |
+| `repositories`, `workspaces`, `check_results` | 5 |
+
+**Traces are these rows.** A page shows each run step by step with time and cost. OpenTelemetry is one file that sends ids and numbers to Langfuse or any other service. AI SDK records questions and answers by default once that is switched on (read), so the file turns it off and a test looks for a hidden word in everything that leaves.
+
+**Tests** need no key: a scripted model answers from a file, in unit tests and in the browser. Real models are tried on demand with `bun run eval`, and never decide a push.
+
+## 13. Order of work
+
+Each step ends tested, committed and pushed. A step that fails its proof changes this document.
+
+| | Build | Proof |
+| --- | --- | --- |
+| 1 | Engine: log, request builder, ledger, limits, scripted model | Same beginning from turn to turn. The limit holds with 50 at once |
+| 2 | `6-ai-chat`: chat, files, search with sources, voice input, usage page | One person never finds another's file. A reload continues the answer |
+| 3 | Runs, tools, approvals, MCP, artifacts | The server is killed before, during and after a tool call. An approval can't be reused or changed. A poisoned page sends nothing |
+| 4 | Memory, skills, schedules, learning | Forgetting reaches every copy. Exact values survive a long conversation |
+| 5 | Teams and the board | A lost helper never blocks its parent. The budget holds for the whole tree |
+| 6 | Sandbox and factory | No secret is readable inside. A red check never becomes a green pull request |
+| 7 | Demos in both languages, release, recipes: Next.js, Workflow SDK, credits | The gate, on both databases |
+
+The public demos answer with the scripted model, so they cost nothing and can't be abused, and they say so on the page.
+
+## 14. Left out on purpose
+
+- A marketplace for skills. 341 of 2,857 skills on OpenClaw's were flagged as malicious (reported).
+- Memory and skills that write themselves without anybody looking.
+- Office views, org charts and avatars for agents, and free group chats between bots.
+- A desktop per agent, phone calls, live voice.
+- A policy language, an evaluation framework, a trace service, Redis, a second database.
+
+Each can be added when a project needs it. None is needed to start.
+
+## 15. The names in the request
+
+| Said | Found |
+| --- | --- |
+| Muse from Meta | A closed product, launched in September 2026 |
+| openmuse, open dot, openduet | Three apps by CopilotKit, retired into OpenBot |
+| openBot | CopilotKit/OpenBot. Another project with the same name forbids commercial use |
+| Nod, eve | n8n-io/nod and vercel/eve |
+| Grok bot, gorkbot, grok boy | xAI's Grok Bot, closed. All bots of an account share one computer |
+| open maus bot | milind-soni/OpenMausBot |
+| Rakazo | elie222/rakazo, the best data model of all we read |
+| pi-mono, durable | Now earendil-works/pi, with the package `durable` |
+
+## 16. Not proven yet
+
+- Whether the scripted loop behaves the same with each real provider. That needs keys.
+- How fast gVisor installs packages, and whether Bun runs well in it.
+- How good Hungarian search and OCR are. The template gets a small test for both.
+- Whether every browser stops all ways out of an artifact frame.
+- Behaviour with hundreds of live answers. The numbers so far are arithmetic.

@@ -42,6 +42,7 @@ bun run new 2-astro-vanilla ~/Projects/my-site   # copies the template, starts a
 | [`wiki/`](wiki/README.md) | Research, decisions, sources and release notes, with dates and numbers |
 | [`skills/web-templates`](skills/web-templates/SKILL.md) | The skill that picks a template, starts a project, and migrates an old one |
 | [`docs/architecture-final.md`](docs/architecture-final.md) | The spec behind `2-astro-vanilla` and the ladder |
+| [`docs/ai-architecture.md`](docs/ai-architecture.md) | The plan for the AI chat and agent templates, not built yet |
 | [`docs/`](docs/), `bench/`, `context/` | Earlier drafts, research and benchmarks |
 | [`AGENTS.md`](AGENTS.md) | Instructions for coding agents |
 
