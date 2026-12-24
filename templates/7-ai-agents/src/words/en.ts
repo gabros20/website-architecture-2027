@@ -7,6 +7,7 @@ import { connections } from "./connections.en.ts";
 import { memory } from "./memory.en.ts";
 import { schedules } from "./schedules.en.ts";
 import { skills } from "./skills.en.ts";
+import { feedback } from "./feedback.en.ts";
 import { files } from "./files.en.ts";
 import { footer, home } from "./home.en.ts";
 
@@ -20,6 +21,7 @@ export const en = {
   chat,
   usage,
   files,
+  feedback,
   artifacts,
   connections,
   memory,

@@ -12,6 +12,7 @@ A chat with a language model, on accounts and a database of your own. The server
 | `src/features/chat/` | The conversations. `answer.server.ts` makes an answer, `store.server.ts` has the queries, `useAnswer.ts` listens in the browser. See The chat |
 | `src/features/files/` | The files people add. `read.ts` reads them in the browser, `store.server.ts` searches. See Files |
 | `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
+| `src/features/feedback/` | Was the answer right? `cases.server.ts` turns corrected answers into tests. See Feedback |
 | `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
 | `src/lib/brand.ts` | The name of the product |
@@ -46,6 +47,17 @@ A question becomes a **run**: up to eight calls of the model, with tools in betw
 5. **Text that came from outside is never an instruction.** Files, pages and mails go in as tool results. A tool that changes something needs a person who agrees: that is `7-ai-agents`, not this template.
 6. **The browser stops listening, the answer goes on.** Only `stop()` ends it. A server that dies leaves a run without a sign of life, and after 30 seconds it counts as interrupted.
 7. **Long conversations go on from notes.** When a request fills two thirds of the `window` of its model, the model writes notes after the answer, and the next question starts from them. Our code adds the sentences whose numbers, names and addresses the notes left out. The conversation itself stays whole, and `look_back` finds its exact words. See `notes.server.ts`.
+
+## Feedback
+
+Below each answer people say whether it was right, what was wrong and what would have been right. It is saved with the conversation and deleted with it.
+
+1. **A corrected answer is a test case.** `bun run cases` prints them, `bun run cases --try` asks each one again with your instructions as they are now. The model then says which answer comes closer to what the person wrote. It is asked twice with the answers swapped, because models like the first one, and only the same verdict twice counts.
+2. **Every fourth case is held back.** You see how many of those got better, not which. Keep a change only when they improve too. With fewer than about 100 cases chance decides as much as you do.
+3. **Read cases yourself first.** Twenty read cases tell you more than a score. The model that judges can be wrong as well, so check its verdicts against your own.
+4. **Cases are private conversations.** The page says so where people write the better answer. Keep the export where your database could be, and delete it afterwards.
+5. **Nothing learns by itself.** You change `instructions.ts`, and new conversations use it.
+
 
 ## Files
 
@@ -106,6 +118,7 @@ English has no prefix, every other language is under its code, such as `/de/abou
 | `bun run ci` | Check, build, weight limits, browser tests. Runs by itself when you push `main` (`.githooks/pre-push`), and nowhere else: GitHub tests nothing |
 | `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
 | `bun run db:generate` | After changing a table. Read the SQL it writes |
+| `bun run cases` | The answers that people corrected. With `--try` it asks them again, which costs three calls each. Stop `bun dev` before, when both use the database on your machine |
 | `bun run db:migrate` | Updates the database in `DATABASE_URL`. Every deployment runs it |
 | `bun run format`, `share`, `generate` | Formatting, the share image, the tokens |
 

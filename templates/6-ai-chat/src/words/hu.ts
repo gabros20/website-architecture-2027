@@ -1,6 +1,7 @@
 import type { Words } from "./index.ts";
 import { account, links, signIn } from "./account.hu.ts";
 import { chat, usage } from "./chat.hu.ts";
+import { feedback } from "./feedback.hu.ts";
 import { files } from "./files.hu.ts";
 import { footer, home } from "./home.hu.ts";
 
@@ -14,6 +15,7 @@ export const hu: Words = {
   chat,
   usage,
   files,
+  feedback,
   skip: "Ugrás a tartalomhoz",
   nav: {
     label: "Főmenü",

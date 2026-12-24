@@ -48,6 +48,15 @@ test("the assistant remembers, the person corrects and deletes it", async ({ pag
   await ask(page, "What do you know about me?");
   await expect(answer.getByRole("listitem")).toHaveText(["I write with green ink"]);
 
+  // What was wrong with an answer can stay for next time.
+  await answer.getByRole("button", { name: "Not right" }).click();
+  await page.getByLabel("What was wrong?").fill("Lists should have numbers");
+  await page.getByLabel("Remember this for next time").check();
+  await answer.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText("Thank you. Saved.")).toBeVisible();
+  await page.goto("/assistant/memory");
+  await expect(page.getByText("Lists should have numbers")).toBeVisible();
+
   // A conversation takes along what was learned from it.
   await ask(page, "Remember that I have a cat");
   await page.getByRole("button", { name: "Delete this conversation" }).click();

@@ -26,13 +26,13 @@ export const shown = (tools: Tools): Promise<Shown[]> =>
       }),
   );
 
-const toolSet = (list: Shown[]): ToolSet =>
+export const toolSet = (list: Shown[]): ToolSet =>
   Object.fromEntries(list.map((t) => [t.name, tool({ description: t.about, inputSchema: jsonSchema(t.schema) })]));
 
 /**
  * Before the first call for a question. Other tools, another model or new notes come in now, not in the middle of an
- * answer. Some models
- * refuse a request when anything before their own thinking has changed. So thinking from before a change stays out.
+ * answer. Some models refuse a request when anything before their own thinking has changed. So thinking from before a
+ * change stays out.
  */
 export async function renew(tx: Db, run: { threadId: string; seq: number }, model: string, tools: Shown[]) {
   const [thread] = await tx.select().from(threads).where(eq(threads.id, run.threadId));
@@ -66,7 +66,7 @@ export async function readSent(db: Db, threadId: string) {
 }
 
 /** Thinking is signed for exactly what came before it, and the numbers of a provider belong to it. */
-function withoutThinking(message: ModelMessage): ModelMessage[] {
+export function withoutThinking(message: ModelMessage): ModelMessage[] {
   const own = { providerOptions: undefined };
   if (message.role !== "assistant" || typeof message.content === "string") return [{ ...message, ...own }];
   const content = message.content.filter((part) => part.type !== "reasoning").map((part) => ({ ...part, ...own }));

@@ -22,6 +22,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/features/schedules/` | What the assistant does at a certain time. `when.ts` is the calendar. See Schedules |
 | `src/server/seal.server.ts` | Locks keys and logins before they go into the database |
 | `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
+| `src/features/feedback/` | Was the answer right? `cases.server.ts` turns corrected answers into tests. See Feedback |
 | `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
 | `src/lib/brand.ts` | The name of the product |
@@ -64,6 +65,17 @@ What the assistant knows about a person is one sentence per row in `memories`. T
 5. **Deleting a conversation deletes what was learned from it.** Always use `deleteConversation`, never `deleteThread` alone.
 
 To build without it, delete the folder, its page, `memoryTools` in `runs/tools.server.ts` and `remind` in `runs/begin.server.ts`, and call `deleteThread` in `chat/functions.ts` again.
+
+## Feedback
+
+Below each answer people say whether it was right, what was wrong and what would have been right. It is saved with the conversation and deleted with it.
+
+1. **A corrected answer is a test case.** `bun run cases` prints them, `bun run cases --try` asks each one again with your instructions as they are now. The model then says which answer comes closer to what the person wrote. It is asked twice with the answers swapped, because models like the first one, and only the same verdict twice counts.
+2. **Every fourth case is held back.** You see how many of those got better, not which. Keep a change only when they improve too. With fewer than about 100 cases chance decides as much as you do.
+3. **Read cases yourself first.** Twenty read cases tell you more than a score. The model that judges can be wrong as well, so check its verdicts against your own.
+4. **Cases are private conversations.** The page says so where people write the better answer. Keep the export where your database could be, and delete it afterwards.
+5. **Nothing learns behind your back.** What was wrong becomes a memory only when the person ticks the box. `--try` runs no tools: the model gets the results it had then.
+
 
 ## Skills
 
@@ -195,6 +207,7 @@ English has no prefix, every other language is under its code, such as `/de/abou
 | `bun run ci` | Check, build, weight limits, browser tests. Runs by itself when you push `main` (`.githooks/pre-push`), and nowhere else: GitHub tests nothing |
 | `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
 | `bun run db:generate` | After changing a table. Read the SQL it writes |
+| `bun run cases` | The answers that people corrected. With `--try` it asks them again, which costs three calls each. Stop `bun dev` before, when both use the database on your machine |
 | `bun run db:migrate` | Updates the database in `DATABASE_URL`. Every deployment runs it |
 | `bun run format`, `share`, `generate` | Formatting, the share image, the tokens |
 

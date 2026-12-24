@@ -4,6 +4,7 @@ import { getDb } from "../../server/db.server.ts";
 import { listener } from "../../server/listen.server.ts";
 import { models } from "../../server/models.server.ts";
 import { signedIn } from "../account/functions.ts";
+import { opinionsOf } from "../feedback/store.server.ts";
 import { deleteThread, listThreads, readTurns, stop } from "./store.server.ts";
 
 const Id = z.uuid();
@@ -18,6 +19,7 @@ export const getThread = createServerFn()
   .validator(Id)
   .handler(async ({ context, data }) => ({
     thread: await readTurns(await getDb(), context.user.id, data),
+    opinions: await opinionsOf(await getDb(), context.user.id, data),
     voice: !!listener(),
     models: models().map(({ id, name }) => ({ id, name })),
   }));

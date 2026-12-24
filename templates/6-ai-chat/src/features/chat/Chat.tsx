@@ -6,6 +6,7 @@ import { AddFiles, Uploads } from "../files/AddFiles.tsx";
 import { useUploads } from "../files/useUploads.ts";
 import { useVoice } from "../voice/useVoice.ts";
 import { Voice } from "../voice/Voice.tsx";
+import { Feedback } from "../feedback/Feedback.tsx";
 import { stopAnswer } from "./functions.ts";
 import { Copy, Markdown, Quoted, SourceLink } from "./Markdown.tsx";
 import type { Part } from "./part.ts";
@@ -18,6 +19,8 @@ import type { Turn } from "./view.ts";
 interface ChatProps {
   id: string;
   saved: Turn[];
+  /** What the person thinks of these answers, by run. */
+  opinions: Record<string, boolean>;
   models: { id: string; name: string }[];
   /** The model of this conversation. It has none before the first question. */
   model?: string | undefined;
@@ -27,7 +30,7 @@ interface ChatProps {
   onEnd: () => void;
 }
 
-export function Chat({ id, saved, models, model, voice: hears, onEnd }: ChatProps) {
+export function Chat({ id, saved, opinions, models, model, voice: hears, onEnd }: ChatProps) {
   const words = useWords();
   const t = words.chat;
   const { turns, failed, send, busy } = useAnswer(id, saved, onEnd);
@@ -92,6 +95,7 @@ export function Chat({ id, saved, models, model, voice: hears, onEnd }: ChatProp
               <h2 className="sr">{t.answer}</h2>
               <Answer
                 turn={turn}
+                opinion={opinions[turn.id]}
                 known={known}
                 again={i === turns.length - 1 && !busy ? () => void send(turn.question, chosen) : undefined}
               />
@@ -168,12 +172,13 @@ export function Chat({ id, saved, models, model, voice: hears, onEnd }: ChatProp
 
 interface AnswerProps {
   turn: Turn;
+  opinion: boolean | undefined;
   known: Map<number, Source>;
   again?: (() => void) | undefined;
 }
 
 /** Kept as it is while another answer grows. Reading a long conversation again with every word would be slow. */
-const Answer = memo(({ turn: { parts, status }, known, again }: AnswerProps) => {
+const Answer = memo(({ turn: { id, parts, status }, opinion, known, again }: AnswerProps) => {
   const words = useWords();
   const t = words.chat;
   const done = new Map(parts.flatMap((p) => (p.type === "result" ? [[p.id, p] as const] : [])));
@@ -181,6 +186,16 @@ const Answer = memo(({ turn: { parts, status }, known, again }: AnswerProps) => 
   const last = parts.at(-1);
   const text = parts.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("\n\n");
   const sources = quoted(text, known);
+  const buttons = (
+    <>
+      {text && <Copy text={text} label={t.copy} done={t.copied} />}
+      {again && status !== "done" && (
+        <button type="button" className="button quiet small" onClick={again}>
+          {t.tryAgain}
+        </button>
+      )}
+    </>
+  );
   return (
     <div className="answer stack" aria-busy={working}>
       <Quoted value={sources}>
@@ -203,16 +218,14 @@ const Answer = memo(({ turn: { parts, status }, known, again }: AnswerProps) => 
           </ol>
         </div>
       )}
-      {!working && (
-        <div className="cluster">
-          {text && <Copy text={text} label={t.copy} done={t.copied} />}
-          {again && status !== "done" && (
-            <button type="button" className="button quiet small" onClick={again}>
-              {t.tryAgain}
-            </button>
-          )}
-        </div>
-      )}
+      {!working &&
+        (text ? (
+          <Feedback run={id} given={opinion}>
+            {buttons}
+          </Feedback>
+        ) : (
+          <div className="cluster">{buttons}</div>
+        ))}
     </div>
   );
 });

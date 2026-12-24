@@ -6,6 +6,7 @@ import { connections } from "./connections.hu.ts";
 import { memory } from "./memory.hu.ts";
 import { schedules } from "./schedules.hu.ts";
 import { skills } from "./skills.hu.ts";
+import { feedback } from "./feedback.hu.ts";
 import { files } from "./files.hu.ts";
 import { footer, home } from "./home.hu.ts";
 
@@ -19,6 +20,7 @@ export const hu: Words = {
   chat,
   usage,
   files,
+  feedback,
   artifacts,
   connections,
   memory,

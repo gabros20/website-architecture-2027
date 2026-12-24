@@ -174,7 +174,7 @@ As built: the model has to quote the person, and our code looks for the quote. M
 
 No memory product by default. In independent tests the full conversation beats fact memory on recall (read), and Mem0 had a leak between customers in October (read).
 
-**Skills as built:** text only, in the open `SKILL.md` format. The model writes drafts, a person switches them on. The specification has a field `allowed-tools`, with which a file could approve tools for itself. We ignore it. A draft has no tests yet: those come with the cases from feedback.
+**Skills as built:** text only, in the open `SKILL.md` format. The model writes drafts, a person switches them on. The specification has a field `allowed-tools`, with which a file could approve tools for itself. We ignore it. A draft has no tests of its own.
 
 **Schedules as built:** the model proposes, a person switches on, and each time is a new conversation. Ten servers at once started each of 30 schedules exactly once on a real Postgres. Without the lock they started 256. While the last answer waits for the person, the next one is left out.
 
@@ -184,10 +184,10 @@ No memory product by default. In independent tests the full conversation beats f
 
 | What | How | When |
 | --- | --- | --- |
-| Feedback | Thumb, reason, corrected answer, kept with the exact versions | Level 1 |
-| Corrections | Become a suggested memory and a test case | Level 3 |
-| Skills it writes | A draft with tests. A person approves it. It never changes its own rights | Level 3 |
-| Better instructions | A script tries changes against your cases and keeps one only if cases it hasn't seen improve | From about 100 cases |
+| Feedback | Thumb, reason, corrected answer. The conversation has the instructions, tools and model | Built, level 1 |
+| Corrections | Become a test case, and a memory when the person ticks the box | Built |
+| Skills it writes | A draft, and a person approves it. It never changes its own rights | Built |
+| Better instructions | You change them, `bun run cases --try` asks the corrected questions again. Every fourth case is held back. It doesn't write changes itself: with few cases that finds luck | Built, worth it from about 100 cases |
 | Reinforcement learning, fine-tuning | **Not in the template.** It needs thousands of agreed examples and a reward you can trust. OpenAI closed its self-service fine-tuning on 15 December (read). We record what it would need | A project of its own |
 
 ## 9. Teams of agents

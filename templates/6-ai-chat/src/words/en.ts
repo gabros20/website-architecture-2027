@@ -2,6 +2,7 @@
 // The words of the front page are in home.en.ts, of signing in and the account in account.en.ts.
 import { account, links, signIn } from "./account.en.ts";
 import { chat, usage } from "./chat.en.ts";
+import { feedback } from "./feedback.en.ts";
 import { files } from "./files.en.ts";
 import { footer, home } from "./home.en.ts";
 
@@ -15,6 +16,7 @@ export const en = {
   chat,
   usage,
   files,
+  feedback,
   skip: "Skip to the content",
   nav: {
     label: "Main",

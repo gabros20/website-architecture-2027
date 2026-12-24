@@ -5,6 +5,7 @@ import { getDb } from "../../server/db.server.ts";
 import { listener } from "../../server/listen.server.ts";
 import { models } from "../../server/models.server.ts";
 import { signedIn } from "../account/functions.ts";
+import { opinionsOf } from "../feedback/store.server.ts";
 import { deleteConversation } from "../memory/store.server.ts";
 import { goOn, keepAlive } from "../runs/start.server.ts";
 import { decide, say, stop } from "../runs/store.server.ts";
@@ -22,6 +23,7 @@ export const getThread = createServerFn()
   .validator(Id)
   .handler(async ({ context, data }) => ({
     thread: await readTurns(await getDb(), context.user.id, data),
+    opinions: await opinionsOf(await getDb(), context.user.id, data),
     voice: !!listener(),
     models: models().map(({ id, name }) => ({ id, name })),
   }));
