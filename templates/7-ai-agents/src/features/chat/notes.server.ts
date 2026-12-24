@@ -9,10 +9,7 @@ import type { Model } from "./model.ts";
 import { askOnce } from "./once.server.ts";
 import { readSent } from "./sent.server.ts";
 import { readEntries } from "./store.server.ts";
-import { entries, notes, threads } from "./tables.server.ts";
-
-/** Notes longer than this are written anew. Shorter ones only get more added, so nothing gets lost by retelling. */
-const LONG = 40_000;
+import { entries, notes, runs, threads } from "./tables.server.ts";
 
 const WRITE = `This conversation is getting too long to read all of it every time. From now on you will only see your notes. Write them now, in the language of the conversation.
 
@@ -34,24 +31,36 @@ interface Work {
 
 /** What fits into a request, with room for the answer. */
 const room = (model: Model) => model.window - model.output;
-export const tooLong = (sent: Sent, model: Model) => sent.size > room(model);
+/** So much stays word for word, and so long may notes get before they are written anew. */
+const tenth = (model: Model) => room(model) / 10;
+const sizeOf = (list: Sent["entries"]) => tokensIn(JSON.stringify(list.map((e) => e.message)));
 
-/** After an answer, while the person reads it: notes for the next question, once two thirds are full. */
-export async function tidy(db: Db, work: Work) {
-  const sent = await readSent(db, work.threadId);
-  if (sent.size > (room(work.model) * 2) / 3) await writeNotes(db, sent, work);
+/**
+ * Time for notes: two thirds are full, or the next word makes every other one dearer. Not earlier, although a long task
+ * would cost a little less: notes forget, and what is in the cache of the provider costs next to nothing. Not when they
+ * would cover too little either, or a conversation with many tools would get new ones at every step.
+ */
+export function isFull(sent: Sent, model: Model) {
+  if (sent.size > room(model)) return true;
+  if (sent.size <= Math.min((room(model) * 2) / 3, model.price.long?.over ?? Infinity)) return false;
+  const cut = cutOf(sent, model);
+  return sizeOf(sent.entries.filter((e) => e.seq < cut)) > room(model) / 4;
 }
 
-/** The first entry that stays as it is. Everything before it is only in the notes. */
+/** After an answer, while the person reads it: notes for the next question. */
+export async function tidy(db: Db, work: Work) {
+  const sent = await readSent(db, work.threadId);
+  if (isFull(sent, work.model)) await writeNotes(db, sent, work);
+}
+
+/** The first entry that stays as it is. Everything before it is only in the notes. A result never stays without its call,
+ * and a question that has no answer yet always stays. */
 function cutOf({ entries: list }: Sent, model: Model) {
   const last = list.at(-1)!;
-  const end = last.seq + 1;
-  // In the middle of an answer nothing stays: half a round is worth nothing without its thinking.
-  if (last.message.role === "tool") return end;
-  if (last.message.role === "user") return last.seq;
-  const question = list.findLast((e) => e.message.role === "user")?.seq ?? end;
-  const tail = tokensIn(JSON.stringify(list.filter((e) => e.seq >= question)));
-  return tail > room(model) / 10 ? end : question;
+  let cut = last.message.role === "user" ? last.seq : last.seq + 1;
+  for (let i = list.length - 1; i >= 0 && sizeOf(list.slice(i)) <= tenth(model); i--)
+    if (list[i]!.message.role !== "tool") cut = Math.min(cut, list[i]!.seq);
+  return cut;
 }
 
 /**
@@ -67,7 +76,7 @@ export async function writeNotes(db: Db, sent: Sent, work: Work) {
   if (newest && newest.seq >= cut) return { ok: true as const, cut: newest.seq };
 
   const before = sent.thread.notes === null ? "" : (await notesAt(db, threadId, sent.thread.notes)).text;
-  const anew = before.length > LONG;
+  const anew = tokensIn(before) > tenth(model);
   const question = anew ? `${WRITE}\n\nTake over from your earlier notes what still matters.` : WRITE;
   const messages: ModelMessage[] = [...sent.request.messages, { role: "user", content: question }];
   const made = await askOnce(db, {
@@ -87,19 +96,32 @@ export async function writeNotes(db: Db, sent: Sent, work: Work) {
 
   const covered = sent.entries.filter((e) => e.seq < cut).map((e) => e.message);
   const said = anew ? [before, ...covered.flatMap(wordsIn)] : covered.flatMap(wordsIn);
-  // Without an answer yet, the question has to stay in sight.
-  const open = covered.at(-1)!.role === "tool" ? covered.findLast((m) => m.role === "user") : undefined;
+  // Without an answer yet, the question has to stay in sight, also when it is only in older notes by now.
+  const waits = sent.entries.at(-1)!.message.role === "tool" ? await questionBefore(db, threadId, cut) : "";
+  const open = (anew || !before.includes(waits)) && waits;
   const text = [
     !anew && before,
     `Notes from ${new Date().toISOString().slice(0, 10)}\n\n${made.text}`,
-    block("Said word for word, and not in these notes:", missing(said, before + made.text)),
-    open && block("The last question of the person, word for word:", [wordsIn(open).join("\n").slice(0, 10_000)]),
+    block("Said word for word, and not in these notes:", missing(said, [before, made.text, open].join("\n"))),
+    open && block("The last question of the person, word for word:", [open]),
   ];
   await db
     .insert(notes)
     .values({ threadId, seq: cut, text: text.filter(Boolean).join("\n\n") })
     .onConflictDoNothing();
   return { ok: true as const, cut };
+}
+
+/** What the newest answer is about, when that is before an entry. */
+async function questionBefore(db: Db, threadId: string, seq: number) {
+  const [row] = await db
+    .select({ seq: runs.seq, message: entries.message })
+    .from(runs)
+    .innerJoin(entries, and(eq(entries.threadId, runs.threadId), eq(entries.seq, runs.seq)))
+    .where(eq(runs.threadId, threadId))
+    .orderBy(desc(runs.seq))
+    .limit(1);
+  return row && row.seq < seq ? wordsIn(row.message).join("\n").slice(0, 10_000) : "";
 }
 
 const block = (title: string, lines: string[]) => lines.length && `${title}\n${lines.map((l) => `- ${l}`).join("\n")}`;

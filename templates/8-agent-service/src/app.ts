@@ -44,6 +44,7 @@ const Answer = z.strictObject({ call: z.string().check(z.maxLength(200)), yes: z
 const Which = z.strictObject({
   state: z.optional(z.enum(STATES)),
   group: z.optional(name),
+  parent: z.optional(z.uuid()),
   before: z.optional(z.uuid()),
 });
 const After = z.strictObject({

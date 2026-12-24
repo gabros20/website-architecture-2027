@@ -6,8 +6,9 @@ import { common } from "../agents/tools.server.ts";
 import { lookBack, tidy } from "../chat/notes.server.ts";
 import { tool, type Tool } from "../chat/tool.server.ts";
 import { moneyOf } from "../tasks/store.server.ts";
+import { comeBack } from "../team/store.server.ts";
 import { limitsOfTask } from "../usage/limits.ts";
-import { toDo, type Run } from "./store.server.ts";
+import { expire, toDo, type Run } from "./store.server.ts";
 import { work } from "./work.server.ts";
 
 const always: Record<string, Tool> = { look_back: tool({ risk: "read", ...lookBack }) };
@@ -22,9 +23,9 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
       const db = await getDb();
       let after: Parameters<typeof tidy>[1] | undefined;
       const setup = async ({ threadId, userId }: Run, name: string) => {
-        const { task, group, caller } = await moneyOf(db, threadId);
+        const { task, above, group, caller } = await moneyOf(db, threadId);
         const model = findModel(name);
-        const limits = limitsOfTask({ id: threadId, owner: userId, most: task.most, group, caller });
+        const limits = limitsOfTask({ id: threadId, owner: userId, most: task.most, above, group, caller });
         const has = { ...common, ...agents.get(task.agent)?.has };
         // The names come from the task: a folder that changed meanwhile gives it no other rights.
         const tools = { ...Object.fromEntries(task.tools.flatMap((t) => (has[t] ? [[t, has[t]]] : []))), ...always };
@@ -43,7 +44,9 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
   async function look() {
     const most = env().AT_ONCE;
     if (busy.size >= most || leave.signal.aborted) return;
-    for (const id of await toDo(await getDb(), most)) {
+    const db = await getDb();
+    await comeBack(db);
+    for (const id of await toDo(db, most)) {
       if (busy.size >= most || leave.signal.aborted) return;
       if (busy.has(id)) continue;
       busy.set(
@@ -57,7 +60,12 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
   }
   const poke = () => void look().catch((error: unknown) => console.error(error));
   // What another server left behind, also right after our own start.
-  const clock = setInterval(poke, 5_000);
+  const clock = setInterval(() => {
+    void getDb()
+      .then(expire)
+      .catch((error: unknown) => console.error(error))
+      .finally(poke);
+  }, 5_000);
   // The server keeps the process open, not this.
   clock.unref();
 

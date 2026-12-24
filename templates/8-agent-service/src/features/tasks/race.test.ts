@@ -1,6 +1,7 @@
 // Several servers and many callers at the same moment. The database inside the other tests does one thing at a time and
 // can't show this, so it needs a real, empty Postgres: RACE_URL=postgres://… bun test tasks/race.
 import { afterAll, beforeAll, expect, test } from "bun:test";
+import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
@@ -9,8 +10,9 @@ import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
 import * as schema from "../../server/schema.ts";
 import type { Agent } from "../agents/read.server.ts";
+import { askAgent } from "../team/ask.server.ts";
 import { setKey } from "../callers/store.server.ts";
-import { runs } from "../chat/tables.server.ts";
+import { runs, threads } from "../chat/tables.server.ts";
 import { tool } from "../chat/tool.server.ts";
 import { worker } from "../runs/start.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
@@ -43,11 +45,14 @@ const write_note = tool({
   input: z.object({ note: z.string() }),
   run: ({ note }) => Promise.resolve(void written.push(note)),
 });
-const own = { about: "", instructions: "Be brief.", version: "1", dollars: 1, steps: 10 };
+const own = { about: "", instructions: "Be brief.", version: "1", dollars: 1, steps: 10, team: [] };
 const agents = new Map<string, Agent>([
   ["plain", { ...own, name: "plain", tools: [], has: {} }],
   ["clerk", { ...own, name: "clerk", tools: ["write_note"], has: { write_note } }],
 ]);
+
+const ask_agent = askAgent([...agents.values()]);
+agents.set("lead", { ...own, name: "lead", team: ["plain", "clerk"], tools: ["ask_agent"], has: { ask_agent } });
 
 /** Every server hears of everything at once: the worst case for "once". */
 const poke = () => servers.forEach((server) => server.poke());
@@ -127,6 +132,35 @@ race(
     expect(most).toBeLessThanOrEqual(0.3 * DOLLAR);
     // Nothing stays put aside.
     expect(await db.select().from(holds)).toEqual([]);
+  },
+  60_000,
+);
+
+const parts = (i: number) => [1, 2, 3].map((n) => `Ask plain: part ${i}-${n}.`).join(" ");
+
+race(
+  "ten tasks with three helpers each: every helper starts once, and its result arrives once",
+  async () => {
+    const group = { name: "teams", dollars: 500 };
+    await many(10, (i) => ask("POST", "/v1/tasks", { id: crypto.randomUUID(), agent: "lead", text: parts(i), group }));
+    // Helpers belong to the group too.
+    const tasks = await all("teams", (task) => task.state === "done");
+    expect(tasks.map((task) => task.agent).toSorted()).toEqual([
+      ...Array.from({ length: 10 }, () => "lead"),
+      ...Array.from({ length: 30 }, () => "plain"),
+    ]);
+    for (const { id, agent } of tasks) {
+      if (agent !== "lead") continue;
+      const { result } = (await ask("GET", `/v1/tasks/${id}`)).body;
+      const found = [...result!.matchAll(/You wrote: part (\d+-\d)/g)].map((match) => match[1]);
+      expect(new Set(found).size).toBe(3);
+    }
+    const steps = await db
+      .select({ steps: runs.steps })
+      .from(runs)
+      .innerJoin(threads, eq(threads.id, runs.threadId))
+      .where(eq(threads.helper, "plain"));
+    expect(steps.map((run) => run.steps)).toEqual(Array.from({ length: 30 }, () => 1));
   },
   60_000,
 );

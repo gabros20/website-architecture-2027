@@ -6,12 +6,14 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 
 | Path | What it is |
 | --- | --- |
-| `agents/<name>/agent.md` | One agent: `about`, `tools`, `dollars`, `steps` and `model` on top, its instructions below |
+| `agents/<name>/agent.md` | One agent: `about`, `tools`, `team`, `dollars`, `steps` and `model` on top, its instructions below |
 | `agents/<name>/tools/<tool>.ts` | A tool only this agent has. The file name is its name |
 | `src/app.ts` | The nine addresses with the right each one needs. It takes a `Request` and gives a `Response`, nothing more |
 | `src/main.ts` | The server around it: settings, start, stop |
 | `src/client.ts` | The client, without dependencies. `src/cli.ts` is the terminal, built on it |
 | `src/features/tasks/` | What a caller sees: tasks, events, messages, answers. `task.ts` has every type that leaves the server |
+| `src/features/team/` | `ask_agent`: helpers are tasks with a `parent`. `comeBack` brings their results, whoever finished them |
+| `teams/` | Programs that use many agents. `team.ts` has the budget, the places, the reading and the second try |
 | `src/features/callers/` | Keys and rights |
 | `src/features/agents/` | Reads the folders. `tools.server.ts` has the tools any agent may name |
 | `src/features/runs/` | The work: `start.server.ts` takes tasks, `work.server.ts` goes from step to step, `operate.server.ts` runs tools, `policy.ts` decides which ones ask first |
@@ -40,6 +42,13 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 2. Name its tools in `tools:`. That list is complete, except for `look_back`, which finds words of the task itself.
 3. Give it a small budget first. `dollars` is for one task, and a caller can only lower it.
 4. `bun run agents`, then ask it something.
+
+## Add a team
+
+1. **The agent decides what to split:** `team: [names]` in its `agent.md`. Its `dollars` cover everybody it asks.
+2. **You know the steps:** a program in `teams/`, built on `team()`. Give each answer a `read` that throws the reason when it isn't good enough, and let code check whatever code can check.
+3. The words of a step are its id. Nothing that changes between two starts, like the time, may be in them, or a crash does everything again.
+4. Compare it with one agent and the same money before you keep it.
 
 ## Add a tool
 

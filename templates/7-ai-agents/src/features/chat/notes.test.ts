@@ -10,10 +10,10 @@ import { user } from "../account/tables.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
 import { usage, windows } from "../usage/tables.server.ts";
 import type { Model } from "./model.ts";
-import { lookBack, tidy, tooLong, startFromNotes, writeNotes } from "./notes.server.ts";
+import { isFull, lookBack, startFromNotes, tidy, writeNotes } from "./notes.server.ts";
 import { readSent, renew, shown } from "./sent.server.ts";
 import { readEntries } from "./store.server.ts";
-import { entries, notes, threads } from "./tables.server.ts";
+import { entries, notes, runs, threads } from "./tables.server.ts";
 
 let db: Db;
 let seen: LanguageModelV4CallOptions[] = [];
@@ -58,7 +58,9 @@ const lengthOf = async (id: string) => (await db.select().from(threads).where(eq
 /** A new question, as an answer begins: the last entry is the question. */
 async function question(id: string, text: string, tools = { find }, name = "scripted") {
   await add(id, ask(text));
-  await renew(db, { threadId: id, seq: (await lengthOf(id)) - 1 }, name, await shown(tools));
+  const seq = (await lengthOf(id)) - 1;
+  await db.insert(runs).values({ id: crypto.randomUUID(), threadId: id, userId: "ada", seq, status: "done" });
+  await renew(db, { threadId: id, seq }, name, await shown(tools));
 }
 const ask = (text: string): ModelMessage => ({ role: "user", content: text });
 const say = (text: string): ModelMessage => ({
@@ -147,6 +149,7 @@ test("notes take the place of the beginning, exact values survive, and the last 
     "user",
     "assistant",
     "tool",
+    "assistant",
     "user",
     "assistant",
     "user",
@@ -175,27 +178,60 @@ test("new notes come after the old ones, word for word", async () => {
   for (const room of ["A-17", "B-42"]) expect(all[1]!.text.split(room)).toHaveLength(2);
 });
 
-test("in the middle of an answer the notes repeat the question, and no half round stays", async () => {
+test("in the middle of an answer its question and the last results stay as they are", async () => {
   const id = await begin(ask(long + long), say("Yes."));
   await question(id, "Find order 77-X for me");
   await add(id, ...use("1", "Little"), ...use("2", "Nothing"));
   const sent = await readSent(db, id);
   const m = model({ say: "Two searches done." });
-  expect(tooLong(sent, m)).toBe(true);
-  const made = await writeNotes(db, sent, work(id, m));
-  expect(made).toEqual({ ok: true, cut: 7 });
-  await startFromNotes(db, id, 7);
+  expect(isFull(sent, m)).toBe(true);
+  expect(await writeNotes(db, sent, work(id, m))).toEqual({ ok: true, cut: 2 });
+  await startFromNotes(db, id, 2);
   const after = await readSent(db, id);
-  expect(tooLong(after, m)).toBe(false);
-  expect(after.request.messages.map((message) => message.role)).toEqual(["user", "assistant", "tool"]);
-  expect(JSON.stringify(after.request.messages)).toContain("word for word:\\n- Find order 77-X for me");
+  expect(isFull(after, m)).toBe(false);
+  const { messages } = after.request;
+  expect(messages.map((message) => message.role).join(" ")).toBe(
+    "user assistant tool user assistant tool assistant tool",
+  );
+  expect(JSON.stringify(messages).split("Find order 77-X for me")).toHaveLength(2);
   // The next server that looks finds the notes and pays nothing.
-  expect(await writeNotes(db, sent, work(id, m))).toEqual({ ok: true, cut: 7 });
+  expect(await writeNotes(db, sent, work(id, m))).toEqual({ ok: true, cut: 2 });
   expect(seen).toHaveLength(1);
   // The next question keeps them.
   await add(id, say("Here it is."));
   await question(id, "Thanks");
   expect(await sentOf(id)).toContain("Two searches done.");
+});
+
+test("a task of many steps never loses its own words, however often the notes are written", async () => {
+  const id = await begin();
+  await question(id, "Find order 77-X for me and stop at the first match");
+  const m = model(...Array.from({ length: 9 }, (_, i) => ({ say: `Part ${i}. ${"Searched a drawer. ".repeat(15)}` })));
+  for (let step = 0; step < 60; step++) {
+    await add(id, ...use(String(step), "Drawer with paper and ink. ".repeat(15)));
+    const sent = await readSent(db, id);
+    if (!isFull(sent, m)) continue;
+    const made = await writeNotes(db, sent, work(id, m));
+    await startFromNotes(db, id, made!.ok ? made!.cut : 0);
+    const now = await sentOf(id);
+    expect(now.split("77-X for me and stop at the first match")).toHaveLength(2);
+    expect(now).toContain(`"toolCallId":"${step}"`);
+  }
+  // Often enough that they were written anew, and not at every step.
+  expect(seen.length).toBeGreaterThan(3);
+  expect(seen.length).toBeLessThan(12);
+});
+
+test("notes come before the price of every word goes up, and not when they would cover next to nothing", async () => {
+  const id = await begin(ask(long), say("Yes."), ask("And now?"));
+  const sent = await readSent(db, id);
+  const [small, dear] = [model(), model()];
+  small.window = dear.window = 6_000;
+  dear.price = { ...price, long: { ...price, over: 1_500 } };
+  expect([isFull(sent, small), isFull(sent, dear)]).toEqual([false, true]);
+  const tools = { ...sent, size: 5_000, entries: sent.entries.slice(1) };
+  expect(isFull(tools, small)).toBe(false);
+  expect(isFull({ ...tools, size: 6_000 }, small)).toBe(true);
 });
 
 test("nothing to shorten, no money or no model: the conversation stays as it is", async () => {

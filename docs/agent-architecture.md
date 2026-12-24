@@ -2,7 +2,7 @@
 
 An agent that runs alone, without a web app, and that any client can talk to. Research teams, swarms and software factories are made from many of them. Written 24 December 2026. `measured` means we ran it here, `read` means source code or official docs, `opinion` is a judgement. The reports behind it are in [research/ai](research/ai/README.md), numbers 9 to 17.
 
-**Status:** designed. Section 9 has the order of work and says what stands.
+**Status:** being built. Section 9 has the order of work and says what stands.
 
 ## 1. The answer
 
@@ -36,7 +36,8 @@ agents/
 ---
 about: Finds sources on the web and quotes them
 model: claude-sonnet-5-6
-tools: [read_page, search_files]
+tools: [search_web, open_page]
+team: [reader]
 dollars: 0.50
 steps: 30
 ---
@@ -45,6 +46,7 @@ You find sources. Give each claim the address and the exact words it rests on.
 
 - **The path is the name.** One text file is a complete agent.
 - **`tools` is the whole list.** What isn't named doesn't exist for it.
+- **`team` names the agents it may ask,** with the tool `ask_agent`. A helper is a task like any other: it can crash, ask a person, be read and be stopped, and it spends the money of the task above it. What it has read marks both. A team that leads back to itself stops the start.
 - **A mistake stops the start,** with the file and the reason. An agent with a misspelled tool never runs with fewer.
 - **A task keeps the agent it began with.** Instructions and tools come from the task's own rows, so a new version of the folder changes new tasks only.
 - **A tool file is code with the rights of the server.** Whoever may write the folder may do everything the server can. In production it is part of the image.
@@ -56,8 +58,8 @@ You find sources. Give each claim the address and the exact words it rests on.
 | `GET /health` | public | It is alive, and the database answers |
 | `GET /v1/agents` | read | The agents here: what each is for, its tools and what they may do, its version |
 | `POST /v1/tasks` | work | `{ id, agent, text, dollars?, group? }`. The caller makes the `id`. The same one again is the same task. A `group` is `{ name, dollars }`: the first task of a group sets the budget, and all share it |
-| `GET /v1/tasks` | read | The newest first. `?state=waiting` is everything that needs somebody, `?group=` is one team |
-| `GET /v1/tasks/:id` | read | State, result, open questions, what it cost |
+| `GET /v1/tasks` | read | The newest first. `?state=waiting` is everything that needs somebody, `?group=` is one team, `?parent=` the helpers of one task |
+| `GET /v1/tasks/:id` | read | State, result, what it cost with its helpers, and open questions, also those of its helpers. Each says which task to answer |
 | `GET /v1/tasks/:id/events` | read | Everything that happened, then what happens. `?after=` goes on behind the last one seen |
 | `POST /v1/tasks/:id/messages` | work | More words. While it works they join before the next step, afterwards they are a new turn |
 | `POST /v1/tasks/:id/answers` | answer | The yes or no to one exact call |
@@ -103,17 +105,16 @@ A **key** for each caller, stored as a hash, with a name, what it may do and wha
 A team is a program. It starts tasks, waits, checks with ordinary code and decides what is next.
 
 ```ts
-const agent = connect("http://localhost:4409", key);
+const { ask } = team(connect(url, key), { name: "paper", dollars: 3 });
 
-const plan = await agent.run("planner", question, { id: step("plan") });
-const found = await Promise.all(
-  topics(plan).map((topic) => agent.run("researcher", topic, { id: step("find", topic), group })),
-);
-const checked = found.flatMap(quotesThatAreReallyThere); // code, not a model
-return agent.run("writer", report(question, checked), { id: step("write"), group });
+const parts = await ask("editor", split(question), json(asListOfQuestions));
+const found = await Promise.all(parts.map((part) => ask("researcher", part, json(asFindings))));
+const checked = await proven(found.flat(), openPage); // code, not a model
+return ask("editor", write(question, checked));
 ```
 
-- **The program survives a crash without an engine of its own.** `step("find", topic)` always gives the same id for the same step. Start the program again, and it gets the finished results at once and goes on where it was.
+- **The program survives a crash without an engine of its own.** The id of a step is made of the name of the run, the agent and the words. Start the program again, and it gets the finished results at once and goes on where it was. After a change in the program only the steps with other words are new.
+- **Code decides what is good enough.** An answer that can't be read, or a quote that is not on its page, goes back with the reason, twice at most. An invented quote never reaches the one who writes.
 - **One budget for the group.** The first task of a group sets it, and every model call in the group is put aside against it before it happens.
 - **Three come along,** each a file to copy and change: `research` (many readers, one writer), `swarm` (workers on a list of tasks) and `factory` (task, build, check, review, pull request).
 
@@ -152,7 +153,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 
 1. **Done. The service:** folders, keys, nine addresses, the client, on the engine's files as they are. Proof: kill it in the middle of a task, and the next one finishes.
 2. **Done except Vercel. The command line,** the Dockerfile, the compose file with two copies. One of them killed in the middle of forty tasks: all finished after 39 seconds, none twice. One stopped politely: the longest silence was 0.7 seconds (measured 24 Dec 2026).
-3. **Groups and budgets,** `ask_agent`, then `research` and `swarm`. Proof: kill the program and the servers at random, and every task still happened once.
+3. **Done. Groups and budgets,** `ask_agent`, `search_web`, `research` and `swarm`. A test kills the program and the server in the middle of twelve tasks and starts both again: all twelve are done, and there are twelve tasks, not thirteen.
 4. **Sandbox, skills, memory, schedules** as parts you switch on, with their files from `7-ai-agents`.
 5. **`factory`,** from a sentence to a pull request.
 6. **A page to watch them,** the index, the guides, the release.

@@ -314,6 +314,22 @@ export const decide = (db: Db, userId: string, { run, call, yes, always }: Decis
     return resume(tx, row);
   });
 
+/** Questions that nobody answered in time. A yes is worth nothing by then, so this gives one: whatever waits goes on and
+ * hears why it did not happen. */
+export async function expire(db: Db) {
+  const late = await db
+    .select({ run: runs.id, call: operations.callId, userId: runs.userId })
+    .from(runs)
+    .innerJoin(operations, eq(operations.runId, runs.id))
+    .where(and(eq(runs.status, "waiting"), eq(operations.status, "asked"), lt(operations.expiresAt, sql`now()`)))
+    .limit(100);
+  for (const { run, call, userId } of late)
+    await decide(db, userId, { run, call, yes: true }).catch((error: unknown) => {
+      // Somebody was faster.
+      if (!(error instanceof Expected)) throw error;
+    });
+}
+
 /** Words for a run that is working, or whose helpers are. False when it is over: then they are a new question. */
 export const say = (db: Db, userId: string, run: string, text: string) =>
   db.transaction(async (tx) => {

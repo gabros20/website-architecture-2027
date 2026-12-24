@@ -32,6 +32,29 @@ You keep a notebook for the people you work for. …
 
 A new folder is a new agent. `bun run agents` checks them all and names the file when something is wrong.
 
+## Agents that ask agents
+
+```md
+---
+about: Takes a bigger question, gives its parts to others and writes one answer
+team: [researcher, clerk]
+dollars: 2
+---
+```
+
+With a `team:` an agent has the tool `ask_agent`. Its helpers work at the same time, each as a task of its own, and all of them spend its two dollars. When a helper needs a yes, the question shows up at the task above.
+
+Use that when the agent should decide what to split. When you know the steps, write a program. Two come along in `teams/`, to copy and change:
+
+```bash
+bun run research "How did paper come to Europe?"            # many read, code checks every quote, one writes
+bun run swarm researcher --dollars 5 < questions.txt        # one task for each line, ten at a time
+```
+
+Both go on where they were after a crash: start them again with the same words. `research --alone` gives the same question and the same money to a single agent. Compare before you keep the team.
+
+Agents find pages with a key from Brave in `SEARCH_KEY`, or with your own SearXNG in `SEARCH_URL`. Without one they only open addresses that you give them.
+
 ## A client in four lines
 
 ```ts
@@ -48,7 +71,8 @@ console.log(await agents.run("researcher", "Which of these pages mention a refun
 - **Work that survives.** A test kills the server twice in the middle of an answer. The client notices a pause and gets the whole answer, once.
 - **Sending twice does it once.** The caller makes the id of a task. After a lost connection it sends the same thing again and finds the same task.
 - **It asks first.** A tool that changes something outside waits for a yes to this exact call. The key of an agent can't give one.
-- **Limits that hold.** Dollars per task, per group of tasks, per caller and per day, put aside before each call. Six tasks that start together can't get past the budget of their group.
+- **Long tasks stay sharp.** When two thirds of the window are full, the agent writes notes and goes on. The task itself, exact numbers and the last results stay word for word, and it can look up everything else.
+- **Limits that hold.** Dollars per task with its helpers, per group of tasks, per caller and per day, put aside before each call. Six tasks that start together can't get past the budget of their group.
 - **A key for each caller,** with its own rights. One caller never sees the tasks of another, and an app can ask for each of its people separately.
 - **Small.** Ready after 60 ms, 51 MB at rest, 161 MB while it works on a hundred tasks at once (M3 Pro, a script as the model, its own Postgres).
 - **Any number of servers.** They share the work through Postgres. Nothing else is needed, no queue and no Redis.

@@ -1,7 +1,8 @@
+import { sql } from "drizzle-orm";
 import { bigint, foreignKey, index, integer, json, pgTable, primaryKey, text, uuid } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
 import { user } from "../account/tables.server.ts";
-import { threads } from "../chat/tables.server.ts";
+import { runs, threads } from "../chat/tables.server.ts";
 
 const task = () =>
   uuid()
@@ -34,6 +35,9 @@ export const tasks = pgTable(
     /** In billionths of a dollar. */
     most: bigint({ mode: "number" }).notNull(),
     group: text(),
+    /** The task that asked for this one, and the call of its tool that waits for the result. */
+    parent: uuid().references(() => threads.id, { onDelete: "cascade" }),
+    call: text().unique(),
     /** What was asked for, as a hash: the same id with something else in it is a mistake of the caller. */
     asked: text().notNull(),
     createdAt: created,
@@ -41,6 +45,7 @@ export const tasks = pgTable(
   (t) => [
     index().on(t.owner, t.createdAt),
     index().on(t.owner, t.group),
+    index().on(t.parent),
     foreignKey({ columns: [t.owner, t.group], foreignColumns: [groups.owner, groups.name] }).onDelete("cascade"),
   ],
 );
@@ -52,3 +57,6 @@ export const messages = pgTable("task_messages", {
   asked: text().notNull(),
   createdAt: created,
 });
+
+/** The newest answer of a task. */
+export const isLast = sql`${runs.seq} = (select max(r.seq) from ${runs} r where r.thread_id = ${tasks.id})`;

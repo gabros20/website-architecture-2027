@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { whatIsWrong } from "../../lib/wrong.ts";
 import { z } from "../../lib/zod.ts";
 import type { Tool } from "../chat/tool.server.ts";
+import { askAgent } from "../team/ask.server.ts";
 import { common } from "./tools.server.ts";
 
 /** The lines between the two --- at the top of agent.md. */
@@ -12,7 +13,9 @@ const Front = z.strictObject({
   /** Empty takes the first one from server/models.server.ts. */
   model: z.optional(z.string()),
   tools: z.prefault(z.array(z.string()), []),
-  /** The most one task may cost. */
+  /** Other agents that it may ask. */
+  team: z.prefault(z.array(z.string()), []),
+  /** The most one task may cost, with everybody it asks. */
   dollars: z.prefault(z.number().check(z.gt(0)), 1),
   /** Calls of the model for one answer. */
   steps: z.prefault(z.int().check(z.gte(1), z.lte(1000)), 30),
@@ -45,8 +48,26 @@ export async function readAgents(dir: string, models: string[]): Promise<Map<str
     if (!/^[a-z][a-z0-9-]{0,39}$/.test(name)) throw new Error(`${join(dir, name)}: use small letters, digits and -`);
     agents.set(name, await readAgent(join(dir, name), name, models));
   }
+  for (const agent of agents.values()) if (agent.team.length) addTeam(dir, agents, agent);
   if (!agents.size) throw new Error(`${dir}: there is no agent. The smallest one is ${join(dir, "helper/agent.md")}`);
   return agents;
+}
+
+/** Gives an agent the tool to ask its team. In a circle they could ask each other until the money is gone. */
+function addTeam(dir: string, agents: Map<string, Agent>, agent: Agent) {
+  const wrong = (why: string) => new Error(`${join(dir, agent.name, "agent.md")}: ${why}`);
+  const team = agent.team.map((name) => {
+    const member = agents.get(name);
+    if (!member) throw wrong(`there is no agent "${name}" for its team. There is ${[...agents.keys()].join(", ")}`);
+    return member;
+  });
+  const below = new Set<string>();
+  for (let level = agent.team; level.length;) {
+    if (level.includes(agent.name)) throw wrong("its team leads back to itself");
+    level = level.flatMap((name) => (below.has(name) ? [] : (below.add(name), agents.get(name)?.team ?? [])));
+  }
+  agent.tools = [...agent.tools, "ask_agent"];
+  agent.has.ask_agent = askAgent(team);
 }
 
 async function readAgent(dir: string, name: string, models: string[]): Promise<Agent> {

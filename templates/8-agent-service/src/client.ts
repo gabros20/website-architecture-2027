@@ -86,7 +86,7 @@ export function connect(address: string, key: string, { person, patience = 60, s
     start: (agent: string, text: string, { id = crypto.randomUUID(), ...more }: Start = {}) =>
       call<Task>("POST", "/v1/tasks", { id, agent, text, ...more }),
     task: (id: string) => call<Task>("GET", at(id)),
-    tasks: async (which: { state?: Status; group?: string; before?: string } = {}) =>
+    tasks: async (which: { state?: Status; group?: string; parent?: string; before?: string } = {}) =>
       (await call<{ tasks: Task[] }>("GET", `/v1/tasks?${new URLSearchParams(which)}`)).tasks,
     tell: (id: string, text: string, message = crypto.randomUUID() as string) =>
       call<Task>("POST", at(id, "/messages"), { id: message, text }),

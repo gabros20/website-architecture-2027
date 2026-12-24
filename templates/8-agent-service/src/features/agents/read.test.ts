@@ -38,6 +38,19 @@ test("a tool in its folder and one that all may have", async () => {
   expect(Object.keys((await read(files)).get("a")!.has)).toEqual(["act", "open_page"]);
 });
 
+test("an agent with a team can ask exactly those in it", async () => {
+  const agents = await read({
+    "a/agent.md": agent("about: A"),
+    "b/agent.md": agent("about: B\nteam: [a]"),
+    "c/agent.md": agent("about: C\nteam: [a, b]"),
+  });
+  expect(agents.get("a")!.has).toEqual({});
+  const { ask_agent } = agents.get("b")!.has;
+  expect(ask_agent!.about).toContain("a: A");
+  expect(ask_agent!.input.safeParse({ to: "a", task: "Go" }).success).toBe(true);
+  expect(ask_agent!.input.safeParse({ to: "c", task: "Go" }).success).toBe(false);
+});
+
 test("every change in a folder gives another version, and nothing else does", async () => {
   const files = { "a/agent.md": agent("about: A\ntools: [act]"), "a/tools/act.ts": good };
   const version = async (more: Record<string, string>) => (await read({ ...files, ...more })).get("a")!.version;
@@ -59,6 +72,16 @@ test("a mistake names the file and the reason", async () => {
     [{ "a/agent.md": agent("about: A\ntools: [constructor]") }, 'no tool "constructor"'],
     [{ "a/agent.md": agent("about: A"), "a/tools/act.ts": good }, "doesn't name it"],
     [{ "a/agent.md": agent("about: A\ntools: [act]"), "a/tools/act.ts": "export const x = 1;" }, "export default tool"],
+    [{ "a/agent.md": agent("about: A\nteam: [b]") }, 'no agent "b" for its team'],
+    [{ "a/agent.md": agent("about: A\nteam: [a]") }, "leads back to itself"],
+    [
+      {
+        "a/agent.md": agent("about: A\nteam: [b]"),
+        "b/agent.md": agent("about: B\nteam: [c]"),
+        "c/agent.md": agent("about: C\nteam: [a]"),
+      },
+      "leads back to itself",
+    ],
     [{ "a/notes.md": "Notes" }, "this file is missing"],
     [{ "Big One/agent.md": agent("about: A") }, "small letters"],
     [{ "README.md": "Notes" }, "there is no agent"],

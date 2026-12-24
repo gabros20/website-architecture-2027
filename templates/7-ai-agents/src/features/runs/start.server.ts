@@ -15,7 +15,7 @@ import { advanceAll, advanceFor, limitOf, planOf } from "../team/plans.server.ts
 import { helperIn, toolsOfHelper } from "../team/store.server.ts";
 import { limitsOf } from "../usage/limits.ts";
 import { begin } from "./begin.server.ts";
-import { toDo, type Run } from "./store.server.ts";
+import { expire, toDo, type Run } from "./store.server.ts";
 import { endings, toolsOf } from "./tools.server.ts";
 import { sendTraces } from "./trace.server.ts";
 import { work } from "./work.server.ts";
@@ -111,6 +111,7 @@ export async function answerClock(request: Request, db: () => Promise<Db>, secre
   if (!secret || !timingSafeEqual(hash(given), hash(`Bearer ${secret}`))) return new Response(null, { status: 401 });
   const open = await db();
   for (const paused of await startDue(open)) await tellPaused(open, paused);
+  await expire(open);
   await advanceAll(open);
   const working = await pickUp(open);
   const watched = z.uuid().safeParse(new URL(request.url).searchParams.get("watch"));

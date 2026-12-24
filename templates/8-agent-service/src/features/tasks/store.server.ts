@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, gte, isNull, lt, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, sql, type SQL } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
@@ -13,7 +13,8 @@ import { decide, readOperations, say, stop as stopRun } from "../runs/store.serv
 import { DOLLAR } from "../usage/cost.ts";
 import { windows } from "../usage/tables.server.ts";
 import type { Event, Question, Task } from "./task.ts";
-import { groups, messages, tasks } from "./tables.server.ts";
+import { helpersOf, stopHelpers } from "../team/store.server.ts";
+import { groups, isLast, messages, tasks } from "./tables.server.ts";
 
 export interface Wanted {
   id: string;
@@ -55,8 +56,6 @@ export async function begin(db: Db, who: { name: string; owner: string }, wanted
   });
 }
 
-const isLast = sql`${runs.seq} = (select max(r.seq) from ${runs} r where r.thread_id = ${tasks.id})`;
-
 /** Tasks with their newest answer. */
 const rows = (db: Db, where: SQL | undefined) =>
   db
@@ -80,6 +79,7 @@ const view = ({ task, title, updatedAt, run, used }: Row, questions: Question[] 
   agent: task.agent,
   version: task.version,
   group: task.group,
+  parent: task.parent,
   title,
   state: run.status,
   questions,
@@ -88,24 +88,42 @@ const view = ({ task, title, updatedAt, run, used }: Row, questions: Question[] 
   updatedAt: updatedAt.toISOString(),
 });
 
-async function questionsOf(db: Db, ids: string[]) {
-  const open = ids.length ? (await readOperations(db, ids)).filter((op) => op.status === "asked") : [];
-  return (runId: string) =>
-    open.flatMap((op): Question[] => {
-      const part = askPart(op);
-      if (op.runId !== runId || part.type !== "ask") return [];
-      return [{ call: op.callId, tool: op.tool, fields: part.fields, until: op.expiresAt.toISOString() }];
-    });
+type Asking = { id: string; task: string };
+
+async function questionsOf(db: Db, asking: Asking[]): Promise<Question[]> {
+  if (!asking.length) return [];
+  const all = await readOperations(
+    db,
+    asking.map((run) => run.id),
+  );
+  return all.flatMap((op): Question[] => {
+    const part = askPart(op);
+    if (op.status !== "asked" || part.type !== "ask") return [];
+    const { task } = asking.find((run) => run.id === op.runId)!;
+    return [{ task, call: op.callId, tool: op.tool, fields: part.fields, until: op.expiresAt.toISOString() }];
+  });
+}
+
+/** Those of a task, and of everybody who works for it: whoever looks at the task has to see them. */
+async function questionsUnder(db: Db, id: string) {
+  const all = [id, ...(await helpersOf(db, id))];
+  const asking = await db
+    .select({ id: runs.id, task: runs.threadId })
+    .from(runs)
+    .where(and(inArray(runs.threadId, all), eq(runs.status, "waiting")));
+  return questionsOf(db, asking);
 }
 
 export interface Which {
   state?: Status | undefined;
   group?: string | undefined;
+  /** Only the helpers of this one. */
+  parent?: string | undefined;
   before?: string | undefined;
 }
 
 /** The newest hundred. `before` is the last id of the page before. */
-export async function listTasks(db: Db, owner: string, { state, group, before }: Which = {}): Promise<Task[]> {
+export async function listTasks(db: Db, owner: string, { state, group, parent, before }: Which = {}): Promise<Task[]> {
   const older =
     before &&
     sql`(${tasks.createdAt}, ${tasks.id}) < (select t.created_at, t.id from ${tasks} t where t.id = ${before} and t.owner = ${owner})`;
@@ -115,14 +133,23 @@ export async function listTasks(db: Db, owner: string, { state, group, before }:
       eq(tasks.owner, owner),
       state && eq(runs.status, state),
       group === undefined ? undefined : eq(tasks.group, group),
+      parent === undefined ? undefined : eq(tasks.parent, parent),
       older || undefined,
     ),
   )
     .orderBy(desc(tasks.createdAt), desc(tasks.id))
     .limit(100);
-  const waiting = found.filter((row) => row.run.status === "waiting").map((row) => row.run.id);
-  const questions = await questionsOf(db, waiting);
-  return found.map((row) => view(row, questions(row.run.id)));
+  const waiting = found.filter((row) => row.run.status === "waiting");
+  const questions = await questionsOf(
+    db,
+    waiting.map((row) => ({ id: row.run.id, task: row.task.id })),
+  );
+  return found.map((row) =>
+    view(
+      row,
+      questions.filter((question) => question.task === row.task.id),
+    ),
+  );
 }
 
 async function find(db: Db, owner: string, id: string): Promise<Row> {
@@ -134,8 +161,9 @@ async function find(db: Db, owner: string, id: string): Promise<Row> {
 export async function readTask(db: Db, owner: string, id: string): Promise<Task> {
   const row = await find(db, owner, id);
   const { run } = row;
-  const task = view(row, run.status === "waiting" ? (await questionsOf(db, [run.id]))(run.id) : []);
-  if (run.status === "working" || run.status === "away") return task;
+  const { status } = run;
+  const task = view(row, status === "waiting" || status === "away" ? await questionsUnder(db, id) : []);
+  if (status === "working" || status === "away") return task;
   return { ...task, result: lastWords(await readEntries(db, id, run.seq)) };
 }
 
@@ -158,6 +186,8 @@ export async function tell(db: Db, owner: string, id: string, message: { id: str
     // Instructions and model stay those of the task: `ask` only takes them for a new conversation.
     const more = { ...message, threadId: id, model: "", instructions: "", zone: "UTC" };
     if (typeof (await ask(tx, owner, more)) === "string") throw new Expected("busy");
+    // Whoever writes something else instead of a yes has given up what the task was at.
+    if (run.status === "waiting") await stopHelpers(tx, owner, id);
   });
 }
 
@@ -175,12 +205,19 @@ export async function answer(db: Db, owner: string, id: string, { call, yes }: {
 
 export async function stop(db: Db, owner: string, id: string) {
   await stopRun(db, owner, (await find(db, owner, id)).run.id);
+  await stopHelpers(db, owner, id);
 }
 
+/** With its helpers. What they cost stays in the books of the day and of the caller. */
 export async function remove(db: Db, owner: string, id: string) {
-  // Its money stays in the books of the day. Only the line of this task goes.
+  const all = [id, ...(await helpersOf(db, id))];
   if (!(await deleteThread(db, owner, id))) throw new Expected("missing");
-  await db.delete(windows).where(eq(windows.key, `task:${id}`));
+  await db.delete(windows).where(
+    inArray(
+      windows.key,
+      all.map((one) => `task:${one}`),
+    ),
+  );
 }
 
 /** What a server needs to work on an answer. */
@@ -193,7 +230,14 @@ export async function moneyOf(db: Db, id: string) {
     .leftJoin(groups, and(eq(groups.owner, tasks.owner), eq(groups.name, tasks.group)))
     .where(eq(tasks.id, id));
   const { task, group, caller } = row!;
-  return { task, caller, group: task.group === null ? null : { name: task.group, most: group! } };
+  // What a helper spends is spent by everybody above it too.
+  const above: { id: string; most: number }[] = [];
+  for (let up = task.parent; up;) {
+    const [next] = await db.select().from(tasks).where(eq(tasks.id, up));
+    above.push({ id: next!.id, most: next!.most });
+    up = next!.parent;
+  }
+  return { task, above, caller, group: task.group === null ? null : { name: task.group, most: group! } };
 }
 
 /** Room for all pieces of one answer. The number of an event goes on from one answer of a task to the next. */

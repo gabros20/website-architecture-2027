@@ -11,13 +11,16 @@ interface Money {
   id: string;
   owner: string;
   most: number;
+  /** The tasks that this one works for. */
+  above: { id: string; most: number }[];
   group: { name: string; most: number } | null;
   caller: { name: string; dollars: number };
 }
 
 /** What one task counts against. All of them have to have room before a model is called. */
-export const limitsOfTask = ({ id, owner, most, group, caller }: Money): Limit[] => [
+export const limitsOfTask = ({ id, owner, most, above, group, caller }: Money): Limit[] => [
   { key: `task:${id}`, most },
+  ...above.map((task) => ({ key: `task:${task.id}`, most: task.most })),
   ...(group ? [{ key: groupKey(owner, group.name), most: group.most }] : []),
   { key: `day:${caller.name}`, most: caller.dollars * DOLLAR, hours: 24, shared: true },
   ...limitsOf(),

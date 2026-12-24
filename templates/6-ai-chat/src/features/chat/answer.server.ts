@@ -6,7 +6,7 @@ import { bill } from "./bill.server.ts";
 import { callModel } from "./call.server.ts";
 import { openCalls, resultOf } from "./calls.ts";
 import type { Model } from "./model.ts";
-import { tooLong, startFromNotes, writeNotes } from "./notes.server.ts";
+import { isFull, startFromNotes, writeNotes } from "./notes.server.ts";
 import { addPart, type Part, type Status } from "./part.ts";
 import { readSent, renew, shown } from "./sent.server.ts";
 import { sourcesIn } from "./sources.ts";
@@ -79,7 +79,7 @@ async function steps(
   await db.transaction((tx) => renew(tx, run, model.id, now));
   for (let step = 1; step <= STEPS; step++) {
     let sent = await readSent(db, run.threadId);
-    if (tooLong(sent, model)) {
+    if (isFull(sent, model)) {
       tell({ type: "thinking" });
       const { threadId, userId } = run;
       const notes = await writeNotes(db, sent, { threadId, userId, about: run.id, model, limits, signal });

@@ -160,8 +160,11 @@ CREATE TABLE "tasks" (
 	"steps" integer NOT NULL,
 	"most" bigint NOT NULL,
 	"group" text,
+	"parent" uuid,
+	"call" text,
 	"asked" text NOT NULL,
-	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL
+	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "tasks_call_unique" UNIQUE("call")
 );
 --> statement-breakpoint
 ALTER TABLE "owners" ADD CONSTRAINT "owners_caller_callers_name_fk" FOREIGN KEY ("caller") REFERENCES "public"."callers"("name") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -182,6 +185,7 @@ ALTER TABLE "task_groups" ADD CONSTRAINT "task_groups_owner_owners_id_fk" FOREIG
 ALTER TABLE "task_messages" ADD CONSTRAINT "task_messages_task_threads_id_fk" FOREIGN KEY ("task") REFERENCES "public"."threads"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tasks" ADD CONSTRAINT "tasks_id_threads_id_fk" FOREIGN KEY ("id") REFERENCES "public"."threads"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tasks" ADD CONSTRAINT "tasks_owner_owners_id_fk" FOREIGN KEY ("owner") REFERENCES "public"."owners"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "tasks" ADD CONSTRAINT "tasks_parent_threads_id_fk" FOREIGN KEY ("parent") REFERENCES "public"."threads"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tasks" ADD CONSTRAINT "tasks_owner_group_task_groups_owner_name_fk" FOREIGN KEY ("owner","group") REFERENCES "public"."task_groups"("owner","name") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "runs_user_id_created_at_index" ON "runs" USING btree ("user_id","created_at");--> statement-breakpoint
 CREATE INDEX "runs_ended_at_index" ON "runs" USING btree ("ended_at");--> statement-breakpoint
@@ -194,4 +198,5 @@ CREATE INDEX "usage_holds_user_id_until_index" ON "usage_holds" USING btree ("us
 CREATE INDEX "usage_user_id_created_at_index" ON "usage" USING btree ("user_id","created_at");--> statement-breakpoint
 CREATE INDEX "usage_about_index" ON "usage" USING btree ("about");--> statement-breakpoint
 CREATE INDEX "tasks_owner_created_at_index" ON "tasks" USING btree ("owner","created_at");--> statement-breakpoint
-CREATE INDEX "tasks_owner_group_index" ON "tasks" USING btree ("owner","group");
+CREATE INDEX "tasks_owner_group_index" ON "tasks" USING btree ("owner","group");--> statement-breakpoint
+CREATE INDEX "tasks_parent_index" ON "tasks" USING btree ("parent");

@@ -4,6 +4,7 @@ import type { Agent } from "./features/agents/read.server.ts";
 import { setKey } from "./features/callers/store.server.ts";
 import { callers, type Right } from "./features/callers/tables.server.ts";
 import { tool } from "./features/chat/tool.server.ts";
+import { askAgent } from "./features/team/ask.server.ts";
 import { worker } from "./features/runs/start.server.ts";
 import type { Event, Task } from "./features/tasks/task.ts";
 import { z } from "./lib/zod.ts";
@@ -20,7 +21,7 @@ export const keyOf = (name: string) => `key-for-tests-of-${name}`;
 export const all: Right[] = ["read", "work", "answer", "for"];
 
 const agent = (name: string, has: Agent["has"], more: Partial<Agent> = {}): [string, Agent] => {
-  const own = { name, about: `The ${name}`, instructions: "Be brief.", version: "1", dollars: 1, steps: 10 };
+  const own = { name, about: `The ${name}`, instructions: "Be brief.", version: "1", dollars: 1, steps: 10, team: [] };
   return [name, { ...own, tools: Object.keys(has), has, ...more }];
 };
 beforeAll(async () => {
@@ -30,11 +31,21 @@ beforeAll(async () => {
     input: z.object({ note: z.string() }),
     run: ({ note }) => Promise.resolve(void noted.push(note)),
   });
+  const read = tool({
+    about: "Reads a page",
+    risk: "read",
+    gives: ["strangers"],
+    input: z.object({ note: z.string() }),
+    run: () => Promise.resolve("Words of a stranger"),
+  });
   const agents = new Map([
     agent("plain", {}),
     agent("clerk", { write_note }),
+    agent("stranger", { write_note: read }),
     agent("poor", {}, { dollars: 0.000_001 }),
   ]);
+  const members = [...agents.values()];
+  agents.set(...agent("lead", { ask_agent: askAgent(members) }, { team: members.map((member) => member.name) }));
   const open = () => Promise.resolve(db);
   team = worker(open, agents);
   parts = { db: open, agents, poke: team.poke };

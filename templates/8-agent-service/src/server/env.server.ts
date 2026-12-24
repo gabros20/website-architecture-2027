@@ -22,6 +22,9 @@ const Env = z.object({
   MODEL_WINDOW: z.optional(z.coerce.number().check(z.gte(4_000))),
   /** A model at MODEL_URL that sees pictures. */
   PICTURE_NAME: z.optional(z.string()),
+  /** Lets agents search the web: a key of Brave, or the address of your own SearXNG. */
+  SEARCH_KEY: z.optional(z.string()),
+  SEARCH_URL: z.optional(z.url()),
   /** Hosts in your own network that tools may open. */
   INSIDE_HOSTS: z.optional(z.string()),
   DATABASE_CONNECTIONS: z.optional(whole),

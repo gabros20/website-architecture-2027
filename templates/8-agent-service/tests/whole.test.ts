@@ -101,6 +101,11 @@ test("the terminal: the result on stdout, the rest on stderr, and a question end
   const id = /agent no ([\w-]+)/.exec(note.err)![1]!;
   expect((await agent(["list", "waiting"])).out).toContain(id);
   expect(await agent(["no", id])).toMatchObject({ code: 0, out: expect.stringContaining("said no") as string });
+  // A helper asks, and whoever listens to the task above hears it.
+  const lead = await agent(["ask", "lead", "Ask clerk: note: buy paper"]);
+  expect(lead).toMatchObject({ code: 3, err: expect.stringContaining("note: buy paper") as string });
+  const above = /agent yes ([\w-]+)/.exec(lead.err)![1]!;
+  expect(await agent(["no", above])).toMatchObject({ code: 0, out: expect.stringContaining("said no") as string });
   expect((await agent(["agents"])).out).toContain("researcher");
   expect((await agent(["dance", "now"])).code).toBe(2);
   expect((await agent(["ask", "nobody", "Hi"])).code).toBe(1);
@@ -114,6 +119,31 @@ const tries = async (more: Record<string, string>) => {
   });
   return { err: await new Response(run.stderr).text(), code: await run.exited };
 };
+test("a swarm is killed, its server too, and started again it has done everything once", async () => {
+  const tasks = Array.from({ length: 12 }, (_, i) => `Slowly number ${i}`);
+  const swarm = () =>
+    Bun.spawn([process.execPath, "teams/swarm.ts", "researcher", "--at-once", "6"], {
+      env,
+      stdin: new Blob([tasks.join("\n")]),
+      stdout: "pipe",
+      stderr: "ignore",
+    });
+  const before = (await client.tasks()).length;
+  const first = swarm();
+  await Bun.sleep(900);
+  first.kill(9);
+  server!.kill(9);
+  await server!.exited;
+  start();
+  const second = swarm();
+  const lines = (await new Response(second.stdout).text()).trim().split("\n");
+  expect(await second.exited).toBe(0);
+  const results = lines.map((line) => JSON.parse(line) as { task: string; ok: boolean });
+  expect(results.map((r) => r.task).toSorted()).toEqual(tasks.toSorted());
+  expect(results.every((r) => r.ok)).toBe(true);
+  expect((await client.tasks()).length - before).toBe(12);
+}, 30_000);
+
 test("in production it doesn't start without its settings, or with a new tool that no build has seen", async () => {
   const good = { DATABASE_URL: "pglite:memory", API_KEY: key };
   const settings = await tries({ DATABASE_URL: "pglite:memory" });

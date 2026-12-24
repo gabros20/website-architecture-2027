@@ -5,6 +5,8 @@ export type { Part, Status };
 
 /** Somebody has to say yes to exactly this call. */
 export interface Question {
+  /** Where to answer: this task, or one that works for it. */
+  task: string;
   call: string;
   tool: string;
   fields: [name: string, value: string][];
@@ -18,6 +20,8 @@ export interface Task {
   /** Which state of the agent's folder it began with. */
   version: string;
   group: string | null;
+  /** The task that this one works for. */
+  parent: string | null;
   title: string;
   state: Status;
   questions: Question[];

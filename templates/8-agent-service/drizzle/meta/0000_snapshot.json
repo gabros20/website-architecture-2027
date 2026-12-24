@@ -1,5 +1,5 @@
 {
-  "id": "e9865769-90be-46f7-8177-7af2333a3209",
+  "id": "f511a433-c024-48db-b637-5e7f28f0d381",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1345,6 +1345,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "parent": {
+          "name": "parent",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "call": {
+          "name": "call",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "asked": {
           "name": "asked",
           "type": "text",
@@ -1401,6 +1413,21 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "tasks_parent_index": {
+          "name": "tasks_parent_index",
+          "columns": [
+            {
+              "expression": "parent",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -1430,6 +1457,19 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
+        "tasks_parent_threads_id_fk": {
+          "name": "tasks_parent_threads_id_fk",
+          "tableFrom": "tasks",
+          "tableTo": "threads",
+          "columnsFrom": [
+            "parent"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
         "tasks_owner_group_task_groups_owner_name_fk": {
           "name": "tasks_owner_group_task_groups_owner_name_fk",
           "tableFrom": "tasks",
@@ -1447,7 +1487,15 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "tasks_call_unique": {
+          "name": "tasks_call_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "call"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

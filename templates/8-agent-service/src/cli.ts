@@ -1,5 +1,5 @@
 // The terminal as a client. The result goes to stdout and everything else to stderr, so it fits into a pipe.
-import { connect, Ended, isOver, Refusal, type Part, type Task } from "./client.ts";
+import { connect, Ended, Refusal, type Part, type Task } from "./client.ts";
 
 const HELP = `agent ask <agent> [words]    starts a task and waits. Without words it reads stdin
 agent watch <id>             listens to a task
@@ -17,7 +17,8 @@ const say = (line: string) => process.stderr.write(line);
 const [command, first, ...others] = process.argv.slice(2);
 const words = others.join(" ");
 const { AGENT_URL = "http://localhost:4409", AGENT_KEY = "development-only-key-not-for-production" } = process.env;
-const client = connect(AGENT_URL, AGENT_KEY, { patience: 10 });
+const gone = new AbortController();
+const client = connect(AGENT_URL, AGENT_KEY, { patience: 10, signal: gone.signal });
 
 function show(part: Part) {
   if (part.type === "text") say(part.text);
@@ -32,17 +33,28 @@ const questions = ({ id, questions: open }: Task) =>
     .map(({ tool, fields }) => `\n${tool}\n${fields.map(([name, value]) => `  ${name}: ${value}`).join("\n")}`)
     .join("") + `\n\nagent yes ${id}   or   agent no ${id}\n`;
 
-/** Listens until the task is over, or somebody has to decide: nobody can do that here while the program waits. */
+/** Shows what happens until the task is over, or somebody has to decide: nobody can do that here while the program waits.
+ * A helper can ask as well, and the stream of the task above says nothing about that. So it looks there now and then. */
 async function listen(id: string) {
-  for await (const { parts } of client.events(id)) {
-    parts.forEach(show);
-    if (parts.at(-1)?.type !== "end") continue;
-    const task = await client.task(id);
-    if (task.state === "waiting") {
-      say(questions(task));
-      return 3;
+  const events = client.events(id);
+  const listenOn = () => {
+    const next = events.next();
+    // It breaks off when this has its answer already.
+    next.catch(() => {});
+    return next;
+  };
+  for (let next = listenOn(); ;) {
+    const event = await Promise.race([next, Bun.sleep(2_000)]);
+    if (event?.done) break;
+    if (event) {
+      next = listenOn();
+      event.value.parts.forEach(show);
+      if (event.value.parts.at(-1)?.type !== "end") continue;
     }
-    if (isOver(task.state)) break;
+    const task = await client.task(id);
+    if (!task.questions.length) continue;
+    say(questions(task));
+    return 3;
   }
   const task = await client.task(id);
   if (task.state !== "done") throw new Ended(task);
@@ -59,7 +71,7 @@ async function decide(id: string, yes: boolean) {
     say("It asks nothing right now\n");
     return 1;
   }
-  for (const { call } of open) await client.answer(id, call, yes);
+  for (const { task, call } of open) await client.answer(task, call, yes);
   return listen(id);
 }
 
@@ -101,4 +113,7 @@ try {
   if (error instanceof Refusal || error instanceof Ended) say(`\n${error.message}\n`);
   else say(`\nThe service at ${AGENT_URL} doesn't answer: ${error instanceof Error ? error.message : ""}\n`);
   process.exitCode = 1;
+} finally {
+  // An open stream would keep the program alive.
+  gone.abort();
 }

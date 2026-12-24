@@ -14,7 +14,7 @@ import { ask, readEntries, readPieces, readTurns } from "../chat/store.server.ts
 import { runs, threads } from "../chat/tables.server.ts";
 import { tool, type Tool } from "../chat/tool.server.ts";
 import type { Traits } from "./policy.ts";
-import { claim, decide, readOperations, say, savePiece, stop, toDo } from "./store.server.ts";
+import { claim, decide, expire, readOperations, say, savePiece, stop, toDo } from "./store.server.ts";
 import { operations, rules } from "./tables.server.ts";
 import { work } from "./work.server.ts";
 
@@ -552,4 +552,17 @@ test("an answer that reads more than fits goes on from notes", async () => {
   // The conversation is still whole.
   expect(await roles(thread)).toHaveLength(8);
   expect(await db.select().from(usage)).toHaveLength(5);
+});
+
+test("a question that nobody answers in time is a no, and the work goes on without anybody", async () => {
+  const { act, m, run, status } = await wait({ risk: "confirm" });
+  expect(status).toBe("waiting");
+  await expire(db);
+  expect(await toDo(db)).toEqual([]);
+  await db.update(operations).set({ expiresAt: sql`now() - interval '1 second'` });
+  await expire(db);
+  expect(await toDo(db)).toEqual([run.id]);
+  expect((await go(run.id, m, act)).status).toBe("done");
+  expect(act.ran).toHaveLength(0);
+  expect(JSON.stringify(seen.at(-1)!.prompt)).toContain("Nobody answered in time");
 });

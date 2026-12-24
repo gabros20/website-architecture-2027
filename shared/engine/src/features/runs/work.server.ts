@@ -5,7 +5,7 @@ import { bill } from "../chat/bill.server.ts";
 import { openCalls } from "../chat/calls.ts";
 import { callModel } from "../chat/call.server.ts";
 import type { Model } from "../chat/model.ts";
-import { tooLong, startFromNotes, writeNotes } from "../chat/notes.server.ts";
+import { isFull, startFromNotes, writeNotes } from "../chat/notes.server.ts";
 import { addPart, type Part, type Status } from "../chat/part.ts";
 import { readSent, renew, shown } from "../chat/sent.server.ts";
 import { readEntries } from "../chat/store.server.ts";
@@ -201,7 +201,7 @@ async function steps(
       continue;
     }
 
-    if (tooLong(sent, model)) {
+    if (isFull(sent, model)) {
       tell({ type: "thinking" });
       const { threadId, userId } = run;
       const notes = await writeNotes(db, sent, { threadId, userId, about: run.id, model, limits, signal });
