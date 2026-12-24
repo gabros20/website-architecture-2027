@@ -23,6 +23,7 @@ const state = async (key: string) => {
   const [row] = await db.select().from(windows).where(eq(windows.key, key));
   return row && [row.used, row.held];
 };
+const pay = (id: string, cost: number) => db.transaction((tx) => settle(tx, id, cost));
 const taken = async (amount: number, limits: Limit[] = both) => {
   const got = await hold(db, "ada", limits, amount);
   if (!got.ok) throw new Error("full");
@@ -37,24 +38,24 @@ const later = (key: string) =>
 test("the real cost takes the place of what was put aside, once", async () => {
   const id = await taken(60);
   expect(await state(day.key)).toEqual([0, 60]);
-  await settle(db, id, 25);
-  await settle(db, id, 25);
+  await pay(id, 25);
+  await pay(id, 25);
   expect(await state(day.key)).toEqual([25, 0]);
   expect(await state(week.key)).toEqual([25, 0]);
 });
 
 test("a full limit stops the call and names the time, and nothing is put aside anywhere", async () => {
-  await settle(db, await taken(90), 90);
+  await pay(await taken(90), 90);
   const no = await hold(db, "ada", both, 20);
   expect(no).toEqual({ ok: false, until: expect.any(Date) as Date });
   expect(await state(week.key)).toEqual([90, 0]);
 });
 
 test("the short window starts again, the week goes on", async () => {
-  await settle(db, await taken(90), 90);
+  await pay(await taken(90), 90);
   await later(day.key);
   expect((await left(db, both)).map((l) => l.left)).toEqual([1, 0.4]);
-  await settle(db, await taken(50), 50);
+  await pay(await taken(50), 50);
   expect(await state(day.key)).toEqual([50, 0]);
   expect(await state(week.key)).toEqual([140, 0]);
 });
@@ -63,7 +64,7 @@ test("a call that comes back after its window ended does not touch the new one",
   const old = await taken(60);
   await later(day.key);
   await taken(10);
-  await settle(db, old, 55);
+  await pay(old, 55);
   expect(await state(day.key)).toEqual([0, 10]);
   expect(await state(week.key)).toEqual([55, 10]);
 });
@@ -73,13 +74,13 @@ test("a call that never comes back counts as spent, and is corrected when it doe
   await db.update(holds).set({ until: sql`now() - interval '1 second'` });
   expect((await hold(db, "ada", both, 50)).ok).toBe(false);
   expect(await state(day.key)).toEqual([60, 0]);
-  await settle(db, id, 20);
+  await pay(id, 20);
   expect(await state(day.key)).toEqual([20, 0]);
 });
 
 test("a limit without hours never starts again", async () => {
   const answer = { key: "answer:1", most: 30 };
-  await settle(db, await taken(30, [answer]), 30);
+  await pay(await taken(30, [answer]), 30);
   expect(await hold(db, "ada", [answer], 1)).toEqual({ ok: false, until: null });
 });
 

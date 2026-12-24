@@ -25,8 +25,8 @@ const steps = [
 ] as const;
 
 // The repository checks these figures against bench/agent-steps/results.json, so they stay here.
-const extra = { ours: 17, loop: 0.1 };
-const queries = 63;
+const extra = { ours: 15, loop: 0.1 };
+const queries = 42;
 const measured = new Date("2026-12-24T12:00Z");
 
 const parts = [

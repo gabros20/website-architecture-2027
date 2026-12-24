@@ -293,7 +293,7 @@ Read and compared on 24 December 2026.
 - Building it found a mistake of ours: a run that was stopped while it waited still told new listeners that it waits. The engine corrects its last piece now (tested).
 - The A2A library sends the text of every error to the other side, also of one from the database. Only its own errors get through here (tested).
 - Bun closes a connection that is quiet for ten seconds, so a stream needs a sign of life more often than that (tested).
-- One saved step costs 17 ms on a Postgres next door, and 63 short queries (measured, `bench/agent-steps`). With a database 1 ms away it is about 80 ms. A model call takes seconds.
+- One saved step costs 15 ms on a Postgres next door, and 42 short queries (measured, `bench/agent-steps`; it was 17 ms and 63 in the first release). With a database 1 ms away it is about 57 ms. A model call takes seconds.
 - The loop of the AI SDK, with its own way to ask a person, runs an approved tool twice when the server dies inside it and the person tries again. Ours runs it once and says that it can't be sure (recorded by a test, `features/demo/recording.test.ts`).
 - An answer goes on after its visitor has left, on Vercel too: our build hands the work to `waitUntil` (tested with a stand-in for Vercel).
 

@@ -6,11 +6,11 @@
   "ai": "7.1.16",
   "steps": 10,
   "rounds": 60,
-  "queriesPerStep": 63,
+  "queriesPerStep": 42,
   "msPerStep": {
     "ours": {
-      "median": 17.1,
-      "p95": 19.3
+      "median": 14.8,
+      "p95": 16.5
     },
     "loop": {
       "median": 0.1,

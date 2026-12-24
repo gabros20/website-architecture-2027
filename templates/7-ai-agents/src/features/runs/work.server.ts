@@ -1,3 +1,4 @@
+import type { ToolCallPart } from "ai";
 import { eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { bill } from "../chat/bill.server.ts";
@@ -18,6 +19,7 @@ import {
   claim,
   finish,
   give,
+  hasWords,
   isMine,
   Lost,
   mine,
@@ -159,6 +161,16 @@ async function steps(
     return said.length ? undefined : { status, ...(until && { until }) };
   };
 
+  /** What the run waits for after these calls. Undefined when it goes on, also to its end because somebody pressed stop. */
+  const runTools = async (calls: ToolCallPart[]) => {
+    try {
+      return await operate({ db, run, tools, tell, save, signal }, calls);
+    } catch (error) {
+      if (signal.reason instanceof Stopped) return undefined;
+      throw error;
+    }
+  };
+
   for (let step = run.steps + 1; ;) {
     if (signal.reason instanceof Stopped) return (await end("stopped"))!;
     signal.throwIfAborted();
@@ -171,18 +183,14 @@ async function steps(
     const sent = await readSent(db, run.threadId);
     const { request, size } = sent;
     const open = openCalls(request.messages);
+    // Another server has asked for them, or this one before somebody decided.
     if (open.length) {
-      try {
-        const waits = await operate({ db, run, tools, tell, save, signal }, open);
-        if (waits) return { status: waits };
-      } catch (error) {
-        if (signal.reason instanceof Stopped) continue;
-        throw error;
-      }
+      const waits = await runTools(open);
+      if (waits) return { status: waits };
       continue;
     }
     // Words join between two steps, never between a call of a tool and its result: no provider takes that.
-    const words = await mine(db, run, (tx) => takeWords(tx, run));
+    const words = (await hasWords(db, run)) ? await mine(db, run, (tx) => takeWords(tx, run)) : [];
     for (const text of words) tell({ type: "said", text });
     if (words.length) continue;
     // The answer is there. A server that stopped right here had only the end left to write.
@@ -223,9 +231,9 @@ async function steps(
     }
     // Half an answer looks like a whole one, so the end is written here.
     if (call.error && signal.reason instanceof Stopped) return (await end("stopped"))!;
-    if (!call.error && !openCalls(call.messages).length) {
-      const over = await end("done");
-      if (over) return over;
-    }
+    if (call.error || signal.aborted || late()) continue;
+    const asked = openCalls(call.messages);
+    const over = asked.length ? await runTools(asked) : await end("done");
+    if (over) return typeof over === "string" ? { status: over } : over;
   }
 }

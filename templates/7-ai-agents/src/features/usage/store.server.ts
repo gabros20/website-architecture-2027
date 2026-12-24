@@ -44,19 +44,30 @@ export function hold(db: Db, userId: string, limits: Limit[], amount: number, mi
     const keys = new Set([...names, ...lost.flatMap((l) => l.lines.map((line) => line.key))]);
     const rows = new Map((await lock(tx, [...keys])).map((row) => [row.key, row]));
 
+    // These start from new numbers. The others only grow, all in one statement.
+    const changed = new Set<string>();
     for (const { lines, amount: gone } of lost)
       for (const line of lines) {
         const row = rows.get(line.key);
-        if (row?.startedAt.toISOString() === line.startedAt)
-          Object.assign(row, { held: row.held - gone, used: row.used + gone });
+        if (row?.startedAt.toISOString() !== line.startedAt) continue;
+        Object.assign(row, { held: row.held - gone, used: row.used + gone });
+        changed.add(row.key);
       }
     for (const row of rows.values())
-      if (row.endsAt && row.endsAt <= now && names.includes(row.key))
+      if (row.endsAt && row.endsAt <= now && names.includes(row.key)) {
         Object.assign(row, { used: 0, held: 0, startedAt: now, endsAt: ends(limits, row.key, now) });
+        changed.add(row.key);
+      }
 
     const full = limits.filter((l) => rows.get(l.key)!.used + rows.get(l.key)!.held + amount > l.most);
     if (!full.length) for (const key of names) rows.get(key)!.held += amount;
-    for (const row of rows.values()) await tx.update(windows).set(row).where(eq(windows.key, row.key));
+    for (const key of changed) await tx.update(windows).set(rows.get(key)!).where(eq(windows.key, key));
+    const others = full.length ? [] : names.filter((key) => !changed.has(key));
+    if (others.length)
+      await tx
+        .update(windows)
+        .set({ held: sql`${windows.held} + ${amount}` })
+        .where(inArray(windows.key, others));
     if (lost.length)
       await tx
         .update(holds)
@@ -86,25 +97,20 @@ const ends = (limits: Limit[], key: string, from: Date) => {
   return hours ? new Date(from.getTime() + hours * 3_600_000) : null;
 };
 
-/** Puts the real cost in the place of the hold. Calling it twice does nothing the second time. */
-export function settle(db: Db, id: string, cost: number) {
-  return db.transaction(async (tx) => {
-    const [put] = await tx.delete(holds).where(eq(holds.id, id)).returning();
-    if (!put) return;
-    // Locked first and in order: updating straight away takes the locks in any order.
-    const rows = await lock(
-      tx,
-      put.lines.map((l) => l.key),
-    );
-    for (const row of rows) {
-      // A window that started again since then has forgotten this hold already.
-      if (row.startedAt.toISOString() !== put.lines.find((l) => l.key === row.key)!.startedAt) continue;
-      const change = put.spent
-        ? { used: sql`${windows.used} + ${cost - put.amount}` }
-        : { used: sql`${windows.used} + ${cost}`, held: sql`${windows.held} - ${put.amount}` };
-      await tx.update(windows).set(change).where(eq(windows.key, row.key));
-    }
-  });
+/** Puts the real cost in the place of the hold. Calling it twice does nothing the second time. Needs a transaction. */
+export async function settle(tx: Db, id: string, cost: number) {
+  const [put] = await tx.delete(holds).where(eq(holds.id, id)).returning();
+  if (!put) return;
+  const started = new Map(put.lines.map((line) => [line.key, line.startedAt]));
+  // Locked first and in order: updating straight away takes the locks in any order.
+  const rows = await lock(tx, [...started.keys()]);
+  // A window that started again since then has forgotten this hold already.
+  const same = rows.filter((row) => row.startedAt.toISOString() === started.get(row.key)).map((row) => row.key);
+  if (!same.length) return;
+  const change = put.spent
+    ? { used: sql`${windows.used} + ${cost - put.amount}` }
+    : { used: sql`${windows.used} + ${cost}`, held: sql`${windows.held} - ${put.amount}` };
+  await tx.update(windows).set(change).where(inArray(windows.key, same));
 }
 
 /** Writes one call into the ledger. */

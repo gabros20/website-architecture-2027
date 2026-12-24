@@ -51,7 +51,7 @@ race("holding and settling at once never lock each other, and the sum is exact",
   await many(40, async () => {
     for (let i = 0; i < 10; i++) {
       const got = await hold(db, "ada", i % 2 ? limits : limits.toReversed(), 5);
-      if (got.ok) await many(2, () => settle(db, got.id, 3));
+      if (got.ok) await many(2, () => db.transaction((tx) => settle(tx, got.id, 3)));
     }
   });
   for (const { key } of limits) expect(await read(key)).toMatchObject({ used: 1200, held: 0 });

@@ -88,7 +88,7 @@ test("a service that fails costs nothing, and its reason stays on the server", a
 test("somebody whose limit is used up can't speak either", async () => {
   const [first] = limitsOf("ada");
   const all = await hold(db, "ada", limitsOf("ada"), first!.most);
-  if (all.ok) await settle(db, all.id, first!.most);
+  if (all.ok) await db.transaction((tx) => settle(tx, all.id, first!.most));
   expect(await ask(says("Hello.", 1))).toEqual([429, { code: "limit" }]);
 });
 

@@ -638,6 +638,7 @@
       "engine/src/features/runs/tables.server.ts": "src/features/runs/tables.server.ts",
       "engine/src/features/runs/work.server.ts": "src/features/runs/work.server.ts",
       "engine/src/features/runs/work.test.ts": "src/features/runs/work.test.ts",
+      "engine/src/features/runs/weight.test.ts": "src/features/runs/weight.test.ts",
       "engine/src/features/artifacts/artifact.ts": "src/features/artifacts/artifact.ts",
       "engine/src/features/web/tools.server.ts": "src/features/web/tools.server.ts"
     },

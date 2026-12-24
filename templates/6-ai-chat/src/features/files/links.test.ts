@@ -87,7 +87,7 @@ test("an address inside our own network is refused, also when a page leads there
 test("nobody lets us fetch pages without an end", async () => {
   const [first] = limitsOf("ada");
   const all = await hold(db, "ada", limitsOf("ada"), first!.most);
-  if (all.ok) await settle(db, all.id, first!.most);
+  if (all.ok) await db.transaction((tx) => settle(tx, all.id, first!.most));
   await expect(save(here)).rejects.toThrow("limit");
   expect(reached).toBe(0);
 });

@@ -1,14 +1,23 @@
 import type { ToolCallPart } from "ai";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
-import { resultOf } from "../chat/calls.ts";
 import type { Part } from "../chat/part.ts";
-import { append, wordsOf } from "../chat/store.server.ts";
+import { wordsOf } from "../chat/store.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import { check, use, type Tool } from "../chat/tool.server.ts";
 import { askPart, resultPart } from "../chat/view.ts";
 import { mayRepeat, policy, seenAfter } from "./policy.ts";
-import { answersTo, expiry, mine, readOperations, rulesOf, seenBy, type Operation, type Run } from "./store.server.ts";
+import {
+  expiry,
+  mark,
+  mine,
+  readOperations,
+  rulesOf,
+  seenBy,
+  writeResults,
+  type Operation,
+  type Run,
+} from "./store.server.ts";
 import { operations } from "./tables.server.ts";
 
 const UNKNOWN =
@@ -39,11 +48,7 @@ export async function operate(work: Work, calls: ToolCallPart[]) {
   for (const op of ready.filter((o) => !reads(o))) await perform(work, op);
 
   await work.save();
-  const done = await answersTo(db, run, calls);
-  if (!Array.isArray(done)) return done;
-  const content = calls.map((call, i) => resultOf(call, done[i]!.status === "done", done[i]!.result ?? ""));
-  await mine(db, run, (tx) => append(tx, run.threadId, [{ role: "tool", content }]));
-  return undefined;
+  return writeResults(db, run, calls);
 }
 
 /** Writes down every call before anything happens, and what may happen with it. After a crash it finds them here. */
@@ -61,11 +66,13 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
     const fresh = calls.filter((call) => !known.some((op) => op.callId === call.toolCallId));
     if (fresh.length) {
       const checked = fresh.map((call) => ({ call, ...check(tools, call.toolName, call.input) }));
+      const before = await seenBy(tx, run.threadId);
       const seen = seenAfter(
-        await seenBy(tx, run.threadId),
+        before,
         checked.flatMap(({ tool }) => (tool ? [tool] : [])),
       );
-      await tx.update(threads).set(seen).where(eq(threads.id, run.threadId));
+      if (seen.strangers !== before.strangers || seen.private !== before.private)
+        await tx.update(threads).set(seen).where(eq(threads.id, run.threadId));
       const always = await rulesOf(tx, run.userId);
       const said = checked.some(({ tool }) => typeof tool?.sends === "function") ? await wordsOf(tx, run.threadId) : "";
       const start = Date.now();
@@ -104,23 +111,14 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
 
 /** Runs one call: first "it is running", then the tool, then what came out. */
 async function perform({ db, run, tools, tell, signal }: Work, op: Operation) {
-  const row = and(eq(operations.runId, run.id), eq(operations.callId, op.callId));
-  await mine(db, run, (tx) =>
-    tx.update(operations).set({ status: "running", lease: run.lease, startedAt: new Date() }).where(row),
-  );
+  await mark(db, run, op.callId, { status: "running", lease: run.lease, startedAt: new Date() });
   const asker = { db, userId: run.userId, threadId: run.threadId, key: `${run.id}:${op.callId}`, signal };
   const { ok, text, later } = await use(tools, op.tool, op.input, asker);
   if (later) {
-    await mine(db, run, (tx) => tx.update(operations).set({ status: "away" }).where(row));
+    await mark(db, run, op.callId, { status: "away" });
     await later.begin();
     return;
   }
-  const [done] = await mine(db, run, (tx) =>
-    tx
-      .update(operations)
-      .set({ status: ok ? "done" : "failed", result: text, endedAt: new Date() })
-      .where(row)
-      .returning(),
-  );
-  tell(resultPart(done!));
+  const done = await mark(db, run, op.callId, { status: ok ? "done" : "failed", result: text, endedAt: new Date() });
+  tell(resultPart(done));
 }

@@ -1,5 +1,5 @@
 import type { ModelMessage, ToolCallPart } from "ai";
-import { and, asc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
 import { resultOf } from "../chat/calls.ts";
@@ -139,6 +139,10 @@ export async function give(tx: Db, run: Run, given: Given[]) {
   return tx.insert(operations).values(rows).returning();
 }
 
+/** Nearly always there are none, and looking takes no lock. */
+export const hasWords = async (db: Db, run: Run) =>
+  (await db.select({ id: inbox.id }).from(inbox).where(eq(inbox.runId, run.id)).limit(1)).length > 0;
+
 /** Puts what the person wrote in between into the conversation. */
 export async function takeWords(tx: Db, run: Run) {
   const words = await tx.delete(inbox).where(eq(inbox.runId, run.id)).returning();
@@ -200,18 +204,36 @@ export const seenBy = async (tx: Db, threadId: string) => {
 };
 
 /**
- * What happened to these calls. When a person has to decide about one of them first, or helpers are still at it, the run
- * waits for that, and this says so. Both in one change: a yes that comes in between would find nobody waiting.
+ * After the tools: their results become part of the conversation, all together. When one of them is still open, the run
+ * waits for it instead, and this says for whom. One change: a yes that comes in between would find nobody waiting.
  */
-export const answersTo = (db: Db, run: Run, calls: ToolCallPart[]) =>
+export const writeResults = (db: Db, run: Run, calls: ToolCallPart[]) =>
   mine(db, run, async (tx) => {
     const rows = await readOperations(tx, [run.id]);
     const found = calls.map((call) => rows.find((r) => r.callId === call.toolCallId)!);
     const status = openIn(found);
-    if (status === "working") return found;
-    await close(tx, run, status);
-    return status;
+    if (status !== "working") {
+      await close(tx, run, status);
+      return status;
+    }
+    const content = calls.map((call, i) => resultOf(call, found[i]!.status === "done", found[i]!.result ?? ""));
+    await append(tx, run.threadId, [{ role: "tool", content }]);
+    return undefined;
   });
+
+/** Changes one call of a run that is still ours, in one statement: it locks the run like `mine`. */
+export async function mark(db: Db, run: Run, callId: string, change: Partial<typeof operations.$inferInsert>) {
+  const kept = db.$with("kept").as(db.select({ id: runs.id }).from(runs).where(ours(run)).for("update"));
+  const [op] = await db
+    .with(kept)
+    .update(operations)
+    .set(change)
+    .from(kept)
+    .where(and(eq(operations.runId, kept.id), eq(operations.callId, callId)))
+    .returning(getTableColumns(operations));
+  if (!op) throw new Lost();
+  return op;
+}
 
 /** What a run with these calls waits for. A question to a person comes first: only they can see it. */
 const openIn = (all: Operation[]) =>
