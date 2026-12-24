@@ -54,10 +54,11 @@ browser ──▶ route ──▶ thread log ──▶ run ──▶ one step at
 
 | Option | Why not as the base (24 Dec 2026) |
 | --- | --- |
-| Vercel Workflow SDK | On your own server a killed step can stay locked for four hours ([#6250](https://github.com/vercel/workflow/issues/6250), open, read). Offered as a recipe |
+| Vercel Workflow SDK | On Vercel its storage isn't your Postgres. On your own server a killed step stays locked for four hours unless a setting says 30 seconds ([#6250](https://github.com/vercel/workflow/issues/6250), read). Offered as a recipe |
+| HarnessAgent 2 of the AI SDK | Experimental, wants a sandbox for every tool, no limits on money, and built on the Workflow SDK (read, 24 December). It doesn't repeat a tool that was cut off, unlike the plain loop of the SDK |
 | DBOS | A good engine, but the team declined PGlite, which our tests and `bun run dev` use, and it does not run on Vercel (read) |
 | Inngest, Trigger.dev, Restate, Temporal | Each needs its own server. Inngest's is SSPL, Restate's is BSL (read) |
-| eve | A critical hole in its self-hosted mode was published on 18 December (read) |
+| eve | Refuses Bun, needs Node 24, a compiler and the Workflow SDK, and counts money after it is spent (read). The critical hole of 18 December is closed in 0.83.0 |
 | pi-durable | The closest design to ours, and we take its rules. "The API changes without notice", and no Postgres storage (read) |
 | Mastra, LangGraph, OpenAI Agents SDK | Each brings its own way to store a conversation, and ours has to stay readable SQL (opinion) |
 | Claude Agent SDK | Only Claude, about 340 MB per platform, its own licence terms (read) |

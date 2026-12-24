@@ -1,6 +1,6 @@
 # Research behind the AI templates
 
-Eight reports, read and written on 23 and 24 December 2026 before the first line of code. [docs/ai-architecture.md](../../ai-architecture.md) is what we made of them, and it wins where they differ: building proved some of this wrong. Versions and prices in here go out of date within weeks, so look them up again.
+Reports 1 to 8 were written on 23 and 24 December 2026 before the first line of code, 9 to 17 on 24 December for [the agent as a service](../../agent-architecture.md) and [AI in existing projects](../../ai-in-existing-projects.md). [docs/ai-architecture.md](../../ai-architecture.md) is what we made of them, and it wins where they differ: building proved some of this wrong. Versions and prices in here go out of date within weeks, so look them up again.
 
 | Report | About |
 | --- | --- |
@@ -12,3 +12,12 @@ Eight reports, read and written on 23 and 24 December 2026 before the first line
 | [6-data](6-data.md) | Documents, retrieval, media, speech, storage |
 | [7-sandbox](7-sandbox.md) | Report 7: sandboxes, artifacts, coding agents, GitHub and deploys, software factory |
 | [8-control](8-control.md) | Control: traces, evals, guardrails, approvals, usage, limits |
+| [9-one-server-many-screens](9-one-server-many-screens.md) | OpenBot, OpenMuse, OpenDots, OpenDuet: server and screens, embedding |
+| [10-rakazo-nod](10-rakazo-nod.md) | Rakazo and Nod: who asks, modules, run engines, fewer queries |
+| [11-adding-to-projects](11-adding-to-projects.md) | Mastra, shadcn, Vercel's chatbot: how AI gets into a project that exists |
+| [12-engines-again](12-engines-again.md) | HarnessAgent, eve and pi-durable against our engine, again |
+| [13-eve-fx](13-eve-fx.md) | eve and fx: the agent as a service, and a very small one |
+| [14-hermes](14-hermes.md) | Hermes and pi: one core, many clients and instances |
+| [15-factories](15-factories.md) | Software factories, swarms and deep research, and the evidence for them |
+| [16-embedding](16-embedding.md) | A chat on a website: forwarding, visitors, duties in the EU, screen readers |
+| [17-news](17-news.md) | What changed since October in everything we use |

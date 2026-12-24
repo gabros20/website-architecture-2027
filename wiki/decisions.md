@@ -153,3 +153,15 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 - **Inside is a computed difference, not a copy.** Measured: the chat merged into the full-stack demo adds 127 files and conflicts in 7, at 10 places.
 - **A limit per visitor address is not the safety net of a public chat.** Vercel hides that address from a server behind it. Visitors share a daily budget of their own.
 **Changes if** answers don't stream through the forwarding, or projects can't run a second server.
+
+## D25. An agent is a service, not a web app
+
+2026-12-24. Designed. The whole plan with the attacks on it: [The agent as a service](../docs/agent-architecture.md).
+
+- **A chat is an app, an agent is a worker.** The chat stays on the full-stack template. The agent gets a template of its own without pages: `8-agent-service`.
+- **An agent is a folder with one text file.** All clients use the same nine addresses: terminal, web app, desktop, another agent.
+- **More agents are more tasks, not more containers.** Containers only add capacity.
+- **Teams and factories are ordinary programs** that start tasks with an id they can work out again. Started twice, they do everything once, so they need no workflow engine.
+- **The engine is the one of `7-ai-agents`,** kept once in `shared/`. Measured without the web app: 66 ms to start and 51 MB, against 149 ms and 105 MB.
+
+**Changes if** eve runs on Bun with only Postgres and puts money aside before a call, or the AI SDK's HarnessAgent becomes stable without a sandbox.
