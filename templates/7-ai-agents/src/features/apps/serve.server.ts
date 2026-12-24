@@ -6,7 +6,8 @@ import type { Db } from "../../server/db.server.ts";
 import { use } from "../chat/tool.server.ts";
 import { goOn, keepAlive } from "../runs/start.server.ts";
 import { answerAgent } from "./agent.server.ts";
-import { ACCESS, appsMayAsk, ourAgent, ourMcp } from "./login.server.ts";
+import { ACCESS, appsMayAsk, ourAgent, ourMcp, ourScreen } from "./login.server.ts";
+import { answerScreen } from "./screen.server.ts";
 import { mayAsk } from "./store.server.ts";
 import { toolsForApps } from "./tools.server.ts";
 
@@ -70,4 +71,10 @@ export const answerApp = (request: Request, getDb: () => Promise<Db>, getAuth: (
 export const answerOther = (request: Request, getDb: () => Promise<Db>, getAuth: () => Promise<Login>) =>
   guard(request, ourAgent(), getDb, getAuth, (db, userId, app) =>
     answerAgent(db, userId, app, request, (run) => keepAlive(request, goOn(db, run))),
+  );
+
+/** Over AG-UI: an app with a chat window of its own. */
+export const answerWindow = (request: Request, getDb: () => Promise<Db>, getAuth: () => Promise<Login>) =>
+  guard(request, ourScreen(), getDb, getAuth, (db, userId, app) =>
+    answerScreen(db, userId, app, request, (run) => keepAlive(request, goOn(db, run))),
   );

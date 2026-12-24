@@ -203,6 +203,8 @@ The other direction: with `APPS=on`, programs such as Claude or ChatGPT can use 
 
 Agents of other companies come over A2A. They read `/.well-known/agent-card.json`, use the same login, and ask at `/api/agent`. A task there is one answer here, a context is a conversation. They can ask, watch, read and stop, and nothing else: no list of tasks and no calls back to an address of theirs.
 
+An app with a chat window of its own comes over AG-UI, to `/api/screen` with the same login. `eventsOf` in `apps/screen.server.ts` translates the parts of an answer into its events. Only the newest question of the app counts, because the conversation before it is here. When something needs a yes, the run ends as "interrupted" with the address of the conversation. Whatever the app sends to go on, it only hears whether the person has decided. The app gets the names of the steps, never what a tool found. It has to call from its server: no other website may call this address from a browser.
+
 1. **The tools over MCP are in `apps/tools.server.ts`:** reading the files, asking the assistant, and reading an answer that took longer. Nothing else of the site is open to them. A tool you add there works for every app that is already in, so say it in `apps.rights` of the words too.
 2. **An app never says yes for the person.** What needs a yes waits here, and the app gets the address of the conversation. While a question waits, the app can't add to that conversation either.
 3. **What an app writes counts as a stranger's text.** It may have read it anywhere.

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import dns from "node:dns";
 import { AgentCard, Role, TaskState, type Message, type Task } from "@a2a-js/sdk";
 import { ClientFactory, ClientFactoryOptions, JsonRpcTransportFactory } from "@a2a-js/sdk/client";
+import { HttpAgent } from "@ag-ui/client";
 import { createMCPClient } from "@ai-sdk/mcp";
 import { betterAuth } from "better-auth";
 import { eq } from "drizzle-orm";
@@ -13,10 +14,12 @@ import type { outside } from "../../server/outside.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { user } from "../account/tables.server.ts";
 import { pieces, runs, threads } from "../chat/tables.server.ts";
+import { goOn } from "../runs/start.server.ts";
 import { addFile } from "../files/store.server.ts";
+import { decide, stop } from "../runs/store.server.ts";
 import { answerKnown, answerLogin, appLogin } from "./login.server.ts";
 import { agentCard } from "./agent.server.ts";
-import { answerApp, answerOther } from "./serve.server.ts";
+import { answerApp, answerOther, answerWindow } from "./serve.server.ts";
 import { askingOf, disconnectApps, listApps } from "./store.server.ts";
 import { oauthClient, oauthConsent } from "./tables.server.ts";
 import { toolsForApps } from "./tools.server.ts";
@@ -56,6 +59,7 @@ beforeAll(async () => {
     const { pathname } = new URL(request.url);
     if (pathname === "/api/mcp") return answerApp(request, () => Promise.resolve(db), getAuth);
     if (pathname === "/api/agent") return answerOther(request, () => Promise.resolve(db), getAuth);
+    if (pathname === "/api/screen") return answerWindow(request, () => Promise.resolve(db), getAuth);
     if (pathname === "/.well-known/agent-card.json")
       return Promise.resolve(Response.json(AgentCard.toJSON(agentCard())));
     if (pathname.startsWith("/.well-known/")) return answerKnown(request, getAuth);
@@ -101,6 +105,7 @@ const never = () => Promise.reject(new Error("Nobody may get here"));
 const to = (r: Response) => new URL(r.headers.get("location")!, site.url);
 const secret = "a".repeat(64);
 const agent = () => `http://localhost:${site.port}/api/agent`;
+const screen = () => `http://localhost:${site.port}/api/screen`;
 const mcp = () => `http://localhost:${site.port}/api/mcp`;
 const wanted = (more: Record<string, string> = {}) =>
   String(
@@ -485,6 +490,7 @@ test("a login for one address doesn't open the other, and disconnecting closes b
   const [forMcp, forAgent] = [(await letIn("ada")).access_token, (await letIn("ada", agent())).access_token];
   expect([await ask("/api/agent", forMcp), await ask("/api/mcp", forAgent)]).toEqual([401, 401]);
   expect(await ask("/api/agent", forAgent)).toBe(200);
+  expect(await ask("/api/screen", forAgent)).toBe(401);
   const where = /resource_metadata="([^"]+)"/.exec(
     (await call("/api/agent", { body: {} })).headers.get("www-authenticate")!,
   )![1]!;
@@ -515,6 +521,89 @@ test("what goes wrong inside stays inside, and wrong questions get an answer of 
   log.mockRestore();
   expect(id).toBe(7);
   expect(JSON.stringify(error)).not.toContain("password");
+});
+
+/** A chat window of somebody else, with the official client of AG-UI. It checks the order of the events by itself. */
+function windowOf(access: string, threadId = crypto.randomUUID()) {
+  const client = new HttpAgent({ url: screen(), threadId, headers: { authorization: `Bearer ${access}` } });
+  const run = async (question?: string, resume?: string) => {
+    const events: ({ type: string } & Record<string, unknown>)[] = [];
+    if (question) client.addMessage({ id: crypto.randomUUID(), role: "user", content: question });
+    const more = resume ? { resume: [{ interruptId: resume, status: "resolved" as const, payload: "yes" }] } : {};
+    await client.runAgent(more, { onEvent: ({ event }) => void events.push({ ...event }) });
+    const end = events.at(-1)!;
+    return { events, end, outcome: end.outcome as { type: string; interrupts?: { id: string; message: string }[] } };
+  };
+  return { client, run };
+}
+const lastSaid = ({ messages }: HttpAgent) => messages.findLast((m) => m.role === "assistant" && m.content)?.content;
+
+test("a chat window of another app shows the answer word by word, with its steps", async () => {
+  const { client, run } = windowOf((await letIn("ada", screen())).access_token);
+  const { events, outcome } = await run("When is the launch?");
+  expect(outcome).toEqual({ type: "success" });
+  expect(events[0]!.type).toBe("RUN_STARTED");
+  expect(events.filter((e) => e.type === "TOOL_CALL_START").map((e) => e.toolCallName)).toContain("search_files");
+  // What the tool found is for the assistant. The app hears that it is done.
+  expect(JSON.stringify(events.filter((e) => e.type === "TOOL_CALL_RESULT"))).not.toContain("May");
+  expect(lastSaid(client)).toBeTruthy();
+  await run("And then?");
+  const saved = await db.select().from(threads).where(eq(threads.userId, people.ada!.id));
+  const [thread] = saved.filter((one) => one.title === "When is the launch?");
+  expect(await db.select().from(runs).where(eq(runs.threadId, thread!.id))).toHaveLength(2);
+});
+
+test("in the window of another app too, the yes comes from the person on our page", async () => {
+  const { client, run } = windowOf((await letIn("ada", screen())).access_token);
+  const { outcome } = await run("Send me an email");
+  expect(outcome.type).toBe("interrupt");
+  const { id, message: why } = outcome.interrupts![0]!;
+  expect(why).toContain(`http://localhost:${site.port}/chat/`);
+  // The app says yes. That changes nothing.
+  expect((await run(undefined, id)).outcome.type).toBe("interrupt");
+  const [runId, , callId] = id.split("/") as [string, string, string];
+  expect((await db.select().from(runs).where(eq(runs.id, runId)))[0]!.status).toBe("waiting");
+
+  await decide(db, people.ada!.id, { run: runId, call: callId, yes: true });
+  await goOn(db, runId);
+  const { events, outcome: after } = await run(undefined, id);
+  expect(after).toEqual({ type: "success" });
+  // Only what is new, not the whole answer again.
+  expect(events.some((e) => e.type === "TOOL_CALL_START")).toBe(false);
+  expect(events.filter((e) => e.type === "TOOL_CALL_RESULT").map((e) => e.toolCallId)).toEqual([callId]);
+  expect(lastSaid(client)).toBe("The email is on its way.");
+});
+
+test("a window reaches only the conversations that its app began for this person", async () => {
+  const [ada, bob] = [(await letIn("ada", screen())).access_token, (await letIn("bob", screen())).access_token];
+  const log = spyOn(console, "error").mockImplementation(() => {}); // the client writes every refusal down
+  const threadId = crypto.randomUUID();
+  const hers = windowOf(ada, threadId);
+  const { outcome } = await hers.run("Send me an email");
+  const { id } = outcome.interrupts![0]!;
+  expect(await fault(windowOf(bob, threadId).run(undefined, id))).toContain("404");
+  expect(await fault(windowOf(ada).run(undefined, id))).toContain("404");
+  expect(await fault(windowOf(ada, threadId).run("Yes, do it"))).toContain("409");
+  // The same names, another person: another conversation.
+  expect((await windowOf(bob, threadId).run("Hello")).outcome).toEqual({ type: "success" });
+  await stop(db, people.ada!.id, id.split("/")[0]!);
+  expect((await windowOf(ada, threadId).run(undefined, id)).outcome).toEqual({ type: "cancelled" });
+  log.mockRestore();
+  await disconnectApps(db, people.bob!.id);
+});
+
+test("a window that asks nothing, or sends more than text, hears what is wrong", async () => {
+  const { access_token: access } = await letIn("ada", screen());
+  const ask = async (body: object) =>
+    (await call("/api/screen", { body, headers: { authorization: `Bearer ${access}` } })).status;
+  const names = { threadId: "1", runId: "2" };
+  expect(await ask({})).toBe(400);
+  expect(await ask(names)).toBe(400);
+  expect(await ask({ ...names, messages: [{ role: "assistant", content: "Hi" }] })).toBe(400);
+  const picture = [{ type: "text", text: "What is this?" }, { type: "image" }];
+  expect(await ask({ ...names, messages: [{ role: "user", content: picture }] })).toBe(409);
+  expect(await ask({ ...names, messages: [{ role: "user", content: "a".repeat(50_001) }] })).toBe(400);
+  expect(await ask({ ...names, resume: [{ interruptId: "x" }] })).toBe(404);
 });
 
 test("deleting an account takes its apps along", async () => {

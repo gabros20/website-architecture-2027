@@ -214,10 +214,11 @@ Read and compared on 24 December 2026.
 | Logging in to our MCP server | Better Auth with `@better-auth/mcp`, on the accounts of the template. Apps are known by the address of their own description (CIMD), so nobody registers. That address is opened with our guarded fetch | 2, optional |
 | Agent Skills, `AGENTS.md` | Yes, plain files. A skill can't give itself rights | 3 |
 | A2A | One address for agents of other companies, with the login of our MCP server. `@a2a-js/sdk` checks and translates, our own rows are its store. Our own helpers are function calls and rows | 4 |
-| ACP (Agent Client Protocol) | To drive a coding agent inside the sandbox. IBM's protocol with the same letters is archived | 5 |
-| AG-UI | An adapter that translates our events, when a client asks for it. Its browser package weighs 86 KB (read) | optional |
+| ACP (Agent Client Protocol) | Left out for now, in both directions. See below. IBM's protocol with the same letters is archived | |
+| AG-UI | One address for apps with their own chat window, with the login of our MCP server. We write its events ourselves, about 80 lines, and `@ag-ui/client` checks them in the tests only. Its browser package weighs 86 KB (read), our own page doesn't need it | 4, optional |
 | A2UI | Left out. Our own components draw checked data | |
 
+- **Why no ACP:** editors use it to start a coding agent as a program on the person's computer. (1) Our builder could drive such an agent in the sandbox. But the agent would need the network and a model key in there, and our rule is that neither gets in. (2) An editor could use our assistant. For that it would need a program to start, and the way over the web is still a proposal (read). An editor that speaks MCP reaches the assistant today. Look again when the web version is final.
 - **Broken connections:** the new MCP has no sessions and no way to continue a stream, a client just calls again. So every tool of ours that changes something needs a key against doing it twice.
 - **Continuing a chat with AI SDK's own way needs Redis** (read). Ours reads the saved pieces from Postgres.
 - **One guarded fetch** for every address a person or a model gives us: links, MCP servers, their login pages. It checks the address it really connects to, and nothing else may call the outside with such an address.
@@ -287,6 +288,8 @@ Read and compared on 24 December 2026.
 - Not tested yet: a real MCP service on the internet. The tests use one made with the official package, with its login.
 - Our own MCP server offers few tools on purpose: the files, and one question to the assistant. Everything else stays behind that question, with its approvals and limits. A login token of an app can't be taken back before it ends, so each call also asks whether the person's yes still stands. **Tested with the official client library in the new and the 2025 version of the protocol, not yet with Claude or ChatGPT themselves:** they need a public address.
 - A2A has push messages: we would call an address that the other agent names, whenever something happens. Left out. That is one more way to make our server call somebody, and asking again does the same.
+- AG-UI gives every call and every message an id, and the client counts the same one once. So after a yes we send all results again and need to remember nothing.
+- Building it found a mistake of ours: a run that was stopped while it waited still told new listeners that it waits. The engine corrects its last piece now (tested).
 - The A2A library sends the text of every error to the other side, also of one from the database. Only its own errors get through here (tested).
 - Bun closes a connection that is quiet for ten seconds, so a stream needs a sign of life more often than that (tested).
 - An answer goes on after its visitor has left, on Vercel too: our build hands the work to `waitUntil` (tested with a stand-in for Vercel).

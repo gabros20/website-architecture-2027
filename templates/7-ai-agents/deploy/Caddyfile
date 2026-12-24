@@ -5,12 +5,12 @@
 {$SITE_ADDRESS} {
 	encode zstd gzip
 	header -Server
-	# Only the text of a file and a recording are bigger than a form.
-	@big path /api/files /api/files/look /api/voice
+	# Only the text of a file, a recording and what the chat window of another app sends are bigger than a form.
+	@big path /api/files /api/files/look /api/voice /api/screen
 	request_body @big {
 		max_size 4200KB
 	}
-	@rest not path /api/files /api/files/look /api/voice
+	@rest not path /api/files /api/files/look /api/voice /api/screen
 	request_body @rest {
 		max_size 200KB
 	}

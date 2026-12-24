@@ -76,6 +76,7 @@ async function go(id: string, m: Model, more: { tools?: Record<string, Tool>; li
   return { status, heard };
 }
 const statusOf = async (id: string) => (await db.select().from(runs).where(eq(runs.id, id)))[0]!.status;
+const lastOf = async (id: string) => (await readPieces(db, "ada", id, 0))!.rows.at(-1)?.parts.at(-1);
 const roles = async (threadId: string) => (await readEntries(db, threadId)).map((e) => e.message.role);
 const held = async () => (await db.select().from(windows)).map((w) => w.held);
 const quiet = async <T>(does: () => Promise<T>) => {
@@ -421,6 +422,20 @@ test("stop ends a run that waits, and nothing of it happens later", async () => 
   await expect(decide(db, "ada", { run: run.id, call, yes: true })).rejects.toThrow("decided");
   expect((await go(run.id, m, act)).status).toBeUndefined();
   expect(act.ran).toEqual([]);
+  // Whoever starts to listen now hears how it stands now, not that it still waits.
+  expect(await lastOf(run.id)).toEqual({ type: "end", status: "stopped" });
+});
+
+test("after a yes, while helpers are still at it, nobody hears any more that a yes is missing", async () => {
+  const act = counter({ risk: "confirm" });
+  const thread = crypto.randomUUID();
+  const { run, status } = await talk(thread, "Both", model(calls("act", { to: "bob" }, { to: "eve" })), act);
+  expect(status).toBe("waiting");
+  const [helper, asked] = await readOperations(db, [run.id]);
+  await db.update(operations).set({ status: "away" }).where(eq(operations.callId, helper!.callId));
+  await decide(db, "ada", { run: run.id, call: asked!.callId, yes: true });
+  expect(await statusOf(run.id)).toBe("away");
+  expect(await lastOf(run.id)).toEqual({ type: "end", status: "away" });
 });
 
 test("words of strangers and private data in one conversation: from then on nothing leaves without a yes", async () => {

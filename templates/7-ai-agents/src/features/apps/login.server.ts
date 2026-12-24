@@ -13,6 +13,8 @@ const SCOPES = [ACCESS, "offline_access"];
 export const appsMayAsk = () => env().APPS === "on";
 /** The address that people give to their app. */
 export const ourMcp = () => `${env().SITE_URL}/api/mcp`;
+/** The address for the screens of others, over AG-UI. */
+export const ourScreen = () => `${env().SITE_URL}/api/screen`;
 /** The address for agents of others, over A2A. */
 export const ourAgent = () => `${env().SITE_URL}/api/agent`;
 
@@ -28,8 +30,8 @@ export const appLogin = (open: typeof outside = outside): BetterAuthPlugin[] =>
           loginPage: "/allow",
           consentPage: "/allow",
           resource: ourMcp(),
-          resources: [ourAgent()],
-          clientRegistrationDefaultResources: [ourAgent()],
+          resources: [ourAgent(), ourScreen()],
+          clientRegistrationDefaultResources: [ourAgent(), ourScreen()],
           scopes: SCOPES,
         }),
         cimd({
@@ -71,14 +73,16 @@ export async function answerLogin(request: Request, getAuth: () => Promise<Login
   return to?.startsWith("/allow?") ? allow(to.slice("/allow?".length)) : answer;
 }
 
-/** Where an app finds out how to log in. */
+/** Where an app finds out how to log in. The package knows one address, the others are ours. */
+const about = "/.well-known/oauth-protected-resource";
 const known = /^\/\.well-known\/(oauth-protected-resource|oauth-authorization-server|openid-configuration)(\/|$)/;
 
 export async function answerKnown(request: Request, getAuth: () => Promise<Login>) {
   const { pathname } = new URL(request.url);
-  if (appsMayAsk() && pathname === "/.well-known/oauth-protected-resource/api/agent")
+  const other = [ourAgent(), ourScreen()].find((one) => pathname === about + new URL(one).pathname);
+  if (appsMayAsk() && other)
     return Response.json({
-      resource: ourAgent(),
+      resource: other,
       authorization_servers: [`${env().SITE_URL}/api/auth`],
       bearer_methods_supported: ["header"],
       scopes_supported: [ACCESS],

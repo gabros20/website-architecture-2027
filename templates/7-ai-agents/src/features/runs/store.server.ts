@@ -137,10 +137,20 @@ export async function takeWords(tx: Db, run: Run) {
   return said;
 }
 
+/** The number of the last piece, which says how a run stands that nobody works on. */
+const lastSeq = (run: { lease: number }) => (run.lease + 1) * PIECES - 1;
+
+/** It stands otherwise now, so whoever starts to listen has to hear that instead. */
+const correctEnd = (tx: Db, run: { id: string; lease: number }, status: Status) =>
+  tx
+    .update(pieces)
+    .set({ parts: [{ type: "end", status }] })
+    .where(and(eq(pieces.runId, run.id), eq(pieces.seq, lastSeq(run))));
+
 /** Nobody works on the run any more: it is over, or waits. Who listens hears it as the last piece of this turn. */
 async function close(tx: Db, run: Run, status: Status, until?: string) {
   const end: Part = { type: "end", status, ...(until && { until }) };
-  await tx.insert(pieces).values({ runId: run.id, seq: (run.lease + 1) * PIECES - 1, parts: [end] });
+  await tx.insert(pieces).values({ runId: run.id, seq: lastSeq(run), parts: [end] });
   const endedAt = status === "waiting" || status === "away" ? null : new Date();
   await tx.update(runs).set({ status, until: null, endedAt }).where(eq(runs.id, run.id));
 }
@@ -202,6 +212,7 @@ async function resume(tx: Db, run: Run) {
   if (run.status !== "waiting" && run.status !== "away") return false;
   const status = openIn(await readOperations(tx, [run.id]));
   if (status === "working") await tx.delete(pieces).where(eq(pieces.runId, run.id));
+  else await correctEnd(tx, run, status);
   await tx.update(runs).set({ status, until: null }).where(eq(runs.id, run.id));
   return status !== "waiting";
 }
@@ -286,12 +297,14 @@ export async function giveUp(tx: Db, threadId: string, waits: Status[] = ["waiti
     .update(runs)
     .set({ status: "stopped", until: null, endedAt: new Date() })
     .where(and(eq(runs.threadId, threadId), inArray(runs.status, waits)))
-    .returning({ id: runs.id });
-  for (const { id } of ended)
+    .returning({ id: runs.id, lease: runs.lease });
+  for (const run of ended) {
+    await correctEnd(tx, run, "stopped");
     await tx
       .update(operations)
       .set({ status: "refused", result: GONE, decidedAt: new Date() })
-      .where(and(eq(operations.runId, id), inArray(operations.status, ["asked", "ready", "away"])));
+      .where(and(eq(operations.runId, run.id), inArray(operations.status, ["asked", "ready", "away"])));
+  }
 }
 
 /** Somebody pressed stop. A run that works hears of it within a second, one that waits is over at once. */

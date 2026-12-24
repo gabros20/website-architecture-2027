@@ -30,6 +30,7 @@ import { Route as ApiGithubRouteImport } from './routes/api/github'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ApiRunsRouteImport } from './routes/api/runs'
+import { Route as ApiScreenRouteImport } from './routes/api/screen'
 import { Route as ApiSpeechRouteImport } from './routes/api/speech'
 import { Route as ApiVoiceRouteImport } from './routes/api/voice'
 import { Route as SignedInArtifactsIndexRouteImport } from './routes/_signed-in/artifacts/index'
@@ -159,6 +160,11 @@ const ApiMcpRoute = ApiMcpRouteImport.update({
 const ApiRunsRoute = ApiRunsRouteImport.update({
   id: '/api/runs',
   path: '/api/runs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiScreenRoute = ApiScreenRouteImport.update({
+  id: '/api/screen',
+  path: '/api/screen',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSpeechRoute = ApiSpeechRouteImport.update({
@@ -311,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/api/health': typeof ApiHealthRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/runs': typeof ApiRunsRoute
+  '/api/screen': typeof ApiScreenRoute
   '/api/speech': typeof ApiSpeechRoute
   '/api/voice': typeof ApiVoiceRoute
   '/artifacts/$id': typeof SignedInArtifactsIdRoute
@@ -356,6 +363,7 @@ export interface FileRoutesByTo {
   '/api/health': typeof ApiHealthRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/runs': typeof ApiRunsRoute
+  '/api/screen': typeof ApiScreenRoute
   '/api/speech': typeof ApiSpeechRoute
   '/api/voice': typeof ApiVoiceRoute
   '/artifacts/$id': typeof SignedInArtifactsIdRoute
@@ -405,6 +413,7 @@ export interface FileRoutesById {
   '/api/health': typeof ApiHealthRoute
   '/api/mcp': typeof ApiMcpRoute
   '/api/runs': typeof ApiRunsRoute
+  '/api/screen': typeof ApiScreenRoute
   '/api/speech': typeof ApiSpeechRoute
   '/api/voice': typeof ApiVoiceRoute
   '/_signed-in/artifacts/$id': typeof SignedInArtifactsIdRoute
@@ -454,6 +463,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/mcp'
     | '/api/runs'
+    | '/api/screen'
     | '/api/speech'
     | '/api/voice'
     | '/artifacts/$id'
@@ -499,6 +509,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/mcp'
     | '/api/runs'
+    | '/api/screen'
     | '/api/speech'
     | '/api/voice'
     | '/artifacts/$id'
@@ -547,6 +558,7 @@ export interface FileRouteTypes {
     | '/api/health'
     | '/api/mcp'
     | '/api/runs'
+    | '/api/screen'
     | '/api/speech'
     | '/api/voice'
     | '/_signed-in/artifacts/$id'
@@ -591,6 +603,7 @@ export interface RootRouteChildren {
   ApiHealthRoute: typeof ApiHealthRoute
   ApiMcpRoute: typeof ApiMcpRoute
   ApiRunsRoute: typeof ApiRunsRoute
+  ApiScreenRoute: typeof ApiScreenRoute
   ApiSpeechRoute: typeof ApiSpeechRoute
   ApiVoiceRoute: typeof ApiVoiceRoute
   ApiArtifactsIdRoute: typeof ApiArtifactsIdRoute
@@ -749,6 +762,13 @@ declare module '@tanstack/react-router' {
       path: '/api/runs'
       fullPath: '/api/runs'
       preLoaderRoute: typeof ApiRunsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/screen': {
+      id: '/api/screen'
+      path: '/api/screen'
+      fullPath: '/api/screen'
+      preLoaderRoute: typeof ApiScreenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/speech': {
@@ -1019,6 +1039,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiHealthRoute: ApiHealthRoute,
   ApiMcpRoute: ApiMcpRoute,
   ApiRunsRoute: ApiRunsRoute,
+  ApiScreenRoute: ApiScreenRoute,
   ApiSpeechRoute: ApiSpeechRoute,
   ApiVoiceRoute: ApiVoiceRoute,
   ApiArtifactsIdRoute: ApiArtifactsIdRoute,

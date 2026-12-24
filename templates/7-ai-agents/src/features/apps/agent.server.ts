@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { AgentCard, Role, TaskState, type Artifact, type Message, type StreamResponse, type Task } from "@a2a-js/sdk";
 import {
   A2AError,
@@ -25,7 +24,7 @@ import { Refused } from "../../server/outside.server.ts";
 import { addPart, type Part, type Status } from "../chat/part.ts";
 import { follow } from "../chat/store.server.ts";
 import { stop } from "../runs/store.server.ts";
-import { answerOf, askFor, pageOf, textOf, WAIT, type Start } from "./ask.server.ts";
+import { answerOf, askFor, idFor, pageOf, reasons, textOf, WAIT, type Start } from "./ask.server.ts";
 import { ACCESS, ourAgent } from "./login.server.ts";
 
 // The assistant as an agent that other agents can ask, over A2A. A task there is a run here, a context a conversation.
@@ -92,13 +91,6 @@ const states: Record<Status, TaskState> = {
   limit: TaskState.TASK_STATE_FAILED,
   interrupted: TaskState.TASK_STATE_FAILED,
 };
-const reasons: Partial<Record<Status, string>> = {
-  waiting: "The person has to say yes or no first, and only they can, here:",
-  modelDown: "The model didn't answer. Try again later.",
-  limit: "The person has used up their limit. This page says when it goes on:",
-  interrupted: "It broke off. Send it again as a new message.",
-};
-
 const text = (value: string, mediaType = "text/plain") => ({
   content: { $case: "text" as const, value },
   metadata: undefined,
@@ -140,14 +132,6 @@ const taskOf = (id: string, { status, threadId, text: answer }: Awaited<ReturnTy
 });
 
 const isId = (id: string) => z.uuid().safeParse(id).success;
-/** The other agent names its message. The same message again, after a lost connection, has to become the same run. */
-function runOf(userId: string, app: string, message: string) {
-  const hash = createHash("sha256")
-    .update(JSON.stringify([userId, app, message]))
-    .digest("hex");
-  return `${hash.slice(0, 8)}-${hash.slice(8, 12)}-8${hash.slice(13, 16)}-8${hash.slice(17, 20)}-${hash.slice(20, 32)}`;
-}
-
 /** The library sends the words of every error out. So only those that are meant for the other side stay, and the rest
  * goes to our log. */
 function known(error: unknown) {
@@ -186,7 +170,7 @@ function agentOf(db: Db, userId: string, app: string, signal: AbortSignal, start
     // A task here is one answer. What comes next is a new one in the same context, and a yes comes from the person.
     if (message.taskId) throw new UnsupportedOperationError("Send it without taskId, with the same contextId");
     if (message.contextId && !isId(message.contextId)) throw new RequestMalformedError("There is no such contextId");
-    const id = runOf(userId, app, message.messageId);
+    const id = idFor(userId, app, message.messageId);
     await askFor(db, userId, id, message.contextId || id, question, start);
     return id;
   };
