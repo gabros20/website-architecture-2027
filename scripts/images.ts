@@ -31,7 +31,8 @@ for (const { id } of catalog.templates) {
   const races = [...new Bun.Glob("src/**/race.test.ts").scanSync(folder)].map((file) => `./${file}`);
   if (!races.length) continue;
   // With the search by meaning, which one template needs and the others don't mind.
-  const name = `web-templates-race-${process.pid}`;
+  // A name of its own: Docker removes a stopped container a moment later, and until then its name is taken.
+  const name = `web-templates-race-${id}-${process.pid}`;
   await $`docker run -d --rm --name ${name} -e POSTGRES_PASSWORD=test -p 127.0.0.1::5432 pgvector/pgvector:pg17`.quiet();
   try {
     const port = (await $`docker port ${name} 5432`.text()).trim().split(":").at(-1);
