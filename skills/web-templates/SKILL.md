@@ -28,7 +28,7 @@ Ask from the top. The first yes decides.
 - Not reasons to go higher: animation, 3D, page transitions, a contact form, search, dark mode, "we might need it later".
 - One question with one answer from a model, inside another product, is no reason for `6-ai-chat`: the `recipes` skill of the full-stack templates has it in one file. A chat that only answers is no reason for `7-ai-agents`.
 - **`7-ai-agents` or `8-agent-service`?** If people sign in and talk to it in the browser, 7. If programs talk to it, 8. 
-- **AI for a project that already exists:** put `8-agent-service` beside it and open its door. A static site needs one setting and a button, a full-stack one the recipe `agents`. Read [docs/ai-in-existing-projects.md](../../docs/ai-in-existing-projects.md) first: often a search is enough.
+- **AI for a project that already exists:** put `8-agent-service` beside it and open its door. A static site needs one setting and a button, a full-stack one the recipe `agents`. Read `docs/ai-in-existing-projects.md` in the repository first: often a search is enough.
 - A website and an app can be two projects: `2-astro-vanilla` on the main address, `4-react-spa` or a full-stack one on `app.`.
 - The user names another framework, or the project already has one that works: use that. Offer the design system and the checks from a template, not the stack.
 
