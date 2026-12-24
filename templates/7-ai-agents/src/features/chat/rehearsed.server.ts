@@ -36,6 +36,8 @@ const samples: Record<string, object> = {
       { title: "Red ink", task: "Find out what red ink costs, and say where it stands." },
     ],
   },
+  // Longer than an answer waits with its server, so the tests see it sleep.
+  command: { command: "sleep 17; expr 12 \\* 45" },
   plan: {
     title: "A letter to the ink shop",
     tasks: [
@@ -84,6 +86,8 @@ export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): L
     return { use: [{ name: "propose_schedule", input: samples.schedule }] };
   if (last?.role === "user" && /\bask the team\b/i.test(question) && tools?.some((t) => t.name === "ask_team"))
     return { use: [{ name: "ask_team", input: samples.team }] };
+  if (last?.role === "user" && /\bwork it out\b/i.test(question) && tools?.some((t) => t.name === "run_command"))
+    return { use: [{ name: "run_command", input: samples.command }] };
   if (last?.role === "user" && /\bmake a plan\b/i.test(question) && tools?.some((t) => t.name === "propose_plan"))
     return { use: [{ name: "propose_plan", input: samples.plan }] };
   const made =
@@ -106,6 +110,8 @@ export function rehearsed({ prompt: all, tools }: LanguageModelV4CallOptions): L
   const text = result?.type === "tool-result" && result.output.type === "text" ? result.output.value : "";
   if (result?.type === "tool-result" && result.toolName === "propose_schedule")
     return { say: "I've prepared it. Look at it under Schedules and switch it on if it's right." };
+  if (result?.type === "tool-result" && result.toolName === "run_command")
+    return { say: `I've worked it out: ${(JSON.parse(text) as { output: string }).output}` };
   if (result?.type === "tool-result" && result.toolName === "propose_plan")
     return { say: "I've written a plan. Read it under Plans and start it if it's right." };
   if (result?.type === "tool-result" && result.toolName === "ask_team") {

@@ -21,6 +21,8 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/features/skills/` | How a person wants a kind of task done. `skill.ts` reads and writes `SKILL.md` files. See Skills |
 | `src/features/schedules/` | What the assistant does at a certain time. `when.ts` is the calendar. See Schedules |
 | `src/features/team/` | Helpers and plans. `plans.server.ts` brings a plan as far as it gets, `store.server.ts` decides what a helper may use. See Teams |
+| `src/server/sandbox.server.ts` | `boxOf(name)`: a computer for code that nobody has read, on Vercel or your own server. `deploy/SANDBOX.md` says what it can't do |
+| `src/features/sandbox/` | Running commands in it, also long ones. See Sandbox |
 | `src/server/seal.server.ts` | Locks keys and logins before they go into the database |
 | `src/features/voice/` | Dictating a question. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/feedback/` | Was the answer right? `cases.server.ts` turns corrected answers into tests. See Feedback |
@@ -109,6 +111,18 @@ A task for a helper is a conversation of its own with one run, so a helper can c
 5. **One dollar for all helpers of a plan,** on top of the person's own limits, and 20 minutes for each one. The time stands still while it waits for the person. `limitOf` and `MINUTES` in `plans.server.ts`.
 6. **Helpers don't talk to each other.** What one found is handed to the tasks that name it in `after`, with its sources.
 7. Deleting a conversation deletes its helpers and its plans. Deleting a memory doesn't reach a task or a plan that repeats it in other words.
+
+## Sandbox
+
+Without `SANDBOX` in the settings none of this exists for the assistant.
+
+1. **Code from a model only ever runs in a box,** never on the server of the app, not even for a small calculation. There is no fallback.
+2. **A box has no secret and no way out.** `network: true` opens the package registries for one command. It counts as something that leaves, so the two of three rule holds for it.
+3. **A command is a row from its start to its result** (`commands`). It has the key of its call, so a second server waits for the same command and starts no second one. After 15 seconds the answer goes to sleep (`Later`), and `lookAll()` wakes it.
+4. **A tool that starts commands and makes something of their end** adds an `Ending` to `endings` in `runs/tools.server.ts`.
+5. **Everything that comes out counts as the words of strangers.** It may come from a package.
+
+`scripts/boxes.ts` stands in for the runner in tests, without any lock. The real one is attacked in `sandbox.docker.test.ts` by `bun run images` of the collection.
 
 ## Runs
 

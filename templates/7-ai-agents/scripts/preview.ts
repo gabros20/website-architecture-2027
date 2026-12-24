@@ -1,6 +1,7 @@
 // bun run preview: the built server with an empty database in memory. The browser tests run against it, and they create
 // accounts and bookings, so a DATABASE_URL in your shell is ignored. What it mails is at the port ten higher: http://localhost:4418/<address>.
 import { join } from "node:path";
+import { boxes, BOX_KEY } from "./boxes.ts";
 import { listener } from "./listener.ts";
 import { mailbox } from "./mailbox.ts";
 import { service } from "./service.ts";
@@ -13,6 +14,8 @@ const port = process.env.PORT ?? String(config.port);
 const mail = mailbox(Number(port) + 10);
 // A service with tools to connect, twenty higher: http://localhost:4428/mcp.
 service(Number(port) + 20);
+// What the assistant runs in its sandbox happens in a temporary folder here.
+const sandbox = boxes();
 const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
   cwd: root,
   stdio: ["ignore", "inherit", "inherit"],
@@ -28,10 +31,14 @@ const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
     MAIL_FROM: "Tests <tests@example.com>",
     MAIL_URL: mail.url.href,
     INSIDE_HOSTS: "localhost",
+    SANDBOX: sandbox.url,
+    SANDBOX_KEY: BOX_KEY,
     VOICE_URL: listener().url.origin,
     VOICE_NAME: "test",
     BETTER_AUTH_SECRET: crypto.randomUUID() + crypto.randomUUID(),
   },
 });
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => server.kill());
-process.exit(await server.exited);
+const code = await server.exited;
+await sandbox.stop();
+process.exit(code);

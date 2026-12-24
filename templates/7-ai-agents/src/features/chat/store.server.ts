@@ -77,8 +77,10 @@ export async function readTurns(db: Db, userId: string, id: string) {
   };
 }
 
-export const deleteThread = (db: Db, userId: string, id: string) =>
-  db.delete(threads).where(and(eq(threads.id, id), eq(threads.userId, userId)));
+export async function deleteThread(db: Db, userId: string, id: string) {
+  const mine = and(eq(threads.id, id), eq(threads.userId, userId));
+  return (await db.delete(threads).where(mine).returning({ id: threads.id })).length > 0;
+}
 
 export interface Question {
   /** Made by the browser. Sending the same question twice, after a lost connection, starts one answer. */

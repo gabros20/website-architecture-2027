@@ -47,7 +47,8 @@ export const accept = (db: Db, userId: string, id: string) =>
 
 export const forget = (db: Db, userId: string, id: string) => db.transaction((tx) => erase(tx, userId, id));
 
-/** Deletes a conversation with what was learned in it, also out of the others that heard it. */
+/** Deletes a conversation with what was learned in it, also out of the others that heard it. True
+ * when there was one of this person. */
 export const deleteConversation = (db: Db, userId: string, threadId: string) =>
   db.transaction(async (tx) => {
     const rows = await tx
@@ -55,7 +56,7 @@ export const deleteConversation = (db: Db, userId: string, threadId: string) =>
       .from(memories)
       .where(and(eq(memories.userId, userId), eq(memories.threadId, threadId)));
     for (const { id } of rows) await erase(tx, userId, id);
-    await deleteThread(tx, userId, threadId);
+    return deleteThread(tx, userId, threadId);
   });
 
 interface Learned {

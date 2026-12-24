@@ -1,17 +1,20 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { Db } from "../../server/db.server.ts";
+import { z } from "../../lib/zod.ts";
 import { env } from "../../server/env.server.ts";
 import { findModel } from "../../server/models.server.ts";
 import { tidy } from "../chat/notes.server.ts";
 import type { Part } from "../chat/part.ts";
 import { tellOwner, tellPaused } from "../schedules/news.server.ts";
 import { startDue } from "../schedules/store.server.ts";
+import { lookAll } from "../sandbox/store.server.ts";
 import { advanceAll, advanceFor, limitOf, planOf } from "../team/plans.server.ts";
 import { helperIn, toolsOfHelper } from "../team/store.server.ts";
 import { limitsOf } from "../usage/limits.ts";
 import { begin } from "./begin.server.ts";
 import { toDo, type Run } from "./store.server.ts";
-import { toolsOf } from "./tools.server.ts";
+import { endings, toolsOf } from "./tools.server.ts";
 import { work } from "./work.server.ts";
 
 /** Vercel ends a function after five minutes. So it gives a run back before that and asks for the next function. */
@@ -47,6 +50,8 @@ async function one(db: Db, id: string, onPart?: (part: Part) => void) {
     await tellOwner(db, id, status);
     if (status === "done") await tidy(db, after!);
     if (team) await advanceFor(db, id);
+    // Nobody looks between two visits there, so this function stays and does.
+    if (process.env.VERCEL && status === "away") await watch(db, id);
     return team || status === "away";
   } catch (error) {
     console.error(error);
@@ -60,10 +65,19 @@ export async function moveOn(db: Db): Promise<void> {
   else await Promise.all(await pickUp(db));
 }
 
+/** Waits for the commands of one run in their sandbox. When the time of this function is over, another one goes on. */
+async function watch(db: Db, runId: string) {
+  for (const end = Date.now() + 100_000; await lookAll(db, endings, { runId }); await sleep(2_000))
+    if (Date.now() > end) {
+      await next(`?watch=${runId}`);
+      return;
+    }
+}
+
 /** Starts another function that takes the runs that wait. */
-async function next() {
+async function next(what = "") {
   const { SITE_URL, CRON_SECRET } = env();
-  if (CRON_SECRET) await fetch(`${SITE_URL}/api/runs`, { headers: { Authorization: `Bearer ${CRON_SECRET}` } });
+  if (CRON_SECRET) await fetch(`${SITE_URL}/api/runs${what}`, { headers: { Authorization: `Bearer ${CRON_SECRET}` } });
 }
 
 /** Vercel stops a function when its visitor leaves, unless it is told to wait. */
@@ -93,6 +107,11 @@ export async function answerClock(request: Request, db: () => Promise<Db>, secre
   for (const paused of await startDue(open)) await tellPaused(open, paused);
   await advanceAll(open);
   const working = await pickUp(open);
-  keepAlive(request, Promise.all(working));
+  const watched = z.uuid().safeParse(new URL(request.url).searchParams.get("watch"));
+  // The sandbox can be slow, and the clock doesn't wait for it.
+  const looking = (watched.success ? watch(open, watched.data) : lookAll(open, endings))
+    .then(() => moveOn(open))
+    .catch((error: unknown) => console.error(error));
+  keepAlive(request, Promise.all([...working, looking]));
   return Response.json({ working: working.length });
 }

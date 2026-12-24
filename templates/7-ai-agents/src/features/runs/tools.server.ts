@@ -6,6 +6,8 @@ import { connectedTools } from "../connections/tools.server.ts";
 import { fileTools } from "../files/tools.server.ts";
 import { memoryTools } from "../memory/tools.server.ts";
 import { mailTools } from "../mail/tools.server.ts";
+import { plain, type Endings } from "../sandbox/store.server.ts";
+import { sandboxTools } from "../sandbox/tools.server.ts";
 import { scheduleTools } from "../schedules/tools.server.ts";
 import { skillTools } from "../skills/tools.server.ts";
 import { teamTools } from "../team/tools.server.ts";
@@ -19,9 +21,13 @@ export const toolsOf = async (db: Db, userId: string): Promise<Record<string, To
   ...fileTools,
   ...mailTools,
   ...memoryTools,
+  ...sandboxTools(),
   ...scheduleTools,
   ...skillTools,
   ...teamTools,
   ...webTools,
   look_back: tool({ risk: "read", ...lookBack }),
 });
+
+/** What becomes of a command in a sandbox when it is over, for every tool that starts one. */
+export const endings: Endings = plain;

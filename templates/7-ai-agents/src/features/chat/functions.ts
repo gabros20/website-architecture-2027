@@ -3,10 +3,12 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "../../lib/zod.ts";
 import { getDb } from "../../server/db.server.ts";
 import { listener } from "../../server/listen.server.ts";
+import { boxOf, hasSandbox } from "../../server/sandbox.server.ts";
 import { models } from "../../server/models.server.ts";
 import { signedIn } from "../account/functions.ts";
 import { opinionsOf } from "../feedback/store.server.ts";
 import { deleteConversation } from "../memory/store.server.ts";
+import { boxName } from "../sandbox/tools.server.ts";
 import { goOn, keepAlive } from "../runs/start.server.ts";
 import { decide, say, stop } from "../runs/store.server.ts";
 import { advanceFor } from "../team/plans.server.ts";
@@ -62,5 +64,7 @@ export const removeThread = createServerFn({ method: "POST" })
   .middleware([signedIn])
   .validator(Id)
   .handler(async ({ context, data }) => {
-    await deleteConversation(await getDb(), context.user.id, data);
+    const mine = await deleteConversation(await getDb(), context.user.id, data);
+    // Its sandbox too. One that can't be reached now is deleted there after a week without use.
+    if (mine && hasSandbox()) keepAlive(getRequest(), boxOf(boxName(data)).remove().catch(console.error));
   });

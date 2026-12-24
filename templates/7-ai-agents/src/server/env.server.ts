@@ -26,6 +26,9 @@ const Env = z.object({
   VOICE_URL: z.optional(z.url()),
   VOICE_NAME: z.optional(z.string()),
   VOICE_KEY: z.optional(z.string()),
+  /** "vercel", or the address of your own runner. */
+  SANDBOX: z.optional(z.union([z.literal("vercel"), z.url()])),
+  SANDBOX_KEY: z.optional(z.string().check(z.minLength(32))),
   INSIDE_HOSTS: z.optional(z.string()),
   CRON_SECRET: z.optional(z.string().check(z.minLength(16))),
   DATABASE_CONNECTIONS: z.optional(z.coerce.number().check(z.multipleOf(1), z.gte(1))),
@@ -52,6 +55,7 @@ export function env() {
   if (!result.data.MODEL_URL !== !result.data.MODEL_NAME) throw new Error("MODEL_URL and MODEL_NAME go together");
   if (result.data.MEANING_NAME && !result.data.MODEL_URL) throw new Error("MEANING_NAME needs MODEL_URL");
   if (!result.data.VOICE_URL !== !result.data.VOICE_NAME) throw new Error("VOICE_URL and VOICE_NAME go together");
+  if (result.data.SANDBOX?.startsWith("http") && !result.data.SANDBOX_KEY) throw new Error("SANDBOX needs SANDBOX_KEY");
   cached = result.data;
   return cached;
 }

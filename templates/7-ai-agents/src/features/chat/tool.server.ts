@@ -16,6 +16,8 @@ export interface Asker {
 export interface Tool<Input extends z.ZodMiniType = z.ZodMiniType> extends Omit<Traits, "sends"> {
   /** Only for the assistant itself, never for a helper. */
   own?: boolean;
+  /** The longest it may take, instead of 30. */
+  seconds?: number;
   /** Tells the model when to use it, and what comes back. */
   about: string;
   input: Input;
@@ -55,9 +57,10 @@ export async function use(
   input: unknown,
   asker: Asker,
 ): Promise<{ ok: boolean; text: string; later?: Later }> {
-  const signal = AbortSignal.any([asker.signal, AbortSignal.timeout(SECONDS * 1000)]);
+  const seconds = (Object.hasOwn(tools, name) && tools[name]!.seconds) || SECONDS;
+  const signal = AbortSignal.any([asker.signal, AbortSignal.timeout(seconds * 1000)]);
   const late = new Promise<never>((_, reject) =>
-    signal.addEventListener("abort", () => reject(new Error(`No answer after ${SECONDS} seconds`)), { once: true }),
+    signal.addEventListener("abort", () => reject(new Error(`No answer after ${seconds} seconds`)), { once: true }),
   );
   late.catch(() => {});
   try {
@@ -74,6 +77,6 @@ export async function use(
     if (error instanceof Refused) return { ok: false, text: error.message.slice(0, LONGEST) };
     // The reason goes to our log. The model could repeat it to the person.
     console.error(error);
-    return { ok: false, text: signal.aborted ? `No answer after ${SECONDS} seconds` : "The tool failed" };
+    return { ok: false, text: signal.aborted ? `No answer after ${seconds} seconds` : "The tool failed" };
   }
 }

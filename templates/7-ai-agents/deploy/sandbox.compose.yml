@@ -1,0 +1,42 @@
+# Sandboxes on your own server. First install gVisor, see SANDBOX.md. Then add SANDBOX_KEY to deploy/.env
+# (openssl rand -hex 32) and name both files: docker compose -f deploy/compose.yml -f deploy/sandbox.compose.yml up -d --build
+services:
+  app:
+    environment:
+      SANDBOX: http://runner:8080
+      SANDBOX_KEY: ${SANDBOX_KEY:?Set SANDBOX_KEY}
+    networks: [front, back, sandbox]
+
+  # Starts a container for each sandbox. Its socket is as much as root on this machine, so nothing else gets it, and
+  # only the app reaches it.
+  runner:
+    build: { context: sandbox, target: runner }
+    restart: unless-stopped
+    environment:
+      SANDBOX_KEY: ${SANDBOX_KEY}
+      SANDBOX_IMAGE: ai-agents-box
+      SANDBOX_MOST: ${SANDBOX_MOST:-10}
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock", "sandbox-state:/state"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    logging: { driver: local }
+    # The second one leads outside, for the package registries. The app isn't in it.
+    networks: [sandbox, registries]
+    depends_on: { box: { condition: service_completed_successfully } }
+
+  # Only builds the image that every sandbox starts from.
+  box:
+    build: { context: sandbox, target: box }
+    image: ai-agents-box
+    command: "true"
+    network_mode: none
+
+networks:
+  sandbox: { internal: true }
+  registries:
+
+volumes:
+  sandbox-state:

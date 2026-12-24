@@ -235,6 +235,8 @@ Read and compared on 24 December 2026.
 - **Off until configured,** and it refuses to fall back to ordinary Docker.
 - No secret ever enters it. Model calls go through the app with a token for this run, and the network is closed unless a host is listed.
 
+**Sandbox as built:** the runner is one file that starts a container for each box through Docker. We attacked it on real Docker: no address on the internet, no metadata of a cloud, no name server, no neighbour, no write outside its folder. Listed registries only answer a command that asked for them. A program that starts copies of itself until nothing fits ends the container, and the files survive. **gVisor itself is not tested yet,** the attacks ran with Docker's ordinary runtime. Neither is Vercel Sandbox, which needs an account.
+
 **Factory.** Plan (a person approves, the budget is fixed) → build → **the checks of the template decide, not the model** → a second model reviews only the task and the change → a pull request through a GitHub App → the host builds a preview → a person merges. Merging is the deployment, so the app stores no key of the host. An agent that changes the tests gets flagged.
 
 ## 12. Data
