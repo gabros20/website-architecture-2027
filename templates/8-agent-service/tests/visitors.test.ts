@@ -138,7 +138,10 @@ test("a visitor asks from the site, the agent reads a page of it, and the answer
 
 test("the conversation is still there on the next page, in its language, and goes on", async () => {
   await openChat("/prices");
-  await until(`${inside(".answer")}[0]?.textContent.includes("one euro")`);
+  // Whoever asks while the window still reads would press "Stop".
+  await until(
+    `${inside(".answer")}[0]?.textContent.includes("one euro") && ${inside(".log")}[0].getAttribute("aria-busy") === "false"`,
+  );
   expect((await texts("header p"))[0]).toContain("egy AI válaszol"); // hungarian
   await ask("And the first page? page: /");
   expect(await texts(".asked")).toHaveLength(2);
