@@ -94,7 +94,7 @@ export const service: ServiceWords = {
       "A végén egy branch vár a projektedben, vagy egy piszkozat pull request. Mergelni már ember fogja.",
     ],
     many: "Ha listát adsz neki, minden feladat külön készül, úgyhogy az agentek nem gázolhatnak bele egymás munkájába. A program aztán egyenként rakja össze őket, és mindegyik után lefuttatja az ellenőrzésedet. Amelyik nem illik a többihez, azt az agent újra megírja, már a többire építve.",
-    found: "Ezt láttuk a Claude Sonnet 5.6-tal: tíz kis feladatot egyetlen agent is mind jól oldott meg, darabját nagyjából 7 centért, és a másik agent semmit sem talált bennük. Négy nehezebb feladatnál egy hiba maradt, amelyet a projekt egyik tesztje sem vett észre. Ezért adhatsz a gyárnak olyan ellenőrzést is, amelyet az agent sosem lát.",
+    found: "Ezt láttuk a Claude Sonnet 5.6-tal: tíz kis feladatot egyetlen agent is mind jól oldott meg, darabját nagyjából 7 centért, és a másik agent semmit sem talált bennük. A négy nehezebb feladat is átment minden rejtett tesztünkön, kettőben mégis talált a másik agent egy-egy valódi hibát, amelyet egyetlen teszt sem vett észre. A teljes gyár akár 3,3-szor annyiba kerül, mint egyetlen agent, úgyhogy ott használd, ahol egy hiba sokba kerülne.",
   },
   grow: {
     title: "Hogyan nő tovább?",
@@ -123,7 +123,7 @@ export const service: ServiceWords = {
       ["A Slacken érkező üzenettel ugyanez a helyzet.", "what Slack brought gets its answer, also when the server dies right after saying that it has it"],
       ["Ha összeomlás után újraindítasz egy agentcsapatot, semmit sem csinál meg még egyszer.", "a swarm is killed, its server too, and started again it has done everything once"],
     ],
-    open: "Azt még nem mutattuk meg, mire jut a teljes gyár nehéz feladatokkal és valódi modellel, hogyan viselkedik maga a Telegram a tesztjeinkben futó utánzat helyett, mi történik száznál több feladattal egy folyamatban, és hogyan fut a Vercelen, ahol a daemonok még bétában vannak.",
+    open: "Azt még nem tudjuk, milyen gyakran talál hibát a másik agent a nehéz feladatokban, mert csak négyet próbáltunk ki. Azt sem mutattuk meg, hogyan viselkedik maga a Telegram és a Slack a tesztjeinkben futó utánzat helyett, mi történik száznál több feladattal egy folyamatban, és hogyan fut a Vercelen, ahol a daemonok még bétában vannak.",
   },
   fits: {
     title: "Neked való?",

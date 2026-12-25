@@ -24,6 +24,7 @@ async function write(box: Box, files: { path: string; content: string }[]) {
   const { out } = await run(
     box,
     `for file in ${files.map(({ path }) => quoted(path)).join(" ")}; do [ ! -x "$file" ] || printf '%s\\0' "$file"; done`,
+    { seconds: 60, isOurs: true },
   );
   const programs = new Set(out.split("\0"));
   await box.write(files.map((file) => (programs.has(file.path) ? { ...file, mode: 0o755 } : file)));

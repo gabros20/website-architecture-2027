@@ -27,12 +27,12 @@ async function judge(task: string, arm: string, changes: Change[]) {
     const hidden = await Bun.file(`${here}/tasks/${task}.hidden.ts`).text();
     const path = /^\/\/ (\S+)/.exec(hidden)![1]!;
     await box.write([{ path, content: hidden }]);
-    // One by one: the first zero ends the whole process.
+    // One by one: the first zero ends the whole process. Not in /tmp, where older sandboxes start no program.
     const names = [...hidden.matchAll(/^test\("([^"]+)"/gm)].map(([, name]) => name!);
     const failed: string[] = [];
     let text = "";
     for (const name of names) {
-      const { ok, out } = await run(box, `bun test ./${path} --timeout 20000 -t '${name.replaceAll("'", ".")}'`, { seconds: 120 });
+      const { ok, out } = await run(box, `mkdir -p .tmp && TMPDIR=$PWD/.tmp bun test ./${path} --timeout 20000 -t '${name.replaceAll("'", ".")}'`, { seconds: 120 });
       if (!ok) failed.push(name), (text += `${name}\n${out.slice(-1_200)}\n`);
     }
     return { ok: !failed.length, all: names.length, failed, text };

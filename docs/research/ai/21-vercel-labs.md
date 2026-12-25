@@ -35,3 +35,18 @@ So Slack is built from both. `@chat-adapter/slack` has three small entries that 
 ## What moving Slack in has changed
 
 The inbox and the outbox knew Telegram by name. Now `hear`, `decide` and `openRound` take any channel, and Telegram and Slack are two files that translate. All tests of Telegram passed without a change in what they expect. One wait became shorter for both: Slack hangs up after three seconds, and after a stop we took up to four.
+
+## What a second reader found in it
+
+An agent that hadn't seen the code got the order to break it, as with Telegram. It came with seven findings, six of them real:
+
+| Fault | Now |
+| --- | --- |
+| `!![x](https://…)` was still a picture, which Slack opens by itself | No `![` leaves the server outside of code |
+| Five kinds of text that our code took for code and Slack doesn't, so links and `<!channel>` got through in there | Our code decides what is code, and writes it in the one way that everybody reads the same |
+| Words during a stop that took long: Slack heard "I have it", and only a note asked to write them again | Slack hears "bring it again", and does |
+| A reply in a thread that also goes to the conversation was ignored | It is a message like any other |
+| `!help` that came twice was answered twice | It counts like the rest |
+| In the factory, a change that passes the check was thrown away when the builder didn't agree with the reviewer and changed nothing | It comes out with the remark |
+
+The seventh was the id of a person in the log. The real server filters the values of a query out of its log, only the test didn't load that filter.

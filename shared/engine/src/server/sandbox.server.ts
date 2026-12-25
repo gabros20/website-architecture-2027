@@ -22,13 +22,20 @@ export interface Box {
   /** Unpacks an archive (tar) into the folder. */
   unpack: (tar: Uint8Array) => Promise<void>;
   read: (path: string) => Promise<Uint8Array | undefined>;
-  /** Doesn't wait. It gives back what `look` wants to know. */
-  start: (command: string, how: { seconds: number; open?: boolean }) => Promise<string>;
+  /** Doesn't wait. It gives back what `look` wants to know. `isOurs` is for a command that no model wrote and that needs
+   * no network: it leaves the network as it is for whatever still runs. */
+  start: (command: string, how: How) => Promise<string>;
   look: (ref: string) => Promise<Look>;
   /** Ends a command, and maybe whatever else runs in the box. */
   kill: (ref: string) => Promise<void>;
   /** Deletes it with its folder. */
   remove: () => Promise<void>;
+}
+
+interface How {
+  seconds: number;
+  open?: boolean;
+  isOurs?: boolean;
 }
 
 /** Without a place for it there is no sandbox. Code never runs on the server of the app instead. */
@@ -103,7 +110,7 @@ async function printed(logs: AsyncIterable<{ data: string }>) {
 }
 
 /** Vercel Sandbox. On Vercel it signs in by itself, elsewhere it wants VERCEL_TOKEN, VERCEL_TEAM_ID, VERCEL_PROJECT_ID. */
-function onVercel(name: string): Box {
+export function onVercel(name: string): Box {
   const { VERCEL_TOKEN: token, VERCEL_TEAM_ID: teamId, VERCEL_PROJECT_ID: projectId } = process.env;
   const who = token && teamId && projectId ? { token, teamId, projectId } : {};
   const closed: NetworkPolicy = "deny-all";
@@ -130,10 +137,10 @@ function onVercel(name: string): Box {
       if (exitCode) throw new Error("Sandbox: could not unpack");
     },
     read: async (path) => (await (await open()).readFileToBuffer({ path })) ?? undefined,
-    async start(line, { seconds, open: wide = false }) {
+    async start(line, { seconds, open: wide = false, isOurs = false }) {
       const sandbox = await open();
       const wanted: NetworkPolicy = wide ? { allow: REGISTRIES } : closed;
-      if (policy !== wanted) await sandbox.update({ networkPolicy: (policy = wanted) });
+      if (!isOurs && policy !== wanted) await sandbox.update({ networkPolicy: (policy = wanted) });
       const args = ["-k", "5", `${seconds}`, "bash", "-c", line];
       const { cmdId } = await sandbox.runCommand({
         cmd: "timeout",

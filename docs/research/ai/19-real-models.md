@@ -66,3 +66,13 @@ A third reader found four more in the factory: the same line twice in the list b
 - **Teams win when a question is wide and they may spend more.** With the same tokens the difference is small or gone (reported: arXiv 2604.02460, 2609.19759).
 - **A quote that is really there can still not prove the claim.** Others measured 39 to 77 percent (arXiv 2605.06635, reported). Our code checks that the words are on the page. That they mean what the claim says is up to the editor, who gets the words beside the claim. A second model for this would cost as much as the reader, and we haven't measured what it finds.
 - **Dates decide more than agents.** Many of the traps in our web are old pages. The date of a page now goes to the reader and to the editor.
+
+## The whole factory on hard tasks
+
+A second budget, again with Claude Sonnet 5.6. The numbers are in section 6 of the architecture. What came of it:
+
+- **A hidden test of ours was wrong, for the third time.** It wrote a script into `/tmp` and started it there. Docker mounts such a folder so that no program starts in it, so the test failed for every solution, ours included. We had taken that for a mistake of the agent. Before a hidden test counts, it now has to pass on a solution that is known to be right, in the same sandbox.
+- **The sandbox lets programs start in `/tmp` now.** Many installers want that, and everything else in the box could already be started.
+- **The reviewer found a fault that was in our own release:** on Vercel Sandbox, `write_files` and `change_file` closed the network while an install was still running. Our own runner counts the commands with network, so it never did that.
+- **A reviewer that is never content throws good work away.** On the quotes it found one real fault and then rarer and rarer ones. After the last try the check decides now, and the person reads the remark.
+- **A builder waits more than it thinks.** On the first task it ran whole test suites again and again, 19 minutes for $0.77. A project with a quick check saves more than a cheaper model.

@@ -93,7 +93,7 @@ export const service = {
       "What's left is a branch in your project, or a draft pull request. A person merges it.",
     ],
     many: "With a list, every task is built on its own, so no agent can step on another's work. The program then joins them one by one and runs your check after each. One that doesn't fit is built again on top of the rest.",
-    found: "What we saw with Claude Sonnet 5.6: on ten small tasks one agent alone was right every time, for about 7 cents each, and the second one found nothing to improve. On four harder ones it missed one thing, which no test of the project noticed. That's why you can add checks that the agent never sees.",
+    found: "What we saw with Claude Sonnet 5.6: on ten small tasks one agent alone was right every time, for about 7 cents each, and the second one found nothing to improve. On four harder ones it passed all our hidden tests too, but in two of them the second one found a real fault that no test had noticed. The whole factory costs up to 3.3 times as much as one agent, so use it where a mistake would be expensive.",
   },
   grow: {
     title: "How does it grow?",
@@ -122,7 +122,7 @@ export const service = {
       ["So does one from Slack.", "what Slack brought gets its answer, also when the server dies right after saying that it has it"],
       ["Start a team of agents again after a crash, and nothing is done a second time.", "a swarm is killed, its server too, and started again it has done everything once"],
     ],
-    open: "What we haven't shown yet is the whole factory on hard tasks with a real model, Telegram itself instead of the stand-in from our tests, more than a hundred tasks in one process, and a run on Vercel, whose daemons are still in beta.",
+    open: "What we haven't shown yet is how often the second reader finds something on hard tasks, because we ran only four. Neither have we tried Telegram and Slack themselves instead of the stand-ins from our tests, more than a hundred tasks in one process, and a run on Vercel, whose daemons are still in beta.",
   },
   fits: {
     title: "Is it right for you?",

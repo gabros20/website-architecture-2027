@@ -13,7 +13,7 @@ export interface Change {
 const [FILES, BYTES] = [300, 5 * 1024 ** 2];
 
 /** A command of ours, for which we wait. */
-export async function run(box: Box, command: string, how: { seconds: number; open?: boolean } = { seconds: 60 }) {
+export async function run(box: Box, command: string, how: Parameters<Box["start"]>[1] = { seconds: 60 }) {
   const ref = await box.start(command, how);
   for (let wait = 20; ; wait = Math.min(wait * 2, 500)) {
     const look = await box.look(ref);

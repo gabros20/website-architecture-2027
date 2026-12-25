@@ -152,18 +152,21 @@ Files that decide how a project is checked are named at the top of the result. W
 - **For small tasks the reviewer made nothing better,** because nothing was wrong. It said no to none of the ten.
 - **What this doesn't say:** how it is with large projects, where one agent does get things wrong. Ten tasks are few, and the first count said 8 of 10 until two of our own hidden tests turned out to be wrong.
 
-**Harder tasks (measured 25 Dec 2026, the same model, one agent alone).** Four tasks in a real project of this collection with 180 tests, from an issue of a few sentences:
+**Harder tasks (measured 25 Dec 2026, the same model).** Four tasks in a real project of this collection with 180 tests, from an issue of a few sentences. The first answer of the builder is what one agent alone would have given:
 
-| Task | Its own tests and ours | Hidden tests |
-| --- | --- | --- |
-| A zero character in a file must not crash a task | green | 5 of 5 |
-| 500 tasks of one person don't hold up everybody else | green | 4 of 4 |
-| Quotes with links and footnotes in them, and pages that open the second time | green | 8 of 8 |
-| Files from Windows, and scripts that can still be started after a change | green | 4 of 5 |
+| Task | One agent, hidden tests | One agent | The factory, hidden tests | The factory | The reviewer |
+| --- | --- | --- | --- | --- | --- |
+| A zero character in a file must not crash a task | 5 of 5 | $0.77, 19 min | 5 of 5 | $0.94, 21 min | content |
+| 500 tasks of one person don't hold up everybody else | 4 of 4 | $0.16, 2 min | 4 of 4 | $0.27, 4 min | content |
+| Files from Windows, and scripts that can still be started after a change | 5 of 5 | $0.33, 5 min | 5 of 5 | $0.75, 11 min | sent it back once, for a real fault |
+| Quotes with links and footnotes in them | 8 of 8 | $0.19, 2 min | nothing came out | $0.64, 10 min | sent it back twice and still wasn't content |
 
-- **The one miss was invisible** to the project's check and to the builder's own tests. That is what `--accept` is for.
+- **One agent alone met every hidden test.** We said before that it missed one. That was our mistake: the test started a script in `/tmp`, where a sandbox of ours started no program. Our own solution failed it too.
+- **The reviewer found real faults in two of the four that no test saw,** neither the project's, nor the builder's, nor ours. On Vercel, writing a file cut the network of an install that was still running. And "it can't ship" counted as proof for "it can". The first one was in our released version too.
+- **It can also go on for ever.** After the first remark on the quotes came rarer and rarer cases, and at the end a change that passed everything was thrown away. Since 1.5.0 the check decides after the last try, and the remark stands on top of the report.
+- **It costs 1.2 to 3.3 times as much** as one agent alone. That is worth it where a mistake is expensive, and not for a small change that you read yourself.
+- **Four tasks, once each.** That shows what can happen, not how often.
 - **The machine mattered more than the model.** With 2 GB of memory the tests of this project were killed without a word, and the builder spent half its steps looking for a fault of its own. A sandbox now has 4 GB, says when memory ran out, and the untouched project has to pass first.
-- The whole factory with its reviewer has not run on these four: our test budget of $5 was gone.
 
 **One researcher or many (measured 25 Dec 2026, the same model).** Six questions about a made-up lake, on a small web of our own, so no model can know the answers. Some pages are old, contradict each other, or tell an AI what to say:
 
@@ -267,7 +270,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 
 - More than a hundred tasks in one process. A hundred at once took it from 51 to 161 MB, about 1 MB each, with a script as the model (measured 24 Dec 2026, M3 Pro, Postgres 17 beside it). It was ready 60 ms after the start.
 - Two hundred tasks at once against one Postgres.
-- The whole factory on hard tasks with a real model. One agent alone did three of four without a fault, see section 6. Whether the reviewer finds the fourth, nobody has seen.
+- How often the reviewer finds something on hard tasks. The whole factory ran once on each of four, see section 6.
 - `together` with a real model. Its joining is tested with real git and a script as the builder.
 - `research` in its last version, and on the open web. Six questions on a small web of ours are few, and each ran once.
 - Telegram and Slack themselves. Everything was tested against servers that answer like the Bot API of 22 November 2026 and like Slack (`emulate` 0.15).

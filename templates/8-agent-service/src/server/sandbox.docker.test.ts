@@ -112,3 +112,8 @@ real("whoever runs out of memory hears why, also when only a program inside was 
   expect(out).toContain("The sandbox ran out of memory");
   expect((await run(box, "echo fine")).out).toBe("fine\n");
 });
+
+real("a program can be started in /tmp too, as many installers do", async () => {
+  const { out } = await run(open(), "cd /tmp && echo 'echo fine' > a && chmod +x a && ./a");
+  expect(out).toBe("fine\n");
+});

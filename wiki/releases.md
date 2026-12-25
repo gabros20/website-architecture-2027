@@ -7,6 +7,32 @@ updated: 2026-12-25
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-25, a chat in Slack, and the factory on hard tasks
+
+`7-ai-agents` **1.4.1** and `8-agent-service` **1.5.0**
+
+**A chat in Slack** (8). The same as Telegram: messages become tasks, answers come back, questions have two buttons. We looked at what Vercel Labs has before writing it. The Chat SDK reads and writes Slack for us, and our tables remember what came in, because the SDK alone lost messages while the database was away. [What we looked at, and what we use](../docs/research/ai/21-vercel-labs.md).
+
+- Another agent then attacked it and found six faults, such as a picture in an answer that Slack would have opened by itself. All are repaired and tested.
+- Slack only loads when its token is set. The server starts from SIZE KB.
+- `src/features/channels/` is no longer about Telegram only, so a third channel is one file.
+
+**The whole factory on hard tasks** (8). Four tasks in a real project with Claude Sonnet 5.6. One agent alone passed all hidden tests, and in two of the four the reviewer still found a real fault that no test had seen. It cost 1.2 to 3.3 times as much. [The numbers](../docs/agent-architecture.md#6-put-together).
+
+- **After the last try your check decides.** Before, a change that passed everything was thrown away when the reviewer was never content. Now it comes out, and what the reviewer says stands on top of the report.
+- **We were wrong about one number.** In 1.4.0 we wrote that one agent missed a hidden test. The test was at fault, and no solution could have passed it.
+
+**The sandbox** (7, 8)
+
+- **On Vercel, writing a file no longer cuts the network** of an install that is still running. The factory's reviewer found this one.
+- **Programs start in `/tmp` too.** Many installers want that.
+
+**When the tables are missing,** the server says so in one sentence and which command makes them (8).
+
+**Not proven:** Slack and Telegram themselves, for which a stand-in answered in our tests. The repair for Vercel Sandbox ran only against a stand-in too.
+
+**What you have to do:** build the runner for sandboxes anew (`up -d --build`). No migration. For Slack, the README of 8 has the settings and the manifest of the app.
+
 ## 2026-12-25, a day with a real model, and a chat in Telegram
 
 `6-ai-chat` **1.4.0**, `7-ai-agents` **1.4.0** and `8-agent-service` **1.4.0**

@@ -113,7 +113,8 @@ async function create(name: string): Promise<Box> {
         NetworkMode: name,
         Binds: [`${name}:/box`],
         ReadonlyRootfs: true,
-        Tmpfs: { "/tmp": "size=512m" },
+        // Without `exec` no program starts there, and many installers want that.
+        Tmpfs: { "/tmp": "size=512m,exec" },
         CapDrop: ["ALL"],
         SecurityOpt: ["no-new-privileges"],
         Memory: Number(SANDBOX_MEMORY) * 1024 ** 3,
