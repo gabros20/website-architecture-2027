@@ -94,7 +94,7 @@ export const service: ServiceWords = {
       "A végén egy branch vár a projektedben, vagy egy piszkozat pull request. Mergelni már ember fogja.",
     ],
     many: "Ha listát adsz neki, minden feladat külön készül, úgyhogy az agentek nem gázolhatnak bele egymás munkájába. A program aztán egyenként rakja össze őket, és mindegyik után lefuttatja az ellenőrzésedet. Amelyik nem illik a többihez, azt az agent újra megírja, már a többire építve.",
-    found: "Ezt láttuk a Claude Sonnet 5.6-tal: tíz kis feladatot egyetlen agent is mind jól oldott meg, darabját nagyjából 7 centért, és a másik agent semmit sem talált bennük. A négy nehezebb feladat is átment minden rejtett tesztünkön, kettőben mégis talált a másik agent egy-egy valódi hibát, amelyet egyetlen teszt sem vett észre. A teljes gyár akár 3,3-szor annyiba kerül, mint egyetlen agent, úgyhogy ott használd, ahol egy hiba sokba kerülne.",
+    found: "Ezt láttuk a Claude Sonnet 5.6-tal: tíz kis feladatot egyetlen agent is mind jól oldott meg, darabját nagyjából 7 centért, és a másik agent semmit sem talált bennük. A négy nehezebb feladat is átment minden rejtett tesztünkön, kettőben mégis talált a másik agent egy-egy valódi hibát, amelyet egyetlen teszt sem vett észre. A teljes gyár akár 3,5-ször annyiba kerül, mint egyetlen agent, úgyhogy ott használd, ahol egy hiba sokba kerülne.",
   },
   grow: {
     title: "Hogyan nő tovább?",

@@ -22,20 +22,30 @@ const Reply = z.object({
 });
 type Reply = z.output<typeof Reply>;
 
+/** Words in brackets with an address behind them. Each part can only be read in one way, so no page makes this slow. */
+const LINK = /\[((?:[^[\]]|\[[^[\]]*\])*)\]\([^()\s]*(?:\([^()\s]*\)[^()\s]*)*(?:\s+"[^"]*")?\)/g;
+
 /** Only letters and digits count: pages use other quotes, spaces and line breaks than models. Where a link leads and the
  * number of a footnote are no words either, and a model leaves them out. Between two words is always one space, also in
  * writing that has none, so half a word is never taken for a whole one. */
 const bare = (text: string) =>
   text
     .normalize("NFKC")
-    .replace(/!?\[((?:[^[\]]|\[[^[\]]*\])*)\]\([^()\s]*(?:\([^()\s]*\)[^()\s]*)*(?:\s+"[^"]*")?\)/g, "$1")
+    // Pictures go first: one inside a link would keep the link from being read.
+    .replace(new RegExp(`!${LINK.source}`, "g"), " ")
+    .replace(LINK, "$1")
     .replace(/\[(?:\d{1,3}|[a-z])\]/g, "")
     .toLowerCase()
+    // Marks that can't be seen, and then the ones of our own, which no page may bring.
+    .replace(/[\u00ad\u200b-\u200d\ue000]/g, "")
+    // What is written together stays one word: can't, non-refundable, 3.5. Otherwise "it can" would be on a page that
+    // says "it can't".
+    .replace(/(?<=[\p{L}\p{M}])['’\-‐‑](?=\p{L})|(?<=\p{N})[.,](?=\p{N})/gu, "\ue000")
     .replace(
-      /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Thai}\p{scx=Lao}\p{scx=Khmer}\p{scx=Myanmar}]/gu,
+      /[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Thai}\p{scx=Lao}\p{scx=Khmer}\p{scx=Myanmar}]\p{M}*/gu,
       " $& ",
     )
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/[^\p{L}\p{M}\p{N}\ue000]+/gu, " ")
     .trim();
 
 /** Fewer words prove nothing. */

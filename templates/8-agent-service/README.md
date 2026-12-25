@@ -103,7 +103,7 @@ It names the branch at the end, and every task that didn't make it with the reas
 
 With ten small tasks and Claude Sonnet 5.6 one builder alone was right every time, for 7 cents each. The check and the reviewer add about 3.5 cents and 10 seconds, and had nothing to say about those ten. Of ten mistakes that we planted, the reviewer found all, also a broken rule that stands only in `AGENTS.md`. So write down there what matters to you.
 
-On four hard tasks in a real project, one builder alone passed every hidden test. In two of them the reviewer still found a real fault that no test had noticed, and the whole factory cost 1.2 to 3.3 times as much. Use it where a mistake is expensive.
+On four hard tasks in a real project, one builder alone passed every hidden test. In two of them the reviewer still found a real fault that no test had noticed, and the whole factory cost 1.2 to 3.5 times as much. Use it where a mistake is expensive.
 
 ## A chat in Telegram
 

@@ -475,7 +475,7 @@ bun run together ~/work/shop tasks.txt \
   --setup "bun install" \
   --check "bun run check"</code></pre>
         <p>Ha listát adsz neki, minden feladat külön készül, úgyhogy az agentek nem gázolhatnak bele egymás munkájába. A program aztán egyenként rakja össze őket, és mindegyik után lefuttatja az ellenőrzésedet. Amelyik nem illik a többihez, azt az agent újra megírja, már a többire építve.</p>
-        <p class="small muted">Ezt láttuk a Claude Sonnet 5.6-tal: tíz kis feladatot egyetlen agent is mind jól oldott meg, darabját nagyjából 7 centért, és a másik agent semmit sem talált bennük. A négy nehezebb feladat is átment minden rejtett tesztünkön, kettőben mégis talált a másik agent egy-egy valódi hibát, amelyet egyetlen teszt sem vett észre. A teljes gyár akár 3,3-szor annyiba kerül, mint egyetlen agent, úgyhogy ott használd, ahol egy hiba sokba kerülne.</p>
+        <p class="small muted">Ezt láttuk a Claude Sonnet 5.6-tal: tíz kis feladatot egyetlen agent is mind jól oldott meg, darabját nagyjából 7 centért, és a másik agent semmit sem talált bennük. A négy nehezebb feladat is átment minden rejtett tesztünkön, kettőben mégis talált a másik agent egy-egy valódi hibát, amelyet egyetlen teszt sem vett észre. A teljes gyár akár 3,5-ször annyiba kerül, mint egyetlen agent, úgyhogy ott használd, ahol egy hiba sokba kerülne.</p>
       </div>
       <ol class="steps"><li>Az ellenőrzésed először az érintetlen projekten fut le. Ha már ott elbukik, még egy centbe sem került.</li>
 <li>Az egyik agent egy sandboxban építkezik, ahol egyetlen kulcsod sincs.</li>

@@ -1,6 +1,8 @@
 # A real model in the agent service
 
-What `docs/research/ai/19-real-models.md` rests on. It costs money: all of it together was $4.88 with Claude Sonnet 5.6 on 25 December 2026.
+What `docs/research/ai/19-real-models.md` rests on. It costs money: all of it together was $8.17 with Claude Sonnet 5.6 on 25 December 2026, $3.29 of it for the whole factory on the four tasks in `tasks/`.
+
+Before a hidden test counts, run it on a solution that is known to be right, in the same sandbox. Three of ours were wrong at first.
 
 | File | What it does |
 | --- | --- |

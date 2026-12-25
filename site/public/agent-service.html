@@ -475,7 +475,7 @@ bun run together ~/work/shop tasks.txt \
   --setup "bun install" \
   --check "bun run check"</code></pre>
         <p>With a list, every task is built on its own, so no agent can step on another's work. The program then joins them one by one and runs your check after each. One that doesn't fit is built again on top of the rest.</p>
-        <p class="small muted">What we saw with Claude Sonnet 5.6: on ten small tasks one agent alone was right every time, for about 7 cents each, and the second one found nothing to improve. On four harder ones it passed all our hidden tests too, but in two of them the second one found a real fault that no test had noticed. The whole factory costs up to 3.3 times as much as one agent, so use it where a mistake would be expensive.</p>
+        <p class="small muted">What we saw with Claude Sonnet 5.6: on ten small tasks one agent alone was right every time, for about 7 cents each, and the second one found nothing to improve. On four harder ones it passed all our hidden tests too, but in two of them the second one found a real fault that no test had noticed. The whole factory costs up to 3.5 times as much as one agent, so use it where a mistake would be expensive.</p>
       </div>
       <ol class="steps"><li>Your check runs on the untouched project first. If that fails, nothing has cost you anything yet.</li>
 <li>One agent builds in a sandbox that holds none of your keys.</li>

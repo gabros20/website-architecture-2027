@@ -280,3 +280,24 @@ test("started again, it asks nobody anew, also when it took the best of a bad an
   expect(asked).toEqual(["Not yet: answer 0 is wrong", "Not yet: answer 1 is wrong"]);
   expect(await team(counted, run).ask("plain", "Try", takesTheLast)).toBe("answer 2");
 });
+
+const says = async (text: string, words: string) => {
+  const url = "https://example.com/";
+  return (await proven([{ claim: "x", url, quote: words }], () => Promise.resolve({ text }))).good.length === 1;
+};
+const hindi = "यह काम नामुमकिन है और कठिन भी है";
+const wheel = "The mill [![a wheel](https://x.io/w.png)](https://x.io/big) still runs today.";
+test.each([
+  ["The yard said it can't ship before May.", "The yard said it can", false],
+  ["The yard said it can\u2019t ship before May.", "The yard said it can't ship", true],
+  ["Tickets are non-refundable after May.", "refundable after May", false],
+  ["It costs 3.5 million euros.", "It costs 3", false],
+  ["It took 5 days, 3 of them at sea.", "It took 5 days, 3 of them", true],
+  [hindi, "मुमकिन है और कठिन भी है", false],
+  [hindi, "काम नामुमकिन है और कठिन", true],
+  ["It is a _very old_ mill in town.", "It is a very old mill in town.", true],
+  ["据说纸张是在法布里亚诺制造出来的，很早。", "纸张是在法布里亚诺制造出来的", true],
+  [wheel, "The mill still runs today.", true],
+])("a quote can't begin or end inside a word and say the opposite: %s | %s", async (text, words, isThere) => {
+  expect(await says(text, words)).toBe(isThere);
+});

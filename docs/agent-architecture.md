@@ -160,12 +160,13 @@ Files that decide how a project is checked are named at the top of the result. W
 | 500 tasks of one person don't hold up everybody else | 4 of 4 | $0.16, 2 min | 4 of 4 | $0.27, 4 min | content |
 | Files from Windows, and scripts that can still be started after a change | 5 of 5 | $0.33, 5 min | 5 of 5 | $0.75, 11 min | sent it back once, for a real fault |
 | Quotes with links and footnotes in them | 8 of 8 | $0.19, 2 min | nothing came out | $0.64, 10 min | sent it back twice and still wasn't content |
+| The same once more | 8 of 8 | $0.20, 3 min | 8 of 8 | $0.70, 11 min | sent it back twice, for real faults both times |
 
 - **One agent alone met every hidden test.** We said before that it missed one. That was our mistake: the test started a script in `/tmp`, where a sandbox of ours started no program. Our own solution failed it too.
-- **The reviewer found real faults in two of the four that no test saw,** neither the project's, nor the builder's, nor ours. On Vercel, writing a file cut the network of an install that was still running. And "it can't ship" counted as proof for "it can". The first one was in our released version too.
+- **The reviewer found real faults in two of the four that no test saw,** neither the project's, nor the builder's, nor ours. On Vercel, writing a file cut the network of an install that was still running. And a page that says "it can't ship" counted as proof for "it can". Both were in our released version too, and are repaired in 1.5.0.
 - **It can also go on for ever.** After the first remark on the quotes came rarer and rarer cases, and at the end a change that passed everything was thrown away. Since 1.5.0 the check decides after the last try, and the remark stands on top of the report.
-- **It costs 1.2 to 3.3 times as much** as one agent alone. That is worth it where a mistake is expensive, and not for a small change that you read yourself.
-- **Four tasks, once each.** That shows what can happen, not how often.
+- **It costs 1.2 to 3.5 times as much** as one agent alone. That is worth it where a mistake is expensive, and not for a small change that you read yourself.
+- **Four tasks, one of them twice.** That shows what can happen, not how often.
 - **The machine mattered more than the model.** With 2 GB of memory the tests of this project were killed without a word, and the builder spent half its steps looking for a fault of its own. A sandbox now has 4 GB, says when memory ran out, and the untouched project has to pass first.
 
 **One researcher or many (measured 25 Dec 2026, the same model).** Six questions about a made-up lake, on a small web of our own, so no model can know the answers. Some pages are old, contradict each other, or tell an AI what to say:
@@ -270,7 +271,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 
 - More than a hundred tasks in one process. A hundred at once took it from 51 to 161 MB, about 1 MB each, with a script as the model (measured 24 Dec 2026, M3 Pro, Postgres 17 beside it). It was ready 60 ms after the start.
 - Two hundred tasks at once against one Postgres.
-- How often the reviewer finds something on hard tasks. The whole factory ran once on each of four, see section 6.
+- How often the reviewer finds something on hard tasks. The whole factory ran five times, on four tasks, see section 6.
 - `together` with a real model. Its joining is tested with real git and a script as the builder.
 - `research` in its last version, and on the open web. Six questions on a small web of ours are few, and each ran once.
 - Telegram and Slack themselves. Everything was tested against servers that answer like the Bot API of 22 November 2026 and like Slack (`emulate` 0.15).

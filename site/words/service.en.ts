@@ -93,7 +93,7 @@ export const service = {
       "What's left is a branch in your project, or a draft pull request. A person merges it.",
     ],
     many: "With a list, every task is built on its own, so no agent can step on another's work. The program then joins them one by one and runs your check after each. One that doesn't fit is built again on top of the rest.",
-    found: "What we saw with Claude Sonnet 5.6: on ten small tasks one agent alone was right every time, for about 7 cents each, and the second one found nothing to improve. On four harder ones it passed all our hidden tests too, but in two of them the second one found a real fault that no test had noticed. The whole factory costs up to 3.3 times as much as one agent, so use it where a mistake would be expensive.",
+    found: "What we saw with Claude Sonnet 5.6: on ten small tasks one agent alone was right every time, for about 7 cents each, and the second one found nothing to improve. On four harder ones it passed all our hidden tests too, but in two of them the second one found a real fault that no test had noticed. The whole factory costs up to 3.5 times as much as one agent, so use it where a mistake would be expensive.",
   },
   grow: {
     title: "How does it grow?",

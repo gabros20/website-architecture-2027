@@ -17,10 +17,12 @@ updated: 2026-12-25
 - Slack only loads when its token is set. The server starts from SIZE KB.
 - `src/features/channels/` is no longer about Telegram only, so a third channel is one file.
 
-**The whole factory on hard tasks** (8). Four tasks in a real project with Claude Sonnet 5.6. One agent alone passed all hidden tests, and in two of the four the reviewer still found a real fault that no test had seen. It cost 1.2 to 3.3 times as much. [The numbers](../docs/agent-architecture.md#6-put-together).
+**The whole factory on hard tasks** (8). Four tasks in a real project with Claude Sonnet 5.6. One agent alone passed all hidden tests, and in two of the four the reviewer still found a real fault that no test had seen. It cost 1.2 to 3.5 times as much, $3.29 for all runs together. [The numbers](../docs/agent-architecture.md#6-put-together).
 
 - **After the last try your check decides.** Before, a change that passed everything was thrown away when the reviewer was never content. Now it comes out, and what the reviewer says stands on top of the report.
 - **We were wrong about one number.** In 1.4.0 we wrote that one agent missed a hidden test. The test was at fault, and no solution could have passed it.
+
+**`research` no longer takes half a word for proof** (8). "The yard said it can" counted as proven when the page says "it can't". The factory's reviewer found that too.
 
 **The sandbox** (7, 8)
 
