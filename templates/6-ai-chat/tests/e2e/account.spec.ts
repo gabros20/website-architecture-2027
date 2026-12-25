@@ -78,12 +78,17 @@ test("somebody changes their password, then deletes their account", async ({ pag
   await expect(page.locator("header").getByRole("link", { name: "Sign in" })).toBeVisible();
 });
 
-test("signing out ends the session on the server too", async ({ page, person }) => {
+test("signing out ends the session on the server too", async ({ page, person, browser, baseURL }) => {
   await open(page, "/sign-in");
   await signUp(page, person);
   await expect(page.getByRole("heading", { name: "Your account", exact: true })).toBeVisible();
   const cookies = await page.context().cookies();
   expect(cookies.every((cookie) => cookie.httpOnly && cookie.sameSite === "Lax")).toBe(true);
+  // A click before the scripts run would be lost, and at a shared computer the account would stay open.
+  const storageState = await page.context().storageState();
+  const early = await (await browser.newContext({ baseURL, storageState, javaScriptEnabled: false })).newPage();
+  await early.goto("/account");
+  await expect(early.getByRole("button", { name: "Sign out" })).toBeDisabled();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
   await page.context().addCookies(cookies);

@@ -13,6 +13,7 @@ import { getUser } from "../features/account/functions.ts";
 import { brand } from "../lib/brand.ts";
 import { PageProgress } from "../lib/PageProgress.tsx";
 import { Progress } from "../lib/Progress.tsx";
+import { useReady } from "../lib/ready.ts";
 import { env } from "../server/env.server.ts";
 import type { Context } from "../router.tsx";
 import styles from "../styles/index.css?url";
@@ -66,6 +67,7 @@ function Shell({ children }: { children: ReactNode }) {
 
   const [stillIn, setStillIn] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const ready = useReady();
   // Another person signed in, or this one left, in another tab. A new document shows nothing of the one before.
   useEffect(() => whenAccountChanges(() => location.reload()), []);
 
@@ -117,7 +119,7 @@ function Shell({ children }: { children: ReactNode }) {
             )}
           </nav>
           {user && (
-            <button className="button quiet" disabled={leaving} onClick={() => void leave()}>
+            <button className="button quiet" disabled={!ready || leaving} onClick={() => void leave()}>
               {words.nav.signOut}
             </button>
           )}

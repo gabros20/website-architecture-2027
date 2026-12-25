@@ -9,7 +9,7 @@ updated: 2026-12-25
 
 ## 2026-12-25, a chat in Slack, and the factory on hard tasks
 
-`7-ai-agents` **1.4.1** and `8-agent-service` **1.5.0**
+`8-agent-service` **1.5.0**, and `5-tanstack-start-fullstack` **1.9.1**, `5-nextjs-fullstack` **1.4.1**, `6-ai-chat` **1.4.1** and `7-ai-agents` **1.4.1**
 
 **A chat in Slack** (8). The same as Telegram: messages become tasks, answers come back, questions have two buttons. We looked at what Vercel Labs has before writing it. The Chat SDK reads and writes Slack for us, and our tables remember what came in, because the SDK alone lost messages while the database was away. [What we looked at, and what we use](../docs/research/ai/21-vercel-labs.md).
 
@@ -28,6 +28,8 @@ updated: 2026-12-25
 
 - **On Vercel, writing a file no longer cuts the network** of an install that is still running. The factory's reviewer found this one.
 - **Programs start in `/tmp` too.** Many installers want that.
+
+**An early click on "Sign out" is no longer lost** (5, 6, 7). In the moment before the scripts of a page run, the button could already be clicked and nothing happened. At a shared computer somebody could walk away and still be signed in. It now waits like every other button. A browser test that failed once in 40 times showed it.
 
 **When the tables are missing,** the server says so in one sentence and which command makes them (8).
 

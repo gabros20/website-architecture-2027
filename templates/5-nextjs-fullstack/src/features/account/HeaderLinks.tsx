@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useLanguage, useProblem } from "../../words/client.tsx";
 import { delocalize, locales, localize, names } from "../../words/locales.ts";
 import { Progress } from "../../lib/Progress.tsx";
+import { useReady } from "../../lib/ready.ts";
 import { callAuth, whenAccountChanges } from "./account.ts";
 
 /** The same page in the other languages. An ordinary link: another language is another document. */
@@ -32,6 +33,7 @@ export function SignOut({ label }: { label: string }) {
   const say = useProblem();
   const [stillIn, setStillIn] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const ready = useReady();
 
   async function leave() {
     setLeaving(true);
@@ -46,7 +48,7 @@ export function SignOut({ label }: { label: string }) {
   return (
     <>
       {leaving && <Progress />}
-      <button className="button quiet" disabled={leaving} onClick={() => void leave()}>
+      <button className="button quiet" disabled={!ready || leaving} onClick={() => void leave()}>
         {label}
       </button>
       {stillIn && (
