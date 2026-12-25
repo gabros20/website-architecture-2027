@@ -58,15 +58,16 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 ## Add a team
 
 1. **The agent decides what to split:** `team: [names]` in its `agent.md`. Its `dollars` cover everybody it asks.
-2. **You know the steps:** a program in `teams/`, built on `team()`. Give each answer a `read` that throws `NotYet` with the reason when it isn't good enough, and let code check whatever code can check. Every other error ends the step.
+2. **You know the steps:** a program in `teams/`, built on `team()`. Give each answer a `read` that throws `NotYet` with the reason when it isn't good enough, and let code check whatever code can check. Every other error ends the step. `read` must give the same for the same answer and the same number of tries left: after a crash it is asked again.
 3. The words of a step are its id. Nothing that changes between two starts, like the time, may be in them, or a crash does everything again.
-4. Compare it with one agent and the same money before you keep it.
+4. `team()` tries once more what the provider or a server broke off. A task that ran out of money or steps is tried again when you start the program again, and `dollars` may be higher then.
+5. Compare it with one agent and the same money before you keep it.
 
 ## Add a tool
 
 1. A file with `export default tool({ about, input, run, risk })`. Import `tool` and `z` from `#tool`.
 2. **`risk` says who has to agree.** `read` runs at once, and may run again after a crash. `safe_write` and `draft_only` change only our own things and run at once too. `confirm` waits for a yes to each call, and is what you get without the line. `deny` never runs.
-3. **Say what it brings and whether it sends.** `gives: ["strangers"]` for text that anybody could have written, `gives: ["private"]` for what only this person may see, `sends: true` when something leaves. A task that has read both asks before it sends, because a sentence on a web page could have told it to.
+3. **Say what it brings and whether it sends.** `gives: ["strangers"]` for text that anybody could have written, `gives: ["private"]` for what only this person may see, `gives: []` for neither: without the line the server doesn't start. `sends: true` when something leaves. A task that has read both asks before it sends, because a sentence on a web page could have told it to.
 4. Return text for the model. What came from outside is never an instruction.
 5. An address from a model goes through `outside()`, never through `fetch`.
 6. Tools are code, so they need a new build. Words in `agent.md` only need a restart.

@@ -10,7 +10,7 @@ import { DOLLAR } from "../usage/cost.ts";
 import { usage, windows } from "../usage/tables.server.ts";
 import { answer } from "./answer.server.ts";
 import type { Model } from "./model.ts";
-import type { Part } from "./part.ts";
+import { addPart, type Part } from "./part.ts";
 import { ask, lastRun, readEntries, readPieces, stop } from "./store.server.ts";
 import { runs } from "./tables.server.ts";
 import { tool, type Tool } from "./tool.server.ts";
@@ -170,15 +170,73 @@ test("stop keeps what was said, pays for it, and the conversation goes on", asyn
 
 test("a provider that is down costs nothing, one that breaks off keeps the words", async () => {
   const thread = crypto.randomUUID();
-  expect((await quiet(() => talk(thread, "One", model({ down: true })))).status).toBe("modelDown");
-  // It is free, but whoever looks for the reason finds it.
-  expect(await db.select().from(usage)).toMatchObject([{ failed: true, cost: 0, output: 0 }]);
+  const down = Array.from({ length: 4 }, (): Line => ({ down: true }));
+  expect((await quiet(() => talk(thread, "One", model(...down)))).status).toBe("modelDown");
+  // It is free, but whoever looks for the reason finds every try.
+  const free = { failed: true, cost: 0, output: 0 };
+  expect(await db.select().from(usage)).toMatchObject([free, free, free, free]);
   await db.delete(usage);
   expect(await held()).toEqual([0]);
   seen = [];
-  expect((await quiet(() => talk(thread, "Two", model({ say: "Half an", breaks: true })))).status).toBe("modelDown");
+  const half = Array.from({ length: 4 }, (): Line => ({ say: "Half an", breaks: true }));
+  expect((await quiet(() => talk(thread, "Two", model(...half)))).status).toBe("modelDown");
   expect(await roles(thread)).toEqual(["user", "user", "assistant"]);
-  expect(await db.select().from(usage)).toHaveLength(1);
+  // Every half answer was paid for.
+  expect(await db.select().from(usage)).toHaveLength(4);
+});
+
+test("a provider that is busy for a moment is asked again, and half an answer disappears", async () => {
+  const lines: Line[] = [{ status: 529 }, { say: "Half an", breaks: true }, { status: 429 }, { say: "All of it." }];
+  const { status, heard, run } = await quiet(() => talk(crypto.randomUUID(), "Hi", model(...lines)));
+  expect(status).toBe("done");
+  expect(heard.reduce(addPart, []).filter((part) => part.type === "text")).toEqual([
+    { type: "text", text: "All of it." },
+  ]);
+  expect(await roles(run.threadId)).toEqual(["user", "assistant"]);
+});
+
+test("a request that the provider refuses is not sent again, and one that is too long is shortened first", async () => {
+  const no = await quiet(() => talk(crypto.randomUUID(), "Hi", model({ status: 400, why: "Unknown field" })));
+  expect([no.status, seen.length]).toEqual(["refused", 1]);
+  seen = [];
+  expect((await quiet(() => talk(crypto.randomUUID(), "Hi", model({ say: "I", refuses: true })))).status).toBe(
+    "refused",
+  );
+  expect(seen).toHaveLength(1);
+  seen = [];
+  const thread = crypto.randomUUID();
+  await talk(thread, "The box is green", model({ say: "I see. ".repeat(2_000) }));
+  seen = [];
+  const long = { status: 400, why: "prompt is too long: 210000 tokens > 200000 maximum" };
+  const { status } = await quiet(() => talk(thread, "Go on", model(long, { say: "A green box." }, { say: "Fine." })));
+  expect(status).toBe("done");
+  // The notes, for which the request had to be shorter too, and then the answer.
+  expect(seen).toHaveLength(3);
+  expect(JSON.stringify(seen[1]!.prompt).length).toBeLessThan(JSON.stringify(seen[0]!.prompt).length / 2);
+  expect(JSON.stringify(seen[2]!.prompt)).toContain("A green box.");
+  // Shortened and then busy for a moment: that is no reason to give up.
+  const other = crypto.randomUUID();
+  await talk(other, "The box is green", model({ say: "I see. ".repeat(2_000) }));
+  const busy = { status: 429, why: "slow down" };
+  const lines = [long, { say: "A green box." }, busy, { say: "Fine." }];
+  seen = [];
+  expect((await quiet(() => talk(other, "Go on", model(...lines)))).status).toBe("done");
+  expect(seen).toHaveLength(4);
+  // Nothing to shorten: then it is over, instead of the same again.
+  seen = [];
+  expect((await quiet(() => talk(crypto.randomUUID(), "Hi", model(long)))).status).toBe("refused");
+});
+
+test("what Postgres can't keep doesn't stop the answer", async () => {
+  const odd = tool({ ...ink.find!, input: z.object({}), run: () => Promise.resolve("a\0b\ud83d") });
+  const lines = [{ use: [{ name: "odd", input: {} }] }, { say: "Fi\0ne." }];
+  expect((await talk(crypto.randomUUID(), "Hi \0 there", model(...lines), { tools: { odd } })).status).toBe("done");
+});
+
+test("a call that nobody can read goes back to the model", async () => {
+  const raw = [{ toolCallId: "1", toolName: "find", input: '{"what": "in' }];
+  const { status } = await talk(crypto.randomUUID(), "Find ink", model({ raw }, { say: "Sorry." }), { tools: ink });
+  expect([status, seen.length]).toEqual(["done", 2]);
 });
 
 test("a full limit stops the answer before the model is asked", async () => {

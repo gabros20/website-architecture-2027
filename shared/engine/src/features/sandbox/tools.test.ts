@@ -78,11 +78,49 @@ test("files go in, commands run on them, and what comes back counts as the words
     "There is no file gone.txt",
     '{"code":0,"output":""}',
     "zero is not a text",
-    "`old` is there 4 times",
+    "`old` is there 4 times. Take more lines around it",
   ]);
   const [thread] = await db.select().from(threads);
   expect(thread!.strangers).toBe(true);
   expect(await db.select().from(commands)).toEqual([]);
+});
+
+test("Windows line ends, one endless line and a long output don't lead anywhere wrong", async () => {
+  const { id, threadId } = await question();
+  const lines = [
+    call("write_files", {
+      files: [
+        { path: "a.txt", content: "one\r\ntwo\r\nthree\r\n" },
+        { path: "b.json", content: "x".repeat(30_000) },
+      ],
+    }),
+    call("change_file", { path: "a.txt", old: "one\ntwo", new: "1\n2" }),
+    call("open_file", { path: "a.txt" }),
+    call("open_file", { path: "b.json" }),
+    call("run_command", { command: "echo first error; seq 1 9000; echo the end" }),
+  ];
+  expect(await work(db, id, setup(lines))).toBe("done");
+  const [, , text, endless, output] = await results(threadId);
+  expect(text).toBe("1\r\n2\r\nthree\r\n");
+  expect(endless).toContain("Line 1 goes on");
+  expect(output).toContain("first error");
+  expect(output).toContain("the end");
+  expect(output!.length).toBeLessThan(20_000);
+});
+
+test("a program that can be started stays one, whoever writes it", async () => {
+  const { id, threadId } = await question();
+  const lines = [
+    call("write_files", { files: [{ path: "a b.sh", content: "echo 1\n" }] }),
+    call("run_command", { command: "chmod +x 'a b.sh'" }),
+    call("change_file", { path: "a b.sh", old: "1", new: "2" }),
+    call("run_command", { command: "'./a b.sh'" }),
+    call("write_files", { files: [{ path: "a b.sh", content: "echo 3\n" }] }),
+    call("run_command", { command: "'./a b.sh'" }),
+  ];
+  expect(await work(db, id, setup(lines))).toBe("done");
+  const all = await results(threadId);
+  expect([all[3], all[5]]).toEqual(['{"code":0,"output":"2\\n"}', '{"code":0,"output":"3\\n"}']);
 });
 
 test("no path leads out of the folder or into its history", async () => {

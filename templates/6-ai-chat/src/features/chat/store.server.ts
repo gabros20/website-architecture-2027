@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gt, gte, lt, max, sql } from "drizzle-orm";
 import type { ModelMessage } from "ai";
+import { storable } from "../../lib/storable.ts";
 import type { Db } from "../../server/db.server.ts";
 import { asked, type Added } from "./added.ts";
 import { closeCalls } from "./calls.ts";
@@ -112,10 +113,12 @@ export interface Question {
 }
 
 /** Writes the question down and opens a run for its answer. Says "busy" while another answer is being made. */
-export async function ask(db: Db, userId: string, { id, threadId, text, files, zone, model, instructions }: Question) {
+export async function ask(db: Db, userId: string, question: Question) {
+  const { id, threadId, files, zone, model, instructions } = question;
+  const text = storable(question.text);
   await endLost(db, threadId);
   return db.transaction(async (tx) => {
-    const title = text.trim().replace(/\s+/g, " ").slice(0, 80);
+    const title = storable(text.trim().replace(/\s+/g, " ").slice(0, 80));
     await tx.insert(threads).values({ id: threadId, userId, title, model, instructions }).onConflictDoNothing();
     // Locked, so two questions at once wait here for each other.
     const [thread] = await tx

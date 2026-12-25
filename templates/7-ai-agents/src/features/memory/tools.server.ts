@@ -1,11 +1,12 @@
 import { and, eq } from "drizzle-orm";
+import { visible } from "../../lib/storable.ts";
 import { z } from "../../lib/zod.ts";
 import { Refused } from "../../server/outside.server.ts";
 import { tool, type Tool } from "../chat/tool.server.ts";
 import { forget, latest, learn, seek } from "./store.server.ts";
 import { memories } from "./tables.server.ts";
 
-const sentence = z.string().check(z.trim(), z.minLength(1), z.maxLength(500));
+const sentence = z.string().check(z.overwrite(visible), z.trim(), z.minLength(1), z.maxLength(500));
 
 export const memoryTools: Record<string, Tool> = {
   recall: tool({

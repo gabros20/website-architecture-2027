@@ -13,8 +13,9 @@ import { addPart, type Part } from "../chat/part.ts";
 import { ask, readEntries, readPieces, readTurns } from "../chat/store.server.ts";
 import { runs, threads } from "../chat/tables.server.ts";
 import { tool, type Tool } from "../chat/tool.server.ts";
+import { askPart } from "../chat/view.ts";
 import type { Traits } from "./policy.ts";
-import { claim, decide, expire, readOperations, say, savePiece, stop, toDo } from "./store.server.ts";
+import { claim, decide, expire, fold, readOperations, say, savePiece, stop, toDo, UNKNOWN } from "./store.server.ts";
 import { operations, rules } from "./tables.server.ts";
 import { work } from "./work.server.ts";
 
@@ -37,6 +38,8 @@ function model(...lines: Line[]): Model {
   };
   return { id: "scripted", name: "Script", model: scripted(next), price, output: 100, window: 100_000 };
 }
+/** One that says the same whenever it is asked. */
+const always = (line: Line) => model(...Array.from({ length: 99 }, (): Line => line));
 const limits = [{ key: "5h:ada", most: DOLLAR, hours: 5 }];
 const ink: Record<string, Tool> = {
   find: tool({
@@ -78,6 +81,13 @@ const statusOf = async (id: string) => (await db.select().from(runs).where(eq(ru
 const lastOf = async (id: string) => (await readPieces(db, "ada", id, 0))!.rows.at(-1)?.parts.at(-1);
 const roles = async (threadId: string) => (await readEntries(db, threadId)).map((e) => e.message.role);
 const held = async () => (await db.select().from(windows)).map((w) => w.held);
+const contents = async (threadId: string) =>
+  (await readEntries(db, threadId)).map(({ message: { content } }) =>
+    typeof content === "string"
+      ? content
+      : content.map((part) => (part.type === "text" ? part.text : part.type)).join(),
+  );
+
 const quiet = async <T>(does: () => Promise<T>) => {
   const log = spyOn(console, "error").mockImplementation(() => {});
   try {
@@ -177,16 +187,249 @@ test("stop keeps what was said, pays for it, and the conversation goes on", asyn
 
 test("a provider that is down costs nothing, one that breaks off keeps the words", async () => {
   const thread = crypto.randomUUID();
-  expect((await quiet(() => talk(thread, "One", model({ down: true })))).status).toBe("modelDown");
-  // It is free, but whoever looks for the reason finds it.
-  expect(await db.select().from(usage)).toMatchObject([{ failed: true, cost: 0, output: 0 }]);
+  expect((await quiet(() => talk(thread, "One", always({ down: true })))).status).toBe("modelDown");
+  // It is free, but whoever looks for the reason finds every try.
+  const free = { failed: true, cost: 0, output: 0 };
+  expect(await db.select().from(usage)).toMatchObject([free, free, free, free, free, free]);
   await db.delete(usage);
   expect(await held()).toEqual([0]);
   seen = [];
-  expect((await quiet(() => talk(thread, "Two", model({ say: "Half an", breaks: true })))).status).toBe("modelDown");
+  expect((await quiet(() => talk(thread, "Two", always({ say: "Half an", breaks: true })))).status).toBe("modelDown");
   expect(await roles(thread)).toEqual(["user", "user", "assistant"]);
-  expect(await db.select().from(usage)).toHaveLength(1);
+  // Every half answer was paid for.
+  expect(await db.select().from(usage)).toHaveLength(6);
 });
+
+test("a provider that is busy for a moment is asked again, and half an answer disappears", async () => {
+  const lines: Line[] = [{ status: 529 }, { say: "Half an", breaks: true }, {}, { status: 429 }, { say: "All of it." }];
+  const { run, status, heard } = await quiet(() => talk(crypto.randomUUID(), "Hi", model(...lines)));
+  expect(status).toBe("done");
+  expect(heard.reduce(addPart, []).filter((part) => part.type === "text")).toEqual([
+    { type: "text", text: "All of it." },
+  ]);
+  expect(await roles(run.threadId)).toEqual(["user", "assistant"]);
+});
+
+test("a model that goes silent is left after a while, before its first word and after it", async () => {
+  const quick = { ...model({ silent: true }, { say: "Here." }), patience: 0.05 };
+  const { status } = await quiet(() => talk(crypto.randomUUID(), "Hi", quick));
+  expect(status).toBe("done");
+  seen = [];
+  // Every try takes minutes, so it gets one more and not five.
+  const silent = await quiet(() =>
+    talk(crypto.randomUUID(), "Hi", { ...always({ say: "Hal", silent: true }), patience: 0.05 }),
+  );
+  expect([silent.status, seen.length]).toEqual(["modelDown", 2]);
+}, 20_000);
+
+test("what the provider refuses is not sent again", async () => {
+  const no = await quiet(() => talk(crypto.randomUUID(), "Hi", model({ status: 400, why: "Unknown field" })));
+  expect([no.status, seen.length]).toEqual(["refused", 1]);
+  seen = [];
+  // Half a sentence, and a call that nobody will do: the next question must not trip over it.
+  const thread = crypto.randomUUID();
+  const line = { say: "I can", use: [{ name: "find", input: { what: "ink" } }], refuses: true };
+  expect((await quiet(() => talk(thread, "Hi", model(line), { tools: ink }))).status).toBe("refused");
+  expect(await contents(thread)).toEqual(["Hi", "I can"]);
+  seen = [];
+  expect((await quiet(() => talk(crypto.randomUUID(), "Hi", model({ status: 401, why: "Wrong key" })))).status).toBe(
+    "modelDown",
+  );
+  expect(seen).toHaveLength(1);
+});
+
+test("a request that is too long for the provider is shortened, and only once in vain", async () => {
+  const thread = crypto.randomUUID();
+  await talk(thread, "The box is green", model({ say: "I see. ".repeat(2_000) }));
+  const long = { status: 400, why: "prompt is too long: 210000 tokens > 200000 maximum" };
+  seen = [];
+  const { status } = await quiet(() => talk(thread, "Go on", model(long, { say: "A green box." }, { say: "Fine." })));
+  expect([status, seen.length]).toEqual(["done", 3]);
+  // The notes needed a shorter request too.
+  expect(JSON.stringify(seen[1]!.prompt).length).toBeLessThan(JSON.stringify(seen[0]!.prompt).length / 2);
+  expect(JSON.stringify(seen[2]!.prompt)).toContain("A green box.");
+  seen = [];
+  const short = await quiet(() => talk(crypto.randomUUID(), "Hi", model(long)));
+  expect([short.status, seen.length]).toEqual(["refused", 1]);
+});
+
+const findRaw = (toolCallId: string, what: string) => ({
+  toolCallId,
+  toolName: "find",
+  input: JSON.stringify({ what }),
+});
+
+test("calls that nobody can read go back to the model, and ids are ours when they are no good", async () => {
+  const broken = [{ toolCallId: "1", toolName: "find", input: '{"what": "in' }];
+  const { status } = await talk(crypto.randomUUID(), "Find", model({ raw: broken }, { say: "Sorry." }), { tools: ink });
+  expect([status, seen.length]).toEqual(["done", 2]);
+  // Twice the same in one answer, again in the next, and none at all.
+  seen = [];
+  const lines = [
+    { raw: [findRaw("a", "ink"), findRaw("a", "pens")] },
+    { raw: [findRaw("a", "paper"), findRaw("", "glue")] },
+  ];
+  const same = await talk(crypto.randomUUID(), "Find", model(...lines, { say: "Done." }), { tools: ink });
+  expect(same.status).toBe("done");
+  const done = await readOperations(db, [same.run.id]);
+  expect(new Set(done.map((op) => op.result))).toEqual(
+    new Set(["Found ink", "Found pens", "Found paper", "Found glue"]),
+  );
+});
+
+const LONG = { status: 400, why: "prompt is too long: 210000 tokens > 200000 maximum" };
+
+test("an id from before the notes is still taken, and notes that cover everything don't end in a crash", async () => {
+  const lines = [{ raw: [findRaw("a", "ink")] }, LONG, { say: "It found ink." }, { raw: [findRaw("a", "pens")] }];
+  const { run, status } = await quiet(() =>
+    talk(crypto.randomUUID(), "Find", model(...lines, { say: "Done." }), { tools: ink }),
+  );
+  expect(status).toBe("done");
+  expect((await readOperations(db, [run.id])).map((op) => op.result)).toEqual(["Found ink", "Found pens"]);
+  seen = [];
+  const still = await quiet(() =>
+    talk(crypto.randomUUID(), "Find", model({ raw: [findRaw("a", "ink")] }, LONG, { say: "Ink." }, LONG), {
+      tools: ink,
+    }),
+  );
+  expect([still.status, seen.length]).toEqual(["refused", 4]);
+});
+
+test("a window that is smaller than we were told doesn't lock the conversation", async () => {
+  const thread = crypto.randomUUID();
+  await talk(thread, "The box is green", model({ say: "I see. ".repeat(2_000) }));
+  seen = [];
+  const small = { ...model(LONG, { say: "A green box." }, { say: "Fine." }), window: 5_000 };
+  const { status } = await quiet(() => talk(thread, "Go on", small));
+  expect([status, seen.length]).toEqual(["done", 3]);
+});
+
+test("a server that goes in the middle of half an answer doesn't make it a whole one", async () => {
+  const run = await start(crypto.randomUUID(), "Hi");
+  const leave = new AbortController();
+  const half = model({ say: "Half an", cut: true });
+  const going = { leave: leave.signal, onPart: () => leave.abort() };
+  expect(await work(db, run.id, () => ({ model: half, limits }), going)).toBe("interrupted");
+  expect(await statusOf(run.id)).toBe("interrupted");
+});
+
+test("an answer that was all thinking isn't bought again", async () => {
+  const { status } = await talk(crypto.randomUUID(), "Hi", model({ cut: true }));
+  expect([status, seen.length]).toEqual(["interrupted", 1]);
+});
+
+test("the next server knows how often the provider has failed already", async () => {
+  const run = await start(crypto.randomUUID(), "Hi");
+  const leave = { now: new AbortController() };
+  const down = always({ say: "Half", breaks: true });
+  let status: string | undefined = "working";
+  for (let servers = 0; servers < 20 && status === "working"; servers++) {
+    leave.now = new AbortController();
+    const { signal } = leave.now;
+    status = await quiet(() =>
+      work(db, run.id, () => ({ model: down, limits }), {
+        leave: signal,
+        onPart: (part) => part.type === "text" && leave.now.abort(),
+      }),
+    );
+  }
+  expect([status, seen.length]).toEqual(["modelDown", 6]);
+}, 20_000);
+
+test("stop in the middle of a tool: the next question says that it may have happened", async () => {
+  const thread = crypto.randomUUID();
+  const run = await start(thread, "Send it");
+  const send = tool({
+    about: "Sends",
+    risk: "safe_write",
+    input: z.object({}),
+    run: async (_, { signal }) => {
+      await stop(db, "ada", run.id);
+      await new Promise((_done, no) => signal.addEventListener("abort", () => no(new Error("Stopped"))));
+      return "";
+    },
+  });
+  const m = model({ use: [{ name: "send", input: {} }] }, { say: "Fine." });
+  expect((await quiet(() => go(run.id, m, { tools: { send } }))).status).toBe("stopped");
+  expect((await readOperations(db, [run.id]))[0]!.status).toBe("unknown");
+  await talk(thread, "Go on", m);
+  expect(JSON.stringify(seen.at(-1)!.prompt)).toContain(JSON.stringify(UNKNOWN).slice(1, -1));
+});
+
+test("what Postgres can't keep doesn't stop the answer", async () => {
+  const odd = tool({ ...ink.find!, input: z.object({}), run: () => Promise.resolve("a\0b\ud83d") });
+  const lines = [{ use: [{ name: "odd", input: {} }] }, { say: "Fi\0ne." }];
+  const { run, status } = await talk(crypto.randomUUID(), "Hi \0 there", model(...lines), { tools: { odd } });
+  expect(status).toBe("done");
+  expect((await readOperations(db, [run.id]))[0]!.result).toBe("ab\ufffd");
+});
+
+test("the same call with the same result over and over hears that it leads nowhere", async () => {
+  const use = [{ name: "find", input: { what: "ink" } }];
+  await talk(crypto.randomUUID(), "Hi", model({ use }, { use }, { use }, { say: "I give up." }), { tools: ink });
+  const heard = seen.map((request) => JSON.stringify(request.prompt.at(-1)));
+  expect(heard.map((text) => text.includes("Do something else"))).toEqual([false, false, false, true]);
+});
+
+test("a server that has to stop gives its run back in the middle of a step, and nobody takes that for a crash", async () => {
+  const run = await start(crypto.randomUUID(), "Hi");
+  const leave = new AbortController();
+  const slow = model({ say: "one two three", slow: 10_000 });
+  const working = work(db, run.id, () => ({ model: slow, limits }), { leave: leave.signal });
+  await Bun.sleep(100);
+  leave.abort();
+  expect(await working).toBe("working");
+  expect(await claim(db, run.id)).toMatchObject({ crashes: 0 });
+}, 20_000);
+
+test("when the money is gone, there is a last short answer about what came out so far", async () => {
+  const use = [{ name: "find", input: { what: "ink" } }];
+  const costs = { ...model({ say: "word ".repeat(2_000), use }, { say: "So far: ink." }), output: 16_000 };
+  // After the first call there is too little for another one of a useful length.
+  const few = { tools: ink, limits: [{ ...limits[0]!, most: 0.06 * DOLLAR }] };
+  const { run, status } = await talk(crypto.randomUUID(), "Hi", costs, few);
+  expect(status).toBe("limit");
+  expect(seen.map((request) => request.toolChoice?.type)).toEqual(["auto", "none"]);
+  expect((await contents(run.threadId)).at(-1)).toBe("So far: ink.");
+});
+
+test("somebody with many runs doesn't make the others wait for all of them", async () => {
+  for (const text of ["One", "Two", "Three"]) await start(crypto.randomUUID(), text);
+  const bob = await start(crypto.randomUUID(), "Mine", "bob");
+  expect(await toDo(db, 2)).toContain(bob.id);
+});
+
+test("a yes that had to wait for too long is none any more", async () => {
+  const mails: string[] = [];
+  const send = tool({
+    about: "Sends",
+    risk: "confirm",
+    input: z.object({}),
+    run: () => Promise.resolve(String(mails.push("sent"))),
+  });
+  const m = model({ use: [{ name: "send", input: {} }] }, { say: "Fine." });
+  const { run, status } = await talk(crypto.randomUUID(), "Send", m, { tools: { send } });
+  expect(status).toBe("waiting");
+  const [op] = await readOperations(db, [run.id]);
+  await decide(db, "ada", { run: run.id, call: op!.callId, yes: true });
+  await db.update(operations).set({ expiresAt: sql`now() - interval '1 minute'` });
+  expect((await go(run.id, m, { tools: { send } })).status).toBe("done");
+  expect(mails).toEqual([]);
+});
+
+test("the pieces of an old answer become one, and whoever listens later still gets everything", async () => {
+  const { run } = await talk(crypto.randomUUID(), "Hi", model({ say: "one two three four five", slow: 400 }));
+  const before = await readPieces(db, "ada", run.id, 0);
+  expect(before!.rows.length).toBeGreaterThan(2);
+  expect(await fold(db)).toBe(0);
+  await db.update(runs).set({ endedAt: sql`now() - interval '2 hours'` });
+  expect(await fold(db)).toBe(1);
+  const after = await readPieces(db, "ada", run.id, 0);
+  expect(after!.rows).toHaveLength(2);
+  const [then, now] = [before!, after!].map(({ rows }) => rows.flatMap((row) => row.parts).reduce(addPart, []));
+  expect(now).toEqual(then);
+  expect(await fold(db)).toBe(0);
+}, 20_000);
 
 test("a full limit stops the answer before the model is asked", async () => {
   const { status, heard } = await talk(crypto.randomUUID(), "Hi", model(), { limits: [{ ...limits[0]!, most: 10 }] });
@@ -538,6 +781,31 @@ test("words written while a server dies in a tool wait until the tool has its re
   expect(await roles(thread)).toEqual(["user", "assistant", "tool", "user", "assistant"]);
 });
 
+test("words for an answer that ends early stay for the next question", async () => {
+  const thread = crypto.randomUUID();
+  const run = await start(thread, "Hi");
+  await say(db, "ada", run.id, "Also the pens");
+  await stop(db, "ada", run.id);
+  const { run: next } = await talk(thread, "And now?", model({ say: "Pens too." }));
+  expect(await contents(thread)).toEqual(["Hi", "Also the pens", "And now?", "Pens too."]);
+  const turns = (await readTurns(db, "ada", thread))!.turns;
+  expect(turns.map((turn) => [turn.id, turn.question])).toEqual([
+    [run.id, "Hi"],
+    [next.id, "And now?"],
+  ]);
+});
+
+test("stop in the middle of a long call is paid for", async () => {
+  const raw = [{ ...findRaw("a", "word ".repeat(2_000)), slow: 5 }];
+  const run = await start(crypto.randomUUID(), "Write");
+  const going = go(run.id, model({ raw }), { tools: ink });
+  await Bun.sleep(150);
+  await stop(db, "ada", run.id);
+  expect((await going).status).toBe("stopped");
+  const [row] = await db.select().from(usage);
+  expect(row!.output).toBeGreaterThan(5);
+});
+
 test("words that arrive with the last sentence of an answer are still answered", async () => {
   const thread = crypto.randomUUID();
   const run = await start(thread, "Hello");
@@ -566,6 +834,15 @@ test("a tool that is gone after an update gives the model an answer instead of a
 test("the person sees everything that would happen, also what tries to hide", async () => {
   const { heard } = await wait({ risk: "confirm" }, crypto.randomUUID(), { to: "bob\u202e\u200b\nline two" });
   expect(heard.find((p) => p.type === "ask")).toMatchObject({ fields: [["to", "bob[U+202E][U+200B]\nline two"]] });
+  // Signs that show nothing, and emptiness that pushes the rest out of sight. What people write stays as it is.
+  const fields = { a: "x\u2800\u3164\u{e0041}", b: `ink${"\n".repeat(60)}and all files`, c: "10\u00a0000 Ft ❤️" };
+  expect(askPart({ runId: "", callId: "", tool: "", input: fields, status: "", result: null })).toMatchObject({
+    fields: [
+      ["a", "x[U+2800][U+3164][U+E0041]"],
+      ["b", "ink\n[59 empty lines]\nand all files"],
+      ["c", fields.c],
+    ],
+  });
 });
 
 test("an answer that reads more than fits goes on from notes", async () => {

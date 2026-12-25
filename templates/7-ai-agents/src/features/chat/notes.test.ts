@@ -242,9 +242,17 @@ test("nothing to shorten, no money or no model: the conversation stays as it is"
   const poor = { ...work(id, model({ say: "Notes" })), limits: [{ key: "5h:ada", most: 1, hours: 5 }] };
   expect(await writeNotes(db, await readSent(db, id), poor)).toMatchObject({ ok: false, why: "limit" });
   const log = spyOn(console, "error").mockImplementation(() => {});
-  expect(await written(id, model({ down: true }))).toEqual({ ok: false, why: "modelDown" });
+  expect(await written(id, model(...Array.from({ length: 9 }, (): Line => ({ down: true }))))).toEqual({
+    ok: false,
+    why: "modelDown",
+    shorter: false,
+  });
   seen = [];
-  expect(await written(id, model({ say: "Half of the", breaks: true }))).toEqual({ ok: false, why: "modelDown" });
+  expect(await written(id, model({ say: "Half of the", breaks: true }))).toEqual({
+    ok: false,
+    why: "modelDown",
+    shorter: false,
+  });
   log.mockRestore();
   expect(await db.select().from(notes)).toEqual([]);
 });

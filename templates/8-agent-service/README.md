@@ -10,7 +10,7 @@ bun run agent ask researcher "Say hello"     # in a second terminal
 
 `bun run watch` opens a page with every task on http://localhost:4419: what each agent does and spends, and the questions that wait for your yes. Point `AGENT_URL` and `AGENT_KEY` to another service to watch that one.
 
-Without a key the answers come from a script, and everything around them is real. Put `ANTHROPIC_KEY`, `OPENAI_KEY` or `OPENROUTER_KEY` into `.env` for a real model, or `MODEL_URL` and `MODEL_NAME` for one on your own machine.
+Without a key the answers come from a script, and everything around them is real. In production it only starts like that with `SCRIPT=on`. Put `ANTHROPIC_KEY`, `OPENAI_KEY` or `OPENROUTER_KEY` into `.env` for a real model, or `MODEL_URL` and `MODEL_NAME` for one on your own machine.
 
 **Good for** work that runs without anybody looking, for several clients, or for many agents at once.
 **Not for** an assistant that people open in a browser and sign in to. `7-ai-agents` has the accounts and the pages.
@@ -76,7 +76,7 @@ A folder `agents/<name>/skills/weekly-report/` with a `SKILL.md` is a skill in t
 For something every morning, a line in cron is enough. The date is part of the task, so two clocks still start one task:
 
 ```bash
-0 7 * * *  cd /srv/agents && date +"Look for news about paper. Today is \%F" | bun run swarm researcher --name news
+0 7 * * *  cd /srv/agents && date +"Look for news about paper. Today is \%F" | bun run swarm researcher
 ```
 
 ## A chat on your website
@@ -134,12 +134,12 @@ We killed one of two copies in the middle of forty tasks: the other one finished
 
 **On Vercel** the same image runs twice. A function answers requests, and a daemon without an address does the work. Both are in beta there.
 
-1. In the project settings: `DATABASE_URL`, `API_KEY`, `PORT=4409` and `AT_ONCE=0`. The zero keeps work out of the function, which stops when nobody asks it anything. `vercel.json` gives the daemon its own number.
+1. In the project settings: `DATABASE_URL`, `API_KEY`, the key of a model, `PORT=4409` and `AT_ONCE=0`. The zero keeps work out of the function, which stops when nobody asks it anything. `vercel.json` gives the daemon its own number.
 2. Before each deployment that brings a migration: `bun run db:migrate` with the `DATABASE_URL` of production.
 3. Put the region of your database into `vercel.json` in place of `iad1`.
 
 The daemon runs only for production, never for a preview, and not when the project sits in a subfolder of its repository. It costs memory around the clock: the free plan has 420 GB hours a month, which one daemon of 1 GB uses up in 17 days, and then no task moves until the next month.
 
-**Anywhere else** it needs a Postgres, `DATABASE_URL`, `API_KEY` and `bun run db:migrate` before it starts.
+**Anywhere else** it needs a Postgres, `DATABASE_URL`, `API_KEY`, the key of a model and `bun run db:migrate` before it starts.
 
 `AGENTS.md` has the folder map, the rules and the commands.

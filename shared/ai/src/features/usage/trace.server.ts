@@ -57,7 +57,7 @@ export async function sendTrace(db: Db, { run, tools, above }: Traced) {
   });
   const spans = [
     {
-      ...span(root, "invoke_agent", run.createdAt, run.endedAt, /modelDown|interrupted/.test(run.status), {
+      ...span(root, "invoke_agent", run.createdAt, run.endedAt, /modelDown|refused|interrupted/.test(run.status), {
         "gen_ai.operation.name": "invoke_agent",
         "app.status": run.status,
       }),

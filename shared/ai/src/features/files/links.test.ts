@@ -64,7 +64,7 @@ test("a page is kept with who wrote it, when and where", async () => {
     name: "All about ink",
     about: {
       kind: "link",
-      address: `${here}/moved`,
+      address: `${here}/ink`,
       author: "Ada Lovelace",
       published: "2026-12-01T10:00:00Z",
       site: "The Ink Shop",

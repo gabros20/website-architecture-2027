@@ -31,7 +31,17 @@ interface Asked extends Parts {
 const text = z.string().check(z.minLength(1), z.maxLength(100_000));
 const dollars = z.number().check(z.gt(0), z.lte(10_000));
 const name = z.string().check(z.regex(/^[\w.:-]{1,100}$/));
-const STATES = ["working", "waiting", "away", "done", "stopped", "limit", "modelDown", "interrupted"] as const;
+const STATES = [
+  "working",
+  "waiting",
+  "away",
+  "done",
+  "stopped",
+  "limit",
+  "modelDown",
+  "refused",
+  "interrupted",
+] as const;
 
 // Strict everywhere: a misspelled field would otherwise be ignored in silence.
 const Begin = z.strictObject({

@@ -3,7 +3,11 @@ import { eq, sql } from "drizzle-orm";
 import { ask, begin, db, list, listen, noted, team, until, wordsIn } from "../../app.fake.ts";
 import { runs, threads } from "../chat/tables.server.ts";
 import { operations } from "../runs/tables.server.ts";
+import type { Agent } from "../agents/read.server.ts";
+import { groups } from "../tasks/tables.server.ts";
 import type { Task } from "../tasks/task.ts";
+import { DOLLAR } from "../usage/cost.ts";
+import { HELPERS, mayStart, startHelper } from "./store.server.ts";
 
 const lead = (text: string, more: object = {}) => begin(text, { agent: "lead", ...more });
 const helpers = async (id: string) =>
@@ -99,4 +103,44 @@ test("a server that dies between two helpers starts none of them twice", async (
   team.poke();
   await until(id, "done");
   expect(await helpers(id)).toHaveLength(2);
+});
+
+const group = (dollars: number) => ({ agent: "plain", group: { name: "one", dollars } });
+test("after a stop nobody new begins, and a group that was started again with more goes on with more", async () => {
+  const { id } = await lead(`Ask plain: slowly ${"on and ".repeat(60)}`);
+  await until(id, "away");
+  const [run] = await db.select().from(runs).where(eq(runs.threadId, id));
+  await db.update(runs).set({ stop: true }).where(eq(runs.id, run!.id));
+  const plain = { name: "plain", version: "1", tools: [], steps: 1, instructions: "", dollars: 1 } as unknown as Agent;
+  const { userId } = run!;
+  const signal = new AbortController().signal;
+  await startHelper({ db, userId, threadId: id, key: `${run!.id}:late`, signal }, plain, "Too late");
+  expect(await helpers(id)).toHaveLength(1);
+
+  const same = crypto.randomUUID();
+  await begin("Hello", { id: same, ...group(1) });
+  await begin("Hello", { id: same, ...group(3) });
+  await begin("Hello", { id: same, ...group(2) });
+  const [row] = await db.select().from(groups).where(eq(groups.name, "one"));
+  expect(row!.most).toBe(3 * DOLLAR);
+});
+
+test("the last helper that a call may start is still its own after a crash", async () => {
+  const { id } = await lead(`Ask plain: slowly ${"on and ".repeat(60)}`);
+  await until(id, "away");
+  const [run] = await db.select().from(runs).where(eq(runs.threadId, id));
+  const plain = { name: "plain", version: "1", tools: [], steps: 1, instructions: "", dollars: 1 } as unknown as Agent;
+  const { signal } = new AbortController();
+  const call = (n: number) => ({ db, userId: run!.userId, threadId: id, key: `${run!.id}:${n}`, signal });
+  for (let n = 1; n < HELPERS; n++) await startHelper(call(n), plain, "Hello");
+  expect([await mayStart(call(HELPERS - 1)), await mayStart(call(HELPERS))]).toEqual([true, false]);
+}, 20_000);
+
+test("whoever waits for a helper that somebody removes goes on without it", async () => {
+  const { id } = await lead(`Ask plain: slowly ${"on and ".repeat(60)}`);
+  await until(id, "away");
+  const [helper] = await helpers(id);
+  await ask("DELETE", `/v1/tasks/${helper!.id}`);
+  team.poke();
+  expect((await until(id, "done")).result).toContain("removed");
 });

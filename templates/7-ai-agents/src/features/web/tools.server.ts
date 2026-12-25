@@ -2,7 +2,10 @@ import { z } from "../../lib/zod.ts";
 import { tool, type Tool } from "../chat/tool.server.ts";
 import { readPage } from "../../server/page.server.ts";
 
-const ROOM = 18_000;
+/** As JSON a text gets longer, and the whole result has to fit: see chat/tool.server.ts. */
+const ROOM = 15_000;
+/** Shorter than any article. */
+const THIN = 200;
 
 export const webTools: Record<string, Tool> = {
   open_page: tool({
@@ -14,9 +17,19 @@ export const webTools: Record<string, Tool> = {
     sends: ({ url }, said) => !said.includes(url),
     input: z.object({ url: z.url().check(z.maxLength(2000)), from: z.optional(z.int().check(z.gte(0))) }),
     run: async ({ url, from = 0 }, { signal }) => {
-      const { title, text } = await readPage(url, signal);
-      const rest = text.length - from - ROOM;
-      return { title, text: text.slice(from, from + ROOM), ...(rest > 0 && { next: from + ROOM }) };
+      const { url: at, title, author, site, published, text } = await readPage(url, signal);
+      const isMore = text.length > from + ROOM;
+      return {
+        title,
+        // Who says it, and when: otherwise nobody can tell an old page from a new one.
+        ...(at !== new URL(url).href && { url: at }),
+        ...(author && { author }),
+        ...(site && { site }),
+        ...(published && { published }),
+        ...(isMore && { next: from + ROOM }),
+        ...(text.length < THIN && { note: "There is hardly any text. The page may only show it with JavaScript." }),
+        text: text.slice(from, from + ROOM),
+      };
     },
   }),
 };

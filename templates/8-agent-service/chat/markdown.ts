@@ -4,6 +4,7 @@
 const INLINE =
   /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(((?:[^\s()]|\([^\s()]*\))+)\)|(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)])/g;
 
+/** A link to somewhere else says where, because its words come from a model that may have read a stranger's page. */
 function link(words: string, to: string): Node {
   const url = URL.parse(to, location.href);
   if (!url || !/^(https?|mailto|tel):$/.test(url.protocol)) return new Text(words);
@@ -13,6 +14,12 @@ function link(words: string, to: string): Node {
   if (url.origin !== location.origin) {
     a.target = "_blank";
     a.rel = "noopener noreferrer";
+    const host = url.host.replace(/^www\./, "");
+    if (host && !words.includes(host)) {
+      const both = document.createDocumentFragment();
+      both.append(a, ` (${host})`);
+      return both;
+    }
   }
   return a;
 }

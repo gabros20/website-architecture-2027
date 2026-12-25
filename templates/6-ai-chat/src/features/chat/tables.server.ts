@@ -80,6 +80,7 @@ export const runs = pgTable(
   },
   (t) => [
     index().on(t.userId),
+    index().on(t.threadId, t.seq),
     // One answer at a time, however many tabs ask.
     uniqueIndex("one_answer")
       .on(t.threadId)

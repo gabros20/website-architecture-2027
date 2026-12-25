@@ -66,6 +66,7 @@ export const en = {
     decided: "This was already decided, or the assistant has moved on.",
     stillAnswering: "An answer is still being written here. Wait for it or stop it first.",
     modelDown: "The model didn't answer. Ask again in a moment.",
+    refused: "The model won't answer this. Put it another way, or start a new conversation.",
     limit: "You've reached your limit for now. Your usage page shows when it opens again.",
     fileKind: "We can't read this kind of file. PDF, Word, Excel, pictures, Markdown, text, CSV, HTML and JSON work.",
     fileSize: "This file is too big. It can have up to 50 MB.",

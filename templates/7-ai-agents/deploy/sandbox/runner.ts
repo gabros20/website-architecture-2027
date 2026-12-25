@@ -7,7 +7,7 @@
  * in it is enough. That's why this refuses to start without gVisor.
  */
 import { createHash, timingSafeEqual } from "node:crypto";
-import { connect, createServer } from "node:net";
+import { connect, createServer, type Socket } from "node:net";
 import { hostname } from "node:os";
 
 const {
@@ -48,7 +48,10 @@ interface Box {
   ip: string;
   /** Where the box finds this program. */
   home: string;
-  open: boolean;
+  /** So many commands of it run right now that may go out. */
+  open: number;
+  /** Its connections to the outside. They end with the last of these commands. */
+  ways: Set<Socket>;
   used: number;
 }
 interface Command {
@@ -122,7 +125,7 @@ async function create(name: string): Promise<Box> {
   await docker("POST", `/containers/${id}/start`);
   const { Containers: all } = await get<{ Containers: Record<string, { IPv4Address: string }> }>(`/networks/${name}`);
   const address = (one: string) => all[one]!.IPv4Address.split("/")[0]!;
-  return { id, ip: address(id), home: address(me), open: false, used: Date.now() };
+  return { id, ip: address(id), home: address(me), open: 0, ways: new Set(), used: Date.now() };
 }
 
 /** Takes the container and its network away. The folder stays. */
@@ -173,7 +176,7 @@ async function start(box: Box, name: string, command: string[], seconds: number)
   commands.set(id, running);
   const { body } = await docker("POST", `/exec/${id}/start`, { Detach: false, Tty: false });
   const ends = (async () => {
-    await listen(body!, (text) => (running.out = (running.out + text).slice(-100_000)));
+    await listen(body!, (text) => (running.out = kept(running.out + text)));
     const { ExitCode } = await get<{ ExitCode: number | null }>(`/exec/${id}/json`);
     // So many programs in there that not one more can start. The folder stays, the rest begins anew.
     if (ExitCode && (await isFull(box))) {
@@ -198,6 +201,10 @@ async function isFull({ id }: Box) {
   );
   return (programs.current ?? 0) > PROGRAMS * 0.9;
 }
+
+/** The beginning and the end of what a command printed. */
+const kept = (out: string) =>
+  out.length <= 200_000 ? out : `${out.slice(0, 5_000)}\n[Left out here.]\n${out.slice(-90_000)}`;
 
 /** Docker sends what a command prints in pieces, each with its kind and its length in front. */
 async function listen(body: ReadableStream<Uint8Array>, heard: (text: string) => void) {
@@ -271,8 +278,15 @@ async function act(request: Request, { what, name, id, path }: Wish): Promise<Re
   box.used = Date.now();
   if (what === "run") {
     const wanted = (await request.json()) as { command: string; seconds: number; open?: boolean };
-    box.open = wanted.open === true;
-    const { id: ref } = await start(box, name, ["bash", "-c", wanted.command], wanted.seconds);
+    // Something that it leaves running has no way out after it.
+    const shut = () => {
+      if (!wanted.open || --box.open) return;
+      for (const way of box.ways) way.destroy();
+    };
+    if (wanted.open) box.open++;
+    const started = start(box, name, ["bash", "-c", wanted.command], wanted.seconds);
+    void started.then(({ ends }) => ends).then(shut, shut);
+    const { id: ref } = await started;
     return Response.json({ ref });
   }
   if (what === "files") {
@@ -287,7 +301,7 @@ async function act(request: Request, { what, name, id, path }: Wish): Promise<Re
       }
       let bytes: Uint8Array | undefined;
       passing.set(token, { got: (all) => (bytes = all) });
-      const done = await quick(name, box, ["curl", "-sf", "--noproxy", "*", "-T", path, url]);
+      const done = await quick(name, box, ["curl", "-sfg", "--noproxy", "*", "-T", path, url]);
       return done && bytes ? new Response(bytes as BodyInit) : new Response("No such file", { status: 404 });
     } finally {
       passing.delete(token);
@@ -324,7 +338,11 @@ const proxy = createServer((socket) => {
       socket.pipe(there).pipe(socket);
     });
     there.on("error", () => socket.destroy());
-    socket.on("close", () => there.destroy());
+    box.ways.add(there);
+    socket.on("close", () => {
+      there.destroy();
+      box.ways.delete(there);
+    });
   };
   socket.once("data", (first) => void lead(first));
 });

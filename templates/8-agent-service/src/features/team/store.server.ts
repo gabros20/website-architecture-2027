@@ -6,7 +6,7 @@ import type { Agent } from "../agents/read.server.ts";
 import type { Status } from "../chat/part.ts";
 import { ask, readEntries } from "../chat/store.server.ts";
 import { runs, threads } from "../chat/tables.server.ts";
-import type { Asker } from "../chat/tool.server.ts";
+import { shortened, type Asker } from "../chat/tool.server.ts";
 import { lastWords } from "../chat/view.ts";
 import { answerCall, seenBy, stop } from "../runs/store.server.ts";
 import { operations } from "../runs/tables.server.ts";
@@ -15,14 +15,19 @@ import { isLast, tasks } from "../tasks/tables.server.ts";
 
 /** The most helpers one task may ever have, those of its helpers included. Its money ends most of them earlier. */
 export const HELPERS = 50;
-/** As much as the result of any other tool. */
-const ROOM = 20_000;
 const active: Status[] = ["working", "waiting", "away"];
 
 /** The same call always starts the same task, however often a server dies in the middle. */
 export async function startHelper({ db, userId, threadId, key }: Asker, agent: Agent, text: string) {
   const id = await stepId(key);
   await db.transaction(async (tx) => {
+    // Locked, so a stop comes before or after this and never in between. After it nobody new begins.
+    const [run] = await tx
+      .select({ stop: runs.stop })
+      .from(runs)
+      .where(and(eq(runs.threadId, threadId), inArray(runs.status, active)))
+      .for("update");
+    if (!run || run.stop) return;
     const [above] = await tx
       .select({ group: tasks.group, model: threads.model })
       .from(tasks)
@@ -57,14 +62,38 @@ export async function helpersOf(db: Db, id: string): Promise<string[]> {
   return all;
 }
 
+/** Whether a call may start one more. One that it has started already isn't new: a server died in between. */
+export async function mayStart({ db, threadId, key }: Asker) {
+  const [known] = await db
+    .select({ id: tasks.id })
+    .from(tasks)
+    .where(eq(tasks.id, await stepId(key)));
+  return !!known || (await countAll(db, threadId)) < HELPERS;
+}
+
+/** Everybody who works for the same task at the very top. */
+export async function countAll(db: Db, id: string) {
+  let top = id;
+  for (let up: string | null = id; up;) {
+    top = up;
+    const [task] = await db.select({ parent: tasks.parent }).from(tasks).where(eq(tasks.id, up));
+    up = task?.parent ?? null;
+  }
+  return (await helpersOf(db, top)).length;
+}
+
 export async function stopHelpers(db: Db, owner: string, id: string) {
-  const below = await helpersOf(db, id);
-  if (!below.length) return;
-  const going = await db
-    .select({ id: runs.id })
-    .from(runs)
-    .where(and(inArray(runs.threadId, below), inArray(runs.status, active)));
-  for (const run of going) await stop(db, owner, run.id);
+  // A helper can start one of its own until it hears of the stop, so this looks again until there is nobody new.
+  for (;;) {
+    const below = await helpersOf(db, id);
+    if (!below.length) return;
+    const going = await db
+      .select({ id: runs.id })
+      .from(runs)
+      .where(and(inArray(runs.threadId, below), inArray(runs.status, active), eq(runs.stop, false)));
+    if (!going.length) return;
+    for (const run of going) await stop(db, owner, run.id);
+  }
 }
 
 /** Brings the results of helpers to the tasks that wait for them. What it needs to know is in the tables, so it does no
@@ -86,8 +115,7 @@ export async function comeBack(db: Db) {
     .innerJoin(runs, and(eq(runs.threadId, tasks.id), isLast))
     .where(notInArray(runs.status, active));
   for (const { id, key, run, status, seq } of back) {
-    const said = lastWords(await readEntries(db, id, seq));
-    const words = said.length > ROOM ? `${said.slice(0, ROOM)}\n[Cut here.]` : said;
+    const words = shortened(lastWords(await readEntries(db, id, seq)));
     const text = status === "done" ? words : `It ended early: ${status}. The last thing it said: ${words || "nothing"}`;
     await db.transaction(async (tx) => answerCall(tx, run, key, { text, seen: await seenBy(tx, id) }));
   }

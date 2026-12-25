@@ -20,6 +20,7 @@ const STATES: Record<Task["state"], [words: string, look: string]> = {
   stopped: ["stopped", "danger"],
   limit: ["at its limit", "danger"],
   modelDown: ["model is away", "danger"],
+  refused: ["refused", "danger"],
   interrupted: ["broke off", "danger"],
 };
 const badge = (state: Task["state"]) => make("span", `badge ${STATES[state][1]}`, STATES[state][0]);

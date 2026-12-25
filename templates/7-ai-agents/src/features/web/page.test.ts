@@ -63,7 +63,7 @@ test("the tool gives a page in parts, and says in plain words why something didn
   expect(all).toBe("word ".repeat(8000));
   expect([await open("/gone"), await open("/pdf"), await open("https://10.0.0.1/")]).toEqual([
     "The page answered 404",
-    "This is not a page but application/pdf. The person can add it as a file",
+    "This is not a page but application/pdf. Look for the same thing as a page, or the person can add it as a file",
     "Not a public address",
   ]);
   // The reason comes from inside, so it stays inside.

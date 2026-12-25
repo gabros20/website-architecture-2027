@@ -36,3 +36,18 @@ test("the model hears that it doesn't work, and only our log hears why", async (
   quiet.mockRestore();
   await expect(search({}, "ink", signal)).rejects.toThrow("There is no search here");
 });
+
+test("a service that is busy for a moment is asked again, and the date of a page comes along", async () => {
+  const quiet = spyOn(console, "error").mockImplementation(() => {});
+  let tries = 0;
+  const busy = Bun.serve({
+    port: 0,
+    fetch: () =>
+      tries++
+        ? Response.json({ results: [{ ...hit(1), publishedDate: "2026-12-01T00:00:00" }] })
+        : new Response(null, { status: 429 }),
+  });
+  expect(await search({ SEARCH_URL: busy.url.href }, "ink", signal)).toMatchObject([{ date: "2026-12-01" }]);
+  quiet.mockRestore();
+  await busy.stop(true);
+});

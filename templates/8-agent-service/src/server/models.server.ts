@@ -54,9 +54,12 @@ const output = 16_000;
  * the more there is to read, the more a model overlooks. */
 const window = 200_000;
 
-const claudeOptions = () => ({
+export const claudeOptions = () => ({
   anthropic: { cacheControl: { type: "ephemeral" as const }, thinking: { type: "adaptive" as const } },
 });
+/** A mark of its own for the instructions and the tools. Without it only a request that goes on with the same conversation
+ * finds them: not the next conversation, a helper of the same kind, or this one after its notes. */
+export const claudeShared = { anthropic: { cacheControl: { type: "ephemeral" as const } } };
 
 // store: false keeps the conversation out of OpenAI's own storage. Its thinking then comes back encrypted.
 const openaiOptions = (threadId: string) => ({
@@ -92,6 +95,7 @@ export function models(): Model[] {
         output,
         window,
         options: claudeOptions,
+        shared: claudeShared,
       },
       {
         id: "claude-opus-5-6",
@@ -101,6 +105,7 @@ export function models(): Model[] {
         output,
         window,
         options: claudeOptions,
+        shared: claudeShared,
       },
     );
   }

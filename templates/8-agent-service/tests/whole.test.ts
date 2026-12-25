@@ -22,6 +22,7 @@ const start = (more: Record<string, string> = {}) =>
     env: {
       ...env,
       NODE_ENV: "production",
+      SCRIPT: "on",
       PORT: String(PORT),
       API_KEY: key,
       DATABASE_URL: `pglite:${dir}/db`,
@@ -100,14 +101,19 @@ test("the terminal: the result on stdout, the rest on stderr, and a question end
   const note = await agent(["ask", "clerk", "Note:", "buy ink"]);
   expect(note).toMatchObject({ code: 3, out: "" });
   expect(note.err).toContain("note: buy ink");
-  const id = /agent no ([\w-]+)/.exec(note.err)![1]!;
+  const [, id, call] = /agent yes ([\w-]+) (\S+)/.exec(note.err)! as unknown as [string, string, string];
   expect((await agent(["list", "waiting"])).out).toContain(id);
-  expect(await agent(["no", id])).toMatchObject({ code: 0, out: expect.stringContaining("said no") as string });
+  // Without its question it only shows what is open: another one may have come since somebody looked.
+  expect(await agent(["yes", id])).toMatchObject({ code: 3, err: expect.stringContaining("note: buy ink") as string });
+  // Nor does the bare number of the call: two helpers can have the same one.
+  expect(await agent(["yes", id, call.split("/")[1]!])).toMatchObject({ code: 3 });
+  expect(await agent(["no", id, call])).toMatchObject({ code: 0, out: expect.stringContaining("said no") as string });
   // A helper asks, and whoever listens to the task above hears it.
   const lead = await agent(["ask", "lead", "Ask clerk: note: buy paper"]);
   expect(lead).toMatchObject({ code: 3, err: expect.stringContaining("note: buy paper") as string });
-  const above = /agent yes ([\w-]+)/.exec(lead.err)![1]!;
-  expect(await agent(["no", above])).toMatchObject({ code: 0, out: expect.stringContaining("said no") as string });
+  const above = /agent yes ([\w-]+) (\S+)/.exec(lead.err)!.slice(1);
+  expect(above[1]).not.toContain(above[0]);
+  expect(await agent(["no", ...above])).toMatchObject({ code: 0, out: expect.stringContaining("said no") as string });
   expect((await agent(["agents"])).out).toContain("researcher");
   expect((await agent(["dance", "now"])).code).toBe(2);
   expect((await agent(["ask", "nobody", "Hi"])).code).toBe(1);
@@ -163,7 +169,10 @@ test("a swarm is killed, its server too, and started again it has done everythin
 }, 30_000);
 
 test("in production it doesn't start without its settings, or with a new tool that no build has seen", async () => {
-  const good = { DATABASE_URL: "pglite:memory", API_KEY: key };
+  const good = { DATABASE_URL: "pglite:memory", API_KEY: key, SCRIPT: "on" };
+  // A misspelled name must not let the script answer real people.
+  const model = await tries({ ...good, SCRIPT: "", ANTROPIC_KEY: "x" });
+  expect(model).toMatchObject({ code: 1, err: expect.stringContaining("No model") as string });
   const settings = await tries({ DATABASE_URL: "pglite:memory" });
   expect(settings).toMatchObject({ code: 1, err: expect.stringContaining("settings: API_KEY") as string });
   const front = "---\nabout: A\ntools: [act]\n---\nDo it.\n";

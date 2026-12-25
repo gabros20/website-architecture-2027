@@ -36,6 +36,8 @@ export interface Options {
   person?: string;
   /** How long it keeps trying while the server is away, in seconds. */
   patience?: number;
+  /** Seconds without a sign of life after which a stream counts as dead. The server gives one every five. */
+  silence?: number;
   signal?: AbortSignal;
 }
 
@@ -51,7 +53,7 @@ export const isOver = (state: Status) => state !== "working" && state !== "away"
 
 const at = (id: string, more = "") => `/v1/tasks/${id}${more}`;
 
-export function connect(address: string, key: string, { person, patience = 60, signal }: Options = {}) {
+export function connect(address: string, key: string, { person, patience = 60, silence = 20, signal }: Options = {}) {
   const base = address.replace(/\/$/, "");
   const headers = { Authorization: `Bearer ${key}`, ...(person && { For: person }) };
 
@@ -101,7 +103,7 @@ export function connect(address: string, key: string, { person, patience = 60, s
       for (let seen = after; ;) {
         const answer = await send("GET", at(id, `/events?after=${seen}`), undefined, true);
         try {
-          for await (const event of lines(answer)) {
+          for await (const event of lines(answer, silence)) {
             seen = event.n;
             yield event;
             const end = event.parts.findLast((part) => part.type === "end");
@@ -128,12 +130,17 @@ export function connect(address: string, key: string, { person, patience = 60, s
 
 export type Client = ReturnType<typeof connect>;
 
-async function* lines(answer: Response): AsyncGenerator<Event> {
+/** A connection can be dead without anybody telling us: a laptop slept, or the network changed. */
+async function* lines(answer: Response, silence: number): AsyncGenerator<Event> {
   const reader = answer.body!.pipeThrough(new TextDecoderStream()).getReader();
   let left = "";
   try {
     for (;;) {
-      const { value, done } = await reader.read();
+      let timer: ReturnType<typeof setTimeout>;
+      const dead = new Promise<never>((_, no) => {
+        timer = setTimeout(() => no(new Error("The connection is dead")), silence * 1000);
+      });
+      const { value, done } = await Promise.race([reader.read(), dead]).finally(() => clearTimeout(timer));
       if (done) return;
       const all = (left + value).split("\n\n");
       left = all.pop()!;

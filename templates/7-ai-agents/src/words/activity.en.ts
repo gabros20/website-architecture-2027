@@ -25,6 +25,7 @@ export const activity = {
     done: "Done",
     stopped: "Stopped",
     modelDown: "Model didn't answer",
+    refused: "Model refused",
     limit: "Limit reached",
     interrupted: "Cut off",
   },

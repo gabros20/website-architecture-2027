@@ -3,7 +3,7 @@ import { and, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { boxOf, type Box, type Look } from "../../server/sandbox.server.ts";
 import { runs } from "../chat/tables.server.ts";
-import { Later, type Asker } from "../chat/tool.server.ts";
+import { Later, shortened, type Asker } from "../chat/tool.server.ts";
 import { answerCall } from "../runs/store.server.ts";
 import { operations } from "../runs/tables.server.ts";
 import { commands } from "./tables.server.ts";
@@ -12,8 +12,9 @@ import { commands } from "./tables.server.ts";
 export const MINUTES = 10;
 /** So long an answer waits for it with its server. After that it sleeps, and the clock looks how far it is. */
 const PATIENCE = 15;
-/** The end of what a command printed, where errors are. */
-const ROOM = 15_000;
+/** So much of what a command printed. Most of it is the end, where errors are, and a little the beginning: with a
+ * hundred errors only the first one says what is wrong. */
+const [ROOM, END] = [15_000, 12_000];
 
 type Command = typeof commands.$inferSelect;
 /** Makes the result for the model. It runs once for each command, in the transaction that forgets it. */
@@ -27,7 +28,7 @@ export interface How {
 
 export const tellOf = ({ code, out }: Required<Look>) => ({
   code,
-  output: out.length > ROOM ? `[The beginning is cut.]\n${out.slice(-ROOM)}` : out,
+  output: shortened(out, ROOM, END),
   ...(code === 124 && { note: `It was stopped after ${MINUTES} minutes.` }),
 });
 

@@ -7,6 +7,53 @@ updated: 2026-12-25
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-25, a model that misbehaves
+
+`6-ai-chat` **1.3.0**, `7-ai-agents` **1.3.0** and `8-agent-service` **1.3.0**
+
+**Until now a single busy moment at the provider ended an answer or a whole task.** We read the code of eve, Hermes, pi, Gastown and others for what they learned from real use, and let a badly behaved model loose on our engine. [All 59 details](../docs/research/ai/18-small-details.md), with what came of each.
+
+**The call of the model** (6, 7, 8)
+
+- **Busy, broken off, silent or empty: it tries again,** three times at most, and each try counts against the limits. A wrong key or a refusal ends at once.
+- **A conversation that is too long is written as notes and goes on.** Before, it was stuck for good.
+- **A tool that doesn't exist, broken JSON, two calls with one id:** the model hears about it and goes on. Before, the task ended as done, or crashed.
+- **When the money is gone, the model still says what it has** (7, 8).
+- **Claude keeps instructions and tools in a cache entry of their own.** The next conversation reads them from there, and so does a helper of the same kind.
+
+**The server** (7, 8)
+
+- **A deployment no longer counts as a crash.** The server gives its tasks back before it stops.
+- **Stop means stop,** also in the middle of several tools, and no helper begins afterwards.
+- **One caller with 500 tasks no longer makes the others wait.**
+
+**Teams** (8)
+
+- **`research` sends a wrong quote back to the researcher once,** compares whole words, knows links and footnotes in a page, and keeps a fifth of the money for the one who writes.
+- **`factory` runs your check before it starts,** and once more when it fails. What didn't get ready lies on a branch, and it never overwrites one.
+- **A team that ran out of money goes on** when you start it again with more. At the end it says what it cost. Started again after a crash, it doesn't pay twice for an answer it has taken.
+- **`swarm --name mine` keeps the lines that are done** when you add more to the list. Without a name another list is another swarm.
+
+**Safety**
+
+- **`agent yes <id>` only shows what is open.** You say yes to one question by its own name, `task/call`, so none slips in between (8).
+- **A question shows characters that nobody sees,** and long gaps that push the rest out of sight (7, 8).
+- **A link says where it leads** when its words don't (6, 7, 8).
+
+**Then agents who hadn't written it attacked the new code, three times.** They found 24 real faults, from a yes that reached two questions to a warning of git that threw away paid work. All are mended, nearly all with a test that fails without the change. [The heaviest ones](../docs/research/ai/18-small-details.md#6-our-own-new-code-read-by-somebody-else).
+
+**What you have to do for `8-agent-service`:** each tool in an agent's folder needs `gives`, also when it is `[]`. Production needs the key of a model, or `SCRIPT=on` to try it without one. A task of a team that is in progress during the update starts anew. There is one more end for a task: `refused`.
+
+Each of the three has a migration. It adds an index, and in 7 and 8 also a column that counts how often a server died with a task.
+
+**In `1`, `3`, `4`, `5`, `6` and `7`** the check of the weight could wait for ever on a busy computer, because the signal that ends its server got lost. It asks again now, each second.
+
+| Template | Lines you own | JavaScript of the heaviest page |
+| --- | --- | --- |
+| `6-ai-chat` | 9,029 | 113.7 KB |
+| `7-ai-agents` | 18,937 | 121.0 KB |
+| `8-agent-service` | 8,032 | |
+
 ## 2026-12-25, deleting an account that still has something open
 
 `5-tanstack-start-fullstack` **1.9.0**, `5-nextjs-fullstack` **1.4.0**, `6-ai-chat` **1.2.1**, `7-ai-agents` **1.2.2** and `8-agent-service` **1.2.1**

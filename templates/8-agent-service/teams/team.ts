@@ -1,13 +1,13 @@
 // What every team needs: one budget, a few tasks at a time, answers that a program can read, and a second try. A team is
 // an ordinary program. It decides with code who does what and what is good enough, and the agents do the rest.
-import { Ended, stepId, type Client } from "../src/client.ts";
+import { Ended, Refusal, stepId, type Client, type Task } from "../src/client.ts";
 import { whatIsWrong } from "../src/lib/wrong.ts";
 import type { z } from "../src/lib/zod.ts";
 
 export interface Options {
   /** Everything this run does belongs to its name. The same name again goes on where it was, also after a crash. */
   name: string;
-  /** All tasks together. The first run with this name decides. */
+  /** All tasks together. Started again with more, it goes on with more. */
   dollars: number;
   /** How many tasks at the same time. */
   atOnce?: number;
@@ -19,12 +19,33 @@ export type Team = ReturnType<typeof team>;
  * because a sandbox that is down is nothing an agent can mend. */
 export class NotYet extends Error {}
 
-/** What an answer has to be. It gives what the program goes on with, or throws NotYet. `id` is the task. */
-export type Read<T> = (said: string, id: string) => T | Promise<T>;
+/** What an answer has to be. It gives what the program goes on with, or throws NotYet. `id` is the task. `left` says how
+ * many more tries there are. With none left it takes what it can use. */
+export type Read<T> = (said: string, id: string, left: number) => T | Promise<T>;
+
+/** What a program started with this name has cost so far, in dollars. */
+export async function spent(client: Pick<Client, "tasks">, group: string) {
+  let sum = 0;
+  for (let before: string | undefined; ;) {
+    const some = await client.tasks({ group, ...(before && { before }) });
+    // What a helper cost is part of what the one above it cost.
+    for (const task of some) if (!task.parent) sum += task.dollars.spent;
+    before = some.at(-1)?.id;
+    if (some.length < 100) return sum;
+  }
+}
+
+/** How often an answer goes back. */
+const AGAIN = 2;
+const RETRY = ["modelDown", "interrupted"];
+/** Its answer may have broken off in the middle, and only the newest one counts. */
+const GO_ON =
+  "You were interrupted. Go on where you stopped, and then give your whole answer, not only the rest of it.";
 
 export function team(client: Pick<Client, "run" | "tell">, { name, dollars, atOnce = 10 }: Options) {
   const place = places(atOnce);
   const group = { name, dollars };
+  const began = Date.now();
 
   /**
    * One task. Its id is made of the name of the run, the agent and the words, so the same step is never done twice, and
@@ -42,27 +63,39 @@ export function team(client: Pick<Client, "run" | "tell">, { name, dollars, atOn
     ready?: (id: string) => Promise<void>,
   ) {
     const id = await stepId(name, agent, text);
-    const tell = async (why: string, round: number) => client.tell(id, why, await stepId(id, String(round), why));
+    /** The number of the round is the name of the message. So a program that was started again finds out here what it has
+     * sent before: the service takes no second one with other words. */
+    const tell = async (why: string, round: number) =>
+      client.tell(id, why, await stepId(id, "again", String(round))).catch((error: unknown) => {
+        if (!(error instanceof Refusal && error.code === "other")) throw error;
+      });
     let rested = false;
+    /** The model was away, or the task kept killing its server: one more try. When this program was started again, a
+     * task that ended before gets one too, also when its money was gone: there may be some again. A person who said
+     * stop and a model that refuses are no reason to try again. */
+    const goesOn = (task: Partial<Task>) => {
+      if (rested || !task.state) return false;
+      const before = Date.parse(task.updatedAt ?? "") < began;
+      return RETRY.includes(task.state) || (before && task.state === "limit");
+    };
     // It has its place only while an agent works. What `read` does may ask other agents, and they need one too.
     const answer = (): Promise<string> =>
       place(() => client.run(agent, text, { id, group })).catch(async (error: unknown) => {
-        // The model was away, or the task kept killing its server. Money that is gone and a person who said stop are no
-        // reason to try again.
-        const { state = "" } = error instanceof Ended ? error.task : {};
-        if (rested || !["modelDown", "interrupted"].includes(state)) throw error;
+        const task: Partial<Task> = error instanceof Ended ? error.task : {};
+        if (!goesOn(task)) throw error;
         rested = true;
-        await tell("Go on where you stopped.", 0);
+        // The time makes it a new message after each end, and still the same one when two programs send it.
+        await client.tell(id, GO_ON, await stepId(id, GO_ON, task.updatedAt ?? ""));
         return answer();
       });
     await ready?.(id);
-    for (let round = 1; ; round++) {
+    for (let left = AGAIN; ; left--) {
       const said = await answer();
       try {
-        return await read(said, id);
+        return await read(said, id, left);
       } catch (error) {
-        if (!(error instanceof NotYet) || round > 2) throw error;
-        await tell(`Not yet: ${error.message}`, round);
+        if (!(error instanceof NotYet) || !left) throw error;
+        await tell(`Not yet: ${error.message}`, AGAIN - left);
       }
     }
   }

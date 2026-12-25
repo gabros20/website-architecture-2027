@@ -8,6 +8,7 @@ const colour: Partial<Record<Status, string>> = {
   done: "success",
   waiting: "warning",
   modelDown: "danger",
+  refused: "danger",
   interrupted: "danger",
 };
 

@@ -57,7 +57,7 @@ You find sources. Give each claim the address and the exact words it rests on.
 | --- | --- | --- |
 | `GET /health` | public | It is alive, and the database answers |
 | `GET /v1/agents` | read | The agents here: what each is for, its tools and what they may do, its version |
-| `POST /v1/tasks` | work | `{ id, agent, text, dollars?, group? }`. The caller makes the `id`. The same one again is the same task. A `group` is `{ name, dollars }`: the first task of a group sets the budget, and all share it |
+| `POST /v1/tasks` | work | `{ id, agent, text, dollars?, group? }`. The caller makes the `id`. The same one again is the same task. A `group` is `{ name, dollars }`: all tasks of a group share the budget. A later task can raise it, never lower it |
 | `GET /v1/tasks` | read | The newest first. `?state=waiting` is everything that needs somebody, `?group=` is one team, `?parent=` the helpers of one task |
 | `GET /v1/tasks/:id` | read | State, result, what it cost with its helpers, and open questions, also those of its helpers. Each says which task to answer |
 | `GET /v1/tasks/:id/events` | read | Everything that happened, then what happens. `?after=` goes on behind the last one seen |
@@ -65,7 +65,7 @@ You find sources. Give each claim the address and the exact words it rests on.
 | `POST /v1/tasks/:id/answers` | answer | The yes or no to one exact call |
 | `POST /v1/tasks/:id/stop` | work | Ends it, with its helpers. `DELETE /v1/tasks/:id` removes it |
 
-**States:** `working`, `waiting` for a yes, `away` until helpers or a command are done, `done`, and the ways to end early: `stopped`, `limit`, `modelDown`, `interrupted`.
+**States:** `working`, `waiting` for a yes, `away` until helpers or a command are done, `done`, and the ways to end early: `stopped`, `limit`, `refused` by the model, `modelDown`, `interrupted`. In the last four the result is what the agent had said until then.
 
 **Rules a client can rely on:**
 
@@ -114,17 +114,21 @@ return ask("editor", write(question, checked));
 ```
 
 - **The program survives a crash without an engine of its own.** The id of a step is made of the name of the run, the agent and the words. Start the program again, and it gets the finished results at once and goes on where it was. After a change in the program only the steps with other words are new.
-- **Code decides what is good enough.** An answer that can't be read, or a quote that is not on its page, goes back with the reason, twice at most. An invented quote never reaches the one who writes.
-- **One budget for the group.** The first task of a group sets it, and every model call in the group is put aside against it before it happens.
+- **Code decides what is good enough.** An answer that can't be read, or a quote that is not on its page, goes back with the reason, twice at most. An invented quote never reaches the one who writes. A page that didn't open proves nothing against anybody, so it is counted apart.
+- **Whoever has the last word has money for it.** The editor of `research` keeps a fifth of the budget for itself, and helpers of a task can spend 85 percent of its money at most.
+- **The service counts the tries, not the program.** The number of the round is the id of the message that sends an answer back. A program that was started again hears "that one is there already", and takes what it took before.
+- **One dead step doesn't kill the team.** What a provider or a server broke off is asked to go on once. What ran out of money or steps goes on when the program is started again.
+- **One budget for the group.** All its tasks share it, a second start with more `dollars` raises it, and every model call in the group is put aside against it before it happens.
 - **Three come along,** each a file to copy and change: `research` (many readers, one writer), `swarm` (workers on a list of tasks) and `factory` (task, build, check, review, pull request).
 
 **The factory** takes a folder with git, a sentence and the command that checks the project:
 
-1. The program puts the project into the sandbox of a new task, and `builder` works there. It has no key and no way out except to package registries.
-2. The program takes the changed files out, puts them into a fresh sandbox on top of the original project and runs your command. Whatever else lay around where the work was done doesn't count.
-3. `reviewer` gets the task and the change, and nothing that the builder said about it. The change comes from the fresh sandbox too, because git in the other one would say what the builder wants it to. The whole project, with the change in it, lies in a sandbox of its own, so the reviewer can read the rules, find who else is concerned and try things out. That sandbox is thrown away.
-4. When the check or the review says no, the builder gets the reason and goes on in its own sandbox, twice at most.
-5. The program writes a commit on a branch of its own, beside whatever is open in the folder. With `--pr` it opens a draft. The keys for that stay on the machine where the program runs. A person merges.
+1. The program runs the check on the untouched project first. A project that can't be got ready ends here, before a model costs anything, and a check that fails already is said to the builder.
+2. It puts the project into the sandbox of a new task, and `builder` works there. It has no key and no way out except to package registries.
+3. The program takes the changed files out, puts them into a fresh sandbox on top of the original project and runs your command. Whatever else lay around where the work was done doesn't count.
+4. `reviewer` gets the task and the change, and nothing that the builder said about it. The change comes from the fresh sandbox too, because git in the other one would say what the builder wants it to. The whole project, with the change in it, lies in a sandbox of its own, so the reviewer can read the rules, find who else is concerned and try things out. That sandbox is thrown away.
+5. A check that fails runs a second time, so a test that is only sometimes red isn't taken for a mistake, and you hear of it. When the check or the review says no, the builder gets the reason and goes on in its own sandbox, twice at most.
+6. The program writes a commit on a branch of its own, beside whatever is open in the folder. With `--pr` it opens a draft. The keys for that stay on the machine where the program runs. A person merges. What didn't get ready lies on a branch with `unfinished` in its name. The program never overwrites a branch.
 
 Files that decide how a project is checked are named at the top of the result. Workflows and git hooks can't be changed at all, because they would run somewhere else as soon as they are pushed.
 
@@ -216,6 +220,9 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 | **A model reads a poisoned page and starts helpers** | What it has read marks it, the mark goes along with each task and comes back with each result. After strangers and private data, everything that sends asks first |
 | **Vercel has no clock, and its functions sleep** | Our first plan let each function start the next one, as `7-ai-agents` does, and a task whose function died waited for a cron that the free plan runs once a day. Since its daemons there is a better way: the same image as a function that only answers and as a daemon that works. Postgres is all they share, so it took one setting and no new code path. The price is memory around the clock, about 17 days a month on the free plan (read 24 Dec 2026) |
 | **The page to watch can say yes, so any site could make it** | It listens on this machine only, takes no request that its own page didn't send, and answers to no name but localhost. A test tries each of the three |
+| **Our script is a well-behaved model, real ones are not** | True, and the most useful attack so far. With a model that goes silent, refuses, writes broken JSON or gives two calls one id, our tests showed nine faults. Now the script can do all of that, and each case has a test. The list: [18-small-details](research/ai/18-small-details.md) |
+| **Eve, Hermes and pi are more refined** | In the details they were: retries, dead streams, empty answers, ids, notes that are cut off. We took those. In what holds it together we found nothing better than rows, a lease with a number and money put aside before a call |
+| **An answer should say who gave it** | The owner of a task is the only one who can answer it, so there is nobody else to name. Once several people share a task, it needs that column |
 | **Nine addresses today, thirty in a year** | The test compares them with this page. A new one needs a line here first |
 
 ## 11. Not proven yet

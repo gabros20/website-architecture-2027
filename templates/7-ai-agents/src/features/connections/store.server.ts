@@ -1,6 +1,7 @@
 import type { ListToolsResult, MCPClient } from "@ai-sdk/mcp";
 import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
+import { visible } from "../../lib/storable.ts";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { Refused } from "../../server/outside.server.ts";
@@ -124,8 +125,8 @@ async function everyTool(client: MCPClient) {
   return all.slice(0, MOST_TOOLS);
 }
 
-/** Without signs that can't be seen: they could tell the model something that the person doesn't read. */
-const plain = (text: string, most: number) => text.replace(/(?![\n\t])[\p{Cc}\p{Cf}\p{Co}]/gu, "").slice(0, most);
+/** They could tell the model something that the person doesn't read. */
+const plain = (text: string, most: number) => visible(text).slice(0, most);
 
 /** The parts of a schema that every model accepts. One tool with something else would make all questions fail. */
 function schemaOf(given: Record<string, unknown>) {

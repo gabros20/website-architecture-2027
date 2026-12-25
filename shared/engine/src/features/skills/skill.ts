@@ -1,3 +1,4 @@
+import { visible } from "../../lib/storable.ts";
 import { z } from "../../lib/zod.ts";
 
 /** "Weekly report" becomes weekly-report: the form that the Agent Skills format asks for. */
@@ -13,9 +14,11 @@ export const nameOf = (text: string) =>
 /** What to do, for a kind of task. `description` says what it does and when to use it: only that is always in sight. */
 export const Skill = z.object({
   name: z.string().check(z.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "skillName"), z.maxLength(64, "skillName")),
-  description: z.string().check(z.trim(), z.minLength(1, "skillWhen"), z.maxLength(1024, "skillWhen")),
+  description: z
+    .string()
+    .check(z.overwrite(visible), z.trim(), z.minLength(1, "skillWhen"), z.maxLength(1024, "skillWhen")),
   // As long as the result of a tool can be. Longer ones would reach the model without their end.
-  text: z.string().check(z.trim(), z.minLength(1, "skillText"), z.maxLength(20_000, "skillText")),
+  text: z.string().check(z.overwrite(visible), z.trim(), z.minLength(1, "skillText"), z.maxLength(20_000, "skillText")),
 });
 export type Skill = z.infer<typeof Skill>;
 

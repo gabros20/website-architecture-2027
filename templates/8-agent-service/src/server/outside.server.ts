@@ -44,7 +44,7 @@ export interface Wanted {
 /**
  * The only way to an address that a person or a model gave us. It asks for the address behind the name once, checks
  * it, and connects to exactly that one: a name that answers differently the second time gains nothing. Only https on
- * its usual port: http becomes https. The hosts in INSIDE_HOSTS are yours and may be anything. Nothing of ours goes along, no cookie and no key.
+ * its usual port: http becomes https. The hosts in INSIDE_HOSTS are yours, on any port, or only on the one that stands with them. Nothing of ours goes along, no cookie and no key.
  */
 export async function outside(address: string | URL, wanted: Wanted = {}): Promise<Response> {
   const { hops = 0, only, signal } = wanted;
@@ -54,7 +54,8 @@ export async function outside(address: string | URL, wanted: Wanted = {}): Promi
     if (only && url.origin !== only) throw new Refused(`Only pages of ${only}`);
     const answer = await call(url, wanted, stop);
     const next = answer.headers.location;
-    if (!next || ![301, 302, 303, 307, 308].includes(answer.statusCode!)) return asResponse(answer, wanted.most);
+    if (!next || ![301, 302, 303, 307, 308].includes(answer.statusCode!))
+      return Object.defineProperty(asResponse(answer, wanted.most), "url", { value: url.href });
     answer.destroy();
     if (hop >= hops) throw new Refused("It leads to another address");
     url = new URL(next, url);

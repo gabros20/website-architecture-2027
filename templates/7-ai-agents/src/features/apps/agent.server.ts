@@ -88,6 +88,7 @@ const states: Record<Status, TaskState> = {
   done: TaskState.TASK_STATE_COMPLETED,
   stopped: TaskState.TASK_STATE_CANCELED,
   modelDown: TaskState.TASK_STATE_FAILED,
+  refused: TaskState.TASK_STATE_REJECTED,
   limit: TaskState.TASK_STATE_FAILED,
   interrupted: TaskState.TASK_STATE_FAILED,
 };

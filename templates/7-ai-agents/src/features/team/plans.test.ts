@@ -282,7 +282,7 @@ test("a plan waits for its person, and its tasks for each other", async () => {
   const script: Script = {
     Main: [{ use: [{ name: "propose_plan", input: { title: "Paper", tasks: steps } }] }, { say: "Look at it." }],
     "Read it": [{ use: [{ name: "surf", input: { url: "https://x.example" } }] }, { say: "It is about ink." }],
-    "Write it": [{ down: true }],
+    "Write it": [{ down: true, status: 401 }],
   };
   await goOn(script);
   expect(await helpers()).toEqual([]);

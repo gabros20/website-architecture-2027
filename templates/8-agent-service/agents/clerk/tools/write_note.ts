@@ -5,6 +5,7 @@ import { tool, z } from "#tool";
 export default tool({
   about: "Writes one note into the notebook.",
   risk: "confirm",
+  gives: [],
   input: z.object({ note: z.string().check(z.minLength(1), z.maxLength(2000)) }),
   run: async ({ note }) => {
     await mkdir(".data", { recursive: true });

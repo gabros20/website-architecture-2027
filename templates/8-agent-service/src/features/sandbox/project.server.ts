@@ -26,7 +26,7 @@ const must = async (box: Box, command: string) => {
   if (!ok) throw new Error(`In the sandbox: ${out.slice(-2_000)}`);
   return out;
 };
-const quoted = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
+export const quoted = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
 
 /** The archive has everything in one folder, as GitHub packs it. Its content moves up, and a first commit says what was there before. */
 const BEGIN = `shopt -s dotglob nullglob
@@ -39,6 +39,10 @@ export const isReady = async (box: Box) => (await run(box, "git rev-parse -q --v
 export async function fill(box: Box, tar: Uint8Array, changes: Change[]) {
   await box.unpack(tar);
   await must(box, BEGIN);
+  // First what is gone, with its empty folders: a file can have taken the place of one, or the other way round.
+  const gone = changes.filter((change) => change.content === null).map(({ path }) => quoted(path));
+  if (gone.length)
+    await must(box, `rm -f -- ${gone.join(" ")} && find . -mindepth 1 -type d -empty -not -path "./.git/*" -delete`);
   const kept = changes.filter((change) => change.content !== null);
   if (kept.length)
     await box.write(
@@ -48,13 +52,14 @@ export async function fill(box: Box, tar: Uint8Array, changes: Change[]) {
         content: Buffer.from(content!, "base64"),
       })),
     );
-  const gone = changes.filter((change) => change.content === null).map(({ path }) => quoted(path));
-  if (gone.length) await must(box, `rm -f -- ${gone.join(" ")}`);
 }
 
 /** Everything that is different from the beginning. What .gitignore names doesn't count. */
 export async function changesIn(box: Box): Promise<Change[]> {
-  const out = await must(box, "git add -A && git diff --cached --raw -z --no-renames --abbrev=40 base");
+  // The warnings of git come in the same text as its answer, so they go elsewhere.
+  const said = ".git/said";
+  const list = "git diff --cached --raw -z --no-renames --abbrev=40 base";
+  const out = await must(box, `{ git add -A && ${list}; } 2>${said} || { cat ${said}; exit 1; }`);
   const parts = out.split("\0").slice(0, -1);
   if (parts.length > FILES * 2 || (parts.length && !parts[0]!.startsWith(":")))
     throw new Refused(`More than ${FILES} files changed. What a program made belongs into .gitignore.`);
@@ -69,7 +74,8 @@ export async function changesIn(box: Box): Promise<Change[]> {
       changes.push({ path, mode: "100644", content: null });
       continue;
     }
-    if (mode !== "100644" && mode !== "100755") throw new Refused(`${path} is a link. Only files can go along.`);
+    if (mode !== "100644" && mode !== "100755")
+      throw new Refused(`${path} is a link, or a folder with a git of its own. Only files can go along.`);
     const bytes = await box.read(path);
     if (!bytes) throw new Refused(`${path} can't be read`);
     size += bytes.length;
@@ -85,7 +91,10 @@ export const sumOf = (changes: Change[]) => createHash("sha256").update(JSON.str
  * may tell what the worker wants it to. How the files looked before decides what counts as text, or a new .gitattributes
  * could hide a file. */
 export async function diffIn(box: Box, most = 150_000) {
-  await must(box, "git add -A && git --attr-source=base diff --cached --no-ext-diff --no-textconv base > .git/diff");
+  await must(
+    box,
+    "git add -A 2>/dev/null && git --attr-source=base diff --cached --no-ext-diff --no-textconv base > .git/diff",
+  );
   // No database takes a zero in a text, and git only looks for one at the beginning of a file.
   const text = new TextDecoder().decode(await box.read(".git/diff")).replaceAll("\0", "�");
   return text.length > most ? `${text.slice(0, most)}\n[Cut here. ${text.length - most} more characters.]` : text;

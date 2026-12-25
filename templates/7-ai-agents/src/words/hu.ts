@@ -64,6 +64,7 @@ export const hu: Words = {
     decided: "Erről már született döntés, vagy az asszisztens továbblépett.",
     stillAnswering: "Itt még készül egy válasz. Várd meg, vagy állítsd le előbb.",
     modelDown: "A modell nem válaszolt. Kérdezd meg újra egy kicsit később.",
+    refused: "Erre a modell nem válaszol. Fogalmazd meg máshogy, vagy kezdj új beszélgetést.",
     limit: "Most elérted a keretedet. A felhasználás oldalon látod, mikor nyílik meg újra.",
     fileKind:
       "Ilyen fájlt nem tudunk olvasni. A PDF, a Word, az Excel, a kép, a Markdown, a sima szöveg, a CSV, a HTML és a JSON működik.",

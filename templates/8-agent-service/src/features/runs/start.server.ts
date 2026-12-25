@@ -9,7 +9,7 @@ import { lookAll, plain } from "../sandbox/store.server.ts";
 import { moneyOf } from "../tasks/store.server.ts";
 import { comeBack } from "../team/store.server.ts";
 import { limitsOfTask } from "../usage/limits.ts";
-import { expire, toDo, type Run } from "./store.server.ts";
+import { expire, fold, toDo, type Run } from "./store.server.ts";
 import { work } from "./work.server.ts";
 
 const always: Record<string, Tool> = { look_back: tool({ risk: "read", ...lookBack }) };
@@ -29,6 +29,8 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
         const limits = limitsOfTask({ id: threadId, owner: userId, most: task.most, above, group, caller });
         const has = { ...common, ...agents.get(task.agent)?.has };
         // The names come from the task: a folder that changed meanwhile gives it no other rights.
+        const gone = task.tools.filter((t) => !Object.hasOwn(has, t));
+        if (gone.length) console.error(`Task ${threadId}: ${task.agent} has no ${gone.join(", ")} here any more`);
         const tools = { ...Object.fromEntries(task.tools.flatMap((t) => (has[t] ? [[t, has[t]]] : []))), ...always };
         after = { threadId, userId, about: id, model, limits };
         return { model, tools, limits, steps: task.steps };
@@ -37,7 +39,7 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
       if (status === "done" && after && !leave.signal.aborted) await tidy(db, after);
     } catch (error) {
       // In our log, and another server tries again.
-      console.error(error);
+      console.error(`Run ${id}:`, error);
     }
   }
 
@@ -72,9 +74,16 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
       .then((db) => lookAll(db, plain))
       .catch((error: unknown) => console.error(error));
   }, 5_000);
+  const seldom = setInterval(() => {
+    if (!quick) return;
+    void getDb()
+      .then((db) => fold(db))
+      .catch((error: unknown) => console.error(error));
+  }, 10 * 60_000);
   // The server keeps the process open, not these.
   quick?.unref();
   clock.unref();
+  seldom.unref();
 
   return {
     poke,
@@ -83,6 +92,7 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
     async stop() {
       clearInterval(quick);
       clearInterval(clock);
+      clearInterval(seldom);
       leave.abort();
       await Promise.all(busy.values());
     },

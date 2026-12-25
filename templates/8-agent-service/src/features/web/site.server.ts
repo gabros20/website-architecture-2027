@@ -68,11 +68,11 @@ export async function readSite(site: string | undefined, page: string, signal?: 
   return readPage(address, signal, origin);
 }
 
-const ROOM = 18_000;
+const ROOM = 15_000;
 /** One part of a long text, and where the next one begins. */
 const part = (text: string, from: number) => ({
-  text: text.slice(from, from + ROOM),
   ...(text.length > from + ROOM && { next: from + ROOM }),
+  text: text.slice(from, from + ROOM),
 });
 
 /** Only the site in SITE_URL. Its owner wrote it, so these are no words of strangers. */

@@ -7,6 +7,7 @@ import type { Limit } from "../usage/store.server.ts";
 import type { Task } from "../usage/tables.server.ts";
 import { callModel } from "./call.server.ts";
 import type { Model } from "./model.ts";
+import { Empty, rest, waitBefore } from "./trouble.ts";
 
 interface Once extends Pick<Parameters<typeof streamText>[0], "instructions" | "tools"> {
   messages: ModelMessage[];
@@ -24,11 +25,16 @@ interface Once extends Pick<Parameters<typeof streamText>[0], "instructions" | "
   signal?: AbortSignal | undefined;
 }
 
+/** So often it tries again when a provider is busy. */
+const TRIES = 3;
+
 /** One question to a model outside of a conversation, paid like every other call. Half an answer counts as none. */
 export async function askOnce(db: Db, once: Once) {
   const { userId, model, name, about, task, limits = limitsOf(userId), signal = AbortSignal.timeout(120_000) } = once;
   const { instructions, tools, messages } = once;
   const { size = tokensIn(JSON.stringify([instructions, messages])) } = once;
+  /** The provider found it too long, or the answer had no end. With a shorter request it can go right. */
+  let shorter = false;
   const paid = await pay(
     db,
     userId,
@@ -36,14 +42,24 @@ export async function askOnce(db: Db, once: Once) {
     mostOf(size, model.output, model.price),
     async () => {
       const request = { instructions, tools, messages };
-      const made = await callModel(model, name, request, { last: true, tell: () => {}, signal });
-      if (!made.reached) throw made.error;
-      const tokens = made.tokens ?? { fresh: size, cached: 0, written: 0, output: tokensIn(made.text) };
+      const ask = () => callModel(model, name, request, { last: true, tell: () => {}, signal });
+      let made = await ask();
+      // What nobody answered was free, so the money that is put aside is enough for another try.
+      for (let tries = 0; !made.reached; tries++) {
+        const wait = made.trouble === "again" ? waitBefore(made.error, tries, TRIES) : undefined;
+        shorter = made.trouble === "tooLong";
+        if (wait === undefined) throw made.error;
+        await rest(wait, () => !signal.aborted);
+        made = await ask();
+      }
+      shorter = made.cut;
+      const tokens = made.tokens ?? { fresh: size, cached: 0, written: 0, output: tokensIn(made.heard) };
       const cost = made.cost ?? costOf(tokens, model.price);
       // Postgres takes no zero in a text.
       const text = made.text.replaceAll("\0", "").trim();
       return {
-        got: made.error ? undefined : text,
+        // Nothing can be an answer too, such as the words on an empty page. Whoever asked knows.
+        got: (made.error && !(made.error instanceof Empty)) || made.cut ? undefined : text,
         cost,
         tokens,
         reported: made.cost !== undefined,
@@ -53,9 +69,9 @@ export async function askOnce(db: Db, once: Once) {
     },
     { ...(about && { about }), ...(task && { task }), limits },
   );
-  if (!paid.ok) return paid;
+  if (!paid.ok) return { ...paid, shorter };
   return paid.got === undefined
-    ? { ok: false as const, why: "modelDown" as const }
+    ? { ok: false as const, why: "modelDown" as const, shorter }
     : { ok: true as const, text: paid.got };
 }
 

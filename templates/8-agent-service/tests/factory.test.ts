@@ -13,7 +13,7 @@ const dir = mkdtempSync(join(tmpdir(), "factory-"));
 const runner = boxes();
 const env = { PATH: process.env.PATH!, HOME: dir, SANDBOX: runner.url, SANDBOX_KEY: BOX_KEY };
 const server = Bun.spawn([process.execPath, "--no-env-file", ".output/main.js"], {
-  env: { ...env, NODE_ENV: "production", PORT: "5411", API_KEY: key, DATABASE_URL: `pglite:${dir}/db` },
+  env: { ...env, NODE_ENV: "production", SCRIPT: "on", PORT: "5411", API_KEY: key, DATABASE_URL: `pglite:${dir}/db` },
   stdout: "ignore",
   stderr: "inherit",
 });

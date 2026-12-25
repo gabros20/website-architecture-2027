@@ -3,11 +3,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { boxes, BOX_KEY } from "../scripts/boxes.ts";
-import type { Task } from "../src/client.ts";
-import { run, type Change } from "../src/features/sandbox/project.server.ts";
+import { stepId, type Task } from "../src/client.ts";
+import { changesIn, fill, run, type Change } from "../src/features/sandbox/project.server.ts";
 import { onOwn } from "../src/server/sandbox.server.ts";
 import { tarOf } from "../src/server/tar.server.ts";
-import { commit, factory, gitIn } from "./factory.ts";
+import { commit, factory, gitIn, Unfinished } from "./factory.ts";
 
 const runner = boxes();
 const open = (name: string) => onOwn(runner.url, BOX_KEY, name);
@@ -49,7 +49,8 @@ function people(rounds: ReturnType<typeof file>[][], verdicts: string[] = []) {
     tell: (_: string, text: string) => (told.push(text), Promise.resolve({} as Task)),
   };
   const name = `test-${crypto.randomUUID()}`;
-  const build = (from = open) => factory(client, { name, dollars: 1, boxes: from })("Make it four", project);
+  const build = (from = open, more: { say?: (line: string) => void } = {}, on = project) =>
+    factory(client, { name, dollars: 1, boxes: from, ...more })("Make it four", on);
   return { told, read, found, build };
 }
 
@@ -175,4 +176,66 @@ test("the commit lands on a branch of its own, and nothing you have open changes
   // A program that wrote its way out of the project would write into .git first.
   const out: Change[] = [{ path: ".git/hooks/pre-commit", mode: "100755", content: base64("evil") }];
   await expect(commit(dir, "factory/two", base, "Two", out)).rejects.toThrow("git update-index");
+});
+
+test("the check runs before anybody works, and a project that can't be got ready costs nothing", async () => {
+  const { build } = people([[file("sum.sh", "echo 4\n")]]);
+  const said: string[] = [];
+  await build(open, { say: (line) => said.push(line) });
+  expect(said[0]).toContain("Before any change the check fails already");
+  const broken = people([]);
+  await expect(broken.build(open, {}, { ...project, setup: "exit 1" })).rejects.toThrow(
+    /^The project as it is(?!.*It stays in the sandbox)/s,
+  );
+  expect(broken.told).toEqual([]);
+});
+
+test("a check that fails once and then passes is no mistake of the builder, and the person hears of it", async () => {
+  const { told, build } = people([[file("sum.sh", "echo 4\n")]]);
+  const check = "sh check.sh && { test -e tried || { touch tried; false; }; }";
+  expect((await build(open, {}, { ...project, check })).isShaky).toBe(true);
+  expect(told).toEqual([]);
+});
+
+test("what is there when it doesn't work out comes along", async () => {
+  const { build } = people([[file("sum.sh", "echo 5\n"), file(".github/a.yml", "on: push")], [], []]);
+  const error: unknown = await build().catch((thrown: unknown) => thrown);
+  expect(error).toBeInstanceOf(Unfinished);
+  expect((error as Unfinished).changes.map((change) => change.path)).toEqual(["sum.sh"]);
+});
+
+test("a warning of git is no change, and a file and a folder can change places", async () => {
+  const tar = tarOf([
+    { path: "project/a", content: "a file" },
+    { path: "project/d/e/x", content: "in a folder" },
+  ]);
+  const box = open(`check-${crypto.randomUUID()}`);
+  await fill(box, tar, []);
+  const lines =
+    "printf '* text=auto\\n' > .gitattributes; printf 'a\\r\\nb\\r\\n' > w; rm -r a d; mkdir a; echo 1 > a/b; echo 2 > d";
+  await run(box, lines);
+  const changes = await changesIn(box);
+  expect(changes.map(({ path }) => path)).toEqual([".gitattributes", "a", "a/b", "d", "d/e/x", "w"]);
+  await box.remove();
+  await fill(box, tar, changes);
+  expect((await run(box, "cat a/b d; ls -A")).out).toBe("1\n2\n.git\n.gitattributes\na\nd\nw\n");
+  await box.remove();
+});
+
+test("a box that was half full after a crash is filled anew, and work that can't be taken out is not called nothing", async () => {
+  const seen: string[] = [];
+  const client = {
+    async run(_: string, __: string, { id = "" } = {}) {
+      seen.push((await run(open(`chat-${id}`), "ls; ln -sf sum.sh link")).out);
+      return "Done";
+    },
+    tell: () => Promise.resolve({} as Task),
+  };
+  const name = `test-${crypto.randomUUID()}`;
+  const about = `Make it four\n\nGet the project ready with \`${project.setup}\`. The check is \`${project.check}\`.`;
+  const box = `chat-${await stepId(name, "builder", about)}`;
+  await open(box).write([file("half/x", "1")]);
+  const built = factory(client, { name, dollars: 1, boxes: open })("Make it four", project);
+  await expect(built).rejects.toThrow(`It stays in the sandbox ${box}`);
+  expect(seen[0]).toBe("check.sh\nsum.sh\n");
 });

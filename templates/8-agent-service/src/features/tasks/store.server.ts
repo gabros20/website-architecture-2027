@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, sql, type SQL } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
@@ -9,7 +9,7 @@ import type { Part, Status } from "../chat/part.ts";
 import { ask, deleteThread, readEntries } from "../chat/store.server.ts";
 import { pieces, runs, threads } from "../chat/tables.server.ts";
 import { askPart, lastWords } from "../chat/view.ts";
-import { decide, readOperations, say, stop as stopRun } from "../runs/store.server.ts";
+import { answerCall, decide, readOperations, say, stop as stopRun } from "../runs/store.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
 import { windows } from "../usage/tables.server.ts";
 import type { Event, Question, Task } from "./task.ts";
@@ -33,14 +33,18 @@ export async function begin(db: Db, who: { name: string; owner: string }, wanted
   const { owner } = who;
   // A caller can lower what the agent may spend, never raise it.
   const most = money(Math.min(wanted.dollars ?? agent.dollars, agent.dollars));
-  const asked = hash([wanted.agent, text, wanted.dollars ?? null, group ?? null]);
+  const asked = hash([wanted.agent, text, wanted.dollars ?? null, group?.name ?? null]);
   return db.transaction(async (tx) => {
     await tx.insert(user).values({ id: owner, caller: who.name }).onConflictDoNothing();
     if (group)
       await tx
         .insert(groups)
         .values({ owner, name: group.name, most: money(group.dollars) })
-        .onConflictDoNothing();
+        // Started again with more, a program can go on. With less it doesn't stop what is already at work.
+        .onConflictDoUpdate({
+          target: [groups.owner, groups.name],
+          set: { most: sql`greatest(${groups.most}, excluded.most)` },
+        });
     const question = { id, threadId: id, text, model, instructions: agent.instructions, zone: "UTC" };
     const got = await ask(tx, owner, question);
     // Somebody else has this id, or this task went on with another message since.
@@ -209,16 +213,26 @@ export async function stop(db: Db, owner: string, id: string) {
 }
 
 /** With its helpers, whose ids it gives back. What they cost stays in the books of the day and of the caller. */
-export async function remove(db: Db, owner: string, id: string) {
-  const all = [id, ...(await helpersOf(db, id))];
-  if (!(await deleteThread(db, owner, id))) throw new Expected("missing");
-  await db.delete(windows).where(
-    inArray(
-      windows.key,
-      all.map((one) => `task:${one}`),
-    ),
-  );
-  return all;
+export function remove(db: Db, owner: string, id: string) {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .select({ call: tasks.call })
+      .from(tasks)
+      .where(and(eq(tasks.id, id), eq(tasks.owner, owner)));
+    const all = [id, ...(await helpersOf(tx, id))];
+    if (!(await deleteThread(tx, owner, id))) throw new Expected("missing");
+    await tx.delete(windows).where(
+      inArray(
+        windows.key,
+        all.map((one) => `task:${one}`),
+      ),
+    );
+    // Whoever waits for it would wait for ever.
+    const call = row?.call;
+    const seen = { strangers: false, private: false };
+    if (call) await answerCall(tx, call.split(":")[0]!, call, { text: "This task was removed.", seen });
+    return all;
+  });
 }
 
 /** What a server needs to work on an answer. */
@@ -288,9 +302,10 @@ export async function* follow(
   }
 }
 
-/** With a database inside this process nobody else can be at work. What the last start left behind is free at once. */
+/** With a database inside this process nobody else can be at work. What the last start left behind is free at once. It
+ * still counts as left behind, or a task that kills the server would do that at every start. */
 export const freeAll = (db: Db) =>
   db
     .update(runs)
-    .set({ until: null })
-    .where(and(eq(runs.status, "working"), lt(runs.createdAt, new Date()), isNull(runs.endedAt)));
+    .set({ until: sql`now() - interval '1 second'` })
+    .where(and(eq(runs.status, "working"), isNotNull(runs.until)));

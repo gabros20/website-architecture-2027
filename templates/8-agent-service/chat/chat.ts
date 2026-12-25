@@ -119,9 +119,13 @@ function build() {
     const last = parts.at(-1);
     let note = trouble;
     if (last?.type === "end")
-      note = { limit: say.limit, stopped: say.stopped, modelDown: say.away, interrupted: say.away }[
-        last.status as "limit"
-      ];
+      note = {
+        limit: say.limit,
+        stopped: say.stopped,
+        modelDown: say.away,
+        refused: say.refused,
+        interrupted: say.away,
+      }[last.status as "limit"];
     else if (!trouble && last?.type !== "text") {
       const reading = parts.findLast((part) => part.type === "tool")?.about;
       note = reading ? say.reads.replace("{page}", () => reading) : say.thinks;

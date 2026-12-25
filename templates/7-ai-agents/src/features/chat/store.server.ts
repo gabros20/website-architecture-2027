@@ -1,10 +1,11 @@
 import { and, asc, desc, eq, gt, gte, isNull, lt, sql } from "drizzle-orm";
 import type { ModelMessage } from "ai";
+import { storable } from "../../lib/storable.ts";
 import type { Db } from "../../server/db.server.ts";
 import { asked, type Added } from "./added.ts";
 import { closeCalls } from "./calls.ts";
 import type { Part } from "./part.ts";
-import { giveUp, readOperations } from "../runs/store.server.ts";
+import { giveUp, readOperations, takeWords } from "../runs/store.server.ts";
 import { textOf, toTurns } from "./view.ts";
 import { entries, pieces, runs, threads } from "./tables.server.ts";
 
@@ -100,9 +101,10 @@ export interface Question {
 
 /** Writes the question down and opens a run for its answer. Says "busy" while another answer is being made. */
 export async function ask(db: Db, userId: string, question: Question) {
-  const { id, threadId, text, files, zone, model, instructions, fromApp } = question;
+  const { id, threadId, files, zone, model, instructions, fromApp } = question;
+  const text = storable(question.text);
   return db.transaction(async (tx) => {
-    const title = text.trim().replace(/\s+/g, " ").slice(0, 80);
+    const title = storable(text.trim().replace(/\s+/g, " ").slice(0, 80));
     await tx.insert(threads).values({ id: threadId, userId, title, model, instructions }).onConflictDoNothing();
     // Locked, so two questions at once wait here for each other.
     const [thread] = await tx
@@ -130,14 +132,17 @@ export async function ask(db: Db, userId: string, question: Question) {
     const last = await lastRun(tx, threadId, run.seq);
     const before = last ? await readEntries(tx, threadId, last.seq) : [];
     const operations = last ? await readOperations(tx, [last.id]) : [];
-    await append(tx, threadId, [
-      ...closeCalls(
-        before.map((e) => e.message),
-        operations,
-      ),
-      asked(text, files, zone),
-    ]);
-    return { run, thread, again: false };
+    const closed = closeCalls(
+      before.map((e) => e.message),
+      operations,
+    );
+    await append(tx, threadId, closed);
+    // Words that came while the last answer ended early: nobody has answered them yet.
+    const words = last ? await takeWords(tx, { id: last.id, threadId }) : [];
+    const seq = run.seq + closed.length + words.length;
+    if (seq > run.seq) await tx.update(runs).set({ seq }).where(eq(runs.id, id));
+    await append(tx, threadId, [asked(text, files, zone)]);
+    return { run: { ...run, seq }, thread, again: false };
   });
 }
 

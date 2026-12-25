@@ -91,6 +91,8 @@ export const runs = pgTable(
     until: timestamp({ withTimezone: true, precision: 3 }),
     /** How often it was left behind since its last finished step. */
     crashes: integer().default(0).notNull(),
+    /** How often the model failed since then, on any server. */
+    tries: integer().default(0).notNull(),
     /** Calls of the model so far. */
     steps: integer().default(0).notNull(),
     createdAt: created,
@@ -102,6 +104,7 @@ export const runs = pgTable(
   (t) => [
     index().on(t.userId, t.createdAt),
     index().on(t.endedAt),
+    index().on(t.threadId, t.seq),
     index("runs_to_do")
       .on(t.until)
       .where(sql`${t.status} = 'working'`),

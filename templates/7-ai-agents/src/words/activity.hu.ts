@@ -30,6 +30,7 @@ export const activity = {
     done: "Kész",
     stopped: "Leállítva",
     modelDown: "Nem válaszolt a modell",
+    refused: "A modell elutasította",
     limit: "Elfogyott a keret",
     interrupted: "Félbeszakadt",
   },

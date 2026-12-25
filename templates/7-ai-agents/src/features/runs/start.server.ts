@@ -15,7 +15,7 @@ import { advanceAll, advanceFor, limitOf, planOf } from "../team/plans.server.ts
 import { helperIn, toolsOfHelper } from "../team/store.server.ts";
 import { limitsOf } from "../usage/limits.ts";
 import { begin } from "./begin.server.ts";
-import { expire, toDo, type Run } from "./store.server.ts";
+import { expire, fold, toDo, type Run } from "./store.server.ts";
 import { endings, toolsOf } from "./tools.server.ts";
 import { sendTraces } from "./trace.server.ts";
 import { work } from "./work.server.ts";
@@ -24,6 +24,10 @@ import { work } from "./work.server.ts";
 const SECONDS = process.env.VERCEL ? 150 : undefined;
 /** So many runs one server picks up at a time. Questions that people ask right now don't wait for them. */
 const AT_ONCE = 5;
+
+/** The host wants to stop this server. Its runs go back, and the next one goes on with them at once. */
+const leaving = new AbortController();
+process.once("SIGTERM", () => leaving.abort());
 
 /** Works on a run until it is over, and on what it leaves to do. Never fails: what goes wrong is in our log, and another
  * server tries again. */
@@ -51,7 +55,7 @@ async function one(db: Db, id: string, onPart?: (part: Part) => void) {
       if (build) return { model, tools: builderTools(build), limits, steps: 120 };
       return helper ? { model, tools: toolsOfHelper(tools, helper.tools), limits } : { model, tools, limits, begin };
     };
-    const status = await work(db, id, setup, { onPart, seconds: SECONDS });
+    const status = await work(db, id, setup, { onPart, seconds: SECONDS, leave: leaving.signal });
     if (status === "working") await next();
     await tellOwner(db, id, status);
     if (status === "done") await tidy(db, after!);
@@ -60,7 +64,7 @@ async function one(db: Db, id: string, onPart?: (part: Part) => void) {
     if (process.env.VERCEL && status === "away") await watch(db, id);
     return team || status === "away";
   } catch (error) {
-    console.error(error);
+    console.error(`Run ${id}:`, error);
     return false;
   }
 }
@@ -94,6 +98,7 @@ const busy = new Set<string>();
 
 /** Takes the runs that nobody works on: a server died, or gave them back. */
 export async function pickUp(db: Db) {
+  if (leaving.signal.aborted) return [];
   const free = AT_ONCE - busy.size;
   const ids = free > 0 ? (await toDo(db, free)).filter((id) => !busy.has(id)) : [];
   return ids.map(async (id) => {
@@ -112,6 +117,7 @@ export async function answerClock(request: Request, db: () => Promise<Db>, secre
   const open = await db();
   for (const paused of await startDue(open)) await tellPaused(open, paused);
   await expire(open);
+  await fold(open);
   await advanceAll(open);
   const working = await pickUp(open);
   const watched = z.uuid().safeParse(new URL(request.url).searchParams.get("watch"));

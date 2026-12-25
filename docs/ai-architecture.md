@@ -72,7 +72,11 @@ AI SDK 7 gives us the part that is hard to write: the translation to and from ev
 3. **Waiting is a row.** An approval that takes three days costs nothing.
 4. **Closing the tab stops nothing.** Stop is its own request. New words from the person go into an inbox and join before the next step.
 5. **Versions are pinned.** A run keeps the model, the instructions, the tools and the skills it began with.
-6. **Every run ends:** steps, minutes, money, depth and the number of helpers all have a limit.
+6. **Every run ends:** steps, money, depth and the number of helpers all have a limit, and so has a model that goes silent or a server that keeps dying.
+7. **One failed call is no failed run.** Busy, broken off, silent or empty: another try, three at most, each through the limits. A wrong key and a refusal get none. "Too long" writes notes and goes on.
+8. **Mistakes of the model go back to the model,** as the result of its call: a tool that isn't there, broken JSON, an answer cut off in the middle of a call. We repair nothing, because half a file would look like a whole one.
+9. **Every call gets an id of its own.** Some models give two calls the same id, or start counting anew in each answer, and results are found by that id.
+10. **The last cent buys an answer.** When the money for a whole step is gone, the model gets one short call without tools to say what it has.
 
 ### Streams
 

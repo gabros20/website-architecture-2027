@@ -11,10 +11,12 @@ import { readSent, renew, shown } from "../chat/sent.server.ts";
 import { readEntries } from "../chat/store.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import type { Tool } from "../chat/tool.server.ts";
+import { rest, waitBefore } from "../chat/trouble.ts";
 import { resultPart, toTurns } from "../chat/view.ts";
 import type { Limit } from "../usage/store.server.ts";
 import { operate } from "./operate.server.ts";
 import {
+  callsOf,
   claim,
   finish,
   give,
@@ -28,6 +30,7 @@ import {
   SECONDS,
   stepped,
   stillOn,
+  stumbled,
   takeWords,
   type Given,
   type Run,
@@ -35,6 +38,12 @@ import {
 
 /** Calls of the model for one answer, unless its setup says something else. The last time it has to answer with what it has. */
 const STEPS = 30;
+/** So often it asks again when the provider is busy or the connection broke. That is about a minute. */
+const TRIES = 5;
+/** So many steps before the last one the model hears that it has to come to an end. */
+const SOON = 3;
+/** Seconds that a model or a tool still gets when the server has to stop. A host kills it about ten seconds later. */
+const GRACE = 2;
 /** Pieces are saved this often. The page gets every word at once. */
 const EVERY = 350;
 /** While nothing new is there, it only looks this often whether somebody pressed stop. */
@@ -78,6 +87,8 @@ export async function work(
   if (run.stop) gone.abort(new Stopped());
   const end = Date.now() + seconds * 1000;
   const late = () => Date.now() > end || !!leave?.aborted;
+  const hurry = () => void setTimeout(() => gone.abort(new Leaving()), GRACE * 1000).unref();
+  leave?.addEventListener("abort", hurry, { once: true });
   let [waiting, seq]: [Part[], number] = [[], 0];
   let [looked, kept] = [Date.now(), Date.now()];
 
@@ -114,14 +125,20 @@ export async function work(
   } catch (error) {
     // The run is somebody else's now, or the database is away. Then the next server goes on from the last step.
     if (error instanceof Lost) return undefined;
-    throw error;
+    if (!(gone.signal.reason instanceof Leaving)) throw error;
+    // Given back, so the next server goes on at once and doesn't take this for a crash.
+    await saving.catch(() => {});
+    await release(db, run).catch(() => {});
+    return "working";
   } finally {
+    leave?.removeEventListener("abort", hurry);
     clearInterval(timer);
     await saving.catch(() => {});
   }
 }
 
 class Stopped extends Error {}
+class Leaving extends Error {}
 
 const soFar = async (db: Db, run: Run) =>
   toTurns(await readEntries(db, run.threadId, run.seq), [run], await readOperations(db, [run.id]))[0]!.parts;
@@ -161,15 +178,21 @@ async function steps(
   };
 
   /** What the run waits for after these calls. Undefined when it goes on, also to its end because somebody pressed stop. */
-  const runTools = async (calls: ToolCallPart[]) => {
+  const runTools = async (calls: ToolCallPart[], left: number): Promise<End | undefined> => {
     try {
-      return await operate({ db, run, tools, tell, save, signal }, calls);
+      const status = await operate(
+        { db, run, tools, tell, save, signal, left: left <= SOON ? left : undefined },
+        calls,
+      );
+      return status === "stopped" ? await end(status) : status && { status };
     } catch (error) {
       if (signal.reason instanceof Stopped) return undefined;
       throw error;
     }
   };
 
+  // Since the last answer: how often the provider was busy, also on the server before this one, and whether it said that the request is too long.
+  let [tries, tight] = [run.tries, false];
   for (let step = run.steps + 1; ;) {
     if (signal.reason instanceof Stopped) return (await end("stopped"))!;
     signal.throwIfAborted();
@@ -184,8 +207,8 @@ async function steps(
     const open = openCalls(request.messages);
     // Another server has asked for them, or this one before somebody decided.
     if (open.length) {
-      const waits = await runTools(open);
-      if (waits) return { status: waits };
+      const over = await runTools(open, most - step + 1);
+      if (over) return over;
       continue;
     }
     // Words join between two steps, never between a call of a tool and its result: no provider takes that.
@@ -193,49 +216,101 @@ async function steps(
     for (const text of words) tell({ type: "said", text });
     if (words.length) continue;
     // The answer is there. A server that stopped right here had only the end left to write.
-    if (request.messages.at(-1)!.role === "assistant" || step > most) {
-      const over = await end("done");
+    const answered = request.messages.at(-1)!.role === "assistant";
+    if (answered || step > most) {
+      const over = await end(answered ? "done" : "interrupted");
       if (over) return over;
       step = Math.min(step, most);
       continue;
     }
 
-    if (isFull(sent, model)) {
+    if (tight || isFull(sent, model)) {
       tell({ type: "thinking" });
       const { threadId, userId } = run;
-      const notes = await writeNotes(db, sent, { threadId, userId, about: run.id, model, limits, signal });
+      const notes = await writeNotes(db, sent, { threadId, userId, about: run.id, model, limits, signal, tight });
       if (notes?.ok) {
         await mine(db, run, (tx) => startFromNotes(tx, threadId, notes.cut));
+        tight = false;
         continue;
       }
       if (signal.aborted) continue;
+      // Too long, and there is nothing left to shorten.
+      if (!notes && tight) return (await end("refused"))!;
+      if (notes && "shorter" in notes && notes.shorter) {
+        if (tight) return (await end("refused"))!;
+        tight = true;
+        continue;
+      }
       if (notes) return (await end(notes.why, "until" in notes ? notes.until : undefined))!;
     }
     const goOn = () => !signal.aborted && !late();
-    const held = await holdFor(db, { userId: run.userId, limits, model, size, seconds: 600, goOn });
+    const ask = { userId: run.userId, limits, model, size, seconds: 600, goOn };
+    let held = await holdFor(db, ask);
+    // The money is gone. Whoever paid for the work so far should get what came out of it, so there is a last short answer.
+    const poor = !held.ok && !held.soon && step > 1;
+    const until = held.ok ? undefined : held.until;
+    if (poor) held = await holdFor(db, { ...ask, last: true });
     if (!held.ok && held.soon && !goOn()) continue;
-    if (!held.ok) return (await end("limit", held.until))!;
-    const call = await callModel(held.model, run.threadId, request, { last: step >= most, tell, signal });
+    if (!held.ok) return (await end("limit", until ?? held.until))!;
+    const call = await callModel(held.model, run.threadId, request, {
+      last: poor || step >= most,
+      tell,
+      signal,
+      // Only when notes took the place of a part of this answer. Otherwise the request shows them all.
+      used: (sent.thread.notes ?? 0) > run.seq ? await callsOf(db, run) : [],
+    });
+    const { trouble } = call;
+    const wait = trouble === "again" ? waitBefore(call.error, tries, TRIES) : undefined;
+    const shorten = trouble === "tooLong" && !tight;
+    // Half an answer is worth keeping when no other one comes.
+    const keep = !call.error || signal.reason instanceof Stopped || (!!trouble && wait === undefined && !shorten);
+    const over: Status | undefined =
+      call.error && signal.reason instanceof Stopped
+        ? "stopped"
+        : trouble && keep
+          ? trouble === "refused" || trouble === "tooLong"
+            ? "refused"
+            : "modelDown"
+          : call.error
+            ? undefined
+            : poor || (call.cut && held.less)
+              ? "limit"
+              : call.cut
+                ? "interrupted"
+                : undefined;
+    if (over) await save();
     // The answer, its cost and the end of the hold are one change: never one without the others. What was paid for is
     // counted even when another server has the run by now, and the answer comes too late to be written down.
     const written = await db.transaction(async (tx) => {
       await bill(tx, held.id, call, { userId: run.userId, about: run.id, model, size });
       if (!(await isMine(tx, run))) return false;
-      await stepped(tx, run, call.messages);
+      if (keep) await stepped(tx, run, call.messages);
+      else if (trouble) await stumbled(tx, run, tries + 1);
+      // Half an answer looks like a whole one, so a server that takes over must never see it without its end.
+      if (over) await finish(tx, run, over, over === "limit" ? until?.toISOString() : undefined);
       return true;
     });
     if (!written) throw new Lost();
-    step++;
-    if (call.error && !signal.aborted) {
-      console.error(call.error);
-      return (await end("modelDown"))!;
+    if (trouble) console.error(`Run ${run.id}, step ${step}:`, call.error);
+    if (over) return { status: over, ...(over === "limit" && until && { until: until.toISOString() }) };
+    if (trouble) {
+      // Whoever listens has heard a part of an answer that nobody will finish.
+      if (call.text) tell({ type: "all", parts: await soFar(db, run) });
+      tell({ type: "thinking" });
+      tight ||= shorten;
+      tries++;
+      if (wait) await rest(wait, goOn);
+      continue;
     }
-    // Half an answer looks like a whole one, so the end is written here.
-    if (call.error && signal.reason instanceof Stopped) return (await end("stopped"))!;
-    if (call.error || signal.aborted || late()) continue;
-    if (call.cut) return (await end(held.less ? "limit" : "interrupted"))!;
+    if (call.error) continue;
+    step++;
+    tries = 0;
+    if (signal.aborted || late()) continue;
     const asked = openCalls(call.messages);
-    const over = asked.length ? await runTools(asked) : await end("done");
-    if (over) return typeof over === "string" ? { status: over } : over;
+    // A call that can't even be read is answered already: there is no such tool, or its input is no JSON. The model has
+    // to hear it.
+    if (!asked.length && call.messages.at(-1)!.role === "tool") continue;
+    const ended = asked.length ? await runTools(asked, most - step + 1) : await end("done");
+    if (ended) return ended;
   }
 }

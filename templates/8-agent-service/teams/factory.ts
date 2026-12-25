@@ -18,11 +18,12 @@ import {
   sumOf,
   type Change,
 } from "../src/features/sandbox/project.server.ts";
+import { shortened } from "../src/features/chat/tool.server.ts";
 import { boxName } from "../src/features/sandbox/tools.server.ts";
 import { z } from "../src/lib/zod.ts";
 import { Refused } from "../src/server/outside.server.ts";
 import { boxOf, type Box } from "../src/server/sandbox.server.ts";
-import { as, NotYet, team, type Options } from "./team.ts";
+import { as, NotYet, spent, team, type Options } from "./team.ts";
 
 export interface Project {
   /** All its files in one folder, as `git archive --prefix=project/` packs them. */
@@ -41,6 +42,18 @@ export interface Built {
   flags: string[];
   /** False when it was too long for whoever read it. */
   isRead: boolean;
+  /** The check failed at first and passed when it ran again. */
+  isShaky: boolean;
+}
+
+/** It didn't work out. What is there so far comes along: it was paid for, and a person may finish it. */
+export class Unfinished extends Error {
+  constructor(
+    message: string,
+    readonly changes: Change[],
+  ) {
+    super(message);
+  }
 }
 
 const Verdict = z.object({ ok: z.boolean(), remarks: z.string() });
@@ -73,15 +86,21 @@ export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient,
     try {
       await fill(box, tar, changes);
       const diff = await diffIn(box, Infinity);
+      let isShaky = false;
       for (const [line, open] of [
         [setup, true],
         [command, false],
       ] as const) {
         if (!line) continue;
-        const { ok, out } = await run(box, line, { seconds: 600, open });
-        if (!ok) throw new NotYet(`\`${line}\` failed in a fresh sandbox:\n${out.slice(-8_000)}`);
+        const how = { seconds: 600, open };
+        const first = await run(box, line, how);
+        if (first.ok) continue;
+        // A test that sometimes fails would send the builder after a mistake that isn't there.
+        const { ok, out } = await run(box, line, how);
+        if (!ok) throw new NotYet(`\`${line}\` failed in a fresh sandbox:\n${shortened(out, 8_000, 6_000)}`);
+        isShaky = true;
       }
-      return diff;
+      return { diff, isShaky };
     } finally {
       await box.remove().catch(() => {});
     }
@@ -93,8 +112,8 @@ export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient,
     return ask(
       "reviewer",
       about,
-      async (said, id) => {
-        const verdict = await as(Verdict)(said, id);
+      async (said, id, left) => {
+        const verdict = await as(Verdict)(said, id, left);
         await boxes(boxName(id))
           .remove()
           .catch(() => {});
@@ -112,10 +131,23 @@ export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient,
     );
   }
 
+  /** Before anybody works on it. A project that can't even be got ready is nothing that a builder could mend. */
+  async function tryFirst(project: Project, id: string) {
+    if (project.setup)
+      await check({ ...project, check: "" }, [], `${id}-setup`).catch((error: unknown) => {
+        throw error instanceof NotYet ? new Error(`The project as it is: ${error.message}`) : error;
+      });
+    await check(project, [], `${id}-first`).catch((error: unknown) => {
+      if (!(error instanceof NotYet)) throw error;
+      say(`Before any change the check fails already. That is fine when the task is to mend it.\n${error.message}`);
+    });
+  }
+
   return async function build(task: string, project: Project): Promise<Built> {
     const { setup, check: command } = project;
+    let builder = "";
     const ready = setup ? `Get the project ready with \`${setup}\`. ` : "";
-    return ask(
+    const made = ask(
       "builder",
       `${task}\n\n${ready}The check is \`${command}\`.`,
       async (said, id) => {
@@ -127,8 +159,8 @@ export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient,
         const wrong = changes.filter((change) => NEVER.test(change.path)).map((change) => change.path);
         if (wrong.length) throw new NotYet(`${wrong.join(", ")} may not change here. Take that back.`);
         say(`Files changed: ${changes.length}. Now the check`);
-        const diff = await check(project, changes, `${id}-${sumOf(changes).slice(0, 8)}`);
-        say("The check passed, somebody reads it");
+        const { diff, isShaky } = await check(project, changes, `${id}-${sumOf(changes).slice(0, 8)}`);
+        say(`The check passed${isShaky ? ", but only the second time" : ""}. Somebody reads it`);
         const shown = diff.slice(0, MOST - task.length);
         const isRead = shown === diff;
         const rest = isRead
@@ -137,13 +169,32 @@ export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient,
         const about = `The task:\n${task}\n\nThe change:\n${shown}${rest}`;
         const { ok, remarks } = await review(about, project, changes);
         if (!ok) throw new NotYet(`somebody who read the change says: ${remarks}`);
-        return { changes, said, flags: flagsOf(changes), isRead };
+        return { changes, said, flags: flagsOf(changes), isRead, isShaky };
       },
       async (id) => {
         const box = boxes(boxName(id));
-        if (!(await isReady(box))) await fill(box, project.tar, []);
+        if (!(await isReady(box))) {
+          await tryFirst(project, id);
+          // It can be half full from before a crash.
+          await box.remove();
+          await fill(box, project.tar, []);
+        }
+        builder = id;
       },
     );
+    return made.catch(async (error: unknown) => {
+      if (!builder) throw error;
+      const why = error instanceof Error ? error.message : String(error);
+      const changes = await changesIn(boxes(boxName(builder))).catch((problem: unknown) => {
+        const reason = problem instanceof Error ? problem.message : String(problem);
+        throw new Error(
+          `${why}\nWhat is there can't be taken out: ${reason}\nIt stays in the sandbox ${boxName(builder)}`,
+        );
+      });
+      if (!changes.length) throw error;
+      const kept = changes.filter((change) => !NEVER.test(change.path));
+      throw new Unfinished(why, kept);
+    });
   };
 }
 
@@ -166,7 +217,8 @@ export function gitIn(folder: string) {
   };
 }
 
-/** Writes the changes as a commit on a branch of its own, beside whatever you have open. */
+/** Writes the changes as a commit on a branch of its own, beside whatever you have open. A second run with
+ * the same changes finds its commit, and what somebody added to the branch is never thrown away. */
 export async function commit(folder: string, branch: string, base: string, message: string, changes: Change[]) {
   const git = gitIn(folder);
   const text = async (...given: Parameters<typeof git>) => new TextDecoder().decode(await git(...given)).trim();
@@ -182,6 +234,10 @@ export async function commit(folder: string, branch: string, base: string, messa
       }
     }
     const tree = await text(["write-tree"], { env });
+    const there = await text(["for-each-ref", "--format=%(objectname) %(tree)", `refs/heads/${branch}`]);
+    const [known, same] = there.split(" ");
+    if (known && same === tree) return known;
+    if (known) throw new Error(`The branch ${branch} is there already with something else. Rename or delete it`);
     const made = await text(["commit-tree", tree, "-p", base, "-m", message]);
     await git(["update-ref", `refs/heads/${branch}`, made]);
     return made;
@@ -215,27 +271,35 @@ if (import.meta.main) {
   const tar = await git(["archive", "--format=tar", "--prefix=project/", base]);
   const own = JSON.stringify([base, task, values.setup, values.check, values.name]);
   const id = new Bun.CryptoHasher("sha256").update(own).digest("hex").slice(0, 12);
-  const build = factory(connect(AGENT_URL, AGENT_KEY), {
-    name: `factory:${id}`,
-    dollars: Number(values.dollars),
-    say: console.error,
-  });
-
-  const { changes, said, flags, isRead } = await build(task, { tar, setup: values.setup, check: values.check });
+  const client = connect(AGENT_URL, AGENT_KEY);
+  const name = `factory:${id}`;
+  const build = factory(client, { name, dollars: Number(values.dollars), say: console.error });
   const title = task.split("\n")[0]!.slice(0, 70);
+
+  const made = await build(task, { tar, setup: values.setup, check: values.check }).catch(async (error: unknown) => {
+    console.error(error instanceof Error ? error.message : error);
+    if (error instanceof Unfinished && error.changes.length) {
+      const branch = `factory/${id}-unfinished-${sumOf(error.changes).slice(0, 6)}`;
+      await commit(folder, branch, base, `Unfinished: ${title}\n\n${error.message}`, error.changes);
+      console.error(`What is there so far is in ${branch}`);
+    }
+  });
+  console.error(`$${(await spent(client, name)).toFixed(2)} so far`);
+  if (!made) process.exit(1);
+  const { changes, said, flags, isRead, isShaky } = made;
   const look = flags.length
     ? `\n\nThese files decide how it is checked, so look at them first: ${flags.join(", ")}`
     : "";
-  const text = `${said}${look}\n\nMade by an agent. \`${values.check}\` passed in a fresh sandbox. ${isRead ? "A second agent has read it." : "It was too long for the second agent to read all of it."}`;
+  const text = `${said}${look}\n\nMade by an agent. \`${values.check}\` passed in a fresh sandbox${isShaky ? ", but only the second time" : ""}. ${isRead ? "A second agent has read it." : "It was too long for the second agent to read all of it."}`;
   const branch = `factory/${id}`;
   await commit(folder, branch, base, `${title}\n\n${text}`, changes);
   if (values.pr) {
-    await git(["push", "--force", "origin", `refs/heads/${branch}`]);
-    const gh = Bun.spawn(["gh", "pr", "create", "--draft", "--head", branch, "--title", title, "--body", text], {
-      cwd: folder,
-      stdout: "inherit",
-      stderr: "inherit",
-    });
-    process.exitCode = await gh.exited;
+    // Without --force: whatever a person added there stays, and git says that it is there.
+    await git(["push", "origin", `refs/heads/${branch}`]);
+    const gh = (...args: string[]) =>
+      Bun.spawn(["gh", "pr", ...args], { cwd: folder, stdout: "inherit", stderr: "inherit" }).exited;
+    // This program was here before.
+    if (await gh("view", branch, "--json", "url", "--jq", ".url"))
+      process.exitCode = await gh("create", "--draft", "--head", branch, "--title", title, "--body", text);
   } else console.log(branch);
 }

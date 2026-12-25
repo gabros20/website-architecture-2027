@@ -22,11 +22,15 @@ export async function readPage(address: string, signal?: AbortSignal, only?: str
   const answer = await outside(url, { headers: { accept }, hops: 5, most: LONGEST, signal, only });
   if (!answer.ok) throw new Refused(`The page answered ${answer.status}`);
   const [, kind = "", sub = ""] = /^(\w+)\/([\w.+-]+)/.exec(answer.headers.get("content-type") ?? "") ?? [];
+  // Where it led in the end. The address before may be a short one, or belong to a newsletter.
+  const at = answer.url;
   if (/^(html|xhtml\+xml)$/.test(sub))
-    return readHtml(decode(new Uint8Array(await answer.arrayBuffer()), answer.headers.get("content-type")!), url.href);
-  if (kind === "text" || /json$|xml$/.test(sub)) return { url: url.href, title: "", text: await answer.text() };
+    return readHtml(decode(new Uint8Array(await answer.arrayBuffer()), answer.headers.get("content-type")!), at);
+  if (kind === "text" || /json$|xml$/.test(sub)) return { url: at, title: "", text: await answer.text() };
   await answer.body?.cancel();
-  throw new Refused(`This is not a page but ${kind}/${sub}. The person can add it as a file`);
+  throw new Refused(
+    `This is not a page but ${kind}/${sub}. Look for the same thing as a page, or the person can add it as a file`,
+  );
 }
 
 /** Bytes as text, in the character set that the server or the head of the page names. */

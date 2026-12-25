@@ -151,7 +151,9 @@ A question becomes a **run**. One step is one call of the model or the tools it 
 3. **Waiting is a row too.** A question to a person costs nothing, however long it stays open. After seven days a yes no longer counts.
 4. **The browser stops listening, the run goes on.** Only `stop()` ends it. Words that the person writes in between join before the next step.
 5. **Somebody has to look for runs that were left behind.** Your own server does that every five seconds (`server/clock.ts`). Vercel needs a cron, see Hosts.
-6. **Every run ends:** after 30 calls of the model, at a limit, or when it was left behind four times without getting a step further.
+6. **Every run ends:** after 30 calls of the model, at a limit, or when it was left behind four times without getting a step further. A deployment doesn't count as left behind: the server gives its runs back first.
+7. **A failed call of the model gets a second and a third try** (`chat/trouble.ts`), each one paid for like any other. A wrong key or a refusal gets none. A conversation that is too long is written as notes first.
+8. **What the model did wrong goes back to the model:** a tool that doesn't exist, JSON that can't be read, the same call with the same result. It never ends the run without a word.
 
 Test it with `scripted()` from `server/scripted.server.ts`: a model that says what the test tells it. `work.test.ts` shows how to let a server die.
 

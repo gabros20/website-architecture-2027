@@ -1,11 +1,13 @@
 import type { ModelMessage, ToolCallPart } from "ai";
-import { and, asc, eq, getTableColumns, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
 import { resultOf } from "../chat/calls.ts";
 import type { Seen } from "./policy.ts";
-import type { Part, Status } from "../chat/part.ts";
+import { portable } from "../chat/ids.ts";
+import { addPart, type Part, type Status } from "../chat/part.ts";
 import { append } from "../chat/store.server.ts";
+import { storable } from "../../lib/storable.ts";
 import { pieces, runs, threads } from "../chat/tables.server.ts";
 import { inbox, operations, rules } from "./tables.server.ts";
 
@@ -43,19 +45,24 @@ export async function claim(db: Db, id: string): Promise<Run | undefined> {
     // The first piece of the new turn has everything so far.
     if (run.lease > 1) await tx.delete(pieces).where(eq(pieces.runId, id));
     if (run.crashes <= CRASHES) return run;
+    console.error(`Run ${id} ends: ${run.crashes} servers in a row didn't survive its next step`);
     await tx.update(runs).set({ status: "interrupted", until: null, endedAt: new Date() }).where(eq(runs.id, id));
     return undefined;
   });
 }
 
-/** Runs that wait for a server, the ones that wait longest first. */
+/** Runs that wait for a server. First the oldest of everybody, then everybody's second: somebody with a thousand tasks
+ * doesn't make the others wait for all of them. */
 export const toDo = async (db: Db, most = 5) =>
   (
     await db
       .select({ id: runs.id })
       .from(runs)
       .where(and(eq(runs.status, "working"), free))
-      .orderBy(sql`${runs.until} nulls first`, asc(runs.createdAt))
+      .orderBy(
+        sql`row_number() over (partition by ${runs.userId} order by ${runs.until} nulls first, ${runs.createdAt})`,
+        asc(runs.createdAt),
+      )
       .limit(most)
   ).map((run) => run.id);
 
@@ -103,9 +110,20 @@ export async function stepped(tx: Db, run: Run, messages: ModelMessage[]) {
   await append(tx, run.threadId, messages);
   await tx
     .update(runs)
-    .set({ steps: sql`${runs.steps} + 1`, crashes: 0 })
+    .set({ steps: sql`${runs.steps} + 1`, crashes: 0, tries: 0 })
     .where(eq(runs.id, run.id));
 }
+
+/** A call of the model went wrong, and there will be another. The next server has to know how many there were, or it
+ * begins to count anew and pays for ever. */
+export const stumbled = (tx: Db, run: Run, tries: number) => tx.update(runs).set({ tries }).where(eq(runs.id, run.id));
+
+/** The ids of all calls so far. */
+export const callsOf = async (db: Db, run: Run) =>
+  (await db.select({ id: operations.callId }).from(operations).where(eq(operations.runId, run.id))).map((op) => op.id);
+
+/** Whether this is the row of a call. Its id can look otherwise by now: another model may not take every sign. */
+export const isFor = (op: Operation, call: ToolCallPart) => portable(op.callId) === portable(call.toolCallId);
 
 export interface Given {
   tool: string;
@@ -144,7 +162,7 @@ export const hasWords = async (db: Db, run: Run) =>
   (await db.select({ id: inbox.id }).from(inbox).where(eq(inbox.runId, run.id)).limit(1)).length > 0;
 
 /** Puts what the person wrote in between into the conversation. */
-export async function takeWords(tx: Db, run: Run) {
+export async function takeWords(tx: Db, run: { id: string; threadId: string }) {
   const words = await tx.delete(inbox).where(eq(inbox.runId, run.id)).returning();
   const said = words.toSorted((a, b) => a.id - b.id).map((w) => w.text);
   await append(
@@ -177,6 +195,7 @@ async function close(tx: Db, run: Run, status: Status, until?: string) {
 export const finish = (db: Db, run: Run, status: Status, until?: string) =>
   mine(db, run, async (tx) => {
     const said = status === "done" ? await takeWords(tx, run) : [];
+    if (status === "stopped") await refuseOpen(tx, run.id);
     if (!said.length) await close(tx, run, status, until);
     return said;
   });
@@ -203,20 +222,41 @@ export const seenBy = async (tx: Db, threadId: string) => {
   return thread!;
 };
 
+/** The same call with the same result so often: another time won't help either. */
+const SAME = 3;
+const AGAIN =
+  "\n\n[You have done exactly this several times, and it always gave the same. Do something else, or say what you have.]";
+const ENDS = (left: number) =>
+  `\n\n[You can answer ${left} more ${left === 1 ? "time" : "times"}, the last time without tools. Finish what matters most, and say what is still open.]`;
+
+/** The result as the model reads it, with what else it should know by now. */
+function told(op: Operation, all: Operation[]) {
+  const text = op.result ?? "";
+  const key = JSON.stringify(op.input);
+  const same = all.filter((o) => o.tool === op.tool && o.result === op.result && JSON.stringify(o.input) === key);
+  return same.length >= SAME ? text + AGAIN : text;
+}
+
 /**
  * After the tools: their results become part of the conversation, all together. When one of them is still open, the run
- * waits for it instead, and this says for whom. One change: a yes that comes in between would find nobody waiting.
+ * waits for it instead, and this says for whom. One change: a yes that comes in between would find nobody waiting. Nor
+ * would somebody who pressed stop a moment ago.
  */
-export const writeResults = (db: Db, run: Run, calls: ToolCallPart[]) =>
+export const writeResults = (db: Db, run: Run, calls: ToolCallPart[], left?: number) =>
   mine(db, run, async (tx) => {
     const rows = await readOperations(tx, [run.id]);
-    const found = calls.map((call) => rows.find((r) => r.callId === call.toolCallId)!);
+    const found = calls.map((call) => rows.find((r) => isFor(r, call))!);
     const status = openIn(found);
     if (status !== "working") {
+      const [now] = await tx.select({ stop: runs.stop }).from(runs).where(eq(runs.id, run.id));
+      if (now!.stop) return "stopped" as const;
       await close(tx, run, status);
       return status;
     }
-    const content = calls.map((call, i) => resultOf(call, found[i]!.status === "done", found[i]!.result ?? ""));
+    const content = calls.map((call, i) => {
+      const end = left !== undefined && i === calls.length - 1 ? ENDS(left) : "";
+      return resultOf(call, found[i]!.status === "done", told(found[i]!, rows) + end);
+    });
     await append(tx, run.threadId, [{ role: "tool", content }]);
     return undefined;
   });
@@ -259,7 +299,7 @@ export async function answerCall(tx: Db, runId: string, key: string, { text, see
   const [run] = await tx.select().from(runs).where(eq(runs.id, runId)).for("update");
   const [op] = await tx
     .update(operations)
-    .set({ status: "done", result: text, endedAt: new Date() })
+    .set({ status: "done", result: storable(text), endedAt: new Date() })
     .where(
       and(
         eq(operations.runId, runId),
@@ -275,9 +315,48 @@ export async function answerCall(tx: Db, runId: string, key: string, { text, see
   await resume(tx, run!);
 }
 
+/** Hours after which nobody listens to an answer from its first word any more. */
+const FOLD = 1;
+
+/**
+ * Every few words of an answer are a row, for whoever listens. Once it is over they become one. Who comes later gets
+ * everything at once and still hears the end, so the number of rows doesn't grow with every word ever said. Only the
+ * last day counts, so it doesn't look through everything again each time.
+ */
+export async function fold(db: Db): Promise<number> {
+  const most = 50;
+  const old = await db
+    .select({ id: runs.id, last: sql<number>`max(${pieces.seq})::integer` })
+    .from(runs)
+    .innerJoin(pieces, eq(pieces.runId, runs.id))
+    .where(
+      and(
+        lt(runs.endedAt, sql`now() - interval '1 hour' * ${FOLD}`),
+        gt(runs.endedAt, sql`now() - interval '1 hour' * ${FOLD + 24}`),
+      ),
+    )
+    .groupBy(runs.id)
+    .having(sql`count(*) > 2`)
+    .limit(most);
+  for (const { id, last } of old)
+    await db.transaction(async (tx) => {
+      const before = and(eq(pieces.runId, id), lt(pieces.seq, last));
+      const gone = await tx.delete(pieces).where(before).returning({ seq: pieces.seq, parts: pieces.parts });
+      const parts: Part[] = [];
+      // An end in the middle was only a pause: it waited for a person or for its helpers.
+      for (const row of gone.toSorted((a, b) => a.seq - b.seq))
+        for (const part of row.parts) if (part.type !== "end") addPart(parts, part);
+      if (gone.length) await tx.insert(pieces).values({ runId: id, seq: last - 1, parts: [{ type: "all", parts }] });
+    });
+  return old.length < most ? old.length : most + (await fold(db));
+}
+
 const NO = "The person said no. Don't try the same thing another way. Ask what they want instead, if that helps.";
 const GONE = "This did not happen. The person stopped it, or wrote something else instead.";
-const LATE = "Nobody answered in time, so this did not happen.";
+/** Nobody knows whether it happened. */
+export const UNKNOWN =
+  "The server stopped while this was running, so it may or may not have happened. Don't do it again. Find out, or tell the person.";
+export const LATE = "Nobody answered in time, so this did not happen.";
 
 export interface Decision {
   run: string;
@@ -338,7 +417,7 @@ export const say = (db: Db, userId: string, run: string, text: string) =>
       .from(runs)
       .where(and(eq(runs.id, run), eq(runs.userId, userId), inArray(runs.status, ["working", "away"])))
       .for("update");
-    if (row) await tx.insert(inbox).values({ runId: run, text });
+    if (row) await tx.insert(inbox).values({ runId: run, text: storable(text) });
     return !!row;
   });
 
@@ -352,14 +431,23 @@ export async function giveUp(tx: Db, threadId: string, waits: Status[] = ["waiti
     .returning({ id: runs.id, lease: runs.lease });
   for (const run of ended) {
     await correctEnd(tx, run, "stopped");
-    await tx
-      .update(operations)
-      .set({ status: "refused", result: GONE, decidedAt: new Date() })
-      .where(and(eq(operations.runId, run.id), inArray(operations.status, ["asked", "ready", "away"])));
+    await refuseOpen(tx, run.id);
   }
 }
 
-/** Somebody pressed stop. A run that works hears of it within a second, one that waits is over at once. */
+async function refuseOpen(tx: Db, runId: string) {
+  const all = (...status: Operation["status"][]) =>
+    and(eq(operations.runId, runId), inArray(operations.status, status));
+  await tx
+    .update(operations)
+    .set({ status: "refused", result: GONE, decidedAt: new Date() })
+    .where(all("asked", "ready", "away"));
+  // In the middle of it: the mail may be on its way.
+  await tx.update(operations).set({ status: "unknown", result: UNKNOWN }).where(all("running"));
+}
+
+/** Somebody pressed stop. A run that works hears of it within a second. One that waits for somebody, or that no server
+ * has begun with, is over at once. */
 export const stop = (db: Db, userId: string, id: string) =>
   db.transaction(async (tx) => {
     const [run] = await tx
@@ -367,5 +455,10 @@ export const stop = (db: Db, userId: string, id: string) =>
       .set({ stop: true })
       .where(and(eq(runs.id, id), eq(runs.userId, userId), inArray(runs.status, ["working", "waiting", "away"])))
       .returning();
-    if (run && run.status !== "working") await giveUp(tx, run.threadId);
+    if (!run) return;
+    const [idle] = await tx
+      .select({ id: runs.id })
+      .from(runs)
+      .where(and(eq(runs.id, id), free));
+    if (run.status !== "working" || idle) await giveUp(tx, run.threadId, ["working", "waiting", "away"]);
   });

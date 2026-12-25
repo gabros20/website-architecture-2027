@@ -55,6 +55,9 @@ const Block = memo(
 
 const all = (tokens: Token[] | undefined): ReactNode => tokens?.map(show);
 
+/** A link says where it leads when its words don't: they come from a model that may have read a stranger's page. */
+const hostOf = (href: string) => URL.parse(href)?.host.replace(/^www\./, "");
+
 /** Web and mail addresses only. "javascript:" and the rest stay text. */
 const safe = (href: string) => (/^(https?:\/\/|mailto:)/i.test(href) ? href : undefined);
 
@@ -102,10 +105,14 @@ function show(token: Token, key: number): ReactNode {
     case "image": {
       const { href, text } = token as Tokens.Link;
       const label = token.type === "link" ? all(token.tokens) : text || href;
+      const host = hostOf(href);
       return safe(href) ? (
-        <a key={key} href={href} target="_blank" rel="noreferrer nofollow">
-          {label}
-        </a>
+        <span key={key}>
+          <a href={href} target="_blank" rel="noreferrer nofollow">
+            {label}
+          </a>
+          {host && !text.includes(host) && <span className="small muted"> ({host})</span>}
+        </span>
       ) : (
         <span key={key}>{label}</span>
       );

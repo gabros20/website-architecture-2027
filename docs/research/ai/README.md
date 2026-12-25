@@ -1,6 +1,6 @@
 # Research behind the AI templates
 
-Reports 1 to 8 were written on 23 and 24 December 2026 before the first line of code, 9 to 17 on 24 December for [the agent as a service](../../agent-architecture.md) and [AI in existing projects](../../ai-in-existing-projects.md). [docs/ai-architecture.md](../../ai-architecture.md) is what we made of them, and it wins where they differ: building proved some of this wrong. Versions and prices in here go out of date within weeks, so look them up again.
+Reports 1 to 8 were written on 23 and 24 December 2026 before the first line of code, 9 to 17 on 24 December for [the agent as a service](../../agent-architecture.md) and [AI in existing projects](../../ai-in-existing-projects.md), 18 on 25 December with the engine beside it. [docs/ai-architecture.md](../../ai-architecture.md) is what we made of them, and it wins where they differ: building proved some of this wrong. Versions and prices in here go out of date within weeks, so look them up again.
 
 | Report | About |
 | --- | --- |
@@ -21,3 +21,4 @@ Reports 1 to 8 were written on 23 and 24 December 2026 before the first line of 
 | [15-factories](15-factories.md) | Software factories, swarms and deep research, and the evidence for them |
 | [16-embedding](16-embedding.md) | A chat on a website: forwarding, visitors, duties in the EU, screen readers |
 | [17-news](17-news.md) | What changed since October in everything we use |
+| [18-small-details](18-small-details.md) | Our engine against the code of eve, Hermes, pi, Gastown and others, detail by detail, and what came of each |

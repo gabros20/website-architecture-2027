@@ -1,7 +1,7 @@
 import type { Db } from "../../server/db.server.ts";
 import { costOf, longestFor, mostOf, tokensIn } from "../usage/cost.ts";
 import { holdInLine, record, settle, type Limit } from "../usage/store.server.ts";
-import type { callModel } from "./call.server.ts";
+import type { Called } from "./call.server.ts";
 import type { Model } from "./model.ts";
 
 interface For {
@@ -15,11 +15,15 @@ interface For {
 
 /** An answer shorter than this many tokens is rarely worth asking for. */
 const SHORT = 4_000;
+/** Enough to say what came out so far, when it is the last one. */
+const LAST = 1_000;
 /** What providers add to a request themselves, such as how to use tools. It costs too, and nobody here sees it. */
 const ADDED = 1_000;
 
 interface Wanted extends Omit<For, "about"> {
   limits: Limit[];
+  /** There is no other call after it. */
+  last?: boolean;
   seconds?: number;
   goOn?: () => boolean;
 }
@@ -28,10 +32,10 @@ interface Wanted extends Omit<For, "about"> {
  * Puts money aside for one call. With little left, the model comes back with a lower limit for its answer: otherwise a
  * budget would end while most of it is still there. `less` says that this happened.
  */
-export async function holdFor(db: Db, { userId, limits, model, size, ...line }: Wanted) {
+export async function holdFor(db: Db, { userId, limits, model, size, last, ...line }: Wanted) {
   const { price, output } = model;
   const asked = size + ADDED;
-  const least = mostOf(asked, Math.min(SHORT, output), price);
+  const least = mostOf(asked, Math.min(last ? LAST : SHORT, output), price);
   const held = await holdInLine(db, userId, limits, mostOf(asked, output, price), { least, ...line });
   if (!held.ok) return held;
   const longest = Math.min(output, longestFor(held.amount, asked, price));
@@ -40,13 +44,8 @@ export async function holdFor(db: Db, { userId, limits, model, size, ...line }: 
 
 /** Writes down what a call cost, and ends its hold. A call that broke off is paid for too. One that nobody answered is
  * free, and its row says that it failed. */
-export async function bill(
-  tx: Db,
-  hold: string,
-  call: Awaited<ReturnType<typeof callModel>>,
-  { userId, about, model, size }: For,
-) {
-  const guess = { fresh: size, cached: 0, written: 0, output: tokensIn(call.text) };
+export async function bill(tx: Db, hold: string, call: Called, { userId, about, model, size }: For) {
+  const guess = { fresh: size, cached: 0, written: 0, output: tokensIn(call.heard) };
   const tokens = call.reached ? (call.tokens ?? guess) : { fresh: 0, cached: 0, written: 0, output: 0 };
   const cost = call.reached ? (call.cost ?? costOf(tokens, model.price)) : 0;
   await settle(tx, hold, cost);

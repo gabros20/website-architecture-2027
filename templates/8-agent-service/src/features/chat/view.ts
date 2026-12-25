@@ -16,11 +16,15 @@ export interface Turn {
 
 type Operation = { runId: string; callId: string; tool: string; input: unknown; status: string; result: string | null };
 
+/** Shows nothing, or as good as nothing: control and format signs, blanks that aren't the usual ones. */
+const HIDDEN = /(?!\n|\t| |\u00a0|\u202f|\ufe0f)[\p{Cc}\p{Cf}\p{Z}\p{Default_Ignorable_Code_Point}\u2800]/gu;
+
 const show = (value: unknown) =>
-  (typeof value === "string" ? value : JSON.stringify(value)).replace(
-    /(?![\n\t])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu,
-    (sign) => `[U+${sign.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}]`,
-  );
+  (typeof value === "string" ? value : JSON.stringify(value))
+    .replace(HIDDEN, (sign) => `[U+${sign.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}]`)
+    // So much emptiness only pushes the rest out of sight.
+    .replace(/\n(?:[ \t]*\n){4,}/g, (gap) => `\n[${gap.split("\n").length - 2} empty lines]\n`)
+    .replace(/[ \t\u00a0\u202f]{40,}/g, (gap) => `[${gap.length} spaces]`);
 
 /** What the person is asked: every part of the input, in full. The model has no say in how it looks. A character that
  * can't be seen, or turns the text around, shows as its number. */
@@ -75,14 +79,16 @@ export function toTurns(
   });
 }
 
-/** What an answer said last. */
-export function lastWords(entries: { message: ModelMessage }[]) {
-  const last = entries.findLast(({ message }) => message.role === "assistant")?.message.content ?? "";
-  if (typeof last === "string") return last.trim();
-  return last
-    .flatMap((part) => (part.type === "text" ? [part.text] : []))
-    .join("")
-    .trim();
+/** What an answer said last. One that ended early may have ended with a call of a tool, so then it is what it said
+ * before that. */
+export const lastWords = (entries: { message: ModelMessage }[]) =>
+  entries.map(({ message }) => saidIn(message)).findLast(Boolean) ?? "";
+
+function saidIn({ role, content }: ModelMessage) {
+  if (role !== "assistant") return "";
+  if (typeof content === "string") return content.trim();
+  const words = content.flatMap((part) => (part.type === "text" ? [part.text] : []));
+  return words.join("").trim();
 }
 
 export const textOf = ({ content }: ModelMessage) =>

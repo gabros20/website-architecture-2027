@@ -7,7 +7,7 @@ import { tarOf, type Entry } from "./tar.server.ts";
 export interface Look {
   /** Nothing while it still runs. 124 when its time was over. */
   code?: number;
-  /** The last 100,000 characters of what it printed. */
+  /** What it printed. Of a long text only the beginning and the last 100,000 characters or so. */
   out: string;
 }
 
@@ -92,6 +92,16 @@ const DAY = 24 * 60 * 60_000;
 
 const load = async () => (await import("@vercel/sandbox")).Sandbox;
 
+/** The beginning and the end of what a command printed, without ever holding all of it. */
+async function printed(logs: AsyncIterable<{ data: string }>) {
+  let out = "";
+  for await (const { data } of logs) {
+    out += data;
+    if (out.length > 200_000) out = `${out.slice(0, 5_000)}\n[Left out here.]\n${out.slice(-90_000)}`;
+  }
+  return out;
+}
+
 /** Vercel Sandbox. On Vercel it signs in by itself, elsewhere it wants VERCEL_TOKEN, VERCEL_TEAM_ID, VERCEL_PROJECT_ID. */
 function onVercel(name: string): Box {
   const { VERCEL_TOKEN: token, VERCEL_TEAM_ID: teamId, VERCEL_PROJECT_ID: projectId } = process.env;
@@ -136,7 +146,7 @@ function onVercel(name: string): Box {
     async look(ref) {
       const { exitCode, ...rest } = await command(ref).then(async (one) => ({
         exitCode: one.exitCode,
-        out: one.exitCode === null ? "" : (await one.output("both")).slice(-100_000),
+        out: one.exitCode === null ? "" : await printed(one.logs()),
       }));
       return { ...(exitCode !== null && { code: exitCode }), ...rest };
     },

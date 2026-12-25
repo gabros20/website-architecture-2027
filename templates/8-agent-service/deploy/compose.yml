@@ -38,6 +38,8 @@ services:
       API_KEY: &key ${API_KEY:?Set API_KEY}
       DOLLARS_A_DAY: ${DOLLARS_A_DAY:-20}
       AT_ONCE: ${AT_ONCE:-20}
+      # One of them, or MODEL_URL. "SCRIPT=on" tries it without a model.
+      SCRIPT: ${SCRIPT:-}
       ANTHROPIC_KEY: ${ANTHROPIC_KEY:-}
       OPENAI_KEY: ${OPENAI_KEY:-}
       OPENROUTER_KEY: ${OPENROUTER_KEY:-}

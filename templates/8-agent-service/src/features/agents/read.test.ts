@@ -20,7 +20,7 @@ const why = (files: Record<string, string>) =>
     () => "no mistake",
     (error: unknown) => (error instanceof Error ? error.message : ""),
   );
-const good = "export default { about: 'Does it', input: { safeParse() {} }, run() {} };";
+const good = "export default { about: 'Does it', gives: [], input: { safeParse() {} }, run() {} };";
 
 test("one text file is an agent, and its folder is its name", async () => {
   const agents = await read({ "helper/agent.md": agent("about: Helps") });
@@ -89,6 +89,10 @@ test("a mistake names the file and the reason", async () => {
     [{ "a/agent.md": agent("about: A\ntools: [constructor]") }, 'no tool "constructor"'],
     [{ "a/agent.md": agent("about: A"), "a/tools/act.ts": good }, "doesn't name it"],
     [{ "a/agent.md": agent("about: A\ntools: [act]"), "a/tools/act.ts": "export const x = 1;" }, "export default tool"],
+    [
+      { "a/agent.md": agent("about: A\ntools: [act]"), "a/tools/act.ts": good.replace("gives: [],", "") },
+      "say what comes back",
+    ],
     [{ "a/agent.md": agent("about: A\nteam: [b]") }, 'no agent "b" for its team'],
     [{ "a/agent.md": agent("about: A\nteam: [a]") }, "leads back to itself"],
     [

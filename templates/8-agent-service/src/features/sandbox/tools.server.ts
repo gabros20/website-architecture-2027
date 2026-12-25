@@ -1,7 +1,8 @@
 import { z } from "../../lib/zod.ts";
 import { Refused } from "../../server/outside.server.ts";
-import { boxOf, hasSandbox } from "../../server/sandbox.server.ts";
+import { boxOf, hasSandbox, type Box } from "../../server/sandbox.server.ts";
 import { tool, type Asker, type Tool } from "../chat/tool.server.ts";
+import { quoted, run } from "./project.server.ts";
 import { MINUTES, plain, runFor, type How } from "./store.server.ts";
 
 /** Inside the folder, and not in the history that git keeps there. */
@@ -13,6 +14,20 @@ const Path = z
 const text = new TextDecoder("utf-8", { fatal: true });
 /** How much of a file one call shows. */
 const ROOM = 18_000;
+
+/** A piece in the words of the file. Models write plain line breaks, and Windows files have others. */
+const asIn = (file: string, piece: string) =>
+  file.includes("\r\n") && !piece.includes("\r") ? piece.replaceAll("\n", "\r\n") : piece;
+
+/** Writes files, and a program that can be started stays one. */
+async function write(box: Box, files: { path: string; content: string }[]) {
+  const { out } = await run(
+    box,
+    `for file in ${files.map(({ path }) => quoted(path)).join(" ")}; do [ ! -x "$file" ] || printf '%s\\0' "$file"; done`,
+  );
+  const programs = new Set(out.split("\0"));
+  await box.write(files.map((file) => (programs.has(file.path) ? { ...file, mode: 0o755 } : file)));
+}
 
 /** The tools for the box that `nameOf` names. A conversation has one of its own, and so has a build. */
 export const toolsFor = (nameOf: (asker: Asker) => Promise<string>, how: How = {}): Record<string, Tool> => {
@@ -34,7 +49,7 @@ export const toolsFor = (nameOf: (asker: Asker) => Promise<string>, how: How = {
       gives: ["strangers"],
       sends: ({ network }) => network === true,
       seconds: 120,
-      about: `Runs a command in bash, in a sandbox of its own: a small Linux with Bun, Node, Python and git, and a folder that keeps its files between commands. Use it to calculate, to work through data, and to write and try out programs. You get the exit code and the end of what it printed. There is no network. With \`network\` it reaches the package registries of npm and Python and nothing else, for installing packages. A command may take ${MINUTES} minutes. Never start one that waits for a key.`,
+      about: `Runs a command in bash, in a sandbox of its own: a small Linux with Bun, Node, Python and git, and a folder that keeps its files between commands. Use it to calculate, to work through data, and to write and try out programs. You get the exit code and what it printed, without the middle when it is long. There is no network. With \`network\` it reaches the package registries of npm and Python and nothing else, for installing packages. A command may take ${MINUTES} minutes. Never start one that waits for a key.`,
       input: z.object({
         command: z.string().check(z.minLength(1), z.maxLength(20_000)),
         network: z.optional(z.boolean()),
@@ -53,7 +68,7 @@ export const toolsFor = (nameOf: (asker: Asker) => Promise<string>, how: How = {
           .check(z.minLength(1), z.maxLength(50)),
       }),
       run: async ({ files }, asker) => {
-        await boxes(await nameOf(asker)).write(files);
+        await write(boxes(await nameOf(asker)), files);
         return { written: files.map((file) => file.path) };
       },
     }),
@@ -70,9 +85,12 @@ export const toolsFor = (nameOf: (asker: Asker) => Promise<string>, how: How = {
       }),
       run: async ({ path, old, new: next }, asker) => {
         const before = await read(asker, path);
-        const times = before.split(old).length - 1;
-        if (times !== 1) throw new Refused(times ? `\`old\` is there ${times} times` : "`old` is not in the file");
-        await boxes(await nameOf(asker)).write([{ path, content: before.replace(old, () => next) }]);
+        const piece = asIn(before, old);
+        const times = before.split(piece).length - 1;
+        if (times > 1) throw new Refused(`\`old\` is there ${times} times. Take more lines around it`);
+        if (!times)
+          throw new Refused("`old` is not in the file like this. Open it again and copy the lines as they are");
+        await write(boxes(await nameOf(asker)), [{ path, content: before.replace(piece, () => asIn(before, next)) }]);
         return { changed: path };
       },
     }),
@@ -90,7 +108,10 @@ export const toolsFor = (nameOf: (asker: Asker) => Promise<string>, how: How = {
           .join("\n");
         if (rest.length <= ROOM) return rest;
         const shown = rest.slice(0, ROOM);
-        return `${shown}\n[Cut here. Go on with line ${line + shown.split("\n").length - 1} of ${all.split("\n").length}.]`;
+        const more = shown.split("\n").length - 1;
+        // The same line again would show the same again.
+        if (!more) return `${shown}\n[Line ${line} goes on. See its other parts with run_command: cut -c, or head -c.]`;
+        return `${shown}\n[Cut here. Go on with line ${line + more} of ${all.split("\n").length}.]`;
       },
     }),
   };

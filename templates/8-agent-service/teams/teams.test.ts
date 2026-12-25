@@ -1,12 +1,12 @@
 import { expect, test } from "bun:test";
-import { Ended, type Task } from "../src/client.ts";
-import { research } from "./research.ts";
+import { Ended, Refusal, type Task } from "../src/client.ts";
+import { proven, research } from "./research.ts";
 import { swarm } from "./swarm.ts";
-import { json, NotYet, team } from "./team.ts";
+import { json, NotYet, spent, team } from "./team.ts";
 
 type Says = (agent: string, text: string, told: string[]) => string;
 
-const end = (state: string) => new Ended({ state } as Task);
+const end = (state: string, updatedAt = new Date().toISOString()) => new Ended({ state, updatedAt } as Task);
 const down = () => Promise.reject(new Error("The sandbox is down"));
 const never = () => {
   throw new NotYet("still wrong");
@@ -31,7 +31,10 @@ function service(says: Says) {
       return said;
     },
     tell(id: string, text: string, message = "") {
-      tasks.get(id)!.told.set(message, text);
+      const { told } = tasks.get(id)!;
+      if (told.has(message) && told.get(message) !== text)
+        return Promise.reject(new Refusal(409, "other", "Other words"));
+      told.set(message, text);
       return Promise.resolve({} as Task);
     },
   };
@@ -39,6 +42,10 @@ function service(says: Says) {
 }
 const run = { name: "test", dollars: 1 };
 const same = (said: string) => said;
+const takesTheLast = (said: string, _: string, left: number) => {
+  if (left) throw new NotYet(`${said} is wrong`);
+  return said;
+};
 
 test("never more at once than allowed, and the same step only once", async () => {
   const { client, made, most } = service((_, text) => text);
@@ -85,19 +92,49 @@ test("a model that was away gets a second try, an empty budget doesn't, and one 
   ]);
 });
 
+test("started again, it tries once more where the money was gone the last time", async () => {
+  const { client } = service(() => "fine");
+  const old = new Date(Date.now() - 60_000).toISOString();
+  const told: string[] = [];
+  const again = {
+    run: (...given: Parameters<typeof client.run>) =>
+      told.length ? client.run(...given) : Promise.reject(end("limit", old)),
+    tell: (_: string, text: string) => (told.push(text), Promise.resolve({} as Task)),
+  };
+  expect(await team(again, run).ask("plain", "Try")).toBe("fine");
+  expect(told).toEqual([expect.stringContaining("your whole answer") as string]);
+  const stopped = { ...again, run: () => Promise.reject(end("stopped", old)) };
+  await expect(team(stopped, run).ask("plain", "Try")).rejects.toThrow("stopped");
+});
+
+const costing = (id: number, parent: string | null) =>
+  ({ id: String(id), parent, dollars: { spent: 0.5, most: 1 } }) as Task;
+test("what it cost counts everybody once", async () => {
+  const all = Array.from({ length: 150 }, (_, i) => costing(i, i % 3 ? null : "0"));
+  const tasks = ({ before = "-1" } = {}) => Promise.resolve(all.slice(Number(before) + 1).slice(0, 100));
+  expect(await spent({ tasks }, "test")).toBe(50);
+});
+
 const PAGE = "Paper was made in Fabriano from 1264. The mill still runs, “with water from the Giano”.";
 const claims = (...quotes: string[]) =>
   JSON.stringify(quotes.map((quote) => ({ claim: "It is old", url: "https://example.com/paper", quote })));
 
-function world(findings: string) {
+function world(findings: string, better = findings, answer = "It began in 1264 [1].") {
   let written = "";
-  const fake = service((agent, text) => {
+  const told: string[] = [];
+  const tasks: string[] = [];
+  const fake = service((agent, text, more) => {
     if (text.startsWith("Split")) return '["When did it begin?", "Does it still run?"]';
-    if (agent === "researcher") return text.includes("begin") ? findings : "[]";
+    told.push(...more);
+    if (agent === "researcher") {
+      if (!more.length) tasks.push(text);
+      if (!text.startsWith("Find out: When did it begin?")) return "[]";
+      return more.length ? better : findings;
+    }
     written = text;
-    return "It began in 1264 [1].";
+    return more.length ? "It began in 1264 [1]." : answer;
   });
-  return { ...fake, open: openPaper, written: () => written };
+  return { ...fake, open: openPaper, written: () => written, told, tasks };
 }
 
 test("an invented quote never reaches the one who writes, and the addresses come from the findings", async () => {
@@ -118,4 +155,78 @@ test("without a single quote that holds there is no answer", async () => {
 test("other quotes, spaces and line breaks are the same words", async () => {
   const { client, open } = world(claims('The mill still runs, "with water   from the Giano"'));
   expect(await research(client, "How old is it?", { ...run, open })).toContain("[1] https://");
+});
+
+test("a quote that isn't there goes back once, and the good ones are kept when it doesn't get better", async () => {
+  const [right, wrong] = ["Paper was made in Fabriano from 1264", "The mill closed down in 1890"];
+  const mended = world(claims(right, wrong), claims(right, "The mill still runs, with water from the Giano"));
+  await research(mended.client, "How old is it?", { ...run, open: mended.open });
+  expect(mended.told).toEqual([expect.stringContaining(`"${wrong}" (https://example.com/paper)`) as string]);
+  expect(mended.written()).toContain("still runs");
+  const worse = world(claims(right, wrong));
+  await research(worse.client, "How old is it?", { ...run, open: worse.open });
+  expect(worse.told).toHaveLength(1);
+  expect(worse.written()).toContain(right);
+  expect(worse.written()).not.toContain(wrong);
+});
+
+const quote = (url: string, words: string) => ({ claim: "Old", url, quote: words });
+test("links and footnotes in a page are no words, and a page that doesn't open proves nothing against anybody", async () => {
+  const page =
+    'Paper was [made](https://en.example/wiki/Paper_(craft) "Paper") in\u00a0Fabriano[[3]](#cite-3) from 1264 [4].';
+  let tries = 0;
+  const open = (url: string) => {
+    if (url.endsWith("gone")) return Promise.reject(new Error("503"));
+    return tries++ ? Promise.resolve(page) : Promise.reject(new Error("One moment"));
+  };
+  const all = [
+    quote("https://a.example/", "Paper was made in Fabriano from 1264"),
+    quote("https://a.example/", "Paper was made in Bologna from 1264"),
+    quote("https://a.example/gone", "Paper was made in Fabriano from 1264"),
+  ];
+  const { good, wrong, closed } = await proven(all, open);
+  expect([good, wrong, closed]).toEqual([[all[0]!], [all[1]!], [all[2]!]]);
+});
+
+test("each researcher knows the whole question and what the others do", async () => {
+  const { client, open, tasks } = world(claims("Paper was made in Fabriano from 1264"));
+  await research(client, "How old is it?", { ...run, open });
+  // Both begin at the same moment, so either can come first.
+  const first = tasks.find((text) => text.startsWith("Find out: When did"));
+  expect(first).toContain("one part of this question: How old is it?");
+  expect(first).toContain("leave them out:\n- Does it still run?");
+});
+
+test("one page has one number, [1, 2] counts too, and an answer without any goes back", async () => {
+  const both = claims("Paper was made in Fabriano from 1264", "The mill still runs, with water from the Giano");
+  const { client, open, written, told } = world(both, both, "It is old.");
+  expect(await research(client, "How old is it?", { ...run, open })).toEndWith("[1].\n\n[1] https://example.com/paper");
+  expect(written().match(/\[1\]/g)).toHaveLength(2);
+  expect(told).toEqual([expect.stringContaining("it names no finding") as string]);
+  const lists = world(both, both, "It is old [1, 2].");
+  await research(lists.client, "How old is it?", { ...run, open });
+  expect(lists.told).toEqual(["Not yet: there is no finding 2"]);
+});
+
+test("half a word, a missing not and a handful of signs prove nothing", async () => {
+  const page =
+    "The plant was unable to ship in 2025. The design is [not] approved [12] by the board. 製紙は1264年に始まった。";
+  const good = ["unable to ship in 2025", "is [not] approved by the board", "製紙は1264年に始まった"];
+  const bad = ["able to ship in 2025", "The design is approved", "... --- ... --- ...", "in 2025"];
+  const all = [...good, ...bad].map((words) => quote("https://a.example/", words));
+  const found = await proven(all, () => Promise.resolve(page));
+  expect(found.good.map((one) => one.quote)).toEqual(good);
+  expect(found.wrong.map((one) => one.quote)).toEqual(bad);
+});
+
+test("started again, it asks nobody anew, also when it took the best of a bad answer", async () => {
+  const asked: string[] = [];
+  const { client } = service((_, __, told) => `answer ${told.length}`);
+  const counted = {
+    ...client,
+    tell: (...all: Parameters<typeof client.tell>) => (asked.push(all[1]), client.tell(...all)),
+  };
+  expect(await team(counted, run).ask("plain", "Try", takesTheLast)).toBe("answer 2");
+  expect(asked).toEqual(["Not yet: answer 0 is wrong", "Not yet: answer 1 is wrong"]);
+  expect(await team(counted, run).ask("plain", "Try", takesTheLast)).toBe("answer 2");
 });

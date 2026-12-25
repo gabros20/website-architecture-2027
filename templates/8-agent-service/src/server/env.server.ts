@@ -27,6 +27,8 @@ const Env = z.object({
   MODEL_WINDOW: z.optional(z.coerce.number().check(z.gte(4_000))),
   /** A model at MODEL_URL that sees pictures. */
   PICTURE_NAME: z.optional(z.string()),
+  /** "on": answers come from a script. For trying things out without a key, in production too. */
+  SCRIPT: z.optional(z.literal("on")),
   /** Lets agents search the web: a key of Brave, or the address of your own SearXNG. */
   SEARCH_KEY: z.optional(z.string()),
   SEARCH_URL: z.optional(z.url()),
@@ -54,8 +56,14 @@ export function env() {
   const result = Env.safeParse(production ? given : { ...development, ...given });
   if (!result.success)
     throw new Error(`Missing or wrong settings: ${result.error.issues.map((i) => i.path.join(".")).join(", ")}`);
-  const { API_KEY, MODEL_URL, MODEL_NAME, SANDBOX, SANDBOX_KEY } = result.data;
+  const { API_KEY, MODEL_URL, MODEL_NAME, SANDBOX, SANDBOX_KEY, ...more } = result.data;
+  const { ANTHROPIC_KEY, OPENAI_KEY, OPENROUTER_KEY, SCRIPT } = more;
   if (production && API_KEY === development.API_KEY) throw new Error("API_KEY is the one for development");
+  // Otherwise a misspelled name would let the script answer real people.
+  if (production && !ANTHROPIC_KEY && !OPENAI_KEY && !OPENROUTER_KEY && !MODEL_URL && SCRIPT !== "on")
+    throw new Error(
+      "No model: give ANTHROPIC_KEY, OPENAI_KEY, OPENROUTER_KEY or MODEL_URL. SCRIPT=on tries it without",
+    );
   if (!MODEL_URL !== !MODEL_NAME) throw new Error("MODEL_URL and MODEL_NAME go together");
   if (SANDBOX && SANDBOX !== "vercel" && !SANDBOX_KEY) throw new Error("SANDBOX needs its SANDBOX_KEY");
   cached = result.data;

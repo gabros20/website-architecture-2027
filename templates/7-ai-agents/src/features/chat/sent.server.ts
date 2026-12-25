@@ -3,6 +3,7 @@ import { and, desc, eq, lte } from "drizzle-orm";
 import type { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
 import { tokensIn } from "../usage/cost.ts";
+import { portable } from "./ids.ts";
 import { readEntries } from "./store.server.ts";
 import { notes, threads } from "./tables.server.ts";
 
@@ -65,11 +66,30 @@ export async function readSent(db: Db, threadId: string) {
   return { thread: thread!, entries, request, size: tokensIn(JSON.stringify([instructions, tools, messages])) };
 }
 
-/** Thinking is signed for exactly what came before it, and the numbers of a provider belong to it. */
+/** Thinking is signed for exactly what came before it, and the numbers of a provider belong to it. The next model may
+ * be from somebody else, who doesn't take every id. */
 export function withoutThinking(message: ModelMessage): ModelMessage[] {
   const own = { providerOptions: undefined };
+  if (message.role === "tool")
+    return [
+      {
+        ...message,
+        ...own,
+        content: message.content.map((part) =>
+          part.type === "tool-result" ? { ...part, toolCallId: portable(part.toolCallId) } : part,
+        ),
+      },
+    ];
   if (message.role !== "assistant" || typeof message.content === "string") return [{ ...message, ...own }];
-  const content = message.content.filter((part) => part.type !== "reasoning").map((part) => ({ ...part, ...own }));
+  const content = message.content
+    .filter((part) => part.type !== "reasoning")
+    .map((part) =>
+      part.type === "tool-call"
+        ? { ...part, ...own, toolCallId: portable(part.toolCallId) }
+        : part.type === "tool-result"
+          ? { ...part, ...own, toolCallId: portable(part.toolCallId) }
+          : { ...part, ...own },
+    );
   return content.length ? [{ role: "assistant", content }] : [];
 }
 

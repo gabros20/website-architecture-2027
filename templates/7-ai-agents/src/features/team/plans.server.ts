@@ -8,6 +8,7 @@ import type { Source } from "../chat/sources.ts";
 import { quoted, sourcesIn } from "../chat/sources.ts";
 import { ask, readEntries } from "../chat/store.server.ts";
 import { runs, threads } from "../chat/tables.server.ts";
+import { shortened } from "../chat/tool.server.ts";
 import { lastWords } from "../chat/view.ts";
 import { answerCall, giveUp, readOperations, seenBy } from "../runs/store.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
@@ -182,7 +183,7 @@ async function resultsOf(tx: Db, all: Found[]) {
     const said = threadId ? lastWords(await readEntries(tx, threadId, seq!)) : "";
     for (const op of task.runId ? await readOperations(tx, [task.runId]) : [])
       for (const source of sourcesIn(op.status === "done", op.result ?? "").sources ?? []) known.set(source.n, source);
-    const answer = said.length > ROOM ? `${said.slice(0, ROOM)}\n[Cut here.]` : said;
+    const answer = shortened(said, ROOM, ROOM / 4);
     results.push({ task: task.title, ended: status ?? "never started", answer });
   }
   const sources = quoted(results.map((r) => r.answer).join("\n"), known).map(({ n, ...rest }) => ({

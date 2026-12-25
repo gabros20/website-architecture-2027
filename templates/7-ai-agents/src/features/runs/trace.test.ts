@@ -115,11 +115,12 @@ test("a slow model shows how long it took", async () => {
 test("a model that is down is in the trace, and costs nothing", async () => {
   const id = await start("Hello");
   const log = spyOn(console, "error").mockImplementation(() => {});
-  expect(await go(id, { down: true })).toBe("modelDown");
+  expect(await go(id, ...Array.from({ length: 6 }, (): Line => ({ down: true })))).toBe("modelDown");
   log.mockRestore();
-  expect((await readTrace(db, "ada", id))!.steps).toMatchObject([
-    { kind: "model", failed: true, cost: 0, first: null },
-  ]);
+  // Every try is there.
+  const { steps } = (await readTrace(db, "ada", id))!;
+  expect(steps).toHaveLength(6);
+  for (const step of steps) expect(step).toMatchObject({ kind: "model", failed: true, cost: 0, first: null });
 });
 
 test("the time that somebody took to say yes is not the time of the tool", async () => {

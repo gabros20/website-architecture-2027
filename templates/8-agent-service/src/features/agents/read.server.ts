@@ -143,5 +143,8 @@ async function load(id: string, path: string): Promise<Tool> {
   if (!found && isBuild) throw new Error(`${path}: a tool is code, so it needs a new build`);
   if (!found?.run || !found.input || !found.about)
     throw new Error(`${path}: export default tool({ about, input, run })`);
+  // It decides when a person is asked, see runs/policy.ts, and nobody but its author can know.
+  if (!found.gives)
+    throw new Error(`${path}: say what comes back with gives: ["strangers"], ["private"], both, or [] for neither`);
   return found;
 }

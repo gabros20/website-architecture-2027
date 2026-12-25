@@ -40,7 +40,7 @@ export const chat = {
     title: "May I do this?",
     yes: "Yes, do it",
     no: "No",
-    always: "Don't ask me again about this",
+    always: "Don't ask me again, unless private data could get out",
     decided: "Your answer was sent.",
   },
   refused: "Not done",

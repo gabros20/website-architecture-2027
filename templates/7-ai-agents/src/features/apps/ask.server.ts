@@ -36,6 +36,7 @@ export function idFor(userId: string, app: string, ...name: string[]) {
 export const reasons: Partial<Record<Status, string>> = {
   waiting: "The person has to say yes or no first, and only they can, here:",
   modelDown: "The model didn't answer. Try again later.",
+  refused: "The model won't answer this. Ask in another way.",
   limit: "The person has used up their limit. This page says when it goes on:",
   interrupted: "It broke off. Send it again as a new message.",
 };

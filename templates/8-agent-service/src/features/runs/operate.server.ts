@@ -1,5 +1,5 @@
 import type { ToolCallPart } from "ai";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import type { Part } from "../chat/part.ts";
 import { wordsOf } from "../chat/store.server.ts";
@@ -9,19 +9,19 @@ import { askPart, resultPart } from "../chat/view.ts";
 import { mayRepeat, policy, seenAfter } from "./policy.ts";
 import {
   expiry,
+  isFor,
+  LATE,
   mark,
   mine,
   readOperations,
   rulesOf,
   seenBy,
   writeResults,
+  UNKNOWN,
   type Operation,
   type Run,
 } from "./store.server.ts";
 import { operations } from "./tables.server.ts";
-
-const UNKNOWN =
-  "The server stopped while this was running, so it may or may not have happened. Don't do it again. Find out, or tell the person.";
 
 interface Work {
   db: Db;
@@ -31,6 +31,8 @@ interface Work {
   /** Saves what was told so far. Before the state of the run changes, or somebody misses the last words. */
   save: () => Promise<void>;
   signal: AbortSignal;
+  /** How many more times the model may be called. Only when it should know. */
+  left?: number | undefined;
 }
 
 /** Does what the model asked for. When a person has to decide about something first, or helpers are at it, it says so. */
@@ -48,7 +50,7 @@ export async function operate(work: Work, calls: ToolCallPart[]) {
   for (const op of ready.filter((o) => !reads(o))) await perform(work, op);
 
   await work.save();
-  return writeResults(db, run, calls);
+  return writeResults(db, run, calls, work.left);
 }
 
 /** Writes down every call before anything happens, and what may happen with it. After a crash it finds them here. */
@@ -63,7 +65,7 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
         .set(again ? { status: "ready" } : { status: "unknown", result: UNKNOWN })
         .where(and(eq(operations.runId, run.id), eq(operations.callId, op.callId)));
     }
-    const fresh = calls.filter((call) => !known.some((op) => op.callId === call.toolCallId));
+    const fresh = calls.filter((call) => !known.some((op) => isFor(op, call)));
     if (fresh.length) {
       const checked = fresh.map((call) => ({ call, ...check(tools, call.toolName, call.input) }));
       const before = await seenBy(tx, run.threadId);
@@ -101,16 +103,19 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
         }),
       );
     }
-    const wanted = calls.map((call) => call.toolCallId);
-    const rows = await tx
-      .select()
-      .from(operations)
-      .where(and(eq(operations.runId, run.id), inArray(operations.callId, wanted)));
-    return calls.map((call) => rows.find((op) => op.callId === call.toolCallId)!);
+    const rows = await readOperations(tx, [run.id]);
+    return calls.map((call) => rows.find((op) => isFor(op, call))!);
   });
 
 /** Runs one call: first "it is running", then the tool, then what came out. */
 async function perform({ db, run, tools, tell, signal }: Work, op: Operation) {
+  // Somebody pressed stop while the one before was at work.
+  signal.throwIfAborted();
+  // A yes that had to wait for the other questions is no yes for ever.
+  if (op.decidedAt && op.expiresAt < new Date()) {
+    tell(resultPart(await mark(db, run, op.callId, { status: "refused", result: LATE })));
+    return;
+  }
   await mark(db, run, op.callId, { status: "running", lease: run.lease, startedAt: new Date() });
   const asker = { db, userId: run.userId, threadId: run.threadId, key: `${run.id}:${op.callId}`, signal };
   const { ok, text, later } = await use(tools, op.tool, op.input, asker);

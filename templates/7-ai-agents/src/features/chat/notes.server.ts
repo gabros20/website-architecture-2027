@@ -2,12 +2,13 @@ import type { ModelMessage } from "ai";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
+import { storable } from "../../lib/storable.ts";
 import { tokensIn } from "../usage/cost.ts";
 import type { Limit } from "../usage/store.server.ts";
 import { missing } from "./exact.ts";
 import type { Model } from "./model.ts";
 import { askOnce } from "./once.server.ts";
-import { readSent } from "./sent.server.ts";
+import { readSent, withoutThinking } from "./sent.server.ts";
 import { readEntries } from "./store.server.ts";
 import { entries, notes, runs, threads } from "./tables.server.ts";
 
@@ -27,6 +28,8 @@ interface Work {
   model: Model;
   limits: Limit[];
   signal?: AbortSignal;
+  /** The provider said that the request is too long, so with one question more it is too long as well. */
+  tight?: boolean;
 }
 
 /** What fits into a request, with room for the answer. */
@@ -43,7 +46,7 @@ const sizeOf = (list: Sent["entries"]) => tokensIn(JSON.stringify(list.map((e) =
 export function isFull(sent: Sent, model: Model) {
   if (sent.size > room(model)) return true;
   if (sent.size <= Math.min((room(model) * 2) / 3, model.price.long?.over ?? Infinity)) return false;
-  const cut = cutOf(sent, model);
+  const cut = cutOf(sent, tenth(model));
   return sizeOf(sent.entries.filter((e) => e.seq < cut)) > room(model) / 4;
 }
 
@@ -55,10 +58,12 @@ export async function tidy(db: Db, work: Work) {
 
 /** The first entry that stays as it is. Everything before it is only in the notes. A result never stays without its call,
  * and a question that has no answer yet always stays. */
-function cutOf({ entries: list }: Sent, model: Model) {
-  const last = list.at(-1)!;
+function cutOf({ entries: list, thread }: Sent, most: number) {
+  const last = list.at(-1);
+  // Everything is in the notes already.
+  if (!last) return thread.notes ?? 0;
   let cut = last.message.role === "user" ? last.seq : last.seq + 1;
-  for (let i = list.length - 1; i >= 0 && sizeOf(list.slice(i)) <= tenth(model); i--)
+  for (let i = list.length - 1; i >= 0 && sizeOf(list.slice(i)) <= most; i--)
     if (list[i]!.message.role !== "tool") cut = Math.min(cut, list[i]!.seq);
   return cut;
 }
@@ -69,8 +74,9 @@ function cutOf({ entries: list }: Sent, model: Model) {
  * there is nothing to shorten.
  */
 export async function writeNotes(db: Db, sent: Sent, work: Work) {
-  const { threadId, userId, about, model, limits, signal } = work;
-  const cut = cutOf(sent, model);
+  const { threadId, userId, about, model, limits, signal, tight } = work;
+  // The window is smaller than we thought, so only the question stays.
+  const cut = cutOf(sent, tight ? 0 : tenth(model));
   if (cut <= (sent.thread.notes ?? 0)) return undefined;
   const newest = await newestNotes(db, threadId);
   if (newest && newest.seq >= cut) return { ok: true as const, cut: newest.seq };
@@ -78,14 +84,15 @@ export async function writeNotes(db: Db, sent: Sent, work: Work) {
   const before = sent.thread.notes === null ? "" : (await notesAt(db, threadId, sent.thread.notes)).text;
   const anew = tokensIn(before) > tenth(model);
   const question = anew ? `${WRITE}\n\nTake over from your earlier notes what still matters.` : WRITE;
-  const messages: ModelMessage[] = [...sent.request.messages, { role: "user", content: question }];
+  const given = tight ? briefly(sent.request.messages) : sent.request.messages;
+  const messages: ModelMessage[] = [...given, { role: "user", content: question }];
   const made = await askOnce(db, {
     ...sent.request,
     messages,
     userId,
     model,
     name: threadId,
-    size: sent.size + tokensIn(question),
+    size: (tight ? tokensIn(JSON.stringify(given)) : sent.size) + tokensIn(question),
     about,
     task: "notes",
     limits,
@@ -107,10 +114,30 @@ export async function writeNotes(db: Db, sent: Sent, work: Work) {
   ];
   await db
     .insert(notes)
-    .values({ threadId, seq: cut, text: text.filter(Boolean).join("\n\n") })
+    .values({ threadId, seq: cut, text: storable(text.filter(Boolean).join("\n\n")) })
     .onConflictDoNothing();
   return { ok: true as const, cut };
 }
+
+/** So much of a text is enough for notes, when there is no room for all of it. */
+const BRIEF = 1_500;
+const beginning = (text: string) => (text.length > BRIEF ? `${text.slice(0, BRIEF)} [and more]`.toWellFormed() : text);
+
+/** The same conversation with only the beginning of everything long. It costs the full price, but it fits. */
+const briefly = (messages: ModelMessage[]): ModelMessage[] =>
+  messages.flatMap(withoutThinking).map((message) => {
+    if (typeof message.content === "string") return { ...message, content: beginning(message.content) } as ModelMessage;
+    const content = message.content.map((part) => {
+      if (part.type === "text") return { ...part, text: beginning(part.text) };
+      if (part.type !== "tool-result" || !("value" in part.output)) return part;
+      const { value } = part.output;
+      return {
+        ...part,
+        output: { type: "text", value: beginning(typeof value === "string" ? value : JSON.stringify(value)) },
+      };
+    });
+    return { ...message, content } as ModelMessage;
+  });
 
 /** What the newest answer is about, when that is before an entry. */
 async function questionBefore(db: Db, threadId: string, seq: number) {

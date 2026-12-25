@@ -1,12 +1,13 @@
 // The terminal as a client. The result goes to stdout and everything else to stderr, so it fits into a pipe.
 import { connect, Ended, Refusal, type Part, type Task } from "./client.ts";
+import { portable } from "./features/chat/ids.ts";
 
 const HELP = `agent ask <agent> [words]    starts a task and waits. Without words it reads stdin, and a - as the
                              last word adds stdin to them
 agent watch <id>             listens to a task
 agent list [state]           the newest tasks
 agent say <id> <words>       more words for a task
-agent yes <id> | no <id>     answers its open questions
+agent yes <id> <question>    answers a question, and so does no. Without one it shows what is open
 agent stop <id>
 agent agents                 who is there
 
@@ -15,6 +16,8 @@ AGENT_KEY  your key
 Ends with 0 when it is done, 1 when it failed, 2 for a wrong command, 3 when somebody has to say yes.`;
 
 const say = (line: string) => process.stderr.write(line);
+/** Words of a model, or of a page that it read. A terminal obeys some signs that nobody sees. */
+const clean = (text: string) => text.replace(/(?![\n\t])\p{Cc}/gu, "");
 const [command, first, ...others] = process.argv.slice(2);
 const words = others.join(" ");
 const { AGENT_URL = "http://localhost:4409", AGENT_KEY = "development-only-key-not-for-production" } = process.env;
@@ -22,17 +25,23 @@ const gone = new AbortController();
 const client = connect(AGENT_URL, AGENT_KEY, { patience: 10, signal: gone.signal });
 
 function show(part: Part) {
-  if (part.type === "text") say(part.text);
-  else if (part.type === "tool") say(`\n· ${part.name} ${part.about}\n`);
+  if (part.type === "text") say(clean(part.text));
+  else if (part.type === "tool") say(clean(`\n· ${part.name} ${part.about}\n`));
   else if (part.type === "result" && !part.ok) say(`  ${part.why ?? "failed"}\n`);
   else if (part.type === "said") say(`\n> ${part.text}\n`);
   else if (part.type === "all") part.parts.forEach(show);
 }
 
+/** Two helpers can give their questions the same number, and some models write signs that a terminal would run. */
+const nameOf = ({ task, call }: Task["questions"][number]) => `${task}/${portable(call)}`;
+
 const questions = ({ id, questions: open }: Task) =>
   open
-    .map(({ tool, fields }) => `\n${tool}\n${fields.map(([name, value]) => `  ${name}: ${value}`).join("\n")}`)
-    .join("") + `\n\nagent yes ${id}   or   agent no ${id}\n`;
+    .map(
+      ({ tool, fields, ...asks }) =>
+        `\n${tool}\n${fields.map(([name, value]) => `  ${name}: ${value}`).join("\n")}\n\nagent yes ${id} ${nameOf({ tool, fields, ...asks })}\n`,
+    )
+    .join("");
 
 /** Shows what happens until the task is over, or somebody has to decide: nobody can do that here while the program waits.
  * A helper can ask as well, and the stream of the task above says nothing about that. So it looks there now and then. */
@@ -60,19 +69,27 @@ async function listen(id: string) {
   const task = await client.task(id);
   if (task.state !== "done") throw new Ended(task);
   say(`\n${id} · $${task.dollars.spent.toFixed(4)}\n`);
-  console.log(task.result);
+  console.log(process.stdout.isTTY ? clean(task.result ?? "") : task.result);
   return 0;
 }
 
-const line = (task: Task) => `${task.id}  ${task.state.padEnd(11)} ${task.agent.padEnd(12)} ${task.title.slice(0, 60)}`;
+const line = (task: Task) =>
+  `${task.id}  ${task.state.padEnd(11)} ${task.agent.padEnd(12)} ${clean(task.title.slice(0, 60))}`;
 
-async function decide(id: string, yes: boolean) {
-  const { questions: open } = await client.task(id);
+/** Only for questions that are named: another one may have come since somebody looked. */
+async function decide(id: string, names: string[], yes: boolean) {
+  const task = await client.task(id);
+  const { questions: open } = task;
   if (!open.length) {
     say("It asks nothing right now\n");
     return 1;
   }
-  for (const { task, call } of open) await client.answer(task, call, yes);
+  const meant = open.filter((question) => names.includes(nameOf(question)));
+  if (!meant.length) {
+    say(questions(task));
+    return 3;
+  }
+  for (const { task: asks, call } of meant) await client.answer(asks, call, yes);
   return listen(id);
 }
 
@@ -102,7 +119,7 @@ async function main(): Promise<number> {
     await client.tell(first, words);
     return listen(first);
   }
-  if (command === "yes" || command === "no") return decide(first, command === "yes");
+  if (command === "yes" || command === "no") return decide(first, others, command === "yes");
   if (command === "stop") {
     console.log(line(await client.stop(first)));
     return 0;

@@ -11,6 +11,7 @@ const next: Record<Exclude<Status, "done">, string> = {
     "The person has to say yes or no first, on the page in `see`. Tell them, then call read_answer with this id.",
   stopped: "The person stopped it.",
   modelDown: "The model didn't answer. Ask again later.",
+  refused: "The model won't answer this. Ask in another way.",
   limit: "The person has used up their limit. The page in `see` says when it goes on.",
   interrupted: "It broke off. Ask again.",
 };

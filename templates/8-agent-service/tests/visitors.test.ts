@@ -61,6 +61,7 @@ const start = async () => {
     env: {
       PATH: process.env.PATH!,
       NODE_ENV: "production",
+      SCRIPT: "on",
       PORT: String(PORT),
       API_KEY: "a-key-only-for-this-test-with-many-letters",
       DATABASE_URL: `pglite:${dir}/db`,
