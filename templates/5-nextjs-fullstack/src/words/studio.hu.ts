@@ -42,6 +42,11 @@ export const studio: typeof en.studio = {
     days: "Napok",
     action: "Művelet",
     cancel: "Lemondás",
+    out: "Nálad van",
+  },
+  leaving: {
+    notYet: (day) => `Nálad van egy gépünk. A kölcsönzés utolsó napja: ${day}. Másnaptól törölheted a fiókodat.`,
+    also: (n) => (n === 1 ? "Ezzel a foglalásodat is lemondod." : `Ezzel ${n} foglalásodat is lemondod.`),
   },
   machines: {
     "cylinder-press": {
@@ -69,6 +74,8 @@ export const studioProblems: typeof en.studioProblems = {
   daysTaken: "A kért napok közül valamelyik már foglalt. Válassz másikat.",
   tooManyBookings: "Egyszerre legfeljebb 10 foglalásod lehet. Mondj le egyet, és máris belefér az új.",
   gone: "Ez a foglalás már nincs meg.",
+  begun: "Ez a kölcsönzés már elkezdődött, ezért nem mondhatod le.",
+  stillOut: "Nálad van még egy gépünk. Ha lejárt a kölcsönzés, törölheted a fiókodat.",
   date: "Válaszd ki, melyik napon veszed át.",
   past: "Ez a nap már elmúlt. Válaszd a mait vagy egy későbbit.",
   tooFar: "Legfeljebb egy évre előre foglalhatsz.",

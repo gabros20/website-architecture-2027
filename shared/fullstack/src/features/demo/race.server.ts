@@ -54,6 +54,7 @@ export async function runRace(db: Db, people: number): Promise<{ checked: Run; k
     if (rows!.booked !== 1) throw new Error(`The day was booked ${rows!.booked} times`);
     return { checked, keyed };
   } finally {
+    await db.delete(reservations).where(eq(reservations.userId, userId));
     await db.delete(user).where(eq(user.id, userId));
   }
 }

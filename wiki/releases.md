@@ -7,6 +7,32 @@ updated: 2026-12-25
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-25, deleting an account that still has something open
+
+`5-tanstack-start-fullstack` **1.9.0**, `5-nextjs-fullstack` **1.4.0**, `6-ai-chat` **1.2.1**, `7-ai-agents` **1.2.2** and `8-agent-service` **1.2.1**
+
+**An account could be deleted while its person had one of the machines.** The loan went with it, and the studio no longer knew who to ask. A loan that had begun could be cancelled too, with the same result.
+
+- **While a machine is out, the account stays** (5). The page says until which day. The server refuses as well, for a page that was opened before the loan began.
+- **Bookings ahead are cancelled with the account** (5). The page says how many before anybody presses the button, and the days are free again.
+- **A loan can be cancelled until the day before** (5). From the day of collection the list says "You have it" in the place of the button.
+- **The database keeps the promise.** `reservations` no longer goes with its person by itself, so a booking from another tab at the last moment keeps the account too.
+- **For your own project:** pass `beforeLeaving` to `authOptions` in `auth.server.ts`. It clears what may go and says what has to be settled first, such as an open invoice or a team without another owner.
+
+**In the AI apps, deleting an account in the middle of an answer blocked money in the limit that everybody shares** (6, 7), until that limit started again, and the real cost was never counted. Done on purpose and often, it would have closed the app for everybody. The row for that money now stays, without a name, and the next call clears it.
+
+The list of bookings also fits on a phone in Hungarian. Before, people had to swipe to find the button.
+
+**Each of the five has a migration.** While it runs, the version before it refuses to delete an account that has bookings. Nothing gets lost.
+
+| Template | Lines you own | JavaScript of the heaviest page |
+| --- | --- | --- |
+| `5-tanstack-start-fullstack` | 3,592 | 111.1 KB |
+| `5-nextjs-fullstack` | 3,589 | 187.9 KB |
+| `6-ai-chat` | 8,756 | 113.7 KB |
+| `7-ai-agents` | 18,462 | 120.9 KB |
+| `8-agent-service` | 7,304 | |
+
 ## 2026-12-25, a reviewer that knows the project
 
 `8-agent-service` **1.2.0**

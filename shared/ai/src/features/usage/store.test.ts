@@ -117,3 +117,24 @@ test("prices become exact whole numbers", () => {
   expect(longestFor(mostOf(200_000, 500, { ...price, long }), 200_000, { ...price, long })).toBe(500);
   expect(longestFor(5, 1000, { input: 0, cached: 0, written: 0, output: 0 })).toBe(Infinity);
 });
+
+test("deleting an account in the middle of a call doesn't block what everybody shares", async () => {
+  const site: Limit = { key: "day:site", most: 100, hours: 24, shared: true };
+  await db.delete(windows).where(eq(windows.key, site.key));
+  const mine = [day, site];
+  const running = await taken(60, mine);
+  const lost = await taken(30, mine);
+  await db.delete(user);
+  expect(await state(site.key)).toEqual([0, 90]);
+  // The call that was still running comes back, and its real cost counts.
+  await pay(running, 20);
+  expect(await state(site.key)).toEqual([20, 30]);
+  // The other one never does. The next person who asks clears it, whoever that is.
+  await db
+    .update(holds)
+    .set({ until: sql`now() - interval '1 second'` })
+    .where(eq(holds.id, lost));
+  await db.insert(user).values({ id: "bo", name: "Bo", email: "bo@example.com" });
+  expect(await hold(db, "bo", [site], 10)).toMatchObject({ ok: true });
+  expect(await state(site.key)).toEqual([50, 10]);
+});

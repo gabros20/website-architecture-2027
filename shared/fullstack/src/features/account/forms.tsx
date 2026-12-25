@@ -211,25 +211,37 @@ export function NoPassword({ mail, t }: { mail: boolean; t: Words["account"]["go
   );
 }
 
+interface DeleteAccountProps {
+  hasPassword: boolean;
+  /** What else goes with the account. */
+  also?: string | undefined;
+  /** Why it can't go yet. The server refuses too, see `beforeLeaving` in auth-options.server.ts. */
+  notYet?: string | undefined;
+  t: Words["account"]["leave"];
+}
+
 /** Asks for the password. Without one, the login service wants a visitor who signed in within the last five minutes. */
-export function DeleteAccount({ hasPassword, t }: { hasPassword: boolean; t: Words["account"]["leave"] }) {
+export function DeleteAccount({ hasPassword, also, notYet, t }: DeleteAccountProps) {
   const { locale } = useLanguage();
   return (
     <section className="card stack">
       <h2>{t.title}</h2>
-      <p>{t.text}</p>
-      <AuthForm
-        call="delete-user"
-        schema={hasPassword ? Leaving : nothing}
-        fields={
-          hasPassword
-            ? [{ name: "password", label: t.password, type: "password", autoComplete: "current-password" }]
-            : []
-        }
-        send={t.send}
-        leaves
-        done={() => location.replace(localize("/", locale))}
-      />
+      <p>{notYet ?? t.text}</p>
+      {!notYet && also && <p className="notice">{also}</p>}
+      {!notYet && (
+        <AuthForm
+          call="delete-user"
+          schema={hasPassword ? Leaving : nothing}
+          fields={
+            hasPassword
+              ? [{ name: "password", label: t.password, type: "password", autoComplete: "current-password" }]
+              : []
+          }
+          send={t.send}
+          leaves
+          done={() => location.replace(localize("/", locale))}
+        />
+      )}
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { and, asc, count, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, eq, gte, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { holds, usage, windows } from "./tables.server.ts";
 
@@ -35,11 +35,12 @@ export function hold(
 ) {
   return db.transaction(async (tx) => {
     const now = new Date();
-    // Calls that never came back. Another request may be clearing them right now, then they are not ours.
+    // Calls that never came back, also those of deleted accounts, which nobody else would clear. Another request may be
+    // clearing them right now, then they are not ours.
     const lost = await tx
       .select()
       .from(holds)
-      .where(and(eq(holds.userId, userId), eq(holds.spent, false), lte(holds.until, now)))
+      .where(and(or(eq(holds.userId, userId), isNull(holds.userId)), eq(holds.spent, false), lte(holds.until, now)))
       .for("update", { skipLocked: true });
 
     const names = limits.map((l) => l.key).toSorted();

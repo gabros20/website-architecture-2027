@@ -13,6 +13,8 @@ interface Row {
   /** The day as this language writes it. */
   date: string;
   days: number;
+  /** The machine is with its person, so there is nothing to cancel. */
+  out: boolean;
 }
 
 export function MyReservations({ rows, t }: { rows: Row[]; t: Words["mine"] }) {
@@ -38,7 +40,7 @@ export function MyReservations({ rows, t }: { rows: Row[]; t: Words["mine"] }) {
       )}
       {rows.length > 0 && (
         <div className="scroll" role="region" aria-label={t.table} tabIndex={0}>
-          <table className="table">
+          <table className="table bookings">
             <thead>
               <tr>
                 <th>{t.machine}</th>
@@ -50,7 +52,7 @@ export function MyReservations({ rows, t }: { rows: Row[]; t: Words["mine"] }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ id, machine, from, date, days }) => (
+              {rows.map(({ id, machine, from, date, days, out }) => (
                 <tr key={id}>
                   <td>{machine}</td>
                   <td>
@@ -58,10 +60,14 @@ export function MyReservations({ rows, t }: { rows: Row[]; t: Words["mine"] }) {
                   </td>
                   <td>{days}</td>
                   <td className="num">
-                    <button className="button" disabled={dropping} onClick={() => drop(id)}>
-                      {t.cancel}
-                      <span className="sr"> {machine}</span>
-                    </button>
+                    {out ? (
+                      t.out
+                    ) : (
+                      <button className="button" disabled={dropping} onClick={() => drop(id)}>
+                        {t.cancel}
+                        <span className="sr"> {machine}</span>
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

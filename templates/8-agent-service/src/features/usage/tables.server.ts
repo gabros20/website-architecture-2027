@@ -58,7 +58,8 @@ export const holds = pgTable(
   "usage_holds",
   {
     id: uuid().primaryKey().defaultRandom(),
-    userId: owner,
+    /** Empty once the account is deleted. The row stays, or its money would block a shared limit until that starts again. */
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
     amount: money(),
     lines: json().$type<{ key: string; startedAt: string }[]>().notNull(),
     /** After this the call is lost, and we count it as spent: the provider probably did. */

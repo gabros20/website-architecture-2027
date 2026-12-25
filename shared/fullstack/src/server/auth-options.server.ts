@@ -1,6 +1,8 @@
 import type { BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { eq } from "drizzle-orm";
+import { Expected } from "../lib/expected.ts";
 import { localeOf, localize } from "../words/locales.ts";
 import { mails } from "../words/mails.ts";
 import type { Db } from "./db.server.ts";
@@ -20,13 +22,15 @@ interface Connected {
   send?: ((mail: Mail) => Promise<void>) | undefined;
   /** From GOOGLE_ID and GOOGLE_SECRET. With them, people can also come in with their Google account. */
   google?: { clientId: string; clientSecret: string } | undefined;
+  /** Runs before an account is deleted. An Expected problem keeps the account, and the page says why. */
+  beforeLeaving?: ((userId: string) => Promise<void>) | undefined;
 }
 
 /**
  * How accounts work here. With `send`, an address has to be confirmed before its account opens, and a lost password can
  * be replaced. Without it anybody can sign up with an address that isn't theirs, so never give rights by address.
  */
-export function authOptions(db: Db, { send, google }: Connected = {}) {
+export function authOptions(db: Db, { send, google, beforeLeaving }: Connected = {}) {
   /** Writes in the language of the page that asked, with a link to a page of ours. The link in the mail only opens that
    * page. What it is for happens when a person presses the button there: programs that check mail open every link. */
   const write = async (kind: keyof typeof mails.en, to: string, path: string, request?: Request) => {
@@ -74,7 +78,15 @@ export function authOptions(db: Db, { send, google }: Connected = {}) {
       onAPIError: { errorURL: `${env().SITE_URL}/sign-in` },
     }),
     user: {
-      deleteUser: { enabled: true },
+      deleteUser: {
+        enabled: true,
+        beforeDelete: async ({ id }) => {
+          await beforeLeaving?.(id).catch((error: unknown) => {
+            if (!(error instanceof Expected)) throw error;
+            throw new APIError("CONFLICT", { code: error.code, message: error.code });
+          });
+        },
+      },
       // An account counts as proof of its address, so one that Google never confirmed doesn't open any.
       validateUserInfo: ({ user, source }) =>
         source.method === "oauth" && !user.emailVerified ? { error: "email_not_verified" } : undefined,

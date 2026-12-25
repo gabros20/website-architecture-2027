@@ -50,7 +50,7 @@ function MyReservations() {
         </div>
       ) : (
         <div className="scroll" role="region" aria-label={t.table} tabIndex={0}>
-          <table className="table">
+          <table className="table bookings">
             <thead>
               <tr>
                 <th>{t.machine}</th>
@@ -62,7 +62,7 @@ function MyReservations() {
               </tr>
             </thead>
             <tbody>
-              {reservations.map(({ id, toolId, tool: stored, from, days }) => {
+              {reservations.map(({ id, toolId, tool: stored, from, days, out }) => {
                 const tool = words.machines[toolId]?.name ?? stored;
                 return (
                   <tr key={id}>
@@ -72,10 +72,14 @@ function MyReservations() {
                     </td>
                     <td>{days}</td>
                     <td className="num">
-                      <button className="button" disabled={dropping} onClick={() => void drop(id)}>
-                        {t.cancel}
-                        <span className="sr"> {tool}</span>
-                      </button>
+                      {out ? (
+                        t.out
+                      ) : (
+                        <button className="button" disabled={dropping} onClick={() => void drop(id)}>
+                          {t.cancel}
+                          <span className="sr"> {tool}</span>
+                        </button>
+                      )}
                     </td>
                   </tr>
                 );

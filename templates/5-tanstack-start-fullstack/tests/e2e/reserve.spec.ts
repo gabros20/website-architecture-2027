@@ -64,6 +64,8 @@ test("a Hungarian visitor signs up, comes back in Hungarian, reserves and cancel
   await page.getByRole("link", { name: "Foglalásaim" }).click();
   await expect(page).toHaveURL("/hu/my");
   const row = page.getByRole("row", { name: /Tégelysajtó/ });
+  // Nobody has to swipe for the button.
+  expect(await page.getByRole("region").evaluate((box) => box.scrollWidth - box.clientWidth)).toBe(0);
   await row.getByRole("button", { name: "Lemondás" }).click();
   await expect(page.getByRole("heading", { name: "Még semmit sem foglaltál" })).toBeVisible();
   await page.getByRole("button", { name: "Kilépés" }).click();
@@ -84,4 +86,70 @@ test("a form sent before the scripts have arrived is not lost", async ({ page, p
   await expect(alert(page)).toHaveText("The email or the password isn't right.");
   await expect(page.getByLabel("Email")).toHaveValue(person.email);
   expect(page.url()).not.toContain("password");
+});
+
+test("an account stays while its person has a machine, and takes bookings ahead along", async ({ page, person }) => {
+  const { config, project, repeatEachIndex } = test.info();
+  const browser = config.projects.findIndex((p) => p.name === project.name) + repeatEachIndex * config.projects.length;
+  // A machine that is out today, one for each browser.
+  const machine = ["cylinder-press", "screen-table", "duplicator", "guillotine"][browser % 4]!;
+  const today = new Date().toLocaleDateString("sv", { timeZone: "Europe/Berlin" });
+  const reserve = async (id: string, day: string) => {
+    await open(page, `/tools/${id}`);
+    await page.getByLabel("Collect on").fill(day);
+    await page.getByLabel("Days").fill("1");
+    await page.getByRole("button", { name: "Reserve" }).click();
+    await expect(page.getByRole("status")).toContainText("Reserved");
+  };
+  const leave = page.getByRole("button", { name: "Delete my account" });
+
+  await open(page, "/sign-in");
+  await signUp(page, person);
+  await expect(page.getByRole("heading", { name: "Your account", exact: true })).toBeVisible();
+  await reserve("book-press", someDay(4));
+  await open(page, "/account");
+  await expect(page.getByText("This also cancels your booking.")).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  // Booked in another tab, so this page doesn't know yet. The server does.
+  const other = await page.context().newPage();
+  await open(other, "/account");
+  await reserve(machine, today);
+  await other.getByLabel("Your password").fill(person.password);
+  await other.getByRole("button", { name: "Delete my account" }).click();
+  await expect(alert(other)).toHaveText(/You still have one of our machines/);
+  await other.close();
+
+  await open(page, "/account");
+  await expect(page.getByText(/You have one of our machines\. Its last day is/)).toBeVisible();
+  await expect(leave).toBeHidden();
+  await open(page, "/my");
+  await expect(page.getByRole("row", { name: /You have it/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cancel" })).toHaveCount(1);
+});
+
+test("somebody with a booking ahead deletes their account, and the day is free again", async ({ page, person }) => {
+  const day = someDay(4);
+  await open(page, "/sign-in?next=/tools/duplicator");
+  await signUp(page, person);
+  await expect(page).toHaveURL("/tools/duplicator");
+  await page.waitForLoadState("networkidle");
+  const reserve = async () => {
+    await page.getByLabel("Collect on").fill(day);
+    await page.getByLabel("Days").fill("1");
+    await page.getByRole("button", { name: "Reserve" }).click();
+    await expect(page.getByRole("status")).toContainText("Reserved");
+  };
+  await reserve();
+  await open(page, "/account");
+  await page.getByLabel("Your password").fill(person.password);
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await expect(page).toHaveURL("/");
+
+  const next = { ...person, email: `next-${person.email}` };
+  await open(page, "/sign-in?next=/tools/duplicator");
+  await signUp(page, next);
+  await expect(page).toHaveURL("/tools/duplicator");
+  await page.waitForLoadState("networkidle");
+  await reserve();
 });

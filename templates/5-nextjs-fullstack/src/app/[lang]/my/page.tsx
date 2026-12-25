@@ -12,12 +12,13 @@ export default async function My() {
   const words = await getWords();
   const t = words.mine;
   const date = new Intl.DateTimeFormat(words.intl, { dateStyle: "medium", timeZone: "UTC" });
-  const rows = (await myReservations()).map(({ id, toolId, tool, from, days }) => ({
+  const rows = (await myReservations()).map(({ id, toolId, tool, from, days, out }) => ({
     id,
     machine: words.machines[toolId]?.name ?? tool,
     from,
     date: date.format(new Date(from)),
     days,
+    out,
   }));
   return (
     <div className="page section stack">

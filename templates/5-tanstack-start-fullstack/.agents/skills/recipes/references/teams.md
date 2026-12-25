@@ -150,7 +150,7 @@ export const join = (db: Db, person: { id: string; email: string }, invitationId
     return used.teamId;
   });
 
-/** The teams that nobody else owns. Ask this in `user.deleteUser.beforeDelete`, or they are left without an owner. */
+/** The teams that nobody else owns. Ask this in `beforeLeaving` (auth.server.ts), or they are left without an owner. */
 export function onlyOwnedBy(db: Db, userId: string) {
   const others = alias(members, "others");
   return db

@@ -7,7 +7,7 @@ Files go straight from the browser to a file store (S3, R2, Supabase, MinIO). Yo
 - **Never show an uploaded file from your own address.** An SVG or HTML file could act as your page. `downloadAddress` makes the browser save it. For pictures use the address of the store.
 - The bucket stays private. Allow `PUT` from your address in its CORS settings, with the header `content-type`.
 - Add the address of the store to `connect-src` in the security policy, or the browser refuses the upload. Showing pictures from it needs `img-src` too.
-- Write the row after the upload arrived. A rule of the store can delete files under `new/` after a day, and a job moves the ones you keep. Deleting an account has to delete its files: add a job for that in `beforeDelete`.
+- Write the row after the upload arrived. A rule of the store can delete files under `new/` after a day, and a job moves the ones you keep. Deleting an account has to delete its files: add a job for that in `beforeLeaving` (auth.server.ts).
 
 ```ts title="src/features/files/store.server.ts"
 import { AwsV4Signer } from "aws4fetch";

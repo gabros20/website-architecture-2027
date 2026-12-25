@@ -41,6 +41,13 @@ export const studio = {
     days: "Days",
     action: "Action",
     cancel: "Cancel",
+    out: "You have it",
+  },
+  /** On the account page, about deleting it. */
+  leaving: {
+    notYet: (day: string) =>
+      `You have one of our machines. Its last day is ${day}. From the day after, you can delete your account.`,
+    also: (n: number) => (n === 1 ? "This also cancels your booking." : `This also cancels your ${n} bookings.`),
   },
   /** Translations of the sample machines, by id. English is what the database holds. */
   machines: {} as Partial<Record<string, { name: string; note: string }>>,
@@ -50,6 +57,8 @@ export const studioProblems = {
   daysTaken: "One of these days is taken. Pick others.",
   tooManyBookings: "You can have 10 bookings at a time. Cancel one to make room.",
   gone: "This reservation is already gone.",
+  begun: "This loan has begun, so you can't cancel it any more.",
+  stillOut: "You still have one of our machines. You can delete your account when the loan is over.",
   date: "Pick the day you want to collect it.",
   past: "That day has passed. Pick today or later.",
   tooFar: "You can book at most a year ahead.",

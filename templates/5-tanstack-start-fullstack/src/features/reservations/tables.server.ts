@@ -10,9 +10,10 @@ export const reservations = pgTable(
     toolId: text("tool_id")
       .notNull()
       .references(() => tools.id),
+    // No cascade: a machine that is out must not lose its person. `letGo` clears the rest before an account goes.
     userId: text("user_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(() => user.id),
     from: date("from_day").notNull(),
     days: integer().notNull(),
     createdAt: created,

@@ -4,10 +4,15 @@ import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { authOptions, googleKeys } from "./auth-options.server.ts";
 import { type Db, getDb } from "./db.server.ts";
 import { mailWorks, sendMail } from "./mail.server.ts";
+import { letGo } from "../features/reservations/store.server.ts"; // example
 
 const create = (db: Db) =>
   betterAuth({
-    ...authOptions(db, { send: mailWorks() ? sendMail : undefined, google: googleKeys() }),
+    ...authOptions(db, {
+      send: mailWorks() ? sendMail : undefined,
+      google: googleKeys(),
+      beforeLeaving: (userId) => letGo(db, userId), // example
+    }),
     // Mail goes out after the answer. Waiting for it would show who has an account: only they get one.
     advanced: {
       backgroundTasks: {

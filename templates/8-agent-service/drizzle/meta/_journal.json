@@ -8,6 +8,13 @@
       "when": 1798120970492,
       "tag": "0000_begin",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798205896991,
+      "tag": "0001_deleted_accounts",
+      "breakpoints": true
     }
   ]
 }

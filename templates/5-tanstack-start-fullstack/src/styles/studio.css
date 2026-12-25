@@ -59,3 +59,10 @@
   position: absolute;
   inset: 0;
 }
+/* Close together, so the button to cancel is in sight on a phone. */
+.table.bookings :is(th, td) {
+  padding-inline-end: var(--space-2);
+}
+.table.bookings :is(th, td):last-child {
+  padding-inline-end: 0;
+}
