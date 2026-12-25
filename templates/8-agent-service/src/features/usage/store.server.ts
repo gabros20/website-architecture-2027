@@ -1,6 +1,6 @@
-import { and, asc, count, eq, gte, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
-import { holds, usage, windows } from "./tables.server.ts";
+import { holds, usage, windows, type Noted } from "./tables.server.ts";
 
 /** One limit: { key: `5h:${userId}`, most: 2 * DOLLAR, hours: 5 }. Without hours it never starts again. */
 export interface Limit {
@@ -19,6 +19,8 @@ interface Asked {
   /** With less than `amount` left, this much is enough. */
   least?: number;
   minutes?: number;
+  /** What stands in the books when it never comes back. */
+  call?: Noted;
 }
 
 /**
@@ -31,16 +33,17 @@ export function hold(
   userId: string,
   limits: Limit[],
   amount: number,
-  { least = amount, minutes = 10 }: Asked = {},
+  { least = amount, minutes = 10, call }: Asked = {},
 ) {
   return db.transaction(async (tx) => {
     const now = new Date();
-    // Calls that never came back, also those of deleted accounts, which nobody else would clear. Another request may be
-    // clearing them right now, then they are not ours.
+    // Calls that never came back, whoever made them: that person may never ask again. Another request may be clearing
+    // them right now, then they are not ours.
     const lost = await tx
       .select()
       .from(holds)
-      .where(and(or(eq(holds.userId, userId), isNull(holds.userId)), eq(holds.spent, false), lte(holds.until, now)))
+      .where(and(eq(holds.spent, false), lte(holds.until, now)))
+      .limit(20)
       .for("update", { skipLocked: true });
 
     const names = limits.map((l) => l.key).toSorted();
@@ -84,7 +87,9 @@ export function hold(
         .update(windows)
         .set({ held: sql`${windows.held} + ${given}` })
         .where(inArray(windows.key, others));
-    if (lost.length)
+    if (lost.length) {
+      // The books say the same as the limits, or nobody could find out where the money went.
+      await tx.insert(usage).values(lost.map((l) => never(l, l.amount)));
       await tx
         .update(holds)
         .set({ spent: true })
@@ -94,16 +99,21 @@ export function hold(
             lost.map((l) => l.id),
           ),
         );
+    }
 
     if (full.length) {
       // The one that opens last is the one to tell people about.
-      const until = full.map((l) => rows.get(l.key)!.endsAt).reduce((a, b) => (a && b ? (a > b ? a : b) : null));
+      const opens = (l: Limit) => rows.get(l.key)!.endsAt;
+      const last = full.reduce((a, b) => (opens(a) && (!opens(b) || opens(b)! > opens(a)!) ? b : a));
       const soon = limits.every((l) => rows.get(l.key)!.used + least <= l.most);
-      return { ok: false as const, soon, until };
+      return { ok: false as const, soon, until: opens(last), full: last.key };
     }
     const lines = names.map((key) => ({ key, startedAt: rows.get(key)!.startedAt.toISOString() }));
     const until = new Date(now.getTime() + minutes * 60_000);
-    const [row] = await tx.insert(holds).values({ userId, amount: given, lines, until }).returning({ id: holds.id });
+    const [row] = await tx
+      .insert(holds)
+      .values({ userId, amount: given, call, lines, until })
+      .returning({ id: holds.id });
     return { ok: true as const, id: row!.id, amount: given };
   });
 }
@@ -141,10 +151,25 @@ const ends = (limits: Limit[], key: string, from: Date) => {
   return hours ? new Date(from.getTime() + hours * 3_600_000) : null;
 };
 
+/** The row of a call that never came back. */
+const never = ({ userId, call }: typeof holds.$inferSelect, cost: number) => ({
+  ...(call ?? { model: "unknown" }),
+  userId,
+  cost,
+  fresh: 0,
+  cached: 0,
+  written: 0,
+  output: 0,
+  reported: false,
+  failed: true,
+});
+
 /** Puts the real cost in the place of the hold. Calling it twice does nothing the second time. Needs a transaction. */
 export async function settle(tx: Db, id: string, cost: number) {
   const [put] = await tx.delete(holds).where(eq(holds.id, id)).returning();
   if (!put) return;
+  // It came back after all, and its real cost gets a row of its own.
+  if (put.spent) await tx.insert(usage).values(never(put, -put.amount));
   const started = new Map(put.lines.map((line) => [line.key, line.startedAt]));
   // Locked first and in order: updating straight away takes the locks in any order.
   const rows = await lock(tx, [...started.keys()]);

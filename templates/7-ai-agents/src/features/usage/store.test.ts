@@ -4,8 +4,8 @@ import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { user } from "../account/tables.server.ts";
 import { costOf, DOLLAR, longestFor, mostOf } from "./cost.ts";
-import { hold, holdInLine, left, settle, type Limit } from "./store.server.ts";
-import { holds, windows } from "./tables.server.ts";
+import { hold, holdInLine, left, record, settle, type Limit } from "./store.server.ts";
+import { holds, usage, windows, type Noted } from "./tables.server.ts";
 
 let db: Db;
 beforeAll(async () => {
@@ -13,6 +13,8 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await db.delete(user);
+  await db.delete(usage);
+  await db.delete(holds);
   await db.insert(user).values({ id: "ada", name: "Ada", email: "ada@example.com" });
 });
 
@@ -24,8 +26,8 @@ const state = async (key: string) => {
   return row && [row.used, row.held];
 };
 const pay = (id: string, cost: number) => db.transaction((tx) => settle(tx, id, cost));
-const taken = async (amount: number, limits: Limit[] = both) => {
-  const got = await hold(db, "ada", limits, amount);
+const taken = async (amount: number, limits: Limit[] = both, call?: Noted) => {
+  const got = await hold(db, "ada", limits, amount, { ...(call && { call }) });
   if (!got.ok) throw new Error("full");
   return got.id;
 };
@@ -47,7 +49,7 @@ test("the real cost takes the place of what was put aside, once", async () => {
 test("a full limit stops the call and names the time, and nothing is put aside anywhere", async () => {
   await pay(await taken(90), 90);
   const no = await hold(db, "ada", both, 20);
-  expect(no).toEqual({ ok: false, soon: false, until: expect.any(Date) as Date });
+  expect(no).toEqual({ ok: false, soon: false, until: expect.any(Date) as Date, full: day.key });
   expect(await state(week.key)).toEqual([90, 0]);
 });
 
@@ -90,18 +92,24 @@ test("a call that comes back after its window ended does not touch the new one",
 });
 
 test("a call that never comes back counts as spent, and is corrected when it does", async () => {
-  const id = await taken(60);
+  const call = { model: "m", about: crypto.randomUUID(), labels: { agent: "helper" } };
+  const id = await taken(60, both, call);
   await db.update(holds).set({ until: sql`now() - interval '1 second'` });
   expect((await hold(db, "ada", both, 50)).ok).toBe(false);
   expect(await state(day.key)).toEqual([60, 0]);
+  // The books say so too, and what for.
+  const books = () => db.select().from(usage).orderBy(usage.createdAt);
+  expect(await books()).toMatchObject([{ ...call, userId: "ada", cost: 60, failed: true }]);
   await pay(id, 20);
   expect(await state(day.key)).toEqual([20, 0]);
+  // Whoever settles writes the real cost into a row of its own: see bill.server.ts.
+  expect((await books()).map((row) => row.cost)).toEqual([60, -60]);
 });
 
 test("a limit without hours never starts again", async () => {
   const answer = { key: "answer:1", most: 30 };
   await pay(await taken(30, [answer]), 30);
-  expect(await hold(db, "ada", [answer], 1)).toEqual({ ok: false, soon: false, until: null });
+  expect(await hold(db, "ada", [answer], 1)).toEqual({ ok: false, soon: false, until: null, full: answer.key });
 });
 
 test("prices become exact whole numbers", () => {
@@ -137,4 +145,12 @@ test("deleting an account in the middle of a call doesn't block what everybody s
   await db.insert(user).values({ id: "bo", name: "Bo", email: "bo@example.com" });
   expect(await hold(db, "bo", [site], 10)).toMatchObject({ ok: true });
   expect(await state(site.key)).toEqual([50, 10]);
+  expect(await db.select().from(usage)).toMatchObject([{ userId: null, cost: 30 }]);
+});
+
+test("what somebody spent stays in the books when they are gone", async () => {
+  const row = { model: "m", fresh: 1, cached: 0, written: 0, output: 2, cost: 7, reported: false };
+  await record(db, { ...row, userId: "ada", labels: { agent: "helper", caller: "shop" } });
+  await db.delete(user);
+  expect(await db.select().from(usage)).toMatchObject([{ ...row, userId: null, labels: { caller: "shop" } }]);
 });

@@ -27,6 +27,11 @@ export interface Task {
   questions: Question[];
   /** Only once it rests: what the agent said last. */
   result?: string;
+  /** What stopped it, when it ended otherwise than with an answer: "provider 429", "silent", "steps", "length",
+   * "crashes", "too long", or the key of the budget that is empty, such as "task:…" or "day:everybody". */
+  why?: string;
+  /** Of the task and its helpers, when you ask for one task. The first three are the input. */
+  tokens?: { fresh: number; cached: number; written: number; output: number };
   dollars: { spent: number; most: number };
   createdAt: string;
   updatedAt: string;

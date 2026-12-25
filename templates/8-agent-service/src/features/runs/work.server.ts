@@ -11,9 +11,10 @@ import { readSent, renew, shown } from "../chat/sent.server.ts";
 import { readEntries } from "../chat/store.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import type { Tool } from "../chat/tool.server.ts";
-import { rest, waitBefore } from "../chat/trouble.ts";
+import { rest, waitBefore, whyOf } from "../chat/trouble.ts";
 import { resultPart, toTurns } from "../chat/view.ts";
 import type { Limit } from "../usage/store.server.ts";
+import type { Labels } from "../usage/tables.server.ts";
 import { operate } from "./operate.server.ts";
 import {
   callsOf,
@@ -53,6 +54,8 @@ export interface Setup {
   model: Model;
   tools?: Record<string, Tool>;
   limits: Limit[];
+  /** What the books say about its calls. */
+  labels?: Labels;
   steps?: number;
   /** What the model should know before it starts. */
   begin?: (tx: Db, run: Run) => Promise<Given[]>;
@@ -157,7 +160,7 @@ async function steps(
   going: Going,
 ): Promise<End> {
   const [thread] = await db.select().from(threads).where(eq(threads.id, run.threadId));
-  const { model, tools = {}, limits, begin, steps: most = STEPS } = await setup(run, thread!.model);
+  const { model, tools = {}, limits, labels, begin, steps: most = STEPS } = await setup(run, thread!.model);
   const { tell, save, signal, late } = going;
   if (!run.steps || thread!.model !== model.id) {
     const now = await shown(tools);
@@ -169,10 +172,10 @@ async function steps(
       tell(resultPart(given));
     }
   /** Ends the run. Undefined when the person has written something more in the meantime: then it goes on. */
-  const end = async (status: Status, when?: Date | null): Promise<End | undefined> => {
+  const end = async (status: Status, why?: string, when?: Date | null): Promise<End | undefined> => {
     await save();
     const until = when?.toISOString();
-    const said = await finish(db, run, status, until);
+    const said = await finish(db, run, status, { until, why });
     for (const text of said) tell({ type: "said", text });
     return said.length ? undefined : { status, ...(until && { until }) };
   };
@@ -218,7 +221,7 @@ async function steps(
     // The answer is there. A server that stopped right here had only the end left to write.
     const answered = request.messages.at(-1)!.role === "assistant";
     if (answered || step > most) {
-      const over = await end(answered ? "done" : "interrupted");
+      const over = await (answered ? end("done") : end("interrupted", "steps"));
       if (over) return over;
       step = Math.min(step, most);
       continue;
@@ -226,32 +229,33 @@ async function steps(
 
     if (tight || isFull(sent, model)) {
       tell({ type: "thinking" });
-      const { threadId, userId } = run;
-      const notes = await writeNotes(db, sent, { threadId, userId, about: run.id, model, limits, signal, tight });
+      const paid = { threadId: run.threadId, userId: run.userId, about: run.id, labels, model, limits, signal, tight };
+      const notes = await writeNotes(db, sent, paid);
       if (notes?.ok) {
-        await mine(db, run, (tx) => startFromNotes(tx, threadId, notes.cut));
+        await mine(db, run, (tx) => startFromNotes(tx, run.threadId, notes.cut));
         tight = false;
         continue;
       }
       if (signal.aborted) continue;
       // Too long, and there is nothing left to shorten.
-      if (!notes && tight) return (await end("refused"))!;
+      if (!notes && tight) return (await end("refused", "too long"))!;
       if (notes && "shorter" in notes && notes.shorter) {
-        if (tight) return (await end("refused"))!;
+        if (tight) return (await end("refused", "too long"))!;
         tight = true;
         continue;
       }
-      if (notes) return (await end(notes.why, "until" in notes ? notes.until : undefined))!;
+      if (notes) return (await end(notes.why, "notes", "until" in notes ? notes.until : undefined))!;
     }
     const goOn = () => !signal.aborted && !late();
-    const ask = { userId: run.userId, limits, model, size, seconds: 600, goOn };
+    const { userId } = run;
+    const ask = { userId, about: run.id, labels, limits, model, size, seconds: 600, goOn };
     let held = await holdFor(db, ask);
     // The money is gone. Whoever paid for the work so far should get what came out of it, so there is a last short answer.
     const poor = !held.ok && !held.soon && step > 1;
-    const until = held.ok ? undefined : held.until;
+    const [until, full] = held.ok ? [] : [held.until, held.full];
     if (poor) held = await holdFor(db, { ...ask, last: true });
     if (!held.ok && held.soon && !goOn()) continue;
-    if (!held.ok) return (await end("limit", until ?? held.until))!;
+    if (!held.ok) return (await end("limit", full, until ?? held.until))!;
     const call = await callModel(held.model, run.threadId, request, {
       last: poor || step >= most,
       tell,
@@ -278,16 +282,17 @@ async function steps(
               : call.cut
                 ? "interrupted"
                 : undefined;
+    const why = trouble ? whyOf(call.error) : call.cut ? "length" : full;
     if (over) await save();
     // The answer, its cost and the end of the hold are one change: never one without the others. What was paid for is
     // counted even when another server has the run by now, and the answer comes too late to be written down.
     const written = await db.transaction(async (tx) => {
-      await bill(tx, held.id, call, { userId: run.userId, about: run.id, model, size });
+      await bill(tx, held.id, call, { userId, about: run.id, labels, model, size });
       if (!(await isMine(tx, run))) return false;
       if (keep) await stepped(tx, run, call.messages);
       else if (trouble) await stumbled(tx, run, tries + 1);
       // Half an answer looks like a whole one, so a server that takes over must never see it without its end.
-      if (over) await finish(tx, run, over, over === "limit" ? until?.toISOString() : undefined);
+      if (over) await finish(tx, run, over, { until: over === "limit" ? until?.toISOString() : undefined, why });
       return true;
     });
     if (!written) throw new Lost();

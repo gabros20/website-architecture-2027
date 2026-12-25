@@ -43,11 +43,21 @@ export async function operate(work: Work, calls: ToolCallPart[]) {
     if (op.status === "asked") tell(askPart(op));
     else if (op.status !== "ready") tell(resultPart(op));
 
-  // What only reads runs side by side. What changes something runs in turn, in the order the model wanted.
-  const ready = all.filter((op) => op.status === "ready");
-  const reads = (op: Operation) => tools[op.tool]?.risk === "read";
-  await Promise.all(ready.filter(reads).map((op) => perform(work, op)));
-  for (const op of ready.filter((o) => !reads(o))) await perform(work, op);
+  // In the order the model wanted, because a check may rest on the change before it. Reads change nothing, so those next
+  // to each other run side by side, and nobody waits for one. What comes after a question about a change, or after a
+  // long command, stays "ready" and has its turn when that is over.
+  let side: Promise<unknown>[] = [];
+  for (const op of all) {
+    const isReady = op.status === "ready";
+    if (tools[op.tool]?.risk === "read") {
+      if (isReady) side.push(perform(work, op));
+      continue;
+    }
+    await Promise.all(side);
+    side = [];
+    if (op.status === "asked" || (isReady && !(await perform(work, op)))) break;
+  }
+  await Promise.all(side);
 
   await work.save();
   return writeResults(db, run, calls, work.left);
@@ -107,14 +117,14 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
     return calls.map((call) => rows.find((op) => isFor(op, call))!);
   });
 
-/** Runs one call: first "it is running", then the tool, then what came out. */
-async function perform({ db, run, tools, tell, signal }: Work, op: Operation) {
+/** Runs one call: first "it is running", then the tool, then what came out. False when the next one has to wait. */
+async function perform({ db, run, tools, tell, signal }: Work, op: Operation): Promise<boolean> {
   // Somebody pressed stop while the one before was at work.
   signal.throwIfAborted();
   // A yes that had to wait for the other questions is no yes for ever.
   if (op.decidedAt && op.expiresAt < new Date()) {
     tell(resultPart(await mark(db, run, op.callId, { status: "refused", result: LATE })));
-    return;
+    return true;
   }
   await mark(db, run, op.callId, { status: "running", lease: run.lease, startedAt: new Date() });
   const asker = { db, userId: run.userId, threadId: run.threadId, key: `${run.id}:${op.callId}`, signal };
@@ -122,8 +132,9 @@ async function perform({ db, run, tools, tell, signal }: Work, op: Operation) {
   if (later) {
     await mark(db, run, op.callId, { status: "away" });
     await later.begin();
-    return;
+    return !later.inTurn;
   }
   const done = await mark(db, run, op.callId, { status: ok ? "done" : "failed", result: text, endedAt: new Date() });
   tell(resultPart(done));
+  return true;
 }

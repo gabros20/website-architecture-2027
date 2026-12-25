@@ -35,6 +35,10 @@ const Env = z.object({
   /** Where agents run code: "vercel", or the address of your own runner with its key. See deploy/SANDBOX.md. */
   SANDBOX: z.optional(z.union([z.literal("vercel"), z.url()])),
   SANDBOX_KEY: z.optional(z.string().check(z.minLength(32))),
+  /** A service for traces, such as Langfuse or your own collector. It gets numbers and ids, never what anybody said. */
+  OTEL_EXPORTER_OTLP_ENDPOINT: z.optional(z.url()),
+  OTEL_EXPORTER_OTLP_HEADERS: z.optional(z.string()),
+  OTEL_SERVICE_NAME: z.optional(z.string()),
   /** Hosts in your own network that tools may open. */
   INSIDE_HOSTS: z.optional(z.string()),
   DATABASE_CONNECTIONS: z.optional(whole),

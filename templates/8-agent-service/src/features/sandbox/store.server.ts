@@ -66,7 +66,7 @@ export async function runFor(
     if (result) return result.told;
     await sleep(wait);
   }
-  return new Later(() => Promise.resolve());
+  return new Later(() => Promise.resolve(), true);
 }
 
 /** The result, when the command has ended. The row is locked, so two servers never make two results. */

@@ -4,19 +4,19 @@ import { user } from "../account/tables.server.ts";
 
 /** Money in billionths of a dollar. Whole numbers, so sums are exact. */
 const money = (name?: string) => (name ? bigint(name, { mode: "number" }) : bigint({ mode: "number" })).notNull();
-const owner = text("user_id")
-  .notNull()
-  .references(() => user.id, { onDelete: "cascade" });
-
 /** What a call was for, next to answering. */
 export type Task = "notes" | "review" | "picture";
 
-/** One row for each call of a model. Nothing here is ever changed: a correction is a new row. */
+/** What the books can be sorted by when the task and the person are gone, such as the agent and who sent the task. */
+export type Labels = Record<string, string>;
+
+/** One row for each call of a model. Nothing here is ever changed: a correction is a new row. It has no words of
+ * anybody, so it stays when a person is deleted: the money was spent all the same. */
 export const usage = pgTable(
   "usage",
   {
     id: uuid().primaryKey().defaultRandom(),
-    userId: owner,
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
     /** What it was for, such as the id of an answer. */
     about: uuid(),
     model: text().notNull(),
@@ -24,11 +24,14 @@ export const usage = pgTable(
     cached: integer().notNull(),
     written: integer().notNull(),
     output: integer().notNull(),
+    /** So much of the output was thinking. Empty when nobody says. */
+    reasoning: integer(),
     cost: money(),
     /** The provider said what it cost. Otherwise it comes from the price list. */
     reported: boolean().notNull(),
     /** Empty for a step of an answer. */
     task: text().$type<Task>(),
+    labels: json().$type<Labels>(),
     startedAt: timestamp("started_at", { withTimezone: true, precision: 3 }),
     /** Milliseconds until its first word. */
     first: integer(),
@@ -39,6 +42,9 @@ export const usage = pgTable(
   },
   (t) => [index().on(t.userId, t.createdAt), index().on(t.about)],
 );
+
+/** What is known about a call before it is made. */
+export type Noted = Pick<typeof usage.$inferInsert, "model" | "about" | "task" | "labels">;
 
 /** How much of a limit is gone: five hours, a week, one answer. The limit itself is in the code, so a new one counts at once. */
 export const windows = pgTable("usage_windows", {
@@ -61,6 +67,8 @@ export const holds = pgTable(
     /** Empty once the account is deleted. The row stays, or its money would block a shared limit until that starts again. */
     userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
     amount: money(),
+    /** For the row in the books when the call never comes back. */
+    call: json().$type<Noted>(),
     lines: json().$type<{ key: string; startedAt: string }[]>().notNull(),
     /** After this the call is lost, and we count it as spent: the provider probably did. */
     until: timestamp({ withTimezone: true, precision: 3 }).notNull(),

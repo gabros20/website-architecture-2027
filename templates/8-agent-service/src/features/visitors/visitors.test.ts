@@ -4,6 +4,7 @@ import { begin, db, parts, until } from "../../app.fake.ts";
 import { user } from "../account/tables.server.ts";
 import { callers } from "../callers/tables.server.ts";
 import { threads } from "../chat/tables.server.ts";
+import { usage } from "../usage/tables.server.ts";
 import { closeDoor, forgetVisitors, openFor } from "./visitors.server.ts";
 
 const site = { url: "https://site.example/start", agent: "plain", dollars: 2, secret: "a-secret-only-for-this-test" };
@@ -40,6 +41,7 @@ test("without a site its key opens nothing any more", async () => {
 });
 
 test("a visitor who said nothing for a month is forgotten, with everything they asked, and nobody else is", async () => {
+  await db.delete(usage);
   const door = await openFor(site, parts);
   const tasks = [];
   for (let i = 0; i < 3; i++) tasks.push(((await (await ask(door)).json()) as { id: string }).id);
@@ -56,4 +58,8 @@ test("a visitor who said nothing for a month is forgotten, with everything they 
     [tasks[2]!, own.id].toSorted(),
   );
   expect(await forgetVisitors(db)).toBe(0);
+  // What they cost stays, without them.
+  const books = await db.select().from(usage);
+  expect(books.filter((row) => row.labels?.caller === "visitors")).toHaveLength(3);
+  expect(books.filter((row) => row.userId === null)).toHaveLength(2);
 });

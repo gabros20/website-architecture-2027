@@ -98,6 +98,8 @@ export const runs = pgTable(
     createdAt: created,
     /** Empty while it works or waits. */
     endedAt: timestamp("ended_at", { withTimezone: true, precision: 3 }),
+    /** Why it ended otherwise than it should: see `whyOf` in work.server.ts. For whoever runs this, not for the person. */
+    why: text(),
     /** A service for traces has it, see runs/trace.server.ts. */
     traced: boolean().default(false).notNull(),
   },

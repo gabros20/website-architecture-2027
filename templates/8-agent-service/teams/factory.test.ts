@@ -181,8 +181,11 @@ test("the commit lands on a branch of its own, and nothing you have open changes
 test("the check runs before anybody works, and a project that can't be got ready costs nothing", async () => {
   const { build } = people([[file("sum.sh", "echo 4\n")]]);
   const said: string[] = [];
-  await build(open, { say: (line) => said.push(line) });
+  const opened = new Set<string>();
+  await build((name) => (opened.add(name), open(name)), { say: (line) => said.push(line) });
   expect(said[0]).toContain("Before any change the check fails already");
+  // Getting a project ready takes longest, so it happens once before the work and once for the change.
+  expect([...opened].filter((name) => name.startsWith("check-"))).toHaveLength(2);
   const broken = people([]);
   await expect(broken.build(open, {}, { ...project, setup: "exit 1" })).rejects.toThrow(
     /^The project as it is(?!.*It stays in the sandbox)/s,

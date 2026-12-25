@@ -64,6 +64,13 @@
       "when": 1798209354729,
       "tag": "0008_pace",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798229189339,
+      "tag": "0009_books",
+      "breakpoints": true
     }
   ]
 }

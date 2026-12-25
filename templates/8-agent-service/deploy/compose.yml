@@ -55,6 +55,9 @@ services:
       SEARCH_KEY: ${SEARCH_KEY:-}
       SEARCH_URL: ${SEARCH_URL:-}
       INSIDE_HOSTS: ${INSIDE_HOSTS:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-}
     volumes: ["notes:/app/.data"]
     read_only: true
     tmpfs: [/tmp]

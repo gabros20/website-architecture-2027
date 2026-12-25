@@ -14,6 +14,7 @@ export interface Tokens {
   cached: number;
   written: number;
   output: number;
+  reasoning?: number | undefined;
 }
 
 /** A dollar in the unit of the ledger: billionths. */

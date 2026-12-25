@@ -23,6 +23,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   seen = [];
   await db.delete(user);
+  await db.delete(usage);
   await db.insert(user).values({ id: "ada", name: "Ada", email: "ada@example.com" });
 });
 

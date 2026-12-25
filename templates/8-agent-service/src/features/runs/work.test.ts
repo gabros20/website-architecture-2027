@@ -12,10 +12,22 @@ import type { Model } from "../chat/model.ts";
 import { addPart, type Part } from "../chat/part.ts";
 import { ask, readEntries, readPieces, readTurns } from "../chat/store.server.ts";
 import { runs, threads } from "../chat/tables.server.ts";
-import { tool, type Tool } from "../chat/tool.server.ts";
+import { Later, tool, type Tool } from "../chat/tool.server.ts";
 import { askPart } from "../chat/view.ts";
 import type { Traits } from "./policy.ts";
-import { claim, decide, expire, fold, readOperations, say, savePiece, stop, toDo, UNKNOWN } from "./store.server.ts";
+import {
+  answerCall,
+  claim,
+  decide,
+  expire,
+  fold,
+  readOperations,
+  say,
+  savePiece,
+  stop,
+  toDo,
+  UNKNOWN,
+} from "./store.server.ts";
 import { operations, rules } from "./tables.server.ts";
 import { work } from "./work.server.ts";
 
@@ -78,6 +90,7 @@ async function go(id: string, m: Model, more: { tools?: Record<string, Tool>; li
   return { status, heard };
 }
 const statusOf = async (id: string) => (await db.select().from(runs).where(eq(runs.id, id)))[0]!.status;
+const whyOf = async (id: string) => (await db.select().from(runs).where(eq(runs.id, id)))[0]!.why;
 const lastOf = async (id: string) => (await readPieces(db, "ada", id, 0))!.rows.at(-1)?.parts.at(-1);
 const roles = async (threadId: string) => (await readEntries(db, threadId)).map((e) => e.message.role);
 const held = async () => (await db.select().from(windows)).map((w) => w.held);
@@ -224,7 +237,7 @@ test("a model that goes silent is left after a while, before its first word and 
 
 test("what the provider refuses is not sent again", async () => {
   const no = await quiet(() => talk(crypto.randomUUID(), "Hi", model({ status: 400, why: "Unknown field" })));
-  expect([no.status, seen.length]).toEqual(["refused", 1]);
+  expect([no.status, seen.length, await whyOf(no.run.id)]).toEqual(["refused", 1, "provider 400"]);
   seen = [];
   // Half a sentence, and a call that nobody will do: the next question must not trip over it.
   const thread = crypto.randomUUID();
@@ -391,6 +404,7 @@ test("when the money is gone, there is a last short answer about what came out s
   expect(status).toBe("limit");
   expect(seen.map((request) => request.toolChoice?.type)).toEqual(["auto", "none"]);
   expect((await contents(run.threadId)).at(-1)).toBe("So far: ink.");
+  expect(await whyOf(run.id)).toBe(limits[0]!.key);
 });
 
 test("somebody with many runs doesn't make the others wait for all of them", async () => {
@@ -432,8 +446,9 @@ test("the pieces of an old answer become one, and whoever listens later still ge
 }, 20_000);
 
 test("a full limit stops the answer before the model is asked", async () => {
-  const { status, heard } = await talk(crypto.randomUUID(), "Hi", model(), { limits: [{ ...limits[0]!, most: 10 }] });
-  expect(status).toBe("limit");
+  const few = { limits: [{ ...limits[0]!, most: 10 }] };
+  const { run, status, heard } = await talk(crypto.randomUUID(), "Hi", model(), few);
+  expect([status, await whyOf(run.id)]).toEqual(["limit", limits[0]!.key]);
   expect(heard.at(-1)).toEqual({ type: "end", status: "limit", until: expect.any(String) as string });
   expect(seen).toEqual([]);
 });
@@ -602,7 +617,7 @@ test("a run that kills every server is given up", async () => {
     await dies(run.id);
   }
   expect(await claim(db, run.id)).toBeUndefined();
-  expect(await statusOf(run.id)).toBe("interrupted");
+  expect([await statusOf(run.id), await whyOf(run.id)]).toEqual(["interrupted", "crashes"]);
 });
 
 test("when the time of a host is up, the next one goes on after the last step", async () => {
@@ -696,6 +711,69 @@ test("two calls at once: what was done stays done when the person writes somethi
   expect(sent).toContain("Found ink");
   expect(sent).toContain("This did not happen");
   await expect(decide(db, "ada", { run: run.id, call: op!.callId, yes: true })).rejects.toThrow("decided");
+});
+
+test("one answer with several calls keeps their order: nothing starts before what the model wanted first", async () => {
+  const log: string[] = [];
+  const step = (name: string, traits: Traits, run = () => Promise.resolve<unknown>(name)) =>
+    tool({
+      about: name,
+      gives: [],
+      input: z.object({}),
+      ...traits,
+      run: async () => {
+        log.push(name);
+        await Bun.sleep(5);
+        log.push(`${name} over`);
+        return run();
+      },
+    });
+  const tools: Record<string, Tool> = {
+    look: step("look", { risk: "read" }),
+    also: step("also", { risk: "read" }),
+    change: step("change", { risk: "safe_write" }),
+    send: step("send", { risk: "confirm" }),
+    // A long command: its result comes when it is over, and until then nobody may count on it.
+    build: step("build", { risk: "safe_write" }, () => Promise.resolve(new Later(() => Promise.resolve(), true))),
+    helper: step("helper", { risk: "safe_write" }, () => Promise.resolve(new Later(() => Promise.resolve()))),
+  };
+  const inTurn = async (...names: string[]) => {
+    log.length = 0;
+    seen = [];
+    const m = model({ use: names.map((name) => calls(name, {}).use![0]!) }, { say: "Done." });
+    const { run, status } = await talk(crypto.randomUUID(), "Go", m, { tools });
+    const all = async (id = run.id) => (await readOperations(db, [id])).map((op) => op.status);
+    const comes = async (name: string) => {
+      const op = (await readOperations(db, [run.id])).find((one) => one.tool === name && one.status === "away")!;
+      const result = { text: "over", seen: { strangers: false, private: false } };
+      await db.transaction((tx) => answerCall(tx, run.id, `${run.id}:${op.callId}`, result));
+      return (await go(run.id, m, { tools })).status;
+    };
+    return { run, m, status, all, comes };
+  };
+
+  // Reads go side by side, but never past a change.
+  expect((await inTurn("look", "also", "change", "look")).status).toBe("done");
+  expect(log.slice(0, 2)).toEqual(["look", "also"]);
+  expect(log.slice(4)).toEqual(["change", "change over", "look", "look over"]);
+
+  // The check waits until the installation is through.
+  const long = await inTurn("build", "change", "look");
+  expect([long.status, log, await long.all()]).toEqual(["away", ["build", "build over"], ["away", "ready", "ready"]]);
+  expect(await long.comes("build")).toBe("done");
+  expect(log.slice(2)).toEqual(["change", "change over", "look", "look over"]);
+
+  // Helpers don't need each other.
+  const helpers = await inTurn("helper", "helper", "change");
+  expect([helpers.status, await helpers.all()]).toEqual(["away", ["away", "away", "done"]]);
+
+  // Whatever comes after a question to a person may rest on its answer.
+  const asked = await inTurn("look", "send", "change");
+  expect([asked.status, log]).toEqual(["waiting", ["look", "look over"]]);
+  const [, send] = await readOperations(db, [asked.run.id]);
+  await decide(db, "ada", { run: asked.run.id, call: send!.callId, yes: true });
+  expect((await go(asked.run.id, asked.m, { tools })).status).toBe("done");
+  expect(log.slice(2)).toEqual(["send", "send over", "change", "change over"]);
 });
 
 test("stop ends a run that waits, and nothing of it happens later", async () => {

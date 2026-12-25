@@ -4,6 +4,7 @@ import { openPglite } from "../../server/pglite.server.ts";
 import { user } from "../account/tables.server.ts";
 import { DOLLAR } from "./cost.ts";
 import { byDay, record } from "./store.server.ts";
+import { usage } from "./tables.server.ts";
 import { sendTrace, type Traced } from "./trace.server.ts";
 
 interface Span {
@@ -42,13 +43,19 @@ afterAll(async () => {
 beforeEach(async () => {
   [got, answer] = [[], 200];
   await db.delete(user);
+  await db.delete(usage);
   await db.insert(user).values({ id: "ada", name: "Ada Secret", email: "secret@example.com" });
 });
 
 const at = (second: number) => new Date(Date.UTC(2026, 11, 24, 8, 0, second));
 const id = "0f6cbb6e-1111-4222-8333-444455556666";
 const run = { id, threadId: crypto.randomUUID(), userId: "ada", status: "done", createdAt: at(0), endedAt: at(9) };
-const traced = (more: Partial<Traced> = {}): Traced => ({ run, tools: [], ...more });
+const traced = (more: Partial<Traced> = {}): Traced => ({
+  run,
+  tools: [],
+  isTool: (name) => name === "search_files",
+  ...more,
+});
 const tokens = { fresh: 100, cached: 900, written: 50, output: 7 };
 const call = { userId: "ada", about: id, model: "openrouter:google/gemini", ...tokens, reported: true };
 
@@ -94,11 +101,17 @@ test("an answer arrives with its calls below it, in the names of OpenTelemetry",
 test("a helper stands below the call that sent it", async () => {
   const above = { run: "aaaaaaaa-1111-4222-8333-444455556666", call: "aaaaaaaa-1111-4222-8333-444455556666:c7" };
   const tools = [{ id: "c7", name: "ask_team", startedAt: at(3), endedAt: at(5), failed: false }];
-  await sendTrace(db, { run: { ...run, id: above.run }, tools });
+  await sendTrace(db, { ...traced({ tools, isTool: () => true }), run: { ...run, id: above.run } });
   const sender = spans()[1]!;
   got = [];
-  await sendTrace(db, traced({ above }));
+  await sendTrace(db, traced({ above, agent: "helper" }));
   expect(spans()[0]).toMatchObject({ traceId: sender.traceId, parentSpanId: sender.spanId });
+  expect(facts(spans()[0]!)["gen_ai.agent.name"]).toBe("helper");
+  // The helper of a helper is in the same trace as the first of them.
+  got = [];
+  const top = crypto.randomUUID();
+  await sendTrace(db, traced({ above, top }));
+  expect(spans()[0]).toMatchObject({ traceId: top.replaceAll("-", ""), parentSpanId: sender.spanId });
 });
 
 test("a name that a model made up stays here, and so does everything about the person", async () => {

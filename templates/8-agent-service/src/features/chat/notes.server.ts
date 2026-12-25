@@ -5,6 +5,7 @@ import type { Db } from "../../server/db.server.ts";
 import { storable } from "../../lib/storable.ts";
 import { tokensIn } from "../usage/cost.ts";
 import type { Limit } from "../usage/store.server.ts";
+import type { Labels } from "../usage/tables.server.ts";
 import { missing } from "./exact.ts";
 import type { Model } from "./model.ts";
 import { askOnce } from "./once.server.ts";
@@ -25,6 +26,7 @@ interface Work {
   userId: string;
   /** The run that pays for it. */
   about: string;
+  labels?: Labels | undefined;
   model: Model;
   limits: Limit[];
   signal?: AbortSignal;
@@ -74,7 +76,7 @@ function cutOf({ entries: list, thread }: Sent, most: number) {
  * there is nothing to shorten.
  */
 export async function writeNotes(db: Db, sent: Sent, work: Work) {
-  const { threadId, userId, about, model, limits, signal, tight } = work;
+  const { threadId, userId, about, labels, model, limits, signal, tight } = work;
   // The window is smaller than we thought, so only the question stays.
   const cut = cutOf(sent, tight ? 0 : tenth(model));
   if (cut <= (sent.thread.notes ?? 0)) return undefined;
@@ -94,6 +96,7 @@ export async function writeNotes(db: Db, sent: Sent, work: Work) {
     name: threadId,
     size: (tight ? tokensIn(JSON.stringify(given)) : sent.size) + tokensIn(question),
     about,
+    labels,
     task: "notes",
     limits,
     signal,

@@ -56,6 +56,9 @@ export class Unfinished extends Error {
   }
 }
 
+/** The project can't even be got ready, so nobody can say anything about the change. */
+class NotReady extends NotYet {}
+
 const Verdict = z.object({ ok: z.boolean(), remarks: z.string() });
 /** What fits into one task, with some room for our own words. */
 const MOST = 95_000;
@@ -97,7 +100,10 @@ export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient,
         if (first.ok) continue;
         // A test that sometimes fails would send the builder after a mistake that isn't there.
         const { ok, out } = await run(box, line, how);
-        if (!ok) throw new NotYet(`\`${line}\` failed in a fresh sandbox:\n${shortened(out, 8_000, 6_000)}`);
+        if (!ok) {
+          const why = `\`${line}\` failed in a fresh sandbox:\n${shortened(out, 8_000, 6_000)}`;
+          throw line === setup ? new NotReady(why) : new NotYet(why);
+        }
         isShaky = true;
       }
       return { diff, isShaky };
@@ -133,11 +139,8 @@ export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient,
 
   /** Before anybody works on it. A project that can't even be got ready is nothing that a builder could mend. */
   async function tryFirst(project: Project, id: string) {
-    if (project.setup)
-      await check({ ...project, check: "" }, [], `${id}-setup`).catch((error: unknown) => {
-        throw error instanceof NotYet ? new Error(`The project as it is: ${error.message}`) : error;
-      });
     await check(project, [], `${id}-first`).catch((error: unknown) => {
+      if (error instanceof NotReady) throw new Error(`The project as it is: ${error.message}`);
       if (!(error instanceof NotYet)) throw error;
       say(`Before any change the check fails already. That is fine when the task is to mend it.\n${error.message}`);
     });

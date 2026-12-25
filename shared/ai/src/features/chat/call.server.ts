@@ -1,5 +1,6 @@
 import { isStepCount, streamText, wrapLanguageModel, type ModelMessage } from "ai";
 import { ownIds } from "./ids.ts";
+import type { Tokens } from "../usage/cost.ts";
 import type { Model } from "./model.ts";
 import { aboutOf, type Part } from "./part.ts";
 import { Empty, Silent, troubleOf, type Trouble } from "./trouble.ts";
@@ -32,7 +33,7 @@ export interface Called {
   trouble?: Trouble | undefined;
   failed: boolean;
   /** Empty when it broke off: then nobody says how many there were. */
-  tokens?: { fresh: number; cached: number; written: number; output: number };
+  tokens?: Tokens;
   /** What the provider says that it cost. */
   cost?: number | undefined;
   startedAt: Date;
@@ -122,7 +123,9 @@ export async function callModel(
   ]);
   const { inputTokens = 0, inputTokenDetails: input, outputTokens = 0 } = usage;
   const [cached, written] = [input.cacheReadTokens ?? 0, input.cacheWriteTokens ?? 0];
-  const tokens = { fresh: Math.max(0, inputTokens - cached - written), cached, written, output: outputTokens };
+  const fresh = Math.max(0, inputTokens - cached - written);
+  const reasoning = usage.outputTokenDetails.reasoningTokens;
+  const tokens = { fresh, cached, written, output: outputTokens, reasoning };
   const cost = reported(metadata);
   // It reached the longest answer that it may give. When that was in a call of a tool, the model hears that the call was
   // no good and can go on. Otherwise this is only half an answer, and nobody should take it for a whole one.

@@ -10,6 +10,7 @@ import { moneyOf } from "../tasks/store.server.ts";
 import { comeBack } from "../team/store.server.ts";
 import { limitsOfTask } from "../usage/limits.ts";
 import { expire, fold, toDo, type Run } from "./store.server.ts";
+import { sendTraces } from "./trace.server.ts";
 import { work } from "./work.server.ts";
 
 const always: Record<string, Tool> = { look_back: tool({ risk: "read", ...lookBack }) };
@@ -32,8 +33,9 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
         const gone = task.tools.filter((t) => !Object.hasOwn(has, t));
         if (gone.length) console.error(`Task ${threadId}: ${task.agent} has no ${gone.join(", ")} here any more`);
         const tools = { ...Object.fromEntries(task.tools.flatMap((t) => (has[t] ? [[t, has[t]]] : []))), ...always };
-        after = { threadId, userId, about: id, model, limits };
-        return { model, tools, limits, steps: task.steps };
+        const labels = { agent: task.agent, caller: caller.name, ...(task.group && { group: task.group }) };
+        after = { threadId, userId, about: id, labels, model, limits };
+        return { model, tools, limits, labels, steps: task.steps };
       };
       const status = await work(db, id, setup, { leave: leave.signal });
       if (status === "done" && after && !leave.signal.aborted) await tidy(db, after);
@@ -72,6 +74,9 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
     // Long commands. A sandbox can be slow, and nothing else waits for it.
     void getDb()
       .then((db) => lookAll(db, plain))
+      .catch((error: unknown) => console.error(error));
+    void getDb()
+      .then((db) => sendTraces(db))
       .catch((error: unknown) => console.error(error));
   }, 5_000);
   const seldom = setInterval(() => {

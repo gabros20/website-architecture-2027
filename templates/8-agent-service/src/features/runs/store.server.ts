@@ -46,7 +46,10 @@ export async function claim(db: Db, id: string): Promise<Run | undefined> {
     if (run.lease > 1) await tx.delete(pieces).where(eq(pieces.runId, id));
     if (run.crashes <= CRASHES) return run;
     console.error(`Run ${id} ends: ${run.crashes} servers in a row didn't survive its next step`);
-    await tx.update(runs).set({ status: "interrupted", until: null, endedAt: new Date() }).where(eq(runs.id, id));
+    await tx
+      .update(runs)
+      .set({ status: "interrupted", why: "crashes", until: null, endedAt: new Date() })
+      .where(eq(runs.id, id));
     return undefined;
   });
 }
@@ -183,20 +186,26 @@ const correctEnd = (tx: Db, run: { id: string; lease: number }, status: Status) 
     .set({ parts: [{ type: "end", status }] })
     .where(and(eq(pieces.runId, run.id), eq(pieces.seq, lastSeq(run))));
 
+interface Ending {
+  /** When it can go on. */
+  until?: string | undefined;
+  why?: string | undefined;
+}
+
 /** Nobody works on the run any more: it is over, or waits. Who listens hears it as the last piece of this turn. */
-async function close(tx: Db, run: Run, status: Status, until?: string) {
+async function close(tx: Db, run: Run, status: Status, { until, why }: Ending = {}) {
   const end: Part = { type: "end", status, ...(until && { until }) };
   await tx.insert(pieces).values({ runId: run.id, seq: lastSeq(run), parts: [end] });
   const endedAt = status === "waiting" || status === "away" ? null : new Date();
-  await tx.update(runs).set({ status, until: null, endedAt }).where(eq(runs.id, run.id));
+  await tx.update(runs).set({ status, why, until: null, endedAt }).where(eq(runs.id, run.id));
 }
 
 /** Ends a run. Not when the person has just written something more: then it says what, and the run goes on. */
-export const finish = (db: Db, run: Run, status: Status, until?: string) =>
+export const finish = (db: Db, run: Run, status: Status, ending: Ending = {}) =>
   mine(db, run, async (tx) => {
     const said = status === "done" ? await takeWords(tx, run) : [];
     if (status === "stopped") await refuseOpen(tx, run.id);
-    if (!said.length) await close(tx, run, status, until);
+    if (!said.length) await close(tx, run, status, ending);
     return said;
   });
 

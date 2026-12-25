@@ -7,6 +7,7 @@ import { namesOf } from "../files/store.server.ts";
 import { fileTools } from "../files/tools.server.ts";
 import { limitsOf } from "../usage/limits.ts";
 import { sendTrace, type Traced } from "../usage/trace.server.ts";
+import { en } from "../../words/en.ts";
 import { answer, type Work } from "./answer.server.ts";
 import { instructions } from "./instructions.ts";
 import { lookBack, tidy } from "./notes.server.ts";
@@ -71,7 +72,11 @@ async function finish(work: Work & { run: { createdAt: Date } }) {
     const status = await answer({ ...work, onTool: (done) => tools.push(done) });
     const endedAt = new Date();
     if (status === "done") await tidy(db, { ...run, about: run.id, model, limits });
-    await sendTrace(db, { run: { ...run, status, endedAt }, tools });
+    await sendTrace(db, {
+      run: { ...run, status, endedAt },
+      tools,
+      isTool: (name) => Object.hasOwn(en.chat.tools, name),
+    });
   } catch (error) {
     console.error(error);
   }

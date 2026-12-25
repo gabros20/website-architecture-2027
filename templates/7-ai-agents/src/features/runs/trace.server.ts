@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gt, inArray, isNull, lt, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
+import { en } from "../../words/en.ts";
 import { aboutOf } from "../chat/part.ts";
 import { runs, threads } from "../chat/tables.server.ts";
 import { plans, tasks } from "../team/tables.server.ts";
@@ -128,6 +129,7 @@ export async function sendTraces(db: Db, now = new Date()) {
     const used = await readOperations(db, [run.id]);
     const there = await sendTrace(db, {
       run: { ...run, endedAt: run.endedAt! },
+      isTool: (name) => Object.hasOwn(en.chat.tools, name),
       tools: used.flatMap(({ callId, tool, startedAt, endedAt, status }) =>
         startedAt
           ? [{ id: callId, name: tool, startedAt, endedAt: endedAt ?? run.endedAt!, failed: status !== "done" }]

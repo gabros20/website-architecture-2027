@@ -4,7 +4,7 @@ import { costOf, mostOf, tokensIn } from "../usage/cost.ts";
 import { limitsOf } from "../usage/limits.ts";
 import { pay } from "../usage/pay.server.ts";
 import type { Limit } from "../usage/store.server.ts";
-import type { Task } from "../usage/tables.server.ts";
+import type { Labels, Task } from "../usage/tables.server.ts";
 import { callModel } from "./call.server.ts";
 import type { Model } from "./model.ts";
 import { Empty, rest, waitBefore } from "./trouble.ts";
@@ -21,6 +21,7 @@ interface Once extends Pick<Parameters<typeof streamText>[0], "instructions" | "
   /** The run that pays for it. */
   about?: string;
   task?: Task;
+  labels?: Labels | undefined;
   limits?: Limit[];
   signal?: AbortSignal | undefined;
 }
@@ -30,8 +31,8 @@ const TRIES = 3;
 
 /** One question to a model outside of a conversation, paid like every other call. Half an answer counts as none. */
 export async function askOnce(db: Db, once: Once) {
-  const { userId, model, name, about, task, limits = limitsOf(userId), signal = AbortSignal.timeout(120_000) } = once;
-  const { instructions, tools, messages } = once;
+  const { userId, model, name, about, task, labels, limits = limitsOf(userId) } = once;
+  const { instructions, tools, messages, signal = AbortSignal.timeout(120_000) } = once;
   const { size = tokensIn(JSON.stringify([instructions, messages])) } = once;
   /** The provider found it too long, or the answer had no end. With a shorter request it can go right. */
   let shorter = false;
@@ -67,7 +68,7 @@ export async function askOnce(db: Db, once: Once) {
         failed: made.failed,
       };
     },
-    { ...(about && { about }), ...(task && { task }), limits },
+    { ...(about && { about }), ...(task && { task }), labels, limits },
   );
   if (!paid.ok) return { ...paid, shorter };
   return paid.got === undefined

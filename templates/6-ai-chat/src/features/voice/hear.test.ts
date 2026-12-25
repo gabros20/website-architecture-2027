@@ -17,6 +17,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await db.delete(user);
+  await db.delete(usage);
   await db.delete(windows);
   await db.insert(user).values({ id: "ada", name: "ada", email: "ada@example.com" });
 });

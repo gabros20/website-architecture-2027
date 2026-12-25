@@ -109,14 +109,17 @@ export async function comeBack(db: Db) {
     .where(and(inArray(runs.status, active), eq(operations.status, "away")))
     .as("waits");
   const back = await db
-    .select({ id: tasks.id, key: waits.key, run: waits.run, status: runs.status, seq: runs.seq })
+    .select({ id: tasks.id, key: waits.key, run: waits.run, status: runs.status, why: runs.why, seq: runs.seq })
     .from(waits)
     .innerJoin(tasks, eq(tasks.call, waits.key))
     .innerJoin(runs, and(eq(runs.threadId, tasks.id), isLast))
     .where(notInArray(runs.status, active));
-  for (const { id, key, run, status, seq } of back) {
+  for (const { id, key, run, status, why, seq } of back) {
     const words = shortened(lastWords(await readEntries(db, id, seq)));
-    const text = status === "done" ? words : `It ended early: ${status}. The last thing it said: ${words || "nothing"}`;
+    const text =
+      status === "done"
+        ? words
+        : `It ended early: ${why ? `${status}, ${why}` : status}. The last thing it said: ${words || "nothing"}`;
     await db.transaction(async (tx) => answerCall(tx, run, key, { text, seen: await seenBy(tx, id) }));
   }
 }

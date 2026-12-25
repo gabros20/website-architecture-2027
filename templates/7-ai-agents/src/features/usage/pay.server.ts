@@ -2,7 +2,7 @@ import type { Db } from "../../server/db.server.ts";
 import type { Tokens } from "./cost.ts";
 import { limitsOf } from "./limits.ts";
 import { holdInLine, record, settle, type Limit } from "./store.server.ts";
-import type { Task } from "./tables.server.ts";
+import type { Labels, Task } from "./tables.server.ts";
 
 interface Paid<T> {
   got: T;
@@ -21,6 +21,7 @@ interface More {
   /** What it was for, such as the number of a run. */
   about?: string;
   task?: Task;
+  labels?: Labels | undefined;
   limits?: Limit[];
 }
 
@@ -34,9 +35,10 @@ export async function pay<T>(
   model: string,
   most: number,
   call: () => Promise<Paid<T>>,
-  { about, task, limits = limitsOf(userId) }: More = {},
+  { about, task, labels, limits = limitsOf(userId) }: More = {},
 ) {
-  const held = await holdInLine(db, userId, limits, most);
+  const noted = { model, about, task, labels };
+  const held = await holdInLine(db, userId, limits, most, { call: noted });
   if (!held.ok) return { ok: false as const, why: "limit" as const, until: held.until };
   const startedAt = new Date();
   const paid = await call().catch((error: unknown) => console.error(error));
@@ -45,7 +47,7 @@ export async function pay<T>(
     const nothing = { fresh: 0, cached: 0, written: 0, output: 0, cost: 0, reported: false };
     await db.transaction(async (tx) => {
       await settle(tx, held.id, 0);
-      await record(tx, { userId, about, task, model, startedAt, failed: true, ...nothing });
+      await record(tx, { userId, ...noted, startedAt, failed: true, ...nothing });
     });
     return { ok: false as const, why: "modelDown" as const };
   }
@@ -53,7 +55,7 @@ export async function pay<T>(
   const spent = typeof tokens === "number" ? { fresh: tokens, cached: 0, written: 0, output: 0 } : tokens;
   await db.transaction(async (tx) => {
     await settle(tx, held.id, cost);
-    await record(tx, { userId, about, task, model, ...spent, cost, reported, startedAt, first, failed });
+    await record(tx, { userId, ...noted, ...spent, cost, reported, startedAt, first, failed });
   });
   return { ok: true as const, got };
 }

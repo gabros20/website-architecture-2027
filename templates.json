@@ -705,6 +705,7 @@
       "ai/src/features/usage/pay.server.ts": "src/features/usage/pay.server.ts",
       "ai/src/features/usage/store.server.ts": "src/features/usage/store.server.ts",
       "ai/src/features/usage/tables.server.ts": "src/features/usage/tables.server.ts",
+      "ai/src/features/usage/trace.server.ts": "src/features/usage/trace.server.ts",
       "ai/src/features/files/unread.server.ts": "src/features/files/unread.server.ts",
       "ai/src/lib/sse.ts": "src/lib/sse.ts",
       "ai/src/lib/storable.ts": "src/lib/storable.ts",

@@ -31,9 +31,13 @@ export interface Tool<Input extends z.ZodMiniType = z.ZodMiniType> extends Omit<
 }
 
 /** For a tool whose result comes from elsewhere, and much later. The answer leaves its server and goes on when somebody
- * calls `answerCall`. `begin` runs as soon as it is written down that the call is open. */
+ * calls `answerCall`. `begin` runs as soon as it is written down that the call is open. With `inTurn` the calls after it
+ * wait for its result, like those after a command. Without it they start at once, like helpers side by side. */
 export class Later {
-  constructor(readonly begin: () => Promise<unknown>) {}
+  constructor(
+    readonly begin: () => Promise<unknown>,
+    readonly inTurn = false,
+  ) {}
 }
 
 /** Only checks the types: const search = tool({ about, input: z.object({ query: z.string() }), run }) */

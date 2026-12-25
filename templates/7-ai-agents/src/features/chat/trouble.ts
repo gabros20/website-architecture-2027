@@ -27,6 +27,13 @@ export function troubleOf(error: unknown): Trouble {
   return isRetryable && !MONEY.test(said) ? "again" : "down";
 }
 
+/** The same for the books of whoever runs this, in a word: the number that the provider answered with, or what happened.
+ * Never its sentence, because that can have words of the person in it. */
+export function whyOf(error: unknown) {
+  if (APICallError.isInstance(error)) return error.statusCode ? `provider ${error.statusCode}` : "no connection";
+  return error instanceof Silent ? "silent" : error instanceof Empty ? "empty" : "broken";
+}
+
 /** The longest that a provider may let us wait. One that names more has no room for us today. */
 const LONGEST = 120;
 

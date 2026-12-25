@@ -84,6 +84,16 @@ test("a group has one budget, whoever starts its tasks and however many run at o
   await until(theirs.id, "done", { as: "bot" });
 });
 
+test("a task says how many tokens it took, and why it ended without an answer", async () => {
+  const { id } = await begin("Hello");
+  const done = await until(id, "done");
+  expect(done.tokens!.fresh + done.tokens!.cached + done.tokens!.written).toBeGreaterThan(0);
+  expect(done.tokens!.output).toBeGreaterThan(0);
+  expect(done.why).toBeUndefined();
+  const poor = await begin("Hello", { dollars: 0.000001 });
+  expect((await until(poor.id, "limit")).why).toBe(`task:${poor.id}`);
+});
+
 test("a server that dies leaves the task to the next one", async () => {
   const { id } = await begin("Slowly count to three");
   await Bun.sleep(150);

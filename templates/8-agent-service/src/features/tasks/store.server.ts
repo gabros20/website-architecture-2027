@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, gte, inArray, isNotNull, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
@@ -11,7 +11,7 @@ import { pieces, runs, threads } from "../chat/tables.server.ts";
 import { askPart, lastWords } from "../chat/view.ts";
 import { answerCall, decide, readOperations, say, stop as stopRun } from "../runs/store.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
-import { windows } from "../usage/tables.server.ts";
+import { usage, windows } from "../usage/tables.server.ts";
 import type { Event, Question, Task } from "./task.ts";
 import { helpersOf, stopHelpers } from "../team/store.server.ts";
 import { groups, isLast, messages, tasks } from "./tables.server.ts";
@@ -67,7 +67,7 @@ const rows = (db: Db, where: SQL | undefined) =>
       task: tasks,
       title: threads.title,
       updatedAt: threads.updatedAt,
-      run: { id: runs.id, seq: runs.seq, status: runs.status },
+      run: { id: runs.id, seq: runs.seq, status: runs.status, why: runs.why },
       used: windows.used,
     })
     .from(tasks)
@@ -87,6 +87,7 @@ const view = ({ task, title, updatedAt, run, used }: Row, questions: Question[] 
   title,
   state: run.status,
   questions,
+  ...(run.why && { why: run.why }),
   dollars: { spent: (used ?? 0) / DOLLAR, most: task.most / DOLLAR },
   createdAt: task.createdAt.toISOString(),
   updatedAt: updatedAt.toISOString(),
@@ -166,9 +167,24 @@ export async function readTask(db: Db, owner: string, id: string): Promise<Task>
   const row = await find(db, owner, id);
   const { run } = row;
   const { status } = run;
-  const task = view(row, status === "waiting" || status === "away" ? await questionsUnder(db, id) : []);
+  const task = {
+    ...view(row, status === "waiting" || status === "away" ? await questionsUnder(db, id) : []),
+    tokens: await tokensOf(db, id),
+  };
   if (status === "working" || status === "away") return task;
   return { ...task, result: lastWords(await readEntries(db, id, run.seq)) };
+}
+
+const sum = (column: AnyColumn) => sql<number>`coalesce(sum(${column}), 0)`.mapWith(Number);
+
+async function tokensOf(db: Db, id: string) {
+  const { fresh, cached, written, output } = usage;
+  const [row] = await db
+    .select({ fresh: sum(fresh), cached: sum(cached), written: sum(written), output: sum(output) })
+    .from(usage)
+    .innerJoin(runs, eq(runs.id, usage.about))
+    .where(inArray(runs.threadId, [id, ...(await helpersOf(db, id))]));
+  return row!;
 }
 
 /** More words for a task. While it works they join before the next step, afterwards they are a new turn. */
@@ -255,6 +271,8 @@ export async function moneyOf(db: Db, id: string) {
   return { task, above, caller, group: task.group === null ? null : { name: task.group, most: group! } };
 }
 
+/** Milliseconds between two looks at a task that has just said something. */
+const QUICK = 300;
 /** Room for all pieces of one answer. The number of an event goes on from one answer of a task to the next. */
 const ROOM = 10_000_000_000;
 const rests = (status: Status) => status !== "working" && status !== "away" && status !== "waiting";
@@ -272,6 +290,7 @@ export async function* follow(
 ): AsyncGenerator<Event> {
   let seen = after;
   let told: Status | undefined;
+  let wait = QUICK;
   while (!signal.aborted) {
     // The state first. The other way round, a last piece saved in between would be lost.
     const { run } = await find(db, owner, id);
@@ -298,7 +317,9 @@ export async function* follow(
       if (told !== run.status) yield { n: seen, turn: run.id, parts: [{ type: "end", status: run.status }] };
       return;
     }
-    await new Promise((done) => setTimeout(done, run.status === "working" ? 300 : 1_000));
+    // Every look costs the database two queries. Models think for long, so with nothing new it looks less and less often.
+    wait = all.length ? QUICK : Math.min(wait * 1.2, 1_000);
+    await new Promise((done) => setTimeout(done, run.status === "working" ? wait : 1_000));
   }
 }
 

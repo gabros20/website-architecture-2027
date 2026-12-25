@@ -108,7 +108,7 @@ async function steps(
     const { request, size } = sent;
 
     const goOn = () => !signal.aborted;
-    const held = await holdFor(db, { userId: run.userId, limits, model, size, goOn });
+    const held = await holdFor(db, { userId: run.userId, about: run.id, limits, model, size, goOn });
     if (!held.ok && signal.aborted) throw signal.reason;
     if (!held.ok) return { status: "limit", until: held.until?.toISOString() };
 
