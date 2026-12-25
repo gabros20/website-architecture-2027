@@ -73,7 +73,8 @@ beforeAll(async () => {
     const cookie = signedUp.headers.getSetCookie().map((c) => c.split(";")[0]);
     people[name] = { id: ((await signedUp.json()) as { user: { id: string } }).user.id, cookie: cookie.join("; ") };
   }
-});
+  // Makes two passwords, two accounts and a database. On a busy computer that takes longer than a test may.
+}, 60_000);
 beforeEach(() => {
   opened = [];
 });

@@ -41,7 +41,13 @@ async function until(code: string) {
   for (let i = 0; i < 100; i++, await Bun.sleep(50)) if (await js<boolean>(code).catch(() => false)) return;
   throw new Error(`Never: ${code}\n${await js<string>("document.body.innerText")}`);
 }
-const LINE = "getComputedStyle(document.querySelector('.progress')).opacity === '1'";
+/** Whether the line can be seen once it has faded in. The end is asked for, not waited for: on a busy computer this
+ * browser, which nobody looks at, draws no pictures and its fades stand still. */
+const LINE = `(() => {
+  const line = document.querySelector(".progress");
+  for (const fade of line.getAnimations()) fade.finish();
+  return getComputedStyle(line).opacity === "1" && line.checkVisibility();
+})()`;
 const NO_LINE = "document.querySelector('.progress').hidden";
 
 test("until the first answer, the page shows that it is on its way, and claims nothing", async () => {
