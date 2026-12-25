@@ -177,6 +177,27 @@ the total. Ask when one of them is missing.</code></pre>
       </div>
       <div class="stack"><h3>{{how.path}}</h3><ol class="steps">{{path}}</ol></div>
     </div>
+    <div class="stack" style="margin-top: var(--space-12)"><h3>{{how.made}}</h3><ul class="points">{{made}}</ul></div>
+  </section>
+
+  <section class="page part" id="factory">
+    <header><h2>{{factory.title}}</h2><p>{{factory.intro}}</p></header>
+    <div class="two">
+      <div class="stack">
+        <h3>{{factory.command}}</h3>
+        <pre tabindex="0"><code>bun run factory ~/work/shop \
+  "Show prices with two decimals" \
+  --setup "bun install" \
+  --check "bun run check"
+
+bun run together ~/work/shop tasks.txt \
+  --setup "bun install" \
+  --check "bun run check"</code></pre>
+        <p>{{factory.many}}</p>
+        <p class="small muted">{{factory.found}}</p>
+      </div>
+      <ol class="steps">{{factorySteps}}</ol>
+    </div>
   </section>
 
   <section class="page part" id="grow">

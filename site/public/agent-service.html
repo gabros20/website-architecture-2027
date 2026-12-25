@@ -455,13 +455,43 @@ the total. Ask when one of them is missing.</code></pre>
 <li>After every step it saves what happened, so any other server could take the next one.</li>
 <li>A tool that changes something outside waits until somebody says yes to exactly this call.</li></ol></div>
     </div>
+    <div class="stack" style="margin-top: var(--space-12)"><h3>What is it made of?</h3><ul class="points"><li><h3>Our own loop</h3><p>Ask the model, run its tools, go on. It's TypeScript that you can read and change. No agent framework sits underneath, no queue and no workflow engine.</p></li>
+<li><h3>Postgres</h3><p>It keeps every step, every task and every cent. That's also how servers share the work and how one takes over from another.</p></li>
+<li><h3>AI SDK 7</h3><p>It speaks to Anthropic, OpenAI, OpenRouter or a model on your own server, one call at a time. What happens next is not its decision.</p></li>
+<li><h3>A sandbox</h3><p>Code that an agent writes runs in Docker with gVisor on your server, or in Vercel Sandbox. Leave it out if your agents don't write code.</p></li></ul></div>
+  </section>
+
+  <section class="page part" id="factory">
+    <header><h2>How does the software factory work?</h2><p>It's a program of ordinary code that gives work to two agents. The program decides who does what and when it's good enough. The agents only build and read.</p></header>
+    <div class="two">
+      <div class="stack">
+        <h3>One task, or a list of them</h3>
+        <pre tabindex="0"><code>bun run factory ~/work/shop \
+  "Show prices with two decimals" \
+  --setup "bun install" \
+  --check "bun run check"
+
+bun run together ~/work/shop tasks.txt \
+  --setup "bun install" \
+  --check "bun run check"</code></pre>
+        <p>With a list, every task is built on its own, so no agent can step on another's work. The program then joins them one by one and runs your check after each. One that doesn't fit is built again on top of the rest.</p>
+        <p class="small muted">What we saw with Claude Sonnet 5.6: on ten small tasks one agent alone was right every time, for about 7 cents each, and the second one found nothing to improve. On four harder ones it missed one thing, which no test of the project noticed. That's why you can add checks that the agent never sees.</p>
+      </div>
+      <ol class="steps"><li>Your check runs on the untouched project first. If that fails, nothing has cost you anything yet.</li>
+<li>One agent builds in a sandbox that holds none of your keys.</li>
+<li>The program carries the changed files into a fresh sandbox and runs your check there. New tests also run on the old code, because a test that passes there proves nothing.</li>
+<li>A second agent reads the change with the whole project beside it, and doesn't get to hear what the first one says about it.</li>
+<li>If either of them says no, the first agent hears why and tries again, twice at most.</li>
+<li>What's left is a branch in your project, or a draft pull request. A person merges it.</li></ol>
+    </div>
   </section>
 
   <section class="page part" id="grow">
     <header><h2>How does it grow?</h2><p>You start with one command on your own machine. Everything after that is optional.</p></header>
     <ul class="points"><li><h3>On your machine</h3><p>It brings its own database and answers from a script, so you need no Docker, no account and no key to try it.</p></li>
 <li><h3>More servers</h3><p>Start the same image again. The copies find their work in Postgres, and there's no queue to look after.</p></li>
-<li><h3>More agents</h3><p>One agent can ask others. When you already know the steps, write a short program instead. Three come along, and one of them turns a sentence into a branch that your own tests have passed.</p></li>
+<li><h3>More agents</h3><p>One agent can ask others. When you already know the steps, write a short program instead. Four come along, and one of them turns a sentence into a branch that your own tests have passed.</p></li>
+<li><h3>In Telegram</h3><p>Put the token of a bot into the settings and write to your agents from your phone. When one of them needs a yes, you get two buttons.</p></li>
 <li><h3>On your website</h3><p>Name your site in one setting and add a button. Visitors ask, and an agent answers from your pages. An app with its own login uses the same door and says who is signed in.</p></li></ul>
   </section>
 
@@ -474,8 +504,9 @@ the total. Ask when one of them is missing.</code></pre>
 <li><p>A visitor of your website chooses neither the agent nor the money.</p><p class="small muted">Test: <span lang="en">the browser chooses neither the agent nor the money, and no way leads past the list</span></p></li>
 <li><p>Other websites can't use your agent.</p><p class="small muted">Test: <span lang="en">another site gets nothing, also with an old browser that doesn't say where it comes from</span></p></li>
 <li><p>Code from a model runs in a closed box with no secrets in it.</p><p class="small muted">Test: <span lang="en">the network is closed unless the model asks for it, and then the two of three rule holds</span></p></li>
+<li><p>A message from Telegram gets its answer, even if the server dies in between.</p><p class="small muted">Test: <span lang="en">people in a chat get their answers, whenever the server dies</span></p></li>
 <li><p>Start a team of agents again after a crash, and nothing is done a second time.</p><p class="small muted">Test: <span lang="en">a swarm is killed, its server too, and started again it has done everything once</span></p></li></ul>
-    <p class="notice" style="margin-top: var(--space-12)">What we haven't shown yet is how good the teams are with a real model, more than a hundred tasks in one process, and a run on Vercel, whose daemons are still in beta.</p>
+    <p class="notice" style="margin-top: var(--space-12)">What we haven't shown yet is the whole factory on hard tasks with a real model, Telegram itself instead of the stand-in from our tests, more than a hundred tasks in one process, and a run on Vercel, whose daemons are still in beta.</p>
   </section>
 
   <section class="page part" id="fits">

@@ -455,13 +455,43 @@ the total. Ask when one of them is missing.</code></pre>
 <li>Minden lépés után elmenti, mi történt, így a következőt bármelyik másik szerver is elvihetné.</li>
 <li>Ha egy eszköz odakint változtatna meg valamit, megvárja, hogy valaki pontosan erre a hívásra igent mondjon.</li></ol></div>
     </div>
+    <div class="stack" style="margin-top: var(--space-12)"><h3>Miből áll?</h3><ul class="points"><li><h3>Saját ciklus</h3><p>Megkérdezi a modellt, lefuttatja az eszközeit, és megy tovább. TypeScript, el tudod olvasni, és át is írhatod. Nincs alatta se agent-framework, se üzenetsor, se workflow-motor.</p></li>
+<li><h3>Postgres</h3><p>Itt van minden lépés, minden feladat és minden elköltött cent. Ezen osztoznak a szerverek, és innen tudja az egyik folytatni, amit a másik elkezdett.</p></li>
+<li><h3>AI SDK 7</h3><p>Ez beszél az Anthropickal, az OpenAI-jal, az OpenRouterrel vagy a saját szervereden futó modellel, mindig egyetlen hívás erejéig. Hogy utána mi jön, abba nincs beleszólása.</p></li>
+<li><h3>Sandbox</h3><p>Amit egy agent kódol, az a szervereden Dockerben, gVisor alatt fut, vagy a Vercel Sandboxban. Ha az agentjeid nem írnak kódot, ez kimaradhat.</p></li></ul></div>
+  </section>
+
+  <section class="page part" id="factory">
+    <header><h2>Hogyan dolgozik a szoftvergyár?</h2><p>Egy hétköznapi program ad munkát két agentnek. A program dönti el, ki mit csinál és mikor elég jó az eredmény. Az agentek csak építenek és olvasnak.</p></header>
+    <div class="two">
+      <div class="stack">
+        <h3>Egy feladat vagy egy egész lista</h3>
+        <pre tabindex="0"><code>bun run factory ~/work/shop \
+  "Show prices with two decimals" \
+  --setup "bun install" \
+  --check "bun run check"
+
+bun run together ~/work/shop tasks.txt \
+  --setup "bun install" \
+  --check "bun run check"</code></pre>
+        <p>Ha listát adsz neki, minden feladat külön készül, úgyhogy az agentek nem gázolhatnak bele egymás munkájába. A program aztán egyenként rakja össze őket, és mindegyik után lefuttatja az ellenőrzésedet. Amelyik nem illik a többihez, azt az agent újra megírja, már a többire építve.</p>
+        <p class="small muted">Ezt láttuk a Claude Sonnet 5.6-tal: tíz kis feladatot egyetlen agent is mind jól oldott meg, darabját nagyjából 7 centért, és a másik agent semmit sem talált bennük. Négy nehezebb feladatnál egy hiba maradt, amelyet a projekt egyik tesztje sem vett észre. Ezért adhatsz a gyárnak olyan ellenőrzést is, amelyet az agent sosem lát.</p>
+      </div>
+      <ol class="steps"><li>Az ellenőrzésed először az érintetlen projekten fut le. Ha már ott elbukik, még egy centbe sem került.</li>
+<li>Az egyik agent egy sandboxban építkezik, ahol egyetlen kulcsod sincs.</li>
+<li>A program átviszi a módosított fájlokat egy friss sandboxba, és ott futtatja le az ellenőrzésedet. Az új teszteket a régi kódon is kipróbálja, mert ha ott is átmennek, nem bizonyítanak semmit.</li>
+<li>Egy másik agent elolvassa a változtatást, mellette az egész projekttel. Azt viszont nem tudja meg, mit mond róla az első.</li>
+<li>Ha bármelyik ellenőrzés nemet mond, az első agent megkapja az okát, és újra nekifut, legfeljebb kétszer.</li>
+<li>A végén egy branch vár a projektedben, vagy egy piszkozat pull request. Mergelni már ember fogja.</li></ol>
+    </div>
   </section>
 
   <section class="page part" id="grow">
     <header><h2>Hogyan nő tovább?</h2><p>Egyetlen paranccsal indul a saját gépeden. Minden további lépés csak akkor kell, ha tényleg kell.</p></header>
     <ul class="points"><li><h3>A saját gépeden</h3><p>Hozza a saját adatbázisát, és egy szkript válaszol, úgyhogy a kipróbálásához nem kell se Docker, se fiók, se kulcs.</p></li>
 <li><h3>Több szerver</h3><p>Indítsd el még egyszer ugyanazt az image-et. A példányok a Postgresben találják meg a munkát, külön sort nem kell üzemeltetned.</p></li>
-<li><h3>Több agent</h3><p>Egy agent másokat is megkérhet. Ha viszont előre tudod a lépéseket, írj rá inkább egy rövid programot. Hármat készen kapsz, az egyik egy mondatból csinál olyan branchet, amelyen a saját tesztjeid már átmentek.</p></li>
+<li><h3>Több agent</h3><p>Egy agent másokat is megkérhet. Ha viszont előre tudod a lépéseket, írj rá inkább egy rövid programot. Négyet készen kapsz, az egyik egy mondatból csinál olyan branchet, amelyen a saját tesztjeid már átmentek.</p></li>
+<li><h3>Telegramon</h3><p>Beírod a beállításokhoz a botod tokenjét, és már a telefonodról is írhatsz az agentjeidnek. Ha valamelyiknek a te igened kell, két gombot kapsz.</p></li>
 <li><h3>A weboldaladon</h3><p>Egy beállításban megadod az oldalad címét, és kiteszel egy gombot. A látogató kérdez, az agent pedig az oldalaidból válaszol. Ha az alkalmazásodba be kell jelentkezni, ugyanezt az ajtót használod, és te mondod meg, ki kérdez.</p></li></ul>
   </section>
 
@@ -474,8 +504,9 @@ the total. Ask when one of them is missing.</code></pre>
 <li><p>A weboldalad látogatója nem választhat se agentet, se keretet.</p><p class="small muted">Teszt: <span lang="en">the browser chooses neither the agent nor the money, and no way leads past the list</span></p></li>
 <li><p>Más weboldalak nem használhatják az agentedet.</p><p class="small muted">Teszt: <span lang="en">another site gets nothing, also with an old browser that doesn't say where it comes from</span></p></li>
 <li><p>A modell kódja zárt dobozban fut, amelyben nincs semmilyen titok.</p><p class="small muted">Teszt: <span lang="en">the network is closed unless the model asks for it, and then the two of three rule holds</span></p></li>
+<li><p>Aki Telegramon ír, akkor is megkapja a választ, ha közben leáll a szerver.</p><p class="small muted">Teszt: <span lang="en">people in a chat get their answers, whenever the server dies</span></p></li>
 <li><p>Ha összeomlás után újraindítasz egy agentcsapatot, semmit sem csinál meg még egyszer.</p><p class="small muted">Teszt: <span lang="en">a swarm is killed, its server too, and started again it has done everything once</span></p></li></ul>
-    <p class="notice" style="margin-top: var(--space-12)">Azt még nem mutattuk meg, mennyire jók a csapatok valódi modellel, mi történik száznál több feladattal egy folyamatban, és hogyan fut a Vercelen, ahol a daemonok még bétában vannak.</p>
+    <p class="notice" style="margin-top: var(--space-12)">Azt még nem mutattuk meg, mire jut a teljes gyár nehéz feladatokkal és valódi modellel, hogyan viselkedik maga a Telegram a tesztjeinkben futó utánzat helyett, mi történik száznál több feladattal egy folyamatban, és hogyan fut a Vercelen, ahol a daemonok még bétában vannak.</p>
   </section>
 
   <section class="page part" id="fits">

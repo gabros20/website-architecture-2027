@@ -159,6 +159,8 @@ function renderService(source: string, index: string, { lang, path, base, locale
     bars: bars.join("\n"),
     others: points(words.why.list),
     path: items(words.how.steps),
+    made: points(words.how.madeList),
+    factorySteps: items(words.factory.steps),
     grow: points(words.grow.list),
     claims: words.safe.list.map(([text, test]) => `<li><p>${e(text!)}</p><p class="small muted">${e(words.safe.test)} <span lang="en">${e(test!)}</span></p></li>`).join("\n"),
     yes: items(words.fits.yesList),
