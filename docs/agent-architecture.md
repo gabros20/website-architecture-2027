@@ -132,6 +132,18 @@ Files that decide how a project is checked are named at the top of the result. W
 
 **When not to:** many agents beat one where the work splits by itself, such as reading widely (+90 percent in Anthropic's own test, for 15 times the tokens of a chat, reported). On work where each step needs the one before, every team was 39 to 70 percent worse than one agent (Google, reported). So each of the three programs can run with one agent, and you compare before you keep the team.
 
+**The factory against one agent (measured 25 Dec 2026, Claude Sonnet 5.6).** Ten tasks in a small TypeScript project of 279 lines, from a CSV file to a refund, each with tests that no agent saw. What counts as right also stood in `AGENTS.md`.
+
+| | Right | Each | Time each |
+| --- | --- | --- | --- |
+| The builder's first answer, which is one agent alone | 10 of 10 | 6.9 cents | 26 s |
+| The factory: the same answer, a fresh check and a reviewer | 10 of 10 | 8.5 cents | 33 s |
+| One agent that is told to read its own work again | 10 of 10 | 9.7 cents | 43 s |
+
+- **For small tasks the reviewer made nothing better,** because nothing was wrong. It said no to none of the ten.
+- **It does see mistakes.** We planted six in finished changes. The builder's own tests noticed five of them. With those tests taken out, the reviewer found four, each with an input that shows it. The two it missed can't be seen in a change: a rule that stands only in `AGENTS.md`, and the same mistake once more in a file that nobody touched. Shown the rules as well, it still missed the second one.
+- **What this doesn't say:** how it is with large projects, where one agent does get things wrong. Ten tasks are few, and the first count said 8 of 10 until two of our own hidden tests turned out to be wrong.
+
 ## 7. Clients
 
 | Client | How |
@@ -199,5 +211,6 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 
 - More than a hundred tasks in one process. A hundred at once took it from 51 to 161 MB, about 1 MB each, with a script as the model (measured 24 Dec 2026, M3 Pro, Postgres 17 beside it). It was ready 60 ms after the start.
 - Two hundred tasks at once against one Postgres.
-- How often the three programs get it right, and whether they beat a single agent with the same money. Each of them worked with Claude Sonnet 5.6 on 24 Dec 2026, once: research with three parts in 12 s for 9 cents, a swarm of eight in 7 s for 1.2 cents, and a factory that built one small function with its tests in 16 s for 3.4 cents. That shows that the parts fit together, not how good the results are.
+- The factory with large projects and hard tasks, see section 6 for small ones. And a reviewer that can look into the project instead of only at the change.
+- How often `research` and `swarm` get it right, and whether they beat a single agent with the same money. Both worked with Claude Sonnet 5.6 on 24 Dec 2026, once: research with three parts in 12 s for 9 cents, a swarm of eight in 7 s for 1.2 cents. That shows that the parts fit together, not how good the results are.
 - gVisor under the sandbox. The service on Vercel itself: its containers and daemons are in beta, and a daemon doesn't run for a project in a subfolder, so the copy in this repository can't be the test.

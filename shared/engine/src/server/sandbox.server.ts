@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import type { NetworkPolicy, Sandbox } from "@vercel/sandbox";
 import { env } from "./env.server.ts";
 import { Refused } from "./outside.server.ts";
@@ -33,23 +34,28 @@ export interface Box {
 /** Without a place for it there is no sandbox. Code never runs on the server of the app instead. */
 export const hasSandbox = () => !!env().SANDBOX;
 
-/** The box with this name. It comes into being with the first thing that happens in it. */
-export function boxOf(name: string): Box {
+/** The box with this name. It comes into being with the first thing that happens in it. When all of them are in use, it
+ * waits so many seconds for a place. */
+export function boxOf(name: string, patience?: number): Box {
   const { SANDBOX, SANDBOX_KEY } = env();
   if (!SANDBOX) throw new Refused("There is no sandbox here");
-  return SANDBOX === "vercel" ? onVercel(name) : onOwn(SANDBOX, SANDBOX_KEY!, name);
+  return SANDBOX === "vercel" ? onVercel(name) : onOwn(SANDBOX, SANDBOX_KEY!, name, patience);
 }
 
 /** Your own server, see deploy/sandbox. */
-export function onOwn(url: string, key: string, name: string): Box {
-  async function call(method: string, path: string, body?: BodyInit) {
+export function onOwn(url: string, key: string, name: string, patience = 30): Box {
+  async function call(method: string, path: string, body?: BodyInit, until = Date.now() + patience * 1000) {
     const response = await fetch(new URL(path, url), {
       method,
       headers: { Authorization: `Bearer ${key}` },
       signal: AbortSignal.timeout(90_000),
       ...(body !== undefined && { body }),
     });
-    if (response.status === 503) throw new Refused("All sandboxes are in use. Try again in a few minutes.");
+    if (response.status === 503) {
+      if (Date.now() > until) throw new Refused("All sandboxes are in use. Try again in a few minutes.");
+      await sleep(500);
+      return call(method, path, body, until);
+    }
     if (!response.ok && response.status !== 404)
       throw new Error(`Sandbox: ${response.status} ${await response.text()}`);
     return response;

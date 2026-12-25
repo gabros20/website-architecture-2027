@@ -66,13 +66,23 @@ const used: Record<string, number> = (await Bun.file(USED)
   .json()
   .catch(() => ({}))) as Record<string, number>;
 
+/** Requests for a box that are not answered yet. */
+const asked = new Map<string, number>();
+const isBusy = (name: string) =>
+  !!asked.get(name) || [...commands.values()].some((command) => command.box === name && command.code === undefined);
+
 const me = (await get<{ Id: string }>(`/containers/${hostname()}/json`)).Id;
 
 /** The running container of a box. Whoever asks at the same moment gets the same one. */
 function open(name: string) {
   const known = boxes.get(name);
   if (known) return known;
-  if (boxes.size >= Number(SANDBOX_MOST)) throw new Response("All sandboxes are in use", { status: 503 });
+  if (boxes.size >= Number(SANDBOX_MOST)) {
+    // Whoever waits for a model needs no container. The one that rested longest makes room, and its folder stays.
+    const [idle] = [...boxes.keys()].filter((one) => !isBusy(one)).sort((a, b) => (used[a] ?? 0) - (used[b] ?? 0));
+    if (!idle) throw new Response("All sandboxes are in use", { status: 503 });
+    close(idle).catch(console.error);
+  }
   const made = create(name);
   boxes.set(name, made);
   made.catch(() => boxes.delete(name));
@@ -222,7 +232,23 @@ async function answer(request: Request): Promise<Response> {
     return new Response(null, { status: 401 });
   if (!NAME.test(name)) return new Response("Wrong name", { status: 400 });
   used[name] = Date.now();
+  asked.set(name, (asked.get(name) ?? 0) + 1);
+  try {
+    return await act(request, { what, name, id, path: searchParams.get("path") ?? "" });
+  } finally {
+    const left = asked.get(name)! - 1;
+    if (left) asked.set(name, left);
+    else asked.delete(name);
+  }
+}
 
+interface Wish {
+  what: string;
+  name: string;
+  id: string;
+  path: string;
+}
+async function act(request: Request, { what, name, id, path }: Wish): Promise<Response> {
   if (what === "box" && request.method === "DELETE") {
     await close(name, true);
     return Response.json({});
@@ -261,7 +287,6 @@ async function answer(request: Request): Promise<Response> {
       }
       let bytes: Uint8Array | undefined;
       passing.set(token, { got: (all) => (bytes = all) });
-      const path = searchParams.get("path") ?? "";
       const done = await quick(name, box, ["curl", "-sf", "--noproxy", "*", "-T", path, url]);
       return done && bytes ? new Response(bytes as BodyInit) : new Response("No such file", { status: 404 });
     } finally {
@@ -309,8 +334,7 @@ async function tidy() {
   const now = Date.now();
   for (const [name, made] of boxes) {
     const box = await made.catch(() => undefined);
-    const busy = [...commands.values()].some((command) => command.box === name && command.code === undefined);
-    if (box && !busy && now - box.used > Number(SANDBOX_IDLE_MINUTES) * MINUTE) await close(name);
+    if (box && !isBusy(name) && now - box.used > Number(SANDBOX_IDLE_MINUTES) * MINUTE) await close(name);
   }
   const { Volumes: volumes } = await get<{
     Volumes: { Name: string; Labels: Record<string, string> | null; UsageData?: { Size: number } }[] | null;

@@ -85,6 +85,14 @@ real("it can't write outside, become more than it is, or take the whole machine"
   expect((await run(box, "echo alive")).out).toBe("alive\n");
 });
 
+// The runner has ten places, unless SANDBOX_MOST says otherwise.
+real("more boxes than there is room for take turns, and what one works on is never taken away", async () => {
+  const all = Array.from({ length: 13 }, open);
+  await Promise.all(all.map((box, i) => box.write([{ path: "mine", content: `${i}` }])));
+  const ends = await Promise.all(all.map((box) => run(box, "sleep 2; cat mine")));
+  expect(ends).toEqual(all.map((_, i) => ({ code: 0, out: `${i}` })));
+});
+
 real("the runner wants its key, and boxes don't know it", async () => {
   const none = await fetch(new URL("/run/test-x", url), { method: "POST", body: "{}" });
   expect(none.status).toBe(401);

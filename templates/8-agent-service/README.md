@@ -67,7 +67,7 @@ bun run factory ~/work/shop "Show prices with two decimals" --setup "bun install
 
 One agent builds. Your command checks the result in a fresh sandbox, and a second agent reads the change. When either says no, the first one hears why and goes on, twice at most. Then there is a branch in your project, and with `--pr` a draft pull request. Your open files stay as they are, and you decide what is merged.
 
-Fifty of them are a loop around `factory()` in `teams/factory.ts`. They share one budget, and ten work at a time.
+Fifty of them are a loop around `factory()` in `teams/factory.ts`. Give them one budget, and ten work at a time. With ten small tasks and Claude Sonnet 5.6 one builder alone was right every time, for 7 cents each. The check and the reviewer added 1.5 cents and 7 seconds, and found nothing to say. So they are a net for the day when something is wrong, and not a way to better code.
 
 ## Skills and schedules
 

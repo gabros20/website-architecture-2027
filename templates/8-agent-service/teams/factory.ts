@@ -49,13 +49,16 @@ const MOST = 95_000;
 /** Whatever runs on the machine of somebody else as soon as it is pushed. */
 const NEVER = /^(\.github|\.gitlab-ci|\.circleci|\.git|\.githooks|\.husky)(\/|\.|$)/;
 
+/** With many builds at once a place may take long, and the work of the builder is already paid. */
+const patient = (name: string) => boxOf(name, Infinity);
+
 interface How extends Options {
   boxes?: (name: string) => Box;
   /** Tells how far it is. */
   say?: (line: string) => void;
 }
 
-export function factory(client: Pick<Client, "run" | "tell">, { boxes = boxOf, say = () => {}, ...options }: How) {
+export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient, say = () => {}, ...options }: How) {
   // One team for all tasks, so they share the budget and the places.
   const { ask } = team(client, options);
 

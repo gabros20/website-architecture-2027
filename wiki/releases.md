@@ -1,11 +1,27 @@
 ---
 title: Releases
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Releases
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
+
+## 2026-12-25, more builds than sandboxes
+
+`7-ai-agents` **1.2.1** and `8-agent-service` **1.1.5**
+
+**Take this one if your agents run code on your own server.** Ten sandboxes may be open at once. The runner counted those of agents that were only waiting for a model, and refused everybody else. Of twelve builds that started together, none was finished, although the README promises fifty.
+
+- **An idle sandbox makes room.** The one that rested longest stops, and its files stay. One with a running command is never taken away.
+- **Whoever finds all of them busy waits,** half a minute in a conversation, and in the factory for as long as it takes.
+
+| Builds at once, ten sandboxes, a script as the model | Before | Now |
+| --- | --- | --- |
+| 12 | 0 finished | 12 in 10 s |
+| 50 | | 50 in 58 s |
+
+We found it while we compared the factory with a single agent, on ten tasks with Claude Sonnet 5.6. Both were right ten times out of ten, and the factory cost a fifth more: [the numbers](../docs/agent-architecture.md).
 
 ## 2026-12-24, what people see while they wait
 
