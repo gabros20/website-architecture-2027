@@ -36,6 +36,24 @@ const Env = z.object({
   TELEGRAM_DOLLARS: z.prefault(z.coerce.number().check(z.gt(0)), 5),
   /** Your own server for the Bot API, if you have one. */
   TELEGRAM_API: z.prefault(z.url(), "https://api.telegram.org"),
+  /** An app of Slack. Without its token there is none, and without the signing secret nobody could tell who calls. */
+  SLACK_BOT_TOKEN: z.optional(z.string().check(z.regex(/^xoxb-[\w-]+$/))),
+  SLACK_SIGNING_SECRET: z.optional(z.string().check(z.minLength(16))),
+  /** Who may write to it: ids of people with commas between them, such as U012AB3CD. It tells everybody else theirs. */
+  SLACK_ALLOW: z.pipe(
+    z.prefault(z.string().check(z.regex(/^\s*([UW]\w+(\s*,\s*[UW]\w+)*)?\s*$/)), ""),
+    z.transform((list) =>
+      list
+        .split(",")
+        .map((one) => one.trim())
+        .filter(Boolean),
+    ),
+  ),
+  SLACK_AGENT: z.prefault(z.string(), "lead"),
+  /** Everybody there together, in a day. */
+  SLACK_DOLLARS: z.prefault(z.coerce.number().check(z.gt(0)), 5),
+  /** Something that answers like Slack, for tests. */
+  SLACK_API: z.prefault(z.url(), "https://slack.com/api/"),
   /** The address of this service, so that Telegram can call it. Without it the service asks Telegram instead. */
   PUBLIC_URL: z.optional(z.url()),
   ANTHROPIC_KEY: z.optional(z.string()),
@@ -82,7 +100,7 @@ export function env() {
   if (!result.success)
     throw new Error(`Missing or wrong settings: ${result.error.issues.map((i) => i.path.join(".")).join(", ")}`);
   const { API_KEY, MODEL_URL, MODEL_NAME, SANDBOX, SANDBOX_KEY, ...more } = result.data;
-  const { ANTHROPIC_KEY, OPENAI_KEY, OPENROUTER_KEY, SCRIPT } = more;
+  const { ANTHROPIC_KEY, OPENAI_KEY, OPENROUTER_KEY, SCRIPT, SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET } = more;
   if (production && API_KEY === development.API_KEY) throw new Error("API_KEY is the one for development");
   // Otherwise a misspelled name would let the script answer real people.
   if (production && !ANTHROPIC_KEY && !OPENAI_KEY && !OPENROUTER_KEY && !MODEL_URL && SCRIPT !== "on")
@@ -90,6 +108,8 @@ export function env() {
       "No model: give ANTHROPIC_KEY, OPENAI_KEY, OPENROUTER_KEY or MODEL_URL. SCRIPT=on tries it without",
     );
   if (!MODEL_URL !== !MODEL_NAME) throw new Error("MODEL_URL and MODEL_NAME go together");
+  if (!SLACK_BOT_TOKEN !== !SLACK_SIGNING_SECRET)
+    throw new Error("SLACK_BOT_TOKEN and SLACK_SIGNING_SECRET go together");
   if (SANDBOX && SANDBOX !== "vercel" && !SANDBOX_KEY) throw new Error("SANDBOX needs its SANDBOX_KEY");
   cached = result.data;
   // The site is ours, so it may stand in our own network, or run on this machine while you build it.

@@ -14,8 +14,8 @@
 
 | Question | Decision | Why |
 | --- | --- | --- |
-| Which one first | Telegram | One token, one number for each message, no sign-in for an app, no answer within three seconds. Slack is next when a team asks for it |
-| Library | None | See 1 above. Its queue, locks and tables would stand beside ours |
+| Which one first | Telegram | One token, one number for each message, no sign-in for an app, no answer within three seconds. Slack came a day later, see [21](21-vercel-labs.md) |
+| Library | None for Telegram, three small parts of the Chat SDK for Slack | See 1 above for the rest of it. Its queue, locks and tables would stand beside ours |
 | Table for what comes in | Only the numbers, for three days | Telegram repeats a message until it hears yes. So the task itself is written before the yes, together with the number of the message. Without it a `/stop` that came twice stopped the next task too |
 | Table for what goes out | One row for each message | Order, tries, and "not before" when Telegram is busy |
 | Webhook or asking | Both, with the same code behind them | A webhook lets any number of servers answer. Asking works on a laptop, which has no address |

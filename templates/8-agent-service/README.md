@@ -82,7 +82,7 @@ An agent with `run_command` works on a small Linux of its own, one for each task
 bun run factory ~/work/shop "Show prices with two decimals" --setup "bun install" --check "bun run check"
 ```
 
-One agent builds. Your command checks the result in a fresh sandbox, and a second agent reads the change with your whole project beside it. When either says no, the first one hears why and goes on, twice at most. Then there is a branch in your project, and with `--pr` a draft pull request. Your open files stay as they are, and you decide what is merged.
+One agent builds. Your command checks the result in a fresh sandbox, and a second agent reads the change with your whole project beside it. When either says no, the first one hears why and goes on, twice at most. After that your command still has the last word, and a remark that the reader keeps stands on top of the report for you to decide. Then there is a branch in your project, and with `--pr` a draft pull request. Your open files stay as they are, and you decide what is merged.
 
 | Option | What for |
 | --- | --- |
@@ -117,6 +117,38 @@ Everything you write belongs to one conversation until you send `/new`. More wor
 - **No message is lost.** Each one is in the database before Telegram hears that it arrived, and each answer before it is sent. When Telegram is away, answers wait for up to a day. A test kills the server three times while six people wait. An answer that was being sent in the moment of a death can arrive twice, because Telegram has no way to say “this one again”.
 - **Nothing opens by itself.** No link shows a preview, and pictures in an answer are links. Otherwise a stranger's page could have your words sent away in the address of a picture.
 - `TELEGRAM_DOLLARS` is for all of them together, for a day. It reads text only, no pictures and no voice.
+
+## A chat in Slack
+
+1. Create an app at [api.slack.com/apps](https://api.slack.com/apps) from this manifest, with the address of your service in the two places:
+
+   ```yaml
+   display_information:
+     name: Agents
+   features:
+     bot_user:
+       display_name: Agents
+     app_home:
+       messages_tab_enabled: true
+       messages_tab_read_only_enabled: false
+   oauth_config:
+     scopes:
+       bot: [chat:write, files:write, im:history, im:write]
+   settings:
+     event_subscriptions:
+       request_url: https://agents.example/channels/slack
+       bot_events: [message.im]
+     interactivity:
+       is_enabled: true
+       request_url: https://agents.example/channels/slack
+   ```
+
+2. Install it into your workspace. Put its bot token into `SLACK_BOT_TOKEN` and its signing secret into `SLACK_SIGNING_SECRET`, start the service, and have Slack verify the address under “App Manifest”.
+3. Write something to the app. It answers with your id, which goes into `SLACK_ALLOW`.
+
+It works like the one in Telegram, with the same promises, and with three differences. Slack keeps the slash for itself, so the commands are `!new` and `!stop`. It needs an address that it can reach, so a laptop needs a tunnel. And it brings a message only three times more, the last time after five minutes: when your service or its database is away for longer than that, the message is lost. Answers still wait for a day.
+
+The parts that know Slack come from Vercel's [Chat SDK](https://github.com/vercel/chat): they check the signature, read what comes in and send what goes out. Remembering is ours. Used alone, the SDK remembers a message before it is handled, so in our test one that came while the database was away was lost.
 
 ## Skills and schedules
 

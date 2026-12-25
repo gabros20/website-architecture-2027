@@ -1,12 +1,75 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
-import type { Agent } from "../agents/read.server.ts";
-import { callers } from "../callers/tables.server.ts";
+import { openRound, type Parts, type Post } from "./channel.server.ts";
 import { toHtml } from "./format.ts";
-import { isTooLong, receive, shortened, TELEGRAM, type Order } from "./inbox.server.ts";
-import { collect, deliver, type Sent } from "./outbox.server.ts";
-import type { channelPosts } from "./tables.server.ts";
+import { decide, hear, isTooLong, ownerOf, shortened, type Desk } from "./inbox.server.ts";
+import type { Sent } from "./outbox.server.ts";
+
+export const TELEGRAM = "telegram";
+const personOf = (owner: string) => Number(owner.slice(ownerOf(TELEGRAM, "").length));
+
+/** What Telegram is told to do. */
+export type Order = { method: string } & Record<string, unknown>;
+
+const Person = z.object({ id: z.number() });
+/** The fields that we use of what Telegram sends. */
+const Update = z.object({
+  update_id: z.number(),
+  message: z.optional(
+    z.object({
+      chat: z.object({ id: z.number(), type: z.string() }),
+      from: z.optional(Person),
+      text: z.optional(z.string()),
+      // Both say that somebody else wrote it.
+      forward_origin: z.optional(z.unknown()),
+      via_bot: z.optional(z.unknown()),
+    }),
+  ),
+  callback_query: z.optional(
+    z.object({
+      id: z.string(),
+      from: Person,
+      data: z.optional(z.string()),
+      message: z.optional(z.object({ message_id: z.number() })),
+    }),
+  ),
+});
+
+/** One message, or one press on a button. */
+export async function receive(db: Db, desk: Desk, given: unknown): Promise<Order[]> {
+  const { success, data } = Update.safeParse(given);
+  if (!success) return [];
+  const { message, callback_query: press } = data;
+  if (press) {
+    const { id, from, message: shown } = press;
+    const [, sign, n] = /^([yn]):(\d{1,15})$/.exec(press.data ?? "") ?? [];
+    const { say, text } = await decide(db, desk, {
+      n: n ? Number(n) : NaN,
+      person: String(from.id),
+      yes: sign === "y",
+    });
+    const edit = { method: "editMessageText", chat_id: from.id, message_id: shown?.message_id, text };
+    return [{ method: "answerCallbackQuery", callback_query_id: id, text: say }, ...(shown && text ? [edit] : [])];
+  }
+  // Only what one person says to the bot alone. In a group everybody would read the answers.
+  if (!message?.from || message.chat.type !== "private") return [];
+  const { text = "", chat, from } = message;
+  const tell = (words: string): Order[] => [{ method: "sendMessage", chat_id: chat.id, text: words }];
+  if (!desk.allow.has(String(from.id)))
+    return /^\/start\b/.test(text)
+      ? tell(`This bot doesn't know you. Your number is ${from.id}. Whoever runs it can add it to TELEGRAM_ALLOW.`)
+      : [];
+  const isForeign = message.forward_origin !== undefined || message.via_bot !== undefined;
+  const { say, works } = await hear(db, desk, {
+    id: String(data.update_id),
+    person: String(from.id),
+    text,
+    isForeign,
+  });
+  if (say) return tell(say);
+  return works ? [{ method: "sendChatAction", chat_id: chat.id, action: "typing" }] : [];
+}
 
 interface Settings {
   token: string;
@@ -25,12 +88,6 @@ interface Settings {
   works: boolean;
 }
 
-interface Parts {
-  db: () => Promise<Db>;
-  agents: Map<string, Agent>;
-  poke: () => void;
-}
-
 interface Answer {
   ok: boolean;
   result?: unknown;
@@ -42,8 +99,6 @@ interface Answer {
 export const PATH = "/channels/telegram";
 const NEWS = ["message", "callback_query"];
 const TRIES = 5;
-/** Seconds that Telegram shows "typing" for. */
-const TYPING = 4;
 
 const complain = (what: string, { error_code: code, description }: Answer) =>
   console.error(`Telegram, ${what}: ${[code, description].filter(Boolean).join(" ")}`);
@@ -53,16 +108,15 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
   const { token, api, address, secret, works, dollars } = settings;
   const agent = agents.get(settings.agent);
   if (!agent) throw new Error(`TELEGRAM_AGENT: there is no agent "${settings.agent}"`);
-  const row = { hash: null, may: [], dollars };
-  await (
-    await getDb()
-  )
-    .insert(callers)
-    .values({ name: TELEGRAM, ...row })
-    .onConflictDoUpdate({ target: callers.name, set: row });
-
   const leave = new AbortController();
-  const desk = { bot: token.split(":")[0]!, allow: new Set(settings.allow), agent, poke };
+  const desk: Desk = {
+    channel: TELEGRAM,
+    bot: token.split(":")[0]!,
+    sign: "/",
+    allow: new Set(settings.allow.map(String)),
+    agent,
+    poke,
+  };
   // Every copy of the service has the same one, and nobody has to write it down.
   const password = createHmac("sha256", secret).update(TELEGRAM).digest("hex");
 
@@ -86,7 +140,7 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
     }
   }
   const order = ({ method, ...body }: Order) => call(method, body);
-  async function send(post: typeof channelPosts.$inferSelect): Promise<Sent> {
+  async function send(post: Post): Promise<Sent> {
     const answer = await write(post);
     if (answer.ok) return "done";
     const { error_code: code = 0, parameters } = answer;
@@ -96,8 +150,8 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
     return code === 400 || code === 403 ? "failed" : { again: 2 ** Math.min(post.tries, 10) };
   }
 
-  async function write({ owner, kind, text, n }: typeof channelPosts.$inferSelect): Promise<Answer> {
-    const chat = { chat_id: Number(owner.slice(TELEGRAM.length + 1)) };
+  async function write({ owner, kind, text, n }: Post): Promise<Answer> {
+    const chat = { chat_id: personOf(owner) };
     // A preview would open the address, before anybody tapped on it.
     const quiet = { ...chat, link_preview_options: { is_disabled: true } };
     if (kind === "file") {
@@ -138,27 +192,19 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
     isKnown = answer.ok;
   }
 
-  const typed = new Map<string, number>();
-  async function look() {
-    const db = await getDb();
-    if (!isKnown) await register();
-    const now = Date.now();
-    for (const owner of new Set(await collect(db))) {
-      if (now - (typed.get(owner) ?? 0) < TYPING * 1000) continue;
-      typed.set(owner, now);
-      void call("sendChatAction", { chat_id: Number(owner.slice(TELEGRAM.length + 1)), action: "typing" });
-    }
-    await deliver(db, TELEGRAM, send);
-  }
-  let looking: Promise<void> | undefined;
-  const clock = works
-    ? setInterval(() => {
-        looking ??= look()
-          .catch((error: unknown) => console.error(error))
-          .finally(() => (looking = undefined));
-      }, 1_000)
-    : undefined;
-  clock?.unref();
+  const round = await openRound(
+    TELEGRAM,
+    {
+      dollars,
+      works,
+      send,
+      async before() {
+        if (!isKnown) await register();
+      },
+      typing: (owner) => void call("sendChatAction", { chat_id: personOf(owner), action: "typing" }),
+    },
+    getDb,
+  );
 
   /** True when it is written down. One that fails again and again would hold up everybody behind it, so it is left out.
    * While the database is away, nothing is: they all wait at Telegram, for a day. */
@@ -171,12 +217,10 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
     } catch (error) {
       console.error(error);
       // A database can also read and not write, for a while.
-      const isAway = await getDb()
-        .then((db) => db.update(callers).set(row).where(eq(callers.name, TELEGRAM)))
-        .then(
-          () => false,
-          () => true,
-        );
+      const isAway = await round.register().then(
+        () => false,
+        () => true,
+      );
       if (isAway || ++failed < TRIES) return false;
       failed = 0;
       return true;
@@ -201,7 +245,7 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
   }
   if (works && !address) void listen();
 
-  async function hear(request: Request): Promise<Response> {
+  async function incoming(request: Request): Promise<Response> {
     const given = Buffer.from(request.headers.get("x-telegram-bot-api-secret-token") ?? "");
     const right = Buffer.from(password);
     if (request.method !== "POST" || given.length !== right.length || !timingSafeEqual(given, right))
@@ -220,13 +264,11 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
   }
 
   return {
-    answer: hear,
-    /** One round. The clock does this every second. */
-    look,
+    answer: incoming,
+    look: round.look,
     async stop() {
-      clearInterval(clock);
       leave.abort();
-      await looking;
+      await round.stop();
     },
   };
 }

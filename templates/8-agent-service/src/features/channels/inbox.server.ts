@@ -1,7 +1,6 @@
 import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { stepId } from "../../client.ts";
 import { Expected } from "../../lib/expected.ts";
-import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
 import { models } from "../../server/models.server.ts";
 import { user } from "../account/tables.server.ts";
@@ -11,92 +10,71 @@ import { answer, begin, readTask, stop, tell } from "../tasks/store.server.ts";
 import { isLast, tasks } from "../tasks/tables.server.ts";
 import { channelHeard, channelPosts, channelTasks } from "./tables.server.ts";
 
-/** The caller that all people in Telegram belong to. It has no key: nobody outside this process can ask in its name. */
-export const TELEGRAM = "telegram";
-export const ownerOf = (person: number) => `${TELEGRAM}/${person}`;
+/** All people of a channel belong to one caller. It has no key: nobody outside this process can ask in its name. */
+export const ownerOf = (channel: string, person: string | number) => `${channel}/${person}`;
 
-/** What Telegram is told to do. */
-export type Order = { method: string } & Record<string, unknown>;
-
-const Person = z.object({ id: z.number() });
-/** The fields that we use of what Telegram sends. */
-const Update = z.object({
-  update_id: z.number(),
-  message: z.optional(
-    z.object({
-      chat: z.object({ id: z.number(), type: z.string() }),
-      from: z.optional(Person),
-      text: z.optional(z.string()),
-      // Both say that somebody else wrote it.
-      forward_origin: z.optional(z.unknown()),
-      via_bot: z.optional(z.unknown()),
-    }),
-  ),
-  callback_query: z.optional(
-    z.object({
-      id: z.string(),
-      from: Person,
-      data: z.optional(z.string()),
-      message: z.optional(z.object({ message_id: z.number() })),
-    }),
-  ),
-});
-type Message = NonNullable<z.output<typeof Update>["message"]>;
-type Press = NonNullable<z.output<typeof Update>["callback_query"]>;
-
-interface Desk {
-  /** Its number, so that two bots don't mix up their messages. */
+export interface Desk {
+  /** "telegram" or "slack": what its owners and its caller are called. */
+  channel: string;
+  /** Which bot of it, so that two don't mix up their messages. */
   bot: string;
-  allow: Set<number>;
+  /** What a command begins with. Slack keeps the slash for itself. */
+  sign: "/" | "!";
+  allow: Set<string>;
   agent: Agent;
   poke: () => void;
 }
 
-const HELLO =
-  "Write what you need. Everything belongs to one conversation until you send /new. /stop ends what it does.";
+interface Said {
+  /** The number that the channel gave this message. */
+  id: string;
+  person: string;
+  text: string;
+  /** Somebody else wrote it. */
+  isForeign?: boolean;
+}
+
+/** `say` goes back at once. `works`: the answer comes later. Neither: it was here before, or nobody knows the person.
+ * `isBusy`: it is not written down. A channel that can bring it again should do that. */
+interface Heard {
+  say?: string;
+  works?: true;
+  isBusy?: true;
+}
+
+const hello = (sign: string) =>
+  `Write what you need. Everything belongs to one conversation until you send ${sign}new. ${sign}stop ends what it does.`;
 
 /**
- * One message, or one press on a button. Everything is in the database before Telegram hears that it arrived, so what
- * a crash takes away is sent again. The same one again changes nothing, because its number is written down with it.
+ * One message. Everything is in the database before the channel hears that it arrived, so what a crash takes away is
+ * sent again. The same one again changes nothing, because its number is written down with it.
  */
-export async function receive(db: Db, desk: Desk, given: unknown): Promise<Order[]> {
-  const { success, data } = Update.safeParse(given);
-  if (!success) return [];
-  const { message, callback_query: press } = data;
-  if (press) return decide(db, desk, press);
-  // Only what one person says to the bot alone. In a group everybody would read the answers.
-  if (!message?.from || message.chat.type !== "private") return [];
-  const { text = "", chat, from } = message;
-  const say = (words: string): Order[] => [{ method: "sendMessage", chat_id: chat.id, text: words }];
-  const [, command, rest = ""] = /^\/(\w+)\s*([^]*)$/.exec(text) ?? [];
-  if (!desk.allow.has(from.id))
-    return command === "start"
-      ? say(`This bot doesn't know you. Your number is ${from.id}. Whoever runs it can add it to TELEGRAM_ALLOW.`)
-      : [];
-  if (command === "start" || command === "help") return say(HELLO);
-  if (!text.trim()) return say("I can only read text.");
-  const owner = ownerOf(from.id);
-  const isNew = command === "new";
-  const id = await stepId(TELEGRAM, desk.bot, String(data.update_id));
-  const done = await once(db, owner, id, async (tx) => {
-    if (command === "stop") return (await stopLast(tx, owner)) ? [] : say("Nothing is running.");
+export async function hear(db: Db, desk: Desk, { id: number, person, text, isForeign = false }: Said): Promise<Heard> {
+  if (!desk.allow.has(person)) return {};
+  const [, sign, command, rest = ""] = /^([/!])(\w+)\s*([^]*)$/.exec(text) ?? [];
+  const order = sign === desk.sign ? command : undefined;
+  const owner = ownerOf(desk.channel, person);
+  const isNew = order === "new";
+  const id = await stepId(desk.channel, desk.bot, number);
+  const done = await once(db, desk.channel, owner, id, async (tx): Promise<Heard | undefined> => {
+    if (order === "start" || order === "help") return { say: hello(desk.sign) };
+    if (!text.trim()) return { say: "I can only read text." };
+    if (order === "stop") return (await stopLast(tx, owner)) ? {} : { say: "Nothing is running." };
     if (isNew) await tx.update(channelTasks).set({ over: true }).where(eq(channelTasks.owner, owner));
-    if (isNew && !rest) return say("Fine, something new. What is it?");
-    await take(tx, desk.agent, owner, { id, text: isNew ? rest : text, isForeign: isForeign(message) });
+    if (isNew && !rest) return { say: "Fine, something new. What is it?" };
+    await take(tx, desk, owner, { id, text: isNew ? rest : text, isForeign });
     return undefined;
   });
-  if (done === "again") return [];
-  if (done === "busy") return say("It is still stopping. Write that again in a moment.");
+  if (done === "again") return {};
+  if (done === "busy") return { say: "It is still stopping. Write that again in a moment.", isBusy: true };
   if (done) return done;
   desk.poke();
   // A helper asks, and whoever sent it waits: these words are heard after the decision.
   const [now] = await last(db, owner);
   if (now?.status === "away" && (await readTask(db, owner, now.id)).questions.length)
-    return say("I have that. The question above still waits for your yes or no.");
-  return [{ method: "sendChatAction", chat_id: chat.id, action: "typing" }];
+    return { say: "I have that. The question above still waits for your yes or no." };
+  return { works: true };
 }
-
-const isForeign = (message: Message) => message.forward_origin !== undefined || message.via_bot !== undefined;
 
 const last = (db: Db, owner: string) =>
   db
@@ -115,14 +93,20 @@ async function stopLast(db: Db, owner: string) {
   return true;
 }
 
-/** Telegram keeps what we haven't taken for a day. */
+/** Telegram keeps what we haven't taken for a day, Slack for some minutes. */
 const DAYS = 3;
 
 /** Does something for a person, one thing after the other, and never the same thing twice. */
-async function once<T>(db: Db, owner: string, id: string, what: (tx: Db) => Promise<T>): Promise<T | "again" | "busy"> {
+async function once<T>(
+  db: Db,
+  channel: string,
+  owner: string,
+  id: string,
+  what: (tx: Db) => Promise<T>,
+): Promise<T | "again" | "busy"> {
   const all = () =>
     db.transaction(async (tx) => {
-      await tx.insert(user).values({ id: owner, caller: TELEGRAM }).onConflictDoNothing();
+      await tx.insert(user).values({ id: owner, caller: channel }).onConflictDoNothing();
       // Two messages of one person at the same moment go one after the other.
       await tx.select().from(user).where(eq(user.id, owner)).for("no key update");
       const isFresh = await tx.insert(channelHeard).values({ owner, id }).onConflictDoNothing().returning();
@@ -137,7 +121,8 @@ async function once<T>(db: Db, owner: string, id: string, what: (tx: Db) => Prom
     } catch (error) {
       if (!(error instanceof Expected && error.code === "busy")) throw error;
       // The answer before it is about to end. That takes a second, and longer when its server is gone.
-      if (tries > 20) return "busy";
+      // Slack hangs up after three.
+      if (tries > 11) return "busy";
       await Bun.sleep(200);
     }
 }
@@ -149,7 +134,7 @@ interface Words {
 }
 
 /** Words of a person go to the task they talk with, or begin one. */
-async function take(tx: Db, agent: Agent, owner: string, { id, text, isForeign: foreign }: Words) {
+async function take(tx: Db, { agent, channel }: Desk, owner: string, { id, text, isForeign }: Words) {
   const [task] = await last(tx, owner);
   // A task keeps the words that its agent had at the beginning. After a change in there, a new one begins.
   const goesOn = task?.agent === agent.name && task.version === agent.version;
@@ -158,10 +143,10 @@ async function take(tx: Db, agent: Agent, owner: string, { id, text, isForeign: 
     await tell(tx, owner, task.id, { id, text });
   } else {
     const model = agent.model ?? models()[0]!.id;
-    await begin(tx, { name: TELEGRAM, owner }, { id, agent: agent.name, text }, agent, model);
+    await begin(tx, { name: channel, owner }, { id, agent: agent.name, text }, agent, model);
     await tx.insert(channelTasks).values({ task: id, owner });
   }
-  if (foreign)
+  if (isForeign)
     await tx
       .update(threads)
       .set({ strangers: true })
@@ -169,29 +154,28 @@ async function take(tx: Db, agent: Agent, owner: string, { id, text, isForeign: 
 }
 
 /** A press on yes or no. Only the person whose task asked can press: the button says which question, never whose. */
-async function decide(db: Db, { poke, allow }: Desk, { id, from, data = "", message }: Press): Promise<Order[]> {
-  const say = (text: string): Order => ({ method: "answerCallbackQuery", callback_query_id: id, text });
-  const [, sign, n] = /^([yn]):(\d{1,15})$/.exec(data) ?? [];
-  const owner = ownerOf(from.id);
+export async function decide(
+  db: Db,
+  { channel, allow, poke }: Desk,
+  { n, person, yes }: { n: number; person: string; yes: boolean },
+): Promise<{ say: string; /** What stands in the place of the question now. */ text?: string }> {
+  const owner = ownerOf(channel, person);
   const [post] =
-    n && allow.has(from.id)
+    allow.has(person) && Number.isSafeInteger(n)
       ? await db
           .select()
           .from(channelPosts)
-          .where(and(eq(channelPosts.n, Number(n)), eq(channelPosts.owner, owner)))
+          .where(and(eq(channelPosts.n, n), eq(channelPosts.owner, owner)))
       : [];
-  if (!post?.call) return [say("This question isn't there any more")];
-  const yes = sign === "y";
+  if (!post?.call) return { say: "This question isn't there any more" };
   try {
     await answer(db, owner, post.task, { call: post.call, yes });
   } catch (error) {
     if (!(error instanceof Expected)) throw error;
-    return [say("That is decided already, or it is too late")];
+    return { say: "That is decided already, or it is too late" };
   }
   poke();
-  const text = `${shortened(post.text)}\n\nYou said ${yes ? "yes" : "no"}.`;
-  const edit = { method: "editMessageText", chat_id: from.id, message_id: message?.message_id, text };
-  return [say(yes ? "Yes" : "No"), ...(message ? [edit] : [])];
+  return { say: yes ? "Yes" : "No", text: `${shortened(post.text)}\n\nYou said ${yes ? "yes" : "no"}.` };
 }
 
 const ROOM = 3_800;

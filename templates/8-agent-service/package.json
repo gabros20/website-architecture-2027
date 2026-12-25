@@ -58,6 +58,7 @@
     "@ai-sdk/openai": "4.0.142",
     "@ai-sdk/openai-compatible": "3.0.109",
     "@ai-sdk/provider": "4.0.43",
+    "@chat-adapter/slack": "4.49.0",
     "@openrouter/ai-sdk-provider": "3.1.0",
     "@vercel/sandbox": "5.4.1",
     "ai": "7.1.16",
@@ -70,6 +71,7 @@
     "@electric-sql/pglite": "0.6.3",
     "@types/bun": "1.5.0",
     "bun": "1.5.0",
-    "drizzle-kit": "0.31.11"
+    "drizzle-kit": "0.31.11",
+    "emulate": "0.15.0"
   }
 }

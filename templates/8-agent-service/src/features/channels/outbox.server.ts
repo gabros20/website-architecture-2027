@@ -43,12 +43,12 @@ function endOf(status: Status, why: string | null): { say: string; over?: true }
 const cardOf = ({ tool, fields }: Question) =>
   [`May it do this? ${tool}`, ...fields.map(([name, value]) => `${name}: ${value}`)].join("\n\n");
 
-/** Puts new answers and questions among the posts, and gives the people for whom something is at work. */
-export async function collect(db: Db): Promise<string[]> {
+/** Puts new answers and questions of a channel among the posts, and gives the people for whom something is at work. */
+export async function collect(db: Db, channel: string): Promise<string[]> {
   const all = await db
     .select({ task: channelTasks.task })
     .from(channelTasks)
-    .where(eq(channelTasks.listening, true))
+    .where(and(eq(channelTasks.listening, true), like(channelTasks.owner, `${channel}/%`)))
     .orderBy(asc(channelTasks.lookedAt))
     .limit(MANY);
   if (all.length === MANY) {

@@ -491,7 +491,7 @@ bun run together ~/work/shop tasks.txt \
     <ul class="points"><li><h3>On your machine</h3><p>It brings its own database and answers from a script, so you need no Docker, no account and no key to try it.</p></li>
 <li><h3>More servers</h3><p>Start the same image again. The copies find their work in Postgres, and there's no queue to look after.</p></li>
 <li><h3>More agents</h3><p>One agent can ask others. When you already know the steps, write a short program instead. Four come along, and one of them turns a sentence into a branch that your own tests have passed.</p></li>
-<li><h3>In Telegram</h3><p>Put the token of a bot into the settings and write to your agents from your phone. When one of them needs a yes, you get two buttons.</p></li>
+<li><h3>In Telegram and Slack</h3><p>Put the token of your bot into the settings and write to your agents from your phone or from work. When one of them needs a yes, you get two buttons.</p></li>
 <li><h3>On your website</h3><p>Name your site in one setting and add a button. Visitors ask, and an agent answers from your pages. An app with its own login uses the same door and says who is signed in.</p></li></ul>
   </section>
 
@@ -505,6 +505,7 @@ bun run together ~/work/shop tasks.txt \
 <li><p>Other websites can't use your agent.</p><p class="small muted">Test: <span lang="en">another site gets nothing, also with an old browser that doesn't say where it comes from</span></p></li>
 <li><p>Code from a model runs in a closed box with no secrets in it.</p><p class="small muted">Test: <span lang="en">the network is closed unless the model asks for it, and then the two of three rule holds</span></p></li>
 <li><p>A message from Telegram gets its answer, even if the server dies in between.</p><p class="small muted">Test: <span lang="en">people in a chat get their answers, whenever the server dies</span></p></li>
+<li><p>So does one from Slack.</p><p class="small muted">Test: <span lang="en">what Slack brought gets its answer, also when the server dies right after saying that it has it</span></p></li>
 <li><p>Start a team of agents again after a crash, and nothing is done a second time.</p><p class="small muted">Test: <span lang="en">a swarm is killed, its server too, and started again it has done everything once</span></p></li></ul>
     <p class="notice" style="margin-top: var(--space-12)">What we haven't shown yet is the whole factory on hard tasks with a real model, Telegram itself instead of the stand-in from our tests, more than a hundred tasks in one process, and a run on Vercel, whose daemons are still in beta.</p>
   </section>

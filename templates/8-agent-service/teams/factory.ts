@@ -58,6 +58,8 @@ export interface Built {
   isBlind: boolean;
   /** Why it went back to the builder, each time. */
   sentBack: string[];
+  /** What whoever read it still says after the last try. Empty when it is fine. */
+  open: string;
 }
 
 /** It didn't work out. What is there so far comes along: it was paid for, and a person may finish it. */
@@ -205,11 +207,11 @@ export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient,
   async function build(task: string, project: Project): Promise<Built> {
     const { setup, check: command } = project;
     const sentBack: string[] = [];
-    let last = { sum: "", said: "" };
+    let last: { sum: string; said: string; passed?: Omit<Built, "said" | "sentBack"> } = { sum: "", said: "" };
     let builder = "";
     const ready = setup ? `Get the project ready with \`${setup}\`. ` : "";
     /** What came out of the box: the change is good enough, or NotYet says why not. */
-    const judge = async (said: string, id: string) => {
+    const judge = async (said: string, id: string, left: number) => {
       const box = boxes(boxName(id));
       const changes = await workIn(box).catch((error: unknown) => {
         throw error instanceof Refused ? new NotYet(error.message) : error;
@@ -220,10 +222,13 @@ export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient,
       const sum = sumOf(changes);
       // Another answer with the same files. A check and a reviewer would say the same again. The same answer once more
       // is no such thing: this program was started again.
-      if (sum === last.sum && said !== last.said)
+      if (sum === last.sum && said !== last.said) {
+        // It passed the check, and the two don't agree. That is for a person too.
+        if (last.passed) return { ...last.passed, said, sentBack };
         throw new Error(`Nothing has changed since it went back. It says: ${said}
 
 It went back because ${sentBack.at(-1)}`);
+      }
       last = { sum, said };
       const place = `${id}-${sum.slice(0, 8)}`;
       say(`Files changed: ${changes.length}. Now the check`);
@@ -239,14 +244,17 @@ It went back because ${sentBack.at(-1)}`);
         review(about, project, changes),
         seesNothing(project, changes, place),
       ]);
-      if (!ok) throw new NotYet(`somebody who read the change says: ${remarks}`);
-      return { changes, said, flags: flagsOf(changes), isRead, isShaky, isBlind, sentBack };
+      // The check is a fact and stays the last word. What a reader thinks after the last try is for a person.
+      const passed = { changes, flags: flagsOf(changes), isRead, isShaky, isBlind, open: ok ? "" : remarks };
+      last = { sum, said, passed };
+      if (!ok && left) throw new NotYet(`somebody who read the change says: ${remarks}`);
+      return { ...passed, said, sentBack };
     };
     const made = ask(
       "builder",
       `${task}\n\n${ready}The check is \`${command}\`.`,
-      (said, id) =>
-        judge(said, id).catch((error: unknown) => {
+      (said, id, left) =>
+        judge(said, id, left).catch((error: unknown) => {
           if (error instanceof NotYet) sentBack.push(error.message);
           throw error;
         }),
@@ -409,9 +417,14 @@ export const titleOf = (task: string) => task.split("\n")[0]!.slice(0, 70);
 const firstLine = (text: string) => shortened(text.split("\n")[0]!, 200);
 
 /** What whoever merges should know. It becomes the message of the commit and the text of the pull request. */
-export function reportOf({ said, flags, isRead, isShaky, isBlind, sentBack }: Built, check: string, dollars?: number) {
+export function reportOf(
+  { said, flags, isRead, isShaky, isBlind, sentBack, open }: Built,
+  check: string,
+  dollars?: number,
+) {
   return [
     said,
+    open && `Whoever read it still says: ${open}\nIt passes the check, so this is for you to decide.`,
     flags.length && `These files decide how it is checked, so look at them first: ${flags.join(", ")}`,
     isBlind && "The new tests also pass without the change, so they don't show that it works.",
     sentBack.length &&

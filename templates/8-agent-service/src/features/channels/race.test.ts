@@ -10,10 +10,9 @@ import * as schema from "../../server/schema.ts";
 import type { Agent } from "../agents/read.server.ts";
 import { worker } from "../runs/start.server.ts";
 import { tasks } from "../tasks/tables.server.ts";
-import { receive } from "./inbox.server.ts";
 import { channelPosts } from "./tables.server.ts";
 import { fakeTelegram, message } from "./telegram.fake.ts";
-import { openTelegram } from "./telegram.server.ts";
+import { openTelegram, receive } from "./telegram.server.ts";
 
 const url = process.env.RACE_URL;
 const race = test.skipIf(!url);
@@ -58,7 +57,8 @@ afterAll(async () => {
 race(
   "everybody has one conversation, every message is heard once, and every answer is sent once and in order",
   async () => {
-    const desk = { bot: "123", allow: new Set(people), agent, poke };
+    const allow = new Set(people.map(String));
+    const desk = { channel: "telegram", bot: "123", sign: "/" as const, allow, agent, poke };
     const given = people.flatMap((person) => [1, 2, 3].map((i) => message(`Message ${i} of ${person}`, person)));
     // Some stop what runs, and that comes three times too.
     const halts = people.filter((person) => person % 3 === 0).map((person) => message("/stop", person));

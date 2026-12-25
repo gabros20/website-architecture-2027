@@ -128,7 +128,7 @@ return ask("editor", write(question, [first, ...more]));
 3. The program takes the changed files out, puts them into a fresh sandbox on top of the original project and runs your command. Whatever else lay around where the work was done doesn't count.
 4. `reviewer` gets the task and the change, and nothing that the builder said about it. The change comes from the fresh sandbox too, because git in the other one would say what the builder wants it to. The whole project, with the change in it, lies in a sandbox of its own, so the reviewer can read the rules, find who else is concerned and try things out. That sandbox is thrown away.
 5. **Tests are tested.** New ones also run on the old code. When they pass there, they show nothing, and the builder hears it. With `--accept` you add tests of your own that the builder never sees.
-6. A check that fails runs a second time, so a test that is only sometimes red isn't taken for a mistake, and you hear of it. When the check or the review says no, the builder gets the reason and goes on in its own sandbox, twice at most.
+6. A check that fails runs a second time, so a test that is only sometimes red isn't taken for a mistake, and you hear of it. When the check or the review says no, the builder gets the reason and goes on in its own sandbox, twice at most. **After the last try the check decides.** A change that passes it comes out, with what the reviewer still says on top of the report.
 7. The program writes a commit on a branch of its own, beside whatever is open in the folder. With `--pr` it opens a draft. The keys for that stay on the machine where the program runs. A person merges. What didn't get ready lies on a branch with `unfinished` in its name. The program never overwrites a branch.
 
 Files that decide how a project is checked are named at the top of the result. Workflows and git hooks can't be changed at all, because they would run somewhere else as soon as they are pushed.
@@ -195,6 +195,7 @@ Files that decide how a project is checked are named at the top of the result. W
 | Client | How |
 | --- | --- |
 | Telegram | `TELEGRAM_BOT_TOKEN`: messages become tasks, answers and questions come back, with buttons for yes and no. See section 10 and [20-channels](research/ai/20-channels.md) |
+| Slack | `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET`: the same, with Vercel's parts for Slack in front, see [21-vercel-labs](research/ai/21-vercel-labs.md) |
 | Terminal | `bun agent ask researcher "…"`. The question from the arguments or stdin, the result on stdout, the rest on stderr. Exit code 0 done, 1 failed, 3 waits for a person |
 | A page to watch | `bun run watch`: every task with its helpers, what they do and spend, and a yes or no to each question. A small program on your own machine serves it and adds the key, so the service has no pages and the browser no key |
 | Web app | Its server holds the key and passes requests on. `6-ai-chat`, `5-*` and `7-ai-agents` can all do it |
@@ -254,7 +255,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 | **The page to watch can say yes, so any site could make it** | It listens on this machine only, takes no request that its own page didn't send, and answers to no name but localhost. A test tries each of the three |
 | **Our script is a well-behaved model, real ones are not** | True, and the most useful attack so far. With a model that goes silent, refuses, writes broken JSON or gives two calls one id, our tests showed nine faults. Now the script can do all of that, and each case has a test. The list: [18-small-details](research/ai/18-small-details.md) |
 | **Eve, Hermes and pi are more refined** | In the details they were: retries, dead streams, empty answers, ids, notes that are cut off. We took those. In what holds it together we found nothing better than rows, a lease with a number and money put aside before a call |
-| **A channel library exists, take Vercel's Chat SDK** | It says "received" to Telegram before anything is written down, so a crash loses the message, and brings its own queue, locks and tables beside ours (read). Three tables and about 800 lines do it without either |
+| **A channel library exists, take Vercel's Chat SDK** | Half of it. It remembers a message before anybody has handled it, so one that came while the database was away was gone (tried, on Slack and Telegram). Its parts that know Slack are good, and in front of our own three tables the same test lost nothing. So the promise is ours and the format is theirs, see [21-vercel-labs](research/ai/21-vercel-labs.md) |
 | **Telegram delivers a message twice, or ten servers get it** | Its number makes the id of the task, and the database does it once. Four servers, 25 people and every message three times: each was heard once and answered once, in order (tested on Postgres 17) |
 | **The server dies while it sends an answer** | A post is held for a minute, then another server sends it. If it had arrived already, it arrives twice. No chat service offers a key against that, and OpenClaw and OpenMausBot say the same about theirs (read) |
 | **Telegram has a format that takes markdown as it is** | It opens the address of every picture in the text. A poisoned page could have an answer carry private words away in one, without a tap. We send plain HTML without previews |
@@ -269,5 +270,5 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 - The whole factory on hard tasks with a real model. One agent alone did three of four without a fault, see section 6. Whether the reviewer finds the fourth, nobody has seen.
 - `together` with a real model. Its joining is tested with real git and a script as the builder.
 - `research` in its last version, and on the open web. Six questions on a small web of ours are few, and each ran once.
-- Telegram itself. Everything was tested against a server that answers like the Bot API of 22 November 2026.
+- Telegram and Slack themselves. Everything was tested against servers that answer like the Bot API of 22 November 2026 and like Slack (`emulate` 0.15).
 - gVisor under the sandbox. The service on Vercel itself: its containers and daemons are in beta, and a daemon doesn't run for a project in a subfolder, so the copy in this repository can't be the test.

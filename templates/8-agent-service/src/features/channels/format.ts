@@ -1,4 +1,4 @@
-// What a model writes, as Telegram shows it. Only its few tags, with everything else as text. Telegram also has a format
+// What a model writes, as a chat shows it. For Telegram only its few tags, with everything else as text. Telegram also has a format
 // that takes markdown as it is. It opens the address of every picture in there by itself, so a stranger's page could
 // have private words carried away in one. Nothing here is ever loaded before somebody taps on it.
 
@@ -7,15 +7,23 @@ const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "
 const INLINE =
   /`([^`\n]+)`|\*\*(.+?)\*\*|(?<![\w*])\*(?![\s*])([^*\n]+?)(?<!\s)\*(?![\w*])|!?\[([^\]\n]+)\]\(((?:[^\s()]|\([^\s()]*\))+)\)/g;
 
-/** A link says where it leads: its words come from a model that may have read a stranger's page. */
-function link(words: string, to: string) {
+/** Where a link leads. `host` is empty when its words say that already. */
+function leads(words: string, to: string) {
   const url = URL.parse(to);
-  if (!url || !/^https?:$/.test(url.protocol)) return `${escape(words)} (${escape(to)})`;
+  if (!url || !/^https?:$/.test(url.protocol)) return undefined;
   const host = url.host.replace(/^www\./, "");
   // Only when the words are this very address, and not another one with this host somewhere in it.
   const said = words.replace(/^(https?:\/\/)?(www\.)?/, "");
-  const shown = said.startsWith(host) && /^([/?#]|$)/.test(said.slice(host.length)) ? "" : ` (${escape(host)})`;
-  return `<a href="${escape(url.href).replaceAll('"', "&quot;")}">${escape(words)}</a>${shown}`;
+  const isSaid = said.startsWith(host) && /^([/?#]|$)/.test(said.slice(host.length));
+  return { href: url.href, host: isSaid ? "" : host };
+}
+
+/** A link says where it leads: its words come from a model that may have read a stranger's page. */
+function link(words: string, to: string) {
+  const at = leads(words, to);
+  if (!at) return `${escape(words)} (${escape(to)})`;
+  const shown = at.host && ` (${escape(at.host)})`;
+  return `<a href="${escape(at.href).replaceAll('"', "&quot;")}">${escape(words)}</a>${shown}`;
 }
 
 function inline(text: string): string {
@@ -56,6 +64,75 @@ export const toHtml = (text: string) =>
         .join("");
     })
     .join("");
+
+const LINK = /!?\[([^\]\n]*)\]\(((?:[^\s()]|\([^\s()]*\))+)\)/g;
+
+const GAP = "\u200b";
+/** Text that can't begin anything by itself: no mention, no picture, no link of a form that we don't know, no code. */
+const unread = (text: string) =>
+  text
+    .replace(/<(?=\S)|&(lt|#0*60|#x0*3c);/gi, `<${GAP}`)
+    .replace(/!(?=\[)/g, `!${GAP}`)
+    .replace(/\](?=[([:])/g, "]\\")
+    .replaceAll("`", "'");
+
+/** Links that say where they lead. A picture is one too, because Slack would open its address. */
+function linked(text: string) {
+  let made = "";
+  let at = 0;
+  for (const found of text.matchAll(LINK)) {
+    const [all, given = "", to = ""] = found;
+    const words = given.replaceAll("[", "");
+    const place = leads(words, to);
+    made += unread(text.slice(at, found.index));
+    const name = unread(words || "link");
+    // A sign before it could make it something else.
+    const gap = /[!\\\]]$/.test(made) ? GAP : "";
+    made += place ? `${gap}[${name}](${place.href})${place.host && ` (${place.host})`}` : `${name} (${unread(to)})`;
+    at = found.index + all.length;
+  }
+  return made + unread(text.slice(at));
+}
+
+const SHORT = /(?<!`)(`{1,2})(?!`)([^\n]+?)(?<!`)\1(?!`)/;
+function lineOf(text: string) {
+  // Code as the words of a link would hide the link from us.
+  const parts = text.replace(/\[`([^`\]\n]+)`\](?=\()/g, "[$1]").split(SHORT);
+  let made = "";
+  // Every third one is code, and the one before it says with how many signs it began.
+  for (let i = 0; i < parts.length; i += 3) {
+    made += linked(parts[i]!);
+    const code = parts[i + 2];
+    if (code === undefined) break;
+    const inside = code.replaceAll("`", "'").trim();
+    // After a \ the sign would be a letter.
+    made += inside && `${made.endsWith("\\") ? GAP : ""}\`${inside}\``;
+  }
+  return made;
+}
+
+/**
+ * Slack reads markdown itself, and nobody knows exactly how. So what is code is decided here, and written in the one way
+ * that everybody reads the same: three signs alone at the beginning of a line, or one sign on each side. Code stays as it
+ * is, everything else goes through `unread`: `<!channel>` would call everybody.
+ */
+export function toSlack(text: string) {
+  const made: string[] = [];
+  let fence = "";
+  for (const line of text.split(/\r?\n/)) {
+    const [, signs = "", more = ""] = /^\s*(`{3,}|~{3,})(.*)$/.exec(line) ?? [];
+    if (fence) {
+      const isEnd = signs[0] === fence[0] && signs.length >= fence.length && !more.trim();
+      made.push(isEnd ? "```" : line.replaceAll("```", `\`\`${GAP}\``));
+      if (isEnd) fence = "";
+    } else if (signs && !more.includes("`")) {
+      fence = signs;
+      made.push(`\`\`\`${/^\s*[\w+#.-]*/.exec(more)![0].trim()}`);
+    } else made.push(lineOf(line.replace(/~{3,}/g, "~~")));
+  }
+  if (fence) made.push("```");
+  return made.join("\n");
+}
 
 /** Telegram takes 4,096 letters. The signs of the markdown count here, and a link gets a few more letters. */
 const MOST = 3_500;

@@ -66,7 +66,7 @@ async function one(task: string) {
       return client.tell(id, words, message);
     },
   };
-  const build = factory(watched, { name, dollars: 0.9, say: (line) => void log.push(`${seconds()}s ${line}`) });
+  const build = factory(watched, { name, dollars: Number(process.env.DOLLARS ?? 0.9), say: (line) => void log.push(`${seconds()}s ${line}`) });
   await build((await Bun.file(`${here}/tasks/${task}.txt`).text()).trim(), { tar, setup, check }).then(
     ({ changes }) => (last = changes),
     (problem: unknown) => (error = String(problem).slice(0, 1_500)),

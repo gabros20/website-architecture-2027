@@ -7,10 +7,9 @@ import { runs, threads } from "../chat/tables.server.ts";
 import { operations } from "../runs/tables.server.ts";
 import { tasks } from "../tasks/tables.server.ts";
 import { usage } from "../usage/tables.server.ts";
-import { receive } from "./inbox.server.ts";
 import { collect } from "./outbox.server.ts";
 import { channelPosts, channelTasks } from "./tables.server.ts";
-import { openTelegram } from "./telegram.server.ts";
+import { openTelegram, receive } from "./telegram.server.ts";
 
 import { fakeTelegram, message, press } from "./telegram.fake.ts";
 
@@ -36,8 +35,10 @@ const open = (agent = "plain", more: object = {}) =>
   );
 type Bot = Awaited<ReturnType<typeof open>>;
 const desk = (agent = "plain") => ({
+  channel: "telegram",
   bot: "123",
-  allow: new Set([ADA, 43]),
+  sign: "/" as const,
+  allow: new Set([String(ADA), "43"]),
   agent: parts.agents.get(agent)!,
   poke: parts.poke,
 });
@@ -85,7 +86,7 @@ test("a message is a task, its answer comes back, and the next one belongs to th
   expect(await last()).toHaveLength(1);
   // Nobody waits any more, so nothing is looked at.
   await bot.look();
-  expect(await collect(db)).toEqual([]);
+  expect(await collect(db, "telegram")).toEqual([]);
   expect((await db.select().from(channelTasks))[0]).toMatchObject({ listening: false });
   const [book] = await db.select().from(usage);
   expect(book).toMatchObject({ labels: { agent: "plain", caller: "telegram" } });
@@ -221,7 +222,7 @@ test("whoever is no longer on the list can't say yes any more", async () => {
   await receive(db, desk("clerk"), message("Note: buy ink"));
   await rounds(bot, 1);
   const [post] = await db.select().from(channelPosts);
-  const without = { ...desk("clerk"), allow: new Set([43]) };
+  const without = { ...desk("clerk"), allow: new Set(["43"]) };
   expect(await receive(db, without, press(`y:${post!.n}`))).toMatchObject([
     { text: "This question isn't there any more" },
   ]);
@@ -358,7 +359,7 @@ const ended = async (text: string) => {
   await receive(db, desk(), message(text));
   const [task] = await last();
   for (let i = 0; i < 200; i++) {
-    await collect(db);
+    await collect(db, "telegram");
     if ((await db.select().from(channelPosts)).length) return task!;
     await Bun.sleep(20);
   }
@@ -432,7 +433,7 @@ test("a server that dies while it sends: another one sends it a minute later, an
   await receive(db, desk(), message("Second"));
   const [task] = await last();
   while (!(await db.select().from(channelPosts)).some((post) => post.text.includes("Second"))) {
-    await collect(db);
+    await collect(db, "telegram");
     await Bun.sleep(20);
   }
   const [one, two] = [await open(), await open()];

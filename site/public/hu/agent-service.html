@@ -491,7 +491,7 @@ bun run together ~/work/shop tasks.txt \
     <ul class="points"><li><h3>A saját gépeden</h3><p>Hozza a saját adatbázisát, és egy szkript válaszol, úgyhogy a kipróbálásához nem kell se Docker, se fiók, se kulcs.</p></li>
 <li><h3>Több szerver</h3><p>Indítsd el még egyszer ugyanazt az image-et. A példányok a Postgresben találják meg a munkát, külön sort nem kell üzemeltetned.</p></li>
 <li><h3>Több agent</h3><p>Egy agent másokat is megkérhet. Ha viszont előre tudod a lépéseket, írj rá inkább egy rövid programot. Négyet készen kapsz, az egyik egy mondatból csinál olyan branchet, amelyen a saját tesztjeid már átmentek.</p></li>
-<li><h3>Telegramon</h3><p>Beírod a beállításokhoz a botod tokenjét, és már a telefonodról is írhatsz az agentjeidnek. Ha valamelyiknek a te igened kell, két gombot kapsz.</p></li>
+<li><h3>Telegramon és Slacken</h3><p>Beírod a beállításokhoz a botod tokenjét, és már a telefonodról vagy a munkahelyi chatből is írhatsz az agentjeidnek. Ha valamelyiknek a te igened kell, két gombot kapsz.</p></li>
 <li><h3>A weboldaladon</h3><p>Egy beállításban megadod az oldalad címét, és kiteszel egy gombot. A látogató kérdez, az agent pedig az oldalaidból válaszol. Ha az alkalmazásodba be kell jelentkezni, ugyanezt az ajtót használod, és te mondod meg, ki kérdez.</p></li></ul>
   </section>
 
@@ -505,6 +505,7 @@ bun run together ~/work/shop tasks.txt \
 <li><p>Más weboldalak nem használhatják az agentedet.</p><p class="small muted">Teszt: <span lang="en">another site gets nothing, also with an old browser that doesn't say where it comes from</span></p></li>
 <li><p>A modell kódja zárt dobozban fut, amelyben nincs semmilyen titok.</p><p class="small muted">Teszt: <span lang="en">the network is closed unless the model asks for it, and then the two of three rule holds</span></p></li>
 <li><p>Aki Telegramon ír, akkor is megkapja a választ, ha közben leáll a szerver.</p><p class="small muted">Teszt: <span lang="en">people in a chat get their answers, whenever the server dies</span></p></li>
+<li><p>A Slacken érkező üzenettel ugyanez a helyzet.</p><p class="small muted">Teszt: <span lang="en">what Slack brought gets its answer, also when the server dies right after saying that it has it</span></p></li>
 <li><p>Ha összeomlás után újraindítasz egy agentcsapatot, semmit sem csinál meg még egyszer.</p><p class="small muted">Teszt: <span lang="en">a swarm is killed, its server too, and started again it has done everything once</span></p></li></ul>
     <p class="notice" style="margin-top: var(--space-12)">Azt még nem mutattuk meg, mire jut a teljes gyár nehéz feladatokkal és valódi modellel, hogyan viselkedik maga a Telegram a tesztjeinkben futó utánzat helyett, mi történik száznál több feladattal egy folyamatban, és hogyan fut a Vercelen, ahol a daemonok még bétában vannak.</p>
   </section>

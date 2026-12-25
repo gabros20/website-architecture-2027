@@ -11,7 +11,7 @@ import { models } from "./server/models.server.ts";
 
 const settings = env();
 const { AGENTS, API_KEY, DATABASE_URL, DOLLARS_A_DAY, KEEP_DAYS, PORT } = settings;
-const { SITE_AGENT, SITE_DOLLARS, SITE_URL, TELEGRAM_BOT_TOKEN } = settings;
+const { SITE_AGENT, SITE_DOLLARS, SITE_URL, SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET, TELEGRAM_BOT_TOKEN } = settings;
 const [agents, db] = await Promise.all([
   readAgents(
     AGENTS,
@@ -19,7 +19,13 @@ const [agents, db] = await Promise.all([
   ),
   getDb(),
 ]);
-await setFirstKey(db, API_KEY, DOLLARS_A_DAY);
+await setFirstKey(db, API_KEY, DOLLARS_A_DAY).catch((error: unknown) => {
+  // Postgres: there is no such table, or no such column.
+  const { code } = ((error as Error).cause ?? error) as { code?: string };
+  if (code !== "42P01" && code !== "42703") throw error;
+  console.error("The database isn't ready for this version. Run `bun run db:migrate` first");
+  process.exit(1);
+});
 if (DATABASE_URL.startsWith("pglite:")) await freeAll(db);
 
 const team = worker(getDb, agents);
@@ -44,6 +50,23 @@ const telegram =
     },
     parts,
   ));
+// Its package only loads for whoever wants it.
+const slackParts = SLACK_BOT_TOKEN && (await import("./features/channels/slack.server.ts"));
+const slack =
+  slackParts &&
+  SLACK_SIGNING_SECRET &&
+  (await slackParts.openSlack(
+    {
+      token: SLACK_BOT_TOKEN,
+      signing: SLACK_SIGNING_SECRET,
+      api: settings.SLACK_API,
+      allow: settings.SLACK_ALLOW,
+      agent: settings.SLACK_AGENT,
+      dollars: settings.SLACK_DOLLARS,
+      works: settings.AT_ONCE > 0,
+    },
+    parts,
+  ));
 const failed = (error: unknown) => console.error(error);
 setInterval(() => {
   if (door) void forgetVisitors(db).catch(failed);
@@ -58,6 +81,7 @@ const server = Bun.serve({
     const { pathname } = new URL(request.url);
     if (door && pathname.startsWith(DOOR)) return door(request);
     if (telegram && pathname === PATH) return telegram.answer(request);
+    if (slack && pathname === slack.path) return slack.answer(request);
     if (pathname === "/chat.js") return chatFile();
     return handle(parts, request);
   },
@@ -65,6 +89,7 @@ const server = Bun.serve({
 team.poke();
 console.log(`${agents.size} agents on ${server.url.href}: ${[...agents.keys()].join(", ")}`);
 if (telegram) console.log(`Telegram: ${settings.TELEGRAM_ALLOW.length} people may write to ${settings.TELEGRAM_AGENT}`);
+if (slack) console.log(`Slack: ${settings.SLACK_ALLOW.length} people may write to ${settings.SLACK_AGENT}`);
 if (SITE_URL) console.log(`Visitors of ${SITE_URL} may ask ${SITE_AGENT} at ${DOOR}`);
 
 /** A host asks a server to stop and kills it about ten seconds later. Tasks go back after their step, and what takes
@@ -72,7 +97,10 @@ if (SITE_URL) console.log(`Visitors of ${SITE_URL} may ask ${SITE_AGENT} at ${DO
 async function leave() {
   const answered = server.stop();
   console.log(`Stopping. Giving back ${team.busy()} tasks`);
-  await Promise.race([Promise.all([team.stop(), telegram && telegram.stop()]), Bun.sleep(6_000)]);
+  await Promise.race([
+    Promise.all([team.stop(), telegram && telegram.stop(), slack && slack.stop()]),
+    Bun.sleep(6_000),
+  ]);
   // Requests that came in before get their answer. Whoever only listens would stay for hours, and goes to another server.
   await Promise.race([answered, Bun.sleep(1_000)]);
   process.exit(0);

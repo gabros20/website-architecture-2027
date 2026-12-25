@@ -126,6 +126,26 @@ test("remarks go back, and what would run elsewhere as soon as it is pushed neve
   expect(changes).toHaveLength(2);
 });
 
+test("what passes the check comes out, also when whoever reads it is never content, and it says so", async () => {
+  const { told, build } = people(
+    [[file("sum.sh", "echo 4\n")], [file("one.txt", "1")], [file("two.txt", "2")]],
+    ["First", "Second", "Third"].map((remarks) => JSON.stringify({ ok: false, remarks })),
+  );
+  const built = await build();
+  expect(told).toHaveLength(2);
+  expect(built.changes).toHaveLength(3);
+  expect(built.open).toBe("Third");
+  expect(reportOf(built, "check").split("\n\n")[1]).toBe(
+    "Whoever read it still says: Third\nIt passes the check, so this is for you to decide.",
+  );
+  // The builder thinks that the reviewer is wrong, and changes nothing.
+  const sure = people([[file("sum.sh", "echo 4\n")], []], [JSON.stringify({ ok: false, remarks: "First" })]);
+  expect(await sure.build()).toMatchObject({ open: "First", said: "Round 2", sentBack: [expect.any(String)] });
+  // What the check says is never a matter of opinion.
+  const bad = people([[file("sum.sh", "echo 5\n")], [file("sum.sh", "echo 6\n")], [file("sum.sh", "echo 7\n")]]);
+  await expect(bad.build()).rejects.toThrow("failed in a fresh sandbox");
+});
+
 test("whoever builds can't hide a line from whoever reads", async () => {
   const good = file("sum.sh", "echo 4\n");
   const quiet = file(".git/info/attributes", "sum.sh -diff\n");
