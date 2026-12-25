@@ -23,6 +23,7 @@ const say = async (...args: string[]) => new TextDecoder().decode(await git(args
 
 beforeAll(async () => {
   await Bun.write(join(folder, "check.sh"), "test -s NEWS.md\n");
+  await Bun.write(join(folder, "NEWS.md"), "Nothing yet\n");
   await git(["init", "-q", "-b", "main"]);
   await git(["config", "user.name", "Ada"]);
   await git(["config", "user.email", "ada@example.com"]);
