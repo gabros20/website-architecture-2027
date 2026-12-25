@@ -1,5 +1,5 @@
 import type { ModelMessage, ToolCallPart } from "ai";
-import { and, asc, eq, getTableColumns, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, gt, inArray, isNull, lt, not, or, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
 import { resultOf } from "../chat/calls.ts";
@@ -121,9 +121,13 @@ export async function stepped(tx: Db, run: Run, messages: ModelMessage[]) {
  * begins to count anew and pays for ever. */
 export const stumbled = (tx: Db, run: Run, tries: number) => tx.update(runs).set({ tries }).where(eq(runs.id, run.id));
 
-/** The ids of all calls so far. */
-export const callsOf = async (db: Db, run: Run) =>
-  (await db.select({ id: operations.callId }).from(operations).where(eq(operations.runId, run.id))).map((op) => op.id);
+/** The ids of all calls of a conversation. */
+export const callsOf = async (db: Db, threadId: string) => {
+  const its = db.select({ id: runs.id }).from(runs).where(eq(runs.threadId, threadId));
+  return (await db.select({ id: operations.callId }).from(operations).where(inArray(operations.runId, its))).map(
+    (op) => op.id,
+  );
+};
 
 /** Whether this is the row of a call. Its id can look otherwise by now: another model may not take every sign. */
 export const isFor = (op: Operation, call: ToolCallPart) => portable(op.callId) === portable(call.toolCallId);
@@ -424,7 +428,8 @@ export const say = (db: Db, userId: string, run: string, text: string) =>
     const [row] = await tx
       .select({ id: runs.id })
       .from(runs)
-      .where(and(eq(runs.id, run), eq(runs.userId, userId), inArray(runs.status, ["working", "away"])))
+      // One that is about to stop reads nothing any more.
+      .where(and(eq(runs.id, run), eq(runs.userId, userId), inArray(runs.status, ["working", "away"]), not(runs.stop)))
       .for("update");
     if (row) await tx.insert(inbox).values({ runId: run, text: storable(text) });
     return !!row;

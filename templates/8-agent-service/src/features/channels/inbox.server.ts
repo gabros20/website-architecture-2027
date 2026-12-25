@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { stepId } from "../../client.ts";
 import { Expected } from "../../lib/expected.ts";
 import { z } from "../../lib/zod.ts";
@@ -8,8 +8,8 @@ import { user } from "../account/tables.server.ts";
 import type { Agent } from "../agents/read.server.ts";
 import { runs, threads } from "../chat/tables.server.ts";
 import { answer, begin, readTask, stop, tell } from "../tasks/store.server.ts";
-import { isLast, messages, tasks } from "../tasks/tables.server.ts";
-import { channelPosts, channelTasks } from "./tables.server.ts";
+import { isLast, tasks } from "../tasks/tables.server.ts";
+import { channelHeard, channelPosts, channelTasks } from "./tables.server.ts";
 
 /** The caller that all people in Telegram belong to. It has no key: nobody outside this process can ask in its name. */
 export const TELEGRAM = "telegram";
@@ -57,7 +57,7 @@ const HELLO =
 
 /**
  * One message, or one press on a button. Everything is in the database before Telegram hears that it arrived, so what
- * a crash takes away is sent again. The same one again changes nothing: its number is the id of what it starts.
+ * a crash takes away is sent again. The same one again changes nothing, because its number is written down with it.
  */
 export async function receive(db: Db, desk: Desk, given: unknown): Promise<Order[]> {
   const { success, data } = Update.safeParse(given);
@@ -76,14 +76,18 @@ export async function receive(db: Db, desk: Desk, given: unknown): Promise<Order
   if (command === "start" || command === "help") return say(HELLO);
   if (!text.trim()) return say("I can only read text.");
   const owner = ownerOf(from.id);
-  if (command === "stop") return (await stopLast(db, owner)) ? [] : say("Nothing is running.");
   const isNew = command === "new";
-  if (isNew && !rest) {
-    await db.update(channelTasks).set({ over: true }).where(eq(channelTasks.owner, owner));
-    return say("Fine, something new. What is it?");
-  }
   const id = await stepId(TELEGRAM, desk.bot, String(data.update_id));
-  await take(db, desk, owner, { id, text: isNew ? rest : text, isNew, isForeign: isForeign(message) });
+  const done = await once(db, owner, id, async (tx) => {
+    if (command === "stop") return (await stopLast(tx, owner)) ? [] : say("Nothing is running.");
+    if (isNew) await tx.update(channelTasks).set({ over: true }).where(eq(channelTasks.owner, owner));
+    if (isNew && !rest) return say("Fine, something new. What is it?");
+    await take(tx, desk.agent, owner, { id, text: isNew ? rest : text, isForeign: isForeign(message) });
+    return undefined;
+  });
+  if (done === "again") return [];
+  if (done === "busy") return say("It is still stopping. Write that again in a moment.");
+  if (done) return done;
   desk.poke();
   // A helper asks, and whoever sent it waits: these words are heard after the decision.
   const [now] = await last(db, owner);
@@ -111,67 +115,75 @@ async function stopLast(db: Db, owner: string) {
   return true;
 }
 
-interface Words {
-  id: string;
-  text: string;
-  isNew: boolean;
-  isForeign: boolean;
-}
+/** Telegram keeps what we haven't taken for a day. */
+const DAYS = 3;
 
-async function take(db: Db, { agent }: Desk, owner: string, { id, text, isNew, isForeign: foreign }: Words) {
-  const once = () =>
+/** Does something for a person, one thing after the other, and never the same thing twice. */
+async function once<T>(db: Db, owner: string, id: string, what: (tx: Db) => Promise<T>): Promise<T | "again" | "busy"> {
+  const all = () =>
     db.transaction(async (tx) => {
       await tx.insert(user).values({ id: owner, caller: TELEGRAM }).onConflictDoNothing();
       // Two messages of one person at the same moment go one after the other.
       await tx.select().from(user).where(eq(user.id, owner)).for("no key update");
-      const [begun, told] = [
-        await tx.select({ id: tasks.id }).from(tasks).where(eq(tasks.id, id)),
-        await tx.select({ id: messages.id }).from(messages).where(eq(messages.id, id)),
-      ];
-      if (begun.length || told.length) return;
-      if (isNew) await tx.update(channelTasks).set({ over: true }).where(eq(channelTasks.owner, owner));
-      const [task] = await last(tx, owner);
-      // A task keeps the words that its agent had at the beginning. After a change in there, a new one begins.
-      const goesOn = task?.agent === agent.name && task.version === agent.version;
-      if (goesOn) {
-        await tx.update(channelTasks).set({ listening: true }).where(eq(channelTasks.task, task.id));
-        await tell(tx, owner, task.id, { id, text });
-      } else {
-        const model = agent.model ?? models()[0]!.id;
-        await begin(tx, { name: TELEGRAM, owner }, { id, agent: agent.name, text }, agent, model);
-        await tx.insert(channelTasks).values({ task: id, owner });
-      }
-      if (foreign)
-        await tx
-          .update(threads)
-          .set({ strangers: true })
-          .where(eq(threads.id, goesOn ? task.id : id));
+      const isFresh = await tx.insert(channelHeard).values({ owner, id }).onConflictDoNothing().returning();
+      if (!isFresh.length) return "again" as const;
+      const old = lt(channelHeard.createdAt, sql`now() - interval '1 day' * ${DAYS}`);
+      await tx.delete(channelHeard).where(and(eq(channelHeard.owner, owner), old));
+      return what(tx);
     });
   for (let tries = 1; ; tries++)
     try {
-      return await once();
+      return await all();
     } catch (error) {
-      // The answer before it ends in this very moment.
-      if (!(error instanceof Expected && error.code === "busy") || tries > 5) throw error;
-      await Bun.sleep(tries * 50);
+      if (!(error instanceof Expected && error.code === "busy")) throw error;
+      // The answer before it is about to end. That takes a second, and longer when its server is gone.
+      if (tries > 20) return "busy";
+      await Bun.sleep(200);
     }
 }
 
+interface Words {
+  id: string;
+  text: string;
+  isForeign: boolean;
+}
+
+/** Words of a person go to the task they talk with, or begin one. */
+async function take(tx: Db, agent: Agent, owner: string, { id, text, isForeign: foreign }: Words) {
+  const [task] = await last(tx, owner);
+  // A task keeps the words that its agent had at the beginning. After a change in there, a new one begins.
+  const goesOn = task?.agent === agent.name && task.version === agent.version;
+  if (goesOn) {
+    await tx.update(channelTasks).set({ listening: true }).where(eq(channelTasks.task, task.id));
+    await tell(tx, owner, task.id, { id, text });
+  } else {
+    const model = agent.model ?? models()[0]!.id;
+    await begin(tx, { name: TELEGRAM, owner }, { id, agent: agent.name, text }, agent, model);
+    await tx.insert(channelTasks).values({ task: id, owner });
+  }
+  if (foreign)
+    await tx
+      .update(threads)
+      .set({ strangers: true })
+      .where(eq(threads.id, goesOn ? task.id : id));
+}
+
 /** A press on yes or no. Only the person whose task asked can press: the button says which question, never whose. */
-async function decide(db: Db, { poke }: Desk, { id, from, data = "", message }: Press): Promise<Order[]> {
+async function decide(db: Db, { poke, allow }: Desk, { id, from, data = "", message }: Press): Promise<Order[]> {
   const say = (text: string): Order => ({ method: "answerCallbackQuery", callback_query_id: id, text });
   const [, sign, n] = /^([yn]):(\d{1,15})$/.exec(data) ?? [];
   const owner = ownerOf(from.id);
-  const [post] = n
-    ? await db
-        .select()
-        .from(channelPosts)
-        .where(and(eq(channelPosts.n, Number(n)), eq(channelPosts.owner, owner)))
-    : [];
-  if (!post?.asks) return [say("This question isn't there any more")];
+  const [post] =
+    n && allow.has(from.id)
+      ? await db
+          .select()
+          .from(channelPosts)
+          .where(and(eq(channelPosts.n, Number(n)), eq(channelPosts.owner, owner)))
+      : [];
+  if (!post?.call) return [say("This question isn't there any more")];
   const yes = sign === "y";
   try {
-    await answer(db, owner, post.asks, { call: post.call, yes });
+    await answer(db, owner, post.task, { call: post.call, yes });
   } catch (error) {
     if (!(error instanceof Expected)) throw error;
     return [say("That is decided already, or it is too late")];

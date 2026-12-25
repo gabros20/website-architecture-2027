@@ -1,5 +1,16 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, index, integer, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  boolean,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
 import { user } from "../account/tables.server.ts";
 import { runs, threads } from "../chat/tables.server.ts";
@@ -33,6 +44,13 @@ export const channelTasks = pgTable(
   ],
 );
 
+/** What we have heard. A chat service sends the same thing again until it knows that it arrived. */
+export const channelHeard = pgTable(
+  "channel_heard",
+  { owner: owner(), id: text().notNull(), createdAt: created },
+  (t) => [primaryKey({ columns: [t.owner, t.id] })],
+);
+
 /** What goes out to a chat, one message each, in the order of their numbers. */
 export const channelPosts = pgTable(
   "channel_posts",
@@ -42,9 +60,10 @@ export const channelPosts = pgTable(
     run: uuid()
       .notNull()
       .references(() => runs.id, { onDelete: "cascade" }),
-    /** The call that needs a yes, and the task that asks. Empty for an answer. */
+    /** The task that speaks: a helper has questions of its own. */
+    task: uuid().notNull(),
+    /** The call that needs a yes. Empty for an answer. */
     call: text().default("").notNull(),
-    asks: uuid(),
     part: integer().default(0).notNull(),
     kind: text().$type<"text" | "file" | "ask">().notNull(),
     text: text().notNull(),
@@ -55,7 +74,7 @@ export const channelPosts = pgTable(
     createdAt: created,
   },
   (t) => [
-    unique().on(t.run, t.call, t.part),
+    unique().on(t.run, t.task, t.call, t.part),
     index("channel_posts_to_do")
       .on(t.owner, t.n)
       .where(sql`${t.state} = 'todo'`),

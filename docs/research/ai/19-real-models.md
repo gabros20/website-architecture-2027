@@ -50,6 +50,14 @@
 | Boxes with everything installed | background-agents, Cursor | no: installing took 9 to 14 of about 280 seconds here (measured) |
 | Lessons collected from reviews | kojo, open-swe | no: a rule belongs into `AGENTS.md`, where people see it |
 
+**What a second reader found in ours**, after our own tests were green. Each has a test now:
+
+- Started again with more money, `together` could throw away a line of one task with the older work of another. What is built on top of others now carries the state it was built on.
+- A file that `.gitignore` names could go into the commit without the reviewer seeing it.
+- What a hidden check printed was sent to the builder, with the secret answer in it. Now only the person sees it.
+- A folder that became a file broke the commit, after everything was paid.
+- A second start of `together` could move a branch to which somebody had added a commit. Each result has a branch of its own now.
+
 ## From the research agents
 
 - **Nobody decides the number of agents by code** (read). It is a sentence in a prompt and a cap, and the newer prompts begin with one.

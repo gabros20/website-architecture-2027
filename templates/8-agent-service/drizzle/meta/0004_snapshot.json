@@ -1,5 +1,5 @@
 {
-  "id": "61e3b322-6e1d-4f3c-8754-0365fcf1d345",
+  "id": "b5b48e80-12fa-44c9-927d-e5cf7bcbe98a",
   "prevId": "917119c0-5849-4e3b-98cc-fd39a355e0eb",
   "version": "7",
   "dialect": "postgresql",
@@ -1615,6 +1615,60 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.channel_heard": {
+      "name": "channel_heard",
+      "schema": "",
+      "columns": {
+        "owner": {
+          "name": "owner",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "channel_heard_owner_owners_id_fk": {
+          "name": "channel_heard_owner_owners_id_fk",
+          "tableFrom": "channel_heard",
+          "tableTo": "owners",
+          "columnsFrom": [
+            "owner"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "channel_heard_owner_id_pk": {
+          "name": "channel_heard_owner_id_pk",
+          "columns": [
+            "owner",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.channel_posts": {
       "name": "channel_posts",
       "schema": "",
@@ -1648,18 +1702,18 @@
           "primaryKey": false,
           "notNull": true
         },
+        "task": {
+          "name": "task",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
         "call": {
           "name": "call",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "default": "''"
-        },
-        "asks": {
-          "name": "asks",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "part": {
           "name": "part",
@@ -1763,11 +1817,12 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "channel_posts_run_call_part_unique": {
-          "name": "channel_posts_run_call_part_unique",
+        "channel_posts_run_task_call_part_unique": {
+          "name": "channel_posts_run_task_call_part_unique",
           "nullsNotDistinct": false,
           "columns": [
             "run",
+            "task",
             "call",
             "part"
           ]

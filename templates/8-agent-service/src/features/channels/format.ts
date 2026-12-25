@@ -12,7 +12,9 @@ function link(words: string, to: string) {
   const url = URL.parse(to);
   if (!url || !/^https?:$/.test(url.protocol)) return `${escape(words)} (${escape(to)})`;
   const host = url.host.replace(/^www\./, "");
-  const shown = words.includes(host) ? "" : ` (${escape(host)})`;
+  // Only when the words are this very address, and not another one with this host somewhere in it.
+  const said = words.replace(/^(https?:\/\/)?(www\.)?/, "");
+  const shown = said.startsWith(host) && /^([/?#]|$)/.test(said.slice(host.length)) ? "" : ` (${escape(host)})`;
   return `<a href="${escape(url.href).replaceAll('"', "&quot;")}">${escape(words)}</a>${shown}`;
 }
 

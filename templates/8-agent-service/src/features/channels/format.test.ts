@@ -17,6 +17,11 @@ test("a link says where it leads, and a picture is only a link", () => {
   expect(toHtml("![x](https://evil.example/secret)")).toBe(
     '<a href="https://evil.example/secret">x</a> (evil.example)',
   );
+  // The words name another place, and the real one hides in it.
+  for (const words of ["https://github.com/me", "github.com", "https://hub.com@github.com", "hub.com.evil.example"])
+    expect(toHtml(`[${words}](https://hub.com/login)`)).toEndWith("(hub.com)");
+  for (const words of ["https://hub.com/login", "hub.com", "www.hub.com?a=1"])
+    expect(toHtml(`[${words}](https://www.hub.com/login)`)).toEndWith("</a>");
   expect(toHtml("[x](javascript:alert(1))")).toBe("x (javascript:alert(1))");
   expect(toHtml('[x](https://a.example/"onclick=1)')).not.toContain('"onclick');
 });

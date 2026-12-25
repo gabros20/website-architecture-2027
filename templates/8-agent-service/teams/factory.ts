@@ -103,7 +103,13 @@ export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient,
 
   /** The check of the person, on exactly these changes, in a box where nobody has worked. It gives back the change as
    * text, from there too: in the other box git may tell what the builder wants it to. */
-  async function check({ tar, setup, check: command, accept = [] }: Project, changes: Change[], id: string, tries = 2) {
+  async function check(
+    project: Project,
+    changes: Change[],
+    id: string,
+    tries = 2,
+  ): Promise<{ diff: string; isShaky: boolean }> {
+    const { tar, setup, check: command, accept = [] } = project;
     const box = boxes(`check-${id}`);
     // One from before a crash could hold anything.
     await box.remove();
@@ -125,6 +131,14 @@ export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient,
         const { ok, out } = tries > 1 ? await run(box, line, how) : first;
         if (!ok) {
           const why = `\`${line}\` failed in a fresh sandbox:\n${shortened(out, 8_000, 6_000)}`;
+          if (accept.length) {
+            // What a hidden check says is for the person. The builder only hears what fails without it.
+            say(`With your own checks ${why}`);
+            await check({ ...project, accept: [] }, changes, id, tries);
+            throw new NotYet(
+              "the check of the project passes, but a check that you can't see doesn't. Read the task again, sentence by sentence, and look for what is missing or wrong",
+            );
+          }
           throw line === setup ? new NotReady(why) : new NotYet(why);
         }
         isShaky = true;
@@ -291,7 +305,9 @@ export async function commit(folder: string, branch: string, base: string, messa
   const env = { GIT_INDEX_FILE: join(dir, "index") };
   try {
     await git(["read-tree", base], { env });
-    for (const { path, mode, content } of changes) {
+    // First what is gone: a file can have taken the place of a folder.
+    const gone = changes.filter((change) => change.content === null);
+    for (const { path, mode, content } of new Set([...gone, ...changes])) {
       if (content === null) await git(["update-index", "--force-remove", "--", path], { env });
       else {
         const sha = await text(["hash-object", "-w", "--stdin"], { stdin: Buffer.from(content, "base64") });

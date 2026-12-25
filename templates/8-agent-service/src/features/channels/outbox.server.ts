@@ -11,11 +11,14 @@ import { split } from "./format.ts";
 import { channelPosts, channelTasks } from "./tables.server.ts";
 
 type Post = typeof channelPosts.$inferInsert;
-export type Sent = "done" | "failed" | { again: number; isFree?: boolean };
+export type Sent = "done" | "failed" | { again: number };
 
 /** More messages than this for one answer are a file instead. */
 const PARTS = 4;
-const TRIES = 5;
+/** After so many hours a post is given up. Until then it is tried less and less often. */
+const HOURS = 24;
+/** Seconds between two tries, at most. */
+const SELDOM = 600;
 /** Whoever sends a post has it for so many seconds. */
 const HOLD = 60;
 
@@ -80,7 +83,7 @@ async function collectFrom(tx: Db, id: string): Promise<string | undefined> {
     if (!rests(run.status)) {
       if (run.status === "working") return owner;
       const { questions } = await readTask(tx, owner, id);
-      const asks = questions.map((q) => ({ call: q.call, asks: q.task, text: cardOf(q) }));
+      const asks = questions.map((q) => ({ call: q.call, task: q.task, text: cardOf(q) }));
       await put(asks.map((ask) => ({ ...ask, owner, run: run.id, kind: "ask" as const })));
       return questions.length ? undefined : owner;
     }
@@ -92,7 +95,7 @@ async function collectFrom(tx: Db, id: string): Promise<string | undefined> {
       const parts = split(text);
       const kind = parts.length > PARTS ? "file" : "text";
       const texts = kind === "file" ? [text] : parts;
-      await put(texts.map((one, part) => ({ owner, run: run.id, part, kind, text: one })));
+      await put(texts.map((one, part) => ({ owner, run: run.id, task: id, part, kind, text: one })));
     }
     await tx
       .update(channelTasks)
@@ -138,20 +141,14 @@ export async function deliver(
   await Promise.all(
     held.map(async (post) => {
       const sent = await send(post);
-      const wait = typeof sent === "object" ? sent : undefined;
-      const isLost = sent === "failed" || (wait && !wait.isFree && post.tries >= TRIES);
+      const isOld = Date.now() - post.createdAt.getTime() > HOURS * 3_600_000;
+      const isLost = sent === "failed" || (sent !== "done" && isOld);
       if (isLost) console.error(`Post ${post.n} didn't arrive`);
-      await db
-        .update(channelPosts)
-        .set(
-          wait && !isLost
-            ? {
-                after: sql`now() + interval '1 second' * ${wait.again}`,
-                ...(wait.isFree && { tries: post.tries - 1 }),
-              }
-            : { state: isLost ? "failed" : "done" },
-        )
-        .where(eq(channelPosts.n, post.n));
+      const change =
+        typeof sent === "object" && !isLost
+          ? { after: sql`now() + interval '1 second' * ${Math.min(sent.again, SELDOM)}` }
+          : { state: isLost ? ("failed" as const) : ("done" as const) };
+      await db.update(channelPosts).set(change).where(eq(channelPosts.n, post.n));
     }),
   );
   return held.length;

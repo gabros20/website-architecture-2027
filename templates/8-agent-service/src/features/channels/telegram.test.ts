@@ -3,7 +3,8 @@ import { eq, sql } from "drizzle-orm";
 import { db, noted, parts } from "../../app.fake.ts";
 import { user } from "../account/tables.server.ts";
 import { callers } from "../callers/tables.server.ts";
-import { threads } from "../chat/tables.server.ts";
+import { runs, threads } from "../chat/tables.server.ts";
+import { operations } from "../runs/tables.server.ts";
 import { tasks } from "../tasks/tables.server.ts";
 import { usage } from "../usage/tables.server.ts";
 import { receive } from "./inbox.server.ts";
@@ -215,6 +216,84 @@ test("a helper's question reaches the chat, and other words wait until it is dec
   expect(noted).toEqual([]);
 });
 
+test("whoever is no longer on the list can't say yes any more", async () => {
+  const bot = await open("clerk");
+  await receive(db, desk("clerk"), message("Note: buy ink"));
+  await rounds(bot, 1);
+  const [post] = await db.select().from(channelPosts);
+  const without = { ...desk("clerk"), allow: new Set([43]) };
+  expect(await receive(db, without, press(`y:${post!.n}`))).toMatchObject([
+    { text: "This question isn't there any more" },
+  ]);
+  expect(await db.select().from(operations)).toMatchObject([{ status: "asked" }]);
+});
+
+test("two helpers who ask with the same id are two questions", async () => {
+  const bot = await open("lead");
+  await receive(db, desk("lead"), message("Ask clerk: note: buy ink. Ask clerk: note: buy paper"));
+  await rounds(bot, 2);
+  const posts = await db.select().from(channelPosts);
+  expect(new Set(posts.map((post) => post.task)).size).toBe(2);
+  const [post] = posts;
+  const { n: _, state: __, ...same } = post!;
+  // Models of some providers begin to count anew in each conversation.
+  const other = posts[1]!.task;
+  await db.delete(channelPosts).where(eq(channelPosts.task, other));
+  const again = db
+    .insert(channelPosts)
+    .values({ ...same, task: other })
+    .onConflictDoNothing()
+    .returning();
+  expect(await again).toHaveLength(1);
+  const twice = db.insert(channelPosts).values(same).onConflictDoNothing().returning();
+  expect(await twice).toHaveLength(0);
+});
+
+const states = async () => (await db.select().from(runs).orderBy(runs.createdAt)).map((run) => run.status);
+test("a command that comes again does nothing again", async () => {
+  await receive(db, desk(), message("Slowly count to a hundred"));
+  const stop = message("/stop");
+  const renew = message("/new");
+  expect(await receive(db, desk(), stop)).toEqual([]);
+  expect(await receive(db, desk(), renew)).toHaveLength(1);
+  await receive(db, desk(), message("Slowly count to a thousand"));
+  expect(await receive(db, desk(), stop)).toEqual([]);
+  expect(await receive(db, desk(), renew)).toEqual([]);
+  while ((await states()).includes("working")) await Bun.sleep(50);
+  // The second one was left alone.
+  expect(await states()).toEqual(["stopped", "done"]);
+  await receive(db, desk(), message("And then?"));
+  expect(await last()).toHaveLength(2);
+});
+
+const newest = async () =>
+  (
+    await db
+      .select()
+      .from(runs)
+      .orderBy(sql`${runs.seq} desc`)
+  )[0];
+test("what somebody writes right after /stop gets an answer", async () => {
+  const bot = await open();
+  await receive(db, desk(), message("Slowly count to a hundred"));
+  while (!(await newest())!.lease) await Bun.sleep(10);
+  await receive(db, desk(), message("/stop"));
+  await receive(db, desk(), message("Blue instead"));
+  while (!texts().some((text) => text.includes("Blue instead"))) {
+    await bot.look();
+    await Bun.sleep(20);
+  }
+  // A server that is gone doesn't let go for half a minute.
+  const until = sql`now() + interval '1 minute'`;
+  await db
+    .update(runs)
+    .set({ status: "working", stop: true, until })
+    .where(eq(runs.seq, (await newest())!.seq));
+  expect(await receive(db, desk(), message("Green instead"))).toMatchObject([
+    { text: expect.stringContaining("again in a moment") as string },
+  ]);
+});
+
 test("whoever writes something else instead of a yes has said no", async () => {
   const bot = await open("clerk");
   await receive(db, desk("clerk"), message("Note: buy ink"));
@@ -299,20 +378,40 @@ test("busy, away and blocked: it waits as long as it is told, tries again, and g
   // Two rounds and one message: it was told to wait for half a minute.
   expect(texts()).toHaveLength(1);
   const [post] = await db.select().from(channelPosts);
-  expect(post).toMatchObject({ state: "todo", tries: 0 });
+  expect(post).toMatchObject({ state: "todo", tries: 1 });
   expect(post!.after.getTime() - Date.now()).toBeGreaterThan(20_000);
   await wait(1);
   await bot.look();
   await wait(1);
   await bot.look();
   expect(texts()).toHaveLength(3);
-  expect((await db.select().from(channelPosts))[0]).toMatchObject({ state: "done", tries: 2 });
+  expect((await db.select().from(channelPosts))[0]).toMatchObject({ state: "done", tries: 3 });
 
   await receive(db, desk(), message("Again"));
   bots.answers = [{ ok: false, error_code: 403, description: "Forbidden: bot was blocked by the user" }];
   await rounds(bot, 4);
   expect((await db.select().from(channelPosts).orderBy(channelPosts.n)).at(-1)).toMatchObject({ state: "failed" });
   for (const call of quiet.mock.calls) expect(call.join(" ")).not.toContain("a-token");
+  quiet.mockRestore();
+});
+
+test("while Telegram is away nothing is given up, only after a day", async () => {
+  const quiet = spyOn(console, "error").mockImplementation(() => {});
+  const bot = await open();
+  await ended("Hello");
+  for (let i = 0; i < 12; i++) {
+    bots.answers = [{ ok: false, error_code: 502, description: "Bad Gateway" }];
+    await bot.look();
+    const [post] = await db.select().from(channelPosts);
+    expect(post!.state).toBe("todo");
+    // It asks less and less often, and never forgets it for longer than ten minutes.
+    expect(post!.after.getTime() - Date.now()).toBeLessThanOrEqual(600_000);
+    await wait(1);
+  }
+  await db.update(channelPosts).set({ createdAt: sql`now() - interval '25 hours'` });
+  bots.answers = [{ ok: false, error_code: 502, description: "Bad Gateway" }];
+  await bot.look();
+  expect((await db.select().from(channelPosts))[0]).toMatchObject({ state: "failed" });
   quiet.mockRestore();
 });
 
@@ -376,3 +475,20 @@ test("without an address the service asks for news itself, and nobody is held up
   expect(bots.sent[0]!.method).toBe("deleteWebhook");
   expect(texts()).toEqual([expect.stringContaining("Hello") as string]);
 });
+
+test("while the database is away, a message waits at Telegram, however long that takes", async () => {
+  const quiet = spyOn(console, "error").mockImplementation(() => {});
+  let isAway = false;
+  const away = () => (isAway ? Promise.reject(new Error("The database is away")) : Promise.resolve(db));
+  const settings = { token: TOKEN, api: bots.url, allow: [ADA], agent: "plain", dollars: 5, secret: "s", works: true };
+  const bot = await openTelegram(settings, { ...parts, db: away });
+  while (!bots.sent.length) await Bun.sleep(20);
+  isAway = true;
+  bots.news = [message("Hello")];
+  await Bun.sleep(7_500);
+  isAway = false;
+  for (let i = 0; i < 100 && !texts().length; i++) await Bun.sleep(50);
+  await bot.stop();
+  quiet.mockRestore();
+  expect(texts()).toEqual([expect.stringContaining("Hello") as string]);
+}, 20_000);

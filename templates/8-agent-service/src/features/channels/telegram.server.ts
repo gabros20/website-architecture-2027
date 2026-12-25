@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import type { Agent } from "../agents/read.server.ts";
 import { callers } from "../callers/tables.server.ts";
@@ -89,10 +90,10 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
     const answer = await write(post);
     if (answer.ok) return "done";
     const { error_code: code = 0, parameters } = answer;
-    if (code === 429) return { again: parameters?.retry_after ?? 5, isFree: true };
+    if (code === 429) return { again: parameters?.retry_after ?? 5 };
     complain(`post ${post.n}`, answer);
     // Blocked, deleted, or something that it will never take.
-    return code === 400 || code === 403 ? "failed" : { again: 5 * post.tries };
+    return code === 400 || code === 403 ? "failed" : { again: 2 ** Math.min(post.tries, 10) };
   }
 
   async function write({ owner, kind, text, n }: typeof channelPosts.$inferSelect): Promise<Answer> {
@@ -159,7 +160,8 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
     : undefined;
   clock?.unref();
 
-  /** True when it is written down. One that fails again and again would hold up everybody behind it, so it is left out. */
+  /** True when it is written down. One that fails again and again would hold up everybody behind it, so it is left out.
+   * While the database is away, nothing is: they all wait at Telegram, for a day. */
   let failed = 0;
   async function heard(update: unknown) {
     try {
@@ -168,7 +170,13 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
       return true;
     } catch (error) {
       console.error(error);
-      if (++failed < TRIES) return false;
+      const isAway = await getDb()
+        .then(
+          (db) => db.execute(sql`select 1`).then(() => false),
+          () => true,
+        )
+        .catch(() => true);
+      if (isAway || ++failed < TRIES) return false;
       failed = 0;
       return true;
     }

@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | Which one first | Telegram | One token, one number for each message, no sign-in for an app, no answer within three seconds. Slack is next when a team asks for it |
 | Library | None | See 1 above. Its queue, locks and tables would stand beside ours |
-| Table for what comes in | None, although we had planned one | Telegram repeats a message until it hears yes. So the task itself is written before the yes, in one transaction |
+| Table for what comes in | Only the numbers, for three days | Telegram repeats a message until it hears yes. So the task itself is written before the yes, together with the number of the message. Without it a `/stop` that came twice stopped the next task too |
 | Table for what goes out | One row for each message | Order, tries, and "not before" when Telegram is busy |
 | Webhook or asking | Both, with the same code behind them | A webhook lets any number of servers answer. Asking works on a laptop, which has no address |
 | Text that appears word by word | No | Telegram allows about one message a second in a chat. "Is typing" says enough |
@@ -24,6 +24,22 @@
 | Groups | Not yet | Everybody there would read what one person's agent answers. They need an owner and a memory of their own |
 | Files, pictures, voice | Not yet | The service has no place for files. `7-ai-agents` has |
 | Pairing codes, links to accounts | No | A list of numbers is enough for a service that one person or team runs |
+
+## What a second reader found
+
+After our own tests were green, another agent got only the code and the order to break it. It came back with twelve faults in the channel and the factory, ten of them shown with a test of its own. All are repaired, and each has a test now:
+
+| Fault | Now |
+| --- | --- |
+| An old question could say yes to a new call, when a model used the id of the first one again and notes had replaced it | An id stays one call for the whole conversation. That was a fault of the engine, so the other clients had it too |
+| Whoever was taken off the list could still press yes | Buttons ask the list too |
+| Two helpers that asked with the same id were one question, and the task waited for ever | The task that asks is part of the key |
+| A `/stop` or `/new` that came twice did its work twice | See the table above |
+| While the database was away for more than five seconds, waiting messages were thrown away | Only a message that fails while the database answers is left out |
+| While Telegram was away for a minute, answers were given up | They wait for a day, and are tried less and less often |
+| `[https://github.com/me](https://hub.com)` didn't say where it leads | Only a link whose words are its own address is shown without it |
+
+Looking into the race of these repairs we found one more, older than the channel: words written in the second after a stop went to the answer that was just ending, and nobody replied. An answer that was told to stop takes no more words now.
 
 ## Agents that talk to agents
 

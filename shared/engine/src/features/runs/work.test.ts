@@ -308,6 +308,20 @@ test("an id from before the notes is still taken, and notes that cover everythin
   expect([still.status, seen.length]).toEqual(["refused", 4]);
 });
 
+test("notes don't make an old id new: whoever still holds a question from before can't say yes to another one", async () => {
+  const thread = crypto.randomUUID();
+  const old = { raw: [findRaw("a", "ink")] };
+  const one = await talk(thread, "Find", model(old, { say: "Ink. ".repeat(2_000) }), { tools: ink });
+  seen = [];
+  const lines = [LONG, { say: "It found ink." }, { raw: [findRaw("a", "pens")] }, { say: "Done." }];
+  const two = await quiet(() => talk(thread, "Go on", model(...lines), { tools: ink }));
+  expect([one.status, two.status]).toEqual(["done", "done"]);
+  // The model didn't see the first call any more.
+  expect(JSON.stringify(seen.at(-2)!.prompt)).not.toContain("Found ink");
+  const ids = (await readOperations(db, [one.run.id, two.run.id])).map((op) => op.callId);
+  expect([ids.length, new Set(ids).size]).toEqual([2, 2]);
+});
+
 test("a window that is smaller than we were told doesn't lock the conversation", async () => {
   const thread = crypto.randomUUID();
   await talk(thread, "The box is green", model({ say: "I see. ".repeat(2_000) }));
@@ -348,6 +362,17 @@ test("the next server knows how often the provider has failed already", async ()
   }
   expect([status, seen.length]).toEqual(["modelDown", 6]);
 }, 20_000);
+
+test("an answer that was told to stop takes no more words: they are the next question", async () => {
+  const run = await start(crypto.randomUUID(), "Hi");
+  const slow = model({ say: "one two three four five six", slow: 100 });
+  const going = go(run.id, slow);
+  while (!(await db.select().from(runs).where(eq(runs.id, run.id)))[0]!.lease) await Bun.sleep(5);
+  expect(await say(db, "ada", run.id, "Before")).toBe(true);
+  await stop(db, "ada", run.id);
+  const said = await say(db, "ada", run.id, "After");
+  expect([said, (await going).status]).toEqual([false, "stopped"]);
+});
 
 test("stop in the middle of a tool: the next question says that it may have happened", async () => {
   const thread = crypto.randomUUID();

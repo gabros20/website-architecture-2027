@@ -263,8 +263,9 @@ async function steps(
       last: poor || step >= most,
       tell,
       signal,
-      // Only when notes took the place of a part of this answer. Otherwise the request shows them all.
-      used: (sent.thread.notes ?? 0) > run.seq ? await callsOf(db, run) : [],
+      // Without notes the request shows them all. An id stays one call for ever: a person who still has an old question in
+      // front of them would say yes to another one.
+      used: sent.thread.notes === null ? [] : await callsOf(db, run.threadId),
     });
     const { trouble } = call;
     const wait = trouble === "again" ? waitBefore(call.error, tries, TRIES) : undefined;

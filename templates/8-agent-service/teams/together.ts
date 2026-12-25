@@ -84,7 +84,9 @@ export async function together(
     const why = await join(made);
     if (!why) continue;
     say(`Doesn't fit to the others, so once more on top of them: ${titleOf(made.task)}`);
-    const words = `${made.task}\n\nOthers have changed this project just now, for tasks of their own. What they did has to go on working.`;
+    // With the number of what the others made: after another start they can be more, and then this is another task.
+    const there = (await treeOf(line)).slice(0, 12);
+    const words = `${made.task}\n\nOthers have changed this project just now, for tasks of their own (state ${there}). What they did has to go on working.`;
     try {
       // It begins where the others are, so it fits, and its own check was the check of everything.
       const again = await branchFor(made.task, line, words);
@@ -94,6 +96,17 @@ export async function together(
     }
   }
   return { line, failed };
+}
+
+/** Each result has a branch of its own, named after what is in it. So one from before is never overwritten, and what
+ * somebody added to it stays. */
+export async function branchOf(folder: string, id: string, line: string) {
+  const git = gitIn(folder);
+  const text = async (...args: string[]) => new TextDecoder().decode(await git(args)).trim();
+  const branch = `factory/together-${id}-${(await text("rev-parse", `${line}^{tree}`)).slice(0, 8)}`;
+  const isThere = await text("for-each-ref", `refs/heads/${branch}`);
+  if (!isThere) await git(["update-ref", `refs/heads/${branch}`, line, "0".repeat(line.length)]);
+  return branch;
 }
 
 if (import.meta.main) {
@@ -122,8 +135,6 @@ if (import.meta.main) {
   console.error(`$${(await spent(client, name)).toFixed(2)} so far`);
   if (line === base) process.exit(1);
   // Yours are never touched. Look at it, and merge it like anybody else's.
-  const branch = `factory/together-${id}`;
-  await git(["update-ref", `refs/heads/${branch}`, line]);
-  console.log(branch);
+  console.log(await branchOf(folder, id, line));
   if (failed.length) process.exitCode = 1;
 }

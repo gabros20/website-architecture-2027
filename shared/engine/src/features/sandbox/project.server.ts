@@ -52,6 +52,8 @@ export async function fill(box: Box, tar: Uint8Array, changes: Change[]) {
         content: Buffer.from(content!, "base64"),
       })),
     );
+  // What .gitignore names goes along when somebody added it by hand. Then whoever reads the change has to see it.
+  if (kept.length) await must(box, `git add -f -- ${kept.map(({ path }) => quoted(path)).join(" ")}`);
 }
 
 /** Everything that is different from the beginning. What .gitignore names doesn't count. */

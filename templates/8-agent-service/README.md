@@ -88,7 +88,7 @@ One agent builds. Your command checks the result in a fresh sandbox, and a secon
 | --- | --- |
 | `--issue 12` | The task is an issue on GitHub |
 | `--again <branch>` | You have read the branch and something is wrong with it: say what, and the work goes on there |
-| `--accept <folder>` | Tests of yours that the builder never sees. Its own tests can be wrong in the same way as its code |
+| `--accept <folder>` | Tests of yours that the builder never sees. Its own tests can be wrong in the same way as its code. When one of yours fails, it only hears that something is missing, and you see what |
 | `--red` | The check may fail before any change, because the task is to mend it. Without it a project that fails its check stops the factory before a model costs anything |
 
 New tests are tried on the old code too. When they pass there, they show nothing, and the builder hears that.
@@ -112,7 +112,7 @@ This also works on a laptop, because without `PUBLIC_URL` the service asks Teleg
 Everything you write belongs to one conversation until you send `/new`. More words while the agent works join before its next step. `/stop` ends it. When a tool needs a yes, you get the whole question with two buttons, and only you can press them. One that is too long to show in full can't be agreed to there.
 
 - **Only people in `TELEGRAM_ALLOW` get an answer,** and only in a chat of their own, never in a group. They may say yes, so choose them like people who get a key.
-- **No message is lost.** Each one is in the database before Telegram hears that it arrived, and each answer before it is sent. A test kills the server three times while six people wait. An answer that was being sent in the moment of a death can arrive twice, because Telegram has no way to say “this one again”.
+- **No message is lost.** Each one is in the database before Telegram hears that it arrived, and each answer before it is sent. When Telegram is away, answers wait for up to a day. A test kills the server three times while six people wait. An answer that was being sent in the moment of a death can arrive twice, because Telegram has no way to say “this one again”.
 - **Nothing opens by itself.** No link shows a preview, and pictures in an answer are links. Otherwise a stranger's page could have your words sent away in the address of a picture.
 - `TELEGRAM_DOLLARS` is for all of them together, for a day. It reads text only, no pictures and no voice.
 

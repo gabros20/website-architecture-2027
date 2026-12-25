@@ -72,8 +72,8 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 
 ## Add a channel
 
-1. A file beside `telegram.server.ts` that takes messages and sends posts, a caller of its own with a budget, and owners named `<channel>/<person>`. The tables, `take` and `deliver` stay as they are.
-2. **Write it down, then say that it arrived.** The id of a task or a message is made of the number that the channel gave it, so the same one again does nothing.
+1. A file beside `telegram.server.ts` that takes messages and sends posts, a caller of its own with a budget, and owners named `<channel>/<person>`. The tables, `once`, `take` and `deliver` stay as they are.
+2. **Write it down, then say that it arrived.** `once` keeps the number that the channel gave a message, so the same one again does nothing, commands too.
 3. Who somebody is comes from the channel's own number for them, never from a name. Without a list of people nobody gets in.
 4. Its token is often part of an address. So no address and no error of `fetch` goes into a log.
 5. What an answer contains must not open anything by itself: no previews, no pictures from an address.

@@ -60,9 +60,11 @@ race(
   async () => {
     const desk = { bot: "123", allow: new Set(people), agent, poke };
     const given = people.flatMap((person) => [1, 2, 3].map((i) => message(`Message ${i} of ${person}`, person)));
+    // Some stop what runs, and that comes three times too.
+    const halts = people.filter((person) => person % 3 === 0).map((person) => message("/stop", person));
     // Each one arrives three times, at whatever moment.
     await Promise.all(
-      [...given, ...given, ...given].map(async (one) => {
+      [...given, ...given, ...given, ...halts, ...halts, ...halts].map(async (one) => {
         await Bun.sleep(Math.random() * 1_500);
         await receive(db, desk, one);
       }),
@@ -72,9 +74,15 @@ race(
     const open = async () => {
       const posts = await db.select().from(channelPosts).orderBy(channelPosts.n);
       const heard = posts.map(({ text }) => text).join("\n");
-      return posts.some((post) => post.state !== "done") || people.some((person) => !heard.includes(`of ${person}`));
+      return (
+        posts.some((post) => post.state !== "done") ||
+        people.some((person) => person % 3 && !heard.includes(`of ${person}`))
+      );
     };
     while (await open()) await Bun.sleep(200);
+    // Nobody's last words lie around in an answer that is over.
+    const left = client`select 1 from inbox i join runs r on r.id = i.run_id where r.status = 'done'`;
+    expect(await left).toHaveLength(0);
     // Whatever still comes would be one too many.
     await Bun.sleep(2_500);
     const posts = await db.select().from(channelPosts).orderBy(channelPosts.n);

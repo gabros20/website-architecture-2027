@@ -4,11 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { boxes, BOX_KEY } from "../scripts/boxes.ts";
 import { stepId, type Task } from "../src/client.ts";
-import { changesIn, fill, run, type Change } from "../src/features/sandbox/project.server.ts";
+import { changesIn, diffIn, fill, run, type Change } from "../src/features/sandbox/project.server.ts";
 import { onOwn } from "../src/server/sandbox.server.ts";
 import { tarOf } from "../src/server/tar.server.ts";
 import { commit, factory, filesIn, gitIn, reportOf, Unfinished, type Project } from "./factory.ts";
-import { together } from "./together.ts";
+import { branchOf, together } from "./together.ts";
 
 const runner = boxes();
 const open = (name: string) => onOwn(runner.url, BOX_KEY, name);
@@ -153,6 +153,17 @@ beforeAll(async () => {
 });
 afterAll(() => rm(dir, { recursive: true, force: true }));
 
+test("a file that .gitignore names is shown when it goes along", async () => {
+  const box = open("hidden-in-ignore");
+  const sly: Change[] = [
+    { path: ".gitignore", mode: "100644", content: base64("helper.sh\n") },
+    { path: "helper.sh", mode: "100644", content: base64("echo sly\n") },
+  ];
+  await fill(box, project.tar, sly);
+  expect(await diffIn(box)).toContain("echo sly");
+  await box.remove();
+});
+
 test("the commit lands on a branch of its own, and nothing you have open changes", async () => {
   const git = gitIn(dir);
   const say = async (...args: string[]) => new TextDecoder().decode(await git(args)).trim();
@@ -201,13 +212,17 @@ test("the check runs before anybody works, and a project that can't be got ready
 });
 
 test("checks that the builder never saw count, and whoever reads the change doesn't see them either", async () => {
-  await Bun.write(join(dir, "hidden/hidden.sh"), "! grep -q echo sum.sh\n");
+  await Bun.write(join(dir, "hidden/hidden.sh"), "echo SECRET-17; ! grep -q echo sum.sh\n");
   const accept = await filesIn(join(dir, "hidden"));
   const check = `${project.check} && { [ ! -e hidden.sh ] || sh hidden.sh; }`;
   const { told, read, found, build } = people([[file("sum.sh", "echo 4\n")], [file("sum.sh", "printf 4\n")]]);
-  const built = await build(open, {}, { ...project, check, accept });
+  const lines: string[] = [];
+  const built = await build(open, { say: (line) => lines.push(line) }, { ...project, check, accept });
   expect(told).toHaveLength(1);
-  expect(built.sentBack).toEqual([expect.stringContaining("failed in a fresh sandbox") as string]);
+  // Whoever builds hears that something is wrong, and only the person sees what.
+  expect(built.sentBack).toEqual([expect.stringContaining("a check that you can't see") as string]);
+  expect(told.join()).not.toContain("SECRET-17");
+  expect(lines.join()).toContain("SECRET-17");
   expect(built.changes.map(({ path }) => path)).toEqual(["sum.sh"]);
   expect([...read, ...found].join()).not.toContain("hidden");
 });
@@ -296,6 +311,20 @@ test("a box that was half full after a crash is filled anew, and work that can't
   expect(seen[0]).toBe("check.sh\nsum.sh\n");
 });
 
+test("a folder can become a file", async () => {
+  const git = gitIn(dir);
+  const say = async (...args: string[]) => new TextDecoder().decode(await git(args)).trim();
+  const base = await say("rev-parse", "main");
+  const folder = await commit(dir, "factory/folder", base, "Folder", [
+    { path: "x/y", mode: "100644", content: base64("y\n") },
+  ]);
+  const made = await commit(dir, "factory/file", folder, "File", [
+    { path: "x", mode: "100644", content: base64("x\n") },
+    { path: "x/y", mode: "100644", content: null },
+  ]);
+  expect(await say("show", `${made}:x`)).toBe("x");
+});
+
 test("a branch goes on from where it is, and only from there", async () => {
   const git = gitIn(dir);
   const say = async (...args: string[]) => new TextDecoder().decode(await git(args)).trim();
@@ -348,5 +377,50 @@ test("tasks are built at the same time and come together one by one, and whoever
   // Nothing that was open has moved.
   expect(await say("rev-parse", "main")).toBe(base);
   expect(await say("status", "--porcelain")).toBe("");
+  await rm(folder, { recursive: true });
+});
+
+test("started again after somebody else got ready too, whoever begins on top begins on the new top", async () => {
+  const folder = await mkdtemp(join(tmpdir(), "again-"));
+  const git = gitIn(folder);
+  const say = async (...args: string[]) => new TextDecoder().decode(await git(args)).trim();
+  await git(["init", "-q", "-b", "main"]);
+  await git(["config", "user.name", "Ada"]);
+  await git(["config", "user.email", "ada@example.com"]);
+  await Bun.write(join(folder, "p"), "1\n2\n3\n4\n5\n");
+  await git(["add", "-A"]);
+  await git(["commit", "-qm", "First"]);
+  const base = await say("rev-parse", "HEAD");
+  let canA = false;
+  const client = {
+    async run(agent: string, words: string, { id = "" } = {}) {
+      if (agent === "reviewer") return '{"ok": true, "remarks": ""}';
+      const [name] = words;
+      if (name === "a" && !canA) throw new Error("No money");
+      const box = open(`chat-${id}`);
+      const [line, text] = name === "a" ? [1, "by a"] : [5, words.includes("Others") ? "by b and c" : `by ${name}`];
+      // Like a task that is over: asked again, it does nothing new.
+      if (!(await run(box, "git diff --quiet")).ok) return "Done";
+      await run(box, `sed -i.bak '${line}s/.*/${text}/' p && rm p.bak`);
+      return "Done";
+    },
+    tell: () => Promise.resolve({} as Task),
+  };
+  const how = { setup: "", check: "true" };
+  const options = { name: `test-${crypto.randomUUID()}`, dollars: 1, boxes: open };
+  const wanted = { folder, base, tasks: ["a", "b", "c"], how };
+  const first = await together(client, wanted, options);
+  expect(first.failed.map(({ task }) => task)).toEqual(["a"]);
+  canA = true;
+  const second = await together(client, wanted, options);
+  expect(second.failed).toEqual([]);
+  expect(await say("show", `${second.line}:p`)).toBe("by a\n2\n3\n4\nby b and c");
+  // Each result has a branch of its own, so what somebody added to the first one stays.
+  const one = await branchOf(folder, "x", first.line);
+  const mine = await say("commit-tree", `${one}^{tree}`, "-p", one, "-m", "Mine");
+  await git(["update-ref", `refs/heads/${one}`, mine]);
+  expect(await branchOf(folder, "x", second.line)).not.toBe(one);
+  expect(await branchOf(folder, "x", first.line)).toBe(one);
+  expect(await say("rev-parse", one)).toBe(mine);
   await rm(folder, { recursive: true });
 });
