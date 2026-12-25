@@ -14,11 +14,12 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `src/front.ts` | The door for browsers: who is asking, which agent, how much money. No imports, because apps copy it. The recipe `agents` of the full-stack templates has the same file, and a check of the collection compares them |
 | `src/features/visitors/` | Opens the door when `SITE_URL` is set, and forgets visitors after 30 quiet days |
 | `chat/` | The window on a website, one file for the browser. `words.ts` has its languages, `markdown.ts` turns answers into elements |
+| `src/features/channels/` | Telegram. `inbox.server.ts` turns messages into tasks, `outbox.server.ts` turns results into posts, and neither knows more of Telegram than its fields. `telegram.server.ts` talks to it, `telegram.fake.ts` is one for tests |
 | `src/features/web/site.server.ts` | `read_site`: the pages of `SITE_URL` and of nobody else |
 | `src/features/tasks/` | What a caller sees: tasks, events, messages, answers. `task.ts` has every type that leaves the server |
 | `src/features/team/` | `ask_agent`: helpers are tasks with a `parent`. `comeBack` brings their results, whoever finished them |
 | `watch/` | A page with every task. `serve.ts` runs on your own machine and adds the key, `page.ts` is a client like the terminal. Its colours come from `DESIGN.md` |
-| `teams/` | Programs that use many agents. `team.ts` has the budget, the places, the reading and the second try. `factory.ts` goes from a sentence to a branch |
+| `teams/` | Programs that use many agents. `team.ts` has the budget, the places, the reading and the second try. `factory.ts` goes from a sentence to a branch, `together.ts` from many sentences to one, `research.ts` from a question to an answer with sources |
 | `agents/<name>/skills/<skill>/SKILL.md` | Steps for a kind of task, read when they are needed |
 | `src/features/sandbox/` | A small Linux for each task. `tools.server.ts` has the four tools, `store.server.ts` waits for long commands, `project.server.ts` puts a project in and takes changes out |
 | `src/features/callers/` | Keys and rights |
@@ -32,6 +33,8 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `Dockerfile`, `vercel.json` | The container, and how Vercel runs it twice: a function that answers with `AT_ONCE=0`, a daemon that works |
 | `deploy/` | The proxy, the runner for sandboxes and `compose.yml` with two copies. New settings go into `compose.yml` too |
 | `tests/visitors.test.ts` | A website, the built service and a visitor in a real browser |
+| `src/features/runs/trace.server.ts` | Sends each answer to a service for traces, once, from the rows |
+| `tests/channels.test.ts` | The built server with a made-up Telegram, killed three times |
 | `tests/whole.test.ts` | The built server as a process of its own, killed in the middle of a task |
 
 ## Commands
@@ -44,6 +47,8 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `bun run tokens` | Writes `watch/tokens.css` after a change in `DESIGN.md` |
 | `bun run agents` | Reads all agent folders and names the first mistake |
 | `bun run key add <name> --may read,work --dollars 5` | A key for a caller, shown once |
+| `bun run costs --by agent,model` | What was spent, from the books |
+| `bun run together <folder> tasks.txt --check "…"` | Builds many changes side by side and joins them |
 | `bun run check` | Agents, types, lint, format and tests. Run it after every edit |
 | `bun run ci` | The same, then the build and the test that kills it |
 | `bun run db:generate` | Writes a migration after a change in a `tables.server.ts`. Read it |
@@ -61,7 +66,17 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 2. **You know the steps:** a program in `teams/`, built on `team()`. Give each answer a `read` that throws `NotYet` with the reason when it isn't good enough, and let code check whatever code can check. Every other error ends the step. `read` must give the same for the same answer and the same number of tries left: after a crash it is asked again.
 3. The words of a step are its id. Nothing that changes between two starts, like the time, may be in them, or a crash does everything again.
 4. `team()` tries once more what the provider or a server broke off. A task that ran out of money or steps is tried again when you start the program again, and `dollars` may be higher then.
-5. Compare it with one agent and the same money before you keep it.
+5. **Begin with one agent** and let others in when its result shows what is missing. A plan made before anybody has looked splits what belongs together.
+6. `lastWords` lets a program use what a task said when its money ran out. Only where `read` can tell a whole answer from half of one.
+7. Compare it with one agent and the same money before you keep it.
+
+## Add a channel
+
+1. A file beside `telegram.server.ts` that takes messages and sends posts, a caller of its own with a budget, and owners named `<channel>/<person>`. The tables, `take` and `deliver` stay as they are.
+2. **Write it down, then say that it arrived.** The id of a task or a message is made of the number that the channel gave it, so the same one again does nothing.
+3. Who somebody is comes from the channel's own number for them, never from a name. Without a list of people nobody gets in.
+4. Its token is often part of an address. So no address and no error of `fetch` goes into a log.
+5. What an answer contains must not open anything by itself: no previews, no pictures from an address.
 
 ## Add a tool
 

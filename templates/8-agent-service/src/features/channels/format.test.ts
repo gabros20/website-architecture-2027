@@ -1,0 +1,55 @@
+import { expect, test } from "bun:test";
+import { split, toHtml } from "./format.ts";
+
+test("what a model writes becomes the few tags of Telegram, and everything else stays text", () => {
+  expect(toHtml("# Ink & paper\n\n- **two** `a<b`\n- *slanted*, 2 * 3 * 4, snake_case")).toBe(
+    "<b>Ink &amp; paper</b>\n\n• <b>two</b> <code>a&lt;b</code>\n• <i>slanted</i>, 2 * 3 * 4, snake_case",
+  );
+  expect(toHtml("Before\n```ts\nif (a < b) **x**\n```\nafter")).toBe("Before\n<pre>if (a &lt; b) **x**</pre>\nafter");
+  expect(toHtml("<b>no</b> <script>")).toBe("&lt;b&gt;no&lt;/b&gt; &lt;script&gt;");
+  expect(toHtml("| a | b |\n|---|---|\n| 1 | 2 |\n\nEnd")).toBe("<pre>| a | b |\n|---|---|\n| 1 | 2 |</pre>\n\nEnd");
+});
+
+test("a link says where it leads, and a picture is only a link", () => {
+  expect(toHtml("[our bank](https://evil.example/a?b=1&c)")).toBe(
+    '<a href="https://evil.example/a?b=1&amp;c">our bank</a> (evil.example)',
+  );
+  expect(toHtml("![x](https://evil.example/secret)")).toBe(
+    '<a href="https://evil.example/secret">x</a> (evil.example)',
+  );
+  expect(toHtml("[x](javascript:alert(1))")).toBe("x (javascript:alert(1))");
+  expect(toHtml('[x](https://a.example/"onclick=1)')).not.toContain('"onclick');
+});
+
+test("a long answer is cut between paragraphs, and code goes on as code", () => {
+  expect(split("Short")).toEqual(["Short"]);
+  const parts = split(["a".repeat(60), "b".repeat(60), "c".repeat(20)].join("\n\n"), 100);
+  expect(parts).toEqual(["a".repeat(60), `${"b".repeat(60)}\n\n${"c".repeat(20)}`]);
+  const code = `Look:\n\n\`\`\`ts\n${Array.from({ length: 30 }, (_, i) => `line ${i}`).join("\n")}\n\`\`\`\n\nDone`;
+  const some = split(code, 100);
+  expect(some.length).toBeGreaterThan(2);
+  for (const part of some) {
+    expect(part.length).toBeLessThanOrEqual(110);
+    expect((part.match(/```/g) ?? []).length % 2).toBe(0);
+  }
+  const lines = some.flatMap((part) => part.match(/line \d+/g) ?? []);
+  expect(lines).toEqual(Array.from({ length: 30 }, (_, i) => `line ${i}`));
+});
+
+const letters = (one: string) => one.replace(/[\s`]/g, "");
+test("no message is longer than Telegram takes, and no letter gets lost", () => {
+  for (const text of [
+    "word ".repeat(4_000),
+    "x".repeat(9_000),
+    "😀".repeat(5_000),
+    "```\n" + "y".repeat(9_000),
+    "a\n".repeat(6_000),
+  ]) {
+    const parts = split(text);
+    for (const part of parts) {
+      expect(part.length).toBeLessThanOrEqual(4_096);
+      expect(part.isWellFormed()).toBe(true);
+    }
+    expect(letters(parts.join(""))).toBe(letters(text));
+  }
+});

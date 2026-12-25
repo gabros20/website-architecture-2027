@@ -13,6 +13,14 @@ Without a key the answers come from a script, and everything around them is real
 **Good for** an assistant for your customers or your team, a tutor, a help desk.
 **Not for** one question with one answer inside another product: the `recipes` skill of `5-tanstack-start-fullstack` has that in one file.
 
+## What it is made of
+
+| Part | With what |
+| --- | --- |
+| The app | TanStack Start, React and Bun, accounts from better-auth, Drizzle on Postgres: `5-tanstack-start-fullstack` |
+| Talking to a model | [AI SDK 7](https://ai-sdk.dev), one call at a time. It translates to Anthropic, OpenAI, OpenRouter or your own server |
+| Answers that survive, limits, search in your files | Our own code in Postgres, with pgvector for the search |
+
 ## What is inside
 
 - **Answers that survive.** They are saved while they are made. Reload the page, lose the connection or open another device, and the same answer goes on.

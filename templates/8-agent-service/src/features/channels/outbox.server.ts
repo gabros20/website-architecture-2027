@@ -1,0 +1,158 @@
+import { and, asc, eq, gt, inArray, like, lte, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import type { Db } from "../../server/db.server.ts";
+import type { Status } from "../chat/part.ts";
+import { readEntries } from "../chat/store.server.ts";
+import { runs } from "../chat/tables.server.ts";
+import { lastWords } from "../chat/view.ts";
+import { readTask } from "../tasks/store.server.ts";
+import type { Question } from "../tasks/task.ts";
+import { split } from "./format.ts";
+import { channelPosts, channelTasks } from "./tables.server.ts";
+
+type Post = typeof channelPosts.$inferInsert;
+export type Sent = "done" | "failed" | { again: number; isFree?: boolean };
+
+/** More messages than this for one answer are a file instead. */
+const PARTS = 4;
+const TRIES = 5;
+/** Whoever sends a post has it for so many seconds. */
+const HOLD = 60;
+
+const rests = (status: Status) => status !== "working" && status !== "waiting" && status !== "away";
+
+/** Why an answer ended early, for the person. `over` when this conversation can't go on. */
+function endOf(status: Status, why: string | null): { say: string; over?: true } {
+  if (status === "limit" && why?.startsWith("task:"))
+    return { say: "The money for this conversation is used up. Your next message starts a new one.", over: true };
+  if (why === "too long")
+    return { say: "This conversation got too long. Your next message starts a new one.", over: true };
+  if (status === "limit") return { say: "The money for now is used up. Try again tomorrow." };
+  if (status === "modelDown") return { say: "The model doesn't answer. Write again in a moment." };
+  if (status === "refused") return { say: "The model won't answer this." };
+  if (status === "interrupted") return { say: "It broke off here. Write if it should go on." };
+  if (status === "stopped") return { say: "Stopped." };
+  return { say: "" };
+}
+
+const cardOf = ({ tool, fields }: Question) =>
+  [`May it do this? ${tool}`, ...fields.map(([name, value]) => `${name}: ${value}`)].join("\n\n");
+
+/** Puts new answers and questions among the posts, and gives the people for whom something is at work. */
+export async function collect(db: Db): Promise<string[]> {
+  const all = await db
+    .select({ task: channelTasks.task })
+    .from(channelTasks)
+    .where(eq(channelTasks.listening, true))
+    .orderBy(asc(channelTasks.createdAt))
+    .limit(200);
+  const working: string[] = [];
+  for (const { task } of all)
+    try {
+      const owner = await db.transaction((tx) => collectFrom(tx, task));
+      if (owner) working.push(owner);
+    } catch (error) {
+      // The others don't wait for this one.
+      console.error(`Posts of task ${task}:`, error);
+    }
+  return working;
+}
+
+async function collectFrom(tx: Db, id: string): Promise<string | undefined> {
+  // A message that comes in now waits until this is done, and is heard with the next look.
+  const [task] = await tx
+    .select()
+    .from(channelTasks)
+    .where(and(eq(channelTasks.task, id), channelTasks.listening))
+    .for("update", { skipLocked: true });
+  if (!task) return undefined;
+  const { owner } = task;
+  const fresh = await tx
+    .select()
+    .from(runs)
+    .where(and(eq(runs.threadId, id), gt(runs.seq, task.seen)))
+    .orderBy(asc(runs.seq));
+  const put = async (posts: Post[]) => {
+    if (posts.length) await tx.insert(channelPosts).values(posts).onConflictDoNothing();
+  };
+  for (const [i, run] of fresh.entries()) {
+    const next = fresh[i + 1];
+    if (!rests(run.status)) {
+      if (run.status === "working") return owner;
+      const { questions } = await readTask(tx, owner, id);
+      const asks = questions.map((q) => ({ call: q.call, asks: q.task, text: cardOf(q) }));
+      await put(asks.map((ask) => ({ ...ask, owner, run: run.id, kind: "ask" as const })));
+      return questions.length ? undefined : owner;
+    }
+    const { say, over } = endOf(run.status, run.why);
+    // Whoever writes something else instead of a yes knows that this ended.
+    if (run.status !== "stopped" || !next) {
+      const said = (await readEntries(tx, id, run.seq)).filter(({ seq }) => !next || seq < next.seq);
+      const text = [lastWords(said), say].filter(Boolean).join("\n\n") || "It is done, and has nothing to say.";
+      const parts = split(text);
+      const kind = parts.length > PARTS ? "file" : "text";
+      const texts = kind === "file" ? [text] : parts;
+      await put(texts.map((one, part) => ({ owner, run: run.id, part, kind, text: one })));
+    }
+    await tx
+      .update(channelTasks)
+      .set({ seen: run.seq, listening: !!next, ...(over && { over }) })
+      .where(eq(channelTasks.task, id));
+  }
+  return undefined;
+}
+
+/**
+ * Sends what waits, one message for each chat and call of this: Telegram takes about one in a second. A post is held
+ * first and sent then. When a server dies between the two, it goes out a minute later. When it dies after sending and
+ * before writing that down, it goes out twice: no chat service offers a way around that.
+ */
+export async function deliver(
+  db: Db,
+  channel: string,
+  send: (post: typeof channelPosts.$inferSelect) => Promise<Sent>,
+) {
+  const before = alias(channelPosts, "before");
+  const first = db
+    .select({ n: sql`min(${before.n})` })
+    .from(before)
+    .where(and(eq(before.owner, channelPosts.owner), eq(before.state, "todo")));
+  const free = db
+    .select({ n: channelPosts.n })
+    .from(channelPosts)
+    .where(
+      and(
+        eq(channelPosts.state, "todo"),
+        lte(channelPosts.after, sql`now()`),
+        like(channelPosts.owner, `${channel}/%`),
+        eq(channelPosts.n, first),
+      ),
+    )
+    .limit(20)
+    .for("update", { skipLocked: true });
+  const held = await db
+    .update(channelPosts)
+    .set({ after: sql`now() + interval '1 second' * ${HOLD}`, tries: sql`${channelPosts.tries} + 1` })
+    .where(inArray(channelPosts.n, free))
+    .returning();
+  await Promise.all(
+    held.map(async (post) => {
+      const sent = await send(post);
+      const wait = typeof sent === "object" ? sent : undefined;
+      const isLost = sent === "failed" || (wait && !wait.isFree && post.tries >= TRIES);
+      if (isLost) console.error(`Post ${post.n} didn't arrive`);
+      await db
+        .update(channelPosts)
+        .set(
+          wait && !isLost
+            ? {
+                after: sql`now() + interval '1 second' * ${wait.again}`,
+                ...(wait.isFree && { tries: post.tries - 1 }),
+              }
+            : { state: isLost ? "failed" : "done" },
+        )
+        .where(eq(channelPosts.n, post.n));
+    }),
+  );
+  return held.length;
+}

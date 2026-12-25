@@ -1,0 +1,63 @@
+import { sql } from "drizzle-orm";
+import { bigint, boolean, index, integer, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { created } from "../../server/columns.ts";
+import { user } from "../account/tables.server.ts";
+import { runs, threads } from "../chat/tables.server.ts";
+
+const owner = () =>
+  text()
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" });
+
+/** Tasks that began in a chat, such as Telegram. The owner says which one: "telegram/42". */
+export const channelTasks = pgTable(
+  "channel_tasks",
+  {
+    task: uuid()
+      .primaryKey()
+      .references(() => threads.id, { onDelete: "cascade" }),
+    owner: owner(),
+    /** Somebody waits for an answer. */
+    listening: boolean().default(true).notNull(),
+    /** The next message starts another task. */
+    over: boolean().default(false).notNull(),
+    /** Answers up to this one are among the posts. It is the `seq` of a run. */
+    seen: integer().default(-1).notNull(),
+    createdAt: created,
+  },
+  (t) => [
+    index().on(t.owner, t.createdAt),
+    index("channel_listening")
+      .on(t.task)
+      .where(sql`${t.listening}`),
+  ],
+);
+
+/** What goes out to a chat, one message each, in the order of their numbers. */
+export const channelPosts = pgTable(
+  "channel_posts",
+  {
+    n: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    owner: owner(),
+    run: uuid()
+      .notNull()
+      .references(() => runs.id, { onDelete: "cascade" }),
+    /** The call that needs a yes, and the task that asks. Empty for an answer. */
+    call: text().default("").notNull(),
+    asks: uuid(),
+    part: integer().default(0).notNull(),
+    kind: text().$type<"text" | "file" | "ask">().notNull(),
+    text: text().notNull(),
+    state: text().$type<"todo" | "done" | "failed">().default("todo").notNull(),
+    tries: integer().default(0).notNull(),
+    /** Not before this. Whoever sends it moves this ahead first: when that server dies, another one sends it then. */
+    after: timestamp({ withTimezone: true, precision: 3 }).defaultNow().notNull(),
+    createdAt: created,
+  },
+  (t) => [
+    unique().on(t.run, t.call, t.part),
+    index("channel_posts_to_do")
+      .on(t.owner, t.n)
+      .where(sql`${t.state} = 'todo'`),
+  ],
+);

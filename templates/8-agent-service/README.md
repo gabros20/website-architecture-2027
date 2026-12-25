@@ -15,6 +15,21 @@ Without a key the answers come from a script, and everything around them is real
 **Good for** work that runs without anybody looking, for several clients, or for many agents at once.
 **Not for** an assistant that people open in a browser and sign in to. `7-ai-agents` has the accounts and the pages.
 
+## What it is made of
+
+There is no agent framework in here. The part that decides, remembers and pays is our own, about 8,000 lines of TypeScript that you can read, and everything it knows is in Postgres.
+
+| Part | With what |
+| --- | --- |
+| The loop: ask the model, run tools, go on | Our own. One step is one call of a model or a tool, and each is a row before the next one begins |
+| Surviving a crash, sharing the work | Postgres. A server takes a task for 30 seconds at a time, and another one takes over. No queue, no Redis, no workflow engine |
+| Talking to a model | [AI SDK 7](https://ai-sdk.dev), one `streamText` for each call. It translates to Anthropic, OpenAI, OpenRouter or your own server. It never runs a tool and never decides whether to go on |
+| Budgets, approvals, keys | Our own. Code around the model decides, the model only proposes |
+| Code that agents write | Runs in Docker with gVisor on your server, or in Vercel Sandbox |
+| The server | `Bun.serve` and Drizzle. No web framework, no React |
+
+[Why not eve, Mastra, LangGraph or the Workflow SDK](../../docs/ai-architecture.md#3-the-engine) has the reasons, each looked up in its code.
+
 ## An agent is a folder
 
 ```
@@ -46,14 +61,16 @@ dollars: 2
 
 With a `team:` an agent has the tool `ask_agent`. Its helpers work at the same time, each as a task of its own, and all of them spend its two dollars. When a helper needs a yes, the question shows up at the task above.
 
-Use that when the agent should decide what to split. When you know the steps, write a program. Two come along in `teams/`, to copy and change:
+Use that when the agent should decide what to split. When you know the steps, write a program. A program is what holds a team together here: it starts tasks, checks what comes back with ordinary code, and decides what is next. Agents never talk to each other behind its back, so none of them can step on another. Four come along in `teams/`, to copy and change. The first two:
 
 ```bash
-bun run research "How did paper come to Europe?"            # many read, code checks every quote, one writes
+bun run research "How did paper come to Europe?"            # one reads, code checks every quote, one writes
 bun run swarm researcher --dollars 5 < questions.txt        # one task for each line, ten at a time
 ```
 
-Both go on where they were after a crash: start them again with the same words. `research --alone` gives the same question and the same money to a single agent. Compare before you keep the team.
+`research` begins with one agent. Others join only for parts of the question that nobody has looked for yet. A quote that isn't on its page never reaches the answer, and what nobody found is in it as not found, with where they looked.
+
+Both go on where they were after a crash: start them again with the same words. `research --alone` gives the same question and the same money to a single agent. Compare before you keep the team: on six questions with Claude Sonnet 5.6 one agent cost 5 cents each and got five of them right. For the sixth it asked back instead of answering. The team got all six, for 12 cents each.
 
 Agents find pages with a key from Brave in `SEARCH_KEY`, or with your own SearXNG in `SEARCH_URL`. Without one they only open addresses that you give them.
 
@@ -67,7 +84,37 @@ bun run factory ~/work/shop "Show prices with two decimals" --setup "bun install
 
 One agent builds. Your command checks the result in a fresh sandbox, and a second agent reads the change with your whole project beside it. When either says no, the first one hears why and goes on, twice at most. Then there is a branch in your project, and with `--pr` a draft pull request. Your open files stay as they are, and you decide what is merged.
 
-Fifty of them are a loop around `factory()` in `teams/factory.ts`. Give them one budget, and ten work at a time. With ten small tasks and Claude Sonnet 5.6 one builder alone was right every time, for 7 cents each. The check and the reviewer add about 3.5 cents and 10 seconds, and had nothing to say about those ten. Of ten mistakes that we planted, the reviewer found all, also a broken rule that stands only in `AGENTS.md`. So write down there what matters to you.
+| Option | What for |
+| --- | --- |
+| `--issue 12` | The task is an issue on GitHub |
+| `--again <branch>` | You have read the branch and something is wrong with it: say what, and the work goes on there |
+| `--accept <folder>` | Tests of yours that the builder never sees. Its own tests can be wrong in the same way as its code |
+| `--red` | The check may fail before any change, because the task is to mend it. Without it a project that fails its check stops the factory before a model costs anything |
+
+New tests are tried on the old code too. When they pass there, they show nothing, and the builder hears that.
+
+**Many changes at once,** one task on each line. All are built side by side, each without knowing of the others. Then they come together one by one, and your check runs again after each: two changes can each be right and break each other. One that doesn't fit is built again on top of the rest.
+
+```bash
+bun run together ~/work/shop tasks.txt --setup "bun install" --check "bun run check" --dollars 10
+```
+
+With ten small tasks and Claude Sonnet 5.6 one builder alone was right every time, for 7 cents each. The check and the reviewer add about 3.5 cents and 10 seconds, and had nothing to say about those ten. Of ten mistakes that we planted, the reviewer found all, also a broken rule that stands only in `AGENTS.md`. So write down there what matters to you.
+
+## A chat in Telegram
+
+1. Write to [@BotFather](https://t.me/BotFather), send `/newbot`, and put the token into `TELEGRAM_BOT_TOKEN`.
+2. Start the service and write `/start` to your bot. It answers with your number.
+3. Put that number into `TELEGRAM_ALLOW` and start the service again.
+
+This also works on a laptop, because without `PUBLIC_URL` the service asks Telegram for news itself. With it, Telegram calls the service, and any number of copies can answer. `deploy/compose.yml` sets it for you.
+
+Everything you write belongs to one conversation until you send `/new`. More words while the agent works join before its next step. `/stop` ends it. When a tool needs a yes, you get the whole question with two buttons, and only you can press them. One that is too long to show in full can't be agreed to there.
+
+- **Only people in `TELEGRAM_ALLOW` get an answer,** and only in a chat of their own, never in a group. They may say yes, so choose them like people who get a key.
+- **No message is lost.** Each one is in the database before Telegram hears that it arrived, and each answer before it is sent. A test kills the server three times while six people wait. An answer that was being sent in the moment of a death can arrive twice, because Telegram has no way to say “this one again”.
+- **Nothing opens by itself.** No link shows a preview, and pictures in an answer are links. Otherwise a stranger's page could have your words sent away in the address of a picture.
+- `TELEGRAM_DOLLARS` is for all of them together, for a day. It reads text only, no pictures and no voice.
 
 ## Skills and schedules
 
@@ -109,6 +156,16 @@ console.log(await agents.run("researcher", "Which of these pages mention a refun
 ```
 
 `src/client.ts` has no dependencies. Copy it into your project together with the types it imports, or speak HTTP yourself: there are nine addresses, and `curl` is enough.
+
+## What it did, and what it cost
+
+```bash
+bun run costs --days 7 --by agent,model      # or day, caller, group, for
+```
+
+The books have a row for each call of a model and each paid search: tokens read, from the cache, written and spent on thinking, dollars, agent, caller and group. They stay when a task is deleted. `KEEP_DAYS=30` deletes tasks in which nothing happened for a month.
+
+With `OTEL_EXPORTER_OTLP_ENDPOINT` every answer goes to Langfuse, Grafana or your own collector as a trace, with the steps of its helpers below whoever asked for them. Only numbers, names of tools and ids leave, never what anybody said. A task that ended early says why in `why`, such as `provider 429` or the budget that is empty.
 
 ## What is inside
 

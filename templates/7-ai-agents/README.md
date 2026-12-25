@@ -13,6 +13,20 @@ Without a key the answers come from a script, and everything around them is real
 **Good for** an assistant that works for a person: looks things up, writes, sends, and takes its time.
 **Not for** a chat that only answers. `6-ai-chat` does that with half the parts.
 
+## What it is made of
+
+There is no agent framework in here. What decides, remembers and pays is our own code, and everything it knows is in Postgres.
+
+| Part | With what |
+| --- | --- |
+| The app | TanStack Start, React and Bun, accounts from better-auth, Drizzle on Postgres: `5-tanstack-start-fullstack` |
+| The loop: ask the model, run tools, go on | Our own. One step is one call of a model or a tool, and each is a row before the next one begins. No workflow engine and no queue |
+| Talking to a model | [AI SDK 7](https://ai-sdk.dev), one call at a time. It never runs a tool and never decides whether to go on |
+| Other programs | The official packages for MCP and A2A. AG-UI is spoken by our own code and checked with its client |
+| Code that the assistant writes | Runs in Docker with gVisor on your server, or in Vercel Sandbox |
+
+[The plan](../../docs/ai-architecture.md#3-the-engine) says why not eve, Mastra, LangGraph or the Workflow SDK.
+
 ## What is inside
 
 - **Work that survives.** Every step is saved before the next one starts. We killed the server in the middle of an answer: the next one finished it by itself after 32 seconds, 30 of them to be sure that the first one is gone.

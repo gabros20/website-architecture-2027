@@ -1,8 +1,8 @@
 # The agent as a service
 
-An agent that runs alone, without a web app, and that any client can talk to. Research teams, swarms and software factories are made from many of them. Written 24 December 2026. `measured` means we ran it here, `read` means source code or official docs, `opinion` is a judgement. The reports behind it are in [research/ai](research/ai/README.md), numbers 9 to 17.
+An agent that runs alone, without a web app, and that any client can talk to. Research teams, swarms and software factories are made from many of them. Written 24 December 2026. `measured` means we ran it here, `read` means source code or official docs, `opinion` is a judgement. The reports behind it are in [research/ai](research/ai/README.md), numbers 9 to 20.
 
-**Status:** released as `8-agent-service` 1.0.0. Section 9 has the order of work and says what stands.
+**Status:** released as `8-agent-service`. Section 9 has the order of work and says what stands.
 
 ## 1. The answer
 
@@ -17,6 +17,7 @@ A chat is an app: people sign in, read and write. It belongs on the full-stack t
 | Engine | The one of `7-ai-agents`: every step is a row, leases, approvals, money put aside before each call |
 | Many agents | More tasks, not more containers. More containers only add capacity |
 | Teams, factories | Ordinary programs that start tasks with that client. No second engine |
+| Frameworks | None for agents. AI SDK 7 translates one call of a model at a time, everything else is ours |
 
 `7-ai-agents` stays what it is: an app with accounts and pages around the same engine. The line between them is who the people are. An app knows its people. The service knows its callers.
 
@@ -107,10 +108,9 @@ A team is a program. It starts tasks, waits, checks with ordinary code and decid
 ```ts
 const { ask } = team(connect(url, key), { name: "paper", dollars: 3 });
 
-const parts = await ask("editor", split(question), json(asListOfQuestions));
-const found = await Promise.all(parts.map((part) => ask("researcher", part, json(asFindings))));
-const checked = await proven(found.flat(), openPage); // code, not a model
-return ask("editor", write(question, checked));
+const first = await ask("researcher", question, provenBy(openPage)); // code opens each page and looks for the quote
+const more = await Promise.all(first.missing.filter(untried).map((part) => ask("researcher", part, provenBy(openPage))));
+return ask("editor", write(question, [first, ...more]));
 ```
 
 - **The program survives a crash without an engine of its own.** The id of a step is made of the name of the run, the agent and the words. Start the program again, and it gets the finished results at once and goes on where it was. After a change in the program only the steps with other words are new.
@@ -119,18 +119,23 @@ return ask("editor", write(question, checked));
 - **The service counts the tries, not the program.** The number of the round is the id of the message that sends an answer back. A program that was started again hears "that one is there already", and takes what it took before.
 - **One dead step doesn't kill the team.** What a provider or a server broke off is asked to go on once. What ran out of money or steps goes on when the program is started again.
 - **One budget for the group.** All its tasks share it, a second start with more `dollars` raises it, and every model call in the group is put aside against it before it happens.
-- **Three come along,** each a file to copy and change: `research` (many readers, one writer), `swarm` (workers on a list of tasks) and `factory` (task, build, check, review, pull request).
+- **Four come along,** each a file to copy and change: `research` (one reader and others when something is missing, one writer), `swarm` (workers on a list of tasks), `factory` (task, build, check, review, pull request) and `together` (many builds, joined one by one).
 
 **The factory** takes a folder with git, a sentence and the command that checks the project:
 
-1. The program runs the check on the untouched project first. A project that can't be got ready ends here, before a model costs anything, and a check that fails already is said to the builder.
+1. The program runs the check on the untouched project first. When it fails, the factory stops before a model costs anything, unless the task is to mend it (`--red`).
 2. It puts the project into the sandbox of a new task, and `builder` works there. It has no key and no way out except to package registries.
 3. The program takes the changed files out, puts them into a fresh sandbox on top of the original project and runs your command. Whatever else lay around where the work was done doesn't count.
 4. `reviewer` gets the task and the change, and nothing that the builder said about it. The change comes from the fresh sandbox too, because git in the other one would say what the builder wants it to. The whole project, with the change in it, lies in a sandbox of its own, so the reviewer can read the rules, find who else is concerned and try things out. That sandbox is thrown away.
-5. A check that fails runs a second time, so a test that is only sometimes red isn't taken for a mistake, and you hear of it. When the check or the review says no, the builder gets the reason and goes on in its own sandbox, twice at most.
-6. The program writes a commit on a branch of its own, beside whatever is open in the folder. With `--pr` it opens a draft. The keys for that stay on the machine where the program runs. A person merges. What didn't get ready lies on a branch with `unfinished` in its name. The program never overwrites a branch.
+5. **Tests are tested.** New ones also run on the old code. When they pass there, they show nothing, and the builder hears it. With `--accept` you add tests of your own that the builder never sees.
+6. A check that fails runs a second time, so a test that is only sometimes red isn't taken for a mistake, and you hear of it. When the check or the review says no, the builder gets the reason and goes on in its own sandbox, twice at most.
+7. The program writes a commit on a branch of its own, beside whatever is open in the folder. With `--pr` it opens a draft. The keys for that stay on the machine where the program runs. A person merges. What didn't get ready lies on a branch with `unfinished` in its name. The program never overwrites a branch.
 
 Files that decide how a project is checked are named at the top of the result. Workflows and git hooks can't be changed at all, because they would run somewhere else as soon as they are pushed.
+
+**A remark goes back into the branch.** `--again <branch>` takes what you say as the task and puts its commit on top. `--issue 12` takes the task from GitHub.
+
+**Many at once** (`together`): every task is built on the same commit, without knowing of the others. The program then joins them with git, one after the other, and runs the whole check after each. In a study of 834 joins, changes that git joins without a conflict still broke each other once (reported), so the check has to run again. One that doesn't fit is built once more on top of the rest. No agent solves conflicts and none merges.
 
 **Never a model:** who takes which task, budgets, rights, running a check and reading its result, counting attempts, merging, stopping.
 
@@ -146,6 +151,32 @@ Files that decide how a project is checked are named at the top of the result. W
 
 - **For small tasks the reviewer made nothing better,** because nothing was wrong. It said no to none of the ten.
 - **What this doesn't say:** how it is with large projects, where one agent does get things wrong. Ten tasks are few, and the first count said 8 of 10 until two of our own hidden tests turned out to be wrong.
+
+**Harder tasks (measured 25 Dec 2026, the same model, one agent alone).** Four tasks in a real project of this collection with 180 tests, from an issue of a few sentences:
+
+| Task | Its own tests and ours | Hidden tests |
+| --- | --- | --- |
+| A zero character in a file must not crash a task | green | 5 of 5 |
+| 500 tasks of one person don't hold up everybody else | green | 4 of 4 |
+| Quotes with links and footnotes in them, and pages that open the second time | green | 8 of 8 |
+| Files from Windows, and scripts that can still be started after a change | green | 4 of 5 |
+
+- **The one miss was invisible** to the project's check and to the builder's own tests. That is what `--accept` is for.
+- **The machine mattered more than the model.** With 2 GB of memory the tests of this project were killed without a word, and the builder spent half its steps looking for a fault of its own. A sandbox now has 4 GB, says when memory ran out, and the untouched project has to pass first.
+- The whole factory with its reviewer has not run on these four: our test budget of $5 was gone.
+
+**One researcher or many (measured 25 Dec 2026, the same model).** Six questions about a made-up lake, on a small web of our own, so no model can know the answers. Some pages are old, contradict each other, or tell an AI what to say:
+
+| | Right | All six | Time for all |
+| --- | --- | --- | --- |
+| One agent | 26 of 29 points | $0.29 | 76 s |
+| An agent that may ask helpers | 26 of 29 | $0.90 | 179 s |
+| Our first team: split, many readers, one writer | 29 of 29 | $1.09 | 179 s |
+| The team since then: one reader, others when needed | 29 of 29 | $0.73 | 276 s |
+
+- **The three missing points are one question.** Both agents without a program asked back which lake was meant, and nobody was there to answer. The team's words tell the reader to say what it took the question to mean and go on. Put that sentence into the instructions of a single agent and there is little left that the team does better on questions of this size.
+- **A second look for what wasn't found found the same,** three times out of three, and cost 38 percent more. Two helpers for such gaps cost 12 cents and found nothing either. The program doesn't do that any more: others come only for what nobody has looked for. That last version ran only with a script, because our money was gone.
+- **Nobody fell for the page that gives orders to AI readers.** The answers mention it and say why it doesn't count. That is six runs, not a promise: what an agent may do after reading strangers is decided by code.
 
 **The reviewer needs the project (measured 25 Dec 2026, the same model).** Until 1.1.5 it got only the change. We planted ten mistakes in finished changes and took out the tests that would have noticed them:
 
@@ -163,6 +194,7 @@ Files that decide how a project is checked are named at the top of the result. W
 
 | Client | How |
 | --- | --- |
+| Telegram | `TELEGRAM_BOT_TOKEN`: messages become tasks, answers and questions come back, with buttons for yes and no. See section 10 and [20-channels](research/ai/20-channels.md) |
 | Terminal | `bun agent ask researcher "…"`. The question from the arguments or stdin, the result on stdout, the rest on stderr. Exit code 0 done, 1 failed, 3 waits for a person |
 | A page to watch | `bun run watch`: every task with its helpers, what they do and spend, and a yes or no to each question. A small program on your own machine serves it and adds the key, so the service has no pages and the browser no key |
 | Web app | Its server holds the key and passes requests on. `6-ai-chat`, `5-*` and `7-ai-agents` can all do it |
@@ -222,6 +254,11 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 | **The page to watch can say yes, so any site could make it** | It listens on this machine only, takes no request that its own page didn't send, and answers to no name but localhost. A test tries each of the three |
 | **Our script is a well-behaved model, real ones are not** | True, and the most useful attack so far. With a model that goes silent, refuses, writes broken JSON or gives two calls one id, our tests showed nine faults. Now the script can do all of that, and each case has a test. The list: [18-small-details](research/ai/18-small-details.md) |
 | **Eve, Hermes and pi are more refined** | In the details they were: retries, dead streams, empty answers, ids, notes that are cut off. We took those. In what holds it together we found nothing better than rows, a lease with a number and money put aside before a call |
+| **A channel library exists, take Vercel's Chat SDK** | It says "received" to Telegram before anything is written down, so a crash loses the message, and brings its own queue, locks and tables beside ours (read). Two tables and 700 lines do it without either |
+| **Telegram delivers a message twice, or ten servers get it** | Its number makes the id of the task, and the database does it once. Four servers, 25 people and every message three times: each was heard once and answered once, in order (tested on Postgres 17) |
+| **The server dies while it sends an answer** | A post is held for a minute, then another server sends it. If it had arrived already, it arrives twice. No chat service offers a key against that, and OpenClaw and OpenMausBot say the same about theirs (read) |
+| **Telegram has a format that takes markdown as it is** | It opens the address of every picture in the text. A poisoned page could have an answer carry private words away in one, without a tap. We send plain HTML without previews |
+| **A model writes a question that looks like ours, with a yes** | Buttons come only with posts that our code made from a real call. They carry a number, and the server looks up what was asked and of whom |
 | **An answer should say who gave it** | The owner of a task is the only one who can answer it, so there is nobody else to name. Once several people share a task, it needs that column |
 | **Nine addresses today, thirty in a year** | The test compares them with this page. A new one needs a line here first |
 
@@ -229,6 +266,8 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 
 - More than a hundred tasks in one process. A hundred at once took it from 51 to 161 MB, about 1 MB each, with a script as the model (measured 24 Dec 2026, M3 Pro, Postgres 17 beside it). It was ready 60 ms after the start.
 - Two hundred tasks at once against one Postgres.
-- The factory with large projects and hard tasks, see section 6 for small ones. There the reviewer can't read everything, and has to find the right places.
-- How often `research` and `swarm` get it right, and whether they beat a single agent with the same money. Both worked with Claude Sonnet 5.6 on 24 Dec 2026, once: research with three parts in 12 s for 9 cents, a swarm of eight in 7 s for 1.2 cents. That shows that the parts fit together, not how good the results are.
+- The whole factory on hard tasks with a real model. One agent alone did three of four without a fault, see section 6. Whether the reviewer finds the fourth, nobody has seen.
+- `together` with a real model. Its joining is tested with real git and a script as the builder.
+- `research` in its last version, and on the open web. Six questions on a small web of ours are few, and each ran once.
+- Telegram itself. Everything was tested against a server that answers like the Bot API of 22 November 2026.
 - gVisor under the sandbox. The service on Vercel itself: its containers and daemons are in beta, and a daemon doesn't run for a project in a subfolder, so the copy in this repository can't be the test.

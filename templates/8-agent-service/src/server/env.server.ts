@@ -19,6 +19,25 @@ const Env = z.object({
   SITE_AGENT: z.prefault(z.string(), "guide"),
   /** All visitors together, in a day. */
   SITE_DOLLARS: z.prefault(z.coerce.number().check(z.gt(0)), 2),
+  /** A bot of Telegram, from @BotFather. Without it there is none. */
+  TELEGRAM_BOT_TOKEN: z.optional(z.string().check(z.regex(/^\d+:[\w-]{20,}$/))),
+  /** Who may write to it: numbers with commas between them. It tells everybody else their number, and nothing more. */
+  TELEGRAM_ALLOW: z.pipe(
+    z.prefault(z.string().check(z.regex(/^\s*(\d+(\s*,\s*\d+)*)?\s*$/)), ""),
+    z.transform((list) =>
+      list
+        .split(",")
+        .filter((one) => one.trim())
+        .map(Number),
+    ),
+  ),
+  TELEGRAM_AGENT: z.prefault(z.string(), "lead"),
+  /** Everybody there together, in a day. */
+  TELEGRAM_DOLLARS: z.prefault(z.coerce.number().check(z.gt(0)), 5),
+  /** Your own server for the Bot API, if you have one. */
+  TELEGRAM_API: z.prefault(z.url(), "https://api.telegram.org"),
+  /** The address of this service, so that Telegram can call it. Without it the service asks Telegram instead. */
+  PUBLIC_URL: z.optional(z.url()),
   ANTHROPIC_KEY: z.optional(z.string()),
   OPENAI_KEY: z.optional(z.string()),
   OPENROUTER_KEY: z.optional(z.string()),
