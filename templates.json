@@ -367,7 +367,7 @@
       "id": "8-agent-service",
       "stone": 8,
       "name": "Agent service",
-      "version": "1.1.5",
+      "version": "1.2.0",
       "status": "ready",
       "for": "Agents without a web app: a small server that takes tasks from a website, a terminal, a desktop app or another agent",
       "setup": "bun install",

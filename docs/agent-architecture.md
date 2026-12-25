@@ -122,7 +122,7 @@ return ask("editor", write(question, checked));
 
 1. The program puts the project into the sandbox of a new task, and `builder` works there. It has no key and no way out except to package registries.
 2. The program takes the changed files out, puts them into a fresh sandbox on top of the original project and runs your command. Whatever else lay around where the work was done doesn't count.
-3. `reviewer` gets the task and the change, and nothing that the builder said about it. The change comes from the fresh sandbox too, because git in the other one would say what the builder wants it to.
+3. `reviewer` gets the task and the change, and nothing that the builder said about it. The change comes from the fresh sandbox too, because git in the other one would say what the builder wants it to. The whole project, with the change in it, lies in a sandbox of its own, so the reviewer can read the rules, find who else is concerned and try things out. That sandbox is thrown away.
 4. When the check or the review says no, the builder gets the reason and goes on in its own sandbox, twice at most.
 5. The program writes a commit on a branch of its own, beside whatever is open in the folder. With `--pr` it opens a draft. The keys for that stay on the machine where the program runs. A person merges.
 
@@ -141,8 +141,19 @@ Files that decide how a project is checked are named at the top of the result. W
 | One agent that is told to read its own work again | 10 of 10 | 9.7 cents | 43 s |
 
 - **For small tasks the reviewer made nothing better,** because nothing was wrong. It said no to none of the ten.
-- **It does see mistakes.** We planted six in finished changes. The builder's own tests noticed five of them. With those tests taken out, the reviewer found four, each with an input that shows it. The two it missed can't be seen in a change: a rule that stands only in `AGENTS.md`, and the same mistake once more in a file that nobody touched. Shown the rules as well, it still missed the second one.
 - **What this doesn't say:** how it is with large projects, where one agent does get things wrong. Ten tasks are few, and the first count said 8 of 10 until two of our own hidden tests turned out to be wrong.
+
+**The reviewer needs the project (measured 25 Dec 2026, the same model).** Until 1.1.5 it got only the change. We planted ten mistakes in finished changes and took out the tests that would have noticed them:
+
+| | Mistakes found | Correct changes refused | One review |
+| --- | --- | --- | --- |
+| Only the change | 6 of 10 | 0 of 10 | 1.6 cents |
+| With the project beside it | 10 of 10 | 0 of 10 | 3.5 cents, 10 s |
+
+- **The four it missed can't be seen in a change:** two rules that stand only in `AGENTS.md`, a table in a part of the file that the change doesn't show, and the same mistake once more in a file that nobody touched.
+- **We knew six of the ten when we wrote the new instructions.** The other four were planted before that, and no reviewer had seen them. There it was 2 of 4 before, and 4 of 4 now.
+- **Asked again** about five that need the project, it found four. Our limit of a dollar stopped the fifth.
+- A build costs about 2 cents more than in the first table, which is from before.
 
 ## 7. Clients
 
@@ -211,6 +222,6 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 
 - More than a hundred tasks in one process. A hundred at once took it from 51 to 161 MB, about 1 MB each, with a script as the model (measured 24 Dec 2026, M3 Pro, Postgres 17 beside it). It was ready 60 ms after the start.
 - Two hundred tasks at once against one Postgres.
-- The factory with large projects and hard tasks, see section 6 for small ones. And a reviewer that can look into the project instead of only at the change.
+- The factory with large projects and hard tasks, see section 6 for small ones. There the reviewer can't read everything, and has to find the right places.
 - How often `research` and `swarm` get it right, and whether they beat a single agent with the same money. Both worked with Claude Sonnet 5.6 on 24 Dec 2026, once: research with three parts in 12 s for 9 cents, a swarm of eight in 7 s for 1.2 cents. That shows that the parts fit together, not how good the results are.
 - gVisor under the sandbox. The service on Vercel itself: its containers and daemons are in beta, and a daemon doesn't run for a project in a subfolder, so the copy in this repository can't be the test.

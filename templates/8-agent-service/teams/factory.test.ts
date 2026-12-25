@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { boxes, BOX_KEY } from "../scripts/boxes.ts";
 import type { Task } from "../src/client.ts";
-import type { Change } from "../src/features/sandbox/project.server.ts";
+import { run, type Change } from "../src/features/sandbox/project.server.ts";
 import { onOwn } from "../src/server/sandbox.server.ts";
 import { tarOf } from "../src/server/tar.server.ts";
 import { commit, factory, gitIn } from "./factory.ts";
@@ -28,18 +28,29 @@ const file = (path: string, content: string) => ({ path, content });
 function people(rounds: ReturnType<typeof file>[][], verdicts: string[] = []) {
   const told: string[] = [];
   const read: string[] = [];
+  /** The project as the reviewer finds it. */
+  const found: string[] = [];
   let round = 0;
   const client = {
     async run(agent: string, text: string, { id = "" } = {}) {
-      if (agent === "reviewer") return (read.push(text), verdicts.shift() ?? '{"ok": true, "remarks": ""}');
+      if (agent === "reviewer") {
+        const { out } = await run(
+          open(`chat-${id}`),
+          "cat sum.sh check.sh; git show base:sum.sh; ls -A; git diff --name-only base",
+        );
+        found.push(out);
+        read.push(text);
+        return verdicts.shift() ?? '{"ok": true, "remarks": ""}';
+      }
       const files = rounds[round++];
       if (files?.length) await open(`chat-${id}`).write(files);
       return `Round ${round}`;
     },
     tell: (_: string, text: string) => (told.push(text), Promise.resolve({} as Task)),
   };
-  const build = factory(client, { name: `test-${crypto.randomUUID()}`, dollars: 1, boxes: open });
-  return { told, read, build: () => build("Make it four", project) };
+  const name = `test-${crypto.randomUUID()}`;
+  const build = (from = open) => factory(client, { name, dollars: 1, boxes: from })("Make it four", project);
+  return { told, read, found, build };
 }
 
 test("only what passes in a fresh sandbox and in the eyes of another agent comes out", async () => {
@@ -59,6 +70,34 @@ test("only what passes in a fresh sandbox and in the eyes of another agent comes
   expect(changes.map((change) => change.path)).toEqual(["ready", "sum.sh"]);
   // The boxes of the checks are gone, and the one where the work is stays with its task.
   expect([...runner.folders.keys()].filter((name) => name.startsWith("check-"))).toEqual([]);
+});
+
+/** The new files, what was there before, the names, and what git says is new. */
+const WITH_CHANGE = 'echo 4\ntest "$(sh sum.sh)" = 4\necho 3\n.git\n.gitignore\ncheck.sh\nsum.sh\n.gitignore\nsum.sh\n';
+
+test("whoever reads the change has the whole project with it, and a box that nobody else worked in", async () => {
+  const work = [file("sum.sh", "echo 4\n"), file(".gitignore", "left\n"), file("left", "")];
+  const { found, build } = people([work, []], ["Fine, I think", '{"ok": true, "remarks": ""}']);
+  const before = new Set(runner.folders.keys());
+  await build();
+  // Also when it is asked again because its answer was no JSON.
+  expect(found).toEqual([WITH_CHANGE, WITH_CHANGE]);
+  // Only the box of the builder stays.
+  expect([...runner.folders.keys()].filter((name) => !before.has(name))).toHaveLength(1);
+});
+
+test("a box that was half full when the program died is filled again", async () => {
+  const { found, build } = people([[file("sum.sh", "echo 4\n")]]);
+  let writes = 0;
+  // The builder's own box is written by the script above, so these are the check and the reviewer.
+  const dying = (name: string) => {
+    const box = open(name);
+    const write: typeof box.write = (files) => (++writes === 2 ? Promise.reject(new Error("Died")) : box.write(files));
+    return { ...box, write };
+  };
+  await expect(build(dying)).rejects.toThrow("Died");
+  await build();
+  expect(found).toEqual([expect.stringMatching(/^echo 4\n/) as string]);
 });
 
 test("a check never sees what lay around where the work was done", async () => {

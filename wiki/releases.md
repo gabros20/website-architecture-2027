@@ -7,6 +7,23 @@ updated: 2026-12-25
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-25, a reviewer that knows the project
+
+`8-agent-service` **1.2.0**
+
+**In the factory, whoever reads a change now has the whole project beside it.** Before, the reviewer got only the lines that changed. It couldn't know a rule that stands in `AGENTS.md`, or that the same mistake sits in a second file.
+
+- **A sandbox of its own for each review.** It can read, search and run small programs there. Nothing is taken out, and afterwards it is deleted.
+- **If you changed `agents/reviewer/agent.md`,** add `tools: [run_command, open_file]` and `steps: 40`.
+
+| Claude Sonnet 5.6, a project of 279 lines | 1.1.5 | 1.2.0 |
+| --- | --- | --- |
+| Planted mistakes found | 6 of 10 | 10 of 10 |
+| Correct changes refused | 0 of 10 | 0 of 10 |
+| One review | 1.6 cents | 3.5 cents |
+
+[How we measured it](../docs/agent-architecture.md).
+
 ## 2026-12-25, more builds than sandboxes
 
 `7-ai-agents` **1.2.1** and `8-agent-service` **1.1.5**

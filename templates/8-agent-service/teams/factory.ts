@@ -46,6 +46,8 @@ export interface Built {
 const Verdict = z.object({ ok: z.boolean(), remarks: z.string() });
 /** What fits into one task, with some room for our own words. */
 const MOST = 95_000;
+/** Written last, so a box that was half full when this program died is filled again. */
+const FULL = ".git/full";
 /** Whatever runs on the machine of somebody else as soon as it is pushed. */
 const NEVER = /^(\.github|\.gitlab-ci|\.circleci|\.git|\.githooks|\.husky)(\/|\.|$)/;
 
@@ -85,6 +87,31 @@ export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient,
     }
   }
 
+  /** Another agent reads the change, with the whole project beside it: some mistakes only show in what didn't change. It
+   * has a box of its own, because in the one of the check the new code has already run. */
+  async function review(about: string, { tar }: Project, changes: Change[]) {
+    return ask(
+      "reviewer",
+      about,
+      async (said, id) => {
+        const verdict = await as(Verdict)(said, id);
+        await boxes(boxName(id))
+          .remove()
+          .catch(() => {});
+        return verdict;
+      },
+      async (id) => {
+        const box = boxes(boxName(id));
+        if (await box.read(FULL)) return;
+        await box.remove();
+        await fill(box, tar, changes);
+        // git shows and finds new files only after it knows them.
+        const { ok, out } = await run(box, `git add -A && echo yes > ${FULL}`);
+        if (!ok) throw new Error(`In the sandbox: ${out}`);
+      },
+    );
+  }
+
   return async function build(task: string, project: Project): Promise<Built> {
     const { setup, check: command } = project;
     const ready = setup ? `Get the project ready with \`${setup}\`. ` : "";
@@ -104,9 +131,11 @@ export function factory(client: Pick<Client, "run" | "tell">, { boxes = patient,
         say("The check passed, somebody reads it");
         const shown = diff.slice(0, MOST - task.length);
         const isRead = shown === diff;
-        const rest = isRead ? "" : `\n[Cut here. ${diff.length - shown.length} more characters.]`;
+        const rest = isRead
+          ? ""
+          : `\n[Cut here. ${diff.length - shown.length} more characters. \`git diff base\` shows all of it.]`;
         const about = `The task:\n${task}\n\nThe change:\n${shown}${rest}`;
-        const { ok, remarks } = await ask("reviewer", about, as(Verdict));
+        const { ok, remarks } = await review(about, project, changes);
         if (!ok) throw new NotYet(`somebody who read the change says: ${remarks}`);
         return { changes, said, flags: flagsOf(changes), isRead };
       },
