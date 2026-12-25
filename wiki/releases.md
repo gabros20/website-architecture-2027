@@ -14,7 +14,7 @@ updated: 2026-12-25
 **A chat in Slack** (8). The same as Telegram: messages become tasks, answers come back, questions have two buttons. We looked at what Vercel Labs has before writing it. The Chat SDK reads and writes Slack for us, and our tables remember what came in, because the SDK alone lost messages while the database was away. [What we looked at, and what we use](../docs/research/ai/21-vercel-labs.md).
 
 - Another agent then attacked it and found six faults, such as a picture in an answer that Slack would have opened by itself. All are repaired and tested.
-- Slack only loads when its token is set. The server starts from SIZE KB.
+- Slack only loads when its token is set, and the server starts from 1,349 KB. The price is in the packages: an installation without the tools for development has 184 now and had 73 before, because Vercel's adapter brings Slack's own libraries and the whole Chat SDK. None of them is in the container, which only gets the built files. Whoever doesn't want Slack takes out `@chat-adapter/slack`, `slack.server.ts` with its test and the lines in `main.ts`.
 - `src/features/channels/` is no longer about Telegram only, so a third channel is one file.
 
 **The whole factory on hard tasks** (8). Four tasks in a real project with Claude Sonnet 5.6. One agent alone passed all hidden tests, and in two of the four the reviewer still found a real fault that no test had seen. It cost 1.2 to 3.5 times as much, $3.29 for all runs together. [The numbers](../docs/agent-architecture.md#6-put-together).
