@@ -1,4 +1,5 @@
-// The page of `bun run watch` in a real browser, with a service that takes its time.
+// The page of `bun run watch` in a real browser, with a service that answers when the test says so. Not after a second:
+// on a busy computer the line had come and gone before anybody looked.
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { watch } from "../watch/serve.ts";
 
@@ -11,13 +12,13 @@ const TASK = {
   dollars: { spent: 0.01, most: 0.5 },
   questions: [],
 };
-let slow = 0;
+let answer = Promise.withResolvers<void>();
 let started = 0;
 const service = Bun.serve({
   port: 0,
   async fetch(request) {
     const { pathname } = new URL(request.url);
-    await Bun.sleep(slow);
+    await answer.promise;
     if (pathname.endsWith("/agents")) return Response.json({ agents: [{ name: "researcher", about: "Looks it up" }] });
     if (pathname.endsWith("/events")) return new Response("", { headers: { "Content-Type": "text/event-stream" } });
     if (request.method === "POST") return (started++, Response.json(TASK, { status: 201 }));
@@ -44,26 +45,26 @@ const LINE = "getComputedStyle(document.querySelector('.progress')).opacity === 
 const NO_LINE = "document.querySelector('.progress').hidden";
 
 test("until the first answer, the page shows that it is on its way, and claims nothing", async () => {
-  slow = 1_000;
   await view.navigate(`http://localhost:${page.port}/`);
   await until(LINE);
   expect(await js<string>("document.body.innerText")).not.toMatch(/No task yet|Nobody at work/);
+  answer.resolve();
   await until("document.body.innerText.includes('Compare two papers')");
   await until(NO_LINE);
   expect(await js<string>("document.querySelector('#sum').textContent")).toBe("1 at work");
 });
 
 test("an impatient second click doesn't start the task twice", async () => {
-  slow = 0;
   await view.navigate(`http://localhost:${page.port}/`);
   await until("document.querySelector('#agent').value === 'researcher'");
-  slow = 800;
+  answer = Promise.withResolvers();
   await js(`(() => {
     document.querySelector("#new").open = true;
     document.querySelector("#text").value = "Compare two papers";
     for (let i = 0; i < 2; i++) document.querySelector("#start button").click();
   })()`);
   await until(LINE);
+  answer.resolve();
   await until("location.hash.length > 1");
   expect(started).toBe(1);
 });
