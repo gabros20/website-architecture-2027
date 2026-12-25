@@ -244,7 +244,7 @@ test("while a stop takes long, Slack is told to bring the words again", async ()
   const blue = event("Blue instead");
   const began = Date.now();
   expect((await arrives(blue)).status).toBe(503);
-  expect(Date.now() - began).toBeLessThan(2_800);
+  expect(Date.now() - began).toBeLessThan(3_000);
   await db.update(runs).set({ status: "stopped", stop: false, until: null });
   expect((await arrives(blue)).status).toBe(200);
   expect(words((await rounds(2))[1])).toContain("Blue instead");

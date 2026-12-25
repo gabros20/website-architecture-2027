@@ -203,9 +203,11 @@ test("others come only for what nobody has looked for yet, and they know what is
   );
   await research(wide.client, "How old is it?", { ...run, open: wide.open });
   expect([wide.tasks.length, wide.told]).toEqual([3, []]);
-  expect(wide.tasks[1]).toContain("one part of this question: How old is it?");
-  expect(wide.tasks[1]).toContain("known already, so leave it out:\n- It is old (https://example.com/paper)");
-  expect(wide.tasks[1]).toContain("leave them out too:\n- How many work there?");
+  // They start at the same moment, so either can be the first.
+  const owner = wide.tasks.find((task) => task.startsWith("Find out: Who owns it?"));
+  expect(owner).toContain("one part of this question: How old is it?");
+  expect(owner).toContain("known already, so leave it out:\n- It is old (https://example.com/paper)");
+  expect(owner).toContain("leave them out too:\n- How many work there?");
   expect(wide.written()).toContain("still runs");
   expect(wide.written()).toContain("Not found:\n- Its smell (two searches)\n- The year of the sale");
   expect(wide.written()).not.toContain("Who owns it?");

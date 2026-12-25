@@ -115,14 +115,16 @@ async function once<T>(
       await tx.delete(channelHeard).where(and(eq(channelHeard.owner, owner), old));
       return what(tx);
     });
-  for (let tries = 1; ; tries++)
+  // By the clock: Slack hangs up after 3 seconds, however slow the database is.
+  const until = Date.now() + 1_500;
+  for (;;)
     try {
       return await all();
     } catch (error) {
       if (!(error instanceof Expected && error.code === "busy")) throw error;
       // The answer before it is about to end. That takes a second, and longer when its server is gone.
       // Slack hangs up after three.
-      if (tries > 11) return "busy";
+      if (Date.now() > until) return "busy";
       await Bun.sleep(200);
     }
 }
