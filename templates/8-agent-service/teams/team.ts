@@ -11,6 +11,9 @@ export interface Options {
   dollars: number;
   /** How many tasks at the same time. */
   atOnce?: number;
+  /** What a task said last when its money was gone counts too, if `read` takes it. Say so only when `read` can tell a
+   * whole answer from half of one. */
+  lastWords?: boolean;
 }
 
 export type Team = ReturnType<typeof team>;
@@ -42,7 +45,7 @@ const RETRY = ["modelDown", "interrupted"];
 const GO_ON =
   "You were interrupted. Go on where you stopped, and then give your whole answer, not only the rest of it.";
 
-export function team(client: Pick<Client, "run" | "tell">, { name, dollars, atOnce = 10 }: Options) {
+export function team(client: Pick<Client, "run" | "tell">, { name, dollars, atOnce = 10, lastWords = false }: Options) {
   const place = places(atOnce);
   const group = { name, dollars };
   const began = Date.now();
@@ -79,10 +82,15 @@ export function team(client: Pick<Client, "run" | "tell">, { name, dollars, atOn
       return RETRY.includes(task.state) || (before && task.state === "limit");
     };
     // It has its place only while an agent works. What `read` does may ask other agents, and they need one too.
+    let over: Ended | undefined;
     const answer = (): Promise<string> =>
       place(() => client.run(agent, text, { id, group })).catch(async (error: unknown) => {
         const task: Partial<Task> = error instanceof Ended ? error.task : {};
-        if (!goesOn(task)) throw error;
+        if (!goesOn(task)) {
+          if (!lastWords || task.state !== "limit" || !task.result) throw error;
+          over = error as Ended;
+          return task.result;
+        }
         rested = true;
         // The time makes it a new message after each end, and still the same one when two programs send it.
         await client.tell(id, GO_ON, await stepId(id, GO_ON, task.updatedAt ?? ""));
@@ -92,8 +100,10 @@ export function team(client: Pick<Client, "run" | "tell">, { name, dollars, atOn
     for (let left = AGAIN; ; left--) {
       const said = await answer();
       try {
-        return await read(said, id, left);
+        return await read(said, id, over ? 0 : left);
       } catch (error) {
+        // There is no money for another try, and that is what went wrong.
+        if (over && error instanceof NotYet) throw over;
         if (!(error instanceof NotYet) || !left) throw error;
         await tell(`Not yet: ${error.message}`, AGAIN - left);
       }

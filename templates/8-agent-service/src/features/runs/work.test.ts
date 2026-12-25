@@ -407,6 +407,25 @@ test("when the money is gone, there is a last short answer about what came out s
   expect(await whyOf(run.id)).toBe(limits[0]!.key);
 });
 
+test("whatever the budget is, an answer that has begun ends with words and not with what a tool gave", async () => {
+  const long = tool({
+    about: "Finds a lot",
+    risk: "read",
+    input: z.object({ what: z.string() }),
+    run: () => Promise.resolve("ink and paper ".repeat(1_000)),
+  });
+  const use = [{ name: "find", input: { what: "ink" } }];
+  for (let cents = 6; cents < 40; cents += 2) {
+    // It would go on for ever.
+    const line = (request: LanguageModelV4CallOptions) =>
+      request.toolChoice?.type === "none" ? { say: "So far: ink." } : { use };
+    const m = { ...model(), model: scripted(line), output: 16_000 };
+    const few = { tools: { find: long }, limits: [{ key: `test:${cents}`, most: (cents / 100) * DOLLAR, hours: 5 }] };
+    const { run } = await talk(crypto.randomUUID(), "Hi", m, few);
+    expect([cents, (await roles(run.threadId)).at(-1)]).toEqual([cents, "assistant"]);
+  }
+});
+
 test("somebody with many runs doesn't make the others wait for all of them", async () => {
   for (const text of ["One", "Two", "Three"]) await start(crypto.randomUUID(), text);
   const bob = await start(crypto.randomUUID(), "Mine", "bob");

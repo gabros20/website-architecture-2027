@@ -10,10 +10,14 @@ export interface Page {
   published?: string;
   site?: string;
   summary?: string;
+  /** It came with hardly any text but with scripts, so its text may only be there in a browser. */
+  needsBrowser?: boolean;
 }
 
 /** Longer pages are not read. */
 const LONGEST = 2_000_000;
+/** Shorter than any article. */
+const THIN = 200;
 
 /** Reads a page of the internet as text: the article, without menus and adverts. `only` keeps it on one site. */
 export async function readPage(address: string, signal?: AbortSignal, only?: string): Promise<Page> {
@@ -48,5 +52,7 @@ export function decode(bytes: Uint8Array, type: string) {
 export async function readHtml(html: string, url: string): Promise<Page> {
   // Most servers never read a page, so the reader loads with the first one.
   const { htmlToText } = await import("./html.ts");
-  return { url, ...(await htmlToText(html, url, LONGEST)) };
+  const page = await htmlToText(html, url, LONGEST);
+  const needsBrowser = page.text.length < THIN && html.includes("<script");
+  return { url, ...page, ...(needsBrowser && { needsBrowser }) };
 }

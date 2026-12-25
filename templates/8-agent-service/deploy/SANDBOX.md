@@ -33,7 +33,7 @@ What is in a sandbox stands in `sandbox/Dockerfile`: Bun, Node, Python and git.
 
 - **Reach anything.** Its network leads to the runner and nowhere else. A command that asks for the network gets through to the npm and Python registries, and to no other host. Change the list with `SANDBOX_HOSTS`.
 - **See a secret.** None of ours is ever put into it.
-- **Take the machine.** 2 GB of memory, 2 processors, 1,000 processes, 10 minutes for a command, 10 sandboxes at once (`SANDBOX_MOST`). When one more is needed, the one that rested longest stops and keeps its files. It may write only into its own folder. More than 5 GB in there deletes it. That is checked once a minute, so leave room on the disk.
+- **Take the machine.** 4 GB of memory (`SANDBOX_MEMORY`), 2 processors, 1,000 processes, 10 minutes for a command, 10 sandboxes at once (`SANDBOX_MOST`). When one more is needed, the one that rested longest stops and keeps its files. It may write only into its own folder. More than 5 GB in there deletes it. That is checked once a minute, so leave room on the disk.
 - **Stay forever.** After ten minutes without use the container goes and the folder stays. After a week the folder goes too.
 
 A program with access to the registries could put words into the name of a package it asks for. That is a narrow way out, so the network counts as one: a conversation that has read private data and words of strangers asks a person first.

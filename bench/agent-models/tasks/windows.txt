@@ -1,0 +1,4 @@
+Two complaints about the tools that work on files in the sandbox (src/features/sandbox/tools.server.ts):
+
+- In a project from Windows `change_file` never finds the place when `old` has more than one line. The files have \r\n at the end of their lines and the models write \n. The file should keep the line ends it has.
+- A script that could be started can't be started any more after an agent has changed it: "Permission denied". The same happens when it writes the file anew.

@@ -1,0 +1,3 @@
+A tool read a file with a zero character (\0) in it, and the task crashed. The next server took it, crashed at the same place, and so on until the task was given up. Postgres takes no \0 in a text. Half of a sign that needs two (a lone surrogate such as \ud83d) makes trouble too.
+
+Such a character must never stop a task, wherever it comes from. Leave the zeros out, and put the usual replacement character where half a sign was. Everything else in the text stays as it is.

@@ -1,4 +1,19 @@
-import { and, asc, desc, eq, gt, gte, inArray, isNotNull, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  notExists,
+  sql,
+  type AnyColumn,
+  type SQL,
+} from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
@@ -11,6 +26,7 @@ import { pieces, runs, threads } from "../chat/tables.server.ts";
 import { askPart, lastWords } from "../chat/view.ts";
 import { answerCall, decide, readOperations, say, stop as stopRun } from "../runs/store.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
+import { groupKey } from "../usage/limits.ts";
 import { usage, windows } from "../usage/tables.server.ts";
 import type { Event, Question, Task } from "./task.ts";
 import { helpersOf, stopHelpers } from "../team/store.server.ts";
@@ -250,6 +266,41 @@ export function remove(db: Db, owner: string, id: string) {
     return all;
   });
 }
+
+/** Deletes tasks in which nothing happened for so many days, a hundred at a time. One that still works or waits stays,
+ * and so does everybody below it. The books stay, and boxes delete themselves after a week. */
+export async function forgetTasks(db: Db, days: number) {
+  const old = sql`now() - interval '1 day' * ${days}`;
+  const rests = sql`${runs.status} not in ('working', 'waiting', 'away')`;
+  const gone = await db
+    .select({ id: tasks.id, owner: tasks.owner })
+    .from(tasks)
+    .innerJoin(threads, eq(threads.id, tasks.id))
+    .innerJoin(runs, and(eq(runs.threadId, tasks.id), isLast))
+    .where(and(isNull(tasks.parent), lt(threads.updatedAt, old), rests))
+    .limit(100);
+  for (const { id, owner } of gone) await remove(db, owner, id).catch(isMissing);
+  const used = db
+    .select({ id: tasks.id })
+    .from(tasks)
+    .where(and(eq(tasks.owner, groups.owner), eq(tasks.group, groups.name)));
+  const empty = await db
+    .delete(groups)
+    .where(and(lt(groups.createdAt, old), notExists(used)))
+    .returning();
+  if (empty.length)
+    await db.delete(windows).where(
+      inArray(
+        windows.key,
+        empty.map(({ owner, name }) => groupKey(owner, name)),
+      ),
+    );
+  return gone.length;
+}
+/** Another server was quicker. */
+const isMissing = (error: unknown) => {
+  if (!(error instanceof Expected)) throw error;
+};
 
 /** What a server needs to work on an answer. */
 export async function moneyOf(db: Db, id: string) {

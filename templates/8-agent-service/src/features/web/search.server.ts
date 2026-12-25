@@ -3,8 +3,12 @@ import { z } from "../../lib/zod.ts";
 import { env } from "../../server/env.server.ts";
 import { Refused } from "../../server/outside.server.ts";
 import { tool } from "../chat/tool.server.ts";
+import { DOLLAR } from "../usage/cost.ts";
+import { pay } from "../usage/pay.server.ts";
 
 const MOST = 10;
+/** What Brave takes for one search, on 25 December 2026: 5 dollars for 1,000. Your own SearXNG costs nothing. */
+const PRICE = 0.005 * DOLLAR;
 
 interface Where {
   /** For Brave, from api-dashboard.search.brave.com. */
@@ -79,5 +83,23 @@ export const searchTool = tool({
   gives: ["strangers"],
   sends: true,
   input: z.object({ query: z.string().check(z.minLength(1), z.maxLength(400)) }),
-  run: ({ query }, { signal }) => search(env(), query, signal),
+  run: async ({ query }, { db, userId, signal, purse }) => {
+    const where = env();
+    if (!where.SEARCH_KEY || where.SEARCH_URL) return search(where, query, signal);
+    // One that didn't come back costs nothing, and the model hears why.
+    const once = () =>
+      search(where, query, signal).then(
+        (hits) => ({ got: () => hits, cost: PRICE }),
+        (error: unknown) => ({
+          got: () => {
+            throw error;
+          },
+          cost: 0,
+          failed: true,
+        }),
+      );
+    const paid = await pay(db, userId, "brave-search", PRICE, once, { ...purse, task: "search" });
+    if (!paid.ok) throw new Refused("There is no money left for a search");
+    return paid.got();
+  },
 });

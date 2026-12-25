@@ -100,10 +100,18 @@ export async function diffIn(box: Box, most = 150_000) {
   return text.length > most ? `${text.slice(0, most)}\n[Cut here. ${text.length - most} more characters.]` : text;
 }
 
-const DECIDES = [
+const TESTS = [
   /(^|\/)(tests?|__tests__|spec|e2e|fixtures|snapshots|__snapshots__)\//i,
   /[._-](test|spec)\.[a-z]+$/i,
   /(^|\/)(test_[^/]+|[^/]+_test)\.[a-z]+$/i,
+];
+export const testsIn = (changes: Change[]) =>
+  changes.filter(({ path, content }) => content !== null && TESTS.some((pattern) => pattern.test(path)));
+
+const DECIDES = [
+  ...TESTS,
+  // What the next agent reads as a rule.
+  /(^|\/)(AGENTS|CLAUDE|SKILL)\.md$/i,
   /(^|\/)(\.gitattributes|package\.json|bunfig\.toml|pyproject\.toml|Makefile|justfile|tsconfig[^/]*\.json|deno\.jsonc?)$/,
   /(^|\/)[^/]*(eslint|oxlint|biome|vitest|jest|playwright|vite|pytest|ruff)[^/]*\.(json|jsonc|js|cjs|mjs|ts|toml|ini|cfg)$/i,
   /(^|\/)(scripts?|bin|\.husky|\.githooks)\//,

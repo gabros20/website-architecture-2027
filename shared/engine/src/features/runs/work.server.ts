@@ -43,6 +43,8 @@ const STEPS = 30;
 const TRIES = 5;
 /** So many steps before the last one the model hears that it has to come to an end. */
 const SOON = 3;
+/** Tokens that the tools of one step may bring, for the room that a last answer needs. More is rare. */
+const GROWS = 20_000;
 /** Seconds that a model or a tool still gets when the server has to stop. A host kills it about ten seconds later. */
 const GRACE = 2;
 /** Pieces are saved this often. The page gets every word at once. */
@@ -161,6 +163,7 @@ async function steps(
 ): Promise<End> {
   const [thread] = await db.select().from(threads).where(eq(threads.id, run.threadId));
   const { model, tools = {}, limits, labels, begin, steps: most = STEPS } = await setup(run, thread!.model);
+  const purse = { about: run.id, limits, labels };
   const { tell, save, signal, late } = going;
   if (!run.steps || thread!.model !== model.id) {
     const now = await shown(tools);
@@ -184,7 +187,7 @@ async function steps(
   const runTools = async (calls: ToolCallPart[], left: number): Promise<End | undefined> => {
     try {
       const status = await operate(
-        { db, run, tools, tell, save, signal, left: left <= SOON ? left : undefined },
+        { db, run, tools, tell, save, signal, purse, left: left <= SOON ? left : undefined },
         calls,
       );
       return status === "stopped" ? await end(status) : status && { status };
@@ -249,7 +252,7 @@ async function steps(
     const goOn = () => !signal.aborted && !late();
     const { userId } = run;
     const ask = { userId, about: run.id, labels, limits, model, size, seconds: 600, goOn };
-    let held = await holdFor(db, ask);
+    let held = await holdFor(db, { ...ask, grows: step > 1 ? Math.min(GROWS, size) : 0 });
     // The money is gone. Whoever paid for the work so far should get what came out of it, so there is a last short answer.
     const poor = !held.ok && !held.soon && step > 1;
     const [until, full] = held.ok ? [] : [held.until, held.full];

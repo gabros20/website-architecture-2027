@@ -1,0 +1,7 @@
+Our research team loses true findings and keeps false ones. The function is `proven` in teams/research.ts, which looks whether the words of a quote are on the page. We have seen three things:
+
+- Pages come as Markdown. When a sentence has a link in it, or the number of a footnote like [12], a researcher copies the words as a reader sees them, without the address and without the number. The finding is thrown away although the quote is right.
+- A page said "the yard was unable to ship before May", and the quote "able to ship before May" counted as proven.
+- A page that didn't open once because its server was busy makes all its findings worthless, although it opens a second later.
+
+Repair this. `proven` keeps its name, its arguments and what it gives back.

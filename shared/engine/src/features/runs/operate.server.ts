@@ -1,6 +1,7 @@
 import type { ToolCallPart } from "ai";
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
+import type { Purse } from "../usage/pay.server.ts";
 import type { Part } from "../chat/part.ts";
 import { wordsOf } from "../chat/store.server.ts";
 import { threads } from "../chat/tables.server.ts";
@@ -33,6 +34,8 @@ interface Work {
   signal: AbortSignal;
   /** How many more times the model may be called. Only when it should know. */
   left?: number | undefined;
+  /** What a tool counts against that costs money itself. */
+  purse: Purse;
 }
 
 /** Does what the model asked for. When a person has to decide about something first, or helpers are at it, it says so. */
@@ -118,7 +121,7 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
   });
 
 /** Runs one call: first "it is running", then the tool, then what came out. False when the next one has to wait. */
-async function perform({ db, run, tools, tell, signal }: Work, op: Operation): Promise<boolean> {
+async function perform({ db, run, tools, tell, signal, purse }: Work, op: Operation): Promise<boolean> {
   // Somebody pressed stop while the one before was at work.
   signal.throwIfAborted();
   // A yes that had to wait for the other questions is no yes for ever.
@@ -127,7 +130,7 @@ async function perform({ db, run, tools, tell, signal }: Work, op: Operation): P
     return true;
   }
   await mark(db, run, op.callId, { status: "running", lease: run.lease, startedAt: new Date() });
-  const asker = { db, userId: run.userId, threadId: run.threadId, key: `${run.id}:${op.callId}`, signal };
+  const asker = { db, userId: run.userId, threadId: run.threadId, key: `${run.id}:${op.callId}`, signal, purse };
   const { ok, text, later } = await use(tools, op.tool, op.input, asker);
   if (later) {
     await mark(db, run, op.callId, { status: "away" });

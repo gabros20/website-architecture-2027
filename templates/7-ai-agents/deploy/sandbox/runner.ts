@@ -16,6 +16,7 @@ const {
   SANDBOX_IMAGE = "ai-agents-box",
   SANDBOX_HOSTS = "registry.npmjs.org,registry.yarnpkg.com,pypi.org,files.pythonhosted.org",
   SANDBOX_MOST = "10",
+  SANDBOX_MEMORY = "4",
   SANDBOX_IDLE_MINUTES = "10",
   SANDBOX_KEEP_DAYS = "7",
 } = process.env;
@@ -58,6 +59,8 @@ interface Command {
   box: string;
   out: string;
   code?: number;
+  /** A program of it was ended because there was no memory left. */
+  short?: boolean;
 }
 const boxes = new Map<string, Promise<Box>>();
 const commands = new Map<string, Command>();
@@ -113,8 +116,8 @@ async function create(name: string): Promise<Box> {
         Tmpfs: { "/tmp": "size=512m" },
         CapDrop: ["ALL"],
         SecurityOpt: ["no-new-privileges"],
-        Memory: 2 * 1024 ** 3,
-        MemorySwap: 2 * 1024 ** 3,
+        Memory: Number(SANDBOX_MEMORY) * 1024 ** 3,
+        MemorySwap: Number(SANDBOX_MEMORY) * 1024 ** 3,
         NanoCpus: 2e9,
         PidsLimit: PROGRAMS,
         Init: true,
@@ -178,6 +181,9 @@ async function start(box: Box, name: string, command: string[], seconds: number)
   const ends = (async () => {
     await listen(body!, (text) => (running.out = kept(running.out + text)));
     const { ExitCode } = await get<{ ExitCode: number | null }>(`/exec/${id}/json`);
+    // Docker tells a moment later than it happens.
+    if (ExitCode && !running.short) await Bun.sleep(200);
+    if (running.short) running.out += NO_MEMORY;
     // So many programs in there that not one more can start. The folder stays, the rest begins anew.
     if (ExitCode && (await isFull(box))) {
       running.out =
@@ -194,6 +200,30 @@ async function start(box: Box, name: string, command: string[], seconds: number)
     });
   return { id, running, ends };
 }
+
+/** In there a program only sees that it was killed, and `free` shows the memory of the whole server. Without this line
+ * whoever started it looks for a mistake that isn't there. */
+const NO_MEMORY = `\n[The sandbox ran out of memory and ended programs. It has ${SANDBOX_MEMORY} GB. Do less at the same time.]`;
+async function hearOfMemory() {
+  const filters = encodeURIComponent('{"type":["container"],"event":["oom"],"label":["box"]}');
+  const { body } = await docker("GET", `/events?filters=${filters}`);
+  const text = new TextDecoder();
+  let rest = "";
+  for await (const chunk of body!) {
+    const lines = (rest + text.decode(chunk, { stream: true })).split("\n");
+    rest = lines.pop()!;
+    for (const line of lines.filter(Boolean)) {
+      const { Actor } = JSON.parse(line) as { Actor: { Attributes: { box?: string } } };
+      for (const one of commands.values())
+        if (one.box === Actor.Attributes.box && one.code === undefined) one.short = true;
+    }
+  }
+}
+const keepHearing = (): Promise<unknown> =>
+  hearOfMemory()
+    .catch(console.error)
+    .then(() => Bun.sleep(1_000))
+    .then(keepHearing);
 
 async function isFull({ id }: Box) {
   const { pids_stats: programs } = await get<{ pids_stats: { current?: number } }>(
@@ -376,6 +406,7 @@ const left = await get<{ Labels: { box: string } }[]>(
 );
 await Promise.all(left.map(({ Labels }) => clear(Labels.box)));
 
+void keepHearing();
 proxy.listen(PROXY, "0.0.0.0");
 Bun.serve({
   port: API,

@@ -7,7 +7,8 @@ import { stepId, type Task } from "../src/client.ts";
 import { changesIn, fill, run, type Change } from "../src/features/sandbox/project.server.ts";
 import { onOwn } from "../src/server/sandbox.server.ts";
 import { tarOf } from "../src/server/tar.server.ts";
-import { commit, factory, gitIn, Unfinished } from "./factory.ts";
+import { commit, factory, filesIn, gitIn, reportOf, Unfinished, type Project } from "./factory.ts";
+import { together } from "./together.ts";
 
 const runner = boxes();
 const open = (name: string) => onOwn(runner.url, BOX_KEY, name);
@@ -20,8 +21,11 @@ const project = {
   ]),
   setup: "touch ready",
   check: "test -e ready && sh check.sh",
+  // Three isn't four yet, and that is the task.
+  red: true,
 };
 const base64 = (text: string) => Buffer.from(text).toString("base64");
+const added = (content: string): Change[] => [{ path: "b.txt", mode: "100644", content: base64(content) }];
 const file = (path: string, content: string) => ({ path, content });
 
 /** What the builder writes in each round, and what the reviewer says. */
@@ -49,7 +53,7 @@ function people(rounds: ReturnType<typeof file>[][], verdicts: string[] = []) {
     tell: (_: string, text: string) => (told.push(text), Promise.resolve({} as Task)),
   };
   const name = `test-${crypto.randomUUID()}`;
-  const build = (from = open, more: { say?: (line: string) => void } = {}, on = project) =>
+  const build = (from = open, more: { say?: (line: string) => void } = {}, on: Project = project) =>
     factory(client, { name, dollars: 1, boxes: from, ...more })("Make it four", on);
   return { told, read, found, build };
 }
@@ -105,7 +109,7 @@ test("a check never sees what lay around where the work was done", async () => {
   const lines = [file(".gitignore", "fix\n"), file("fix", "4"), file("sum.sh", "cat fix 2>/dev/null || echo 3\n")];
   const { told, build } = people([lines]);
   await expect(build()).rejects.toThrow("failed in a fresh sandbox");
-  expect(told).toHaveLength(2);
+  expect(told).toHaveLength(1);
 });
 
 test("remarks go back, and what would run elsewhere as soon as it is pushed never comes out", async () => {
@@ -191,6 +195,55 @@ test("the check runs before anybody works, and a project that can't be got ready
     /^The project as it is(?!.*It stays in the sandbox)/s,
   );
   expect(broken.told).toEqual([]);
+  // One whose check can't pass costs nothing either, unless the task is to mend it.
+  await expect(broken.build(open, {}, { ...project, red: false })).rejects.toThrow("no change could pass it");
+  expect(broken.told).toEqual([]);
+});
+
+test("checks that the builder never saw count, and whoever reads the change doesn't see them either", async () => {
+  await Bun.write(join(dir, "hidden/hidden.sh"), "! grep -q echo sum.sh\n");
+  const accept = await filesIn(join(dir, "hidden"));
+  const check = `${project.check} && { [ ! -e hidden.sh ] || sh hidden.sh; }`;
+  const { told, read, found, build } = people([[file("sum.sh", "echo 4\n")], [file("sum.sh", "printf 4\n")]]);
+  const built = await build(open, {}, { ...project, check, accept });
+  expect(told).toHaveLength(1);
+  expect(built.sentBack).toEqual([expect.stringContaining("failed in a fresh sandbox") as string]);
+  expect(built.changes.map(({ path }) => path)).toEqual(["sum.sh"]);
+  expect([...read, ...found].join()).not.toContain("hidden");
+});
+
+test("new tests that also pass without the change are called what they are", async () => {
+  const good = file("sum.sh", "echo 4\n");
+  const check = `${project.check} && for test in *_test.sh; do [ ! -e "$test" ] || sh "$test" || exit 1; done`;
+  const green = { ...project, check: check.replace(" && sh check.sh", ""), red: false };
+  const blind = await people([[good, file("a_test.sh", "true\n")]]).build(open, {}, green);
+  expect(blind.isBlind).toBe(true);
+  expect(reportOf(blind, "check", 1.5)).toMatch(/also pass without the change.*Cost: \$1\.50$/s);
+  const seeing = await people([[good, file("a_test.sh", 'test "$(sh sum.sh)" = 4\n')]]).build(open, {}, green);
+  expect(seeing.isBlind).toBe(false);
+});
+
+/** Whoever builds has put the work aside when it is looked at first. */
+const aside = (name: string) => {
+  const box = open(name);
+  // The first look finds the project as it was.
+  const start: typeof box.start = async (command, how) => {
+    if (name.startsWith("chat-") && command.includes("--raw") && !(await box.read(".git/aside"))) {
+      await run(box, "git -c user.name=a -c user.email=a@b.c stash -qu && touch .git/aside");
+    }
+    return box.start(command, how);
+  };
+  return { ...box, start };
+};
+test("work that was put aside isn't lost", async () => {
+  const { build } = people([[file("sum.sh", "echo 4\n")]]);
+  expect((await build(aside)).changes.map(({ path }) => path)).toEqual(["sum.sh"]);
+});
+
+test("an answer without a new change is not checked again", async () => {
+  const { told, build } = people([[file("sum.sh", "echo 5\n")], []]);
+  await expect(build()).rejects.toThrow("Nothing has changed since it went back. It says: Round 2");
+  expect(told).toHaveLength(1);
 });
 
 test("a check that fails once and then passes is no mistake of the builder, and the person hears of it", async () => {
@@ -241,4 +294,59 @@ test("a box that was half full after a crash is filled anew, and work that can't
   const built = factory(client, { name, dollars: 1, boxes: open })("Make it four", project);
   await expect(built).rejects.toThrow(`It stays in the sandbox ${box}`);
   expect(seen[0]).toBe("check.sh\nsum.sh\n");
+});
+
+test("a branch goes on from where it is, and only from there", async () => {
+  const git = gitIn(dir);
+  const say = async (...args: string[]) => new TextDecoder().decode(await git(args)).trim();
+  const one = await say("rev-parse", "factory/one");
+  const two = await commit(dir, "factory/one", one, "More", added("b\n"));
+  expect(await say("rev-parse", "factory/one", "factory/one~1")).toBe(`${two}\n${one}`);
+  await expect(commit(dir, "factory/one", one, "Late", added("c\n"))).rejects.toThrow("is there already");
+});
+
+test("tasks are built at the same time and come together one by one, and whoever doesn't fit begins again on top", async () => {
+  const folder = await mkdtemp(join(tmpdir(), "together-"));
+  const git = gitIn(folder);
+  const say = async (...args: string[]) => new TextDecoder().decode(await git(args)).trim();
+  await git(["init", "-q", "-b", "main"]);
+  await git(["config", "user.name", "Ada"]);
+  await git(["config", "user.email", "ada@example.com"]);
+  // All numbers together may be 9 at most.
+  await Bun.write(join(folder, "check.sh"), 'test "$(cat [a-z] | paste -sd+ - | bc)" -le 9\n');
+  await Bun.write(join(folder, "a"), "1\n");
+  await git(["add", "-A"]);
+  await git(["commit", "-qm", "First"]);
+  const base = await say("rev-parse", "HEAD");
+  const asked: string[] = [];
+  /** Each task names a file and a number. The second time it takes a smaller one. */
+  const client = {
+    async run(agent: string, words: string, { id = "" } = {}) {
+      if (agent === "reviewer") return '{"ok": true, "remarks": ""}';
+      asked.push(words);
+      const [, name = "", number = ""] = /^(\w) (\d)/.exec(words)!;
+      const again = words.includes("Others have changed");
+      if (name !== "x") await open(`chat-${id}`).write([file(name, again ? "2\n" : `${number}\n`)]);
+      return "Done";
+    },
+    tell: () => Promise.resolve({} as Task),
+  };
+  const how = { setup: "", check: "sh check.sh" };
+  // b and c change different files, but not both fit. d and a second d are in each other's way. Nobody does x.
+  const tasks = ["b 5", "c 6", "d 1", "d 3", "x 1"];
+  const options = { name: `test-${crypto.randomUUID()}`, dollars: 1, boxes: open };
+  const { line, failed } = await together(client, { folder, base, tasks, how }, options);
+  expect(failed.map(({ task, why }) => [task, why])).toEqual([
+    ["x 1", expect.stringContaining("nothing in the project has changed") as string],
+    // 1 + 5 + 2 + 2 is more than 9.
+    ["d 3", expect.stringContaining("failed in a fresh sandbox") as string],
+  ]);
+  expect(await say("show", `${line}:b`)).toBe("5");
+  expect(await say("show", `${line}:c`)).toBe("2");
+  expect(await say("show", `${line}:d`)).toBe("1");
+  expect(new Set(asked.filter((words) => words.includes("Others have changed"))).size).toBe(2);
+  // Nothing that was open has moved.
+  expect(await say("rev-parse", "main")).toBe(base);
+  expect(await say("status", "--porcelain")).toBe("");
+  await rm(folder, { recursive: true });
 });

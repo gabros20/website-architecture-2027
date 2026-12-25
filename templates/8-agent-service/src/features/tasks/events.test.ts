@@ -2,6 +2,10 @@ import { expect, spyOn, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
 import { runs } from "../../features/chat/tables.server.ts";
 import { operations } from "../../features/runs/tables.server.ts";
+import { forgetTasks } from "./store.server.ts";
+import { groups } from "./tables.server.ts";
+import { usage } from "../usage/tables.server.ts";
+import { threads } from "../chat/tables.server.ts";
 import { db, team, noted, ask, got, code, begin, until, listen, list, wordsIn } from "../../app.fake.ts";
 
 test("whoever comes back with the number of the last event misses nothing and hears nothing twice", async () => {
@@ -105,4 +109,22 @@ test("a server that dies leaves the task to the next one", async () => {
   while (team.busy()) await Bun.sleep(20);
   team.poke();
   expect((await until(id, "done")).result).toContain("Slowly count to three");
+});
+
+test("a task in which nothing happened for long is forgotten, one that still waits isn't, and the books stay", async () => {
+  await db.delete(usage);
+  const rest = await begin("Hello", { group: { name: "g", dollars: 1 } });
+  await until(rest.id, "done");
+  const waits = await begin("note: buy ink", { agent: "clerk" });
+  await until(waits.id, "waiting");
+  const spent = (await db.select().from(usage)).length;
+  expect(await forgetTasks(db, 30)).toBe(0);
+  await db.update(threads).set({ updatedAt: sql`now() - interval '31 days'` });
+  await db.update(groups).set({ createdAt: sql`now() - interval '31 days'` });
+  const fresh = await begin("Hello again");
+  await until(fresh.id, "done");
+  expect(await forgetTasks(db, 30)).toBe(1);
+  expect((await list()).toSorted()).toEqual([waits.id, fresh.id].toSorted());
+  expect(await db.select().from(groups)).toEqual([]);
+  expect((await db.select().from(usage)).length).toBeGreaterThan(spent);
 });

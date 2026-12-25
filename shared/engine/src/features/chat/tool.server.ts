@@ -3,6 +3,7 @@ import { Refused } from "../../server/outside.server.ts";
 import { z } from "../../lib/zod.ts";
 import { storable } from "../../lib/storable.ts";
 import { mayRepeat, type Traits } from "../runs/policy.ts";
+import type { Purse } from "../usage/pay.server.ts";
 
 /** Who asks, from the session. A tool never takes this from the model. */
 export interface Asker {
@@ -12,6 +13,8 @@ export interface Asker {
   /** Always the same for this one call. Give it to services as the idempotency key, so nothing happens twice. */
   key: string;
   signal: AbortSignal;
+  /** For a tool that costs money itself: hand it to `pay()`, or no limit sees what it spends. */
+  purse?: Purse;
 }
 
 export interface Tool<Input extends z.ZodMiniType = z.ZodMiniType> extends Omit<Traits, "sends"> {

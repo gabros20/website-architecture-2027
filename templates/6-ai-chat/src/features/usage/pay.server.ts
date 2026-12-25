@@ -17,7 +17,8 @@ interface Paid<T> {
   failed?: boolean;
 }
 
-interface More {
+/** What it is for and what it counts against. */
+export interface Purse {
   /** What it was for, such as the number of a run. */
   about?: string;
   task?: Task;
@@ -35,7 +36,7 @@ export async function pay<T>(
   model: string,
   most: number,
   call: () => Promise<Paid<T>>,
-  { about, task, labels, limits = limitsOf(userId) }: More = {},
+  { about, task, labels, limits = limitsOf(userId) }: Purse = {},
 ) {
   const noted = { model, about, task, labels };
   const held = await holdInLine(db, userId, limits, most, { call: noted });

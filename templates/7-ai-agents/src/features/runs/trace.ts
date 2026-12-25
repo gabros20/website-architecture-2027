@@ -13,7 +13,7 @@ export interface ModelStep extends Step {
   kind: "model";
   model: string;
   /** Empty for a step of the answer itself. */
-  task: "notes" | "review" | "picture" | null;
+  task: "notes" | "review" | "picture" | "search" | null;
   /** Milliseconds until its first word. */
   first: number | null;
   tokens: { fresh: number; cached: number; written: number; output: number };

@@ -5,7 +5,7 @@ import { user } from "../account/tables.server.ts";
 /** Money in billionths of a dollar. Whole numbers, so sums are exact. */
 const money = (name?: string) => (name ? bigint(name, { mode: "number" }) : bigint({ mode: "number" })).notNull();
 /** What a call was for, next to answering. */
-export type Task = "notes" | "review" | "picture";
+export type Task = "notes" | "review" | "picture" | "search";
 
 /** What the books can be sorted by when the task and the person are gone, such as the agent and who sent the task. */
 export type Labels = Record<string, string>;

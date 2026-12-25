@@ -22,6 +22,7 @@ export const activity = {
     notes: "Jegyzet a beszélgetésről",
     review: "Egy módosítás átnézése",
     picture: "Kép",
+    search: "Webes keresés",
   },
   states: {
     working: "Dolgozik",

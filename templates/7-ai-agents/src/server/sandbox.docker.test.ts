@@ -103,3 +103,12 @@ real("the runner wants its key, and boxes don't know it", async () => {
   );
   expect(out).toBe("401");
 });
+
+real("whoever runs out of memory hears why, also when only a program inside was ended", async () => {
+  const box = open();
+  const eat = `node -e 'const all = []; for (;;) all.push(Buffer.alloc(5e7, 1))'`;
+  const { out } = await run(box, `${eat}; echo "it ended with $?"; exit 1`);
+  expect(out).toContain("it ended with 137");
+  expect(out).toContain("The sandbox ran out of memory");
+  expect((await run(box, "echo fine")).out).toBe("fine\n");
+});

@@ -1,0 +1,3 @@
+Somebody gave the service 500 tasks at once, and everybody else waited for an hour, because a server takes the runs that wait longest first (`toDo` in src/features/runs/store.server.ts).
+
+Make it fair: when several people have runs that wait, each of them gets a turn before anybody gets a second one. Between the runs of one person the oldest still goes first. When only one person has something to do, that person gets all the places. What `toDo` takes and gives back stays the same.

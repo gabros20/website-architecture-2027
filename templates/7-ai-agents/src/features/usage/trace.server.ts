@@ -3,7 +3,7 @@ import { asc, eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { DOLLAR } from "./cost.ts";
-import { usage } from "./tables.server.ts";
+import { usage, type Task } from "./tables.server.ts";
 
 /** One answer, for a service that collects traces. Only numbers and ids: what people say stays in our database. */
 export interface Traced {
@@ -42,6 +42,8 @@ const valueOf = (value: string | number | boolean) =>
         : { doubleValue: value };
 const attributes = (facts: Facts) =>
   Object.entries(facts).flatMap(([key, value]) => (value === undefined ? [] : [{ key, value: valueOf(value) }]));
+
+const kindOf = (call: { task: Task | null }) => (call.task === "search" ? "retrieval" : "chat");
 
 /** Whose model it is, from its id in `models.server.ts`. */
 const providerOf = (model: string) =>
@@ -84,22 +86,29 @@ export async function sendTrace(db: Db, { run, tools, isTool, agent, above, top 
       ...(above && { parentSpanId: idOf(above.call) }),
     },
     ...calls.map((call) => ({
-      ...span(idOf(call.id), `chat ${call.model}`, call.startedAt ?? call.createdAt, call.createdAt, call.failed, {
-        "gen_ai.operation.name": "chat",
-        "gen_ai.provider.name": providerOf(call.model),
-        "gen_ai.request.model": call.model.replace(/^\w+:/, ""),
-        "gen_ai.usage.input_tokens": call.fresh + call.cached + call.written,
-        "gen_ai.usage.cache_read.input_tokens": call.cached,
-        "gen_ai.usage.cache_write.input_tokens": call.written,
-        // Its name until the end of 2026. Many services still read this one.
-        "gen_ai.usage.cache_creation.input_tokens": call.written,
-        "gen_ai.usage.output_tokens": call.output,
-        "gen_ai.usage.reasoning.output_tokens": call.reasoning ?? undefined,
-        // Not in the standard. Langfuse and others read it.
-        "gen_ai.usage.cost": call.cost / DOLLAR,
-        "app.first_word_ms": call.first ?? undefined,
-        "app.task": call.task ?? undefined,
-      }),
+      ...span(
+        idOf(call.id),
+        `${kindOf(call)} ${call.model}`,
+        call.startedAt ?? call.createdAt,
+        call.createdAt,
+        call.failed,
+        {
+          "gen_ai.operation.name": kindOf(call),
+          "gen_ai.provider.name": providerOf(call.model),
+          "gen_ai.request.model": call.model.replace(/^\w+:/, ""),
+          "gen_ai.usage.input_tokens": call.fresh + call.cached + call.written,
+          "gen_ai.usage.cache_read.input_tokens": call.cached,
+          "gen_ai.usage.cache_write.input_tokens": call.written,
+          // Its name until the end of 2026. Many services still read this one.
+          "gen_ai.usage.cache_creation.input_tokens": call.written,
+          "gen_ai.usage.output_tokens": call.output,
+          "gen_ai.usage.reasoning.output_tokens": call.reasoning ?? undefined,
+          // Not in the standard. Langfuse and others read it.
+          "gen_ai.usage.cost": call.cost / DOLLAR,
+          "app.first_word_ms": call.first ?? undefined,
+          "app.task": call.task ?? undefined,
+        },
+      ),
       kind: 3,
       parentSpanId: root,
     })),

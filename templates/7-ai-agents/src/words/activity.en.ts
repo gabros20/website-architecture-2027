@@ -17,7 +17,13 @@ export const activity = {
   cached: (tokens: string) => `${tokens} of them from the cache`,
   wrote: (tokens: string) => `${tokens} written`,
   first: (time: string) => `first word after ${time}`,
-  tasks: { answer: "Model", notes: "Notes about the conversation", review: "Review of a change", picture: "Picture" },
+  tasks: {
+    answer: "Model",
+    notes: "Notes about the conversation",
+    review: "Review of a change",
+    picture: "Picture",
+    search: "Web search",
+  },
   states: {
     working: "At work",
     waiting: "Waits for you",

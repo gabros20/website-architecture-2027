@@ -26,6 +26,9 @@ interface Wanted extends For {
   limits: Limit[];
   /** There is no other call after it. */
   last?: boolean;
+  /** So many tokens longer the next request may be, because tools give something back. There has to be room for it, or
+   * the work would end with what a tool gave and without a word about it. */
+  grows?: number;
   seconds?: number;
   goOn?: () => boolean;
 }
@@ -34,11 +37,14 @@ interface Wanted extends For {
  * Puts money aside for one call. With little left, the model comes back with a lower limit for its answer: otherwise a
  * budget would end while most of it is still there. `less` says that this happened.
  */
-export async function holdFor(db: Db, { userId, about, labels, limits, model, size, last, ...line }: Wanted) {
+export async function holdFor(
+  db: Db,
+  { userId, about, labels, limits, model, size, last, grows = 0, ...line }: Wanted,
+) {
   const { price, output } = model;
   const asked = size + ADDED;
-  const least = mostOf(asked, Math.min(last ? LAST : SHORT, output), price);
-  const held = await holdInLine(db, userId, limits, mostOf(asked, output, price), {
+  const least = mostOf(asked + grows, Math.min(last ? LAST : SHORT, output), price);
+  const held = await holdInLine(db, userId, limits, Math.max(least, mostOf(asked, output, price)), {
     least,
     call: { model: model.id, about, labels },
     ...line,

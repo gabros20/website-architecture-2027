@@ -11,6 +11,8 @@ const Env = z.object({
   DOLLARS_A_DAY: z.prefault(z.coerce.number().check(z.gt(0)), 20),
   /** So many tasks one server works on at a time. They mostly wait for models. With 0 it only answers, and others work. */
   AT_ONCE: z.prefault(z.coerce.number().check(z.multipleOf(1), z.gte(0)), 20),
+  /** Tasks in which nothing happened for so many days are deleted. Without it they stay. The books always stay. */
+  KEEP_DAYS: z.optional(whole),
   AGENTS: z.prefault(z.string(), "agents"),
   /** A website whose visitors may ask one agent, see src/front.ts. Without it nobody gets in without a key. */
   SITE_URL: z.optional(z.url()),
