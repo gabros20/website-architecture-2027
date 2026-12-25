@@ -5,16 +5,19 @@
 import { parseArgs } from "node:util";
 import type { Client } from "../src/client.ts";
 import {
+  alone,
   commit,
   factory,
   filesIn,
   gitIn,
+  keep,
   keyOf,
   OPTIONS,
   projectAt,
   reportOf,
   service,
   titleOf,
+  Unfinished,
   type How,
   type Project,
 } from "./factory.ts";
@@ -46,14 +49,19 @@ export async function together(
   /** One task on top of a commit, as a branch. */
   async function branchFor(task: string, from: string, words = task) {
     // A tree is the same after a crash, a commit has the time in it.
-    const branch = `factory/${keyOf(await treeOf(from), words, how, options.name)}`;
-    const built = await build(words, await projectAt(folder, from, how));
+    const id = keyOf(await treeOf(from), words, how, options.name);
+    const branch = `factory/${id}`;
+    const built = await build(words, await projectAt(folder, from, how)).catch(async (error: unknown) => {
+      if (!(error instanceof Unfinished) || !error.changes.length) throw error;
+      throw new Error(`${error.message}\n${await keep(folder, id, from, titleOf(task), error)}`);
+    });
     const message = `${titleOf(task)}\n\n${reportOf(built, how.check)}`;
     return { task, branch, commit: await commit(folder, branch, from, message, built.changes) };
   }
 
+  // The same words are the same task.
   const all = await Promise.all(
-    tasks.map((task) =>
+    [...new Set(tasks)].map((task) =>
       branchFor(task, base).catch((error: unknown) => {
         say(`Not done: ${titleOf(task)}`);
         failed.push({ task, why: reason(error) });
@@ -127,6 +135,7 @@ if (import.meta.main) {
   const base = new TextDecoder().decode(await git(["rev-parse", "HEAD"])).trim();
   const how = { setup, check, red, ...(accept && { accept: await filesIn(accept) }) };
   const id = keyOf(base, tasks, setup, check, values.name);
+  await alone(folder, `together-${id}`);
   const client = service();
   const name = `together:${id}`;
   const options = { name, dollars: Number(values.dollars), say: console.error };

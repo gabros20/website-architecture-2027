@@ -34,12 +34,14 @@ export const channelTasks = pgTable(
     over: boolean().default(false).notNull(),
     /** Answers up to this one are among the posts. It is the `seq` of a run. */
     seen: integer().default(-1).notNull(),
+    /** When somebody looked last. With very many, whoever waits longest is next. */
+    lookedAt: timestamp("looked_at", { withTimezone: true, precision: 3 }).defaultNow().notNull(),
     createdAt: created,
   },
   (t) => [
     index().on(t.owner, t.createdAt),
     index("channel_listening")
-      .on(t.task)
+      .on(t.lookedAt)
       .where(sql`${t.listening}`),
   ],
 );

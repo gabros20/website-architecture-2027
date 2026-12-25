@@ -99,6 +99,8 @@ New tests are tried on the old code too. When they pass there, they show nothing
 bun run together ~/work/shop tasks.txt --setup "bun install" --check "bun run check" --dollars 10
 ```
 
+It names the branch at the end, and every task that didn't make it with the reason. What such a task had done so far lies on a branch of its own. The same command goes on where it ended, but not while the first one still runs.
+
 With ten small tasks and Claude Sonnet 5.6 one builder alone was right every time, for 7 cents each. The check and the reviewer add about 3.5 cents and 10 seconds, and had nothing to say about those ten. Of ten mistakes that we planted, the reviewer found all, also a broken rule that stands only in `AGENTS.md`. So write down there what matters to you.
 
 ## A chat in Telegram

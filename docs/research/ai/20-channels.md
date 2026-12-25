@@ -41,6 +41,8 @@ After our own tests were green, another agent got only the code and the order to
 
 Looking into the race of these repairs we found one more, older than the channel: words written in the second after a stop went to the answer that was just ending, and nobody replied. An answer that was told to stop takes no more words now.
 
+A third reader got the repairs. Three servers, 36 people, buttons, stops and helpers at the same moment on a real Postgres brought nothing new, and the books agreed to the cent. Two things did: a database that only reads for a while (a standby that isn't ready) counted as well and cost messages, and with 200 open questions a new answer never got its turn.
+
 ## Agents that talk to agents
 
 Inside one service there is nothing to add. An agent asks others by name (`ask_agent`), waits without holding a server, pays from its own budget, and a ring of agents stops the start. Free messages between agents bring loops: OpenClaw needed a guard for bots that answer each other, and a depth limit. In our teams a program stands between them, and none of them can step on another's work, because each has a conversation and a sandbox of its own.

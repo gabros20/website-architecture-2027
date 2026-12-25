@@ -7,7 +7,7 @@ import { stepId, type Task } from "../src/client.ts";
 import { changesIn, diffIn, fill, run, type Change } from "../src/features/sandbox/project.server.ts";
 import { onOwn } from "../src/server/sandbox.server.ts";
 import { tarOf } from "../src/server/tar.server.ts";
-import { commit, factory, filesIn, gitIn, reportOf, Unfinished, type Project } from "./factory.ts";
+import { alone, commit, factory, filesIn, gitIn, reportOf, Unfinished, type Project } from "./factory.ts";
 import { branchOf, together } from "./together.ts";
 
 const runner = boxes();
@@ -159,7 +159,8 @@ test("a file that .gitignore names is shown when it goes along", async () => {
     { path: ".gitignore", mode: "100644", content: base64("helper.sh\n") },
     { path: "helper.sh", mode: "100644", content: base64("echo sly\n") },
   ];
-  await fill(box, project.tar, sly);
+  // git takes a name that begins like this for a pattern.
+  await fill(box, project.tar, [...sly, { path: ":(top)notes", mode: "100644", content: base64("notes\n") }]);
   expect(await diffIn(box)).toContain("echo sly");
   await box.remove();
 });
@@ -325,6 +326,21 @@ test("a folder can become a file", async () => {
   expect(await say("show", `${made}:x`)).toBe("x");
 });
 
+test("two starts of the same work don't get in each other's way", async () => {
+  const other = Bun.spawn(["sleep", "30"]);
+  const git = gitIn(dir);
+  const at = join(dir, ".git/factory-one.pid");
+  await Bun.write(at, String(other.pid));
+  await expect(alone(dir, "factory-one")).rejects.toThrow(`process ${other.pid}`);
+  other.kill();
+  await other.exited;
+  const free = await alone(dir, "factory-one");
+  expect(await Bun.file(at).text()).toBe(String(process.pid));
+  free();
+  expect(await Bun.file(at).exists()).toBe(false);
+  expect(new TextDecoder().decode(await git(["status", "--porcelain"]))).not.toContain("pid");
+});
+
 test("a branch goes on from where it is, and only from there", async () => {
   const git = gitIn(dir);
   const say = async (...args: string[]) => new TextDecoder().decode(await git(args)).trim();
@@ -362,7 +378,7 @@ test("tasks are built at the same time and come together one by one, and whoever
   };
   const how = { setup: "", check: "sh check.sh" };
   // b and c change different files, but not both fit. d and a second d are in each other's way. Nobody does x.
-  const tasks = ["b 5", "c 6", "d 1", "d 3", "x 1"];
+  const tasks = ["b 5", "c 6", "d 1", "d 3", "x 1", "b 5"];
   const options = { name: `test-${crypto.randomUUID()}`, dollars: 1, boxes: open };
   const { line, failed } = await together(client, { folder, base, tasks, how }, options);
   expect(failed.map(({ task, why }) => [task, why])).toEqual([
@@ -370,6 +386,9 @@ test("tasks are built at the same time and come together one by one, and whoever
     // 1 + 5 + 2 + 2 is more than 9.
     ["d 3", expect.stringContaining("failed in a fresh sandbox") as string],
   ]);
+  // It was paid for, so it is kept, and the reason says where.
+  const [, kept = ""] = /(factory\/\w+-unfinished-\w+)/.exec(failed[1]!.why) ?? [];
+  expect(await say("show", `${kept}:d`)).toBe("2");
   expect(await say("show", `${line}:b`)).toBe("5");
   expect(await say("show", `${line}:c`)).toBe("2");
   expect(await say("show", `${line}:d`)).toBe("1");

@@ -476,6 +476,35 @@ test("without an address the service asks for news itself, and nobody is held up
   expect(texts()).toEqual([expect.stringContaining("Hello") as string]);
 });
 
+test("a database that only reads is away too", async () => {
+  const quiet = spyOn(console, "error").mockImplementation(() => {});
+  const settings = { token: TOKEN, api: bots.url, allow: [ADA], agent: "plain", dollars: 5, secret: "s", works: true };
+  const bot = await openTelegram(settings, parts);
+  while (!bots.sent.length) await Bun.sleep(20);
+  await db.execute(sql`set default_transaction_read_only = on`);
+  bots.news = [message("Hello")];
+  await Bun.sleep(7_500);
+  await db.execute(sql`set default_transaction_read_only = off`);
+  for (let i = 0; i < 100 && !texts().length; i++) await Bun.sleep(50);
+  await bot.stop();
+  quiet.mockRestore();
+  expect(texts()).toEqual([expect.stringContaining("Hello") as string]);
+}, 20_000);
+
+test("many who wait for a yes don't keep a new answer from going out", async () => {
+  await db.insert(user).values({ id: "telegram/43", caller: "telegram" });
+  await db.execute(
+    sql`insert into threads (id, user_id, title, model, instructions) select gen_random_uuid(), 'telegram/43', 'Old', 'm', '' from generate_series(1, 210)`,
+  );
+  await db.execute(
+    sql`insert into channel_tasks (task, owner, created_at, looked_at) select id, user_id, now() - interval '1 day', now() - interval '1 day' from threads`,
+  );
+  const bot = await open();
+  await receive(db, desk(), message("Hello"));
+  await rounds(bot, 1);
+  expect(texts()[0]).toContain("Hello");
+});
+
 test("while the database is away, a message waits at Telegram, however long that takes", async () => {
   const quiet = spyOn(console, "error").mockImplementation(() => {});
   let isAway = false;

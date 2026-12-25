@@ -7,6 +7,51 @@ updated: 2026-12-25
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-25, a day with a real model, and a chat in Telegram
+
+`6-ai-chat` **1.4.0**, `7-ai-agents` **1.4.0** and `8-agent-service` **1.4.0**
+
+**The engine had only met a script until now.** This time Claude Sonnet 5.6 built, searched and wrote in it for $4.88, and we read what LangGraph, Mastra, the OpenAI SDK, Symphony, open-swe and others have that we didn't. [What it did, and what came of it](../docs/research/ai/19-real-models.md).
+
+**The books** (6, 7, 8)
+
+- **What somebody cost stays in the books** when their account is deleted. A call whose server died is in there too.
+- **Each row says more:** tokens spent on thinking, and in 7 and 8 which agent and which caller it was for. A paid search counts against every limit, like a call of a model.
+- **A budget no longer ends in silence.** Whoever works with tools always has enough put aside for a last answer (7, 8).
+- **`bun run costs --by agent,model`** adds it up (8). Each task shows its tokens, and `why` says what ended it early.
+
+**What happened** (8)
+
+- **Traces of each answer with the steps of its helpers** go to Langfuse, Grafana or any other service that speaks OpenTelemetry. Only numbers and names leave.
+- `KEEP_DAYS` deletes old tasks. Their costs stay.
+
+**The order of things** (7, 8)
+
+- **A file that is changed and then read in one answer is read after the change.** Before, reading went first and gave the old one.
+- **What you write right after a stop is a new question.** Before, it went to the answer that was just ending, and nobody replied.
+- **An id belongs to one call for the whole conversation,** also after notes have replaced its beginning. Otherwise an old question could have said yes to a new call.
+
+**Teams and the factory** (8)
+
+- **`research` begins with one agent** and lets others in only for what nobody has looked for. On six questions with traps it got everything right for a third less than the team before it.
+- **`factory --again <branch>`** goes on where a branch is, with your remark. `--issue 12` takes the task from GitHub, `--accept <folder>` adds checks that the builder never sees, `--red` says that the check may fail at the beginning. New tests have to fail on the old code.
+- **`together`** builds a list of tasks side by side and joins them one by one, with your check after each.
+- **A sandbox has 4 GB and says when memory ran out.** With 2 GB the tests of a real project were killed without a word (7, 8).
+
+**A chat in Telegram** (8). Your messages become tasks, answers come back, and a question comes with two buttons for yes and no. It works on a laptop without an address, and with any number of servers behind one. [Why it is built this way](../docs/research/ai/20-channels.md).
+
+**Then two agents who hadn't written it attacked it.** They found 18 faults, and repairing them showed one more. The heaviest: an old question that could say yes to another call, a file that whoever reads the change never saw, and messages that were lost while the database was away. Each repair has a test. The lists are in the two reports above.
+
+**Not proven:** the whole factory on hard tasks with a real model, `research` in its last version, and Telegram itself, for which a server of ours stood in.
+
+**What you have to do:** run the migration, there is one in each of the three. In 8 a team that is in progress during the update starts anew, because the words of its steps have changed. `factory` now stops when the check of your project already fails, unless you say `--red`.
+
+| Template | Lines you own | JavaScript of the heaviest page |
+| --- | --- | --- |
+| `6-ai-chat` | 9,223 | 113.7 KB |
+| `7-ai-agents` | 19,190 | 121.0 KB |
+| `8-agent-service` | 9,747 | |
+
 ## 2026-12-25, a model that misbehaves
 
 `6-ai-chat` **1.3.0**, `7-ai-agents` **1.3.0** and `8-agent-service` **1.3.0**

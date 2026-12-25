@@ -27,6 +27,7 @@ CREATE TABLE "channel_tasks" (
 	"listening" boolean DEFAULT true NOT NULL,
 	"over" boolean DEFAULT false NOT NULL,
 	"seen" integer DEFAULT -1 NOT NULL,
+	"looked_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
 	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
@@ -37,4 +38,4 @@ ALTER TABLE "channel_tasks" ADD CONSTRAINT "channel_tasks_task_threads_id_fk" FO
 ALTER TABLE "channel_tasks" ADD CONSTRAINT "channel_tasks_owner_owners_id_fk" FOREIGN KEY ("owner") REFERENCES "public"."owners"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "channel_posts_to_do" ON "channel_posts" USING btree ("owner","n") WHERE "channel_posts"."state" = 'todo';--> statement-breakpoint
 CREATE INDEX "channel_tasks_owner_created_at_index" ON "channel_tasks" USING btree ("owner","created_at");--> statement-breakpoint
-CREATE INDEX "channel_listening" ON "channel_tasks" USING btree ("task") WHERE "channel_tasks"."listening";
+CREATE INDEX "channel_listening" ON "channel_tasks" USING btree ("looked_at") WHERE "channel_tasks"."listening";

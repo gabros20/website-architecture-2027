@@ -15,6 +15,8 @@ export type Sent = "done" | "failed" | { again: number };
 
 /** More messages than this for one answer are a file instead. */
 const PARTS = 4;
+/** So many conversations are looked at in one round. */
+const MANY = 200;
 /** After so many hours a post is given up. Until then it is tried less and less often. */
 const HOURS = 24;
 /** Seconds between two tries, at most. */
@@ -47,8 +49,15 @@ export async function collect(db: Db): Promise<string[]> {
     .select({ task: channelTasks.task })
     .from(channelTasks)
     .where(eq(channelTasks.listening, true))
-    .orderBy(asc(channelTasks.createdAt))
-    .limit(200);
+    .orderBy(asc(channelTasks.lookedAt))
+    .limit(MANY);
+  if (all.length === MANY) {
+    const these = all.map(({ task }) => task);
+    await db
+      .update(channelTasks)
+      .set({ lookedAt: sql`now()` })
+      .where(inArray(channelTasks.task, these));
+  }
   const working: string[] = [];
   for (const { task } of all)
     try {

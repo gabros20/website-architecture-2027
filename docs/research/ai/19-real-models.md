@@ -58,6 +58,8 @@
 - A folder that became a file broke the commit, after everything was paid.
 - A second start of `together` could move a branch to which somebody had added a commit. Each result has a branch of its own now.
 
+A third reader found four more in the factory: the same line twice in the list broke both, two starts at the same time emptied each other's sandboxes, a file whose name begins with a colon ended the build, and `together` dropped paid work that wasn't ready.
+
 ## From the research agents
 
 - **Nobody decides the number of agents by code** (read). It is a sentence in a prompt and a cap, and the newer prompts begin with one.

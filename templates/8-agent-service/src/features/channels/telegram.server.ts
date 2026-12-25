@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import type { Agent } from "../agents/read.server.ts";
 import { callers } from "../callers/tables.server.ts";
@@ -170,12 +170,13 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
       return true;
     } catch (error) {
       console.error(error);
+      // A database can also read and not write, for a while.
       const isAway = await getDb()
+        .then((db) => db.update(callers).set(row).where(eq(callers.name, TELEGRAM)))
         .then(
-          (db) => db.execute(sql`select 1`).then(() => false),
+          () => false,
           () => true,
-        )
-        .catch(() => true);
+        );
       if (isAway || ++failed < TRIES) return false;
       failed = 0;
       return true;

@@ -1,5 +1,5 @@
 {
-  "id": "b5b48e80-12fa-44c9-927d-e5cf7bcbe98a",
+  "id": "cfd8f932-ab78-4a33-b958-9c852886591c",
   "prevId": "917119c0-5849-4e3b-98cc-fd39a355e0eb",
   "version": "7",
   "dialect": "postgresql",
@@ -1869,6 +1869,13 @@
           "notNull": true,
           "default": -1
         },
+        "looked_at": {
+          "name": "looked_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp (3) with time zone",
@@ -1903,7 +1910,7 @@
           "name": "channel_listening",
           "columns": [
             {
-              "expression": "task",
+              "expression": "looked_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

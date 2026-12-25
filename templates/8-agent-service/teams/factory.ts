@@ -7,9 +7,10 @@
 // it, and then it is a commit in your project. With --pr also a draft pull request. A person merges.
 //
 // The keys of git stay with this program. No agent sees them, and no sandbox has a way out except to package registries.
-import { mkdtemp, rm } from "node:fs/promises";
+import { rmSync } from "node:fs";
+import { link, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { connect, type Client } from "../src/client.ts";
 import {
@@ -329,6 +330,46 @@ export async function commit(folder: string, branch: string, base: string, messa
   }
 }
 
+/** Keeps what is there of a task that didn't work out, and says where. */
+export async function keep(folder: string, id: string, base: string, title: string, { message, changes }: Unfinished) {
+  const branch = `factory/${id}-unfinished-${sumOf(changes).slice(0, 6)}`;
+  await commit(folder, branch, base, `Unfinished: ${title}\n\n${message}`, changes);
+  return `What is there so far is in ${branch}`;
+}
+
+/** The same work twice at once would use the same sandboxes. So a second start ends here, while the first one runs. */
+export async function alone(folder: string, id: string) {
+  const path = new TextDecoder().decode(await gitIn(folder)(["rev-parse", "--git-path", `${id}.pid`])).trim();
+  const lock = resolve(folder, path);
+  const mine = `${lock}.${process.pid}`;
+  await writeFile(mine, String(process.pid));
+  try {
+    // A link is there or not, and never half written.
+    while (
+      !(await link(mine, lock).then(
+        () => true,
+        () => false,
+      ))
+    ) {
+      const pid = Number(await readFile(lock, "utf8").catch(() => ""));
+      if (pid && pid !== process.pid && isAlive(pid)) throw new Error(`This is running already, as process ${pid}`);
+      await rm(lock, { force: true });
+    }
+  } finally {
+    await rm(mine, { force: true });
+  }
+  const free = () => rmSync(lock, { force: true });
+  process.once("exit", free);
+  return free;
+}
+function isAlive(pid: number) {
+  try {
+    return process.kill(pid, 0);
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
 /** What programs of this kind take from the command line. */
 export const OPTIONS = {
   check: { type: "string" },
@@ -421,17 +462,14 @@ if (import.meta.main) {
     task = `This was done, and it is in the project already:\n\n${await text("log", "-1", "--format=%B", base)}\n\nNow it needs this:\n\n${task}`;
   const own = { setup, check, red, ...(accept && { accept: await filesIn(accept) }) };
   const id = keyOf(base, task, setup, check, values.name);
+  await alone(folder, `factory-${id}`);
   const client = service();
   const name = `factory:${id}`;
   const build = factory(client, { name, dollars: Number(values.dollars), say: console.error });
 
   const made = await build(task, await projectAt(folder, base, own)).catch(async (error: unknown) => {
     console.error(error instanceof Error ? error.message : error);
-    if (error instanceof Unfinished && error.changes.length) {
-      const branch = `factory/${id}-unfinished-${sumOf(error.changes).slice(0, 6)}`;
-      await commit(folder, branch, base, `Unfinished: ${title}\n\n${error.message}`, error.changes);
-      console.error(`What is there so far is in ${branch}`);
-    }
+    if (error instanceof Unfinished && error.changes.length) console.error(await keep(folder, id, base, title, error));
   });
   const dollars = await spent(client, name);
   console.error(`$${dollars.toFixed(2)} so far`);
