@@ -137,7 +137,12 @@ for (const path of pages) {
   }
 }
 if (!pages.length) over.push(`no pages in ${dist || "config.pages"}. Run: bun run build`);
-running?.kill();
+// Between here and the server is `bun run`, and on a busy computer a signal can get lost there. So this asks until the
+// server is gone, or it would wait for it for ever.
+for (let gone = !running; !gone;) {
+  running!.kill();
+  gone = await Promise.race([running!.exited.then(() => true), Bun.sleep(1_000).then(() => false)]);
+}
 for (const o of over) console.error(`✖ ${o}`);
 if (over.length) process.exit(1);
 console.log(
