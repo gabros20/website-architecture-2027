@@ -38,7 +38,7 @@ const Env = z.object({
   SPEECH_VOICE: z.optional(z.string()),
   SPEECH_KEY: z.optional(z.string()),
   /** "vercel", or the address of your own runner. */
-  SANDBOX: z.optional(z.union([z.literal("vercel"), z.url()])),
+  SANDBOX: z.optional(z.union([z.enum(["vercel", "e2b"]), z.url()])),
   SANDBOX_KEY: z.optional(z.string().check(z.minLength(32))),
   GITHUB_APP: z.optional(z.string()),
   GITHUB_APP_ID: z.optional(z.string()),
@@ -79,6 +79,7 @@ export function env() {
   const { APPS, SITE_URL } = result.data;
   if (APPS && !/^https:|^http:\/\/localhost(:|$)/.test(SITE_URL)) throw new Error("APPS needs a SITE_URL with https");
   if (result.data.SANDBOX?.startsWith("http") && !result.data.SANDBOX_KEY) throw new Error("SANDBOX needs SANDBOX_KEY");
+  if (result.data.SANDBOX === "e2b" && !process.env.E2B_API_KEY) throw new Error("SANDBOX=e2b needs E2B_API_KEY");
   const { GITHUB_APP, GITHUB_APP_ID, GITHUB_APP_SECRET, GITHUB_APP_KEY } = result.data;
   const github = [GITHUB_APP, GITHUB_APP_ID, GITHUB_APP_SECRET, GITHUB_APP_KEY].filter(Boolean).length;
   if (github && github < 4)

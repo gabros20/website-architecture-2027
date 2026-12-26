@@ -20,14 +20,14 @@
 
 **On Vercel** its registry takes the same image (read). Our two lines for it ran only against a stand-in, and the documentation doesn't say whether an image of Alpine works there.
 
-## Other sandboxes: none of them now
+## Other sandboxes: E2B, and Kata by a setting
 
-We looked at more than twenty. What we have stays: gVisor on your own server, or Vercel.
+We looked at more than twenty. gVisor on your own server and Vercel stay, and a day later E2B came along, for whoever hosts on their own and wants a small machine around each sandbox.
 
 | Option | Verdict | Why |
 | --- | --- | --- |
 | [Kata Containers](https://katacontainers.io) | **Try it first, when code of strangers has to run on your own server** | A small machine around each container. The runner takes any runtime Docker knows (`SANDBOX_RUNTIME`), so it may need no new code. It needs KVM, which a cheap cloud server doesn't give, and nobody has tried our runner with it |
-| [E2B](https://e2b.dev) | **The one adapter worth writing, when somebody needs it** | Firecracker, $0.05 for a vCPU hour, and the same client for its cloud, for [its version for one server](https://github.com/e2b-dev/runtime/blob/main/self-host.md) and, as claimed, for CubeSandbox. Weaker in one thing: with a list of allowed hosts it still opens the way to a name server, and data can leave through that |
+| [E2B](https://e2b.dev) | **Built on 27 December, see below** | Firecracker, $0.05 for a vCPU hour, and the same client for its cloud, for [its version for one server](https://github.com/e2b-dev/runtime/blob/main/self-host.md) and, as claimed, for CubeSandbox |
 | [CubeSandbox](https://github.com/TencentCloud/CubeSandbox) | Watch | Small machines on a cheap server without KVM, with a kernel of its own for the host. Two serious holes since August, one of them up to root on the host |
 | Cloudflare, Modal, Fly Sprites, Northflank, Blaxel, Morph | No | Only in their clouds, and nothing that Vercel or E2B doesn't have |
 | Daytona, Runloop | No | The open version of Daytona is archived. Runloop's address leads to OpenAI now |
@@ -35,6 +35,17 @@ We looked at more than twenty. What we have stays: gVisor on your own server, or
 | Docker Sandboxes, Apple `container` | No | For a person's own machine. No client for programs |
 | just-bash, `srt` of Anthropic | No | Neither puts a wall around a whole computer |
 | One interface for all: the sandbox of AI SDK, ComputeSDK | No | The first may change with every patch and can't find a command again after a crash, which ours has to. The second leads through the server of its maker by default |
+
+**What E2B needed from us.** It is the same `Box` with its seven functions, about 120 lines, and its client only loads for whoever chooses it. Four things were missing or different, and each has a test:
+
+| E2B | We |
+| --- | --- |
+| Two machines can have the same name | After making one we look again. Whoever isn't the older one deletes its own and takes that one |
+| It forgets how a command ended after 30 seconds, and our servers may look later | Each command writes its output and its end into a folder of its own |
+| With a list of allowed hosts it opens a name server, through which data can leave | The list of name servers is empty, and the four names stand in `/etc/hosts`. On a small Linux an unknown name then took ten seconds to fail, and one line makes it one second |
+| It is billed for as long as it runs | It rests 12 minutes after the last command and keeps its files for a week |
+
+Tested: with a stand-in for its client, once fast and once with a real Linux container behind it. Read: that its open version for one server knows every option we use. Not tried: E2B itself.
 
 **Found on the way, and repaired:** on Vercel a command with the network could leave a program running that kept it. Our own runner cuts such connections, Vercel's rule only changed with the next command. Now whoever sees the command end closes it.
 

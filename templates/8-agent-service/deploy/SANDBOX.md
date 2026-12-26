@@ -2,6 +2,17 @@
 
 An agent can run code. That code was written by a model, sometimes after reading what strangers wrote, so it never runs on the server of the app. Without a sandbox there is no code.
 
+## Which one
+
+| You have | Take | The wall |
+| --- | --- | --- |
+| A server, also a small one in a cloud | Your own server, below. Nothing else to pay | gVisor: a second kernel, written in Go, between the code and yours |
+| A server with KVM (`ls /dev/kvm` shows it), and code of strangers | The same with Kata, or E2B on that server | A small machine with a kernel of its own |
+| No server, an app on Vercel | Vercel | A small machine, in their cloud |
+| No server, an app elsewhere | E2B | A small machine, in their cloud |
+
+An agent doesn't notice which one it is. All of them do the same seven things: put files in, unpack, read, start a command, look at it, end it, delete everything.
+
 ## Vercel
 
 Set `SANDBOX=vercel`. Each conversation and each task gets a small machine of its own. It stops when nobody uses it and Vercel bills it by use.
@@ -29,13 +40,43 @@ Each sandbox is a container in [gVisor](https://gvisor.dev): a program that stan
 
 What is in a sandbox stands in `sandbox/Dockerfile`: Bun, Node, Python and git.
 
-A stronger wall than gVisor is a small machine around each sandbox, such as [Kata Containers](https://katacontainers.io). It needs a server with KVM, which most cheap cloud servers don't have. The runner starts any runtime that your Docker knows when you name it in `SANDBOX_RUNTIME`. We haven't tried that one.
+### With a machine around each one
+
+[Kata Containers](https://katacontainers.io) puts each sandbox into a small machine. It needs KVM, which a cheap cloud server doesn't give. The runner takes any runtime that your Docker knows:
+
+1. Install Kata 4 and add it to `/etc/docker/daemon.json`, then `sudo systemctl restart docker`:
+
+   ```json
+   { "runtimes": { "kata": { "runtimeType": "/opt/kata/bin/containerd-shim-kata-v2" } } }
+   ```
+
+2. Put `SANDBOX_RUNTIME=kata` into `deploy/.env` and deploy again.
+
+Kata ignores the limit of 1,000 processes, so there only the memory stops a program that starts others without end. This is from its documentation of December 2026. We have no server with KVM, so we haven't tried it.
+
+## E2B
+
+Its cloud, or [the same on your own server with KVM](https://github.com/e2b-dev/runtime/blob/main/self-host.md). Each sandbox is a small machine that rests after 12 minutes without use, keeps its files for a week, and then goes.
+
+1. Set `SANDBOX=e2b` and `E2B_API_KEY`. For your own server also `E2B_API_URL` and `E2B_SANDBOX_URL`, which its installation shows you.
+2. Build a template from the image of this folder, because E2B's own has no Bun. Push the image to a registry, then run this once with the same settings:
+
+   ```bash
+   docker build --platform linux/amd64 --target box --tag <registry>/box:1 deploy/sandbox && docker push <registry>/box:1
+   bun -e 'import { Template } from "e2b"; await Template.build(Template().fromImage("<registry>/box:1"), "box", { cpuCount: 2, memoryMB: 4096 })'
+   ```
+
+3. Set `SANDBOX_IMAGE=box`.
+
+E2B usually opens a way to a name server together with the registries, and data can leave through the names that somebody asks for. Ours is closed: the sandbox has the few names it needs in a file. What we do inside such a machine is tested in a real Linux. E2B itself, its cloud and its version for your server, we haven't tried.
 
 ## With a browser
 
 For agents that build web pages. They open a page, use it, read its errors and look at it, and tests with Playwright run too. The image has 1.2 GB instead of 0.4.
 
 **Your own server:** put `SANDBOX_KIND=web` into `deploy/.env` and deploy again with both files and `--build`. Chromium runs without its own sandbox in there, because it is inside one already.
+
+**E2B:** build the template with `--target web`.
 
 **Vercel:** its registry takes the same image. In the folder of your project, once:
 

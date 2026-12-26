@@ -46,7 +46,9 @@ export const hasSandbox = () => !!env().SANDBOX;
 export function boxOf(name: string, patience?: number): Box {
   const { SANDBOX, SANDBOX_KEY } = env();
   if (!SANDBOX) throw new Refused("There is no sandbox here");
-  return SANDBOX === "vercel" ? onVercel(name) : onOwn(SANDBOX, SANDBOX_KEY!, name, patience);
+  if (SANDBOX === "vercel") return onVercel(name);
+  if (SANDBOX === "e2b") return onE2b(name);
+  return onOwn(SANDBOX, SANDBOX_KEY!, name, patience);
 }
 
 /** Your own server, see deploy/sandbox. */
@@ -136,7 +138,7 @@ export function onVercel(name: string): Box {
         snapshotExpiration: 7 * DAY,
       }),
     ));
-  const command = async (ref: string) => (await open()).getCommand(ref.replace(WIDE, ""));
+  const command = async (ref: string) => (await open()).getCommand(idOf(ref));
   /** Something that a command with the network leaves running has no way out after it. */
   async function shut(ref: string) {
     if (ref.startsWith(WIDE)) await (await open()).update({ networkPolicy: (policy = closed) });
@@ -181,6 +183,119 @@ export function onVercel(name: string): Box {
         if (error.response?.status !== 404) throw error;
       });
       await known?.delete();
+    },
+  };
+  return box;
+}
+
+/** So long a box on E2B runs after the last thing that we did in it, longer than any command may take. Then it rests
+ * with its files and costs almost nothing. */
+const AWAKE = 12 * 60_000;
+const NOWHERE = { denyOut: ["0.0.0.0/0"] };
+/** Without a list of name servers E2B opens one, and words can leave in the names that somebody asks it for. */
+const REGISTRIES_ONLY = { allowOut: REGISTRIES, denyOut: ["0.0.0.0/0"], dnsServers: [] };
+/** So the names stand in a file, before the first command that gets the network. The address says nothing, because E2B goes by the name in the request. */
+const NAMES = `cd /etc; grep -q attempts:1 resolv.conf && exit 0
+printf '1.1.1.1 %s\\n' ${REGISTRIES.join(" ")} >> hosts; echo 'options timeout:1 attempts:1' > resolv.conf`;
+
+/** Each command has a folder, because E2B forgets how it ended after half a minute. */
+const folder = (ref: string) => `~/.box/${ref}`;
+/** `setsid` gives it a session of its own, so everything it starts can be ended with it. */
+const starting = (ref: string, seconds: number) => `mkdir -p ${folder(ref)} ~/work && cd ~/work && {
+  setsid sh -c 'env -u LINE timeout -k 5 ${seconds} bash -c "$1" > "$0/out" 2>&1; echo $? > "$0/end"; mv "$0/end" "$0/code"' \
+    ${folder(ref)} "$LINE" < /dev/null > /dev/null 2>&1 & echo $! > ${folder(ref)}/session; }`;
+const looking = (
+  ref: string,
+) => `cd ${folder(ref)} 2> /dev/null || { echo 137; echo "The sandbox was started again."; exit; }
+[ -f code ] || exit 0
+cat code
+if [ "$(wc -c < out)" -gt 200000 ]; then head -c 5000 out; printf '\n[Left out here.]\n'; tail -c 90000 out; else cat out; fi`;
+const ending = (ref: string) =>
+  `cd ${folder(ref)} && { pkill -9 -s "$(cat session)"; [ -f code ] || echo 137 > code; }`;
+
+const client = async () => (await import("e2b")).Sandbox;
+type Machines = Awaited<ReturnType<typeof client>>;
+const idOf = (ref: string) => ref.replace(WIDE, "");
+
+/** E2B: its cloud, or the same on a server of yours. The client reads E2B_API_KEY and, for your own, E2B_API_URL and
+ * E2B_SANDBOX_URL. SANDBOX_IMAGE is a template of your own. */
+export function onE2b(name: string): Box {
+  const { SANDBOX_IMAGE: template } = process.env;
+  const who = { box: name };
+  let made: Promise<InstanceType<Machines>> | undefined;
+
+  const oldest = async (Sandbox: Machines) => {
+    const [one] = await Sandbox.list({ query: { metadata: who }, order: "asc", limit: 1 }).nextItems();
+    return one?.sandboxId;
+  };
+  async function find() {
+    const Sandbox = await client();
+    const known = await oldest(Sandbox);
+    if (known) return Sandbox.connect(known, { timeoutMs: AWAKE });
+    const mine = await Sandbox.create({
+      ...(template && { template }),
+      metadata: who,
+      timeoutMs: AWAKE,
+      allowInternetAccess: false,
+      network: { allowPublicTraffic: false },
+      lifecycle: { onTimeout: "pause", autoResume: true, pausedRetentionMs: 7 * DAY },
+    });
+    // E2B lets two have the same name. When two servers were as fast as each other, both take the older one.
+    const first = await oldest(Sandbox);
+    if (first && first !== mine.sandboxId) {
+      await mine.kill();
+      return Sandbox.connect(first, { timeoutMs: AWAKE });
+    }
+    // Or a program that asks for a name waits half a minute for an answer that never comes.
+    await mine.commands.run(NAMES, { user: "root" });
+    return mine;
+  }
+  const open = () =>
+    (made ??= find().catch((error: unknown) => {
+      made = undefined;
+      throw error;
+    }));
+  const own = async (script: string) => (await (await open()).commands.run(script)).stdout;
+  async function shut(ref: string) {
+    if (ref.startsWith(WIDE)) await (await open()).updateNetwork(NOWHERE);
+  }
+
+  const box: Box = {
+    write: (files) => box.unpack(tarOf(files)),
+    async unpack(tar) {
+      const file = `.in-${crypto.randomUUID()}`;
+      await (await open()).files.write(file, new Blob([tar as BlobPart]));
+      await own(`mkdir -p ~/work && tar xf ~/${file} -C ~/work && rm ~/${file}`);
+    },
+    async read(path) {
+      const { files } = await open();
+      if (!(await files.exists(`work/${path}`))) return undefined;
+      return files.read(`work/${path}`, { format: "bytes" });
+    },
+    async start(line, { seconds, open: wide = false, isOurs = false }) {
+      const machine = await open();
+      await machine.setTimeout(Math.max(AWAKE, (seconds + 120) * 1000));
+      if (wide) await machine.commands.run(NAMES, { user: "root" });
+      if (!isOurs) await machine.updateNetwork(wide ? REGISTRIES_ONLY : NOWHERE);
+      const ref = crypto.randomUUID();
+      await machine.commands.run(starting(ref, seconds), { envs: { LINE: line, CI: "1", NO_COLOR: "1" } });
+      return wide ? WIDE + ref : ref;
+    },
+    async look(ref) {
+      const told = await own(looking(idOf(ref)));
+      if (!told) return { out: "" };
+      await shut(ref);
+      const at = told.indexOf("\n");
+      return { code: Number(told.slice(0, at)), out: told.slice(at + 1) };
+    },
+    async kill(ref) {
+      await own(`${ending(idOf(ref))}; true`);
+      await shut(ref);
+    },
+    async remove() {
+      const Sandbox = await client();
+      const all = Sandbox.list({ query: { metadata: who } });
+      while (all.hasNext) await Promise.all((await all.nextItems()).map((one) => Sandbox.kill(one.sandboxId)));
     },
   };
   return box;

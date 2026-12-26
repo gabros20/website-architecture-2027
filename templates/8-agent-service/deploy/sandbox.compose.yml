@@ -17,6 +17,8 @@ services:
       # Gigabytes for each. Tests of a larger project need more.
       SANDBOX_MEMORY: ${SANDBOX_MEMORY:-4}
       SANDBOX_RUNTIME: ${SANDBOX_RUNTIME:-runsc}
+      # What a command with the network reaches.
+      SANDBOX_HOSTS: ${SANDBOX_HOSTS:-registry.npmjs.org,registry.yarnpkg.com,pypi.org,files.pythonhosted.org}
     volumes: ["/var/run/docker.sock:/var/run/docker.sock", "sandbox-state:/state"]
     # For programs like teams/factory.ts, which put a project into a sandbox. Only from this machine, and with the key.
     ports: ["127.0.0.1:${SANDBOX_PORT:-4480}:8080"]

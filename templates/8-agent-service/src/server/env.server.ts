@@ -87,8 +87,8 @@ const Env = z.object({
   /** Lets agents search the web: a key of Brave, or the address of your own SearXNG. */
   SEARCH_KEY: z.optional(z.string()),
   SEARCH_URL: z.optional(z.url()),
-  /** Where agents run code: "vercel", or the address of your own runner with its key. See deploy/SANDBOX.md. */
-  SANDBOX: z.optional(z.union([z.literal("vercel"), z.url()])),
+  /** Where agents run code: "vercel", "e2b", or the address of your own runner with its key. See deploy/SANDBOX.md. */
+  SANDBOX: z.optional(z.union([z.enum(["vercel", "e2b"]), z.url()])),
   SANDBOX_KEY: z.optional(z.string().check(z.minLength(32))),
   /** A service for traces, such as Langfuse or your own collector. It gets numbers and ids, never what anybody said. */
   OTEL_EXPORTER_OTLP_ENDPOINT: z.optional(z.url()),
@@ -129,7 +129,8 @@ export function env() {
     throw new Error("SLACK_BOT_TOKEN and SLACK_SIGNING_SECRET go together");
   if (!GITHUB_APP_ID !== !GITHUB_APP_KEY) throw new Error("GITHUB_APP_ID and GITHUB_APP_KEY go together");
   if (GITHUB_APP_ID && !GITHUB_REPOS.length) throw new Error("GITHUB_APP_ID needs GITHUB_REPOS");
-  if (SANDBOX && SANDBOX !== "vercel" && !SANDBOX_KEY) throw new Error("SANDBOX needs its SANDBOX_KEY");
+  if (SANDBOX?.startsWith("http") && !SANDBOX_KEY) throw new Error("SANDBOX needs its SANDBOX_KEY");
+  if (SANDBOX === "e2b" && !process.env.E2B_API_KEY) throw new Error("SANDBOX=e2b needs E2B_API_KEY");
   cached = result.data;
   // The site is ours, so it may stand in our own network, or run on this machine while you build it.
   if (cached.SITE_URL)

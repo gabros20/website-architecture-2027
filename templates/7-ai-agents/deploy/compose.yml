@@ -57,6 +57,13 @@ services:
       SPEECH_VOICE: ${SPEECH_VOICE:-}
       SPEECH_KEY: ${SPEECH_KEY:-}
       PICTURE_NAME: ${PICTURE_NAME:-}
+      # Vercel or E2B. For sandboxes on this server there is sandbox.compose.yml.
+      SANDBOX: ${SANDBOX:-}
+      SANDBOX_KEY: ${SANDBOX_KEY:-}
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-}
+      E2B_API_KEY: ${E2B_API_KEY:-}
+      E2B_API_URL: ${E2B_API_URL:-}
+      E2B_SANDBOX_URL: ${E2B_SANDBOX_URL:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-}

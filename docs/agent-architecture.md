@@ -268,7 +268,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 | **A model writes a question that looks like ours, with a yes** | Buttons come only with posts that our code made from a real call. They carry a number, and the server looks up what was asked and of whom |
 | **An answer should say who gave it** | The owner of a task is the only one who can answer it, so there is nobody else to name. Once several people share a task, it needs that column |
 | **The factory builds pages and never sees one** | It did. Now the sandbox can have a browser. What counts is still your check, and browser tests run in it: all 70 of one of our templates pass in there (tried). The agents look too, in words first, and a small model tells them what is on a picture. See [22](research/ai/22-browser-computer-sandboxes.md) |
-| **There are stronger sandboxes than gVisor** | Yes, a small machine for each. They need KVM or somebody else's cloud. We looked at more than twenty and added none, because nobody here runs the code of strangers yet. [22](research/ai/22-browser-computer-sandboxes.md) says which one would be first |
+| **There are stronger sandboxes than gVisor** | Yes, a small machine for each. They need KVM or somebody else's cloud. Of more than twenty we took E2B, whose client works with its cloud and with your own server, and Kata, which is one setting of our runner. An agent notices no difference, see [22](research/ai/22-browser-computer-sandboxes.md) |
 | **Give it a mouse and a whole computer** | A desktop only pays off for a program without an API or a website, and the user's own computer is not for a server to move. A browser that acts on real websites is worth building when somebody needs it. The design is written down, in 22 too |
 | **Nine addresses today, thirty in a year** | The test compares them with this page. A new one needs a line here first |
 
@@ -283,4 +283,5 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 - gVisor under our runner. Chromium alone ran in it, without any rights (tried 26 Dec 2026, arm64).
 - What a real model does with the browser. The commands, the pictures and their price are tested with a script as the model.
 - The image with a browser on Vercel Sandbox.
+- E2B and Kata themselves. What we do inside a machine of E2B runs in a real Linux in the tests, behind a stand-in for its client.
 - The service on Vercel itself: its containers and daemons are in beta, and a daemon doesn't run for a project in a subfolder, so the copy in this repository can't be the test.

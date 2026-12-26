@@ -88,6 +88,7 @@
     "ai": "7.1.16",
     "better-auth": "1.7.31",
     "drizzle-orm": "0.45.4",
+    "e2b": "2.68.0",
     "htmlparser2": "12.0.0",
     "mammoth": "1.13.1",
     "marked": "18.4.2",
