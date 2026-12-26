@@ -28,6 +28,8 @@ export const channelTasks = pgTable(
       .primaryKey()
       .references(() => threads.id, { onDelete: "cascade" }),
     owner: owner(),
+    /** Where in the channel, for one in which a person has several conversations: an issue. Empty for a chat. */
+    place: text().default("").notNull(),
     /** Somebody waits for an answer. */
     listening: boolean().default(true).notNull(),
     /** The next message starts another task. */
@@ -59,6 +61,7 @@ export const channelPosts = pgTable(
   {
     n: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
     owner: owner(),
+    place: text().default("").notNull(),
     run: uuid()
       .notNull()
       .references(() => runs.id, { onDelete: "cascade" }),

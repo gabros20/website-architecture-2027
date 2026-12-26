@@ -14,7 +14,7 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `src/front.ts` | The door for browsers: who is asking, which agent, how much money. No imports, because apps copy it. The recipe `agents` of the full-stack templates has the same file, and a check of the collection compares them |
 | `src/features/visitors/` | Opens the door when `SITE_URL` is set, and forgets visitors after 30 quiet days |
 | `chat/` | The window on a website, one file for the browser. `words.ts` has its languages, `markdown.ts` turns answers into elements |
-| `src/features/channels/` | Telegram and Slack. `inbox.server.ts` turns messages into tasks, `outbox.server.ts` turns results into posts, `channel.server.ts` is the clock between them, and none of the three knows a channel. `telegram.server.ts` and `slack.server.ts` do. Their tests have a made-up Telegram and the Slack of `emulate` |
+| `src/features/channels/` | Telegram, Slack and GitHub. `inbox.server.ts` turns messages into tasks, `outbox.server.ts` turns results into posts, `channel.server.ts` is the clock between them, and none of the three knows a channel. `telegram.server.ts`, `slack.server.ts` and `github.server.ts` do. Their tests have a made-up Telegram, and the Slack and GitHub of `emulate` |
 | `src/features/web/site.server.ts` | `read_site`: the pages of `SITE_URL` and of nobody else |
 | `src/features/tasks/` | What a caller sees: tasks, events, messages, answers. `task.ts` has every type that leaves the server |
 | `src/features/team/` | `ask_agent`: helpers are tasks with a `parent`. `comeBack` brings their results, whoever finished them |
@@ -34,7 +34,7 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `deploy/` | The proxy, the runner for sandboxes and `compose.yml` with two copies. New settings go into `compose.yml` too |
 | `tests/visitors.test.ts` | A website, the built service and a visitor in a real browser |
 | `src/features/runs/trace.server.ts` | Sends each answer to a service for traces, once, from the rows |
-| `tests/channels.test.ts` | The built server with a made-up Telegram, killed three times |
+| `tests/channels.test.ts` | The built server with a made-up Telegram, Slack and GitHub, killed while they talk |
 | `tests/whole.test.ts` | The built server as a process of its own, killed in the middle of a task |
 
 ## Commands
@@ -72,7 +72,7 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 
 ## Add a channel
 
-1. A file beside `slack.server.ts`: `openRound` with a `send`, and `hear` and `decide` for what comes in. That gives it a caller with a budget, owners named `<channel>/<person>`, commands, waiting and trying again. The tables stay as they are. Look first whether the Chat SDK has a door to it, and use only that: its `Chat` says that a message arrived before anybody has it.
+1. A file beside `slack.server.ts`: `openRound` with a `send`, and `hear` and `decide` for what comes in. That gives it a caller with a budget, owners named `<channel>/<person>`, commands, waiting and trying again. A channel in which one person has several conversations says which one with `place`, as an issue on GitHub does. The tables stay as they are. Look first whether the Chat SDK has a door to it, and use only that: its `Chat` says that a message arrived before anybody has it.
 2. **Write it down, then say that it arrived.** `once` keeps the number that the channel gave a message, so the same one again does nothing, commands too.
 3. Who somebody is comes from the channel's own number for them, never from a name. Without a list of people nobody gets in.
 4. Its token is often part of an address. So no address and no error of `fetch` goes into a log.

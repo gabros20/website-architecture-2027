@@ -36,6 +36,13 @@
       "when": 1798233316391,
       "tag": "0004_channels",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798328395096,
+      "tag": "0005_places",
+      "breakpoints": true
     }
   ]
 }

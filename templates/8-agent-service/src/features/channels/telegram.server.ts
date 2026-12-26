@@ -96,9 +96,8 @@ interface Answer {
   parameters?: { retry_after?: number };
 }
 
-export const PATH = "/channels/telegram";
+const PATH = "/channels/telegram";
 const NEWS = ["message", "callback_query"];
-const TRIES = 5;
 
 const complain = (what: string, { error_code: code, description }: Answer) =>
   console.error(`Telegram, ${what}: ${[code, description].filter(Boolean).join(" ")}`);
@@ -206,26 +205,10 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
     getDb,
   );
 
-  /** True when it is written down. One that fails again and again would hold up everybody behind it, so it is left out.
-   * While the database is away, nothing is: they all wait at Telegram, for a day. */
-  let failed = 0;
-  async function heard(update: unknown) {
-    try {
+  const heard = (update: unknown) =>
+    round.heard(async () => {
       for (const one of await receive(await getDb(), desk, update)) await order(one);
-      failed = 0;
-      return true;
-    } catch (error) {
-      console.error(error);
-      // A database can also read and not write, for a while.
-      const isAway = await round.register().then(
-        () => false,
-        () => true,
-      );
-      if (isAway || ++failed < TRIES) return false;
-      failed = 0;
-      return true;
-    }
-  }
+    });
 
   /** Asks for news and waits for it. The next question says up to where we have everything. */
   async function listen() {
@@ -264,6 +247,7 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
   }
 
   return {
+    path: PATH,
     answer: incoming,
     look: round.look,
     async stop() {

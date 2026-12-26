@@ -154,6 +154,25 @@ It works like the one in Telegram, with the same promises, and with three differ
 
 The parts that know Slack come from Vercel's [Chat SDK](https://github.com/vercel/chat): they check the signature, read what comes in and send what goes out. Remembering is ours. Used alone, the SDK remembers a message before it is handled, so in our test one that came while the database was away was lost.
 
+## Comments on GitHub
+
+Somebody writes `@agents what is missing here?` in an issue or a pull request, and the answer comes back as a comment.
+
+1. Create an app under Settings → Developer settings → GitHub Apps → New GitHub App. Turn off “Webhook”, and give it two rights for repositories: Issues and Pull requests, both “Read and write”. Its name is what people write after the @.
+2. Put its “App ID” into `GITHUB_APP_ID`. Generate a private key there and put that file into `GITHUB_APP_KEY`, in one line: `base64 < agents.private-key.pem | tr -d '\n'`.
+3. Install the app in your repositories and name them in `GITHUB_REPOS`, such as `acme/shop`.
+4. Start the service and write `@agents hello` in an issue. The log says your number, which goes into `GITHUB_ALLOW`.
+
+The bot is meant when a line begins with its name, in a comment or in a new issue. It gets the issue and what was said there before. Each issue has a conversation of its own with each person. `@agents /new` begins again, and `@agents /stop` ends what it does. When a tool needs a yes, the comment shows what it would do, and you write `@agents yes 128`.
+
+- **It works without an address,** on a laptop too, because the service asks GitHub for news every ten seconds. As long as nothing is new, that costs nothing of what GitHub allows. What was written while the service was away gets its answer for up to a day.
+- **Only private repositories.** In a public one everybody would read the answers. When a repository becomes public, the bot stops there within an hour.
+- **Only people in `GITHUB_ALLOW`,** by their number. When somebody else has changed a comment, it no longer counts as the words of its author.
+- **Its key opens little:** one repository at a time, only issues and pull requests, for an hour, even when the app may do more.
+- **An answer never stands there twice,** also when the server dies while it writes. No answer calls anybody with an @ or leaves a trace in another issue.
+
+It answers questions about an issue. It doesn't see your code by itself and opens no pull request. The factory does that, from your terminal.
+
 ## Skills and schedules
 
 A folder `agents/<name>/skills/weekly-report/` with a `SKILL.md` is a skill in the [open format](https://agentskills.io). The agent always sees its name and description, and reads the steps when it needs them. So many skills cost little.

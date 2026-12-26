@@ -200,6 +200,7 @@ Files that decide how a project is checked are named at the top of the result. W
 | --- | --- |
 | Telegram | `TELEGRAM_BOT_TOKEN`: messages become tasks, answers and questions come back, with buttons for yes and no. See section 10 and [20-channels](research/ai/20-channels.md) |
 | Slack | `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET`: the same, with Vercel's parts for Slack in front, see [21-vercel-labs](research/ai/21-vercel-labs.md) |
+| GitHub | `GITHUB_APP_ID` and `GITHUB_APP_KEY`: a line that begins with the name of the bot, in an issue or a pull request of a private repository. The service asks GitHub for news, so it needs no address. See [20-channels](research/ai/20-channels.md) |
 | Terminal | `bun agent ask researcher "…"`. The question from the arguments or stdin, the result on stdout, the rest on stderr. Exit code 0 done, 1 failed, 3 waits for a person |
 | A page to watch | `bun run watch`: every task with its helpers, what they do and spend, and a yes or no to each question. A small program on your own machine serves it and adds the key, so the service has no pages and the browser no key |
 | Web app | Its server holds the key and passes requests on. `6-ai-chat`, `5-*` and `7-ai-agents` can all do it |
@@ -260,6 +261,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 | **Our script is a well-behaved model, real ones are not** | True, and the most useful attack so far. With a model that goes silent, refuses, writes broken JSON or gives two calls one id, our tests showed nine faults. Now the script can do all of that, and each case has a test. The list: [18-small-details](research/ai/18-small-details.md) |
 | **Eve, Hermes and pi are more refined** | In the details they were: retries, dead streams, empty answers, ids, notes that are cut off. We took those. In what holds it together we found nothing better than rows, a lease with a number and money put aside before a call |
 | **A channel library exists, take Vercel's Chat SDK** | Half of it. It remembers a message before anybody has handled it, so one that came while the database was away was gone (tried, on Slack and Telegram). Its parts that know Slack are good, and in front of our own three tables the same test lost nothing. So the promise is ours and the format is theirs, see [21-vercel-labs](research/ai/21-vercel-labs.md) |
+| **An issue isn't a chat** | One person has several conversations there, and other people write in between. So a conversation has a `place` beside its owner, two columns for all channels. The agent gets what was written since its last answer, and words of somebody who isn't on the list mark the task as one that has read strangers |
 | **Telegram delivers a message twice, or ten servers get it** | Its number makes the id of the task, and the database does it once. Four servers, 25 people and every message three times: each was heard once and answered once, in order (tested on Postgres 17) |
 | **The server dies while it sends an answer** | A post is held for a minute, then another server sends it. If it had arrived already, it arrives twice. No chat service offers a key against that, and OpenClaw and OpenMausBot say the same about theirs (read) |
 | **Telegram has a format that takes markdown as it is** | It opens the address of every picture in the text. A poisoned page could have an answer carry private words away in one, without a tap. We send plain HTML without previews |
@@ -277,7 +279,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 - How often the reviewer finds something on hard tasks. The whole factory ran five times, on four tasks, see section 6.
 - `together` with a real model. Its joining is tested with real git and a script as the builder.
 - `research` in its last version, and on the open web. Six questions on a small web of ours are few, and each ran once.
-- Telegram and Slack themselves. Everything was tested against servers that answer like the Bot API of 22 November 2026 and like Slack (`emulate` 0.15).
+- Telegram, Slack and GitHub themselves. Everything was tested against servers that answer like the Bot API of 22 November 2026, like Slack and like GitHub (`emulate` 0.15). What we ask GitHub for exists there: we looked at the same addresses and the same question in GraphQL, only reading.
 - gVisor under our runner. Chromium alone ran in it, without any rights (tried 26 Dec 2026, arm64).
 - What a real model does with the browser. The commands, the pictures and their price are tested with a script as the model.
 - The image with a browser on Vercel Sandbox.

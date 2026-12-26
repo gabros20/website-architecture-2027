@@ -27,7 +27,7 @@ test("a link says where it leads, and a picture is only a link", () => {
 });
 
 test("a long answer is cut between paragraphs, and code goes on as code", () => {
-  expect(split("Short")).toEqual(["Short"]);
+  expect(split("Short", 100)).toEqual(["Short"]);
   const parts = split(["a".repeat(60), "b".repeat(60), "c".repeat(20)].join("\n\n"), 100);
   expect(parts).toEqual(["a".repeat(60), `${"b".repeat(60)}\n\n${"c".repeat(20)}`]);
   const code = `Look:\n\n\`\`\`ts\n${Array.from({ length: 30 }, (_, i) => `line ${i}`).join("\n")}\n\`\`\`\n\nDone`;
@@ -50,7 +50,7 @@ test("no message is longer than Telegram takes, and no letter gets lost", () => 
     "```\n" + "y".repeat(9_000),
     "a\n".repeat(6_000),
   ]) {
-    const parts = split(text);
+    const parts = split(text, 3_500);
     for (const part of parts) {
       expect(part.length).toBeLessThanOrEqual(4_096);
       expect(part.isWellFormed()).toBe(true);

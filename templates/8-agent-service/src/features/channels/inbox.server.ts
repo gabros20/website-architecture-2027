@@ -23,13 +23,19 @@ export interface Desk {
   allow: Set<string>;
   agent: Agent;
   poke: () => void;
+  /** What /help says, when it isn't the usual. */
+  hello?: string;
 }
 
 interface Said {
   /** The number that the channel gave this message. */
   id: string;
   person: string;
+  /** Which of the person's conversations, where there are several: an issue. */
+  place?: string;
   text: string;
+  /** The same with everything that somebody who hears it for the first time has to know. */
+  whole?: string;
   /** Somebody else wrote it. */
   isForeign?: boolean;
 }
@@ -49,20 +55,26 @@ const hello = (sign: string) =>
  * One message. Everything is in the database before the channel hears that it arrived, so what a crash takes away is
  * sent again. The same one again changes nothing, because its number is written down with it.
  */
-export async function hear(db: Db, desk: Desk, { id: number, person, text, isForeign = false }: Said): Promise<Heard> {
+export async function hear(db: Db, desk: Desk, said: Said): Promise<Heard> {
+  const { id: number, person, place = "", text, whole, isForeign = false } = said;
   if (!desk.allow.has(person)) return {};
   const [, sign, command, rest = ""] = /^([/!])(\w+)\s*([^]*)$/.exec(text) ?? [];
   const order = sign === desk.sign ? command : undefined;
   const owner = ownerOf(desk.channel, person);
   const isNew = order === "new";
-  const id = await stepId(desk.channel, desk.bot, number);
+  const id = await idOf(desk, number);
   const done = await once(db, desk.channel, owner, id, async (tx): Promise<Heard | undefined> => {
-    if (order === "start" || order === "help") return { say: hello(desk.sign) };
+    if (order === "start" || order === "help") return { say: desk.hello ?? hello(desk.sign) };
     if (!text.trim()) return { say: "I can only read text." };
-    if (order === "stop") return (await stopLast(tx, owner)) ? {} : { say: "Nothing is running." };
-    if (isNew) await tx.update(channelTasks).set({ over: true }).where(eq(channelTasks.owner, owner));
+    if (order === "stop") return (await stopLast(tx, owner, place)) ? {} : { say: "Nothing is running." };
+    if (isNew)
+      await tx
+        .update(channelTasks)
+        .set({ over: true })
+        .where(and(eq(channelTasks.owner, owner), eq(channelTasks.place, place)));
     if (isNew && !rest) return { say: "Fine, something new. What is it?" };
-    await take(tx, desk, owner, { id, text: isNew ? rest : text, isForeign });
+    const words = isNew ? rest : text;
+    await take(tx, desk, owner, { id, place, text: words, whole: (!isNew && whole) || words, isForeign });
     return undefined;
   });
   if (done === "again") return {};
@@ -70,24 +82,33 @@ export async function hear(db: Db, desk: Desk, { id: number, person, text, isFor
   if (done) return done;
   desk.poke();
   // A helper asks, and whoever sent it waits: these words are heard after the decision.
-  const [now] = await last(db, owner);
+  const [now] = await last(db, owner, place);
   if (now?.status === "away" && (await readTask(db, owner, now.id)).questions.length)
     return { say: "I have that. The question above still waits for your yes or no." };
   return { works: true };
 }
 
-const last = (db: Db, owner: string) =>
+/** What a message is called here. The same message always gets the same name. */
+const idOf = ({ channel, bot }: Desk, number: string) => stepId(channel, bot, number);
+
+/** Whether a message is written down already. For a channel that has to fetch more before it can hand it over. */
+export async function wasHeard(db: Db, desk: Desk, person: string, number: string) {
+  const at = and(eq(channelHeard.owner, ownerOf(desk.channel, person)), eq(channelHeard.id, await idOf(desk, number)));
+  return (await db.select({ id: channelHeard.id }).from(channelHeard).where(at)).length > 0;
+}
+
+const last = (db: Db, owner: string, place: string) =>
   db
     .select({ id: channelTasks.task, agent: tasks.agent, version: tasks.version, status: runs.status })
     .from(channelTasks)
     .innerJoin(tasks, eq(tasks.id, channelTasks.task))
     .innerJoin(runs, and(eq(runs.threadId, tasks.id), isLast))
-    .where(and(eq(channelTasks.owner, owner), eq(channelTasks.over, false)))
+    .where(and(eq(channelTasks.owner, owner), eq(channelTasks.place, place), eq(channelTasks.over, false)))
     .orderBy(desc(channelTasks.createdAt))
     .limit(1);
 
-async function stopLast(db: Db, owner: string) {
-  const [task] = await last(db, owner);
+async function stopLast(db: Db, owner: string, place: string) {
+  const [task] = await last(db, owner, place);
   if (!task || !["working", "waiting", "away"].includes(task.status)) return false;
   await stop(db, owner, task.id);
   return true;
@@ -131,13 +152,15 @@ async function once<T>(
 
 interface Words {
   id: string;
+  place: string;
   text: string;
+  whole: string;
   isForeign: boolean;
 }
 
 /** Words of a person go to the task they talk with, or begin one. */
-async function take(tx: Db, { agent, channel }: Desk, owner: string, { id, text, isForeign }: Words) {
-  const [task] = await last(tx, owner);
+async function take(tx: Db, { agent, channel }: Desk, owner: string, { id, place, text, whole, isForeign }: Words) {
+  const [task] = await last(tx, owner, place);
   // A task keeps the words that its agent had at the beginning. After a change in there, a new one begins.
   const goesOn = task?.agent === agent.name && task.version === agent.version;
   if (goesOn) {
@@ -145,14 +168,29 @@ async function take(tx: Db, { agent, channel }: Desk, owner: string, { id, text,
     await tell(tx, owner, task.id, { id, text });
   } else {
     const model = agent.model ?? models()[0]!.id;
-    await begin(tx, { name: channel, owner }, { id, agent: agent.name, text }, agent, model);
-    await tx.insert(channelTasks).values({ task: id, owner });
+    await begin(tx, { name: channel, owner }, { id, agent: agent.name, text: whole }, agent, model);
+    await tx.insert(channelTasks).values({ task: id, owner, place });
   }
   if (isForeign)
     await tx
       .update(threads)
       .set({ strangers: true })
       .where(eq(threads.id, goesOn ? task.id : id));
+}
+
+/** The same for a yes that is written: a message that comes again doesn't decide again. Nothing when it was here before. */
+export async function decideOnce(
+  db: Db,
+  desk: Desk,
+  number: string,
+  what: { n: number; person: string; yes: boolean },
+) {
+  if (!desk.allow.has(what.person)) return undefined;
+  const id = await idOf(desk, number);
+  const owner = ownerOf(desk.channel, what.person);
+  const done = await once(db, desk.channel, owner, id, (tx) => decide(tx, { ...desk, poke: () => {} }, what));
+  desk.poke();
+  return typeof done === "string" ? undefined : done;
 }
 
 /** A press on yes or no. Only the person whose task asked can press: the button says which question, never whose. */

@@ -134,11 +134,18 @@ export function toSlack(text: string) {
   return made.join("\n");
 }
 
-/** Telegram takes 4,096 letters. The signs of the markdown count here, and a link gets a few more letters. */
-const MOST = 3_500;
+/**
+ * GitHub, with the same care as Slack, and two more: `@name` would call that person or a whole team, and `#12` would leave
+ * a trace in another issue. In code and in addresses neither does anything.
+ */
+export const toGithub = (text: string) =>
+  toSlack(text)
+    .split(/(^```[^]*?^```$|`[^`\n]+`|https?:\/\/[^\s)]+)/m)
+    .map((piece, i) => (i % 2 ? piece : piece.replace(/@(?=\w)/g, `@${GAP}`).replace(/(#|\bGH-)(?=\d)/gi, `$1${GAP}`)))
+    .join("");
 
 /** Cuts a long answer between paragraphs. A block of code that is longer than a message goes on as code in the next. */
-export function split(given: string, most = MOST): string[] {
+export function split(given: string, most: number): string[] {
   // An answer that was cut off can end inside its code.
   const text = (given.match(/^```/gm) ?? []).length % 2 ? given + "\n```" : given;
   const parts: string[] = [];

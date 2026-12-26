@@ -49,9 +49,29 @@ Inside one service there is nothing to add. An agent asks others by name (`ask_a
 
 **With an agent of somebody else** it would be a member of a team with an address and a key from the settings, called with a task whose id comes from the call. What has to be decided then: it gets no team of its own from us, its answer counts as the words of a stranger, its costs are booked on whoever asked, and there is an end to waiting. `7-ai-agents` speaks A2A towards the outside already. For the service it comes when somebody has a real second agent.
 
+## GitHub, built on 27 December 2026
+
+Somebody writes `@agents what is missing here?` in an issue, and the answer comes back as a comment. The inbox and the outbox stayed the same three files, with two additions: a conversation has a **place** beside its owner, and a channel says how long its answers may be.
+
+| Question | Answer | Why |
+| --- | --- | --- |
+| Do they call us, or do we ask? | We ask, every ten seconds, for comments and issues that changed | GitHub doesn't repeat a call that failed. Asking works behind any router, and an answer of "nothing new" (304) didn't count against the limit when we tried it |
+| Who may write? | Numbers of people in `GITHUB_ALLOW` | A name can be given to somebody else |
+| Whose words are they? | We ask who changed the comment last. If it was somebody else, it is left out | Whoever may write in a repository may also change what others wrote |
+| What does the agent know? | The issue and its last 40 comments at the beginning, later only what is new | Whole again each time would cost the full price each time |
+| Are these words orders? | No. If one of the authors isn't on the list, the task counts as one that has read strangers, so everything that sends asks first | An issue is a place where anybody of the team can leave a sentence for a model |
+| How does somebody say yes? | `@agents yes 128` as the whole comment, by the person who was asked | GitHub has no buttons for a bot |
+| What may its key do? | Issues and pull requests, in one repository, for an hour | The app may have more rights. We never ask for them |
+| Public repositories? | No answer | Everybody would read what an agent knows |
+| Does an answer come twice? | No, better than in a chat: each carries its number in a hidden line, and a second try looks for it first | GitHub shows what is there. Telegram and Slack don't let a bot look |
+
+**Tested** with `emulate` as GitHub and a small server in front that adds what it lacks (the one GraphQL question, reactions, 304, a list that `emulate` 0.15 answers with 404). Among the cases: the built server is dead when the comment is written, dies again while it works, and the answer arrives without GitHub's confirmation. One answer stands there. Nothing was sent to the real GitHub.
+
+**Left out:** opening a pull request from a comment. The factory does that from a terminal, with a budget and a check that a person chose.
+
 ## Which one next
 
-Looked at on 26 December 2026, in the documentation of each. Nothing of this is built.
+Looked at on 26 December 2026, in the documentation of each. GitHub is built since then, the others are not.
 
 | Channel | Verdict | What decides it |
 | --- | --- | --- |
@@ -63,6 +83,6 @@ Looked at on 26 December 2026, in the documentation of each. Nothing of this is 
 | **Microsoft Teams** | Not now | A registration in Azure and five packages |
 | **SMS and calls** | Not now | Each message costs, and a call is a design of its own |
 
-**Both of the first two need the same two changes.** Our inbox has one conversation for each person. An issue and a thread of mails are places, so a conversation needs a place beside its owner. And the length of an answer has to belong to the channel, because 3,500 letters are a limit of chats.
+**Email has its base now.** A thread of mails is a place like an issue, and the length of an answer belongs to the channel.
 
 **A channel for customers is something else.** All of this is for people on a list. Whoever lets strangers write needs an agent without private tools, a budget for each sender and a person who takes over.

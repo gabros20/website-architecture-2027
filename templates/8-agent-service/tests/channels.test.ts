@@ -1,9 +1,10 @@
-// The built server with a bot, and a made-up Telegram that it asks for news. Then the same with Slack, which calls it.
+// The built server with a bot, and a made-up Telegram that it asks for news. Then the same with Slack, which calls it, and GitHub.
 import { createHmac } from "node:crypto";
 import { afterAll, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { APP, fakeGithub, SHOP } from "../src/features/channels/github.fake.ts";
 import { fakeTelegram, message } from "../src/features/channels/telegram.fake.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "channels-"));
@@ -111,4 +112,40 @@ test("what Slack brought gets its answer, also when the server dies right after 
   expect(sent).toHaveLength(1);
   expect(sent[0]).toContain("hello to Ada");
   await slack.stop(true);
+}, 120_000);
+
+test("a comment on GitHub gets one answer, also when the server was dead when it was written and dies again", async () => {
+  const github = await fakeGithub();
+  const env = {
+    PATH: process.env.PATH!,
+    NODE_ENV: "production",
+    SCRIPT: "on",
+    PORT: "5415",
+    API_KEY: "a-key-only-for-this-test-with-many-letters",
+    DATABASE_URL: `pglite:${dir}/github`,
+    GITHUB_APP_ID: APP,
+    GITHUB_APP_KEY: Buffer.from(github.key).toString("base64"),
+    GITHUB_REPOS: SHOP,
+    GITHUB_ALLOW: String(github.ids.ada),
+    GITHUB_AGENT: "editor",
+    GITHUB_API: github.url,
+  };
+  server?.kill(9);
+  await server?.exited;
+  const { number } = await github.open("ada", "Hello", "@agents Slowly say hello to Ada");
+  start(env);
+  for (const until = Date.now() + 20_000; !github.nods.length && Date.now() < until;) await Bun.sleep(50);
+  expect(github.nods).toHaveLength(1);
+  server!.kill(9);
+  await server!.exited;
+  // The next answer arrives, and the server never hears so.
+  github.answers = ["lost"];
+  start(env);
+  for (const until = Date.now() + 80_000; !(await github.bot(number)).length && Date.now() < until;)
+    await Bun.sleep(200);
+  await Bun.sleep(4_000);
+  const said = await github.bot(number);
+  expect(said).toHaveLength(1);
+  expect(said[0]).toContain("hello to Ada");
+  await github.stop();
 }, 120_000);

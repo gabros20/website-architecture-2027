@@ -13,8 +13,13 @@ import { channelPosts, channelTasks } from "./tables.server.ts";
 type Post = typeof channelPosts.$inferInsert;
 export type Sent = "done" | "failed" | { again: number };
 
-/** More messages than this for one answer are a file instead. */
-const PARTS = 4;
+/** What a channel can show. `letters` in one message, and an answer of more `parts` than this is a file instead. */
+export interface Fits {
+  letters: number;
+  parts: number;
+}
+/** For a chat. Telegram takes 4,096 letters. The signs of the markdown count here, and a link gets a few more letters. */
+const CHAT: Fits = { letters: 3_500, parts: 4 };
 /** So many conversations are looked at in one round. */
 const MANY = 200;
 /** After so many hours a post is given up. Until then it is tried less and less often. */
@@ -44,7 +49,7 @@ const cardOf = ({ tool, fields }: Question) =>
   [`May it do this? ${tool}`, ...fields.map(([name, value]) => `${name}: ${value}`)].join("\n\n");
 
 /** Puts new answers and questions of a channel among the posts, and gives the people for whom something is at work. */
-export async function collect(db: Db, channel: string): Promise<string[]> {
+export async function collect(db: Db, channel: string, fits = CHAT): Promise<string[]> {
   const all = await db
     .select({ task: channelTasks.task })
     .from(channelTasks)
@@ -61,7 +66,7 @@ export async function collect(db: Db, channel: string): Promise<string[]> {
   const working: string[] = [];
   for (const { task } of all)
     try {
-      const owner = await db.transaction((tx) => collectFrom(tx, task));
+      const owner = await db.transaction((tx) => collectFrom(tx, task, fits));
       if (owner) working.push(owner);
     } catch (error) {
       // The others don't wait for this one.
@@ -70,7 +75,7 @@ export async function collect(db: Db, channel: string): Promise<string[]> {
   return working;
 }
 
-async function collectFrom(tx: Db, id: string): Promise<string | undefined> {
+async function collectFrom(tx: Db, id: string, fits: Fits): Promise<string | undefined> {
   // A message that comes in now waits until this is done, and is heard with the next look.
   const [task] = await tx
     .select()
@@ -78,7 +83,7 @@ async function collectFrom(tx: Db, id: string): Promise<string | undefined> {
     .where(and(eq(channelTasks.task, id), channelTasks.listening))
     .for("update", { skipLocked: true });
   if (!task) return undefined;
-  const { owner } = task;
+  const { owner, place } = task;
   const fresh = await tx
     .select()
     .from(runs)
@@ -93,7 +98,7 @@ async function collectFrom(tx: Db, id: string): Promise<string | undefined> {
       if (run.status === "working") return owner;
       const { questions } = await readTask(tx, owner, id);
       const asks = questions.map((q) => ({ call: q.call, task: q.task, text: cardOf(q) }));
-      await put(asks.map((ask) => ({ ...ask, owner, run: run.id, kind: "ask" as const })));
+      await put(asks.map((ask) => ({ ...ask, owner, place, run: run.id, kind: "ask" as const })));
       return questions.length ? undefined : owner;
     }
     const { say, over } = endOf(run.status, run.why);
@@ -101,10 +106,10 @@ async function collectFrom(tx: Db, id: string): Promise<string | undefined> {
     if (run.status !== "stopped" || !next) {
       const said = (await readEntries(tx, id, run.seq)).filter(({ seq }) => !next || seq < next.seq);
       const text = [lastWords(said), say].filter(Boolean).join("\n\n") || "It is done, and has nothing to say.";
-      const parts = split(text);
-      const kind = parts.length > PARTS ? "file" : "text";
+      const parts = split(text, fits.letters);
+      const kind = parts.length > fits.parts ? "file" : "text";
       const texts = kind === "file" ? [text] : parts;
-      await put(texts.map((one, part) => ({ owner, run: run.id, task: id, part, kind, text: one })));
+      await put(texts.map((one, part) => ({ owner, place, run: run.id, task: id, part, kind, text: one })));
     }
     await tx
       .update(channelTasks)
@@ -115,7 +120,7 @@ async function collectFrom(tx: Db, id: string): Promise<string | undefined> {
 }
 
 /**
- * Sends what waits, one message for each chat and call of this: Telegram takes about one in a second. A post is held
+ * Sends what waits, one message for each conversation and call of this: Telegram takes about one in a second. A post is held
  * first and sent then. When a server dies between the two, it goes out a minute later. When it dies after sending and
  * before writing that down, it goes out twice: no chat service offers a way around that.
  */
@@ -128,7 +133,7 @@ export async function deliver(
   const first = db
     .select({ n: sql`min(${before.n})` })
     .from(before)
-    .where(and(eq(before.owner, channelPosts.owner), eq(before.state, "todo")));
+    .where(and(eq(before.owner, channelPosts.owner), eq(before.place, channelPosts.place), eq(before.state, "todo")));
   const free = db
     .select({ n: channelPosts.n })
     .from(channelPosts)

@@ -2,6 +2,21 @@ import { z } from "../lib/zod.ts";
 
 const whole = z.coerce.number().check(z.multipleOf(1), z.gte(1));
 
+/** A list with commas between its words, each of this form. */
+const words = (form: RegExp) =>
+  z.pipe(
+    z.pipe(
+      z.prefault(z.string(), ""),
+      z.transform((list) =>
+        list
+          .split(",")
+          .map((one) => one.trim())
+          .filter(Boolean),
+      ),
+    ),
+    z.array(z.string().check(z.regex(form))),
+  );
+
 const Env = z.object({
   DATABASE_URL: z.string().check(z.minLength(1)),
   /** The first key. It may do everything. More of them: bun run key add <name>. */
@@ -23,13 +38,8 @@ const Env = z.object({
   TELEGRAM_BOT_TOKEN: z.optional(z.string().check(z.regex(/^\d+:[\w-]{20,}$/))),
   /** Who may write to it: numbers with commas between them. It tells everybody else their number, and nothing more. */
   TELEGRAM_ALLOW: z.pipe(
-    z.prefault(z.string().check(z.regex(/^\s*(\d+(\s*,\s*\d+)*)?\s*$/)), ""),
-    z.transform((list) =>
-      list
-        .split(",")
-        .filter((one) => one.trim())
-        .map(Number),
-    ),
+    words(/^\d+$/),
+    z.transform((all) => all.map(Number)),
   ),
   TELEGRAM_AGENT: z.prefault(z.string(), "lead"),
   /** Everybody there together, in a day. */
@@ -40,20 +50,26 @@ const Env = z.object({
   SLACK_BOT_TOKEN: z.optional(z.string().check(z.regex(/^xoxb-[\w-]+$/))),
   SLACK_SIGNING_SECRET: z.optional(z.string().check(z.minLength(16))),
   /** Who may write to it: ids of people with commas between them, such as U012AB3CD. It tells everybody else theirs. */
-  SLACK_ALLOW: z.pipe(
-    z.prefault(z.string().check(z.regex(/^\s*([UW]\w+(\s*,\s*[UW]\w+)*)?\s*$/)), ""),
-    z.transform((list) =>
-      list
-        .split(",")
-        .map((one) => one.trim())
-        .filter(Boolean),
-    ),
-  ),
+  SLACK_ALLOW: words(/^[UW]\w+$/),
   SLACK_AGENT: z.prefault(z.string(), "lead"),
   /** Everybody there together, in a day. */
   SLACK_DOLLARS: z.prefault(z.coerce.number().check(z.gt(0)), 5),
   /** Something that answers like Slack, for tests. */
   SLACK_API: z.prefault(z.url(), "https://slack.com/api/"),
+  /** An app of GitHub, with its number, its private key and the private repositories in which it answers. */
+  GITHUB_APP_ID: z.optional(z.string().check(z.regex(/^\d+$/))),
+  GITHUB_APP_KEY: z.optional(z.string()),
+  GITHUB_REPOS: words(/^[\w.-]+\/[\w.-]+$/),
+  /** Who may write to it: numbers of people with commas between them. The log says the number of everybody else. */
+  GITHUB_ALLOW: z.pipe(
+    words(/^\d+$/),
+    z.transform((all) => all.map(Number)),
+  ),
+  GITHUB_AGENT: z.prefault(z.string(), "lead"),
+  /** Everybody there together, in a day. */
+  GITHUB_DOLLARS: z.prefault(z.coerce.number().check(z.gt(0)), 5),
+  /** Your own GitHub Enterprise: https://github.example/api/v3 */
+  GITHUB_API: z.prefault(z.url(), "https://api.github.com"),
   /** The address of this service, so that Telegram can call it. Without it the service asks Telegram instead. */
   PUBLIC_URL: z.optional(z.url()),
   ANTHROPIC_KEY: z.optional(z.string()),
@@ -101,6 +117,7 @@ export function env() {
     throw new Error(`Missing or wrong settings: ${result.error.issues.map((i) => i.path.join(".")).join(", ")}`);
   const { API_KEY, MODEL_URL, MODEL_NAME, SANDBOX, SANDBOX_KEY, ...more } = result.data;
   const { ANTHROPIC_KEY, OPENAI_KEY, OPENROUTER_KEY, SCRIPT, SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET } = more;
+  const { GITHUB_APP_ID, GITHUB_APP_KEY, GITHUB_REPOS } = more;
   if (production && API_KEY === development.API_KEY) throw new Error("API_KEY is the one for development");
   // Otherwise a misspelled name would let the script answer real people.
   if (production && !ANTHROPIC_KEY && !OPENAI_KEY && !OPENROUTER_KEY && !MODEL_URL && SCRIPT !== "on")
@@ -110,6 +127,8 @@ export function env() {
   if (!MODEL_URL !== !MODEL_NAME) throw new Error("MODEL_URL and MODEL_NAME go together");
   if (!SLACK_BOT_TOKEN !== !SLACK_SIGNING_SECRET)
     throw new Error("SLACK_BOT_TOKEN and SLACK_SIGNING_SECRET go together");
+  if (!GITHUB_APP_ID !== !GITHUB_APP_KEY) throw new Error("GITHUB_APP_ID and GITHUB_APP_KEY go together");
+  if (GITHUB_APP_ID && !GITHUB_REPOS.length) throw new Error("GITHUB_APP_ID needs GITHUB_REPOS");
   if (SANDBOX && SANDBOX !== "vercel" && !SANDBOX_KEY) throw new Error("SANDBOX needs its SANDBOX_KEY");
   cached = result.data;
   // The site is ours, so it may stand in our own network, or run on this machine while you build it.
