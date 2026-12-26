@@ -23,7 +23,7 @@ test.skipIf(!url)(
       await fill(box, tar, []);
       expect(await isReady(box)).toBe(true);
       const run =
-        "echo two >> src/a.txt && rm -r 'old name.txt' d && echo y > d && echo x > out && printf '\\377' > 'ø.bin' && echo hi > run.sh && chmod +x run.sh";
+        "echo two >> src/a.txt && rm -r 'old name.txt' d && echo y > d && echo x > out && printf '\\377' > 'ø.bin' && mkdir .shots && echo x > .shots/a.png && echo hi > run.sh && chmod +x run.sh";
       const ref = await box.start(run, { seconds: 20 });
       while ((await box.look(ref)).code === undefined) await Bun.sleep(100);
       const changes = await changesIn(box);

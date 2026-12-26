@@ -2,6 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { and, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { boxOf, type Box, type Look } from "../../server/sandbox.server.ts";
+import type { Model } from "../chat/model.ts";
 import { runs } from "../chat/tables.server.ts";
 import { Later, shortened, type Asker } from "../chat/tool.server.ts";
 import { answerCall } from "../runs/store.server.ts";
@@ -24,6 +25,8 @@ export interface How {
   boxes?: (name: string) => Box;
   /** Seconds before an answer goes to sleep. */
   patience?: number;
+  /** The model that looks at pictures. */
+  eyes?: () => Model | undefined;
 }
 
 export const tellOf = ({ code, out }: Required<Look>) => ({

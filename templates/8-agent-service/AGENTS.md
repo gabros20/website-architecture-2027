@@ -21,7 +21,7 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `watch/` | A page with every task. `serve.ts` runs on your own machine and adds the key, `page.ts` is a client like the terminal. Its colours come from `DESIGN.md` |
 | `teams/` | Programs that use many agents. `team.ts` has the budget, the places, the reading and the second try. `factory.ts` goes from a sentence to a branch, `together.ts` from many sentences to one, `research.ts` from a question to an answer with sources |
 | `agents/<name>/skills/<skill>/SKILL.md` | Steps for a kind of task, read when they are needed |
-| `src/features/sandbox/` | A small Linux for each task. `tools.server.ts` has the four tools, `store.server.ts` waits for long commands, `project.server.ts` puts a project in and takes changes out |
+| `src/features/sandbox/` | A small Linux for each task. `tools.server.ts` has the five tools, `look.server.ts` shows a picture to a model that sees, `store.server.ts` waits for long commands, `project.server.ts` puts a project in and takes changes out |
 | `src/features/callers/` | Keys and rights |
 | `src/features/agents/` | Reads the folders. `tools.server.ts` has the tools any agent may name |
 | `src/features/runs/` | The work: `start.server.ts` takes tasks, `work.server.ts` goes from step to step, `operate.server.ts` runs tools, `policy.ts` decides which ones ask first |

@@ -2,6 +2,7 @@ import { z } from "../../lib/zod.ts";
 import { Refused } from "../../server/outside.server.ts";
 import { boxOf, hasSandbox, type Box } from "../../server/sandbox.server.ts";
 import { tool, type Asker, type Tool } from "../chat/tool.server.ts";
+import { lookAt } from "./look.server.ts";
 import { quoted, run } from "./project.server.ts";
 import { MINUTES, plain, runFor, type How } from "./store.server.ts";
 
@@ -33,9 +34,13 @@ async function write(box: Box, files: { path: string; content: string }[]) {
 /** The tools for the box that `nameOf` names. A conversation has one of its own, and so has a build. */
 export const toolsFor = (nameOf: (asker: Asker) => Promise<string>, how: How = {}): Record<string, Tool> => {
   const { boxes = boxOf } = how;
-  async function read(asker: Asker, path: string) {
+  async function bytesOf(asker: Asker, path: string) {
     const bytes = await boxes(await nameOf(asker)).read(path);
     if (!bytes) throw new Refused(`There is no file ${path}`);
+    return bytes;
+  }
+  async function read(asker: Asker, path: string) {
+    const bytes = await bytesOf(asker, path);
     // The database takes no zero in a text either.
     if (!bytes.includes(0))
       try {
@@ -50,7 +55,7 @@ export const toolsFor = (nameOf: (asker: Asker) => Promise<string>, how: How = {
       gives: ["strangers"],
       sends: ({ network }) => network === true,
       seconds: 120,
-      about: `Runs a command in bash, in a sandbox of its own: a small Linux with Bun, Node, Python and git, and a folder that keeps its files between commands. Use it to calculate, to work through data, and to write and try out programs. You get the exit code and what it printed, without the middle when it is long. There is no network. With \`network\` it reaches the package registries of npm and Python and nothing else, for installing packages. A command may take ${MINUTES} minutes. Never start one that waits for a key.`,
+      about: `Runs a command in bash, in a sandbox of its own: a small Linux with Bun, Node, Python and git, maybe with a browser (\`agent-browser\`), and a folder that keeps its files between commands. Use it to calculate, to work through data, and to write and try out programs. You get the exit code and what it printed, without the middle when it is long. There is no network. With \`network\` it reaches the package registries of npm and Python and nothing else, for installing packages. A command may take ${MINUTES} minutes. Never start one that waits for a key.`,
       input: z.object({
         command: z.string().check(z.minLength(1), z.maxLength(20_000)),
         network: z.optional(z.boolean()),
@@ -114,6 +119,15 @@ export const toolsFor = (nameOf: (asker: Asker) => Promise<string>, how: How = {
         if (!more) return `${shown}\n[Line ${line} goes on. See its other parts with run_command: cut -c, or head -c.]`;
         return `${shown}\n[Cut here. Go on with line ${line + more} of ${all.split("\n").length}.]`;
       },
+    }),
+    look_at: tool({
+      risk: "read",
+      gives: ["strangers"],
+      seconds: 120,
+      about:
+        "Shows a PNG from the folder of the sandbox, such as a chart or a screenshot, to a model that can see, and brings you its answer in words. It knows nothing but the picture and your question. So say what should be there and ask about it exactly: does any text overlap or leave its box, is the button below the form, which numbers stand in the last column. At most 2,000 dots on each side.",
+      input: z.object({ path: Path, question: z.string().check(z.minLength(1), z.maxLength(2_000)) }),
+      run: async ({ path, question }, asker) => lookAt(asker, await bytesOf(asker, path), question, how.eyes),
     }),
   };
 };

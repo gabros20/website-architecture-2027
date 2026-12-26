@@ -48,3 +48,21 @@ A third reader got the repairs. Three servers, 36 people, buttons, stops and hel
 Inside one service there is nothing to add. An agent asks others by name (`ask_agent`), waits without holding a server, pays from its own budget, and a ring of agents stops the start. Free messages between agents bring loops: OpenClaw needed a guard for bots that answer each other, and a depth limit. In our teams a program stands between them, and none of them can step on another's work, because each has a conversation and a sandbox of its own.
 
 **With an agent of somebody else** it would be a member of a team with an address and a key from the settings, called with a task whose id comes from the call. What has to be decided then: it gets no team of its own from us, its answer counts as the words of a stranger, its costs are booked on whoever asked, and there is an end to waiting. `7-ai-agents` speaks A2A towards the outside already. For the service it comes when somebody has a real second agent.
+
+## Which one next
+
+Looked at on 26 December 2026, in the documentation of each. Nothing of this is built.
+
+| Channel | Verdict | What decides it |
+| --- | --- | --- |
+| **GitHub comments** | First, for the factory | An issue is where such a task is born. No package, and it works without a public address by asking for new comments. GitHub does **not** repeat a delivery that failed, so asking is the way in and a webhook could only be the bell. There are no buttons: "yes 128" in a comment is the answer. Only for people on the list and for private repositories at first, because everybody reads along in a public one |
+| **Email** | Second, for a person or a small company | Resend signs what it brings, tries again for a day and tells whether SPF, DKIM and DMARC passed. Only `dmarc: pass` from a listed address is heard, and strangers get no answer. A yes is the first line of a reply, never a link, because mail scanners open links. Automatic replies need a stop, or two machines write to each other for ever |
+| **Discord** | Third, when somebody asks | A free chat needs a connection that stays open. Without one there are only commands and buttons |
+| **Linear** | After GitHub, for a team that plans there | Signs its deliveries, tries again, and has a form for questions |
+| **WhatsApp** | Not now | Needs a verified business. Answers outside of 24 hours only from templates, and since October 2026 replies cost money after the first thousand a month. Its terms forbid assistants whose main purpose is AI in many countries, and the rules in the EU are moving |
+| **Microsoft Teams** | Not now | A registration in Azure and five packages |
+| **SMS and calls** | Not now | Each message costs, and a call is a design of its own |
+
+**Both of the first two need the same two changes.** Our inbox has one conversation for each person. An issue and a thread of mails are places, so a conversation needs a place beside its owner. And the length of an answer has to belong to the channel, because 3,500 letters are a limit of chats.
+
+**A channel for customers is something else.** All of this is for people on a list. Whoever lets strangers write needs an agent without private tools, a budget for each sender and a person who takes over.

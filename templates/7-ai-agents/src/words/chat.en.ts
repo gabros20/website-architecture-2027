@@ -78,6 +78,7 @@ export const chat = {
     write_files: "Files written",
     change_file: "File changed",
     open_file: "File in the sandbox",
+    look_at: "Looked at a picture",
     propose_build: "Build proposed",
     see_builds: "Builds",
     install_packages: "Packages installed",

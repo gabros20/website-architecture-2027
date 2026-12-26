@@ -37,3 +37,29 @@ test("writing a file on Vercel leaves the network to the command that still runs
   await onVercel("one").start("bun test", { seconds: 60 });
   expect(seen[1]).toBe("deny-all");
 });
+
+test("what an install on Vercel leaves running has no network after it", async () => {
+  const seen: unknown[] = [];
+  let exitCode: number | null = null;
+  const one = () => ({ cmdId: "7", exitCode, async *logs() {}, kill: () => Promise.resolve() });
+  const ids: string[] = [];
+  const sandbox = {
+    runCommand: () => Promise.resolve(one()),
+    getCommand: (id: string) => (ids.push(id), Promise.resolve(one())),
+    update: ({ networkPolicy }: { networkPolicy: unknown }) => Promise.resolve(void seen.push(networkPolicy)),
+  };
+  await mock.module("@vercel/sandbox", () => ({ Sandbox: { getOrCreate: () => Promise.resolve(sandbox) } }));
+  const ref = await onVercel("one").start("bun install", { seconds: 60, open: true });
+  // Another server looks. It knows nothing but the number.
+  await onVercel("one").look(ref);
+  expect(seen).toHaveLength(1);
+  exitCode = 0;
+  await onVercel("one").look(ref);
+  expect(seen[1]).toBe("deny-all");
+  await onVercel("one").kill(ref);
+  expect(seen[2]).toBe("deny-all");
+  expect(ids).toEqual(["7", "7", "7"]);
+  // One without the network leaves it as it is.
+  await onVercel("one").look(await onVercel("one").start("bun test", { seconds: 60, isOurs: true }));
+  expect(seen).toHaveLength(3);
+});

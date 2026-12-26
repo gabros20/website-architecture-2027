@@ -1,11 +1,35 @@
 ---
 title: Releases
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 # Releases
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
+
+## 2026-12-26, agents see the pages they build
+
+`7-ai-agents` **1.5.0** and `8-agent-service` **1.6.0**
+
+**A browser in the sandbox** (7, 8). Until now the factory built pages and nobody in it ever saw one. With `SANDBOX_KIND=web` the builder opens the page it has changed, uses it, reads its errors and looks at it, and so does the reviewer. [What we tried, and why it works this way](../docs/research/ai/22-browser-computer-sandboxes.md).
+
+- **Browser tests of your project run in the check.** The 70 of `1-vite-vanilla` pass in the sandbox, in 60 seconds and without a download.
+- **`look_at` shows a picture to the small model that sees** and gives the agent words. So the conversation carries no pictures, and an agent whose model has no eyes can build pages too.
+- **The walls stay as they were.** No address outside can be reached, and the browser has no rights. Chromium also ran in gVisor, on arm64.
+- The image has 1.2 GB instead of 0.4, so it is a choice and not the default.
+
+**On Vercel, a program that an install leaves running loses the network** when the install ends (7, 8). Before, it kept it until the next command.
+
+**Research, nothing built:** more than twenty other sandboxes, [which chat comes next](../docs/research/ai/20-channels.md#which-one-next), and whether an agent should drive a computer.
+
+**Not proven:** what a real model does with the browser. The image on Vercel Sandbox, where only a stand-in answered. gVisor with our own runner around it.
+
+**What you have to do:** nothing, if your agents build no pages. Otherwise put `SANDBOX_KIND=web` into `deploy/.env` and build the runner anew. No migration.
+
+| Template | Lines you own | JavaScript of the heaviest page |
+| --- | --- | --- |
+| `7-ai-agents` | 19,237 | 121.1 KB |
+| `8-agent-service` | 10,227 | |
 
 ## 2026-12-25, a chat in Slack, and the factory on hard tasks
 

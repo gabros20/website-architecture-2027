@@ -265,6 +265,9 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 | **Telegram has a format that takes markdown as it is** | It opens the address of every picture in the text. A poisoned page could have an answer carry private words away in one, without a tap. We send plain HTML without previews |
 | **A model writes a question that looks like ours, with a yes** | Buttons come only with posts that our code made from a real call. They carry a number, and the server looks up what was asked and of whom |
 | **An answer should say who gave it** | The owner of a task is the only one who can answer it, so there is nobody else to name. Once several people share a task, it needs that column |
+| **The factory builds pages and never sees one** | It did. Now the sandbox can have a browser. What counts is still your check, and browser tests run in it: all 70 of one of our templates pass in there (tried). The agents look too, in words first, and a small model tells them what is on a picture. See [22](research/ai/22-browser-computer-sandboxes.md) |
+| **There are stronger sandboxes than gVisor** | Yes, a small machine for each. They need KVM or somebody else's cloud. We looked at more than twenty and added none, because nobody here runs the code of strangers yet. [22](research/ai/22-browser-computer-sandboxes.md) says which one would be first |
+| **Give it a mouse and a whole computer** | A desktop only pays off for a program without an API or a website, and the user's own computer is not for a server to move. A browser that acts on real websites is worth building when somebody needs it. The design is written down, in 22 too |
 | **Nine addresses today, thirty in a year** | The test compares them with this page. A new one needs a line here first |
 
 ## 11. Not proven yet
@@ -275,4 +278,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 - `together` with a real model. Its joining is tested with real git and a script as the builder.
 - `research` in its last version, and on the open web. Six questions on a small web of ours are few, and each ran once.
 - Telegram and Slack themselves. Everything was tested against servers that answer like the Bot API of 22 November 2026 and like Slack (`emulate` 0.15).
-- gVisor under the sandbox. The service on Vercel itself: its containers and daemons are in beta, and a daemon doesn't run for a project in a subfolder, so the copy in this repository can't be the test.
+- gVisor under our runner. Chromium alone ran in it, without any rights (tried 26 Dec 2026, arm64).
+- What a real model does with the browser. The commands, the pictures and their price are tested with a script as the model.
+- The image with a browser on Vercel Sandbox.
+- The service on Vercel itself: its containers and daemons are in beta, and a daemon doesn't run for a project in a subfolder, so the copy in this repository can't be the test.

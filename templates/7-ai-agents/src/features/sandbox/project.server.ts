@@ -28,9 +28,11 @@ const must = async (box: Box, command: string) => {
 };
 export const quoted = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
 
-/** The archive has everything in one folder, as GitHub packs it. Its content moves up, and a first commit says what was there before. */
+/** The archive has everything in one folder, as GitHub packs it. Its content moves up, and a first commit says what was
+ * there before. `.shots` is for pictures of its pages, which are no part of the work. */
 const BEGIN = `shopt -s dotglob nullglob
-set -- */ && mv "$1"* . && rmdir "$1" && git init -q && git add -A -f &&
+set -- */ && mv "$1"* . && rmdir "$1" && git init -q &&
+mkdir -p .git/info && echo /.shots >> .git/info/exclude && git add -A -f &&
 git -c user.name=base -c user.email=base@localhost commit -q --no-verify --no-gpg-sign -m base && git tag base`;
 
 export const isReady = async (box: Box) => (await run(box, "git rev-parse -q --verify base")).ok;

@@ -96,6 +96,8 @@ export function onOwn(url: string, key: string, name: string, patience = 30): Bo
 
 const REGISTRIES = ["registry.npmjs.org", "registry.yarnpkg.com", "pypi.org", "files.pythonhosted.org"];
 const DAY = 24 * 60 * 60_000;
+/** In front of the number of a command that got the network, so whoever sees it end closes it again. */
+const WIDE = "open.";
 
 const load = async () => (await import("@vercel/sandbox")).Sandbox;
 
@@ -109,9 +111,15 @@ async function printed(logs: AsyncIterable<{ data: string }>) {
   return out;
 }
 
-/** Vercel Sandbox. On Vercel it signs in by itself, elsewhere it wants VERCEL_TOKEN, VERCEL_TEAM_ID, VERCEL_PROJECT_ID. */
+/** Vercel Sandbox. On Vercel it signs in by itself, elsewhere it wants VERCEL_TOKEN, VERCEL_TEAM_ID, VERCEL_PROJECT_ID.
+ * SANDBOX_IMAGE is an image of your own in Vercel's registry, such as the one with a browser. */
 export function onVercel(name: string): Box {
-  const { VERCEL_TOKEN: token, VERCEL_TEAM_ID: teamId, VERCEL_PROJECT_ID: projectId } = process.env;
+  const {
+    VERCEL_TOKEN: token,
+    VERCEL_TEAM_ID: teamId,
+    VERCEL_PROJECT_ID: projectId,
+    SANDBOX_IMAGE: image,
+  } = process.env;
   const who = token && teamId && projectId ? { token, teamId, projectId } : {};
   const closed: NetworkPolicy = "deny-all";
   let policy: NetworkPolicy | undefined;
@@ -120,6 +128,7 @@ export function onVercel(name: string): Box {
     (made ??= load().then((Sandbox) =>
       Sandbox.getOrCreate({
         ...who,
+        ...(image && { image }),
         name,
         networkPolicy: closed,
         timeout: 40 * 60_000,
@@ -127,7 +136,11 @@ export function onVercel(name: string): Box {
         snapshotExpiration: 7 * DAY,
       }),
     ));
-  const command = async (ref: string) => (await open()).getCommand(ref);
+  const command = async (ref: string) => (await open()).getCommand(ref.replace(WIDE, ""));
+  /** Something that a command with the network leaves running has no way out after it. */
+  async function shut(ref: string) {
+    if (ref.startsWith(WIDE)) await (await open()).update({ networkPolicy: (policy = closed) });
+  }
   const box: Box = {
     write: async (files) =>
       (await open()).writeFiles(files.map((file) => ({ ...file, content: Buffer.from(file.content) }))),
@@ -148,16 +161,20 @@ export function onVercel(name: string): Box {
         detached: true,
         env: { CI: "1", NO_COLOR: "1" },
       });
-      return cmdId;
+      return wide ? WIDE + cmdId : cmdId;
     },
     async look(ref) {
       const { exitCode, ...rest } = await command(ref).then(async (one) => ({
         exitCode: one.exitCode,
         out: one.exitCode === null ? "" : await printed(one.logs()),
       }));
+      if (exitCode !== null) await shut(ref);
       return { ...(exitCode !== null && { code: exitCode }), ...rest };
     },
-    kill: async (ref) => (await command(ref)).kill("SIGKILL"),
+    async kill(ref) {
+      await (await command(ref)).kill("SIGKILL");
+      await shut(ref);
+    },
     async remove() {
       const Sandbox = await load();
       const known = await Sandbox.get({ ...who, name }).catch((error: { response?: Response }) => {

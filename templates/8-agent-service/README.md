@@ -91,6 +91,8 @@ One agent builds. Your command checks the result in a fresh sandbox, and a secon
 | `--accept <folder>` | Tests of yours that the builder never sees. Its own tests can be wrong in the same way as its code. When one of yours fails, it only hears that something is missing, and you see what |
 | `--red` | The check may fail before any change, because the task is to mend it. Without it a project that fails its check stops the factory before a model costs anything |
 
+**Pages get looked at.** With `SANDBOX_KIND=web` there is a browser in the sandbox. The builder opens the page it has changed, uses it and looks at it, and so does the one who reads the change. Browser tests of your project run in the check as well: the 70 of our template `1-vite-vanilla` pass in there. [deploy/SANDBOX.md](deploy/SANDBOX.md) says how.
+
 New tests are tried on the old code too. When they pass there, they show nothing, and the builder hears that.
 
 **Many changes at once,** one task on each line. All are built side by side, each without knowing of the others. Then they come together one by one, and your check runs again after each: two changes can each be right and break each other. One that doesn't fit is built again on top of the rest.

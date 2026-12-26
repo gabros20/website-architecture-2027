@@ -77,7 +77,7 @@ export const service = {
       ["Our own loop", "Ask the model, run its tools, go on. It's TypeScript that you can read and change. No agent framework sits underneath, no queue and no workflow engine."],
       ["Postgres", "It keeps every step, every task and every cent. That's also how servers share the work and how one takes over from another."],
       ["AI SDK 7", "It speaks to Anthropic, OpenAI, OpenRouter or a model on your own server, one call at a time. What happens next is not its decision."],
-      ["A sandbox", "Code that an agent writes runs in Docker with gVisor on your server, or in Vercel Sandbox. Leave it out if your agents don't write code."],
+      ["A sandbox", "Code that an agent writes runs in Docker with gVisor on your server, or in Vercel Sandbox. It can have a browser in it, so agents see the pages they build. Leave it out if yours don't write code."],
     ],
   },
   factory: {

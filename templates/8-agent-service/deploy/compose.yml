@@ -48,6 +48,7 @@ services:
       MODEL_NAME: ${MODEL_NAME:-}
       MODEL_KEY: ${MODEL_KEY:-}
       MODEL_WINDOW: ${MODEL_WINDOW:-}
+      PICTURE_NAME: ${PICTURE_NAME:-}
       SANDBOX: ${SANDBOX:-}
       SANDBOX_KEY: ${SANDBOX_KEY:-}
       SITE_URL: ${SITE_URL:-}

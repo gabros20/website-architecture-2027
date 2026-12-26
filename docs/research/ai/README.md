@@ -1,6 +1,6 @@
 # Research behind the AI templates
 
-Reports 1 to 8 were written on 23 and 24 December 2026 before the first line of code, 9 to 17 on 24 December for [the agent as a service](../../agent-architecture.md) and [AI in existing projects](../../ai-in-existing-projects.md), 18 to 21 on 25 December with the engine beside it. [docs/ai-architecture.md](../../ai-architecture.md) is what we made of them, and it wins where they differ: building proved some of this wrong. Versions and prices in here go out of date within weeks, so look them up again.
+Reports 1 to 8 were written on 23 and 24 December 2026 before the first line of code, 9 to 17 on 24 December for [the agent as a service](../../agent-architecture.md) and [AI in existing projects](../../ai-in-existing-projects.md), 18 to 21 on 25 December with the engine beside it, 22 a day later. [docs/ai-architecture.md](../../ai-architecture.md) is what we made of them, and it wins where they differ: building proved some of this wrong. Versions and prices in here go out of date within weeks, so look them up again.
 
 | Report | About |
 | --- | --- |
@@ -25,3 +25,4 @@ Reports 1 to 8 were written on 23 and 24 December 2026 before the first line of 
 | [19-real-models](19-real-models.md) | What Claude Sonnet 5.6 did in our engine, factory and research team, and what LangGraph, Mastra, Symphony and others have that we took |
 | [20-channels](20-channels.md) | Telegram and other chats as a way in, and agents that talk to agents |
 | [21-vercel-labs](21-vercel-labs.md) | What Vercel has for agents, tried: what we use, what gave us an idea, and what stays out |
+| [22-browser-computer-sandboxes](22-browser-computer-sandboxes.md) | A browser in the sandbox, more than twenty other sandboxes, and whether an agent should drive a computer |

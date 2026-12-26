@@ -79,6 +79,7 @@ export const chat: Words["chat"] = {
     write_files: "Fájlok megírása",
     change_file: "Fájl módosítása",
     open_file: "Fájl a homokozóból",
+    look_at: "Kép megnézése",
     propose_build: "Fejlesztési javaslat",
     see_builds: "Fejlesztések",
     install_packages: "Csomagok telepítése",

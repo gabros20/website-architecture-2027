@@ -78,7 +78,7 @@ export const service: ServiceWords = {
       ["Saját ciklus", "Megkérdezi a modellt, lefuttatja az eszközeit, és megy tovább. TypeScript, el tudod olvasni, és át is írhatod. Nincs alatta se agent-framework, se üzenetsor, se workflow-motor."],
       ["Postgres", "Itt van minden lépés, minden feladat és minden elköltött cent. Ezen osztoznak a szerverek, és innen tudja az egyik folytatni, amit a másik elkezdett."],
       ["AI SDK 7", "Ez beszél az Anthropickal, az OpenAI-jal, az OpenRouterrel vagy a saját szervereden futó modellel, mindig egyetlen hívás erejéig. Hogy utána mi jön, abba nincs beleszólása."],
-      ["Sandbox", "Amit egy agent kódol, az a szervereden Dockerben, gVisor alatt fut, vagy a Vercel Sandboxban. Ha az agentjeid nem írnak kódot, ez kimaradhat."],
+      ["Sandbox", "Amit egy agent kódol, az a szervereden Dockerben, gVisor alatt fut, vagy a Vercel Sandboxban. Böngészőt is tehetsz bele, így az agent látja az oldalt, amit épített. Ha az agentjeid nem írnak kódot, ez kimaradhat."],
     ],
   },
   factory: {

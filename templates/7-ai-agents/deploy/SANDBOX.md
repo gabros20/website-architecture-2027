@@ -29,6 +29,26 @@ Each sandbox is a container in [gVisor](https://gvisor.dev): a program that stan
 
 What is in a sandbox stands in `sandbox/Dockerfile`: Bun, Node, Python and git.
 
+A stronger wall than gVisor is a small machine around each sandbox, such as [Kata Containers](https://katacontainers.io). It needs a server with KVM, which most cheap cloud servers don't have. The runner starts any runtime that your Docker knows when you name it in `SANDBOX_RUNTIME`. We haven't tried that one.
+
+## With a browser
+
+For agents that build web pages. They open a page, use it, read its errors and look at it, and tests with Playwright run too. The image has 1.2 GB instead of 0.4.
+
+**Your own server:** put `SANDBOX_KIND=web` into `deploy/.env` and deploy again with both files and `--build`. Chromium runs without its own sandbox in there, because it is inside one already.
+
+**Vercel:** its registry takes the same image. In the folder of your project, once:
+
+```bash
+vercel link && vercel vcr login docker
+docker build --platform linux/amd64 --target web --tag vcr.vercel.com/<team>/<project>/box:1 deploy/sandbox
+docker push vcr.vercel.com/<team>/<project>/box:1
+```
+
+Then set `SANDBOX_IMAGE=box:1`. We took this from Vercel's documentation of 26 December 2026 and haven't tried it. The image is Alpine, and Vercel doesn't say whether that works.
+
+To look at a picture, `look_at` asks the small model that sees: one of the provider whose key you have, or `PICTURE_NAME` on your own server. Without one, agents still read the page and its errors.
+
 ## What a sandbox can't do
 
 - **Reach anything.** Its network leads to the runner and nowhere else. A command that asks for the network gets through to the npm and Python registries, and to no other host. Change the list with `SANDBOX_HOSTS`.

@@ -12,7 +12,7 @@ services:
     restart: unless-stopped
     environment:
       SANDBOX_KEY: ${SANDBOX_KEY:?Set SANDBOX_KEY}
-      SANDBOX_IMAGE: agent-service-box
+      SANDBOX_IMAGE: agent-service-${SANDBOX_KIND:-box}
       SANDBOX_MOST: ${SANDBOX_MOST:-10}
       # Gigabytes for each. Tests of a larger project need more.
       SANDBOX_MEMORY: ${SANDBOX_MEMORY:-4}
@@ -32,8 +32,9 @@ services:
 
   # Only builds the image that every sandbox starts from.
   box:
-    build: { context: sandbox, target: box }
-    image: agent-service-box
+    # "web" has a browser in it.
+    build: { context: sandbox, target: "${SANDBOX_KIND:-box}" }
+    image: agent-service-${SANDBOX_KIND:-box}
     command: "true"
     network_mode: none
 
