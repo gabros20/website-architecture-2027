@@ -107,7 +107,9 @@ A small service that carries every client's leads needs somebody who reads its a
 
 ## 8. Order of work
 
-1. Recipe `forms`, tested in both full-stack templates, with `jobs` that can try for days.
+The form is the first block of [the building blocks](building-blocks.md), and its order of work covers steps 1 to 3 here.
+
+1. The recipe `forms` in both full-stack templates, with mails that are tried for days.
 2. Forwarding in `2-astro-vanilla`, and more than one address behind `/api` in all static templates.
 3. The service as a project, with one site of ours on it for two weeks before a client's.
 4. Recipe `uploads`: look, sizes, cleaning up.
