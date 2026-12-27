@@ -12,7 +12,7 @@ export function address(settings: Record<string, string | undefined> = process.e
   // Vercel tells a build which domain the project has. The other hosts don't.
   const given = env.SITE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL && `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`);
   if (given) {
-    if (!/^https?:\/\/[^/]/.test(given))
+    if (!/^https?:\/\/[^/]/.test(given) || !URL.canParse(given))
       throw new Error(`SITE_URL is "${given}". It has to look like https://example.com`);
     return new URL(given).origin;
   }

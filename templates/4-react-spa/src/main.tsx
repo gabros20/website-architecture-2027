@@ -13,6 +13,8 @@ const lang = startLang();
 
 /** The login ran out: the guard in _signed-in.tsx sends this tab to the login, and back here afterwards. */
 async function checkLogin() {
+  // A wrong password is a 401 too, and there is no login to lose.
+  if (!router.state.matches.some(({ routeId }) => routeId === "/_signed-in")) return;
   try {
     if (await sessionEnded(queryClient)) await router.invalidate();
   } catch {
@@ -32,8 +34,17 @@ const refused = (error: unknown) => error instanceof HttpError && error.status >
 const queryClient: QueryClient = new QueryClient({
   queryCache: new QueryCache({ onError: failed }),
   mutationCache: new MutationCache({ onError: failed }),
-  // One more try, unless the API said no.
-  defaultOptions: { queries: { staleTime: 30_000, retry: (tries, error) => tries < 1 && !refused(error) } },
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      // One more try, unless the API said no.
+      retry: (tries, error) => tries < 1 && !refused(error),
+      networkMode: "always",
+      refetchOnReconnect: true,
+    },
+    // Without a connection Query would hold a change back in silence, and send it later, when nobody expects it any more.
+    mutations: { networkMode: "always" },
+  },
 });
 
 const router = createRouter({

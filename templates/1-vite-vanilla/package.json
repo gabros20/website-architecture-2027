@@ -16,7 +16,7 @@
     "lint": "bun lint --no-script --max-warnings 0",
     "format": "bun fmt --no-script",
     "formatted": "bun fmt --no-script --check",
-    "unit": "bun test src --parallel",
+    "unit": "bun test src scripts --parallel",
     "budget": "bun scripts/budget.ts",
     "e2e": "playwright test",
     "check": "bun scripts/ci.ts --check",

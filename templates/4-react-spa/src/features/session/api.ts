@@ -37,8 +37,6 @@ export function welcome(client: QueryClient, session: Session) {
   client.setQueryData(sessionQuery.queryKey, session);
 }
 
-/** For a 401 in the middle of the work: asks the API who is signed in now. True when it was somebody and is nobody. */
-export async function sessionEnded(client: QueryClient) {
-  if (!client.getQueryData(sessionQuery.queryKey)) return false;
-  return (await client.fetchQuery({ ...sessionQuery, staleTime: 0 })) === null;
-}
+/** For a 401 in the middle of the work: asks the API who is signed in now. True when it is nobody. */
+export const sessionEnded = async (client: QueryClient) =>
+  (await client.fetchQuery({ ...sessionQuery, staleTime: 0 })) === null;

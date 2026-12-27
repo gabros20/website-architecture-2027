@@ -1,6 +1,12 @@
 services:
   web:
-    build: { context: .., dockerfile: deploy/Dockerfile }
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      # From deploy/.env or the command line, not from the .env of the project.
+      args:
+        SITE_URL: ${SITE_URL:-https://${SITE_ADDRESS}}
+        VITE_API_URL: ${VITE_API_URL:-}
     restart: unless-stopped
     ports: ["80:80", "443:443", "443:443/udp"]
     environment:

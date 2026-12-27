@@ -15,8 +15,9 @@ export const useLend = () =>
     mutationFn: (loan: NewLoan) => http(Loan, "/loans", { method: "POST", body: loan }),
     onSuccess: (loan, _new, _result, { client }) => {
       client.setQueryData(loansQuery.queryKey, (loans) => loans && [...loans, loan]);
-      return refresh(client, 0);
     },
+    // After a refusal too: when somebody else was faster, the list on the screen is what was wrong.
+    onSettled: (_loan, _error, _new, _result, { client }) => refresh(client, 0),
   });
 
 /** Asks for the lists again, unless returns are on their way: their rows would come back. The last return asks. */

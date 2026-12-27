@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package.json bun.lock bunfig.toml ./
 RUN bun install --frozen-lockfile
 COPY . .
+# .env never comes into an image. What the build has to know arrives here, from compose.yml. Add your own to both.
+ARG SITE_URL VITE_API_URL
 RUN bun run build
 
 FROM caddy:2.11-alpine

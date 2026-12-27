@@ -113,12 +113,89 @@ test("a session that ends leads to the login, and the next person finds nothing 
   await expect(page.getByText("Ada Kern")).toBeHidden();
 });
 
+test("a session that ended leads to the login after a long pause too", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/loans");
+  await expect(page.getByRole("row", { name: /Ada Kern/ })).toBeVisible();
+  // Nothing looks at who is signed in while a page is open, so Query forgets it after five minutes.
+  await page.clock.runFor("06:00");
+  await page.evaluate(() => fetch("/api/session", { method: "DELETE" }));
+  await page.getByRole("button", { name: "Take back Book press" }).click();
+  await expect(page).toHaveURL("/login?next=%2Floans");
+});
+
+test("without a connection a change says so, and doesn't happen later by itself", async ({ page, context }) => {
+  let sent = 0;
+  let isOffline = false;
+  await page.route("**/api/loans", (route) => {
+    if (route.request().method() === "POST") sent++;
+    // The stand-in API answers in the test and not over the network, so it has to be cut off by hand.
+    return isOffline ? route.abort("internetdisconnected") : route.fallback();
+  });
+  await page.goto("/loans");
+  await page.getByRole("button", { name: "Lend a machine" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Machine").selectOption("Proof press");
+  await dialog.getByLabel("Member").fill("Eve Sato");
+  isOffline = true;
+  await context.setOffline(true);
+  await dialog.getByRole("button", { name: "Lend it" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText(en.errors.offline);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  const before = sent;
+  isOffline = false;
+  await context.setOffline(false);
+  await page.waitForTimeout(500);
+  expect(sent).toBe(before);
+  await expect(page.getByRole("row", { name: /Eve Sato/ })).toHaveCount(0);
+});
+
+test("a machine that somebody else took leaves the list, and no other takes its place", async ({ page }) => {
+  await page.goto("/loans");
+  await page.getByRole("button", { name: "Lend a machine" }).click();
+  const dialog = page.getByRole("dialog");
+  const machine = dialog.getByLabel("Machine");
+  await machine.selectOption("Proof press");
+  await dialog.getByLabel("Member").fill("Eve Sato");
+  await page.evaluate(() =>
+    fetch("/api/loans", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ tool: "cylinder-press", member: "Finn Ode", days: 2 }),
+    }),
+  );
+  await dialog.getByRole("button", { name: "Lend it" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText(en.errors.tool_taken);
+  await expect(machine.getByRole("option", { name: "Proof press" })).toHaveCount(0);
+  await expect(machine).toHaveValue("");
+  await expect(dialog.getByLabel("Member")).toHaveValue("Eve Sato");
+});
+
+test("a field that the API refuses is marked, with the words for it", async ({ page }) => {
+  await page.goto("/loans");
+  await page.route("**/api/loans", (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({ status: 422, json: { code: "invalid", fields: { member: "member" } } })
+      : route.fallback(),
+  );
+  await page.getByRole("button", { name: "Lend a machine" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Machine").selectOption("Proof press");
+  await dialog.getByLabel("Member").fill("Eve Sato");
+  await dialog.getByRole("button", { name: "Lend it" }).click();
+  await expect(dialog.getByLabel("Member")).toBeFocused();
+  await expect(dialog.getByLabel("Member")).toHaveAttribute("aria-invalid", "true");
+  await expect(dialog.getByText(en.lend.wrong.member)).toBeVisible();
+});
+
 test("an error on loading can be tried again", async ({ page }) => {
   await page.route("**/api/loans", (route) =>
     route.fulfill({ status: 503, json: { code: "unavailable", error: "Closed for a minute" } }),
   );
   await page.goto("/loans");
   await expect(page.getByText("The server is away for a moment.")).toBeVisible();
+  // The menu stays, so this is a part of the page and not a second one.
+  await expect(page.getByRole("main")).toHaveCount(1);
   await page.unroute("**/api/loans");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("heading", { name: "Loans" })).toBeVisible();

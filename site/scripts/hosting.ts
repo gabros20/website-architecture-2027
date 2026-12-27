@@ -9,7 +9,7 @@ interface Hosting {
   fallback: "spa" | "404";
   /** The origin of an existing API. Vercel and Caddy forward /api/* to it, so the browser sees one site and no CORS. */
   api?: string;
-  /** Files with a hash in their name, cached for a year. */
+  /** Files with a hash in their name. A browser keeps them without asking again. */
   immutable?: string;
   /** Pages whose inline scripts the policy allows by hash, for single-file sites. */
   inline?: string[];
@@ -56,7 +56,11 @@ const headers: Record<string, string> = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   "Cross-Origin-Opener-Policy": "same-origin",
 };
+/** For Caddy, which only says this about a file that is there. */
 const immutable = "public, max-age=31536000, immutable";
+// Vercel and Cloudflare put a header on "not found" as well. A tab that is older than the last deployment asks for a file
+// that is gone, and with a year here its browser would remember that for a year, also after you went back to that version.
+const hashedOnHosts = "public, max-age=86400, stale-while-revalidate=31536000";
 const list = (o: Record<string, string>) => Object.entries(o).map(([key, value]) => ({ key, value }));
 const moved = Object.entries(h.redirects ?? {});
 const json = (o: unknown) => `${JSON.stringify(o, null, 2)}\n`;
@@ -96,7 +100,7 @@ const files: Record<string, string> = {
     headers: [
       { source: "/(.*)", headers: list(headers) },
       ...(h.immutable
-        ? [{ source: h.immutable.replace("*", "(.*)"), headers: list({ "Cache-Control": immutable }) }]
+        ? [{ source: h.immutable.replace("*", "(.*)"), headers: list({ "Cache-Control": hashedOnHosts }) }]
         : []),
     ],
     ...(h.api || h.fallback === "spa"
@@ -104,14 +108,17 @@ const files: Record<string, string> = {
           rewrites: [
             ...(h.api ? [{ source: "/api/:path*", destination: `${h.api}/api/:path*` }] : []),
             // "/" and not "/index.html": cleanUrls takes that name away, and the answer would be 404.
-            ...(h.fallback === "spa" ? [{ source: "/((?!api/|.*\\.).*)", destination: "/" }] : []),
+            // A name with a dot in it, like /people/ada@example.com, is an address of the app as well.
+            ...(h.fallback === "spa"
+              ? [{ source: `/((?!api/${h.immutable ? `|${h.immutable.slice(1, -1)}` : ""}).*)`, destination: "/" }]
+              : []),
           ],
         }
       : {}),
   }),
   "public/_headers": `# ${note}\n/*\n${Object.entries(headers)
     .map(([k, v]) => `  ${k}: ${v}`)
-    .join("\n")}\n${h.immutable ? `${h.immutable}\n  Cache-Control: ${immutable}\n` : ""}`,
+    .join("\n")}\n${h.immutable ? `${h.immutable}\n  Cache-Control: ${hashedOnHosts}\n` : ""}`,
   ...(moved.length
     ? {
         "public/_redirects": `# ${note}\n${moved.map(([from, to]) => `${from} ${to.replace("*", ":splat")} 307\n`).join("")}`,

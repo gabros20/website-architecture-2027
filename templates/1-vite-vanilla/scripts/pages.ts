@@ -22,6 +22,9 @@ const prefix = (lang: string) => (lang === "en" ? "" : `/${lang}`);
 // The start page of a language is /de, without a slash: the hosts drop a slash at the end (/de/ leads there).
 const address = (lang: Lang, page: string) => (page === "/" ? prefix(lang) || "/" : prefix(lang) + page);
 
+/** Whether a place in a page is between the "<" of a tag and its ">". */
+const inAttribute = (html: string, at: number) => html.lastIndexOf("<", at) > html.lastIndexOf(">", at);
+
 /** Puts the words of one language into a page. */
 export function fill(html: string, lang: Lang, page = "/"): string {
   const others: Lang[] = languages.filter((other) => other !== lang);
@@ -39,10 +42,11 @@ export function fill(html: string, lang: Lang, page = "/"): string {
       })
       .join("\n"),
   };
-  return html.replace(/\{\{([\w.]+)\}\}/g, (_, key: string) => {
+  return html.replace(/\{\{([\w.]+)\}\}/g, (_, key: string, at: number) => {
     const word = all[key];
     if (word === undefined) throw new Error(`${page} asks for "${key}", which src/words/ does not have`);
-    return word;
+    // A word may bring its own tags, but in an attribute a quote would end it.
+    return inAttribute(html, at) ? word.replaceAll('"', "&quot;") : word;
   });
 }
 

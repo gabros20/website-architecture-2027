@@ -87,6 +87,21 @@ test("a link carries the whole card, accents included", async () => {
   expect(await js("location.hash")).toBe("");
 });
 
+test("a card from a link leaves your own card alone until you change it", async () => {
+  await js("localStorage.clear()");
+  await open("about:blank");
+  await open(server.url.href);
+  await type("title", "My own card");
+  const link = await js<string>(`toLink({ ...card.get(), title: "Somebody else's" })`);
+  await open("about:blank");
+  await open(server.url.href + link);
+  expect(await text(".front p")).toBe("Somebody else's");
+  await js(`document.querySelector('[data-do="flip"]').click()`);
+  await open("about:blank");
+  await open(server.url.href);
+  expect(await text(".front p")).toBe("My own card");
+});
+
 test("takes only known values from a link", async () => {
   const bad = { title: "x".repeat(500), paper: "__proto__", drawing: "constructor", seed: "1", side: "up", extra: 1 };
   const card = await js<Record<string, unknown>>(`clean(fromLink(toLink(${JSON.stringify(bad)})))`);

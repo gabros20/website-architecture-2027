@@ -3,6 +3,7 @@ import { createFileRoute, Link, Outlet, redirect, useNavigate } from "@tanstack/
 import { home } from "../lib/home.ts";
 import { LanguageSwitch } from "../lib/LanguageSwitch.tsx";
 import { Mark } from "../lib/Mark.tsx";
+import { InApp } from "../lib/pages.tsx";
 import { problem } from "../lib/problem.ts";
 import { useWords } from "../words/index.ts";
 import { sessionQuery, signOut } from "../features/session/api.ts";
@@ -59,7 +60,9 @@ function SignedIn() {
         </p>
       )}
       <main className="page app stack" id="main" tabIndex={-1}>
-        <Outlet />
+        <InApp value={true}>
+          <Outlet />
+        </InApp>
       </main>
     </>
   );

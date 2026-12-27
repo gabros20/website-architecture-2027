@@ -4,7 +4,9 @@ import { pages } from "./scripts/pages.ts";
 
 // Every index.html is a page. A new folder with one is a new address, nothing to register.
 const files = [...new Bun.Glob("**/*.html").scanSync(import.meta.dirname)].filter(
-  (f) => /(^|\/)(index|404)\.html$/.test(f) && !/^(node_modules|dist|public|src)\//.test(f),
+  (f) =>
+    /(^|\/)(index|404)\.html$/.test(f) &&
+    !/^(\..*|node_modules|dist|public|src|coverage|playwright-report|test-results)\//.test(f),
 );
 
 export default defineConfig({
