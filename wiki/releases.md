@@ -1,11 +1,43 @@
 ---
 title: Releases
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # Releases
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
+
+## 2026-12-27, agents you can call, with a computer of their own and steps that never change
+
+`8-agent-service` **1.7.0**, `7-ai-agents` **1.6.0** and `6-ai-chat` **1.4.2**
+
+**Call an agent** (8). With `CALL_MODEL` the page of `bun run watch` gets a button "Call". A voice model talks at once and hands every request to the agent as an ordinary task. Hanging up stops no work, a yes is given on the screen only, and a call goes on when its server dies in the middle. The sound goes straight from the browser to the provider, so our server needs no media server. Voice messages in Telegram work too, with a service or with a server of your own. [Who offers what, and why the voice is only a front](../docs/research/ai/25-voice.md).
+
+**A flow: code decides what comes next** (8). For work whose steps you know, `flow.ts` takes the place of `agent.md`. It has four steps: ask an agent, ask a person, do something once, wait. Each is a row in the table that the engine has anyway, so there is no workflow engine, no new table and no new address. We looked at seven engines and at XState first. [Why it became this](../docs/research/ai/24-workflows.md).
+
+**A computer with a screen** (8). With `SANDBOX_KIND=desk` an agent gets a Linux desktop in its sandbox. It reads what programs tell screen readers and does up to twenty steps in one call, so any model can use it, also one without eyes. A person can watch and take over. [How fast it is, and what the first complete run found](../docs/research/ai/23-computer.md).
+
+**Comments on GitHub** (8). `@agents what is missing here?` in an issue is a task, and the answer comes back as a comment. Only in private repositories, and only from people on your list.
+
+**Sandboxes on E2B** (7, 8), in its cloud or on a server of your own, next to our runner and Vercel. [Which one for whom](../templates/8-agent-service/deploy/SANDBOX.md#which-one).
+
+**Repaired**
+
+- `SANDBOX_RUNTIME` and `SANDBOX_HOSTS` from `deploy/.env` never reached the runner (7, 8). Whoever had set them ran with the defaults.
+- `look_at` can look at a JPEG too (7, 8).
+- The service starts from 1,120 KB instead of 1,392. A library had brought its messages in fifty languages along (8).
+
+In 6 only the code for speech moved, so that 8 can use the same files.
+
+**Not proven:** no real voice model, no real GitHub, no E2B and no Kata has seen this yet, only stand-ins. The same goes for a real model at the computer or in a flow. The computer hasn't run in gVisor.
+
+**What you have to do:** 8 has two migrations, which only add. If you use the runner for sandboxes, build it anew.
+
+| Template | Lines you own | JavaScript of the heaviest page |
+| --- | --- | --- |
+| `6-ai-chat` | 9,241 | 113.6 KB |
+| `7-ai-agents` | 19,530 | 121.0 KB |
+| `8-agent-service` | 13,447 | |
 
 ## 2026-12-26, agents see the pages they build
 

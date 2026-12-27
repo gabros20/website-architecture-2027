@@ -17,7 +17,7 @@ Without a key the answers come from a script, and everything around them is real
 
 ## What it is made of
 
-There is no agent framework in here. The part that decides, remembers and pays is our own, about 10,000 lines of TypeScript that you can read, and everything it knows is in Postgres.
+There is no agent framework in here. The part that decides, remembers and pays is our own, about 13,000 lines of TypeScript that you can read, and everything it knows is in Postgres.
 
 | Part | With what |
 | --- | --- |

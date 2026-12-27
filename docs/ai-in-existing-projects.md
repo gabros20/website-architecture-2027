@@ -84,7 +84,7 @@ Our first plan was larger: addresses for the chat of `6-ai-chat`, visitors as ro
 
 | Question | What came out |
 | --- | --- |
-| **Is the chat template not the right thing behind a site?** | It carries accounts, files, voice and React for a visitor who has one question. The service has 6,900 lines instead of 8,300, and half the memory of the assistant |
+| **Is the chat template not the right thing behind a site?** | It carries accounts, files and React for a visitor who has one question. The service has more lines by now, 13,400 instead of 9,200, but most of them sleep until a setting wakes them, and it takes half the memory of the assistant |
 | **Two copies of the door will drift** | A check compares the recipe with the file in the service, letter by letter |
 | **The model reads the site again for every question** | Yes, one list and one or two pages, a few thousand tokens. An index would be cheaper for each question and would be out of date. For a site with thousands of pages the list no longer fits: give `guide` a search tool then |
 | **An iframe, or a widget from another address** | Its own scrolling and focus, a cookie that Safari blocks, and a hole in the security policy. Right for a widget on *other people's* sites, which is another product |
