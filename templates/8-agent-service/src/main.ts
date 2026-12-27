@@ -1,5 +1,7 @@
 import { handle } from "./app.ts";
 import { openTelegram } from "./features/channels/telegram.server.ts";
+import { freeCalls } from "./features/calls/call.server.ts";
+import { exchange } from "./features/calls/listen.server.ts";
 import { openGithub } from "./features/channels/github.server.ts";
 import { readAgents } from "./features/agents/read.server.ts";
 import { setFirstKey } from "./features/callers/store.server.ts";
@@ -8,7 +10,10 @@ import { forgetTasks, freeAll } from "./features/tasks/store.server.ts";
 import { chatFile, closeDoor, forgetVisitors, openFor } from "./features/visitors/visitors.server.ts";
 import { getDb } from "./server/db.server.ts";
 import { env } from "./server/env.server.ts";
+import { hasPrice, line } from "./server/line.server.ts";
+import { listener } from "./server/listen.server.ts";
 import { models } from "./server/models.server.ts";
+import { speaker } from "./server/speak.server.ts";
 
 const settings = env();
 const { AGENTS, API_KEY, DATABASE_URL, DOLLARS_A_DAY, KEEP_DAYS, PORT } = settings;
@@ -36,10 +41,15 @@ await setFirstKey(db, API_KEY, DOLLARS_A_DAY).catch((error: unknown) => {
   console.error("The database isn't ready for this version. Run `bun run db:migrate` first");
   process.exit(1);
 });
-if (DATABASE_URL.startsWith("pglite:")) await freeAll(db);
+if (DATABASE_URL.startsWith("pglite:")) await Promise.all([freeAll(db), freeCalls(db)]);
 
 const team = worker(getDb, agents);
-const parts = { db: getDb, agents, poke: () => team.poke() };
+const phone = line();
+if (settings.CALL_MODEL && !settings.CALL_URL && !hasPrice(settings.CALL_MODEL))
+  throw new Error(`CALL_MODEL: nobody knows what "${settings.CALL_MODEL}" costs. Its price goes into line.server.ts`);
+const parts = { db: getDb, agents, line: phone, poke: () => (team.poke(), calls?.poke()) };
+// Only a server that stays can listen to a call. A function that only answers leaves that to the others.
+const calls = phone && settings.AT_ONCE > 0 ? exchange(phone, { ...parts, poke: () => team.poke() }) : undefined;
 const site = SITE_URL && { url: SITE_URL, agent: SITE_AGENT, dollars: SITE_DOLLARS, secret: API_KEY };
 /** Where the visitors of a site come in, see src/front.ts. */
 const DOOR = "/api/ai/";
@@ -52,7 +62,8 @@ async function openChannels() {
   const open: { path?: string; answer?: (request: Request) => Promise<Response>; stop: () => Promise<void> }[] = [];
   if (TELEGRAM_BOT_TOKEN) {
     const { TELEGRAM_ALLOW: allow, TELEGRAM_AGENT: agent, TELEGRAM_DOLLARS: dollars, TELEGRAM_API: api } = settings;
-    const more = { address: settings.PUBLIC_URL, secret: API_KEY };
+    const voice = { listener: listener(), speaker: speaker() };
+    const more = { address: settings.PUBLIC_URL, secret: API_KEY, ...voice };
     open.push(await openTelegram({ token: TELEGRAM_BOT_TOKEN, api, allow, agent, dollars, works, ...more }, parts));
     say("Telegram", allow, agent);
   }
@@ -101,7 +112,10 @@ if (SITE_URL) console.log(`Visitors of ${SITE_URL} may ask ${SITE_AGENT} at ${DO
 async function leave() {
   const answered = server.stop();
   console.log(`Stopping. Giving back ${team.busy()} tasks`);
-  await Promise.race([Promise.all([team, ...channels].map((one) => one.stop())), Bun.sleep(6_000)]);
+  await Promise.race([
+    Promise.all([team, ...(calls ? [calls] : []), ...channels].map((one) => one.stop())),
+    Bun.sleep(6_000),
+  ]);
   // Requests that came in before get their answer. Whoever only listens would stay for hours, and goes to another server.
   await Promise.race([answered, Bun.sleep(1_000)]);
   process.exit(0);

@@ -22,6 +22,8 @@ export interface Fits {
 const CHAT: Fits = { letters: 3_500, parts: 4 };
 /** So many conversations are looked at in one round. */
 const MANY = 200;
+/** Letters that somebody would still listen to: about two minutes. */
+const LOUD = 1_500;
 /** After so many hours a post is given up. Until then it is tried less and less often. */
 const HOURS = 24;
 /** Seconds between two tries, at most. */
@@ -83,7 +85,7 @@ async function collectFrom(tx: Db, id: string, fits: Fits): Promise<string | und
     .where(and(eq(channelTasks.task, id), channelTasks.listening))
     .for("update", { skipLocked: true });
   if (!task) return undefined;
-  const { owner, place } = task;
+  const { owner, place, spoken } = task;
   const fresh = await tx
     .select()
     .from(runs)
@@ -109,7 +111,9 @@ async function collectFrom(tx: Db, id: string, fits: Fits): Promise<string | und
       const parts = split(text, fits.letters);
       const kind = parts.length > fits.parts ? "file" : "text";
       const texts = kind === "file" ? [text] : parts;
-      await put(texts.map((one, part) => ({ owner, place, run: run.id, task: id, part, kind, text: one })));
+      const post = { owner, place, run: run.id, task: id };
+      await put(texts.map((one, part) => ({ ...post, part, kind, text: one })));
+      if (spoken && text.length <= LOUD) await put([{ ...post, part: texts.length, kind: "voice", text }]);
     }
     await tx
       .update(channelTasks)

@@ -458,7 +458,7 @@ the total. Ask when one of them is missing.</code></pre>
     <div class="stack" style="margin-top: var(--space-12)"><h3>Miből áll?</h3><ul class="points"><li><h3>Saját ciklus</h3><p>Megkérdezi a modellt, lefuttatja az eszközeit, és megy tovább. TypeScript, el tudod olvasni, és át is írhatod. Nincs alatta se agent-framework, se üzenetsor, se workflow-motor.</p></li>
 <li><h3>Postgres</h3><p>Itt van minden lépés, minden feladat és minden elköltött cent. Ezen osztoznak a szerverek, és innen tudja az egyik folytatni, amit a másik elkezdett.</p></li>
 <li><h3>AI SDK 7</h3><p>Ez beszél az Anthropickal, az OpenAI-jal, az OpenRouterrel vagy a saját szervereden futó modellel, mindig egyetlen hívás erejéig. Hogy utána mi jön, abba nincs beleszólása.</p></li>
-<li><h3>Sandbox</h3><p>Amit egy agent kódol, az a szervereden Dockerben, gVisor alatt fut, vagy a Vercel Sandboxban. Böngészőt is tehetsz bele, így az agent látja az oldalt, amit épített. Ha az agentjeid nem írnak kódot, ez kimaradhat.</p></li></ul></div>
+<li><h3>Sandbox</h3><p>Amit egy agent kódol, az a szervereden Dockerben, gVisor alatt fut, vagy a Vercel Sandboxban, esetleg az E2B-nél. Böngészőt is tehetsz bele, így az agent látja az oldalt, amit épített. Ha az agentjeid nem írnak kódot, ez kimaradhat.</p></li></ul></div>
   </section>
 
   <section class="page part" id="factory">
@@ -491,7 +491,10 @@ bun run together ~/work/shop tasks.txt \
     <ul class="points"><li><h3>A saját gépeden</h3><p>Hozza a saját adatbázisát, és egy szkript válaszol, úgyhogy a kipróbálásához nem kell se Docker, se fiók, se kulcs.</p></li>
 <li><h3>Több szerver</h3><p>Indítsd el még egyszer ugyanazt az image-et. A példányok a Postgresben találják meg a munkát, külön sort nem kell üzemeltetned.</p></li>
 <li><h3>Több agent</h3><p>Egy agent másokat is megkérhet. Ha viszont előre tudod a lépéseket, írj rá inkább egy rövid programot. Négyet készen kapsz, az egyik egy mondatból csinál olyan branchet, amelyen a saját tesztjeid már átmentek.</p></li>
-<li><h3>Telegramon és Slacken</h3><p>Beírod a beállításokhoz a botod tokenjét, és már a telefonodról vagy a munkahelyi chatből is írhatsz az agentjeidnek. Ha valamelyiknek a te igened kell, két gombot kapsz.</p></li>
+<li><h3>Mindig ugyanazok a lépések</h3><p>Van, hogy pontosan tudod, minek kell történnie, és csak egy-két lépéshez kell agent. Ilyenkor kódban írod le a sorrendet, és az agenteket csak közben kérdezed meg. Ha félúton leáll a szerver, ami kész, az kész marad.</p></li>
+<li><h3>Telegramon, Slacken és GitHubon</h3><p>Beírod a beállításokhoz a botod tokenjét, és már a telefonodról, a munkahelyi chatből vagy egy issue alól is írhatsz az agentjeidnek. Ha valamelyiknek a te igened kell, ott kérdez meg. Telegramon hangüzenetet is küldhetsz.</p></li>
+<li><h3>Élőszóban</h3><p>A böngészőből felhívod az agentet, és beszélsz vele. Amíg vonalban vagytok, dolgozik, és szól, ha jutott valamire. Ha leteszed, akkor sem hagyja abba.</p></li>
+<li><h3>Saját számítógéppel</h3><p>Vannak programok, amelyeket csak ablakokból és gombokkal lehet kezelni. Ezekhez az agent saját Linux-asztalt kaphat, elzárva, a szervered mellett. Látod a képernyőjét, és bármikor átveheted tőle az egeret.</p></li>
 <li><h3>A weboldaladon</h3><p>Egy beállításban megadod az oldalad címét, és kiteszel egy gombot. A látogató kérdez, az agent pedig az oldalaidból válaszol. Ha az alkalmazásodba be kell jelentkezni, ugyanezt az ajtót használod, és te mondod meg, ki kérdez.</p></li></ul>
   </section>
 
@@ -506,8 +509,10 @@ bun run together ~/work/shop tasks.txt \
 <li><p>A modell kódja zárt dobozban fut, amelyben nincs semmilyen titok.</p><p class="small muted">Teszt: <span lang="en">the network is closed unless the model asks for it, and then the two of three rule holds</span></p></li>
 <li><p>Aki Telegramon ír, akkor is megkapja a választ, ha közben leáll a szerver.</p><p class="small muted">Teszt: <span lang="en">people in a chat get their answers, whenever the server dies</span></p></li>
 <li><p>A Slacken érkező üzenettel ugyanez a helyzet.</p><p class="small muted">Teszt: <span lang="en">what Slack brought gets its answer, also when the server dies right after saying that it has it</span></p></li>
+<li><p>A hívás akkor sem szakad meg, ha közben leáll a szerver.</p><p class="small muted">Teszt: <span lang="en">a call goes on when its server dies in the middle, and its task does too</span></p></li>
+<li><p>Hanggal senki sem mondhat igent, még a tiéddel sem. Ahhoz kattintani kell.</p><p class="small muted">Teszt: <span lang="en">a yes is asked for on the screen, and never taken in the call</span></p></li>
 <li><p>Ha összeomlás után újraindítasz egy agentcsapatot, semmit sem csinál meg még egyszer.</p><p class="small muted">Teszt: <span lang="en">a swarm is killed, its server too, and started again it has done everything once</span></p></li></ul>
-    <p class="notice" style="margin-top: var(--space-12)">Azt még nem tudjuk, milyen gyakran talál hibát a másik agent a nehéz feladatokban, mert csak négyet próbáltunk ki. Azt sem mutattuk meg, hogyan viselkedik maga a Telegram és a Slack a tesztjeinkben futó utánzat helyett, mi történik száznál több feladattal egy folyamatban, és hogyan fut a Vercelen, ahol a daemonok még bétában vannak.</p>
+    <p class="notice" style="margin-top: var(--space-12)">Azt még nem tudjuk, milyen gyakran talál hibát a másik agent a nehéz feladatokban, mert csak négyet próbáltunk ki. Azt sem mutattuk meg, hogyan viselkedik egy igazi hangmodell, a Telegram, a Slack és a GitHub a tesztjeinkben futó utánzatok helyett, mi történik száznál több feladattal egy folyamatban, és hogyan fut a Vercelen, ahol a daemonok még bétában vannak.</p>
   </section>
 
   <section class="page part" id="fits">

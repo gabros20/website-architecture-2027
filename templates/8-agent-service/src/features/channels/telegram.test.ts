@@ -10,6 +10,8 @@ import { usage } from "../usage/tables.server.ts";
 import { collect } from "./outbox.server.ts";
 import { channelPosts, channelTasks } from "./tables.server.ts";
 import { openTelegram, receive } from "./telegram.server.ts";
+import type { Listener } from "../../server/listen.server.ts";
+import type { Speaker } from "../../server/speak.server.ts";
 
 import { fakeTelegram, message, press } from "./telegram.fake.ts";
 
@@ -522,3 +524,65 @@ test("while the database is away, a message waits at Telegram, however long that
   quiet.mockRestore();
   expect(texts()).toEqual([expect.stringContaining("Hello") as string]);
 }, 20_000);
+
+const says = (text: string, heard: unknown[] = []): Listener => ({
+  id: "ear",
+  price: 0.36,
+  hear: async (sound, languages) => (heard.push([await sound.text(), sound.type, languages]), { text, seconds: 10 }),
+});
+const voice = (more: object = {}) => message(undefined, ADA, { voice: { file_id: "f1", duration: 10, ...more } });
+
+test("what somebody says is written down, shown to them, and answered as text and as sound", async () => {
+  const [heard, spoken]: [unknown[], string[]] = [[], []];
+  const speaker: Speaker = {
+    id: "mouth",
+    price: 40,
+    say: (text) => (spoken.push(text), Promise.resolve(new TextEncoder().encode("sound").buffer)),
+  };
+  const bot = await open("plain", {
+    listener: says("What about **ink**?", heard),
+    speaker,
+    address: undefined,
+    works: true,
+  });
+  const said = voice();
+  Object.assign(said.message.from, { language_code: "de-AT" });
+  bots.news = [said, said];
+  await rounds(bot, 2);
+  for (let i = 0; i < 100 && !bots.sent.some(({ method }) => method === "sendVoice"); i++) await Bun.sleep(50);
+  await bot.stop();
+  expect(heard).toEqual([["the sound of a voice", "audio/ogg", ["de"]]]);
+  expect(texts()[0]).toBe("I heard: “What about **ink**?”");
+  expect(texts()[1]).toContain("You wrote: What about");
+  const { body } = bots.sent.find(({ method }) => method === "sendVoice")!;
+  expect(await (body.voice as File).text()).toBe("sound");
+  expect(spoken).toHaveLength(1);
+  expect(spoken[0]).not.toContain("*");
+  const books = await db.select().from(usage).where(eq(usage.task, "voice"));
+  expect(books.map(({ model, labels }) => `${model}, ${labels?.caller}`).toSorted()).toEqual([
+    "ear, telegram",
+    "mouth, telegram",
+  ]);
+});
+
+const ears = (text: string) => ({
+  service: says(text),
+  speaks: false,
+  fetch: () => Promise.resolve(new Blob(["x"])),
+});
+
+test("a voice message that is too long, empty or too expensive gets an answer, and no task", async () => {
+  const sent = async (given: unknown, text = "Hello") =>
+    (await receive(db, desk(), given, ears(text))).map((one) => String(one.text)).join("|");
+  expect(await sent(voice({ duration: 301 }))).toMatch(/^[^|]*5 minutes[^|]*$/);
+  expect(await sent(voice(), " ")).toMatch(/^[^|]*heard nothing[^|]*$/);
+  await db.update(callers).set({ dollars: 0 });
+  expect(await sent(voice())).toMatch(/^[^|]*money[^|]*$/);
+  // Nobody listens to somebody who isn't on the list.
+  expect(
+    await receive(db, desk(), message(undefined, 99, { voice: { file_id: "f", duration: 1 } }), ears("Hi")),
+  ).toEqual([]);
+  expect(await last()).toEqual([]);
+  // Without a service it says what it can.
+  expect(await receive(db, desk(), voice())).toMatchObject([{ text: "I can only read text." }]);
+});

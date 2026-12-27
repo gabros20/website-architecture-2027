@@ -1,4 +1,5 @@
 import type { Status } from "../chat/part.ts";
+import type { Task } from "../usage/tables.server.ts";
 import type { OperationStatus } from "./tables.server.ts";
 
 interface Step {
@@ -13,7 +14,7 @@ export interface ModelStep extends Step {
   kind: "model";
   model: string;
   /** Empty for a step of the answer itself. */
-  task: "notes" | "review" | "picture" | "search" | null;
+  task: Task | null;
   /** Milliseconds until its first word. */
   first: number | null;
   tokens: { fresh: number; cached: number; written: number; output: number };

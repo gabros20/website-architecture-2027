@@ -43,6 +43,13 @@
       "when": 1798328395096,
       "tag": "0005_places",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798331925888,
+      "tag": "0006_voice",
+      "breakpoints": true
     }
   ]
 }

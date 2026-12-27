@@ -8,6 +8,9 @@ const problems = {
   wrong: [400, "Something in the request is wrong"],
   other: [409, "This id already stands for something else"],
   busy: [409, "It is changing right now. Try again"],
+  noMoney: [429, "The money for today is used up"],
+  noCalls: [404, "Nobody can call here: the service has no CALL_MODEL"],
+  noLine: [502, "The line is dead. Try again in a moment"],
   decided: [409, "This question has its answer already, or nobody asks it any more"],
 } as const;
 

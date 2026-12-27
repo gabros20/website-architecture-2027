@@ -7,6 +7,12 @@ export const limitsOf = (_owner?: string): Limit[] => [
   { key: "day:everybody", most: env().DOLLARS_A_DAY * DOLLAR, hours: 24, shared: true },
 ];
 
+/** The day of one caller, and of everybody. */
+export const limitsOfCaller = ({ name, dollars }: { name: string; dollars: number }): Limit[] => [
+  { key: `day:${name}`, most: dollars * DOLLAR, hours: 24, shared: true },
+  ...limitsOf(),
+];
+
 interface Money {
   id: string;
   owner: string;
@@ -26,8 +32,7 @@ export const limitsOfTask = ({ id, owner, most, above, group, caller }: Money): 
   { key: `task:${id}`, most },
   ...above.map((task) => ({ key: `task:${task.id}`, most: task.isFlow ? task.most : Math.round(task.most * HELPERS) })),
   ...(group ? [{ key: groupKey(owner, group.name), most: group.most }] : []),
-  { key: `day:${caller.name}`, most: caller.dollars * DOLLAR, hours: 24, shared: true },
-  ...limitsOf(),
+  ...limitsOfCaller(caller),
 ];
 
 export const groupKey = (owner: string, group: string) => `group:${owner}:${group}`;

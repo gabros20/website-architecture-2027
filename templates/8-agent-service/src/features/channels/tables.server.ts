@@ -34,6 +34,8 @@ export const channelTasks = pgTable(
     listening: boolean().default(true).notNull(),
     /** The next message starts another task. */
     over: boolean().default(false).notNull(),
+    /** The last words came as sound, so the answer goes back as sound too. */
+    spoken: boolean().default(false).notNull(),
     /** Answers up to this one are among the posts. It is the `seq` of a run. */
     seen: integer().default(-1).notNull(),
     /** When somebody looked last. With very many, whoever waits longest is next. */
@@ -70,7 +72,7 @@ export const channelPosts = pgTable(
     /** The call that needs a yes. Empty for an answer. */
     call: text().default("").notNull(),
     part: integer().default(0).notNull(),
-    kind: text().$type<"text" | "file" | "ask">().notNull(),
+    kind: text().$type<"text" | "file" | "ask" | "voice">().notNull(),
     text: text().notNull(),
     state: text().$type<"todo" | "done" | "failed">().default("todo").notNull(),
     tries: integer().default(0).notNull(),

@@ -14,6 +14,11 @@
     <header class="page bar">
       <h1 class="brand">Agents at work</h1>
       <p class="small muted" id="sum" role="status"></p>
+      <div class="cluster" id="line" hidden>
+        <p class="small" id="with" role="status"></p>
+        <button class="button" id="mute" aria-pressed="false">Mute</button>
+        <button class="button danger" id="hang-up">Hang up</button>
+      </div>
     </header>
     <p class="page notice danger" id="trouble" role="alert" hidden></p>
 
@@ -36,7 +41,10 @@
               <label for="text">Task</label>
               <textarea class="input" id="text" name="text" rows="3" maxlength="100000" required></textarea>
             </div>
-            <button class="button main">Start</button>
+            <div class="cluster">
+              <button class="button main">Start</button>
+              <button class="button" type="button" id="dial" hidden>Call it instead</button>
+            </div>
           </form>
         </details>
 
@@ -83,6 +91,7 @@
           <label class="sr" for="words">More words for this task</label>
           <input class="input" id="words" name="words" placeholder="Add something" autocomplete="off" required />
           <button class="button">Send</button>
+          <button class="button" type="button" id="call" hidden>Call</button>
           <button class="button" type="button" id="stop">Stop the task</button>
         </form>
       </article>

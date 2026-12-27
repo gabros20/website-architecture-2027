@@ -28,3 +28,4 @@ Reports 1 to 8 were written on 23 and 24 December 2026 before the first line of 
 | [22-browser-computer-sandboxes](22-browser-computer-sandboxes.md) | A browser in the sandbox, more than twenty other sandboxes, and whether an agent should drive a computer |
 | [23-computer](23-computer.md) | A computer with a screen for an agent: what makes others fast, what we built, and what the first complete run found |
 | [24-workflows](24-workflows.md) | Fixed steps with agents in between: seven engines, state machines, and why a flow is only an agent that decides with code |
+| [25-voice](25-voice.md) | Voice messages and calls: who offers what, why the voice is only a front, and how a call survives its server |

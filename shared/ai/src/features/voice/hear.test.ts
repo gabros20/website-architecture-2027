@@ -118,9 +118,9 @@ test("each service gets the fields it knows, and a file it can recognise", async
   const url = server.url.origin;
   const others: string[] = locales.filter((l) => l !== "en");
   const sound = new Blob([new Uint8Array(100)], { type: "audio/mp4" });
-  expect(await elevenLabs("k", url).hear(sound, "en")).toEqual({ text: "Hello.", seconds: 2.5 });
-  expect(await openAi("k", url).hear(sound, "en")).toEqual({ text: "Hello.", seconds: 3 });
-  expect(await own(url, "whisper").hear(sound, "en")).toEqual({ text: "Hello." });
+  expect(await elevenLabs("k", url).hear(sound, ["en", ...others])).toEqual({ text: "Hello.", seconds: 2.5 });
+  expect(await openAi("k", url).hear(sound, ["en", ...others])).toEqual({ text: "Hello.", seconds: 3 });
+  expect(await own(url, "whisper").hear(sound, ["en", ...others])).toEqual({ text: "Hello." });
   expect(got).toEqual([
     {
       path: "/speech-to-text",

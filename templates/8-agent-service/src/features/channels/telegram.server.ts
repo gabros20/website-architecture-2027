@@ -1,10 +1,14 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
+import type { Listener } from "../../server/listen.server.ts";
+import type { Speaker } from "../../server/speak.server.ts";
+import { LONGEST, MOST } from "../voice/limits.ts";
 import { openRound, type Parts, type Post } from "./channel.server.ts";
 import { toHtml } from "./format.ts";
-import { decide, hear, isTooLong, ownerOf, shortened, type Desk } from "./inbox.server.ts";
+import { decide, hear, isTooLong, ownerOf, shortened, wasHeard, type Desk } from "./inbox.server.ts";
 import type { Sent } from "./outbox.server.ts";
+import { aloud, understand } from "./voice.server.ts";
 
 export const TELEGRAM = "telegram";
 const personOf = (owner: string) => Number(owner.slice(ownerOf(TELEGRAM, "").length));
@@ -12,7 +16,7 @@ const personOf = (owner: string) => Number(owner.slice(ownerOf(TELEGRAM, "").len
 /** What Telegram is told to do. */
 export type Order = { method: string } & Record<string, unknown>;
 
-const Person = z.object({ id: z.number() });
+const Person = z.object({ id: z.number(), language_code: z.optional(z.string()) });
 /** The fields that we use of what Telegram sends. */
 const Update = z.object({
   update_id: z.number(),
@@ -21,6 +25,7 @@ const Update = z.object({
       chat: z.object({ id: z.number(), type: z.string() }),
       from: z.optional(Person),
       text: z.optional(z.string()),
+      voice: z.optional(z.object({ file_id: z.string(), duration: z.number(), file_size: z.optional(z.number()) })),
       // Both say that somebody else wrote it.
       forward_origin: z.optional(z.unknown()),
       via_bot: z.optional(z.unknown()),
@@ -36,8 +41,15 @@ const Update = z.object({
   ),
 });
 
+/** What it takes to understand a voice message, and whether it can answer with one. */
+interface Ears {
+  service: Listener;
+  fetch: (file: string) => Promise<Blob | undefined>;
+  speaks: boolean;
+}
+
 /** One message, or one press on a button. */
-export async function receive(db: Db, desk: Desk, given: unknown): Promise<Order[]> {
+export async function receive(db: Db, desk: Desk, given: unknown, ears?: Ears): Promise<Order[]> {
   const { success, data } = Update.safeParse(given);
   if (!success) return [];
   const { message, callback_query: press } = data;
@@ -54,21 +66,32 @@ export async function receive(db: Db, desk: Desk, given: unknown): Promise<Order
   }
   // Only what one person says to the bot alone. In a group everybody would read the answers.
   if (!message?.from || message.chat.type !== "private") return [];
-  const { text = "", chat, from } = message;
+  const { text: written = "", voice, chat, from } = message;
   const tell = (words: string): Order[] => [{ method: "sendMessage", chat_id: chat.id, text: words }];
   if (!desk.allow.has(String(from.id)))
-    return /^\/start\b/.test(text)
+    return /^\/start\b/.test(written)
       ? tell(`This bot doesn't know you. Your number is ${from.id}. Whoever runs it can add it to TELEGRAM_ALLOW.`)
       : [];
   const isForeign = message.forward_origin !== undefined || message.via_bot !== undefined;
-  const { say, works } = await hear(db, desk, {
-    id: String(data.update_id),
-    person: String(from.id),
-    text,
-    isForeign,
-  });
-  if (say) return tell(say);
-  return works ? [{ method: "sendChatAction", chat_id: chat.id, action: "typing" }] : [];
+  const [id, person] = [String(data.update_id), String(from.id)];
+  let said = { text: written, shown: "" };
+  if (voice && ears) {
+    // Telegram brings a message again until it knows that it arrived. Listening costs money each time.
+    if (await wasHeard(db, desk, person, id)) return [];
+    if (voice.duration > LONGEST || (voice.file_size ?? 0) > MOST)
+      return tell(`That is too long for me. ${LONGEST / 60} minutes are the most.`);
+    const sound = await ears.fetch(voice.file_id);
+    if (!sound) return tell("I couldn't get your message. Send it again.");
+    const languages = /^[a-z]{2}(?![a-z])/.exec(from.language_code ?? "") ?? [];
+    const got = await understand(db, desk, ears.service, { person, sound, languages: [...languages] });
+    if ("say" in got) return tell(got.say);
+    said = got;
+  }
+  const isSpoken = !!said.shown && !!ears?.speaks;
+  const { say, works } = await hear(db, desk, { id, person, text: said.text, isForeign, isSpoken });
+  const shown = said.shown && (say || works) ? tell(said.shown) : [];
+  if (say) return [...shown, ...tell(say)];
+  return [...shown, ...(works ? [{ method: "sendChatAction", chat_id: chat.id, action: "typing" }] : [])];
 }
 
 interface Settings {
@@ -86,6 +109,10 @@ interface Settings {
   secret: string;
   /** Whether this process works, or only answers. */
   works: boolean;
+  /** Writes down voice messages. Without it the bot only reads text. */
+  listener?: Listener | undefined;
+  /** Answers them with sound, next to the text. */
+  speaker?: Speaker | undefined;
 }
 
 interface Answer {
@@ -104,7 +131,7 @@ const complain = (what: string, { error_code: code, description }: Answer) =>
 
 /** The bot. `answer` takes what Telegram sends to PATH, and `stop` lets what is going out finish. */
 export async function openTelegram(settings: Settings, { db: getDb, agents, poke }: Parts) {
-  const { token, api, address, secret, works, dollars } = settings;
+  const { token, api, address, secret, works, dollars, listener, speaker } = settings;
   const agent = agents.get(settings.agent);
   if (!agent) throw new Error(`TELEGRAM_AGENT: there is no agent "${settings.agent}"`);
   const leave = new AbortController();
@@ -139,6 +166,20 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
     }
   }
   const order = ({ method, ...body }: Order) => call(method, body);
+  const ears = listener && {
+    service: listener,
+    speaks: !!speaker,
+    /** Its sound. The address has the token in it too. */
+    async fetch(file: string) {
+      const { result } = await call("getFile", { file_id: file });
+      const path = (result as { file_path?: string } | undefined)?.file_path;
+      if (!path) return undefined;
+      const at = `${api}/file/bot${token}/${path}`;
+      const got = await fetch(at, { redirect: "error", signal: AbortSignal.timeout(30_000) }).catch(() => undefined);
+      // Telegram records Opus in an Ogg file.
+      return got?.ok ? new Blob([await got.arrayBuffer()], { type: "audio/ogg" }) : undefined;
+    },
+  };
   async function send(post: Post): Promise<Sent> {
     const answer = await write(post);
     if (answer.ok) return "done";
@@ -159,6 +200,15 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
       form.set("caption", "The answer is long, so here it is as a file.");
       form.set("document", new File([text], "answer.md", { type: "text/markdown" }));
       return call("sendDocument", form, 60);
+    }
+    if (kind === "voice") {
+      const sound = speaker && (await aloud(await getDb(), TELEGRAM, settings.agent, owner, speaker, text));
+      // The same words arrived as text already.
+      if (!sound) return { ok: true };
+      const form = new FormData();
+      form.set("chat_id", String(chat.chat_id));
+      form.set("voice", new File([sound], "answer.mp3", { type: "audio/mpeg" }));
+      return call("sendVoice", form, 60);
     }
     if (kind === "ask") {
       // Only what can be read in full can be agreed to.
@@ -207,7 +257,7 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
 
   const heard = (update: unknown) =>
     round.heard(async () => {
-      for (const one of await receive(await getDb(), desk, update)) await order(one);
+      for (const one of await receive(await getDb(), desk, update, ears)) await order(one);
     });
 
   /** Asks for news and waits for it. The next question says up to where we have everything. */
@@ -235,7 +285,7 @@ export async function openTelegram(settings: Settings, { db: getDb, agents, poke
       return new Response(null, { status: 401 });
     const update: unknown = await request.json().catch(() => undefined);
     try {
-      const [first, ...more] = await receive(await getDb(), desk, update);
+      const [first, ...more] = await receive(await getDb(), desk, update, ears);
       for (const one of more) void order(one);
       // It does what stands in the answer, which saves us a call.
       return first ? Response.json(first) : new Response(null, { status: 200 });

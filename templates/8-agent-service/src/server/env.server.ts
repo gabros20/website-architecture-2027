@@ -84,6 +84,22 @@ const Env = z.object({
   PICTURE_NAME: z.optional(z.string()),
   /** "on": answers come from a script. For trying things out without a key, in production too. */
   SCRIPT: z.optional(z.literal("on")),
+  /** Writes down voice messages: ElevenLabs, OPENAI_KEY from above, or a server of your own that speaks its format. */
+  ELEVENLABS_KEY: z.optional(z.string()),
+  VOICE_URL: z.optional(z.url()),
+  VOICE_NAME: z.optional(z.string()),
+  VOICE_KEY: z.optional(z.string()),
+  /** Answers them with sound: ElevenLabs with this voice, or a server of your own. */
+  ELEVENLABS_VOICE: z.optional(z.string()),
+  SPEECH_URL: z.optional(z.url()),
+  SPEECH_NAME: z.optional(z.string()),
+  SPEECH_VOICE: z.optional(z.string()),
+  SPEECH_KEY: z.optional(z.string()),
+  /** Lets people call an agent: a voice model of OpenAI, or one at an address of your own that speaks its protocol. */
+  CALL_MODEL: z.optional(z.string()),
+  CALL_VOICE: z.prefault(z.string(), "marin"),
+  CALL_URL: z.optional(z.url()),
+  CALL_KEY: z.optional(z.string()),
   /** Lets agents search the web: a key of Brave, or the address of your own SearXNG. */
   SEARCH_KEY: z.optional(z.string()),
   SEARCH_URL: z.optional(z.url()),
@@ -130,6 +146,9 @@ export function env() {
       "No model: give ANTHROPIC_KEY, OPENAI_KEY, OPENROUTER_KEY or MODEL_URL. SCRIPT=on tries it without",
     );
   if (!MODEL_URL !== !MODEL_NAME) throw new Error("MODEL_URL and MODEL_NAME go together");
+  if (more.CALL_MODEL && !more.CALL_URL && !OPENAI_KEY) throw new Error("CALL_MODEL needs OPENAI_KEY or CALL_URL");
+  if (!more.VOICE_URL !== !more.VOICE_NAME) throw new Error("VOICE_URL and VOICE_NAME go together");
+  if (!more.SPEECH_URL !== !more.SPEECH_NAME) throw new Error("SPEECH_URL and SPEECH_NAME go together");
   if (!SLACK_BOT_TOKEN !== !SLACK_SIGNING_SECRET)
     throw new Error("SLACK_BOT_TOKEN and SLACK_SIGNING_SECRET go together");
   if (!GITHUB_APP_ID !== !GITHUB_APP_KEY) throw new Error("GITHUB_APP_ID and GITHUB_APP_KEY go together");

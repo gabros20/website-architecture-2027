@@ -458,7 +458,7 @@ the total. Ask when one of them is missing.</code></pre>
     <div class="stack" style="margin-top: var(--space-12)"><h3>What is it made of?</h3><ul class="points"><li><h3>Our own loop</h3><p>Ask the model, run its tools, go on. It's TypeScript that you can read and change. No agent framework sits underneath, no queue and no workflow engine.</p></li>
 <li><h3>Postgres</h3><p>It keeps every step, every task and every cent. That's also how servers share the work and how one takes over from another.</p></li>
 <li><h3>AI SDK 7</h3><p>It speaks to Anthropic, OpenAI, OpenRouter or a model on your own server, one call at a time. What happens next is not its decision.</p></li>
-<li><h3>A sandbox</h3><p>Code that an agent writes runs in Docker with gVisor on your server, or in Vercel Sandbox. It can have a browser in it, so agents see the pages they build. Leave it out if yours don't write code.</p></li></ul></div>
+<li><h3>A sandbox</h3><p>Code that an agent writes runs in Docker with gVisor on your server, or in Vercel Sandbox or E2B. It can have a browser in it, so agents see the pages they build. Leave it out if yours don't write code.</p></li></ul></div>
   </section>
 
   <section class="page part" id="factory">
@@ -491,7 +491,10 @@ bun run together ~/work/shop tasks.txt \
     <ul class="points"><li><h3>On your machine</h3><p>It brings its own database and answers from a script, so you need no Docker, no account and no key to try it.</p></li>
 <li><h3>More servers</h3><p>Start the same image again. The copies find their work in Postgres, and there's no queue to look after.</p></li>
 <li><h3>More agents</h3><p>One agent can ask others. When you already know the steps, write a short program instead. Four come along, and one of them turns a sentence into a branch that your own tests have passed.</p></li>
-<li><h3>In Telegram and Slack</h3><p>Put the token of your bot into the settings and write to your agents from your phone or from work. When one of them needs a yes, you get two buttons.</p></li>
+<li><h3>Always the same steps</h3><p>Sometimes you know exactly what has to happen, and only a few steps need an agent. Then write them down as code, with agents in between. If the server dies halfway, the finished steps stay finished.</p></li>
+<li><h3>In Telegram, Slack and GitHub</h3><p>Put the token of your bot into the settings and write to your agents from your phone, from work or below an issue. When one of them needs a yes, it asks you there. In Telegram you can also send a voice message.</p></li>
+<li><h3>By voice</h3><p>Call an agent from the browser and talk. It works while you're on the line and tells you when it has something. If you hang up, it carries on.</p></li>
+<li><h3>With its own computer</h3><p>Some programs only have windows and buttons. An agent can get a Linux desktop of its own for them, in a box beside your server. You watch its screen, and take the mouse when you want to.</p></li>
 <li><h3>On your website</h3><p>Name your site in one setting and add a button. Visitors ask, and an agent answers from your pages. An app with its own login uses the same door and says who is signed in.</p></li></ul>
   </section>
 
@@ -506,8 +509,10 @@ bun run together ~/work/shop tasks.txt \
 <li><p>Code from a model runs in a closed box with no secrets in it.</p><p class="small muted">Test: <span lang="en">the network is closed unless the model asks for it, and then the two of three rule holds</span></p></li>
 <li><p>A message from Telegram gets its answer, even if the server dies in between.</p><p class="small muted">Test: <span lang="en">people in a chat get their answers, whenever the server dies</span></p></li>
 <li><p>So does one from Slack.</p><p class="small muted">Test: <span lang="en">what Slack brought gets its answer, also when the server dies right after saying that it has it</span></p></li>
+<li><p>A call goes on when its server dies.</p><p class="small muted">Test: <span lang="en">a call goes on when its server dies in the middle, and its task does too</span></p></li>
+<li><p>Nobody can say yes with a voice, not even with yours. That takes a click.</p><p class="small muted">Test: <span lang="en">a yes is asked for on the screen, and never taken in the call</span></p></li>
 <li><p>Start a team of agents again after a crash, and nothing is done a second time.</p><p class="small muted">Test: <span lang="en">a swarm is killed, its server too, and started again it has done everything once</span></p></li></ul>
-    <p class="notice" style="margin-top: var(--space-12)">What we haven't shown yet is how often the second reader finds something on hard tasks, because we ran only four. Neither have we tried Telegram and Slack themselves instead of the stand-ins from our tests, more than a hundred tasks in one process, and a run on Vercel, whose daemons are still in beta.</p>
+    <p class="notice" style="margin-top: var(--space-12)">What we haven't shown yet is how often the second reader finds something on hard tasks, because we ran only four. Neither have we tried a real voice model, Telegram, Slack and GitHub themselves instead of the stand-ins from our tests, more than a hundred tasks in one process, and a run on Vercel, whose daemons are still in beta.</p>
   </section>
 
   <section class="page part" id="fits">

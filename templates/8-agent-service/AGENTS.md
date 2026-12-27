@@ -20,11 +20,13 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `src/features/tasks/` | What a caller sees: tasks, events, messages, answers. `task.ts` has every type that leaves the server |
 | `src/features/flows/` | `flow.ts` has the four steps that a flow knows, `run.server.ts` runs it. It has no tables: a flow is a task, and a step is a row in `operations` whose id begins with `step:` |
 | `src/features/team/` | `ask_agent`: helpers are tasks with a `parent`. `comeBack` brings their results, whoever finished them |
-| `watch/` | A page with every task. `serve.ts` runs on your own machine and adds the key, `page.ts` is a client like the terminal, `screen.ts` shows the computer of an agent. Its colours come from `DESIGN.md` |
+| `watch/` | A page with every task. `serve.ts` runs on your own machine and adds the key, `page.ts` is a client like the terminal, `screen.ts` shows the computer of an agent, `talk.ts` is a call in a browser. Its colours come from `DESIGN.md` |
 | `teams/` | Programs that use many agents. `team.ts` has the budget, the places and the second try. `factory.ts` goes from a sentence to a branch, `together.ts` from many sentences to one, `research.ts` from a question to an answer with sources |
 | `agents/<name>/skills/<skill>/SKILL.md` | Steps for a kind of task, read when they are needed |
 | `src/features/sandbox/` | A small Linux for each task. `tools.server.ts` has the five tools, `look.server.ts` shows a picture to a model that sees, `store.server.ts` waits for long commands, `project.server.ts` puts a project in and takes changes out |
 | `src/features/computer/` | A computer with a screen, in the same sandbox. `step.ts` has what a hand can do, `computer.server.ts` the tools `computer` and `press`, and the way for a person to look and to take over. What moves the mouse in there is `deploy/sandbox/desk.ts` |
+| `src/features/calls/` | Talking with an agent. `call.server.ts` begins a call, `listen.server.ts` hears what the voice wants and says what is new. `src/server/line.server.ts` has the provider, its prices, and what the voice is told. `line.fake.ts` is a provider for tests, without sound |
+| `src/features/voice/` | Sound to words and back, with its price. The same files as in the chat template |
 | `src/features/callers/` | Keys and rights |
 | `src/features/agents/` | Reads the folders. `tools.server.ts` has the tools any agent may name |
 | `src/features/runs/` | The work: `start.server.ts` takes tasks, `work.server.ts` goes from step to step, `operate.server.ts` runs tools, `policy.ts` decides which ones ask first |
@@ -90,6 +92,7 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 3. Who somebody is comes from the channel's own number for them, never from a name. Without a list of people nobody gets in.
 4. Its token is often part of an address. So no address and no error of `fetch` goes into a log.
 5. What an answer contains must not open anything by itself: no previews, no pictures from an address.
+6. Voice messages: get the sound, hand it to `understand` in `voice.server.ts`, and give its text to `hear` with `isSpoken`. The outbox then adds a post of the kind `voice` for `aloud`.
 
 ## Add a tool
 
@@ -115,4 +118,5 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 11. Write the test first and see it fail. Unit tests run on `openPglite("memory")` and never call a real provider: `scripts/no-env.ts` hides your `.env` from them.
 12. Migrations add first and remove a release later. Never edit one that was released.
 13. **What a visitor sends is an id and a text.** The agent, the money and the person come from `front()`, never from the browser. An agent that visitors reach has only tools with `risk: "read"` that show what everybody may see.
-14. A new address needs a reason that two clients have. All of them have to be readable in one minute.
+14. **A voice gives work and never permission.** What was said becomes a task, a yes stays a button. No test opens a microphone or plays a sound.
+15. A new address needs a reason that two clients have. All of them have to be readable in one minute.

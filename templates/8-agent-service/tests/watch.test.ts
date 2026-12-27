@@ -16,6 +16,7 @@ let answer = Promise.withResolvers<void>();
 let started = 0;
 let useComputer = false;
 let isHeld = false;
+const hungUp: string[] = [];
 /** What arrived at the computer. */
 const done: object[] = [];
 const service = Bun.serve({
@@ -23,7 +24,16 @@ const service = Bun.serve({
   async fetch(request) {
     const { pathname } = new URL(request.url);
     await answer.promise;
-    if (pathname.endsWith("/agents")) return Response.json({ agents: [{ name: "researcher", about: "Looks it up" }] });
+    if (pathname.endsWith("/agents"))
+      return Response.json({ agents: [{ name: "researcher", about: "Looks it up", calls: true }] });
+    if (pathname.endsWith("/call")) {
+      if (request.method === "DELETE") return (hungUp.push(pathname), Response.json({}));
+      const { sdp } = (await request.json()) as { sdp: string };
+      return Response.json(
+        { sdp: await js<string>(`window.voice(${JSON.stringify(sdp)})`), minutes: 30 },
+        { status: 201 },
+      );
+    }
     if (pathname.endsWith("/screen")) {
       if (request.method === "GET") {
         const isNew = new URL(request.url).searchParams.get("after") === "0";
@@ -58,7 +68,13 @@ afterAll(() => {
   return Promise.all([service.stop(true), page.stop(true)]);
 });
 
-const js = <T>(code: string) => view.evaluate<T>(code);
+/** The page answers one question at a time, and the service of this test has questions too. */
+let before: Promise<unknown> = Promise.resolve();
+function js<T>(code: string) {
+  const said = before.then(() => view.evaluate<T>(code));
+  before = said.catch(() => {});
+  return said;
+}
 async function until(code: string) {
   for (let i = 0; i < 100; i++, await Bun.sleep(50)) if (await js<boolean>(code).catch(() => false)) return;
   throw new Error(`Never: ${code}\n${await js<string>("document.body.innerText")}`);
@@ -129,4 +145,37 @@ test("a person takes the computer, clicks, types, and gives it back", async () =
   await js("document.querySelector('#take').click()");
   await until("document.querySelector('#take').textContent === 'Take over'");
   expect(isHeld).toBe(false);
+});
+
+test("a person calls an agent, is heard, mutes and hangs up", async () => {
+  await view.navigate(`http://localhost:${page.port}/#${TASK.id}`);
+  await view.reload();
+  await until("!document.querySelector('#call').hidden");
+  // Never the real microphone: a sound that is made here and can't be heard. The voice is another end in the same page.
+  await js(`(() => {
+    const context = new AudioContext();
+    const quiet = () => context.createMediaStreamDestination().stream;
+    window.mine = quiet();
+    navigator.mediaDevices.getUserMedia = () => Promise.resolve(window.mine);
+    window.voice = async (sdp) => {
+      const other = (window.other = new RTCPeerConnection());
+      other.ondatachannel = ({ channel }) => (window.channel = channel);
+      await other.setRemoteDescription({ type: "offer", sdp });
+      for (const track of quiet().getTracks()) other.addTrack(track);
+      await other.setLocalDescription();
+      while (other.iceGatheringState !== "complete") await new Promise((done) => setTimeout(done, 20));
+      return other.localDescription.sdp;
+    };
+  })()`);
+  await js("document.querySelector('#call').click()");
+  await until("document.querySelector('#with').textContent === 'On the line with researcher'");
+  await until("window.other.connectionState === 'connected'");
+  expect(await js<boolean>("document.querySelector('#call').hidden")).toBe(true);
+  await js("document.querySelector('#mute').click()");
+  expect(await js<boolean>("window.mine.getAudioTracks()[0].enabled")).toBe(false);
+  await js("document.querySelector('#hang-up').click()");
+  await until("document.querySelector('#line').hidden && !document.querySelector('#call').hidden");
+  expect(await js<string>("window.mine.getAudioTracks()[0].readyState")).toBe("ended");
+  for (let i = 0; i < 100 && !hungUp.length; i++) await Bun.sleep(20);
+  expect(hungUp).toEqual([`/v1/tasks/${TASK.id}/call`]);
 });

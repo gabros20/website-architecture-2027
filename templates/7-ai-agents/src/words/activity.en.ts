@@ -23,6 +23,8 @@ export const activity = {
     review: "Review of a change",
     picture: "Picture",
     search: "Web search",
+    voice: "Speech",
+    call: "Call",
   },
   states: {
     working: "At work",

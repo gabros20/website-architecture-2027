@@ -1,6 +1,7 @@
 // The page of `bun run watch`, with the same client file as the terminal. No framework: it has two lists and one log.
 import { connect, isOver, type AgentCard, type Part, type Question, type Task } from "../src/client.ts";
 import { screenOf } from "./screen.ts";
+import { talk, type Talk } from "./talk.ts";
 import { addPart } from "../src/features/chat/part.ts";
 
 const client = connect(location.origin, "", { patience: 5 });
@@ -83,6 +84,9 @@ const known = new Map<string, Task>();
 const PAGE = 100;
 let isAll = false;
 let chosen = "";
+let agents: AgentCard[] = [];
+/** The call that goes on, and the task that it is about. */
+let line: { id: string; talk?: Talk } | undefined;
 /** The first answer is here. Before it, "No task yet" would only be a guess. */
 let isRead = false;
 
@@ -148,6 +152,7 @@ function draw() {
   const facts = [task.agent, dollars(task.dollars), ...(task.group ? [task.group] : [])];
   at("facts").replaceChildren(badge(task.state), ...facts.map((fact) => make("span", "", fact)));
   at("stop").hidden = isOver(task.state);
+  at("call").hidden = !!line || !agents.find(({ name }) => name === task.agent)?.calls;
 }
 
 /** Looks what is new. Questions have their own request: the one that waits longest may be on no page of the list. */
@@ -169,6 +174,8 @@ async function look() {
     const questions = waiting.flatMap((task) => task.questions);
     at("waiting").hidden = !questions.length;
     keep(at("questions"), questions, ({ call }) => call, question);
+    // A call began before its task did.
+    if (line && !chosen && known.has(line.id)) location.hash = line.id;
     document.title = questions.length ? `(${questions.length}) Agents at work` : "Agents at work";
     draw();
   });
@@ -286,9 +293,65 @@ at("older").addEventListener(
 );
 window.addEventListener("hashchange", choose);
 
-let agents: AgentCard[] = [];
-const describe = () =>
-  (at("about").textContent = agents.find(({ name }) => name === (at("agent") as HTMLSelectElement).value)?.about ?? "");
+/** One call at a time. The first words that are a request begin its task. */
+async function dial(id: string, agent: string) {
+  const [mute, status] = [at("mute"), at("with")];
+  const mine: NonNullable<typeof line> = { id };
+  line = mine;
+  mute.setAttribute("aria-pressed", "false");
+  status.textContent = `Calling ${agent}`;
+  at("line").hidden = false;
+  describe();
+  draw();
+  const over = () => {
+    if (line !== mine) return;
+    line = undefined;
+    at("line").hidden = true;
+    describe();
+    draw();
+  };
+  await attempt(async () => {
+    try {
+      const own = await talk(
+        (sdp) => client.call(id, sdp, agent),
+        (state) => (state === "on" ? (status.textContent = `On the line with ${agent}`) : over()),
+      );
+      // Hung up before anybody answered.
+      if (line === mine) mine.talk = own;
+      else own.end();
+    } catch (error) {
+      over();
+      throw error;
+    }
+  });
+}
+at("dial").addEventListener("click", () => {
+  (at("new") as HTMLDetailsElement).open = false;
+  location.hash = "";
+  void dial(crypto.randomUUID(), (at("agent") as HTMLSelectElement).value);
+});
+at("call").addEventListener("click", () => void dial(chosen, known.get(chosen)!.agent));
+at("mute").addEventListener("click", () => {
+  const isMuted = at("mute").getAttribute("aria-pressed") !== "true";
+  at("mute").setAttribute("aria-pressed", String(isMuted));
+  line?.talk?.mute(isMuted);
+});
+at("hang-up").addEventListener("click", () => {
+  const gone = line;
+  if (!gone) return;
+  line = undefined;
+  at("line").hidden = true;
+  gone.talk?.end();
+  describe();
+  draw();
+  void attempt(() => client.hangUp(gone.id));
+});
+
+function describe() {
+  const agent = agents.find(({ name }) => name === (at("agent") as HTMLSelectElement).value);
+  at("about").textContent = agent?.about ?? "";
+  at("dial").hidden = !!line || !agent?.calls;
+}
 at("agent").addEventListener("change", describe);
 // The first look goes first: what waits for a yes is more urgent than the list of agents.
 void wait(look);

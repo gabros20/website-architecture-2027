@@ -176,7 +176,7 @@ Level 1 keeps the text and not the file, so no document is ever opened on the se
 
 **Pictures, scans and links as built:** the browser finds the pages of a PDF that are only a picture, draws them itself and sends them one by one, three at once, at most 100 in a file. A page that has text never goes to a model. Drawing also leaves out what a camera hides in a photo. The server passes the picture on, counts it against the person's limits and keeps nothing. What a picture shows, or who wrote a page and when, is kept in its own column next to the text. The test uses a real black-and-white fax scan and looks at every picture that leaves the browser. The chat model gets the description and not the picture, so a question about a detail nobody described has no answer.
 
-**Speech:** record in the browser, upload, transcribe, then the same loop. ElevenLabs Scribe is first for Hungarian, 5.1 percent wrong words in the vendor's own number for an older version (reported). Live calls need a media server and are left out. Answers are read aloud by the voices of the device, which cost nothing, or by ElevenLabs or an own server in pieces of 600 letters. OpenAI is not in the list: its speech models end on 6 January 2027, and what follows them only works as a live conversation (read).
+**Speech:** record in the browser, upload, transcribe, then the same loop. ElevenLabs Scribe is first for Hungarian, 5.1 percent wrong words in the vendor's own number for an older version (reported). Live calls are in `8-agent-service`: they need no media server when browser and provider talk directly, see [25](research/ai/25-voice.md). Answers are read aloud by the voices of the device, which cost nothing, or by ElevenLabs or an own server in pieces of 600 letters. OpenAI is not in the list: its speech models end on 6 January 2027, and what follows them only works as a live conversation (read).
 
 ## 8. Memory and learning
 
@@ -327,7 +327,7 @@ The public demos answer with the scripted model, so they cost nothing and can't 
 - A marketplace for skills. 341 of 2,857 skills on OpenClaw's were flagged as malicious (reported).
 - Memory and skills that write themselves without anybody looking.
 - Office views, org charts and avatars for agents, and free group chats between bots.
-- A desktop per agent, phone calls, live voice.
+- Phone calls. A desktop per agent and live voice are in `8-agent-service` since 27 December 2026.
 - A policy language, an evaluation framework, a trace service, Redis, a second database.
 
 Each can be added when a project needs it. None is needed to start.

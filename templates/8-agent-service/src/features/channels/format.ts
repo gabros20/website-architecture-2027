@@ -144,6 +144,17 @@ export const toGithub = (text: string) =>
     .map((piece, i) => (i % 2 ? piece : piece.replace(/@(?=\w)/g, `@${GAP}`).replace(/(#|\bGH-)(?=\d)/gi, `$1${GAP}`)))
     .join("");
 
+/** As somebody would read it out: no code, no signs and no addresses. */
+export const toSpeech = (text: string) =>
+  text
+    .replace(/^```[^]*?^```[ \t]*$/gm, "")
+    .replace(LINK, "$1")
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/^\s*(#{1,6}|[-*>]|\|?[-|: ]+\|)\s+/gm, "")
+    .replace(/[*`|]/g, "")
+    .replace(/\n{2,}/g, "\n")
+    .trim();
+
 /** Cuts a long answer between paragraphs. A block of code that is longer than a message goes on as code in the next. */
 export function split(given: string, most: number): string[] {
   // An answer that was cut off can end inside its code.

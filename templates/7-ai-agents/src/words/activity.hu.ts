@@ -23,6 +23,8 @@ export const activity = {
     review: "Egy módosítás átnézése",
     picture: "Kép",
     search: "Webes keresés",
+    voice: "Beszéd",
+    call: "Hívás",
   },
   states: {
     working: "Dolgozik",

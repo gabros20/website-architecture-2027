@@ -4,6 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { connect, stepId, type Event } from "../src/client.ts";
+import { fakeLine } from "../src/features/calls/line.fake.ts";
 
 const PORT = 5409;
 const url = `http://localhost:${PORT}`;
@@ -206,3 +207,36 @@ test("a flow goes on through deaths of its server: agents, a person, a file, and
   rmSync(file);
   expect(await client.tasks({ parent: id })).toHaveLength(3);
 }, 30_000);
+
+async function soon(what: () => unknown) {
+  for (const end = Date.now() + 15_000; !what(); await Bun.sleep(20))
+    if (Date.now() > end) throw new Error(`Never: ${what.toString()}`);
+}
+
+test("a call goes on when its server dies in the middle, and its task does too", async () => {
+  const phone = fakeLine("the-key");
+  const settings = { CALL_MODEL: "voice", CALL_URL: phone.url, CALL_KEY: "the-key" };
+  await change(settings);
+  const id = crypto.randomUUID();
+  expect(await client.call(id, "an offer", "researcher")).toMatchObject({ sdp: "answer to an offer" });
+  const call = phone.opened[0]!.id;
+  await soon(() => phone.isHeard(call));
+  phone.asks(call, "ask_agent", { request: "Slowly count from one to twenty and back again" }, "Count for me");
+  await soon(() => phone.texts().length === 1);
+  await change(settings);
+  await soon(() => phone.listened === 2);
+  await soon(() => phone.texts().length === 2);
+  // It has said that the line was away. When it is silent again, it hears the result.
+  phone.ends(call);
+  await soon(() => phone.texts().some((text) => text.includes("The result:")));
+  expect((await client.task(id)).result).toContain("back again");
+  // A server that is asked to stop leaves the call to the next one too.
+  server!.kill("SIGTERM");
+  await server!.exited;
+  expect(phone.hungUp).toEqual([]);
+  start(settings);
+  await soon(() => phone.listened === 3);
+  await client.hangUp(id);
+  expect(phone.hungUp).toContain(call);
+  await phone.stop();
+}, 60_000);

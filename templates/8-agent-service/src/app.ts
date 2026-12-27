@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import type { Agent } from "./features/agents/read.server.ts";
 import { whoAsks, type Caller } from "./features/callers/store.server.ts";
 import type { Right } from "./features/callers/tables.server.ts";
+import { endCall, takeCall } from "./features/calls/call.server.ts";
 import { handsOn, pictureOf } from "./features/computer/computer.server.ts";
 import { Hands } from "./features/computer/step.ts";
 import { formOf, inputOf } from "./features/flows/flow.ts";
@@ -12,6 +13,7 @@ import { sendEvents } from "./lib/sse.ts";
 import { whatIsWrong } from "./lib/wrong.ts";
 import { z } from "./lib/zod.ts";
 import type { Db } from "./server/db.server.ts";
+import type { Line } from "./server/line.server.ts";
 import { models } from "./server/models.server.ts";
 import { boxOf, hasSandbox } from "./server/sandbox.server.ts";
 
@@ -21,6 +23,8 @@ export interface Parts {
   agents: Map<string, Agent>;
   /** There may be something to work on. */
   poke: () => void;
+  /** Where people can call. */
+  line?: Line | undefined;
 }
 
 interface Asked extends Parts {
@@ -56,6 +60,7 @@ const Begin = z.strictObject({
 });
 const Tell = z.strictObject({ id: z.uuid(), text });
 const Answer = z.strictObject({ call: z.string().check(z.maxLength(200)), yes: z.boolean() });
+const Offer = z.strictObject({ agent: z.optional(z.string()), sdp: z.string().check(z.maxLength(100_000)) });
 const Which = z.strictObject({
   state: z.optional(z.enum(STATES)),
   group: z.optional(name),
@@ -136,9 +141,17 @@ export const routes: [method: string, path: string, right: Right, answer: (asked
   // What its agent does at a computer. Whoever may say yes to it, may also take the mouse.
   ["GET", "/v1/tasks/:id/screen", "read", picture],
   ["POST", "/v1/tasks/:id/screen", "answer", useComputer],
+  // Talking instead of writing. The sound never comes through here, only what a browser needs to reach the voice.
+  ["POST", "/v1/tasks/:id/call", "work", takeCallFor],
+  [
+    "DELETE",
+    "/v1/tasks/:id/call",
+    "work",
+    async ({ open, line, who, id }) => (line && (await endCall(open, line, who.owner, id)), json({})),
+  ],
 ];
 
-function listAgents({ agents }: Asked) {
+function listAgents({ agents, line }: Asked) {
   const list = [...agents.values()].map(({ name: called, about, version, dollars: most, steps, has, flow }) => ({
     name: called,
     about,
@@ -147,6 +160,7 @@ function listAgents({ agents }: Asked) {
     steps,
     tools: Object.entries(has).map(([tool, { about: does, risk = "confirm" }]) => ({ name: tool, about: does, risk })),
     ...(flow?.input && { input: formOf(flow.input) }),
+    ...(line && !flow && { calls: true }),
   }));
   return Promise.resolve(json({ agents: list }));
 }
@@ -177,6 +191,13 @@ async function useComputer({ open, who, id, request }: Asked) {
   await readTask(open, who.owner, id);
   if (!(await handsOn(open, id, hands))) throw new Expected("missing", "This task has used no computer");
   return json({});
+}
+
+async function takeCallFor({ open, line, agents, who, id, request, poke }: Asked) {
+  if (!line) throw new Expected("noCalls");
+  const call = await takeCall(open, line, agents, who, { id, ...(await body(Offer, request)) });
+  poke();
+  return json(call, 201);
 }
 
 async function events({ open, who, id, url, request }: Asked) {

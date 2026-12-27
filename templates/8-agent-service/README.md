@@ -187,7 +187,8 @@ Everything you write belongs to one conversation until you send `/new`. More wor
 - **Only people in `TELEGRAM_ALLOW` get an answer,** and only in a chat of their own, never in a group. They may say yes, so choose them like people who get a key.
 - **No message is lost.** Each one is in the database before Telegram hears that it arrived, and each answer before it is sent. When Telegram is away, answers wait for up to a day. A test kills the server three times while six people wait. An answer that was being sent in the moment of a death can arrive twice, because Telegram has no way to say “this one again”.
 - **Nothing opens by itself.** No link shows a preview, and pictures in an answer are links. Otherwise a stranger's page could have your words sent away in the address of a picture.
-- `TELEGRAM_DOLLARS` is for all of them together, for a day. It reads text only, no pictures and no voice.
+- `TELEGRAM_DOLLARS` is for all of them together, for a day. It reads no pictures.
+- **You can speak instead of writing.** With `ELEVENLABS_KEY`, `OPENAI_KEY` or a server of your own in `VOICE_URL`, a voice message is written down and becomes a task like any other. The bot shows you what it heard, because you are the only one who can tell whether that is right. With a voice in `ELEVENLABS_KEY` or `SPEECH_URL` a short answer also comes back as sound. A yes is always a button.
 
 ## A chat in Slack
 
@@ -239,6 +240,26 @@ The bot is meant when a line begins with its name, in a comment or in a new issu
 - **An answer never stands there twice,** also when the server dies while it writes. No answer calls anybody with an @ or leaves a trace in another issue.
 
 It answers questions about an issue. It doesn't see your code by itself and opens no pull request. The factory does that, from your terminal.
+
+## Call an agent
+
+Put `CALL_MODEL=gpt-realtime-2.1-mini` next to your `OPENAI_KEY`, and `bun run watch` gets a button "Call". You talk, the agent works, and when it has something you hear it.
+
+```
+you ──── sound ────► voice model          a voice, that knows nothing and may do nothing
+                        │ "Find the price of ink"
+                        ▼
+                     this service ──► a task like any other ──► the agent, its tools, its budget
+```
+
+- **The voice is only a front.** It has three tools: give the agent something to do, stop it, hang up. Everything it hands over is a task in Postgres, which you can read afterwards, with the words that you said.
+- **Hanging up stops no work.** Call the same task again and it goes on from there, by voice or in writing.
+- **A yes is given on the screen, never in the call.** A voice can be misheard, played from a speaker or made by a machine.
+- **The sound doesn't come through your server.** Browser and provider have a line of their own, so it is as fast as they are. Your server listens on a second line. It has the key, the tools and the bill, and it can hang up.
+- **A server may die during a call.** Another one picks up the second line, tells the voice that it was away for a moment, and the caller stays on the line. A test does that with `kill -9`.
+- **It costs money as long as somebody talks.** Money for one answer is always put aside before it begins, against the day of the caller. Without any left the call ends. It also ends after 2 quiet minutes, or after 30 in any case.
+
+For your own app, `client.call()` and [watch/talk.ts](watch/talk.ts), 50 lines without a dependency, are all you need. `CALL_URL` leads to a server of your own if it speaks the Realtime protocol of OpenAI over WebRTC and with a second connection. We found none that says it has both, and tried none. Without a provider, voice messages are the way.
 
 ## Skills and schedules
 

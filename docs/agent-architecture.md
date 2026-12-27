@@ -1,6 +1,6 @@
 # The agent as a service
 
-An agent that runs alone, without a web app, and that any client can talk to. Research teams, swarms and software factories are made from many of them. Written 24 December 2026. `measured` means we ran it here, `read` means source code or official docs, `opinion` is a judgement. The reports behind it are in [research/ai](research/ai/README.md), numbers 9 to 24.
+An agent that runs alone, without a web app, and that any client can talk to. Research teams, swarms and software factories are made from many of them. Written 24 December 2026. `measured` means we ran it here, `read` means source code or official docs, `opinion` is a judgement. The reports behind it are in [research/ai](research/ai/README.md), numbers 9 to 25.
 
 **Status:** released as `8-agent-service`. Section 9 has the order of work and says what stands.
 
@@ -67,6 +67,8 @@ You find sources. Give each claim the address and the exact words it rests on.
 | `POST /v1/tasks/:id/messages` | work | More words. While it works they join before the next step, afterwards they are a new turn |
 | `POST /v1/tasks/:id/answers` | answer | The yes or no to one exact call |
 | `GET /v1/tasks/:id/screen` | read | A picture of its computer. `?after=` waits up to 20 seconds for a newer one. 204 while there is none |
+| `POST /v1/tasks/:id/call` | work | `{ sdp, agent? }`: the offer of a browser, answered. What is said in the call goes to this task, there already or not |
+| `DELETE /v1/tasks/:id/call` | work | Hangs up. The task goes on |
 | `POST /v1/tasks/:id/screen` | answer | `{ steps, release? }`: a person takes the computer, clicks and types there, and gives it back |
 | `POST /v1/tasks/:id/stop` | work | Ends it, with its helpers. `DELETE /v1/tasks/:id` removes it |
 
@@ -295,8 +297,10 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 | **Give it a mouse and a whole computer** | We first said no, and then built it, because it turned out to be the next step of the same sandbox: code, then a browser, then a screen. It is a computer of its own on your server, never yours. The agent reads the screen as words and not as pictures, so it is quick, cheap and works with every model. What it costs in return: a program that tells screen readers nothing is only visible to it through a second model. See [23](research/ai/23-computer.md) |
 | **Use a workflow engine for the fixed steps** | Workflow SDK, DBOS, Restate, Inngest, Trigger.dev, Hatchet and Temporal all keep steps like we do. Each would be a second place that knows what runs, what waits and what it costs, beside the one that knows it for agents. Ours is one file on top of rows that were there, see [24](research/ai/24-workflows.md) |
 | **Use a state machine, XState** | It says which states exist, and doesn't say what a step has given. After a restart it doesn't know whether the mail went out. For an order that lives for months and hears from many sides, a column `status` with a list of allowed changes is right, and belongs to your app |
+| **Let the voice model be the agent** | It is the simplest call to build, and three things go wrong. It thinks less well than a model that may take its time. Its work ends with the call. And tools, budgets and approvals would exist twice. So it only passes on |
+| **Send the sound through our server** | Then we could use any provider. Every word would take a detour, a server would carry a few calls instead of hundreds, and a restart would cut them off |
 | **Then a page tells it to buy something** | Three walls, from strong to weak: it reaches only the websites you name, it is signed in only where a person signed it in, and buttons that sound like buying, sending or deleting need a yes. The last one goes by words, so somebody can get around it. That is why it isn't the first |
-| **Eleven addresses today, thirty in a year** | It was nine until agents got a screen, which nothing else could show. The test compares them with this page. A new one needs a line here first |
+| **Thirteen addresses today, thirty in a year** | It was nine until agents got a screen and a voice, which nothing else could give. The test compares them with this page. A new one needs a line here first |
 
 ## 11. Not proven yet
 
@@ -308,6 +312,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 - Telegram, Slack and GitHub themselves. Everything was tested against servers that answer like the Bot API of 22 November 2026, like Slack and like GitHub (`emulate` 0.15). What we ask GitHub for exists there: we looked at the same addresses and the same question in GraphQL, only reading.
 - gVisor under our runner. Chromium alone ran in it, without any rights (tried 26 Dec 2026, arm64).
 - What a real model does with the browser. The commands, the pictures and their price are tested with a script as the model.
+- A real voice: how fast it feels, how well it understands Hungarian, whether it always hands over instead of answering itself. The protocol is as OpenAI documents it on 27 December 2026, and the other side was made up.
 - A flow with a real model, and one with hundreds of agents at once.
 - What a real model does with the computer. The whole chain ran with a script as the model: a page opened, a form filled in, a question to a person, a take-over, a yes, the click.
 - The computer in gVisor. It ran in plain Docker without any rights, on arm64.

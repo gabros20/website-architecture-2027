@@ -21,8 +21,9 @@ export function fakeTelegram(token: string) {
   const server = Bun.serve({
     port: 0,
     async fetch(request) {
-      const [, bot, method = ""] = new URL(request.url).pathname.split("/");
+      const [, bot, method = ""] = new URL(request.url).pathname.replace(/^\/file/, "").split("/");
       if (bot !== `bot${token}`) return Response.json({ ok: false, error_code: 401, description: "Unauthorized" });
+      if (method === "voices") return new Response("the sound of a voice");
       const isJson = request.headers.get("content-type")?.includes("json");
       const body = isJson
         ? ((await request.json()) as Call["body"])
@@ -32,6 +33,7 @@ export function fakeTelegram(token: string) {
         if (!fresh.length) await Bun.sleep(20);
         return Response.json({ ok: true, result: fresh });
       }
+      if (method === "getFile") return Response.json({ ok: true, result: { file_path: "voices/1.oga" } });
       bots.sent.push({ method, body });
       const answer = method === "sendMessage" || method === "sendDocument" ? bots.answers.shift() : undefined;
       return Response.json(answer ?? { ok: true, result: { message_id: bots.sent.length } });

@@ -15,6 +15,8 @@ export interface AgentCard {
   tools: { name: string; about: string; risk: string }[];
   /** For a flow that wants more than a text: the schema of the JSON that belongs into `text`. */
   input?: unknown;
+  /** People can talk with it. */
+  calls?: true;
 }
 
 /** The computer of an agent. `isHeld` means that a person is at it. */
@@ -121,6 +123,12 @@ export function connect(address: string, key: string, { person, patience = 60, s
     },
     /** Does something at the computer, and takes it from the agent. `release` gives it back. */
     use: (id: string, steps: Hand[], release = false) => call("POST", at(id, "/screen"), { steps, release }),
+    /** Takes the offer of a WebRTC connection and gives the answer to it. What is said in the call goes to this task. For
+     * one that isn't there yet, `agent` says who is called. See watch/talk.ts for the rest in a browser. */
+    call: (id: string, sdp: string, agent?: string) =>
+      call<{ sdp: string; minutes: number }>("POST", at(id, "/call"), { sdp, ...(agent && { agent }) }),
+    /** Ends the call. What the agent does goes on. */
+    hangUp: (id: string) => call("DELETE", at(id, "/call")),
     remove: (id: string) => call<{ removed: string }>("DELETE", at(id)),
 
     /** Everything after an event, then what happens, until the task is over. A lost connection only makes a pause. */

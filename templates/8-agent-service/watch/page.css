@@ -144,3 +144,20 @@ dd {
     display: none;
   }
 }
+
+/* While somebody can hear you, the way to hang up stays in sight. */
+header:has(#line:not([hidden])) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface);
+}
+#line {
+  flex-wrap: nowrap;
+}
+#line button {
+  flex: none;
+}
+#mute[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+}

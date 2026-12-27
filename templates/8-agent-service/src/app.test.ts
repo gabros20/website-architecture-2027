@@ -5,6 +5,7 @@ import { runs } from "./features/chat/tables.server.ts";
 
 import type { Task } from "./features/tasks/task.ts";
 import { db, parts, noted, keyOf, all, ask, got, code, begin, until, list } from "./app.fake.ts";
+import { realtime } from "./server/line.server.ts";
 
 test("the addresses are the ones in the document", async () => {
   const page = Bun.file("../../docs/agent-architecture.md");
@@ -55,15 +56,21 @@ test("a yes needs a right of its own, which the key of an agent doesn't have", a
 test("the tasks of others don't exist: another key, and another person of the same key", async () => {
   const mine = await begin("Mine", {}, { person: "ada" });
   await until(mine.id, "done", { person: "ada" });
+  const none = { sound: 0, text: 0, cachedSound: 0, cachedText: 0 };
+  parts.line = realtime({ url: "http://localhost:1", model: "voice", price: { heard: none, said: none, written: 0 } });
   for (const other of [{ as: "bot" }, { person: "bob" }, {}]) {
     for (const [method, path] of routes.filter(([, p]) => p.includes(":id"))) {
+      // Hanging up says the same for every id: nobody is on the line any more.
+      if (method === "DELETE" && path.endsWith("call")) continue;
       const body = path.endsWith("messages")
         ? { id: crypto.randomUUID(), text: "Hi" }
         : path.endsWith("answers")
           ? { call: "1", yes: true }
-          : path.endsWith("screen") && method === "POST"
-            ? {}
-            : undefined;
+          : path.endsWith("call")
+            ? { sdp: "an offer" }
+            : path.endsWith("screen") && method === "POST"
+              ? {}
+              : undefined;
       const as = (path.endsWith("answers") || (path.endsWith("screen") && method === "POST")) && other.as ? {} : other;
       expect([path, await code(ask(method, path.replace(":id", mine.id), { ...as, body }))]).toEqual([
         path,
@@ -72,6 +79,7 @@ test("the tasks of others don't exist: another key, and another person of the sa
     }
     expect((await (await ask("GET", "/v1/tasks", other)).json()) as object).toEqual({ tasks: [] });
   }
+  delete parts.line;
   expect(await code(ask("GET", "/v1/tasks", { as: "bot", person: "ada" }))).toEqual([403, "notAllowed"]);
   expect(await code(ask("GET", "/v1/tasks", { person: "../bot" }))).toEqual([400, "wrong"]);
 });
