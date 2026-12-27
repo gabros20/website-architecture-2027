@@ -7,6 +7,71 @@ updated: 2026-12-27
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-27, nine templates under attack
+
+`0-single-html` **1.4.3**, `1-vite-vanilla` **1.4.3**, `3-astro-react-islands` **1.4.3**, `4-react-spa` **1.6.1**, `5-tanstack-start-fullstack` **1.9.2**, `5-nextjs-fullstack` **1.4.2**, `6-ai-chat` **1.4.3**, `7-ai-agents` **1.6.2** and `8-agent-service` **1.7.2**
+
+Four reviewers tried to break the templates in copies: the accounts and data, running them on a server, the static ones, and the two with Astro. A fifth look went over flows and calls in the agent service. Nearly every repair began with a test or a trial that failed. Most faults needed time to show: a session after a week, a tab after a deployment, a backup after an update.
+
+**Accounts and data** (5, 6, 7)
+
+- Next.js signed everybody out seven days after they had signed in, also those who came every day. Pages moved the end of the session on in the database but couldn't send the cookie. Now `api/session` moves both (5 Next.js).
+- After a deployment, an open tab couldn't book or cancel until somebody reloaded it. It now loads its page again by itself (5 Next.js).
+- `redirect()` and `notFound()` inside `change` were swallowed (5 Next.js).
+- The server checks a new account like the form does. A name could be empty or 100,000 letters long when somebody went around the form.
+- The page that confirms an address says to do it only if you made the account yourself.
+- **New recipe:** [people who change their name or email address](../shared/fullstack/recipes/references/profile.md). The old address has to agree first.
+
+**On a server** (5, 6, 7, 8)
+
+- A dump from before an update couldn't be restored. Now `restore /backups/Mon.dump` in the backup container does it, all or nothing, and a damaged dump changes nothing.
+- A backup that failed was silent, and the next try came a day later. Now it says so and tries again in ten minutes.
+- A server without its settings started and answered every visitor with an error. Now it stops and names what is missing (5, 6, 7).
+- Bun hung up on requests that took longer than about ten seconds, without a word in the log (5 TanStack, 6, 7).
+- `DATABASE_CONNECTIONS` never reached the container (5, 6, 7), and a visitor waits ten seconds for a database that is gone, not thirty.
+
+**The React app** (4)
+
+- After five quiet minutes a session that had ended led nowhere: every button just failed. Now the login comes.
+- A change made without a connection waited in silence and was sent later, even after "Cancel". Now it says that there is no connection.
+- A machine that somebody else has just taken leaves the list, and fields that the API refuses are marked.
+- An error page had two `<main>` elements, and an address with a dot in it was a 404 on Vercel.
+
+**Static pages** (0, 1, 3, 4)
+
+- Browsers were told to remember a missing file for a year, on Vercel and Cloudflare. That is a day now. Files that exist come as fast as before.
+- A Docker build never saw `SITE_URL` or `VITE_API_URL`, so canonical links and the sitemap led to `your-site.example` (1, 3, 4).
+- On your own server `/about/` was a 404. It leads to `/about` now, as on the other hosts.
+- Opening a card from a link overwrote your own (0). A quote in a word broke the head of a page, and a report folder became a public page (1).
+- Two machines with one id gave a page the wrong price with only a warning. Now the build stops. Buttons wait for React, and the form is there before a deployment can take its code away (3).
+- "Back" could bring a page in the old colours after the theme was changed (1, 3, 4, 5, 6, 7).
+
+**Flows and calls** (8)
+
+- **A yes counts for what the person saw.** When the amount in a question changed, an old yes still counted.
+- **No second payment after a stop.** The same words sent again got a new key, so a service that looks at such keys would have paid twice. The key stays now, and a step that may have happened already asks a person.
+- A call forgets nothing that happened while its line was broken, says an answer again once when the provider fails, ends with its task, and its last words are in the books.
+
+**Known, not repaired:** `2-astro-vanilla` has findings of its own, see [below](#open-in-2-astro-vanilla). Astro brings `svgo` with packages that `bun audit` warns about (3). They only shrink your own icons during a build, and there is no version yet that fits.
+
+### Open in 2-astro-vanilla
+
+A missing file is remembered for a year there too. The weight budget checks only the 404 pages when `trailingSlash` is `never`. A photo never gets its own width as a size. The content check misses a link to a draft, and then the build stops. Shared links have no picture.
+
+**What you have to do:** build the containers anew (`up -d --build`). No migration. In a flow, take the fields of `approve` from steps, not from the clock, or it asks for ever. Give a new attempt at a `once` step other words.
+
+| Template | Lines you own | Words for agents | Packages | Heaviest page, compressed |
+| --- | --- | --- | --- | --- |
+| `0-single-html` | 1,046 | 660 | 17 | everything 17.2 KB |
+| `1-vite-vanilla` | 1,488 | 839 | 65 | html 4.8 KB, css 4.0 KB, js 1.1 KB, later 1.4 KB |
+| `3-astro-react-islands` | 1,844 | 1,151 | 393 | html 8.0 KB, css 3.5 KB, js 60.1 KB, later 0.0 KB |
+| `4-react-spa` | 2,608 | 1,503 | 138 | html 0.4 KB, css 3.5 KB, js 99.9 KB, later 11.4 KB |
+| `5-tanstack-start-fullstack` | 3,631 | 2,272 | 277 | html 6.6 KB, css 3.6 KB, js 111.1 KB, later 4.7 KB |
+| `5-nextjs-fullstack` | 3,664 | 2,664 | 226 | html 10.6 KB, css 3.6 KB, js 188.1 KB |
+| `6-ai-chat` | 9,278 | 3,640 | 353 | html 7.0 KB, css 4.1 KB, js 113.8 KB, later 23.9 KB |
+| `7-ai-agents` | 19,574 | 6,818 | 416 | html 7.1 KB, css 5.1 KB, js 121.2 KB, later 28.9 KB |
+| `8-agent-service` | 13,548 | 2,442 | 311 |  |
+
 ## 2026-12-27, what real models did with the computer, a flow and a call
 
 `8-agent-service` **1.7.1** and `7-ai-agents` **1.6.1**
