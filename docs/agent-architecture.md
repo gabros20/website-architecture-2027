@@ -118,7 +118,7 @@ A **key** for each caller, stored as a hash, with a name, what it may do and wha
 | A flow, `agents/<name>/flow.ts` | Your code | You know the steps, or somebody has to be able to say why each one happened |
 | A program in `teams/` | Your code, on your machine | It needs your files, your git, your keys |
 
-**A flow is a task like any other.** It has an owner, a budget, questions, events and a result, so every client can use it and none had to learn anything. Inside, its steps are rows in the same table as the calls of a model: `once` is a call that runs, `approve` one that waits for a yes, `ask` one whose helper is at work, `sleep` one with a time. We had first planned tables, addresses and a page of their own for it. The first look at our own code showed that all of it was there.
+**A flow is a task like any other.** It has an owner, a budget, questions, events and a result, so every client can use it and none had to learn anything. Inside, its steps are rows in the same table as the calls of a model: `once` is a call that runs, `approve` one that waits for a yes, `ask` one whose helper is at work, `sleep` one with a time. A yes belongs to the fields that the person saw, and the key that a payment gets stays the same when somebody sends the same words again. We had first planned tables, addresses and a page of their own for it. The first look at our own code showed that all of it was there.
 
 ```ts
 const answers = await Promise.all(questions.map((q, i) => ask(`question ${i + 1}`, "researcher", q, { as: Found })));

@@ -162,6 +162,10 @@ ${moved
 `
       : ""
   }	handle {
+		# /about/ leads to /about, as on the other hosts. Never to "//somewhere", also not with a tab in between, which
+		# browsers drop: that would be another site.
+		@slash path_regexp slash "^/([^\\x00-\\x20/\\x5c].*[^/]|[^\\x00-\\x20/\\x5c])/$"
+		redir @slash /{re.slash.1}{http.request.uri.prefixed_query} 308
 		try_files {path} {path}.html {path}/index.html${h.fallback === "spa" ? " /index.html" : ""}
 		file_server
 	}

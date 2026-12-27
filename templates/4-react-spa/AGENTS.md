@@ -75,7 +75,8 @@ Never set `VITE_SAMPLE_DATA` for the live site: anyone can sign in to the sample
 ## Connect a real API
 
 - **Same domain (best):** set `config.hosting.api` to the API's origin and run `bun run hosting`. Vercel and Caddy forward `/api/*`. On Cloudflare, put a Worker route on `/api/*`. The API checks every request, counts login tries and refuses changes from other sites: this app can do none of that.
-- **Another origin:** set `VITE_API_URL`, add the origin to `config.hosting.csp` → `connect-src`, and allow this site with credentials in the API's CORS settings.
+- **A session that ends** takes a form with it that nobody has sent. With long forms keep a draft in `sessionStorage`, and never one with something secret in it.
+- **Another origin:** set `VITE_API_URL` (for Docker in `deploy/.env`, because `.env` never goes into an image), add the origin to `config.hosting.csp` → `connect-src`, and allow this site with credentials in the API's CORS settings.
 - **A provider with its own client** (Supabase, Convex, Firebase): use it inside the `api.ts` files. Schemas, routes and components stay as they are.
 
 ## Change a part

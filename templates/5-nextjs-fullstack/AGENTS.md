@@ -15,6 +15,7 @@ Next.js changes fast. Its docs for the installed version are in `node_modules/ne
 | `src/app/[lang]/page.tsx`, `src/features/demo/`, `styles/explain.css`, `styles/race.css` | The page that explains this template, with a live booking race. A project made with `--blank` starts without it | <!-- example -->
 | `src/words/` | Every sentence a visitor reads, one file per language. `home.*.ts` is the front page. See Languages |
 | `src/server/` | Database, schema, login and settings. Never reaches the browser |
+| `src/instrumentation.ts` | Runs when the server starts: without its settings it stops and names them. Logs where an error happened |
 | `src/proxy.ts` | Runs before every page: the language, the security policy, the cross-site check |
 | `next.config.ts` | The other security headers, size limits, what goes into the server's folder |
 | `src/lib/` | Shared pieces: `Progress`, `Link`, `Field`, `seo`, `Expected`. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, smaller and set up for the security policy |
@@ -33,7 +34,7 @@ The print studio is the example. Its files are `features/catalogue`, `features/r
 4. A page in `app/[lang]/`. A private one starts with `await visitor("/its-path")`. A public one goes into `sitemap.ts` and `config.pages`, where every check finds it.
 5. Its words in every language, and a browser test for the one path that must never break.
 
-Teams, a staff area, notices, payments and other webhooks, background jobs, long lists, credits, an API with keys, uploads or AI answers? The `recipes` skill has tested code for each. Read it before you write your own.
+Teams, a staff area, a new email address for an account, notices, payments and other webhooks, background jobs, long lists, credits, an API with keys, uploads or AI answers? The `recipes` skill has tested code for each. Read it before you write your own.
 
 ## Rules
 
@@ -79,7 +80,7 @@ English has no prefix, every other language is under its code, such as `/de/abou
 
 - **Vercel:** set the settings from `.env.example`. A deployment builds first, then updates the database. Give previews a database of their own, or a branch changes the live one.
 - **Your server:** `deploy/compose.yml` runs the app, Postgres, Caddy and a daily backup. See `deploy/VPS.md`. `bun run build` puts the whole app into `.next/standalone`.
-- **Several servers:** run the same image on all of them. The key that protects the actions is made by the build, so two builds of the same code do not understand each other. Old tabs keep calling the old build after a deployment: they get the general sentence until a reload.
+- **Several servers:** run the same image on all of them. The key that protects the actions is made by the build, so two builds of the same code do not understand each other. A tab from before a deployment calls actions that are gone, so it loads its page again: give every action `.catch(lost)` from `lib/lost.ts`.
 - **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Without `advanced.ipAddress.trustedProxies` in `auth.server.ts`, everybody shares one counter.
 - **Connections:** each running server opens up to ten (`DATABASE_CONNECTIONS`). Many servers need the pooler address of the database.
 
@@ -99,7 +100,7 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 | --- | --- | --- |
 | Postgres host (Neon, Supabase, RDS, your own) | `DATABASE_URL` | All code |
 | Drizzle → Kysely, Prisma, SQL | `store.server.ts` files, `server/schema.ts`, `server/db.server.ts`, `drizzle/`, both `db:` scripts, the adapter in `auth-options.server.ts` | Actions, pages, components, the tests' cases |
-| Better Auth → Clerk, WorkOS, Supabase Auth | `server/auth*.server.ts`, `app/api/auth/`, `features/account/` (`user.server.ts` answers who is asking). Move the accounts | `signedIn`, `change` and everything that uses them |
+| Better Auth → Clerk, WorkOS, Supabase Auth | `server/auth*.server.ts`, `app/api/auth/`, `app/api/session/`, `features/account/` (`user.server.ts` answers who is asking). Move the accounts | `signedIn`, `change` and everything that uses them |
 | Actions → a public API, also for a phone app | Add a file in `app/api/`. Check the user with `signedIn()`, the input with the same schema, and call the same `store.server.ts`. Keys: `recipes/references/public-api.md` | Both can exist side by side |
 | Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check its scripts and styles against the policy in `proxy.ts` | Data, pages, logic |
 | Own words → next-intl | `src/words/`, `lib/Link.tsx`, `proxy.ts`. Worth it with translators or many languages | Pages and features, apart from the words |
@@ -121,6 +122,7 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 - **Sign in with Google** appears when `GOOGLE_ID` and `GOOGLE_SECRET` are set. It opens an existing account only when its address was confirmed here, so nobody can wait for you with an account in your name. Somebody without a password sees that on the account page, and can delete the account within five minutes of signing in.
 - **Another service, such as GitHub or Microsoft**, takes the same five places: its two settings in `env.server.ts`, `socialProviders` in `auth-options.server.ts`, its way back in `arrivals` (`account.ts`), a button in `forms.tsx` and its words. Copy the Google tests. Apple comes back with a POST from its own site, which `proxy.ts` refuses, so let `callback/apple` through there.
 - **A hook of the login service** may run in the middle of its transaction. Ask the database there with `getCurrentAdapter()` of Better Auth, never with `getDb()`: that waits for a second connection while it holds the first. `recipes/references/staff.md` has an example.
+- **A page never moves the end of a session on**, because it can't send a cookie. `WatchAccount` in the header does, through `api/session`, once a day.
 - **A new call to the login service** needs a line in `authCalls`, and its codes need sentences in `problems`.
 
 ## Security

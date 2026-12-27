@@ -72,6 +72,27 @@ test("a form sent before React has arrived is not lost, and never ends up in the
   expect(page.url()).not.toContain("ada");
 });
 
+test("a button pressed before React has arrived is not lost", async ({ page }) => {
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await new Promise((later) => setTimeout(later, 1000));
+    await route.continue();
+  });
+  await page.goto("/plan", { waitUntil: "commit" });
+  const add = page.getByRole("button", { name: "Add Platen press" });
+  await add.scrollIntoViewIfNeeded();
+  await add.click();
+  await expect(add).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the form is ready before somebody scrolls to it, so a deployment meanwhile can't take it away", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 300 });
+  await page.goto("/tools/platen-press");
+  await expect(page.getByRole("button", { name: "Reserve" })).not.toBeInViewport();
+  await ready(page, "ReservationForm");
+});
+
 test("the form speaks Hungarian when something is missing", async ({ page }) => {
   await page.goto("/hu/tools/platen-press");
   const button = page.getByRole("button", { name: "Foglalás" });

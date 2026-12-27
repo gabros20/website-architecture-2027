@@ -70,10 +70,11 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 1. `agents/<name>/flow.ts` with `export default flow({ about, team, dollars, input, run })`. Import from `#flow`.
 2. **Whatever takes time, changes something or isn't the same twice belongs into a step:** `ask`, `approve`, `once`, `sleep`. The code runs from the top each time the flow goes on, and outside of steps it only calculates. `Date.now()`, `Math.random()` and `fetch` belong into `once`.
 3. **The name of a step is what it is known by.** Two with the same name stop the flow. In a loop the name says which one: `question ${i + 1}`. A new name does the step again, new words under the same name don't.
-4. `once` without `repeatable: true` asks a person after a crash in its middle. Pass its `key` on as the idempotency key.
-5. Let code check what code can check: `as` for the form, `read` with `NotYet` for everything else. A step that comes to nothing throws `StepFailed`. Catch it where the flow can go on without.
-6. A step keeps up to a million letters. Bigger things go into a file, and the step gives its name.
-7. A flow is code, so it needs a new build. It keeps no state of its own, and a table with a `status` is better for an order or a ticket that lives for months.
+4. `once` without `repeatable: true` asks a person after a crash in its middle, also when the same words come again after a stop. Pass its `key` on as the idempotency key: it stays the same then, so a payment that went through isn't made twice. A new attempt on purpose needs other words, like a number.
+5. A yes in `approve` counts for the fields that the person saw. Other fields are another question, and an open one for the old fields ends.
+6. Let code check what code can check: `as` for the form, `read` with `NotYet` for everything else. A step that comes to nothing throws `StepFailed`. Catch it where the flow can go on without.
+7. A step keeps up to a million letters. Bigger things go into a file, and the step gives its name.
+8. A flow is code, so it needs a new build. It keeps no state of its own, and a table with a `status` is better for an order or a ticket that lives for months.
 
 ## Add a team
 

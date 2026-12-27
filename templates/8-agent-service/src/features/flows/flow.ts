@@ -18,12 +18,13 @@ export interface Steps<Team extends string = string> {
     <T>(name: string, agent: Team, text: string, how: { read: Read<T>; dollars?: number }): Promise<T>;
   };
   /** Asks a person, who sees exactly these fields. Nobody has to wait for them: the flow sleeps as a row until then.
-   * After `days`, seven unless you say so, it is a no. */
+   * After `days`, seven unless you say so, it is a no. The yes counts for these fields only. So take them from steps:
+   * the time or a random number would be another question on every turn. */
   approve: (name: string, fields: Record<string, unknown>, how?: { days?: number }) => Promise<boolean>;
   /**
    * Code that changes something, once. When a server dies in the middle, nobody knows whether it happened: then a
    * person is asked, or it runs again when `repeatable` says that this does no harm. `key` is always the same for this
-   * step. Give it to services as the idempotency key.
+   * step, also when somebody sends the same words again after a stop. Give it to services as the idempotency key.
    */
   once: <T>(
     name: string,

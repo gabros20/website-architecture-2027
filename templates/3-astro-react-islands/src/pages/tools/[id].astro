@@ -14,7 +14,7 @@ const w = words[lang];
 const { name, note } = textOf(tool, lang);
 const day = money(w.locale, tool.day);
 const deposit = money(w.locale, tool.deposit);
-const endpoint = import.meta.env.PUBLIC_RESERVATIONS_URL ?? "/api/reservations";
+const endpoint = import.meta.env.PUBLIC_RESERVATIONS_URL || "/api/reservations";
 const structured = {
   "@context": "https://schema.org",
   "@type": "Product",
@@ -42,6 +42,7 @@ const structured = {
         <dd>{tool.weight === Math.round(tool.weight) ? tool.weight : decimal(w.locale, tool.weight)} kg</dd>
       </dl>
     </div>
-    <ReservationForm client:visible tool={tool.id} endpoint={endpoint} words={w.form} />
+    {/* idle and not visible: code that loads on scrolling may be gone by then, because a new version went online. */}
+    <ReservationForm client:idle tool={tool.id} endpoint={endpoint} words={w.form} />
   </div>
 </Page>

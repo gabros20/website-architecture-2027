@@ -23,7 +23,7 @@ The print studio is the example: `features/{catalogue,plan,reservation}`, their 
 ## Rules
 
 1. **`.astro` first, island last.** Use React only for state that changes in the browser. A toggle or a menu is a small `<script>` in the `.astro` file.
-2. **Pick the latest loading moment that works.** `client:visible` for most, `client:idle` when it is on the first screen, `client:load` only when the visitor needs it at once. Never `client:only` without a reason in a comment: it sends an empty box.
+2. **Pick the latest loading moment that works.** `client:visible` for most, `client:idle` when it is on the first screen or is a form that nobody may lose, `client:load` only when the visitor needs it at once. Never `client:only` without a reason in a comment: it sends an empty box.
 3. **Islands share a module, not context.** Keep the state in a plain `.ts` file and read it with `useSyncExternalStore`. The server snapshot has to equal the first client render.
    `features/plan/plan-store.ts` does it, with other tabs and a reload. <!-- example -->
 4. **Pass islands only what they use.** Props are written into the HTML.
