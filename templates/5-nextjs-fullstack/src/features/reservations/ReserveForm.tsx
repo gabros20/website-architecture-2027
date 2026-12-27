@@ -4,6 +4,7 @@ import { startTransition, useState, type SubmitEvent } from "react";
 import { z } from "../../lib/zod.ts";
 import { Field } from "../../lib/Field.tsx";
 import { Progress } from "../../lib/Progress.tsx";
+import { lost } from "../../lib/lost.ts";
 import { useReady } from "../../lib/ready.ts";
 import { useProblem } from "../../words/client.tsx";
 import type { Words } from "../../words/index.ts";
@@ -30,8 +31,7 @@ export function ReserveForm({ toolId, t }: { toolId: string; t: Words["form"] })
     }
     setState({ sending: true });
     startTransition(async () => {
-      // A call that never arrived throws, and so does one whose action is gone after a new deployment.
-      const error = await makeReservation(result.data).catch(() => "failed");
+      const error = await makeReservation(result.data).catch(lost);
       setState(error ? { error } : { done: true });
     });
   }

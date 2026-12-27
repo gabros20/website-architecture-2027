@@ -64,7 +64,7 @@ export const links = {
   },
   confirm: {
     title: "One more click",
-    text: "This confirms that the address is yours and opens your account.",
+    text: "This confirms that the address is yours and opens your account. Only do it if you made this account yourself.",
     send: "Confirm my address",
     signIn: "Sign in",
     done: { title: "That's it", text: "Your address is confirmed. You can sign in now." },

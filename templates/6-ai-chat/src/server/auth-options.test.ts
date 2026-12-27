@@ -65,7 +65,7 @@ function start({ mail = true, broken = false } = {}) {
     return (await call("sign-in/email", ada)).cookie;
   };
   /** Goes to Google and comes back as this person. Google's own answer is the only part that is made up. */
-  const google = async (person: { email: string; email_verified?: boolean }) => {
+  const google = async (person: { email: string; email_verified?: boolean; name?: string }) => {
     const back = "/sign-in?next=%2Faccount";
     const leave = await call("sign-in/social", { provider: "google", callbackURL: "/account", errorCallbackURL: back });
     const at = new URL(leave.body!.url!);
@@ -235,4 +235,32 @@ test("somebody without a password can choose one, and can delete their account r
   const again = await google({ email: ada.email });
   expect((await call("delete-user", {}, { cookie: again.cookie })).status).toBe(200);
   expect(await db.$count(user)).toBe(0);
+});
+
+test("the server checks a new account like the form does, and says the same for an address that has one", async () => {
+  const { call, join } = start();
+  await join();
+  for (const wrong of [{ name: "" }, { name: "   " }, { name: "x".repeat(100_000) }, { image: "x".repeat(100_000) }])
+    for (const email of [ada.email, "new@example.com"]) {
+      const { status, body } = await call("sign-up/email", { ...ada, email, ...wrong });
+      expect([status, body?.code]).toEqual([400, "failed"]);
+    }
+  expect(await db.select().from(user)).toHaveLength(1);
+});
+
+test("a long name from Google is cut and does not keep anybody out", async () => {
+  const { google, signedIn } = start();
+  const { cookie } = await google({ email: "long@example.com", name: ` ${"x".repeat(5000)}` });
+  expect(await signedIn(cookie)).toBe(true);
+  expect((await db.select().from(user))[0]?.name).toBe("x".repeat(100));
+});
+
+test("somebody who comes back within a week stays signed in, and the cookie learns it too", async () => {
+  const { call, join } = start();
+  const cookie = await join();
+  setSystemTime(new Date(Date.now() + 2 * 86_400_000));
+  // A page that is being drawn can't send a cookie, so it must not move the end of the session either.
+  const quiet = await call("get-session?disableRefresh=true", undefined, { cookie });
+  expect([!!quiet.body, quiet.cookie]).toEqual([true, ""]);
+  expect((await call("get-session", undefined, { cookie })).cookie).toContain("session_token");
 });

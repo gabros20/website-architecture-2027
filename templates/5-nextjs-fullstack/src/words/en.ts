@@ -32,6 +32,7 @@ export const en = {
     password: "Use at least 10 characters.",
     currentPassword: "Write your current password.",
     name: "Write your name.",
+    longName: "Use at most 100 characters.",
     INVALID_EMAIL_OR_PASSWORD: "The email or the password isn't right.",
     INVALID_EMAIL: "That email address isn't valid.",
     USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "This email already has an account. Sign in or use another address.",

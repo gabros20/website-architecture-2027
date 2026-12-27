@@ -96,6 +96,18 @@ test("signing out ends the session on the server too", async ({ page, person, br
   await expect(page).toHaveURL(/\/sign-in\?next=/);
 });
 
+test("a page moves the end of the session on, and one for visitors doesn't ask", async ({ page, person }) => {
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/session")) asked.push(request.method());
+  });
+  await open(page, "/sign-in");
+  expect(asked).toEqual([]);
+  const answer = page.waitForResponse("**/api/session");
+  await signUp(page, person);
+  expect((await answer).status()).toBe(204);
+});
+
 test("signing out in one tab empties the others", async ({ page, person, context }) => {
   await open(page, "/sign-in");
   await signUp(page, person);

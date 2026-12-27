@@ -1,7 +1,8 @@
 import type { BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { eq } from "drizzle-orm";
+import { SignUp } from "../features/account/account.ts";
 import { Expected } from "../lib/expected.ts";
 import { localeOf, localize } from "../words/locales.ts";
 import { mails } from "../words/mails.ts";
@@ -17,6 +18,10 @@ export function googleKeys() {
   const { GOOGLE_ID: clientId, GOOGLE_SECRET: clientSecret } = env();
   return clientId && clientSecret ? { clientId, clientSecret } : undefined;
 }
+
+/** A name from Google never went through our form. A strange one must not keep anybody out, so it is only cut. */
+const cutName = <U extends { name: string }>(user: U) =>
+  Promise.resolve({ data: { ...user, name: user.name.trim().slice(0, 100) } });
 
 interface Connected {
   send?: ((mail: Mail) => Promise<void>) | undefined;
@@ -69,6 +74,16 @@ export function authOptions(db: Db, { send, google, beforeLeaving }: Connected =
         },
       },
     }),
+    hooks: {
+      // Before the login service looks for the address, so the answer doesn't tell whether it has an account.
+      before: createAuthMiddleware((ctx) => {
+        const isFine = ctx.path !== "/sign-up/email" || SignUp.safeParse(ctx.body).success;
+        return isFine
+          ? Promise.resolve()
+          : Promise.reject(new APIError("BAD_REQUEST", { code: "failed", message: "failed" }));
+      }),
+    },
+    databaseHooks: { user: { create: { before: cutName } } },
     ...(google && {
       // Asks which account, because somebody at a shared computer is often still signed in at Google.
       socialProviders: { google: { ...google, prompt: "select_account" } },

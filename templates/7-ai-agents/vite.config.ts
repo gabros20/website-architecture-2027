@@ -12,7 +12,7 @@ export default defineConfig({
     nitro({
       preset: process.env.NITRO_PRESET ?? (process.env.VERCEL ? "vercel" : "bun"),
       // The clock goes on with answers that a stopped server left behind.
-      plugins: ["./src/server/clock.ts", "./src/server/stop.ts"],
+      plugins: ["./src/server/clock.ts", "./src/server/boot.ts"],
       compressPublicAssets: { brotli: true, gzip: true },
       // The development database stays out of the server. Only tests and the dev server load it.
       rolldownConfig: { external: ["@electric-sql/pglite", "@electric-sql/pglite-pgvector"] },

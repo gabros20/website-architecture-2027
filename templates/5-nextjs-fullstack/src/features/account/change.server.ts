@@ -1,5 +1,6 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { Expected, forVisitors } from "../../lib/expected.ts";
 import type { z } from "../../lib/zod.ts";
 import type { Problem } from "../../words/index.ts";
@@ -21,6 +22,8 @@ export const change =
       if (!checked.success) throw new Expected("failed");
       await work(checked.data, user);
     } catch (error) {
+      // redirect() and notFound() are errors that Next.js itself is waiting for.
+      unstable_rethrow(error);
       if (error !== forVisitors(error)) console.error(error);
       problem = error instanceof Expected ? error.code : "internal";
     }

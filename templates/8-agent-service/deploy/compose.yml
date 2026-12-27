@@ -35,6 +35,7 @@ services:
     deploy: { replicas: "${SERVERS:-2}" }
     environment:
       DATABASE_URL: &database postgres://app:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/app
+      DATABASE_CONNECTIONS: ${DATABASE_CONNECTIONS:-}
       API_KEY: &key ${API_KEY:?Set API_KEY}
       DOLLARS_A_DAY: ${DOLLARS_A_DAY:-20}
       AT_ONCE: ${AT_ONCE:-20}
@@ -129,14 +130,16 @@ services:
 
   # One dump a day, named after the weekday, so a week is kept. Copy them off the server:
   #   docker compose -f deploy/compose.yml cp backup:/backups deploy/
-  # Restore one:
-  #   docker compose -f deploy/compose.yml exec backup \
-  #     pg_restore -h db -U app -d app --clean --if-exists --single-transaction /backups/Mon.dump
+  # Restore one. It empties the database first, because a newer version may have added tables that the dump doesn't know.
+  # All of it happens or nothing. Afterwards deploy again, which brings the old tables up to date:
+  #   docker compose -f deploy/compose.yml stop app
+  #   docker compose -f deploy/compose.yml exec backup restore /backups/Mon.dump
   backup:
     <<: *locked
     image: postgres:17-alpine
     restart: unless-stopped
     environment: { PGPASSWORD: "${POSTGRES_PASSWORD}" }
+    configs: [{ source: restore, target: /usr/local/bin/restore, mode: 0555 }]
     volumes: ["backups:/backups"]
     cap_drop: [ALL]
     networks: [back]
@@ -147,7 +150,10 @@ services:
       - |
         umask 077
         while :; do
-          pg_dump -h db -U app -Fc app > /backups/new && mv /backups/new "/backups/$$(date +%a).dump"
+          until pg_dump -h db -U app -Fc app > /backups/new && mv /backups/new "/backups/$$(date +%a).dump"; do
+            echo "The backup failed. The next try is in ten minutes." >&2
+            sleep 600
+          done
           sleep 86400
         done
 
@@ -160,6 +166,18 @@ volumes:
   backups:
   notes:
 configs:
+  restore:
+    content: |
+      #!/bin/sh
+      set -e
+      # Reads all of it first: a damaged dump stops here, before anything is gone.
+      pg_restore -f /dev/null "$$1"
+      {
+        # What belongs to the administrator stays, like the extensions.
+        echo "set client_min_messages = warning; drop owned by app cascade;"
+        pg_restore --no-comments -f - "$$1"
+      } | psql -h db -U app -d app -q -1 -v ON_ERROR_STOP=1 > /dev/null
+      echo "Restored $$1"
   # Runs once, on an empty database. The app owns its tables but is no administrator, so a hole in it can't
   # reach other databases or run programs on the database server.
   roles:

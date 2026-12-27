@@ -8,7 +8,9 @@ import { hasPassword } from "./store.server.ts";
 
 /** Who is signed in, or null. The header, the page and its metadata share one lookup per request. */
 export const getUser = cache(async () => {
-  const session = await (await getAuth()).api.getSession({ headers: await headers() });
+  // A page that is being drawn can't send a cookie. If it moved the end of the session on in the database, the cookie
+  // would still end after a week, whoever comes every day. WatchAccount moves both: api/session.
+  const session = await (await getAuth()).api.getSession({ headers: await headers(), query: { disableRefresh: true } });
   return session && { id: session.user.id, name: session.user.name, email: session.user.email };
 });
 export type User = NonNullable<Awaited<ReturnType<typeof getUser>>>;

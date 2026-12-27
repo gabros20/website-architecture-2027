@@ -65,7 +65,7 @@ export const links: typeof en.links = {
   },
   confirm: {
     title: "Már csak egy kattintás",
-    text: "Ezzel megerősíted, hogy tiéd a cím, és megnyílik a fiókod.",
+    text: "Ezzel megerősíted, hogy tiéd a cím, és megnyílik a fiókod. Csak akkor kattints, ha te hoztad létre.",
     send: "Megerősítem a címem",
     signIn: "Belépés",
     done: { title: "Kész is", text: "Megerősítetted a címed. Most már beléphetsz." },

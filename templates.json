@@ -508,7 +508,7 @@
       "fullstack/src/words/account.hu.ts": "src/words/account.hu.ts"
     },
     "tanstack": {
-      "tanstack/src/server/stop.ts": "src/server/stop.ts",
+      "tanstack/src/server/boot.ts": "src/server/boot.ts",
       "tanstack/src/lib/PageProgress.tsx": "src/lib/PageProgress.tsx"
     },
     "ai-demo": {

@@ -27,7 +27,7 @@ export async function Header() {
         {user ? <Link href="/account">{nav.account}</Link> : <Link href="/sign-in">{nav.signIn}</Link>}
       </nav>
       {user && <SignOut label={nav.signOut} />}
-      <WatchAccount />
+      <WatchAccount signedIn={!!user} />
       <LanguageSwitch />
     </header>
   );

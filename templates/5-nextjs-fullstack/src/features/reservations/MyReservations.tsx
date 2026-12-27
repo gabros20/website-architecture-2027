@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { lost } from "../../lib/lost.ts";
 import { Progress } from "../../lib/Progress.tsx";
 import { useProblem } from "../../words/client.tsx";
 import type { Words } from "../../words/index.ts";
@@ -25,8 +26,7 @@ export function MyReservations({ rows, t }: { rows: Row[]; t: Words["mine"] }) {
   function drop(id: string) {
     setError(null);
     startTransition(async () => {
-      // A call that never arrived throws, and so does one whose action is gone after a new deployment.
-      setError(await cancelReservation({ id }).catch(() => "failed"));
+      setError(await cancelReservation({ id }).catch(lost));
     });
   }
 

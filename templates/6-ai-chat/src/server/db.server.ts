@@ -18,7 +18,13 @@ async function connect(url: string): Promise<Db> {
   // prepare: false works with every connection pooler (PgBouncer, Supabase, Neon).
   // max counts for each running server: servers times this has to stay under the limit of the database.
   return drizzle({
-    client: postgres(url, { max: env().DATABASE_CONNECTIONS ?? 10, prepare: false, idle_timeout: 20 }),
+    // connect_timeout: a visitor waits ten seconds for a database that is gone, and not thirty.
+    client: postgres(url, {
+      max: env().DATABASE_CONNECTIONS ?? 10,
+      prepare: false,
+      idle_timeout: 20,
+      connect_timeout: 10,
+    }),
     schema,
   });
 }

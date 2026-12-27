@@ -22,9 +22,19 @@ export function LanguageSwitch() {
     ));
 }
 
-/** Another person signed in, or this one left, in another tab. A new document shows nothing of the one before. */
-export function WatchAccount() {
+const HALF_A_DAY = 12 * 3_600_000;
+
+export function WatchAccount({ signedIn }: { signedIn: boolean }) {
+  // Another person signed in, or this one left, in another tab. A new document shows nothing of the one before.
   useEffect(() => whenAccountChanges(() => location.reload()), []);
+  // Somebody who keeps coming back stays signed in. When this fails, the next page tries again.
+  useEffect(() => {
+    if (!signedIn) return undefined;
+    const stay = () => void fetch("/api/session", { method: "POST" }).catch(() => {});
+    stay();
+    const clock = setInterval(stay, HALF_A_DAY);
+    return () => clearInterval(clock);
+  }, [signedIn]);
   return null;
 }
 

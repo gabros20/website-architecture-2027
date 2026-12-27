@@ -34,6 +34,24 @@ test("a visitor signs up, reserves, sees it and cancels it", async ({ page, pers
   await expect(page.getByRole("heading", { name: "Nothing reserved yet" })).toBeVisible();
 });
 
+test("a tab from before the last deployment gets the page again", async ({ page, person }) => {
+  await open(page, "/sign-in?next=/tools/platen-press");
+  await signUp(page, person);
+  await expect(page).toHaveURL("/tools/platen-press");
+  await page.waitForLoadState("networkidle");
+  // What a server answers to the name of an action from another build.
+  await page.route("**/tools/platen-press", (route) =>
+    route.request().method() === "POST"
+      ? route.fulfill({ status: 404, headers: { "x-nextjs-action-not-found": "1" }, body: "Server action not found." })
+      : route.fallback(),
+  );
+  await page.getByLabel("Collect on").fill(someDay(2));
+  const again = page.waitForRequest((request) => request.isNavigationRequest());
+  await page.getByRole("button", { name: "Reserve" }).click();
+  await again;
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
 test("another site can't call an action, and nobody can without an account", async ({ page, person, baseURL }) => {
   // Watch one real call to learn its address and its id, which anybody can do.
   await open(page, "/sign-in?next=/tools/platen-press");

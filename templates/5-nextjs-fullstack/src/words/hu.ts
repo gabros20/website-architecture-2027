@@ -30,6 +30,7 @@ export const hu: Words = {
     password: "Legalább 10 karakter legyen.",
     currentPassword: "Írd be a mostani jelszavad.",
     name: "Írd be a neved.",
+    longName: "Legfeljebb 100 karakter lehet.",
     INVALID_EMAIL_OR_PASSWORD: "Nem jó az e-mail-cím vagy a jelszó.",
     INVALID_EMAIL: "Ez nem érvényes e-mail-cím.",
     USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Ezzel az e-mail-címmel már van fiók. Lépj be, vagy adj meg másik címet.",

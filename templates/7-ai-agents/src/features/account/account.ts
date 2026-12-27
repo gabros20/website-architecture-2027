@@ -5,8 +5,10 @@ export const Credentials = z.object({
   password: z.string().check(z.minLength(10, "password")),
 });
 export const NewAccount = z.extend(Credentials, {
-  name: z.string().check(z.trim(), z.minLength(2, "name")),
+  name: z.string().check(z.trim(), z.minLength(2, "name"), z.maxLength(100, "longName")),
 });
+/** What a new account may bring, and nothing else: the login service would store any text it is given. */
+export const SignUp = z.strictObject({ ...NewAccount.shape, callbackURL: z.optional(z.string()) });
 
 export const Address = z.pick(Credentials, { email: true });
 const long = z.string().check(z.minLength(10, "password"));

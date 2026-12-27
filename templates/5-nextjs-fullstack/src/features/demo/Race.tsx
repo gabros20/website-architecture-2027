@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { lost } from "../../lib/lost.ts";
 import { useReady } from "../../lib/ready.ts";
 import { useProblem } from "../../words/client.tsx";
 import type { Words } from "../../words/index.ts";
@@ -43,8 +44,8 @@ export function Race({ t, live }: { t: Sentences; live: string }) {
 
   async function start() {
     setState({ busy: true });
-    const runs = await race().catch(() => null);
-    setState(runs ? { runs } : { error: "failed" });
+    const runs = await race().catch(lost);
+    setState(runs === "failed" ? { error: runs } : { runs });
   }
 
   return (
