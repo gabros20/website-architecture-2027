@@ -32,6 +32,7 @@ interface Told {
   usage?: { type?: string; seconds?: number };
   response?: {
     status?: string;
+    status_details?: { error?: { code?: string } };
     usage?: Used & { input_tokens?: number; output_tokens?: number };
     output?: { type: string; status?: string; name?: string; call_id?: string; arguments?: string }[];
   };
@@ -46,8 +47,9 @@ function attend(call: Call, isTakenOver: boolean, me: string, line: Line, { db: 
   const { id, owner, task, agent: name } = call;
   let { held, told } = call;
   const news: string[] = [];
-  if (isTakenOver)
+  const missed = () =>
     news.push("The line to the agent was away for a moment. Ask the caller to repeat the last request if it is open.");
+  if (isTakenOver) missed();
   /** Who makes a sound, and whether an answer is on its way. The voice only begins to speak when nobody does. */
   const silence = {
     calls: false,
@@ -58,6 +60,7 @@ function attend(call: Call, isTakenOver: boolean, me: string, line: Line, { db: 
   const now = { ...silence };
   /** We asked it to speak, and it was already saying something else. */
   let isOwing = false;
+  let hasFailed = false;
   let heard = Date.now();
   let isLeaving = false;
   let isAtWork = false;
@@ -115,19 +118,22 @@ function attend(call: Call, isTakenOver: boolean, me: string, line: Line, { db: 
     held = next.id;
     await db.update(calls).set({ held }).where(eq(calls.id, id));
   }
+  const labels = { agent: name, caller: call.caller, conversation: task };
+  const row = { userId: owner, task: "call" as const, labels, reported: false, cached: 0, written: 0 };
+  const recordWords = async (tx: Db, cost: number) => {
+    if (cost) await record(tx, { ...row, model: WRITER, cost, fresh: 0, output: 0 });
+  };
   async function pay({ usage }: NonNullable<Told["response"]>) {
     const db = await getDb();
     const [cost, forWords, paid] = [line.costOf(usage ?? {}), owed, held];
     [owed, held] = [0, null];
-    const labels = { agent: name, caller: call.caller, conversation: task };
-    const row = { userId: owner, task: "call" as const, labels, reported: false, cached: 0, written: 0 };
     const cached = usage?.input_token_details?.cached_tokens ?? 0;
     const fresh = (usage?.input_tokens ?? 0) - cached;
     await db.transaction(async (tx) => {
       if (paid) await settle(tx, paid, cost + forWords);
       await tx.update(calls).set({ held: null }).where(eq(calls.id, id));
       await record(tx, { ...row, model: line.model, cost, fresh, cached, output: usage?.output_tokens ?? 0 });
-      if (forWords) await record(tx, { ...row, model: WRITER, cost: forWords, fresh: 0, output: 0 });
+      await recordWords(tx, forWords);
     });
     if (!is.ended) await putAside();
   }
@@ -177,19 +183,28 @@ function attend(call: Call, isTakenOver: boolean, me: string, line: Line, { db: 
     if (asked.length && !isLeaving && !output.some((item) => item.type === "message") && !now.calls) speak();
   }
 
+  /** One that began before the line broke is not among those we count. */
+  const written = () => void (now.open = Math.max(0, now.open - 1));
+
   const hear: Record<string, (event: Told) => void> = {
     "input_audio_buffer.speech_started": () => (now.calls = true),
     "input_audio_buffer.speech_stopped": () => (now.calls = false),
     "input_audio_buffer.committed": () => now.open++,
     "conversation.item.input_audio_transcription.completed"({ transcript = "", usage }) {
-      now.open--;
+      written();
       words.push(transcript);
       owed += line.costOfWords(usage?.seconds ?? 0);
     },
-    "conversation.item.input_audio_transcription.failed": () => now.open--,
+    "conversation.item.input_audio_transcription.failed": () => written(),
     "response.created": () => (now.answers = true),
     "response.done"({ response = {} }) {
       now.answers = false;
+      if (response.status === "failed") {
+        console.error(`Call ${id}: an answer failed, ${response.status_details?.error?.code}`);
+        // The caller hears nothing. Once more, and not for ever.
+        isOwing ||= !hasFailed;
+      }
+      hasFailed = response.status === "failed";
       void later(() => answer(response));
     },
     "output_audio_buffer.started": () => (now.sounds = true),
@@ -207,11 +222,13 @@ function attend(call: Call, isTakenOver: boolean, me: string, line: Line, { db: 
   const connect = () =>
     new Promise<boolean>((closed) => {
       let isOpen = false;
+      const isAgain = !!socket;
       socket = line.listen(id);
       socket.addEventListener("open", () => {
         isOpen = true;
         // Whatever it said meanwhile, we didn't hear it end.
         Object.assign(now, silence);
+        if (isAgain) missed();
       });
       socket.addEventListener("message", ({ data }) => {
         const event = JSON.parse(String(data)) as Told;
@@ -245,7 +262,12 @@ function attend(call: Call, isTakenOver: boolean, me: string, line: Line, { db: 
     await line.hangUp(id).catch(() => {});
     await db.delete(calls).where(and(eq(calls.id, id), eq(calls.server, me)));
     // Whatever it was saying is paid. The money that was put aside for it counts when nobody claims it.
-    if (held && !now.answers) await db.transaction((tx) => settle(tx, held!, 0));
+    const [paid, forWords] = [held, owed];
+    [held, owed] = [null, 0];
+    await db.transaction(async (tx) => {
+      if (paid && !now.answers) await settle(tx, paid, forWords);
+      await recordWords(tx, forWords);
+    });
     void close();
   }
 

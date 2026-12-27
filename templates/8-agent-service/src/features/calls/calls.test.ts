@@ -27,6 +27,7 @@ const server = () => {
 };
 
 beforeEach(async () => {
+  await db.delete(calls);
   await db.delete(user);
   await db.delete(usage);
   await db.delete(windows);
@@ -53,7 +54,7 @@ async function ring(id: string = crypto.randomUUID(), more?: object) {
   await when(() => phone.isHeard(call));
   return { id, call };
 }
-const answers = () => phone.sent.filter(({ type }) => type === "response.create").length;
+const answers = (call: string) => phone.sent.filter(({ id, type }) => id === call && type === "response.create").length;
 
 test("what a caller wants is a task, and its result is told when nobody speaks", async () => {
   server();
@@ -79,7 +80,7 @@ test("what a caller wants is a task, and its result is told when nobody speaks",
   phone.tell(call, { type: "output_audio_buffer.stopped" });
   await when(() => phone.texts().length === 2);
   expect(phone.texts()[1]).toMatch(/^\[From the agent\] The result:[^]*You wrote: Find the price of ink/);
-  expect(answers()).toBe(2);
+  expect(answers(call)).toBe(2);
 });
 
 test("every answer is paid, and a call without money ends", async () => {
@@ -217,13 +218,13 @@ test("news that the voice couldn't say is said later, by the next server too", a
   server();
   await when(() => phone.texts().some((text) => text.includes("The result:")));
   // The voice was faster and says something else already.
-  const asked = answers();
+  const asked = answers(call);
   const error = { code: "conversation_already_has_active_response", message: "Wait" };
   phone.tell(call, { type: "error", error });
   await Bun.sleep(200);
-  expect(answers()).toBe(asked);
+  expect(answers(call)).toBe(asked);
   phone.ends(call);
-  await when(() => answers() === asked + 1);
+  await when(() => answers(call) === asked + 1);
 });
 
 test("after a broken line nobody waits for a sound that ended meanwhile", async () => {
@@ -237,4 +238,55 @@ test("after a broken line nobody waits for a sound that ended meanwhile", async 
   phone.drop(call);
   await until(id, "done");
   await when(() => phone.texts().some((text) => text.includes("The result:")));
+});
+
+test("a request that got lost with the line is asked for again", async () => {
+  server();
+  const { id, call } = await ring();
+  phone.drop(call);
+  await when(() => phone.listened === 2);
+  await when(() => phone.texts().length === 1);
+  expect(phone.texts()[0]).toMatch(/was away for a moment/);
+  phone.ends(call);
+  // Words of a sentence from before arrive after it. The next request still waits for its own.
+  const type = "conversation.item.input_audio_transcription.completed";
+  phone.tell(call, { type, transcript: "From before", usage: { type: "duration", seconds: 1 } });
+  await Bun.sleep(100);
+  phone.asks(call, "ask_agent", { request: "Find ink" }, "Find me some ink");
+  expect((await until(id, "done")).result).toContain("Find me some ink");
+});
+
+test("an answer that failed at the provider is said again, once", async () => {
+  server();
+  const { call } = await ring();
+  const failed = { status: "failed", status_details: { error: { code: "server_error" } } };
+  phone.tell(call, { type: "response.done", response: failed });
+  await when(() => answers(call) === 1);
+  phone.tell(call, { type: "response.done", response: failed });
+  await Bun.sleep(1_300);
+  expect(answers(call)).toBe(1);
+  phone.ends(call);
+  phone.tell(call, { type: "response.done", response: failed });
+  await when(() => answers(call) === 2);
+});
+
+test("a task that is removed ends its call, so nothing brings it back", async () => {
+  server();
+  const { id, call } = await ring();
+  phone.asks(call, "ask_agent", { request: "Hello" }, "Hello");
+  await until(id, "done");
+  expect((await ask("DELETE", `/v1/tasks/${id}`)).status).toBe(200);
+  expect(phone.hungUp).toContain(call);
+  expect(await db.select().from(calls)).toEqual([]);
+});
+
+test("what it cost to write down the last words is in the books when the caller hangs up", async () => {
+  server();
+  const { id, call } = await ring();
+  const type = "conversation.item.input_audio_transcription.completed";
+  phone.tell(call, { type, transcript: "Never mind", usage: { type: "duration", seconds: 10 } });
+  await Bun.sleep(200);
+  await ask("DELETE", `/v1/tasks/${id}/call`);
+  await when(async () => (await db.select().from(usage).where(eq(usage.task, "call"))).length === 1);
+  await when(async () => !(await db.select().from(holds)).length);
 });

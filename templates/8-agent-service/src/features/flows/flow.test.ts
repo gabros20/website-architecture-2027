@@ -4,7 +4,7 @@ import { ask as call, begin, db, got, listen, parts, team, until, wordsIn } from
 import { NotYet } from "../../lib/answer.ts";
 import { z } from "../../lib/zod.ts";
 import type { Agent } from "../agents/read.server.ts";
-import { runs } from "../chat/tables.server.ts";
+import { pieces, runs } from "../chat/tables.server.ts";
 import { operations } from "../runs/tables.server.ts";
 import type { Task } from "../tasks/task.ts";
 import { askAgent } from "../team/ask.server.ts";
@@ -44,6 +44,8 @@ const answer = async ({ questions }: Task, yes: boolean) => {
   const [{ task, call: which } = { task: "", call: "" }] = questions;
   expect((await call("POST", `/v1/tasks/${task}/answers`, { body: { call: which, yes } })).status).toBe(200);
 };
+const more = (id: string, text: string) =>
+  call("POST", `/v1/tasks/${id}/messages`, { body: { id: crypto.randomUUID(), text } });
 const runOf = async (id: string) => (await db.select().from(runs).where(eq(runs.threadId, id)))[0]!;
 /** As if the server of this task had died a while ago. */
 const die = (id: string) =>
@@ -225,13 +227,94 @@ test("the same words after a mistake go on where it broke off, and other words b
   const { id } = await start("a");
   expect(await until(id, "interrupted")).toMatchObject({ why: "error" });
   isBroken = false;
-  const more = (text: string) => call("POST", `/v1/tasks/${id}/messages`, { body: { id: crypto.randomUUID(), text } });
-  expect((await more("a")).status).toBe(202);
+  expect((await more(id, "a")).status).toBe(202);
   expect((await until(id, "done")).result).toBe("1 a");
   expect(done).toEqual(["a"]);
-  await more("b");
+  await more(id, "b");
   while (done.length < 2) await Bun.sleep(10);
   expect((await until(id, "done")).result).toBe("2 b");
+});
+
+test("a yes counts for what the person has seen, and for nothing that a repaired flow made of it since", async () => {
+  let [price, isBroken] = [10, true];
+  add({
+    async run({ approve }) {
+      if (!(await approve("order", { price }))) return "Not ordered";
+      if (isBroken) throw new Error("A mistake in the code");
+      return `Ordered for ${price}`;
+    },
+  });
+  const { id } = await start("a");
+  await answer(await until(id, "waiting"), true);
+  await until(id, "interrupted");
+  // Nothing changed: the yes still counts.
+  await more(id, "a");
+  await until(id, "interrupted");
+  [price, isBroken] = [9_000, false];
+  await more(id, "a");
+  const again = await until(id, "waiting");
+  expect(again.questions).toMatchObject([{ tool: "order", fields: [["price", "9000"]] }]);
+  await answer(again, true);
+  expect((await until(id, "done")).result).toBe("Ordered for 9000");
+});
+
+test("a question on the screen gives way to the one that new code asks", async () => {
+  let price = 10;
+  const agent = add({ run: async ({ approve }) => `${await approve("order", { price })} ${price}` });
+  const { id } = await start();
+  const old = await until(id, "waiting");
+  // A new version of the service is there, and something else has woken the flow.
+  price = 20;
+  await db.update(runs).set({ status: "working", until: null }).where(eq(runs.threadId, id));
+  await db.delete(pieces);
+  await runFlow(db, (await runOf(id)).id, agent);
+  const [first] = old.questions;
+  const late = await call("POST", `/v1/tasks/${id}/answers`, { body: { call: first!.call, yes: true } });
+  expect(late.status).toBe(409);
+  const now = await until(id, "waiting");
+  expect(now.questions).toMatchObject([{ fields: [["price", "20"]] }]);
+  await answer(now, true);
+  expect((await until(id, "done")).result).toBe("true 20");
+});
+
+test("whoever stops a change in the middle and starts again is asked, and its key is still the same", async () => {
+  const keys: string[] = [];
+  add({
+    async run({ once }) {
+      await once("pay", async ({ key, signal }) => {
+        keys.push(key);
+        if (keys.length === 1)
+          await new Promise((_, no) => signal.addEventListener("abort", () => no(new Error("gone"))));
+      });
+      await once("mail", ({ key }) => {
+        keys.push(key);
+        if (keys.length === 3) throw new Error("The other side didn't answer");
+      });
+      return "Paid";
+    },
+  });
+  const { id } = await start("a");
+  while (!keys.length) await Bun.sleep(10);
+  await call("POST", `/v1/tasks/${id}/stop`);
+  await until(id, "stopped");
+  await more(id, "a");
+  const asks = await until(id, "waiting");
+  expect(asks.questions).toMatchObject([{ tool: "pay" }]);
+  // A no, and the same words again: it is still open whether it happened.
+  await answer(asks, false);
+  await until(id, "interrupted");
+  await more(id, "a");
+  await answer(await until(id, "waiting"), true);
+  await until(id, "interrupted");
+  await more(id, "a");
+  await until(id, "done");
+  expect(keys).toHaveLength(4);
+  expect(keys[1]).toBe(keys[0]);
+  expect(keys[3]).toBe(keys[2]);
+  // Finished once, the same words are a new wish.
+  await more(id, "a");
+  while (keys.length < 6) await Bun.sleep(10);
+  expect(keys[4]).not.toBe(keys[0]);
 });
 
 test("what goes in is checked before anything begins, and everybody can see what it needs", async () => {
@@ -285,8 +368,8 @@ test("words while it works are refused, and a server that has to stop gives it b
     },
   });
   const { id } = await start();
-  const more = { body: { id: crypto.randomUUID(), text: "And this" } };
-  expect((await got(call("POST", `/v1/tasks/${id}/messages`, more))).body.error.code).toBe("busy");
+  const words = { body: { id: crypto.randomUUID(), text: "And this" } };
+  expect((await got(call("POST", `/v1/tasks/${id}/messages`, words))).body.error.code).toBe("busy");
   expect((await until(id, "done")).result).toContain("Hello");
 
   const { id: next } = await start();

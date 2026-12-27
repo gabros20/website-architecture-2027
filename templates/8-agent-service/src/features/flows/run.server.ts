@@ -1,4 +1,5 @@
-import { and, desc, eq, inArray, like, lt, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, like, lt, lte, or, sql } from "drizzle-orm";
+import { createHash } from "node:crypto";
 import { AGAIN, as, GO_ON, NotYet, RETRY, type Read } from "../../lib/answer.ts";
 import { storable } from "../../lib/storable.ts";
 import type { z } from "../../lib/zod.ts";
@@ -59,6 +60,8 @@ interface Asked {
 
 /** For ever. A new one each time: what waits for it can then be cleaned away. */
 const never = () => new Promise<never>(() => {});
+/** `step:once:write` is "write". No name has a colon. */
+const nameIn = (callId: string) => callId.split(":")[2]!;
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 class Stopped extends Error {}
@@ -75,7 +78,8 @@ export async function runFlow(db: Db, id: string, agent: Agent, leave?: AbortSig
 
 async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<Status | undefined> {
   const flow = agent.flow!;
-  const known = new Map((await before(db, run)).map((op) => [op.callId, op]));
+  const { first, all: soFar } = await before(db, run);
+  const known = new Map(soFar.map((op) => [op.callId, op]));
   const { threadId, userId } = run;
 
   const gone = new AbortController();
@@ -120,6 +124,8 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
     kind: Kind,
     name: string,
     work: (id: string, op?: Operation) => Promise<{ value: T } | undefined>,
+    /** What else it is known by. */
+    more = "",
   ) {
     if (!NAME.test(name)) throw new Error(`"${name}" is no name for a step: up to 80 letters, digits, blanks, . _ -`);
     if (names.has(name)) throw new Error(`Two steps are called "${name}"`);
@@ -127,7 +133,7 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
     names.add(name);
     if (isOver || leave?.aborted) return never();
     busy++;
-    const callId = `${STEP}${kind}:${name}`;
+    const callId = `${STEP}${kind}:${name}${more}`;
     try {
       const done = await work(callId, known.get(callId));
       if (done && !isOver) return done.value;
@@ -146,7 +152,7 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
 
   const put = (callId: string, status: Operation["status"], input: object, more: Partial<Operation> = {}) =>
     mine(db, run, async (tx) => {
-      const name = callId.slice(callId.indexOf(":", STEP.length) + 1);
+      const name = nameIn(callId);
       const row = { runId: run.id, callId, tool: name, input, status, expiresAt: new Date(), ...more };
       const [op] = await tx.insert(operations).values(row).returning();
       return op!;
@@ -223,24 +229,30 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
         }
       }) as never,
 
-    approve: (name, fields, { days = 7 } = {}) =>
-      step("approve", name, async (callId, op) => {
+    // Known by its fields too. A yes is only worth something for what the person has seen: when new code makes something
+    // else of them, that is a new question.
+    approve: (name, fields, { days = 7 } = {}) => {
+      const seen = createHash("sha256").update(JSON.stringify(fields)).digest("hex").slice(0, 16);
+      const work = async (callId: string, op?: Operation) => {
         if (!op) {
           const expiresAt = new Date(Date.now() + days * 86_400_000);
+          await mine(db, run, (tx) => withdraw(tx, run, name));
           op = await put(callId, "asked", fields, { expiresAt });
           await say({ type: "tool", id: callId, name, about: "" }, askPart(op));
         }
         if (op.status === "asked") return undefined;
         if (op.status === "ready") return keep(callId, true);
         return { value: op.status === "done" };
-      }),
+      };
+      return step("approve", name, work, `:${seen}`);
+    },
 
     once: (name, work, { repeatable = false, seconds = LIMIT } = {}) =>
       step("once", name, async (callId, op) => {
         if (op?.status === "asked") return undefined;
-        // Its server died in the middle.
+        // Its server died in the middle, or somebody stopped it there.
         if (op?.status === "running" && !repeatable) {
-          const why = "The server stopped in the middle of this step, so it may have happened already. Do it again?";
+          const why = "This step was broken off in the middle, so it may have happened already. Do it again?";
           const again = await mark(db, run, callId, { status: "asked", input: { why }, expiresAt: week() });
           await say(askPart(again));
           return undefined;
@@ -253,7 +265,7 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
         else return ended(name, op);
         try {
           const signal = AbortSignal.any([gone.signal, AbortSignal.timeout(seconds * 1000)]);
-          return await keep(callId, await within(signal, work({ key: `${run.id}:${callId}`, signal })));
+          return await keep(callId, await within(signal, work({ key: `${first}:${callId}`, signal })));
         } catch (error) {
           if (gone.signal.aborted || error instanceof Lost) throw error;
           // The whole reason is only for our log. The flow may catch it, and gets the same one the next time.
@@ -368,29 +380,48 @@ function partsOf(op: Operation): Part[] {
 /**
  * The steps so far. A run that begins looks at the one before it: when somebody sent the same words again after that one
  * had ended early, what it had done stays done. So a mistake in a flow is mended, and it goes on where it broke off.
+ * `first` is the run in which these words began, for keys that have to stay the same.
  */
 const before = (db: Db, run: Run) =>
   mine(db, run, async (tx) => {
-    const own = await readOperations(tx, [run.id]);
-    if (own.length || run.lease > 1) return own;
-    const [last] = await tx
-      .select()
+    const all = await tx
+      .select({ id: runs.id, seq: runs.seq, status: runs.status })
       .from(runs)
-      .where(and(eq(runs.threadId, run.threadId), lt(runs.seq, run.seq)))
-      .orderBy(desc(runs.seq))
-      .limit(1);
-    if (!last || last.status === "done") return own;
-    const [then, now] = await Promise.all(
-      [last, run].map(async ({ seq }) => (await readEntries(tx, run.threadId, seq))[0]!),
-    );
-    if (textOf(then!.message) !== textOf(now!.message)) return own;
-    const done = (await readOperations(tx, [last.id])).filter((op) => op.status === "done");
-    if (!done.length) return own;
-    return tx
-      .insert(operations)
-      .values(done.map((op) => ({ ...op, runId: run.id })))
-      .returning();
+      .where(and(eq(runs.threadId, run.threadId), lte(runs.seq, run.seq)))
+      .orderBy(desc(runs.seq));
+    const wordsOf = async ({ seq }: { seq: number }) => textOf((await readEntries(tx, run.threadId, seq))[0]!.message);
+    const words = all.length > 1 ? await wordsOf(run) : "";
+    let first = run.id;
+    for (const one of all.slice(1)) {
+      if (one.status === "done" || (await wordsOf(one)) !== words) break;
+      first = one.id;
+    }
+    const own = await readOperations(tx, [run.id]);
+    if (own.length || first === run.id) return { first, all: own };
+    const kept = (await readOperations(tx, [all[1]!.id])).flatMap((op): Operation[] => {
+      if (op.status === "done") return [{ ...op, runId: run.id }];
+      // Broken off, and nobody has said since that it may happen again.
+      const isOpen = op.callId.startsWith(`${STEP}once:`) && ["running", "unknown", "refused"].includes(op.status);
+      return isOpen ? [{ ...op, runId: run.id, status: "running", result: null, decidedAt: null, endedAt: null }] : [];
+    });
+    return { first, all: kept.length ? await tx.insert(operations).values(kept).returning() : own };
   });
+
+/** Takes back a question that the flow no longer asks like this. */
+const withdraw = (tx: Db, run: Run, name: string) => {
+  const its = `${STEP}approve:${name}`;
+  return tx
+    .update(operations)
+    .set({ status: "refused", decidedAt: new Date() })
+    .where(
+      and(
+        eq(operations.runId, run.id),
+        eq(operations.status, "asked"),
+        // Before 1.7.2 a question was known by its name alone.
+        or(eq(operations.callId, its), eq(sql`left(${operations.callId}, ${its.length + 1})`, `${its}:`)),
+      ),
+    );
+};
 
 /** Goes to sleep until something comes. When that came a moment ago, it goes on at once. */
 const sleep = (db: Db, run: Run, waits: Set<string>) =>

@@ -104,7 +104,9 @@ export const routes: [method: string, path: string, right: Right, answer: (asked
     "DELETE",
     "/v1/tasks/:id",
     "work",
-    async ({ open, who, id }) => {
+    async ({ open, line, who, id }) => {
+      // Whoever still talks would begin the same task anew.
+      if (line) await endCall(open, line, who.owner, id);
       const all = await remove(open, who.owner, id);
       // Whoever keeps the sandboxes deletes them after a week too, so a mistake here is no reason to fail.
       if (hasSandbox()) await Promise.allSettled(all.map((one) => boxOf(boxName(one)).remove()));
