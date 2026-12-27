@@ -15,7 +15,7 @@ const prose = work.prose[locale];
 const client = content.clients.items.find((c) => c.id === work.meta.client);
 const services = (work.meta.services ?? []).map((id) => l(content.services.items.find((s) => s.id === id)!.name, locale));
 ---
-<Base locale={locale} title={prose.seo.title ?? prose.title} description={prose.seo.description} path={entry.path} alternates={entry.alternates} routeKey={entry.key} routeKind="work" theme={work.meta.theme} preloadDisplay>
+<Base locale={locale} title={prose.seo.title ?? prose.title} description={prose.seo.description} path={entry.path} alternates={entry.alternates} routeKey={entry.key} routeKind="work" theme={work.meta.theme} share={work.meta.cover} preloadDisplay>
   <article>
     <header class="page section case-head">
       <SplitWords text={prose.title} />

@@ -29,6 +29,6 @@ export function localeFromPath(pathname: string): string {
 }
 
 export function routeFor(pathname: string): RouteEntry | undefined {
-  const norm = pathname.endsWith('/') || site.trailingSlash === 'never' ? pathname : `${pathname}/`;
+  const norm = pathname.endsWith('/') ? pathname : `${pathname}/`;
   return routes.entries.find((e) => e.path === norm);
 }

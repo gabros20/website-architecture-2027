@@ -15,6 +15,18 @@ export function altFor(item: MediaItem, locale: string, overrides?: Record<strin
   return overrides?.[item.id] ?? item.alt[locale] ?? '';
 }
 
+/** The widths to offer: those that the photograph has, and its own where it is narrower than the widest one asked for. */
+export function widthsFor(own: number, wanted: number[]): number[] {
+  return [...wanted.filter((w) => w < own), Math.min(own, Math.max(...wanted))]
+    .filter((w, i, all) => all.indexOf(w) === i);
+}
+
+/** Where to crop, in the words that the image service knows: the third of the picture that its focal point is in. */
+export function cropAt([x, y]: MediaItem['focal']): string {
+  const third = (at: number, start: string, end: string) => (at < 1 / 3 ? start : at > 2 / 3 ? end : '');
+  return `${third(x, 'left', 'right')} ${third(y, 'top', 'bottom')}`.trim() || 'center';
+}
+
 /** Immutable key from content bytes: originals/<sha256-12>/<name>. */
 export function keyFor(sha256hex: string, filename: string): string {
   const name = filename.toLowerCase().replace(/[^a-z0-9._-]+/g, '-');

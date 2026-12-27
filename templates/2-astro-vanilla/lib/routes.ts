@@ -22,20 +22,17 @@ export type RouteEntry = {
 export type RouteMap = {
   entries: RouteEntry[];
   byKey: Map<string, Map<string, RouteEntry>>;
-  trailingSlash: 'always' | 'never';
   locales: string[];
   defaultLocale: string;
 };
 
-export function joinPath(segments: string[], trailingSlash: 'always' | 'never'): string {
-  const p = '/' + segments.filter(Boolean).join('/');
-  if (trailingSlash === 'always') return p.endsWith('/') ? p : `${p}/`;
-  return p;
+/** Every address ends with a slash: a page is a folder with an index.html, and servers lead to it that way. */
+export function joinPath(segments: string[]): string {
+  return ['', ...segments.filter(Boolean), ''].join('/');
 }
 
 export function buildRoutes(content: Content, opts: { includeDrafts?: boolean } = {}): RouteMap {
   const { site } = content;
-  const ts = site.trailingSlash;
   const entries: RouteEntry[] = [];
 
   for (const page of content.pages) {
@@ -44,7 +41,7 @@ export function buildRoutes(content: Content, opts: { includeDrafts?: boolean } 
     const alternates: Record<string, string> = {};
     for (const locale of site.locales) {
       const p = page.locales[locale];
-      if (p) alternates[locale] = joinPath([locale, p.slug], ts);
+      if (p) alternates[locale] = joinPath([locale, p.slug]);
     }
     for (const locale of Object.keys(alternates)) {
       entries.push({ key, kind: 'page', id: page.key, locale, path: alternates[locale], title: page.locales[locale].title, template, alternates });
@@ -58,7 +55,7 @@ export function buildRoutes(content: Content, opts: { includeDrafts?: boolean } 
     for (const locale of workLocales(work, site)) {
       const prose = work.prose[locale];
       const segment = site.segments.work?.[locale];
-      if (prose && segment) alternates[locale] = joinPath([locale, segment, prose.slug], ts);
+      if (prose && segment) alternates[locale] = joinPath([locale, segment, prose.slug]);
     }
     for (const locale of Object.keys(alternates)) {
       entries.push({ key, kind: 'work', id: work.id, locale, path: alternates[locale], title: work.prose[locale].title, template: 'case-study', alternates });
@@ -70,7 +67,7 @@ export function buildRoutes(content: Content, opts: { includeDrafts?: boolean } 
     if (!byKey.has(e.key)) byKey.set(e.key, new Map());
     byKey.get(e.key)!.set(e.locale, e);
   }
-  return { entries, byKey, trailingSlash: ts, locales: site.locales, defaultLocale: site.defaultLocale };
+  return { entries, byKey, locales: site.locales, defaultLocale: site.defaultLocale };
 }
 
 /** Path of a route key in a language. Throws on unknown keys: a broken link must fail the build. */

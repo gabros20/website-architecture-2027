@@ -55,6 +55,6 @@ test('markdown twins and absolute URLs', () => {
   assert.equal(markdownTwinPath('/hu/kapcsolat/'), '/hu/kapcsolat.md');
   assert.equal(markdownTwinPath('/en/ladder/vanilla-and-astro/'), '/en/ladder/vanilla-and-astro.md');
   assert.equal(absolute('https://starter.example', '/hu/'), 'https://starter.example/hu/');
-  assert.equal(joinPath(['hu', ''], 'always'), '/hu/');
-  assert.equal(joinPath(['en', 'contact'], 'never'), '/en/contact');
+  assert.equal(joinPath(['hu', '']), '/hu/');
+  assert.equal(joinPath(['en', 'contact']), '/en/contact/');
 });

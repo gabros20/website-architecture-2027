@@ -68,7 +68,7 @@
       "id": "2-astro-vanilla",
       "stone": 2,
       "name": "Astro + vanilla JS",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "status": "ready",
       "for": "Websites with many pages, several languages, content edited by agents",
       "demo": [

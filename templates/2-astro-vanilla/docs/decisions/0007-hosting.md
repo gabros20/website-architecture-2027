@@ -14,9 +14,13 @@ targets are supported and generated from one policy; the starter's demo runs on 
 
 **The policy.** `lib/hosting.ts` holds what every host must do: the root redirect (302 to the default language),
 the trailing-slash policy, a real 404 per language, security headers (HSTS, referrer, permissions, nosniff,
-`frame-ancestors 'none'`), a year of immutable caching for hashed `/_astro/` files and revalidation for
-everything else, the Markdown content type, and compression. Languages, the default language and the slash
-policy come from `content/site.json`. The page CSP stays a hashed `<meta>` tag per page (Astro).
+`frame-ancestors 'none'`), a year of immutable caching for hashed `/_astro/` files that are there and revalidation
+for everything else, the Markdown content type, and compression. Languages and the default language come from
+`content/site.json`.
+
+**A file that is gone is never kept for a year.** A tab from before a deployment asks for such files. Vercel, Caddy and
+nginx can tell a 404 from a file. The header file of Cloudflare and Netlify can't, so there it is a day, and after it
+the browser uses its copy while it asks again. `pnpm smoke` checks this on any host. The page CSP stays a hashed `<meta>` tag per page (Astro).
 
 **Proof.** `pnpm check` fails when a generated file differs from the policy (fixture `hosting-drift`).
 `scripts/serve.ts` serves `dist/` by the same policy, with brotli, so local Lighthouse measures what a CDN

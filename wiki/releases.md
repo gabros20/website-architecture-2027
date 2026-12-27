@@ -7,6 +7,27 @@ updated: 2026-12-27
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-27, the tenth template
+
+`2-astro-vanilla` **1.3.0**
+
+The faults that the entry below left open, repaired. Each began with a test that failed, and Firefox and WebKit ran too.
+
+- **Shared links show a picture**, 1200 by 630. A case study shows its cover, every other page the picture that `share` in `content/site.json` names.
+- **Browsers no longer keep a missing file for a year.** Caddy, Vercel, Cloudflare and Netlify said so, and only nginx did it right. A real nginx and a real Caddy ran with the new settings, and `pnpm smoke` now checks it on any host. A missing `.md` address gave visitors the source of the 404 page. It is a page now, except on Cloudflare and Netlify, where we haven't tried it.
+- **`trailingSlash` is gone from `content/site.json`.** With `never`, every link was a redirect, canonical addresses pointed at one, and the weight budget checked nothing but the 404 pages. [Why there is no such setting](../templates/2-astro-vanilla/docs/decisions/0005-url-language-and-trailing-slash-scheme.md).
+- **The weight budget fails when it doesn't find a page**, whatever the reason.
+- **Photos come at their own full width.** One with 1,536 pixels was offered at 1,200 at most.
+- **A link to a draft is named before a release,** with its file. Until now the build stopped without saying where the link was.
+
+**Not in it:** a contact form, which needs a server or a service, and a store for photos outside of git. `pnpm media:push` still writes into the project.
+
+**What you have to do:** put `"share"` with a media id into `content/site.json`, take `trailingSlash` out, and run `pnpm hosting`.
+
+| Template | Lines you own | Words for agents | Packages | Home page, compressed |
+| --- | --- | --- | --- | --- |
+| `2-astro-vanilla` | 7,668 | 2,398 | 562 | css 12.6 KB, js 8.5 KB |
+
 ## 2026-12-27, nine templates under attack
 
 `0-single-html` **1.4.3**, `1-vite-vanilla` **1.4.3**, `3-astro-react-islands` **1.4.3**, `4-react-spa` **1.6.1**, `5-tanstack-start-fullstack` **1.9.2**, `5-nextjs-fullstack` **1.4.2**, `6-ai-chat` **1.4.3**, `7-ai-agents` **1.6.2** and `8-agent-service` **1.7.2**

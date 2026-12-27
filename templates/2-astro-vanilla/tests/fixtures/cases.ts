@@ -84,6 +84,13 @@ export const cases: Case[] = [
     output: [/content\/works\/[a-z0-9-]+\/hu\.mdx:\d+ +unresolved media id "nincs-ilyen-kep"/],
   },
   {
+    name: 'broken-share-picture',
+    why: 'Unknown media id for shared links → unresolved media id, naming the setting',
+    apply: (d) => json(d, 'content/site.json', (s) => (s.share = 'nincs-ilyen-kep')),
+    cmd: 'node scripts/check-content.ts',
+    output: [/content\/site\.json: unresolved media id "nincs-ilyen-kep" \(share\)/],
+  },
+  {
     name: 'broken-gallery-media',
     why: 'Unknown media id in a gallery section → unresolved media id, naming the page and the section',
     apply: (d) => json(d, 'content/pages/home/hu.json', (p) => p.sections.push({ type: 'gallery', id: 'kepek', media: ['nincs-ilyen-kep', 'nincs-masik', 'nincs-harmadik'] })),
@@ -266,6 +273,24 @@ export const cases: Case[] = [
     apply: (d) => json(d, 'tokens/semantic.tokens.json', (t) => (t.theme.paper['text-muted'].$value = '{color.paper.200}')),
     cmd: 'node scripts/tokens.ts --check',
     output: [/contrast/i, /text-muted/],
+  },
+  {
+    name: 'page-not-weighed',
+    why: 'A page that the budget never sees → an error, not "all within budget"',
+    apply: (d) => write(d, 'dist/404.html', '<!doctype html><title>404</title>'),
+    cmd: 'node scripts/budget.ts',
+    output: [/\/hu\/: no built page to weigh/],
+  },
+  {
+    name: 'link-to-draft-release',
+    why: 'A menu item that leads to a draft → named before the release, not by a build that stops',
+    apply: (d) => {
+      const id = WORK.split('/').at(-1);
+      json(d, 'content/shared/nav.json', (n) => n.items.push({ route: `work:${id}`, label: { hu: 'Munka', en: 'Work' } }));
+      json(d, `${WORK}/meta.json`, (m) => (m.status = 'draft'));
+    },
+    cmd: 'node scripts/check-content.ts --release',
+    output: [/content\/shared\/nav\.json: route "work:[a-z0-9-]+" has no public page in hu/],
   },
   {
     name: 'hosting-drift',

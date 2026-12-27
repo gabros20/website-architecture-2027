@@ -14,7 +14,7 @@
     "hu": "Magyar",
     "en": "English"
   },
-  "trailingSlash": "always",
+  "share": "placeholder",
   "segments": {
     "work": {
       "hu": "munkak",

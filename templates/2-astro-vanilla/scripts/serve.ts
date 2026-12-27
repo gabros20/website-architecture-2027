@@ -41,7 +41,7 @@ function send(res: ServerResponse, status: number, file: string, path: string, a
   const { data, encoding } = body(file, type, accept);
   res.writeHead(status, {
     'Content-Type': type,
-    ...headersFor(policy, path),
+    ...headersFor(policy, path, status === 200),
     ...(encoding && { 'Content-Encoding': encoding, Vary: 'Accept-Encoding' }),
   });
   res.end(data);

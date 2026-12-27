@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Localized, Slug } from './common.ts';
+import { Id, Localized, Slug } from './common.ts';
 
 export const SiteSchema = z.object({
   name: Localized,
@@ -8,9 +8,10 @@ export const SiteSchema = z.object({
   defaultLocale: z.string(),
   sourceLocale: z.string(),
   localeNames: Localized,
-  trailingSlash: z.enum(['always', 'never']),
   segments: z.record(z.string(), z.record(z.string(), Slug)),
   requiredPages: z.array(z.string()),
+  /** Media id of the picture that a shared link shows. A case study shows its cover. */
+  share: Id,
   /** Route key or kind → budget template (see budgets.json). */
   templates: z.record(z.string(), z.enum(['home', 'content', 'contact', 'case-study'])),
   /**

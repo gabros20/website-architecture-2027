@@ -96,7 +96,7 @@ function cspFirst(): AstroIntegration {
 export default defineConfig({
   site: site.origin,
   output: 'static',
-  trailingSlash: site.trailingSlash as 'always' | 'never',
+  trailingSlash: 'always',         // decision 0005
   prefetch: false,                 // speculation rules are written into the layout instead
   compressHTML: true,              // HTML-aware whitespace; Astro 7's 'jsx' default strips spaces between inline elements
   fetchFile: null,                 // static site: no request pipeline; src/fetch.ts stays an ordinary name

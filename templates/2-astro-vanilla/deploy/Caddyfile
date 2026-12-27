@@ -14,11 +14,17 @@
 		# ? sets it only where a more specific rule below has not
 		?Cache-Control "public, max-age=0, must-revalidate"
 	}
-	@h0 path /_astro/*
+	@h0 {
+		path /_astro/*
+		file
+	}
 	header @h0 {
 		Cache-Control "public, max-age=31536000, immutable"
 	}
-	@h1 path *.md
+	@h1 {
+		path *.md
+		file
+	}
 	header @h1 {
 		Content-Type "text/markdown; charset=utf-8"
 	}

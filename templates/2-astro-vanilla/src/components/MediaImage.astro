@@ -2,7 +2,7 @@
 // Every image goes through here: media id → manifest → AVIF/WebP variants at set widths, with width and height.
 import { Picture } from 'astro:assets';
 import { imageSource } from '../lib/images.ts';
-import { altFor } from '../../lib/media.ts';
+import { altFor, widthsFor } from '../../lib/media.ts';
 
 interface Props {
   id: string;
@@ -17,9 +17,8 @@ interface Props {
 }
 const { id, locale, widths = [480, 800, 1200, 1600], sizes = '100vw', loading = 'lazy', fetchpriority, class: className, altOverrides } = Astro.props;
 const { src, width, height, item } = imageSource(id);
-const usable = widths.filter((w) => w <= width);
 const common = {
-  widths: usable.length ? usable : [width],
+  widths: widthsFor(width, widths),
   sizes,
   quality: 53,
   fallbackFormat: 'jpg' as const,

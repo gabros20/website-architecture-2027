@@ -16,6 +16,8 @@ export function checkRefs(content: Content, routes: RouteMap): Issue[] {
   const works = new Set(content.works.map((w) => w.id));
   const sceneExists = (id: string) => existsSync(join(content.root, 'scenes', id, 'scene.json'));
 
+  if (!media.has(content.site.share)) err('content/site.json', `unresolved media id "${content.site.share}" (share)`);
+
   for (const w of content.works) {
     const file = `${w.dir}/meta.json`;
     if (w.meta.client && !clients.has(w.meta.client)) err(file, `unknown client id "${w.meta.client}"`);

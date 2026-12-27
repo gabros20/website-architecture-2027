@@ -281,7 +281,7 @@ Shared facts are stored once per item; only prose that differs per language is s
 
 | Collection | Location | Format | Languages | Key fields |
 | --- | --- | --- | --- | --- |
-| Site settings | `content/site.json` | JSON | both in one file | `origin`, `locales`, `defaultLocale`, `sourceLocale`, `localeNames`, `trailingSlash`, `segments` (`work` → `{hu: "munkak", en: "work"}`), `requiredPages`, `templates` (route key → budget template) |
+| Site settings | `content/site.json` | JSON | both in one file | `origin`, `locales`, `defaultLocale`, `sourceLocale`, `localeNames`, `share` (media id for shared links), `segments` (`work` → `{hu: "munkak", en: "work"}`), `requiredPages`, `templates` (route key → budget template) |
 | Case studies: facts | `content/works/<id>/meta.json` | JSON | shared | `year`, `client` (id), `services` (ids), `cover` (media id), `scene` (scene id, optional), `theme`, `featured`, `order`, `status`, `sourceLocale`, `locales` (optional opt-out) |
 | Case studies: prose | `content/works/<id>/{hu,en}.mdx` | MDX | one file per language | `slug`, `title`, `summary`, `seo`, `altOverrides`, `sourceHash`, body |
 | Journal posts | `content/journal/<id>/` | `meta.json` + Markdown per language | same pattern | same pattern as case studies |
@@ -753,7 +753,7 @@ import { speculationHash } from './lib/speculation.ts'; // sha256 of the exact r
 export default defineConfig({
   site: site.origin,                 // the real production origin; checked before release
   output: 'static',
-  trailingSlash: 'always',           // from site.json: one policy for Astro, routes, link checker and host
+  trailingSlash: 'always',           // decision 0005: one policy for Astro, routes, link checker and host
   prefetch: false,                   // speculation rules are written into the layout instead
   compressHTML: true,                // HTML-aware whitespace; Astro 7's default 'jsx' strips spaces between inline elements
   fetchFile: null,                   // static site: no request pipeline, so src/fetch.ts stays an ordinary name

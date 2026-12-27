@@ -109,6 +109,8 @@ for (const abs of htmlFiles(dist)) {
   if (heavy.length) errors.push(`${path}: scene or engine code loads before interaction: ${heavy.join(', ')}`);
 }
 
+for (const e of routes.entries) if (!rows.some((r) => r.page === e.path)) errors.push(`${e.path}: no built page to weigh`);
+
 const shared = cssPerPage.reduce((a, s) => new Set([...a].filter((x) => s.has(x))));
 const sharedCss = [...shared].reduce((n, k) => n + (cssSize.get(k) ?? 0), 0);
 if (kib(sharedCss) > budgets.cssOnEveryPage) errors.push(`CSS loaded on every page: ${kib(sharedCss)} KB > ${budgets.cssOnEveryPage} KB`);
