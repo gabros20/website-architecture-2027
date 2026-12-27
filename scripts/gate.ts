@@ -1,7 +1,7 @@
 // bun run gate [base] [--all] [--commit=<sha>]: what must pass before a push reaches main.
 // With --commit it tests a clean copy of that commit in the temp folder, so work can go on while a push runs.
 // 1. The repo check. 2. The CI of every template the push touches: light ones a few at a time, then the ones that
-// measure speed, each alone. A push that touches no template runs only the repo check.
+// need the whole machine, each alone. A push that touches no template runs only the repo check.
 import { cpSync, existsSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -81,11 +81,12 @@ async function few(jobs: (() => Promise<boolean>)[], atOnce = Math.max(1, Math.f
   await Promise.all(Array.from({ length: atOnce }, next));
   return results;
 }
-const side = todo.filter((t) => !t.alone);
+const quiet = (t: (typeof todo)[number]) => t.alone || t.everyCore;
+const side = todo.filter((t) => !quiet(t));
 // The last templates are the longest, so they go first and nothing long is left for the end.
 const light = await few([...side.map((t) => () => ci(t)).reverse(), ...todo.map((t) => () => blank(t)).reverse(), ...side.filter((t) => t.stone > 0).map((t) => () => blank(t, '--english')).reverse()]);
 let ok = light.every(Boolean);
-for (const t of todo.filter((t) => t.alone)) ok = (await ci(t)) && ok;
+for (const t of todo.filter(quiet)) ok = (await ci(t)) && ok;
 
 // The index shows names and figures of the templates, so it is tested when any of them changes too.
 if (all || changed(base ?? 'origin/main', commit).some((f) => /^(site\/|templates\.json|bench\/.*results\.json)/.test(f)))

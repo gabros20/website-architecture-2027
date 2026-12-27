@@ -8,6 +8,8 @@ export interface Template {
   for: string; setup: string; check: string; ci: string;
   /** Measures speed, or is heavy: runs with nothing beside it. */
   alone?: boolean;
+  /** Its tests keep every core busy by themselves, so the gate runs nothing beside them. */
+  everyCore?: boolean;
   /** File sets copied from shared/ by scripts/sync.ts. */
   shared?: string[];
   /** Paths of the demo content. bun run new --blank leaves them out and adds shared/blank/<id>/. */

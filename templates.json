@@ -368,6 +368,7 @@
       "stone": 8,
       "name": "Agent service",
       "version": "1.7.0",
+      "everyCore": true,
       "status": "ready",
       "for": "Agents without a web app: a small server that takes tasks from a website, a terminal, a desktop app or another agent",
       "setup": "bun install",

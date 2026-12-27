@@ -29,6 +29,8 @@ updated: 2026-12-27
 
 In 6 only the code for speech moved, so that 8 can use the same files.
 
+Three tests failed on a computer with too much to do (4, 5, 6, 7, 8). Two of them ran ahead of the page, one had too little time. They passed 96 times in a row afterwards, most of them with five suites side by side. No new versions for 4 and 5: only the test changed.
+
 **Not proven:** no real voice model, no real GitHub, no E2B and no Kata has seen this yet, only stand-ins. The same goes for a real model at the computer or in a flow. The computer hasn't run in gVisor.
 
 **What you have to do:** 8 has two migrations, which only add. If you use the runner for sandboxes, build it anew.

@@ -60,9 +60,10 @@ test("the assistant remembers, the person corrects and deletes it", async ({ pag
 
   // A conversation takes along what was learned from it.
   await ask(page, "Remember that I have a cat");
+  const gone = page.url();
   await page.getByRole("button", { name: "Delete this conversation" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(page.getByText("You wrote: “Remember that I have a cat”")).toHaveCount(0);
+  await expect(page).not.toHaveURL(gone); // It leaves when the conversation is gone.
   await page.goto("/assistant/memory");
   await expect(page.getByText("I write with green ink")).toBeVisible();
   await expect(page.getByText("I have a cat")).toBeHidden();
