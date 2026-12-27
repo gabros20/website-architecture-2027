@@ -1,5 +1,5 @@
 // The terminal as a client. The result goes to stdout and everything else to stderr, so it fits into a pipe.
-import { connect, Ended, Refusal, type Part, type Task } from "./client.ts";
+import { connect, Ended, Refusal, type Event, type Part, type Task } from "./client.ts";
 import { portable } from "./features/chat/ids.ts";
 
 const HELP = `agent ask <agent> [words]    starts a task and waits. Without words it reads stdin, and a - as the
@@ -24,12 +24,40 @@ const { AGENT_URL = "http://localhost:4409", AGENT_KEY = "development-only-key-n
 const gone = new AbortController();
 const client = connect(AGENT_URL, AGENT_KEY, { patience: 10, signal: gone.signal });
 
-function show(part: Part) {
-  if (part.type === "text") say(clean(part.text));
-  else if (part.type === "tool") say(clean(`\n· ${part.name} ${part.about}\n`));
-  else if (part.type === "result" && !part.ok) say(`  ${part.why ?? "failed"}\n`);
-  else if (part.type === "said") say(`\n> ${part.text}\n`);
-  else if (part.type === "all") part.parts.forEach(show);
+/** Shows each part once. Another server that goes on, and a flow that wakes up, first tell all there is so far. */
+function shower() {
+  const seen = new Set<string>();
+  let [turn, told] = ["", ""];
+  function show(part: Part) {
+    if (part.type === "all") {
+      // What was told of this answer is its beginning, or it began anew with other words.
+      let rest = told;
+      for (const one of part.parts) {
+        if (one.type !== "text") show(one);
+        else if (rest.startsWith(one.text)) rest = rest.slice(one.text.length);
+        else {
+          show({ type: "text", text: one.text.startsWith(rest) ? one.text.slice(rest.length) : one.text });
+          rest = "";
+        }
+      }
+      return;
+    }
+    if (part.type === "text") {
+      told += part.text;
+      say(clean(part.text));
+      return;
+    }
+    const key = `${turn} ${part.type} ${"id" in part ? part.id : "text" in part ? part.text : ""}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (part.type === "tool") say(clean(`\n· ${part.name} ${part.about}\n`));
+    else if (part.type === "result" && !part.ok) say(`  ${part.why ?? "failed"}\n`);
+    else if (part.type === "said") say(clean(`\n> ${part.text}\n`));
+  }
+  return (event: Event) => {
+    if (event.turn !== turn) [turn, told] = [event.turn, ""];
+    event.parts.forEach(show);
+  };
 }
 
 /** Two helpers can give their questions the same number, and some models write signs that a terminal would run. */
@@ -46,6 +74,7 @@ const questions = ({ id, questions: open }: Task) =>
 /** Shows what happens until the task is over, or somebody has to decide: nobody can do that here while the program waits.
  * A helper can ask as well, and the stream of the task above says nothing about that. So it looks there now and then. */
 async function listen(id: string) {
+  const show = shower();
   const events = client.events(id);
   const listenOn = () => {
     const next = events.next();
@@ -58,7 +87,7 @@ async function listen(id: string) {
     if (event?.done) break;
     if (event) {
       next = listenOn();
-      event.value.parts.forEach(show);
+      show(event.value);
       if (event.value.parts.at(-1)?.type !== "end") continue;
     }
     const task = await client.task(id);

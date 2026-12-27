@@ -68,7 +68,7 @@ export const computerTools = (how: How = {}): Record<string, Tool> => ({
 
 Give the next steps that you are sure of in one call, up to 12. They stop at the first that doesn't work, and you get the new screen in words, so never ask for it separately. Things to use have a number that stays theirs: [12] button "Save". After the first time you only get what is new. Without steps you get everything again.
 
-Steps: {"open": "https://…"} for a page, or a program such as "mousepad notes.txt". {"click": 12}, with "times": 2 for a double click. {"type": "words", "into": 12} replaces what stands in a field. {"key": "ctrl+s"}. {"scroll": 5}, below zero for up. {"drag": [12, 14]}. {"window": "title"} brings one to the front. {"wait": "words"} waits until they are there.
+Steps: {"open": "https://…"} for a page, or a program such as "mousepad notes.txt". {"click": 12}, with "times": 2 for a double click. {"type": "words", "into": 12} replaces what stands in a field. {"key": "ctrl+s"}. {"scroll": 5}, below zero for up. {"drag": [12, 14]}. {"window": "title"} brings one to the front. {"wait": "words"} waits until they are on the screen. You only read what is on it: scroll for the rest of a page.
 
 "ask" shows the picture to a model that sees and brings its answer: for what has no words, and to check how something looks. It names places as [x, y], which you can use instead of a number.`,
     input: z.object({

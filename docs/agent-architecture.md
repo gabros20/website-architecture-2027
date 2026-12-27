@@ -312,9 +312,9 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 - Telegram, Slack and GitHub themselves. Everything was tested against servers that answer like the Bot API of 22 November 2026, like Slack and like GitHub (`emulate` 0.15). What we ask GitHub for exists there: we looked at the same addresses and the same question in GraphQL, only reading.
 - gVisor under our runner. Chromium alone ran in it, without any rights (tried 26 Dec 2026, arm64).
 - What a real model does with the browser. The commands, the pictures and their price are tested with a script as the model.
-- A real voice: how fast it feels, how well it understands Hungarian, whether it always hands over instead of answering itself. The protocol is as OpenAI documents it on 27 December 2026, and the other side was made up.
-- A flow with a real model, and one with hundreds of agents at once.
-- What a real model does with the computer. The whole chain ran with a script as the model: a page opened, a form filled in, a question to a person, a take-over, a yes, the click.
+- A person in a call. Three calls ran with OpenAI's small voice model and an English sentence from a file (27 Dec 2026, [the times](research/ai/25-voice.md#tried)). Nobody has talked to it yet, and never in Hungarian, in a loud room or over somebody else's words.
+- A flow with hundreds of agents at once. A small one ran twice with Claude Sonnet 5.6, for 10 and 11 cents.
+- A real model at the computer when something goes wrong, when a page wants to deceive it, or when it needs a yes. One task ran twice with Claude Sonnet 5.6, for 4 cents each: find something on Wikipedia, write it into an editor, save it.
 - The computer in gVisor. It ran in plain Docker without any rights, on arm64.
 - The image with a browser on Vercel Sandbox.
 - E2B and Kata themselves. What we do inside a machine of E2B runs in a real Linux in the tests, behind a stand-in for its client.

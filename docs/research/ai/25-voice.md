@@ -45,6 +45,18 @@ Nobody independent has compared how they understand Hungarian. Try it with your 
 
 ## Tried
 
-Ten tests with a made-up provider: talking and working at the same time, news that waits, the bill, no money, two servers, a server that stops, a yes that isn't taken, hanging up from both sides, a line that breaks. One with the built server and `kill -9`. One in a real browser, with a real WebRTC connection between two ends in the same page and a sound that nobody can hear. **Not tried:** a real voice.
+Ten tests with a made-up provider: talking and working at the same time, news that waits, the bill, no money, two servers, a server that stops, a yes that isn't taken, hanging up from both sides, a line that breaks. One with the built server and `kill -9`. One in a real browser, with a real WebRTC connection between two ends in the same page and a sound that nobody can hear.
+
+**With the real `gpt-realtime-2.1-mini`,** on 27 December 2026. The caller was a sentence that macOS had written into a file, and nobody heard anything. It asked how many years of active development postgresql.org/about mentions. The agent was Claude Sonnet 5.6.
+
+| From the last word of the caller to | Seconds |
+| --- | --- |
+| The voice says that the agent is on it | 1.1 |
+| It tells what the agent found on the page | 7.0 |
+| It says goodbye and has hung up | 4.8 |
+
+The answer was right. What the caller said stood in the task word for word, with the address. It handed the question over instead of guessing, also when the caller muted themselves right after it. Three calls with the voice and its writing cost 1.9 cents. A caller that sends no sound at all after a sentence, not even noise, got no answer: the provider didn't notice the end. A microphone never does that, and our mute button didn't either.
+
+**Not tried:** a person, Hungarian, a loud room, and somebody who talks over the voice.
 
 Reading our own code once more as an attacker found five faults, all repaired. A result counted as told before the voice had said it. Nobody asked the voice again when it was already speaking. After a broken line we waited for a sound that had long ended. And in two places a death or a hang-up at the wrong moment left the money for one answer uncounted, or put aside too long.

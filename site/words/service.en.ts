@@ -127,7 +127,7 @@ export const service = {
       ["Nobody can say yes with a voice, not even with yours. That takes a click.", "a yes is asked for on the screen, and never taken in the call"],
       ["Start a team of agents again after a crash, and nothing is done a second time.", "a swarm is killed, its server too, and started again it has done everything once"],
     ],
-    open: "What we haven't shown yet is how often the second reader finds something on hard tasks, because we ran only four. Neither have we tried a real voice model, Telegram, Slack and GitHub themselves instead of the stand-ins from our tests, more than a hundred tasks in one process, and a run on Vercel, whose daemons are still in beta.",
+    open: "What we haven't shown yet is how often the second reader finds something on hard tasks, because we ran only four. Neither has a person talked to an agent yet, only a voice from a file. We also haven't tried Telegram, Slack and GitHub themselves instead of the stand-ins from our tests, more than a hundred tasks in one process, and a run on Vercel, whose daemons are still in beta.",
   },
   fits: {
     title: "Is it right for you?",

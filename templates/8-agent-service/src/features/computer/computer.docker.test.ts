@@ -57,6 +57,31 @@ real("after scrolling it tells the words that are there now", async () => {
   expect(await use({ scroll: -50 }, { scroll: -50 })).toContain("# Ink");
 });
 
+real("it finds what is on the screen inside of a frame that isn't, and says when it cut something", async () => {
+  const lines = Array.from({ length: 80 }, (_, i) => `<p>row ${i}</p>`).join("");
+  const slides = [1, 2, 3].map((n) => `<p style="flex:none;width:100%">slide ${n}</p>`).join("");
+  // As tall as the window, like the frame of many websites: after scrolling only what flows out of it is to be seen.
+  const tall = `<!doctype html><title>Tall</title><style>html,body,main{height:100%;margin:0}</style>
+<main><section style="height:100%">${lines}<p>${"word ".repeat(120)}end of it</p><p>${"long ".repeat(500)}</p>
+<div style="overflow:hidden;width:300px"><div role="group" aria-label="Slides" style="display:flex;transform:translateX(-200%)">${slides}</div></div>
+</section></main>`;
+  await box.write([{ path: "tall.html", content: tall }]);
+  expect(await use({ open: "file:///box/work/tall.html" })).toContain("row 0");
+  const down = await use({ scroll: 50 }, { scroll: 50 });
+  expect(down).toContain("end of it");
+  expect(down).toMatch(/long …$/m);
+  expect(down).toContain("slide 3");
+  expect(down).not.toContain("slide 1");
+  expect(down).not.toContain("row 0\n");
+});
+
+real("it doesn't wait for words when nothing moves any more", async () => {
+  const start = Date.now();
+  expect(await use({ wait: "row 0" })).toContain('"row 0" isn\'t on the screen, and nothing moves');
+  expect(Date.now() - start).toBeLessThan(12_000);
+  await use(open);
+});
+
 real("on a computer with a way out, what can't be taken back needs the other tool", async () => {
   const buy = numberOf(await use(), "Buy now");
   hosts = "example.com";

@@ -128,7 +128,7 @@ export const service: ServiceWords = {
       ["Hanggal senki sem mondhat igent, még a tiéddel sem. Ahhoz kattintani kell.", "a yes is asked for on the screen, and never taken in the call"],
       ["Ha összeomlás után újraindítasz egy agentcsapatot, semmit sem csinál meg még egyszer.", "a swarm is killed, its server too, and started again it has done everything once"],
     ],
-    open: "Azt még nem tudjuk, milyen gyakran talál hibát a másik agent a nehéz feladatokban, mert csak négyet próbáltunk ki. Azt sem mutattuk meg, hogyan viselkedik egy igazi hangmodell, a Telegram, a Slack és a GitHub a tesztjeinkben futó utánzatok helyett, mi történik száznál több feladattal egy folyamatban, és hogyan fut a Vercelen, ahol a daemonok még bétában vannak.",
+    open: "Azt még nem tudjuk, milyen gyakran talál hibát a másik agent a nehéz feladatokban, mert csak négyet próbáltunk ki. Ember még nem beszélt az agenttel, csak egy fájlba mondott hang. Azt sem mutattuk meg, hogyan viselkedik a Telegram, a Slack és a GitHub a tesztjeinkben futó utánzatok helyett, mi történik száznál több feladattal egy folyamatban, és hogyan fut a Vercelen, ahol a daemonok még bétában vannak.",
   },
   fits: {
     title: "Neked való?",

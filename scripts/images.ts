@@ -7,6 +7,12 @@ import { $ } from "bun";
 import catalog from "../templates.json" with { type: "json" };
 
 const wanted = process.argv.slice(2);
+const unknown = wanted.filter((one) => !catalog.templates.some(({ id }) => id === one));
+// Otherwise a wrong name would check nothing and look like a success.
+if (unknown.length) {
+  console.error(`✖ no template ${unknown.join(", ")}. There are: ${catalog.templates.map(({ id }) => id).join(", ")}`);
+  process.exit(2);
+}
 const root = join(import.meta.dirname, "..");
 let failed = false;
 for (const { id } of catalog.templates) {

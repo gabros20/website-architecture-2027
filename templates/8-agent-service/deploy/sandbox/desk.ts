@@ -271,7 +271,8 @@ function statesOf(node: At) {
   if (set) Glib.g_object_unref(set);
   return all;
 }
-function boxOf(node: At): Box | undefined {
+/** Where it is, also when that is beside the screen. */
+function placeOf(node: At): Box | undefined {
   const part = Words.atspi_accessible_get_component_iface(node);
   if (!part) return undefined;
   const at = Words.atspi_component_get_extents(part, 0, null);
@@ -279,8 +280,40 @@ function boxOf(node: At): Box | undefined {
   if (!at) return undefined;
   const box: Box = [read.i32(at, 0), read.i32(at, 4), read.i32(at, 8), read.i32(at, 12)];
   Main.g_free(at);
-  const [x, y, width, height] = box;
-  return width > 1 && height > 1 && x < WIDTH && y < HEIGHT && x + width > 0 && y + height > 0 ? box : undefined;
+  return box[2] > 1 && box[3] > 1 ? box : undefined;
+}
+const isOnScreen = ([x, y, width, height]: Box) => x < WIDTH && y < HEIGHT && x + width > 0 && y + height > 0;
+function boxOf(node: At) {
+  const box = placeOf(node);
+  return box && isOnScreen(box) ? box : undefined;
+}
+/**
+ * Whether something in it may be on the screen though it isn't itself. The frame of many pages is only as tall as the
+ * window, and what stands in it flows out: after scrolling the frame is above the screen and the words are on it. The
+ * same goes for slides beside each other. So it looks where the last things in it end, and in those once more.
+ */
+function reaches(node: At) {
+  const first = placeOf(node);
+  if (!first) return false;
+  let [left, top, right, bottom] = [first[0], first[1], first[0] + first[2], first[1] + first[3]];
+  for (let deep = 0, at = node; deep < 5; deep++) {
+    const count = Words.atspi_accessible_get_child_count(at, null);
+    let last: At | undefined;
+    for (let i = count - 1; i >= Math.max(0, count - 4); i--) {
+      const child = Words.atspi_accessible_get_child_at_index(at, i, null);
+      if (!child) continue;
+      held.push(child);
+      const box = placeOf(child);
+      if (!box) continue;
+      last ??= child;
+      [left, top] = [Math.min(left, box[0]), Math.min(top, box[1])];
+      [right, bottom] = [Math.max(right, box[0] + box[2]), Math.max(bottom, box[1] + box[3])];
+    }
+    if (isOnScreen([left, top, right - left, bottom - top])) return true;
+    if (!last) return false;
+    at = last;
+  }
+  return false;
 }
 function written(node: At, role: string) {
   const part = Words.atspi_accessible_get_text_iface(node);
@@ -315,6 +348,9 @@ const known = new Map<string, number>();
 let items = new Map<number, Item>();
 let held: At[] = [];
 const MOST = 250;
+/** The longest words in one line. A paragraph without a link is one. */
+const LONG = 2_000;
+const cut = (words: string) => (words.length > LONG ? `${words.slice(0, LONG).trimEnd()} …` : words);
 
 function look() {
   while (Main.g_main_context_iteration(null, 0));
@@ -326,7 +362,7 @@ function look() {
   let isBusy = false;
   let left = 0;
   const seen = new Map<string, number>();
-  function walk(node: At, path: string, above: string) {
+  function walk(node: At, path: string, above: string, isPage = false) {
     const count = Words.atspi_accessible_get_child_count(node, null);
     for (let i = 0; i < Math.min(count, 400); i++) {
       if (performance.now() > until) {
@@ -337,16 +373,22 @@ function look() {
       if (!child) continue;
       held.push(child);
       const states = statesOf(child);
-      if (!states.has("showing")) continue;
       const role = text(Words.atspi_accessible_get_role_name(child, null));
+      // Where it is, without the names around it: a page that gets another title is still the same page. What can't be
+      // seen counts too, so a number stays when the page scrolls.
+      const nth = (what: string) => seen.set(what, (seen.get(what) ?? 0) + 1).get(what)!;
+      const spot = `${path}/${role}${nth(`${path}/${role}`)}`;
+      if (!states.has("showing")) {
+        // Only what frames others, in a page. A paragraph above the screen has nothing on it.
+        if (isPage && !READ.test(role) && !PRESS.test(role) && !WRITE.test(role) && reaches(child))
+          walk(child, spot, above, true);
+        continue;
+      }
       const name = text(Words.atspi_accessible_get_name(child, null));
       if (states.has("busy") && role.startsWith("document")) isBusy = true;
       const isWritten = WRITE.test(role) && (role !== "text" || states.has("editable"));
       const isUsed = isWritten || PRESS.test(role) || (role === "menu" && !!name);
       const box = isUsed || READ.test(role) ? boxOf(child) : undefined;
-      // Where it is, without the names around it: a page that gets another title is still the same page.
-      const nth = (what: string) => seen.set(what, (seen.get(what) ?? 0) + 1).get(what)!;
-      const spot = `${path}/${role}${nth(`${path}/${role}`)}`;
       const key = `${path}/${role}:${name}${nth(`${path}/${role}:${name}`)}`;
       if (box && isUsed && (name || isWritten || role.endsWith("button"))) {
         if (lines.length >= MOST) left++;
@@ -367,9 +409,9 @@ function look() {
         if (role !== "menu" && role !== "combo box" && role !== "document text") continue;
       } else if (box && name && !above.includes(name)) {
         if (lines.length >= MOST) left++;
-        else lines.push(role === "heading" ? `# ${name.slice(0, 400)}` : name.slice(0, 400));
+        else lines.push(role === "heading" ? `# ${cut(name)}` : cut(name));
       }
-      walk(child, spot, name || above);
+      walk(child, spot, name || above, isPage || role.startsWith("document"));
     }
   }
   const desktop = Words.atspi_get_desktop(0)!;
@@ -677,13 +719,21 @@ async function act(step: Step, isCareful: boolean): Promise<string> {
   }
   if (step.wait !== undefined) {
     const wanted = step.wait.toLowerCase();
-    for (const until = Date.now() + 20_000; Date.now() < until; await Bun.sleep(200))
-      if (look().lines.some((line) => line.toLowerCase().includes(wanted))) return `"${step.wait}" is there`;
+    const isShown = () => look().lines.some((line) => line.toLowerCase().includes(wanted));
+    for (const until = Date.now() + 20_000; Date.now() < until; await Bun.sleep(200)) {
+      if (isShown()) return `"${step.wait}" is there`;
+      if (performance.now() - Math.max(before, changedAt) > STILL)
+        throw new Problem(
+          `"${step.wait}" isn't on the screen, and nothing moves. It may be further down: scroll. If something still works on it, wait again`,
+        );
+    }
     throw new Problem(`"${step.wait}" didn't come in 20 seconds`);
   }
   throw new Problem("A step needs click, type, key, scroll, drag, open, window or wait");
 }
 
+/** After so long without a change on the screen, words hardly come any more. */
+const STILL = 8_000;
 /** After whatever a person did last, the agent waits so long, or until they give it back. */
 const HOLD = 60_000;
 let heldUntil = 0;

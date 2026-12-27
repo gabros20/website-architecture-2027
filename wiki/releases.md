@@ -7,6 +7,30 @@ updated: 2026-12-27
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-27, what real models did with the computer, a flow and a call
+
+`8-agent-service` **1.7.1** and `7-ai-agents` **1.6.1**
+
+The day's first release had seen only stand-ins. So we gave Claude Sonnet 5.6 a task at the computer and a flow, each twice, and called an agent three times through `gpt-realtime-2.1-mini`, with a sentence from a file. Everything came to a right end at the first try, except for one call that had only silence after its question. All of it cost 33 cents. [The computer](../docs/research/ai/23-computer.md#what-the-first-real-model-found), [the calls](../docs/research/ai/25-voice.md#tried).
+
+**Repaired**
+
+- After scrolling, many websites were missing from the list that an agent reads instead of the screen, among them Wikipedia. The agent then bought pictures of plain text (7, 8).
+- Paragraphs ended after 400 letters without a word about it. Now it is 2,000, with a mark (7, 8).
+- `wait` gives up once nothing has moved for 8 seconds, instead of after 20 (7, 8).
+- The terminal repeated all steps of a flow each time it woke up (8).
+- It showed only `computer`, and now also what it does: `type paperweight, key Return` (7, 8).
+- The example flow `briefing` listed its sources twice (8).
+
+**Not proven:** a person in a call, and Hungarian. A model at the computer when something goes wrong. Everything else from the entry below.
+
+**What you have to do:** if you use the runner with `SANDBOX_KIND=desk`, build it anew.
+
+| Template | Lines you own | JavaScript of the heaviest page |
+| --- | --- | --- |
+| `7-ai-agents` | 19,537 | 121.0 KB |
+| `8-agent-service` | 13,488 | |
+
 ## 2026-12-27, agents you can call, with a computer of their own and steps that never change
 
 `8-agent-service` **1.7.0**, `7-ai-agents` **1.6.0** and `6-ai-chat` **1.4.2**
@@ -29,7 +53,7 @@ updated: 2026-12-27
 
 In 6 only the code for speech moved, so that 8 can use the same files.
 
-Three tests failed on a computer with too much to do (4, 5, 6, 7, 8). Two of them ran ahead of the page, one had too little time. They passed 96 times in a row afterwards, most of them with five suites side by side. No new versions for 4 and 5: only the test changed.
+Three tests failed on a computer with too much to do (4, 5, 6, 7, 8). Two of them ran ahead of the page, one had too little time. The two passed 96 times in a row afterwards, most of them with five suites side by side. No new versions for 4 and 5: only the test changed.
 
 **Not proven:** no real voice model, no real GitHub, no E2B and no Kata has seen this yet, only stand-ins. The same goes for a real model at the computer or in a flow. The computer hasn't run in gVisor.
 

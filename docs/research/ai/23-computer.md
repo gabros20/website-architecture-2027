@@ -41,6 +41,16 @@ Each part had passed its tests. Together, three things were wrong, and all of th
 - Whoever took over lost the computer at once. A picture that was asked for before said "nobody is at it".
 - Letters that a person typed didn't arrive when they came through the input of a phone or an accent key.
 
+## What the first real model found
+
+Claude Sonnet 5.6 got one task on 27 December 2026: search for an article on Wikipedia, find two facts in it, write them into the text editor and save the file. It did that at the first try, in 54 seconds and for 4 cents. We checked the file and the screen ourselves. But it took detours, and they were our fault:
+
+- **After scrolling, the page was gone from the list.** Wikipedia puts everything into a frame that is as tall as the window, and lets the rest flow out of it. Once that frame is above the screen, the browser calls it invisible, and we skipped it with all it holds: 216 visible things. So the model bought pictures to read plain text. Now we look into a frame whose contents reach the screen. Our own test page had no such frame.
+- **A long paragraph ended after 400 letters,** and nothing said so. Now it is 2,000, with a mark.
+- **It waited 20 seconds** for words that stood further down. Now that ends once nothing has moved for 8 seconds, and the answer says to scroll.
+
+The same task again took 8 calls instead of 10, no picture, and 43 seconds. Two runs are no measurement, but both detours were gone.
+
 ## Looked at and left out
 
 | What | Why |

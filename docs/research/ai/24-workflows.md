@@ -52,3 +52,5 @@ So a flow is a run in which code makes the calls and not a model. No new table, 
 ## Tried
 
 Fourteen tests with a script as the model, among them: a server dies in the middle of a payment, a second one takes over while the first still runs, a stop in each state, money that runs out in one branch while another one still spends. One more with the built server, killed while two agents work and again while a person reads.
+
+With Claude Sonnet 5.6, on 27 December 2026: two researchers side by side and an editor took 17 seconds and 10 cents. The server died with `kill -9` while the page waited for a yes, and the flow went on after it without asking a model again. The page had its sources twice, once from the editor and once from the code, so the editor now hears that the code adds them.

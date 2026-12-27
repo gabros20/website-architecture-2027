@@ -21,11 +21,18 @@ export type Part =
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
 
-/** What a tool is busy with, in a few words: the first text of its input, such as what it searches for. A number
- * says nothing to a person. */
+/** What a tool is busy with, in a few words: the first text of its input, such as what it searches for, or else its
+ * steps, such as "click 12, scroll 3". A number alone says nothing to a person. */
 export function aboutOf(input: unknown) {
-  const texts = Object.values(input ?? {}).filter((value) => typeof value === "string");
-  const text = texts.find((value) => !UUID.test(value)) ?? "";
+  const values: unknown[] = Object.values(input ?? {});
+  const steps = values
+    .flatMap((value) => (Array.isArray(value) ? (value as unknown[]) : []))
+    .flatMap((step) => (step && typeof step === "object" ? Object.entries(step).slice(0, 1) : []))
+    .map(([name, value]: [string, unknown]) =>
+      typeof value === "string" || typeof value === "number" ? `${name} ${value}` : name,
+    );
+  const text =
+    values.filter((value) => typeof value === "string").find((value) => !UUID.test(value)) ?? steps.join(", ");
   return text.length > 80 ? `${text.slice(0, 80)}…` : text;
 }
 

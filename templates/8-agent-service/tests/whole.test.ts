@@ -186,6 +186,7 @@ test("in production it doesn't start without its settings, or with a new tool th
 test("a flow goes on through deaths of its server: agents, a person, a file, and everything once", async () => {
   const text = JSON.stringify({ subject: "paper", questions: ["Slowly, who made it first?", "Where was it sold?"] });
   const { id } = await client.start("briefing", text);
+  const watching = agent(["watch", id]);
   const until = async (state: string) => {
     for (;;) {
       const task = await client.task(id);
@@ -200,6 +201,8 @@ test("a flow goes on through deaths of its server: agents, a person, a file, and
   expect(questions).toMatchObject([{ task: id, tool: "keep", fields: [["page", expect.any(String)]] }]);
   await change({});
   expect((await agent(["yes", id])).err).toContain("https://example.com/");
+  // It slept and woke up several times, and told everything again each time. A terminal shows it once.
+  expect((await watching).err.split("· question 1 ")).toHaveLength(2);
   await client.answer(id, questions[0]!.call, true);
   const { result } = await until("done");
   const file = /Kept in (\S+)$/.exec(result!)![1]!;

@@ -29,16 +29,21 @@ export default flow({
       )
       .join("\n\n");
 
-    const page = await ask("page", "editor", `Write one page about ${subject}.\n\n${findings}`, {
-      // What code can check, no model has to.
-      read(said) {
-        const wrong = [...said.matchAll(/\[(\d+)\]/g)]
-          .map(([, n]) => Number(n))
-          .filter((n) => n < 1 || n > sources.length);
-        if (wrong.length) throw new NotYet(`there is no source ${wrong.join(", ")}`);
-        return `${said}\n\n${sources.map((url, i) => `[${i + 1}] ${url}`).join("\n")}`;
+    const page = await ask(
+      "page",
+      "editor",
+      `Write one page about ${subject}. The list of sources is added below it, so end without one.\n\n${findings}`,
+      {
+        // What code can check, no model has to.
+        read(said) {
+          const wrong = [...said.matchAll(/\[(\d+)\]/g)]
+            .map(([, n]) => Number(n))
+            .filter((n) => n < 1 || n > sources.length);
+          if (wrong.length) throw new NotYet(`there is no source ${wrong.join(", ")}`);
+          return `${said}\n\n${sources.map((url, i) => `[${i + 1}] ${url}`).join("\n")}`;
+        },
       },
-    });
+    );
 
     if (!(await approve("keep", { page }))) return `Not kept, because the answer was no.\n\n${page}`;
     const file = await once(
