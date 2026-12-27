@@ -1,6 +1,6 @@
 # The agent as a service
 
-An agent that runs alone, without a web app, and that any client can talk to. Research teams, swarms and software factories are made from many of them. Written 24 December 2026. `measured` means we ran it here, `read` means source code or official docs, `opinion` is a judgement. The reports behind it are in [research/ai](research/ai/README.md), numbers 9 to 20.
+An agent that runs alone, without a web app, and that any client can talk to. Research teams, swarms and software factories are made from many of them. Written 24 December 2026. `measured` means we ran it here, `read` means source code or official docs, `opinion` is a judgement. The reports behind it are in [research/ai](research/ai/README.md), numbers 9 to 24.
 
 **Status:** released as `8-agent-service`. Section 9 has the order of work and says what stands.
 
@@ -13,9 +13,10 @@ A chat is an app: people sign in, read and write. It belongs on the full-stack t
 | Template | `8-agent-service`: one small server, no pages, no React, no web framework |
 | An agent | A folder with one text file. Tools and skills are optional files beside it |
 | Runs on | Bun and Postgres: Docker, a plain server, or Vercel |
-| Clients | Everybody uses the same nine addresses. A client without dependencies and a command line come along |
+| Clients | Everybody uses the same few addresses. A client without dependencies and a command line come along |
 | Engine | The one of `7-ai-agents`: every step is a row, leases, approvals, money put aside before each call |
 | Many agents | More tasks, not more containers. More containers only add capacity |
+| Fixed steps | A flow: a folder with a `flow.ts`. Code decides what comes next, agents do the thinking in between |
 | Teams, factories | Ordinary programs that start tasks with that client. No second engine |
 | Frameworks | None for agents. AI SDK 7 translates one call of a model at a time, everything else is ours |
 
@@ -46,13 +47,14 @@ You find sources. Give each claim the address and the exact words it rests on.
 ```
 
 - **The path is the name.** One text file is a complete agent.
+- **A `flow.ts` in place of the `agent.md` is an agent that decides with code.** See section 6.
 - **`tools` is the whole list.** What isn't named doesn't exist for it.
 - **`team` names the agents it may ask,** with the tool `ask_agent`. A helper is a task like any other: it can crash, ask a person, be read and be stopped, and it spends the money of the task above it. What it has read marks both. A team that leads back to itself stops the start.
 - **A mistake stops the start,** with the file and the reason. An agent with a misspelled tool never runs with fewer.
 - **A task keeps the agent it began with.** Instructions and tools come from the task's own rows, so a new version of the folder changes new tasks only.
 - **A tool file is code with the rights of the server.** Whoever may write the folder may do everything the server can. In production it is part of the image.
 
-## 3. The nine addresses
+## 3. The addresses
 
 | | | |
 | --- | --- | --- |
@@ -64,6 +66,8 @@ You find sources. Give each claim the address and the exact words it rests on.
 | `GET /v1/tasks/:id/events` | read | Everything that happened, then what happens. `?after=` goes on behind the last one seen |
 | `POST /v1/tasks/:id/messages` | work | More words. While it works they join before the next step, afterwards they are a new turn |
 | `POST /v1/tasks/:id/answers` | answer | The yes or no to one exact call |
+| `GET /v1/tasks/:id/screen` | read | A picture of its computer. `?after=` waits up to 20 seconds for a newer one. 204 while there is none |
+| `POST /v1/tasks/:id/screen` | answer | `{ steps, release? }`: a person takes the computer, clicks and types there, and gives it back |
 | `POST /v1/tasks/:id/stop` | work | Ends it, with its helpers. `DELETE /v1/tasks/:id` removes it |
 
 **States:** `working`, `waiting` for a yes, `away` until helpers or a command are done, `done`, and the ways to end early: `stopped`, `limit`, `refused` by the model, `modelDown`, `interrupted`. In the last four the result is what the agent had said until then.
@@ -97,11 +101,30 @@ A **key** for each caller, stored as a hash, with a name, what it may do and wha
 
 **Several kinds that trust each other:** several folders in one service, one database.
 
-**Agents that must not trust each other,** or that belong to different teams: a service each, with its own database and its own key. They talk over the same nine addresses. A small Postgres holds many such databases.
+**Agents that must not trust each other,** or that belong to different teams: a service each, with its own database and its own key. They talk over the same addresses. A small Postgres holds many such databases.
 
 **Shared goals and knowledge:** through things with one writer. A task gets its goal as text, and references to files, pages or a repository. What it found comes back as its result. There is no board that everybody edits: Cursor's agents did that with locks, and 20 of them worked at the speed of 1 to 3 (reported).
 
 ## 6. Put together
+
+**Who decides what comes next?** That is the only difference between the four ways to put agents together, and you climb from one to the next when you have a reason:
+
+| | Who decides | When |
+| --- | --- | --- |
+| One agent | The model | Always first |
+| An agent with a `team` | The model, and helpers do parts of it | The parts are only known once somebody has looked |
+| A flow, `agents/<name>/flow.ts` | Your code | You know the steps, or somebody has to be able to say why each one happened |
+| A program in `teams/` | Your code, on your machine | It needs your files, your git, your keys |
+
+**A flow is a task like any other.** It has an owner, a budget, questions, events and a result, so every client can use it and none had to learn anything. Inside, its steps are rows in the same table as the calls of a model: `once` is a call that runs, `approve` one that waits for a yes, `ask` one whose helper is at work, `sleep` one with a time. We had first planned tables, addresses and a page of their own for it. The first look at our own code showed that all of it was there.
+
+```ts
+const answers = await Promise.all(questions.map((q, i) => ask(`question ${i + 1}`, "researcher", q, { as: Found })));
+const page = await ask("page", "editor", write(answers));
+if (await approve("publish", { page })) await once("publish", ({ key }) => publish(page, key));
+```
+
+The code runs from the top each time, and a step that is done gives what it gave before. So there is no diagram to draw, no list of states to keep, and `if`, `for` and `Promise.all` are the language for branches, loops and many at once. A test kills the server while two agents work and again while a person reads: one page comes out, written once.
 
 A team is a program. It starts tasks, waits, checks with ordinary code and decides what is next.
 
@@ -207,7 +230,7 @@ Files that decide how a project is checked are named at the top of the result. W
 | A website or an app, for its visitors | `src/front.ts`, the door: it holds the key and says who is asking. In the service with `SITE_URL`, or in a route of the app. A chat window of 5 KB comes along. See [AI in a project that already exists](ai-in-existing-projects.md) |
 | Desktop, phone | The same client file, 0 dependencies. A key for each person |
 | Another agent | The tool `ask_agent` with the address and key of the other service |
-| Claude, ChatGPT, agents of others | MCP and A2A as translations of the same nine addresses. Built in `7-ai-agents`, they move over when somebody needs them |
+| Claude, ChatGPT, agents of others | MCP and A2A as translations of the same addresses. Built in `7-ai-agents`, they move over when somebody needs them |
 
 ## 8. How light
 
@@ -229,7 +252,7 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 
 ## 9. Order of work
 
-1. **Done. The service:** folders, keys, nine addresses, the client, on the engine's files as they are. Proof: kill it in the middle of a task, and the next one finishes.
+1. **Done. The service:** folders, keys, the addresses, the client, on the engine's files as they are. Proof: kill it in the middle of a task, and the next one finishes.
 2. **Done. The command line,** the Dockerfile, the compose file with two copies. One of them killed in the middle of forty tasks: all finished after 39 seconds, none twice. One stopped politely: the longest silence was 0.7 seconds (measured 24 Dec 2026). On Vercel one image has two roles, see section 10. Tried here as two containers, not yet on Vercel itself: a copy with `AT_ONCE=0` took 30 tasks and the other one, which has no address, finished them in 3 seconds.
 3. **Done. Groups and budgets,** `ask_agent`, `search_web`, `research` and `swarm`. A test kills the program and the server in the middle of twelve tasks and starts both again: all twelve are done, and there are twelve tasks, not thirteen.
 4. **Done. Sandboxes and skills,** with the files of `7-ai-agents`, which now live once in `shared/`. Memory and schedules are not coming, see section 10.
@@ -269,8 +292,11 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 | **An answer should say who gave it** | The owner of a task is the only one who can answer it, so there is nobody else to name. Once several people share a task, it needs that column |
 | **The factory builds pages and never sees one** | It did. Now the sandbox can have a browser. What counts is still your check, and browser tests run in it: all 70 of one of our templates pass in there (tried). The agents look too, in words first, and a small model tells them what is on a picture. See [22](research/ai/22-browser-computer-sandboxes.md) |
 | **There are stronger sandboxes than gVisor** | Yes, a small machine for each. They need KVM or somebody else's cloud. Of more than twenty we took E2B, whose client works with its cloud and with your own server, and Kata, which is one setting of our runner. An agent notices no difference, see [22](research/ai/22-browser-computer-sandboxes.md) |
-| **Give it a mouse and a whole computer** | A desktop only pays off for a program without an API or a website, and the user's own computer is not for a server to move. A browser that acts on real websites is worth building when somebody needs it. The design is written down, in 22 too |
-| **Nine addresses today, thirty in a year** | The test compares them with this page. A new one needs a line here first |
+| **Give it a mouse and a whole computer** | We first said no, and then built it, because it turned out to be the next step of the same sandbox: code, then a browser, then a screen. It is a computer of its own on your server, never yours. The agent reads the screen as words and not as pictures, so it is quick, cheap and works with every model. What it costs in return: a program that tells screen readers nothing is only visible to it through a second model. See [23](research/ai/23-computer.md) |
+| **Use a workflow engine for the fixed steps** | Workflow SDK, DBOS, Restate, Inngest, Trigger.dev, Hatchet and Temporal all keep steps like we do. Each would be a second place that knows what runs, what waits and what it costs, beside the one that knows it for agents. Ours is one file on top of rows that were there, see [24](research/ai/24-workflows.md) |
+| **Use a state machine, XState** | It says which states exist, and doesn't say what a step has given. After a restart it doesn't know whether the mail went out. For an order that lives for months and hears from many sides, a column `status` with a list of allowed changes is right, and belongs to your app |
+| **Then a page tells it to buy something** | Three walls, from strong to weak: it reaches only the websites you name, it is signed in only where a person signed it in, and buttons that sound like buying, sending or deleting need a yes. The last one goes by words, so somebody can get around it. That is why it isn't the first |
+| **Eleven addresses today, thirty in a year** | It was nine until agents got a screen, which nothing else could show. The test compares them with this page. A new one needs a line here first |
 
 ## 11. Not proven yet
 
@@ -282,6 +308,9 @@ For comparison: eve needs Node 24, a compiler and a workflow engine, 118 package
 - Telegram, Slack and GitHub themselves. Everything was tested against servers that answer like the Bot API of 22 November 2026, like Slack and like GitHub (`emulate` 0.15). What we ask GitHub for exists there: we looked at the same addresses and the same question in GraphQL, only reading.
 - gVisor under our runner. Chromium alone ran in it, without any rights (tried 26 Dec 2026, arm64).
 - What a real model does with the browser. The commands, the pictures and their price are tested with a script as the model.
+- A flow with a real model, and one with hundreds of agents at once.
+- What a real model does with the computer. The whole chain ran with a script as the model: a page opened, a form filled in, a question to a person, a take-over, a yes, the click.
+- The computer in gVisor. It ran in plain Docker without any rights, on arm64.
 - The image with a browser on Vercel Sandbox.
 - E2B and Kata themselves. What we do inside a machine of E2B runs in a real Linux in the tests, behind a stand-in for its client.
 - The service on Vercel itself: its containers and daemons are in beta, and a daemon doesn't run for a project in a subfolder, so the copy in this repository can't be the test.

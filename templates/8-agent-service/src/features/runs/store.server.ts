@@ -197,7 +197,7 @@ interface Ending {
 }
 
 /** Nobody works on the run any more: it is over, or waits. Who listens hears it as the last piece of this turn. */
-async function close(tx: Db, run: Run, status: Status, { until, why }: Ending = {}) {
+export async function close(tx: Db, run: Run, status: Status, { until, why }: Ending = {}) {
   const end: Part = { type: "end", status, ...(until && { until }) };
   await tx.insert(pieces).values({ runId: run.id, seq: lastSeq(run), parts: [end] });
   const endedAt = status === "waiting" || status === "away" ? null : new Date();
@@ -289,17 +289,21 @@ export async function mark(db: Db, run: Run, callId: string, change: Partial<typ
 }
 
 /** What a run with these calls waits for. A question to a person comes first: only they can see it. */
-const openIn = (all: Operation[]) =>
+export const openIn = (all: Operation[]) =>
   all.some((op) => op.status === "asked")
     ? ("waiting" as const)
     : all.some((op) => op.status === "away")
       ? ("away" as const)
       : ("working" as const);
 
+/** Calls that a program made and no model. A program knows itself what else it waits for, so it goes on with each. */
+export const STEP = "step:";
+
 /** Something it waited for has come. When that was the last thing, the run can go on. Says whether it can. */
 async function resume(tx: Db, run: Run) {
   if (run.status !== "waiting" && run.status !== "away") return false;
-  const status = openIn(await readOperations(tx, [run.id]));
+  const all = await readOperations(tx, [run.id]);
+  const status = all.some((op) => op.callId.startsWith(STEP)) ? "working" : openIn(all);
   if (status === "working") await tx.delete(pieces).where(eq(pieces.runId, run.id));
   else await correctEnd(tx, run, status);
   await tx.update(runs).set({ status, until: null }).where(eq(runs.id, run.id));
@@ -308,11 +312,16 @@ async function resume(tx: Db, run: Run) {
 
 /** The result of a call that was open: see `Later` in tool.server.ts. `seen` is what the one who worked on it has read,
  * and from now on this conversation counts as having read it too. */
-export async function answerCall(tx: Db, runId: string, key: string, { text, seen }: { text: string; seen: Seen }) {
+export async function answerCall(
+  tx: Db,
+  runId: string,
+  key: string,
+  { text, seen, status = "done" }: { text: string; seen: Seen; status?: "done" | "ready" },
+) {
   const [run] = await tx.select().from(runs).where(eq(runs.id, runId)).for("update");
   const [op] = await tx
     .update(operations)
-    .set({ status: "done", result: storable(text), endedAt: new Date() })
+    .set({ status, result: storable(text), endedAt: new Date() })
     .where(
       and(
         eq(operations.runId, runId),

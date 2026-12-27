@@ -14,12 +14,34 @@ const TASK = {
 };
 let answer = Promise.withResolvers<void>();
 let started = 0;
+let useComputer = false;
+let isHeld = false;
+/** What arrived at the computer. */
+const done: object[] = [];
 const service = Bun.serve({
   port: 0,
   async fetch(request) {
     const { pathname } = new URL(request.url);
     await answer.promise;
     if (pathname.endsWith("/agents")) return Response.json({ agents: [{ name: "researcher", about: "Looks it up" }] });
+    if (pathname.endsWith("/screen")) {
+      if (request.method === "GET") {
+        const isNew = new URL(request.url).searchParams.get("after") === "0";
+        if (!isNew) await Bun.sleep(100);
+        const headers = { "Content-Type": "image/gif", "X-Version": "1", "X-Held": isHeld ? "yes" : "no" };
+        return new Response(Buffer.from("R0lGODlhAQABAAAAACw=", "base64"), { headers });
+      }
+      const hands = (await request.json()) as { steps: object[]; release: boolean };
+      isHeld = !hands.release;
+      done.push(...hands.steps);
+      return Response.json({});
+    }
+    if (pathname.endsWith("/events") && useComputer) {
+      const parts = [{ type: "tool", id: "1", name: "computer", about: "" }];
+      return new Response(`data: ${JSON.stringify({ n: 1, turn: "a", parts })}\n\n`, {
+        headers: { "Content-Type": "text/event-stream" },
+      });
+    }
     if (pathname.endsWith("/events")) return new Response("", { headers: { "Content-Type": "text/event-stream" } });
     if (request.method === "POST") return (started++, Response.json(TASK, { status: 201 }));
     return Response.json(pathname.endsWith("/tasks") ? { tasks: [TASK] } : TASK);
@@ -73,4 +95,38 @@ test("an impatient second click doesn't start the task twice", async () => {
   answer.resolve();
   await until("location.hash.length > 1");
   expect(started).toBe(1);
+});
+
+test("a person takes the computer, clicks, types, and gives it back", async () => {
+  useComputer = true;
+  await view.navigate(`http://localhost:${page.port}/#${TASK.id}`);
+  await view.reload();
+  await until("!document.querySelector('#computer').hidden");
+  await js("document.querySelector('#computer').open = true");
+  await until("!document.querySelector('#screen').hidden");
+  const click = async () => {
+    const at = "document.querySelector('#picture').getBoundingClientRect()";
+    const [x, y] = await js<[number, number]>(`[${at}.x + ${at}.width / 2, ${at}.y + ${at}.height / 2]`);
+    await view.click(x, y);
+  };
+  // Whoever only watches changes nothing.
+  await click();
+  await js("document.querySelector('#take').click()");
+  await until("document.querySelector('#take').textContent === 'Give it back'");
+  await click();
+  await view.type("Ł ž");
+  await view.press("Enter");
+  // How the letters are put together depends on how fast they went.
+  const words = () =>
+    done
+      .slice(1)
+      .map((step) => (step as { type: string }).type)
+      .join("");
+  for (let i = 0; i < 100 && words().length < 4; i++) await Bun.sleep(20);
+  expect(done[0]).toEqual({ click: [640, 400] });
+  expect(words()).toBe("Ł ž\n");
+  expect(isHeld).toBe(true);
+  await js("document.querySelector('#take').click()");
+  await until("document.querySelector('#take').textContent === 'Take over'");
+  expect(isHeld).toBe(false);
 });

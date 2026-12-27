@@ -1,13 +1,14 @@
 /**
  * Sandboxes on your own server. A box is a folder that stays (a volume) and a container that comes and goes. It has no
  * way out: its network leads only to this program, which lets a command through to the hosts in SANDBOX_HOSTS when it
- * was started with `open`.
+ * was started with `open`. A box with a screen reaches the hosts that its agent was given, all the time.
  *
  * The containers run in gVisor, so code in them talks to a kernel of its own. Plain Docker shares yours, and one hole
  * in it is enough. That's why this refuses to start without gVisor.
  */
 import { createHash, timingSafeEqual } from "node:crypto";
-import { connect, createServer, type Socket } from "node:net";
+import { lookup } from "node:dns/promises";
+import { BlockList, connect, createServer, isIPv6, type Socket } from "node:net";
 import { hostname } from "node:os";
 
 const {
@@ -24,7 +25,9 @@ const MINUTE = 60_000;
 /** Gigabytes a box may fill. It is looked at once a minute. */
 const DISK = 5;
 const PROGRAMS = 1_000;
-const [API, PROXY] = [8080, 8081];
+const [API, PROXY, DESK] = [8080, 8081, 7070];
+/** So many minutes a box with a screen may rest. A person who has to say yes may be at lunch, and its windows close with it. */
+const DESK_IDLE = 120;
 const hosts = new Set(SANDBOX_HOSTS.split(",").map((host) => host.trim()));
 
 async function docker(method: string, path: string, body?: unknown) {
@@ -54,6 +57,8 @@ interface Box {
   /** Its connections to the outside. They end with the last of these commands. */
   ways: Set<Socket>;
   used: number;
+  /** Its screen, when it has one: the hosts it may reach, and whether it is ready. */
+  desk?: { hosts: string; ready: Promise<unknown> };
 }
 interface Command {
   box: string;
@@ -258,6 +263,85 @@ async function quick(name: string, box: Box, command: string[]) {
   return running.code === 0;
 }
 
+// ---- The screen ----
+const deskAt = (box: Box, path: string, init?: RequestInit) =>
+  // Whatever runs in there could answer here too. So nobody follows it to another address.
+  fetch(`http://${box.ip}:${DESK}/${path}`, { ...init, redirect: "manual", signal: AbortSignal.timeout(110_000) });
+
+/** Starts the screen, or takes the one that is there. */
+function deskOf(box: Box, given: string) {
+  if (box.desk) {
+    box.desk.hosts = given;
+    return box.desk.ready;
+  }
+  const ready = (async () => {
+    const { Id } = (await (
+      await docker("POST", `/containers/${box.id}/exec`, {
+        WorkingDir: "/box/work",
+        Env: ["HOME=/box/home", `PROXY=http://${box.home}:${PROXY}`, `https_proxy=http://${box.home}:${PROXY}`],
+        // What goes wrong stands in a file in there. Nobody else would ever see it.
+        Cmd: ["sh", "-c", "exec bun /usr/local/lib/desk.ts > /tmp/desk.log 2>&1"],
+      })
+    ).json()) as { Id: string };
+    await docker("POST", `/exec/${Id}/start`, { Detach: true });
+    for (let i = 0; i < 300; i++) {
+      if ((await deskAt(box, "health").catch(() => undefined))?.ok) return;
+      const { Running } = await get<{ Running: boolean }>(`/exec/${Id}/json`);
+      if (!Running) break;
+      await Bun.sleep(50);
+    }
+    throw new Response("This sandbox has no screen. Build it with SANDBOX_KIND=desk", { status: 501 });
+  })();
+  box.desk = { hosts: given, ready };
+  ready.catch(() => delete box.desk);
+  return ready;
+}
+
+async function askDesk(request: Request, box: Box, path: string) {
+  const { search } = new URL(request.url);
+  const body = request.method === "POST" ? await request.bytes() : undefined;
+  const send = async () => {
+    await deskOf(box, request.headers.get("x-hosts") ?? "");
+    return deskAt(box, path + search, { method: request.method, ...(body && { body: body as BodyInit }) });
+  };
+  // Its program ended, and a new one can't know what was open. Nothing was done yet when nobody took the call.
+  const told = await send().catch((error: unknown) => {
+    if ((error as { code?: string }).code !== "ConnectionRefused") throw error;
+    delete box.desk;
+    return send();
+  });
+  const headers = new Headers();
+  for (const name of ["content-type", "x-version", "x-held"]) headers.set(name, told.headers.get(name) ?? "");
+  return new Response(told.body, { status: told.status, headers });
+}
+
+/** Addresses inside: of this server, of its network, and where a cloud keeps its keys. */
+const inside = new BlockList();
+for (const range of "0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.0.0.0/24 192.168.0.0/16 198.18.0.0/15 224.0.0.0/3".split(
+  " ",
+)) {
+  const [net, size] = range.split("/") as [string, string];
+  inside.addSubnet(net, Number(size), "ipv4");
+}
+/** Only what is public has an address that begins with 2 or 3. Those of the second line lead to version 4 again. */
+const outside6 = new BlockList();
+outside6.addSubnet("2000::", 3, "ipv6");
+for (const [net, size] of [
+  ["2002::", 16],
+  ["2001::", 32],
+] as const)
+  inside.addSubnet(net, size, "ipv6");
+const isPublic = ({ address }: { address: string }) =>
+  isIPv6(address) ? outside6.check(address, "ipv6") && !inside.check(address, "ipv6") : !inside.check(address, "ipv4");
+/** The address to go to, or nothing when one of them is inside. The name is looked up only once, so it can't lead somewhere else a moment later. */
+async function publicAddress(host: string) {
+  const all = await lookup(host, { all: true }).catch(() => []);
+  return all.every(isPublic) ? all[0]?.address : undefined;
+}
+/** "example.com", "*.example.com" for everything below it, or "*". */
+const isIn = (list: string, host: string) =>
+  list.split(",").some((one) => one === "*" || one === host || (one.startsWith("*.") && host.endsWith(one.slice(1))));
+
 const NAME = /^[a-z][a-z0-9-]{2,80}$/;
 const hash = (text: string) => createHash("sha256").update(text).digest();
 
@@ -269,15 +353,25 @@ async function answer(request: Request): Promise<Response> {
   if (!timingSafeEqual(hash(request.headers.get("authorization") ?? ""), hash(`Bearer ${SANDBOX_KEY}`)))
     return new Response(null, { status: 401 });
   if (!NAME.test(name)) return new Response("Wrong name", { status: 400 });
+  const wish = { what, name, id, path: searchParams.get("path") ?? "" };
+  if (what === "desk" && id === "picture") return watch(request, name);
   used[name] = Date.now();
   asked.set(name, (asked.get(name) ?? 0) + 1);
   try {
-    return await act(request, { what, name, id, path: searchParams.get("path") ?? "" });
+    return await act(request, wish);
   } finally {
     const left = asked.get(name)! - 1;
     if (left) asked.set(name, left);
     else asked.delete(name);
   }
+}
+
+/** Whoever only watches starts nothing, and keeps nothing awake. */
+async function watch(request: Request, name: string) {
+  const box = await boxes.get(name)?.catch(() => undefined);
+  const nothing = new Response(null, { status: 404 });
+  // It may go away while somebody waits for its next picture.
+  return box?.desk ? askDesk(request, box, "picture").catch(() => nothing) : nothing;
 }
 
 interface Wish {
@@ -307,6 +401,7 @@ async function act(request: Request, { what, name, id, path }: Wish): Promise<Re
     box = await open(name);
   }
   box.used = Date.now();
+  if (what === "desk") return askDesk(request, box, id);
   if (what === "run") {
     const wanted = (await request.json()) as { command: string; seconds: number; open?: boolean };
     // Something that it leaves running has no way out after it.
@@ -360,16 +455,20 @@ const proxy = createServer((socket) => {
     const from = socket.remoteAddress?.replace("::ffff:", "");
     const all = await Promise.all([...boxes.values()].map((box) => box.catch(() => undefined)));
     const box = all.find((one) => one?.ip === from);
-    if (!box?.open || !hosts.has(host) || port !== "443") {
+    const isListed = !!box?.open && hosts.has(host);
+    const isGiven = !!box?.desk && isIn(box.desk.hosts, host.toLowerCase());
+    // Your own list may name a registry in your network. What a computer was given may not lead there.
+    const address = port !== "443" ? undefined : isListed ? host : isGiven ? await publicAddress(host) : undefined;
+    if (!box || !address) {
       socket.end("HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n");
       return;
     }
-    const there = connect(443, host, () => {
+    const there = connect(443, address, () => {
       socket.write("HTTP/1.1 200 OK\r\n\r\n");
       socket.pipe(there).pipe(socket);
     });
     there.on("error", () => socket.destroy());
-    box.ways.add(there);
+    if (isListed && !isGiven) box.ways.add(there);
     socket.on("close", () => {
       there.destroy();
       box.ways.delete(there);
@@ -383,7 +482,8 @@ async function tidy() {
   const now = Date.now();
   for (const [name, made] of boxes) {
     const box = await made.catch(() => undefined);
-    if (box && !isBusy(name) && now - box.used > Number(SANDBOX_IDLE_MINUTES) * MINUTE) await close(name);
+    if (box && !isBusy(name) && now - box.used > (box.desk ? DESK_IDLE : Number(SANDBOX_IDLE_MINUTES)) * MINUTE)
+      await close(name);
   }
   const { Volumes: volumes } = await get<{
     Volumes: { Name: string; Labels: Record<string, string> | null; UsageData?: { Size: number } }[] | null;

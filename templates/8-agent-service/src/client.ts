@@ -1,16 +1,28 @@
 // The client: this file, and the types in features/tasks/task.ts. It runs wherever there is `fetch`: Bun, Node, a
 // browser, a phone. A key belongs on a server, never into a page.
+import type { Hand } from "./features/computer/step.ts";
 import type { Event, Part, Question, Status, Task } from "./features/tasks/task.ts";
 
-export type { Event, Part, Question, Status, Task };
+export type { Event, Hand, Part, Question, Status, Task };
 
 export interface AgentCard {
   name: string;
   about: string;
   version: string;
   dollars: number;
+  /** None: code decides what is next, and no model. */
   steps: number;
   tools: { name: string; about: string; risk: string }[];
+  /** For a flow that wants more than a text: the schema of the JSON that belongs into `text`. */
+  input?: unknown;
+}
+
+/** The computer of an agent. `isHeld` means that a person is at it. */
+export interface Screen {
+  version: number;
+  isHeld: boolean;
+  /** A JPEG with 1280 × 800 dots. */
+  picture: Blob;
 }
 
 /** The server said no. `code` is for programs, the message for people. */
@@ -96,6 +108,19 @@ export function connect(address: string, key: string, { person, patience = 60, s
     answer: (id: string, question: string, yes: boolean) =>
       call<Task>("POST", at(id, "/answers"), { call: question, yes }),
     stop: (id: string) => call<Task>("POST", at(id, "/stop")),
+    /** The next picture after `after`, or nothing while there is no computer. A version of 0 gives it at once. */
+    async screen(id: string, after = 0): Promise<Screen | undefined> {
+      const answer = await send("GET", at(id, `/screen?after=${after}`));
+      if (answer.status === 204) return undefined;
+      const { headers: about } = answer;
+      return {
+        version: Number(about.get("x-version")),
+        isHeld: about.get("x-held") === "yes",
+        picture: await answer.blob(),
+      };
+    },
+    /** Does something at the computer, and takes it from the agent. `release` gives it back. */
+    use: (id: string, steps: Hand[], release = false) => call("POST", at(id, "/screen"), { steps, release }),
     remove: (id: string) => call<{ removed: string }>("DELETE", at(id)),
 
     /** Everything after an event, then what happens, until the task is over. A lost connection only makes a pause. */

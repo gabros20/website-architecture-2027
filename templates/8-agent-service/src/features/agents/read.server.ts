@@ -4,6 +4,8 @@ import { join, resolve } from "node:path";
 import { whatIsWrong } from "../../lib/wrong.ts";
 import { z } from "../../lib/zod.ts";
 import type { Tool } from "../chat/tool.server.ts";
+import type { Flow } from "../flows/flow.ts";
+import { onOneMachine } from "../computer/computer.server.ts";
 import { readSkill, Skill } from "../skills/skill.ts";
 import { skillTool } from "../skills/tools.server.ts";
 import { askAgent } from "../team/ask.server.ts";
@@ -29,26 +31,34 @@ export interface Agent extends z.output<typeof Front> {
   /** Changes with every change in its folder. */
   version: string;
   has: Record<string, Tool>;
+  /** Code decides what is next, and no model. */
+  flow?: Flow;
+  /** The team of a flow. An agent has it in its tool. */
+  members?: Agent[];
 }
 
 /** Tools that a build has taken in, by "agent/tool". Without a build they come from their files. */
 const built = new Map<string, Tool>();
+/** The same for flows, by the name of their folder. */
+const flows = new Map<string, Flow>();
 let isBuild = false;
-export function takeTools(tools: Record<string, Tool>) {
+export function takeCode(code: { tools: Record<string, Tool>; flows: Record<string, Flow> }) {
   isBuild = true;
-  for (const [name, tool] of Object.entries(tools)) built.set(name, tool);
+  for (const [name, tool] of Object.entries(code.tools)) built.set(name, tool);
+  for (const [name, flow] of Object.entries(code.flows)) flows.set(name, flow);
 }
 
 const files = async (dir: string) => (await readdir(dir, { withFileTypes: true }).catch(() => [])).toSorted(byName);
 const byName = (a: { name: string }, b: { name: string }) => (a.name < b.name ? -1 : 1);
 
-/** Every folder with an agent.md is an agent. Anything wrong in one of them stops the server, with the file and the
+/** Every folder with an agent.md is an agent, and so is one with a flow.ts. Anything wrong in one of them stops the server, with the file and the
  * reason: an agent with a misspelled tool would otherwise do its work without it. */
 export async function readAgents(dir: string, models: string[]): Promise<Map<string, Agent>> {
   const agents = new Map<string, Agent>();
   for (const { name } of (await files(dir)).filter((f) => f.isDirectory())) {
     if (!/^[a-z][a-z0-9-]{0,39}$/.test(name)) throw new Error(`${join(dir, name)}: use small letters, digits and -`);
-    agents.set(name, await readAgent(join(dir, name), name, models));
+    const hasFlow = await Bun.file(join(dir, name, "flow.ts")).exists();
+    agents.set(name, await (hasFlow ? readFlow(join(dir, name), name) : readAgent(join(dir, name), name, models)));
   }
   for (const agent of agents.values()) if (agent.team.length) addTeam(dir, agents, agent);
   if (!agents.size) throw new Error(`${dir}: there is no agent. The smallest one is ${join(dir, "helper/agent.md")}`);
@@ -57,7 +67,7 @@ export async function readAgents(dir: string, models: string[]): Promise<Map<str
 
 /** Gives an agent the tool to ask its team. In a circle they could ask each other until the money is gone. */
 function addTeam(dir: string, agents: Map<string, Agent>, agent: Agent) {
-  const wrong = (why: string) => new Error(`${join(dir, agent.name, "agent.md")}: ${why}`);
+  const wrong = (why: string) => new Error(`${join(dir, agent.name, agent.flow ? "flow.ts" : "agent.md")}: ${why}`);
   const team = agent.team.map((name) => {
     const member = agents.get(name);
     if (!member) throw wrong(`there is no agent "${name}" for its team. There is ${[...agents.keys()].join(", ")}`);
@@ -68,8 +78,40 @@ function addTeam(dir: string, agents: Map<string, Agent>, agent: Agent) {
     if (level.includes(agent.name)) throw wrong("its team leads back to itself");
     level = level.flatMap((name) => (below.has(name) ? [] : (below.add(name), agents.get(name)?.team ?? [])));
   }
+  if (agent.flow) {
+    agent.members = team;
+    return;
+  }
   agent.tools = [...agent.tools, "ask_agent"];
   agent.has.ask_agent = askAgent(team);
+}
+
+/** An agent whose next step is decided by code: agents/<name>/flow.ts. For everybody else it is an agent like others. */
+async function readFlow(dir: string, name: string): Promise<Agent> {
+  const file = join(dir, "flow.ts");
+  if (await Bun.file(join(dir, "agent.md")).exists())
+    throw new Error(`${dir}: agent.md lets a model decide what is next and flow.ts lets code do it, so keep one`);
+  const found = isBuild ? flows.get(name) : ((await import(resolve(file))) as { default?: Flow }).default;
+  if (!found && isBuild) throw new Error(`${file}: a flow is code, so it needs a new build`);
+  if (!found?.about || typeof found.run !== "function")
+    throw new Error(`${file}: export default flow({ about, team, input, run })`);
+  const { about, team = [], dollars = 1 } = found;
+  const version = createHash("sha256")
+    .update(await Bun.file(file).text())
+    .digest("hex")
+    .slice(0, 12);
+  return {
+    name,
+    about,
+    team: [...team],
+    dollars,
+    version,
+    steps: 0,
+    tools: [],
+    has: {},
+    instructions: "",
+    flow: found,
+  };
 }
 
 async function readAgent(dir: string, name: string, models: string[]): Promise<Agent> {
@@ -134,7 +176,7 @@ async function readAgent(dir: string, name: string, models: string[]): Promise<A
     name,
     instructions: instructions.trim(),
     version: hash.digest("hex").slice(0, 12),
-    has,
+    has: onOneMachine(has),
   };
 }
 

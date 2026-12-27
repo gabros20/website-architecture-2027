@@ -94,6 +94,31 @@ dd {
   overflow: auto;
   white-space: pre-wrap;
 }
+#computer > div {
+  margin-block-start: var(--space-3);
+}
+#screen {
+  position: relative;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+#screen.mine {
+  outline: 3px solid var(--color-accent);
+  cursor: crosshair;
+}
+#keys {
+  position: absolute;
+  inset: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+#screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 #say .input {
   flex: 1 1 14rem;
   width: auto;

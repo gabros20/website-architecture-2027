@@ -54,6 +54,30 @@
           <h2 id="title" tabindex="-1"></h2>
           <p class="cluster small muted" id="facts"></p>
         </header>
+        <details class="card" id="computer" hidden>
+          <summary>Its computer</summary>
+          <div class="stack">
+            <p class="empty muted" id="dark">
+              The computer is asleep. It wakes up with the next thing its agent does there.
+            </p>
+            <!-- The field takes the letters for the picture, and only after a person took the computer. -->
+            <div id="screen" hidden>
+              <textarea
+                id="keys"
+                aria-label="Type on the computer of the agent. Shift and Escape lead out"
+                autocapitalize="off"
+                autocomplete="off"
+                spellcheck="false"
+                disabled
+              ></textarea>
+              <img id="picture" alt="What the agent sees" width="1280" height="800" draggable="false" />
+            </div>
+            <div class="cluster">
+              <button class="button" id="take">Take over</button>
+              <p class="small muted" id="held" role="status"></p>
+            </div>
+          </div>
+        </details>
         <div class="log" id="log" role="log" aria-label="What the agent does"></div>
         <form class="cluster" id="say">
           <label class="sr" for="words">More words for this task</label>

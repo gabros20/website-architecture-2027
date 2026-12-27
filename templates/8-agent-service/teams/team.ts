@@ -1,8 +1,9 @@
 // What every team needs: one budget, a few tasks at a time, answers that a program can read, and a second try. A team is
 // an ordinary program. It decides with code who does what and what is good enough, and the agents do the rest.
 import { Ended, Refusal, stepId, type Client, type Task } from "../src/client.ts";
-import { whatIsWrong } from "../src/lib/wrong.ts";
-import type { z } from "../src/lib/zod.ts";
+import { AGAIN, GO_ON, NotYet, RETRY, type Read } from "../src/lib/answer.ts";
+
+export { as, json, NotYet, type Read } from "../src/lib/answer.ts";
 
 export interface Options {
   /** Everything this run does belongs to its name. The same name again goes on where it was, also after a crash. */
@@ -18,14 +19,6 @@ export interface Options {
 
 export type Team = ReturnType<typeof team>;
 
-/** Throw this when an answer is not good enough: the agent hears why and tries again. Every other error ends the step,
- * because a sandbox that is down is nothing an agent can mend. */
-export class NotYet extends Error {}
-
-/** What an answer has to be. It gives what the program goes on with, or throws NotYet. `id` is the task. `left` says how
- * many more tries there are. With none left it takes what it can use. */
-export type Read<T> = (said: string, id: string, left: number) => T | Promise<T>;
-
 /** What a program started with this name has cost so far, in dollars. */
 export async function spent(client: Pick<Client, "tasks">, group: string) {
   let sum = 0;
@@ -37,13 +30,6 @@ export async function spent(client: Pick<Client, "tasks">, group: string) {
     if (some.length < 100) return sum;
   }
 }
-
-/** How often an answer goes back. */
-const AGAIN = 2;
-const RETRY = ["modelDown", "interrupted"];
-/** Its answer may have broken off in the middle, and only the newest one counts. */
-const GO_ON =
-  "You were interrupted. Go on where you stopped, and then give your whole answer, not only the rest of it.";
 
 export function team(client: Pick<Client, "run" | "tell">, { name, dollars, atOnce = 10, lastWords = false }: Options) {
   const place = places(atOnce);
@@ -128,25 +114,3 @@ function places(most: number) {
     }
   };
 }
-
-/** Reads JSON out of an answer, also when there are words or a fence around it. */
-export const json =
-  <T>(read: (value: unknown) => T): Read<T> =>
-  (said) => {
-    const text = /```(?:json)?\s*\n(.*?)```/s.exec(said)?.[1] ?? /[[{].*[\]}]/s.exec(said)?.[0] ?? said;
-    let value: unknown;
-    try {
-      value = JSON.parse(text);
-    } catch {
-      throw new NotYet("I need JSON and nothing else");
-    }
-    return read(value);
-  };
-
-/** The same, checked with a schema. */
-export const as = <S extends z.ZodMiniType>(schema: S) =>
-  json((value): z.output<S> => {
-    const read = schema.safeParse(value);
-    if (read.success) return read.data;
-    throw new NotYet(whatIsWrong(read.error));
-  });

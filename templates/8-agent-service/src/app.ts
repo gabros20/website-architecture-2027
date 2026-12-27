@@ -2,6 +2,9 @@ import { sql } from "drizzle-orm";
 import type { Agent } from "./features/agents/read.server.ts";
 import { whoAsks, type Caller } from "./features/callers/store.server.ts";
 import type { Right } from "./features/callers/tables.server.ts";
+import { handsOn, pictureOf } from "./features/computer/computer.server.ts";
+import { Hands } from "./features/computer/step.ts";
+import { formOf, inputOf } from "./features/flows/flow.ts";
 import { boxName } from "./features/sandbox/tools.server.ts";
 import { answer, begin, follow, listTasks, readTask, remove, stop, tell } from "./features/tasks/store.server.ts";
 import { Expected } from "./lib/expected.ts";
@@ -130,16 +133,20 @@ export const routes: [method: string, path: string, right: Right, answer: (asked
     "work",
     async (asked) => (await stop(asked.open, asked.who.owner, asked.id), task(asked)),
   ],
+  // What its agent does at a computer. Whoever may say yes to it, may also take the mouse.
+  ["GET", "/v1/tasks/:id/screen", "read", picture],
+  ["POST", "/v1/tasks/:id/screen", "answer", useComputer],
 ];
 
 function listAgents({ agents }: Asked) {
-  const list = [...agents.values()].map(({ name: called, about, version, dollars: most, steps, has }) => ({
+  const list = [...agents.values()].map(({ name: called, about, version, dollars: most, steps, has, flow }) => ({
     name: called,
     about,
     version,
     dollars: most,
     steps,
     tools: Object.entries(has).map(([tool, { about: does, risk = "confirm" }]) => ({ name: tool, about: does, risk })),
+    ...(flow?.input && { input: formOf(flow.input) }),
   }));
   return Promise.resolve(json({ agents: list }));
 }
@@ -148,6 +155,8 @@ async function beginTask(asked: Asked) {
   const wanted = await body(Begin, asked.request);
   const agent = asked.agents.get(wanted.agent);
   if (!agent) throw new Expected("noAgent");
+  const its = agent.flow && inputOf(agent.flow, wanted.text);
+  if (its && "wrong" in its) throw new Expected("wrong", its.wrong);
   await begin(asked.open, asked.who, wanted, agent, agent.model ?? models()[0]!.id);
   asked.poke();
   return task({ ...asked, id: wanted.id }, 202);
@@ -155,6 +164,19 @@ async function beginTask(asked: Asked) {
 
 async function task({ open, who, id }: Asked, status = 200) {
   return json(await readTask(open, who.owner, id), status);
+}
+
+async function picture({ open, who, id, url }: Asked) {
+  const { after } = query(After, url);
+  await readTask(open, who.owner, id);
+  return pictureOf(open, id, after);
+}
+
+async function useComputer({ open, who, id, request }: Asked) {
+  const hands = await body(Hands, request);
+  await readTask(open, who.owner, id);
+  if (!(await handsOn(open, id, hands))) throw new Expected("missing", "This task has used no computer");
+  return json({});
 }
 
 async function events({ open, who, id, url, request }: Asked) {

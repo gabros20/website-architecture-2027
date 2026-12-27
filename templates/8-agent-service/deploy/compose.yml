@@ -55,6 +55,7 @@ services:
       E2B_API_KEY: ${E2B_API_KEY:-}
       E2B_API_URL: ${E2B_API_URL:-}
       E2B_SANDBOX_URL: ${E2B_SANDBOX_URL:-}
+      COMPUTER_HOSTS: ${COMPUTER_HOSTS:-}
       SITE_URL: ${SITE_URL:-}
       SITE_AGENT: ${SITE_AGENT:-guide}
       SITE_DOLLARS: ${SITE_DOLLARS:-2}

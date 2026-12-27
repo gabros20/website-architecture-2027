@@ -6,7 +6,7 @@ import { join } from "node:path";
 const PAGE = join(import.meta.dirname, "page.html");
 const HEADERS = {
   "Content-Security-Policy":
-    "default-src 'self'; img-src data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "default-src 'self'; img-src data: blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
 };
@@ -42,11 +42,11 @@ export async function watch({ service, key, port = 4419 }: { service: string; ke
         redirect: "error",
       }).then(
         (answer) => {
-          const kind = answer.headers.get("content-type") ?? "application/json";
-          return new Response(answer.body, {
-            status: answer.status,
-            headers: { "Content-Type": kind, "Cache-Control": "no-store" },
-          });
+          const about = new Headers({ "Content-Type": "application/json", "Cache-Control": "no-store" });
+          // The last two belong to the picture of a computer.
+          for (const name of ["content-type", "x-version", "x-held"])
+            if (answer.headers.has(name)) about.set(name, answer.headers.get(name)!);
+          return new Response(answer.body, { status: answer.status, headers: about });
         },
         () => no(502, "away", `The service at ${service} doesn't answer`),
       );

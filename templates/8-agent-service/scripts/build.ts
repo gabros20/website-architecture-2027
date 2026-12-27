@@ -1,4 +1,4 @@
-// bun run build: the server and the tools of all agents as one program in .output. The text of the agents stays in their
+// bun run build: the server with the tools and flows of all agents as one program in .output. The text of the agents stays in their
 // folders, so words can change without a build and code can't.
 import { mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -13,14 +13,20 @@ const lines = tools.toSorted().map((file, i) => {
   const id = file.replace("/tools/", "/").replace(/\.ts$/, "");
   return { take: `import t${i} from "../agents/${file}";`, give: `  "${id}": t${i},` };
 });
+const flows = [...new Bun.Glob("*/flow.ts").scanSync(join(root, "agents"))].toSorted().map((file, i) => ({
+  take: `import f${i} from "../agents/${file}";`,
+  give: `  "${file.split("/")[0]!}": f${i},`,
+}));
 const entry = join(out, "entry.ts");
 await Bun.write(
   entry,
-  `import { takeTools } from "../src/features/agents/read.server.ts";
-${lines.map((l) => l.take).join("\n")}
-takeTools({
+  `import { takeCode } from "../src/features/agents/read.server.ts";
+${[...lines, ...flows].map((l) => l.take).join("\n")}
+takeCode({ tools: {
 ${lines.map((l) => l.give).join("\n")}
-});
+}, flows: {
+${flows.map((l) => l.give).join("\n")}
+} });
 await import("../src/main.ts");
 `,
 );
@@ -58,7 +64,7 @@ for (const path of start)
     if (next.startsWith(".") && (kind === "import-statement" || path === first)) start.add(join(out, next));
 const size = code.filter((o) => start.has(o.path)).reduce((sum, o) => sum + o.size, 0);
 // Models and readers load when a task needs them. An import in the wrong place would bring them all to the start.
-const LIMIT = 1_400_000;
+const LIMIT = 1_200_000;
 if (size > LIMIT || start.size < 3) {
   console.error(
     `✖ The start weighs ${kb(size)} KB, the limit is ${kb(LIMIT)}. Import big packages where they are used`,

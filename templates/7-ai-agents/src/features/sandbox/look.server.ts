@@ -13,11 +13,20 @@ const BYTES = 4 * 1024 ** 2;
 /** No picture of that size has more tokens, at every provider here. */
 const PICTURE = 10_000;
 
-/** Width and height of a PNG, which stand at its beginning. */
+/** Width and height of a PNG or JPEG. A PNG has them at its beginning, a JPEG in one of its first parts. */
 function sizeOf(bytes: Uint8Array) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const isPng = bytes.length > 24 && view.getUint32(0) === 0x89504e47;
-  return isPng ? [view.getUint32(16), view.getUint32(20)] : undefined;
+  if (bytes.length > 24 && view.getUint32(0) === 0x89504e47)
+    return { type: "image/png", size: [view.getUint32(16), view.getUint32(20)] };
+  if (bytes.length < 24 || view.getUint16(0) !== 0xffd8) return undefined;
+  for (let at = 2; at + 9 < bytes.length; at += 2 + view.getUint16(at + 2)) {
+    const kind = view.getUint16(at);
+    if (kind < 0xffc0) return undefined;
+    // C4, C8 and CC lie between them and are something else.
+    if (kind <= 0xffcf && ![0xffc4, 0xffc8, 0xffcc].includes(kind))
+      return { type: "image/jpeg", size: [view.getUint16(at + 7), view.getUint16(at + 5)] };
+  }
+  return undefined;
 }
 
 /**
@@ -30,8 +39,9 @@ export async function lookAt(
   question: string,
   eyes: () => Model | undefined = reader,
 ) {
-  const size = sizeOf(bytes);
-  if (!size) throw new Refused("That is not a PNG");
+  const found = sizeOf(bytes);
+  if (!found) throw new Refused("That is neither a PNG nor a JPEG");
+  const { type, size } = found;
   if (size.some((dots) => dots > DOTS) || bytes.length > BYTES)
     throw new Refused(
       `The picture has ${size.join(" × ")} dots. At most ${DOTS} on each side, and 4 MB. Take one of a part of it.`,
@@ -45,7 +55,7 @@ export async function lookAt(
       {
         role: "user",
         content: [
-          { type: "file", mediaType: "image/png", data: bytes },
+          { type: "file", mediaType: type, data: bytes },
           { type: "text", text: question },
         ],
       },

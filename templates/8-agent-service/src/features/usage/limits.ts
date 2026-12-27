@@ -12,18 +12,19 @@ interface Money {
   owner: string;
   most: number;
   /** The tasks that this one works for. */
-  above: { id: string; most: number }[];
+  above: { id: string; most: number; isFlow: boolean }[];
   group: { name: string; most: number } | null;
   caller: { name: string; dollars: number };
 }
 
-/** Helpers may spend so much of the money of whoever asked them. The rest is for making something of their results. */
+/** Helpers may spend so much of the money of whoever asked them. The rest is for making something of their results,
+ * which costs a flow nothing. */
 const HELPERS = 0.85;
 
 /** What one task counts against. All of them have to have room before a model is called. */
 export const limitsOfTask = ({ id, owner, most, above, group, caller }: Money): Limit[] => [
   { key: `task:${id}`, most },
-  ...above.map((task) => ({ key: `task:${task.id}`, most: Math.round(task.most * HELPERS) })),
+  ...above.map((task) => ({ key: `task:${task.id}`, most: task.isFlow ? task.most : Math.round(task.most * HELPERS) })),
   ...(group ? [{ key: groupKey(owner, group.name), most: group.most }] : []),
   { key: `day:${caller.name}`, most: caller.dollars * DOLLAR, hours: 24, shared: true },
   ...limitsOf(),

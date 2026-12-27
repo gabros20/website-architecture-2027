@@ -31,6 +31,7 @@ export const tasks = pgTable(
     /** Which state of its folder. */
     version: text().notNull(),
     tools: json().$type<string[]>().notNull(),
+    /** Calls of the model for one answer. None in a flow, where code decides what is next. */
     steps: integer().notNull(),
     /** In billionths of a dollar. */
     most: bigint({ mode: "number" }).notNull(),
@@ -57,6 +58,8 @@ export const messages = pgTable("task_messages", {
   asked: text().notNull(),
   createdAt: created,
 });
+
+export const isFlow = ({ steps }: { steps: number }) => steps === 0;
 
 /** The newest answer of a task. */
 export const isLast = sql`${runs.seq} = (select max(r.seq) from ${runs} r where r.thread_id = ${tasks.id})`;

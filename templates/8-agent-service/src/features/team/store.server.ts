@@ -4,14 +4,15 @@ import { stepId } from "../../client.ts";
 import type { Db } from "../../server/db.server.ts";
 import type { Agent } from "../agents/read.server.ts";
 import type { Status } from "../chat/part.ts";
+import type { Seen } from "../runs/policy.ts";
 import { ask, readEntries } from "../chat/store.server.ts";
 import { runs, threads } from "../chat/tables.server.ts";
 import { shortened, type Asker } from "../chat/tool.server.ts";
 import { lastWords } from "../chat/view.ts";
-import { answerCall, seenBy, stop } from "../runs/store.server.ts";
+import { answerCall, seenBy, STEP, stop } from "../runs/store.server.ts";
 import { operations } from "../runs/tables.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
-import { isLast, tasks } from "../tasks/tables.server.ts";
+import { isFlow, isLast, tasks } from "../tasks/tables.server.ts";
 
 /** The most helpers one task may ever have, those of its helpers included. Its money ends most of them earlier. */
 export const HELPERS = 50;
@@ -71,13 +72,16 @@ export async function mayStart({ db, threadId, key }: Asker) {
   return !!known || (await countAll(db, threadId)) < HELPERS;
 }
 
-/** Everybody who works for the same task at the very top. */
+/** Everybody who works for the same task at the very top. Or below a flow: how many that asks is decided by its code. */
 export async function countAll(db: Db, id: string) {
   let top = id;
   for (let up: string | null = id; up;) {
     top = up;
     const [task] = await db.select({ parent: tasks.parent }).from(tasks).where(eq(tasks.id, up));
     up = task?.parent ?? null;
+    if (!up) break;
+    const [above] = await db.select({ steps: tasks.steps }).from(tasks).where(eq(tasks.id, up));
+    if (above && isFlow(above)) break;
   }
   return (await helpersOf(db, top)).length;
 }
@@ -96,30 +100,45 @@ export async function stopHelpers(db: Db, owner: string, id: string) {
   }
 }
 
+export interface Back {
+  status: Status;
+  why: string | null;
+  said: string;
+  seen: Seen;
+}
+
+/** The end of a helper for whoever waits for it: words for a model, everything there is for a program. */
+export async function bring(tx: Db, call: string, { status, why, said, seen }: Back) {
+  const run = call.slice(0, 36);
+  if (call.startsWith(STEP, 37))
+    return answerCall(tx, run, call, { text: JSON.stringify({ status, why, said }), seen, status: "ready" });
+  const words = shortened(said);
+  const text =
+    status === "done"
+      ? words
+      : `It ended early: ${why ? `${status}, ${why}` : status}. The last thing it said: ${words || "nothing"}`;
+  return answerCall(tx, run, call, { text, seen });
+}
+
 /** Brings the results of helpers to the tasks that wait for them. What it needs to know is in the tables, so it does no
  * harm to call it once more, and it does not matter how a helper ended, or whether its server is still there. */
 export async function comeBack(db: Db) {
   const waits = db
     .select({
       key: sql<string>`${operations.runId}::text || ':' || ${operations.callId}`.as("key"),
-      run: operations.runId,
     })
     .from(operations)
     .innerJoin(runs, eq(runs.id, operations.runId))
     .where(and(inArray(runs.status, active), eq(operations.status, "away")))
     .as("waits");
   const back = await db
-    .select({ id: tasks.id, key: waits.key, run: waits.run, status: runs.status, why: runs.why, seq: runs.seq })
+    .select({ id: tasks.id, key: waits.key, status: runs.status, why: runs.why, seq: runs.seq })
     .from(waits)
     .innerJoin(tasks, eq(tasks.call, waits.key))
     .innerJoin(runs, and(eq(runs.threadId, tasks.id), isLast))
     .where(notInArray(runs.status, active));
-  for (const { id, key, run, status, why, seq } of back) {
-    const words = shortened(lastWords(await readEntries(db, id, seq)));
-    const text =
-      status === "done"
-        ? words
-        : `It ended early: ${why ? `${status}, ${why}` : status}. The last thing it said: ${words || "nothing"}`;
-    await db.transaction(async (tx) => answerCall(tx, run, key, { text, seen: await seenBy(tx, id) }));
+  for (const { id, key, status, why, seq } of back) {
+    const said = lastWords(await readEntries(db, id, seq));
+    await db.transaction(async (tx) => bring(tx, key, { status, why, said, seen: await seenBy(tx, id) }));
   }
 }

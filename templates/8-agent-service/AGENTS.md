@@ -7,8 +7,9 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | Path | What it is |
 | --- | --- |
 | `agents/<name>/agent.md` | One agent: `about`, `tools`, `team`, `dollars`, `steps` and `model` on top, its instructions below |
+| `agents/<name>/flow.ts` | In place of `agent.md`: code decides what comes next, and asks agents in between. From outside it is an agent like any other |
 | `agents/<name>/tools/<tool>.ts` | A tool only this agent has. The file name is its name |
-| `src/app.ts` | The nine addresses with the right each one needs. It takes a `Request` and gives a `Response`, nothing more |
+| `src/app.ts` | All addresses with the right each one needs. It takes a `Request` and gives a `Response`, nothing more |
 | `src/main.ts` | The server around it: settings, start, stop |
 | `src/client.ts` | The client, without dependencies. `src/cli.ts` is the terminal, built on it |
 | `src/front.ts` | The door for browsers: who is asking, which agent, how much money. No imports, because apps copy it. The recipe `agents` of the full-stack templates has the same file, and a check of the collection compares them |
@@ -17,11 +18,13 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `src/features/channels/` | Telegram, Slack and GitHub. `inbox.server.ts` turns messages into tasks, `outbox.server.ts` turns results into posts, `channel.server.ts` is the clock between them, and none of the three knows a channel. `telegram.server.ts`, `slack.server.ts` and `github.server.ts` do. Their tests have a made-up Telegram, and the Slack and GitHub of `emulate` |
 | `src/features/web/site.server.ts` | `read_site`: the pages of `SITE_URL` and of nobody else |
 | `src/features/tasks/` | What a caller sees: tasks, events, messages, answers. `task.ts` has every type that leaves the server |
+| `src/features/flows/` | `flow.ts` has the four steps that a flow knows, `run.server.ts` runs it. It has no tables: a flow is a task, and a step is a row in `operations` whose id begins with `step:` |
 | `src/features/team/` | `ask_agent`: helpers are tasks with a `parent`. `comeBack` brings their results, whoever finished them |
-| `watch/` | A page with every task. `serve.ts` runs on your own machine and adds the key, `page.ts` is a client like the terminal. Its colours come from `DESIGN.md` |
-| `teams/` | Programs that use many agents. `team.ts` has the budget, the places, the reading and the second try. `factory.ts` goes from a sentence to a branch, `together.ts` from many sentences to one, `research.ts` from a question to an answer with sources |
+| `watch/` | A page with every task. `serve.ts` runs on your own machine and adds the key, `page.ts` is a client like the terminal, `screen.ts` shows the computer of an agent. Its colours come from `DESIGN.md` |
+| `teams/` | Programs that use many agents. `team.ts` has the budget, the places and the second try. `factory.ts` goes from a sentence to a branch, `together.ts` from many sentences to one, `research.ts` from a question to an answer with sources |
 | `agents/<name>/skills/<skill>/SKILL.md` | Steps for a kind of task, read when they are needed |
 | `src/features/sandbox/` | A small Linux for each task. `tools.server.ts` has the five tools, `look.server.ts` shows a picture to a model that sees, `store.server.ts` waits for long commands, `project.server.ts` puts a project in and takes changes out |
+| `src/features/computer/` | A computer with a screen, in the same sandbox. `step.ts` has what a hand can do, `computer.server.ts` the tools `computer` and `press`, and the way for a person to look and to take over. What moves the mouse in there is `deploy/sandbox/desk.ts` |
 | `src/features/callers/` | Keys and rights |
 | `src/features/agents/` | Reads the folders. `tools.server.ts` has the tools any agent may name |
 | `src/features/runs/` | The work: `start.server.ts` takes tasks, `work.server.ts` goes from step to step, `operate.server.ts` runs tools, `policy.ts` decides which ones ask first |
@@ -60,10 +63,20 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 3. Give it a small budget first. `dollars` is for one task, and a caller can only lower it.
 4. `bun run agents`, then ask it something.
 
+## Add a flow
+
+1. `agents/<name>/flow.ts` with `export default flow({ about, team, dollars, input, run })`. Import from `#flow`.
+2. **Whatever takes time, changes something or isn't the same twice belongs into a step:** `ask`, `approve`, `once`, `sleep`. The code runs from the top each time the flow goes on, and outside of steps it only calculates. `Date.now()`, `Math.random()` and `fetch` belong into `once`.
+3. **The name of a step is what it is known by.** Two with the same name stop the flow. In a loop the name says which one: `question ${i + 1}`. A new name does the step again, new words under the same name don't.
+4. `once` without `repeatable: true` asks a person after a crash in its middle. Pass its `key` on as the idempotency key.
+5. Let code check what code can check: `as` for the form, `read` with `NotYet` for everything else. A step that comes to nothing throws `StepFailed`. Catch it where the flow can go on without.
+6. A step keeps up to a million letters. Bigger things go into a file, and the step gives its name.
+7. A flow is code, so it needs a new build. It keeps no state of its own, and a table with a `status` is better for an order or a ticket that lives for months.
+
 ## Add a team
 
 1. **The agent decides what to split:** `team: [names]` in its `agent.md`. Its `dollars` cover everybody it asks.
-2. **You know the steps:** a program in `teams/`, built on `team()`. Give each answer a `read` that throws `NotYet` with the reason when it isn't good enough, and let code check whatever code can check. Every other error ends the step. `read` must give the same for the same answer and the same number of tries left: after a crash it is asked again.
+2. **You know the steps, and the work is on the machine of whoever starts it:** a program in `teams/`, built on `team()`. Give each answer a `read` that throws `NotYet` with the reason when it isn't good enough, and let code check whatever code can check. Every other error ends the step. `read` must give the same for the same answer and the same number of tries left: after a crash it is asked again.
 3. The words of a step are its id. Nothing that changes between two starts, like the time, may be in them, or a crash does everything again.
 4. `team()` tries once more what the provider or a server broke off. A task that ran out of money or steps is tried again when you start the program again, and `dollars` may be higher then.
 5. **Begin with one agent** and let others in when its result shows what is missing. A plan made before anybody has looked splits what belongs together.
@@ -102,4 +115,4 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 11. Write the test first and see it fail. Unit tests run on `openPglite("memory")` and never call a real provider: `scripts/no-env.ts` hides your `.env` from them.
 12. Migrations add first and remove a release later. Never edit one that was released.
 13. **What a visitor sends is an id and a text.** The agent, the money and the person come from `front()`, never from the browser. An agent that visitors reach has only tools with `risk: "read"` that show what everybody may see.
-14. A new address needs a reason that two clients have. Nine can still be read in one minute.
+14. A new address needs a reason that two clients have. All of them have to be readable in one minute.

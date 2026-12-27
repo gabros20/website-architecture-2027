@@ -90,6 +90,11 @@ const Env = z.object({
   /** Where agents run code: "vercel", "e2b", or the address of your own runner with its key. See deploy/SANDBOX.md. */
   SANDBOX: z.optional(z.union([z.enum(["vercel", "e2b"]), z.url()])),
   SANDBOX_KEY: z.optional(z.string().check(z.minLength(32))),
+  /** What a computer of an agent may reach: "example.com,*.example.org", or "*" for everything that is public. Empty is nothing. */
+  COMPUTER_HOSTS: z.prefault(
+    z.string().check(z.regex(/^(\*|(\*\.)?[a-z0-9.-]+(,(\*\.)?[a-z0-9.-]+)*)?$/, "example.com,*.example.org or *")),
+    "",
+  ),
   /** A service for traces, such as Langfuse or your own collector. It gets numbers and ids, never what anybody said. */
   OTEL_EXPORTER_OTLP_ENDPOINT: z.optional(z.url()),
   OTEL_EXPORTER_OTLP_HEADERS: z.optional(z.string()),

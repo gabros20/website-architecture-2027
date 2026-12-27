@@ -1,15 +1,19 @@
+import { eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { findModel } from "../../server/models.server.ts";
 import type { Agent } from "../agents/read.server.ts";
 import { common } from "../agents/tools.server.ts";
+import { runs } from "../chat/tables.server.ts";
 import { lookBack, tidy } from "../chat/notes.server.ts";
 import { tool, type Tool } from "../chat/tool.server.ts";
+import { runFlow, wake } from "../flows/run.server.ts";
 import { lookAll, plain } from "../sandbox/store.server.ts";
+import { isFlow, tasks } from "../tasks/tables.server.ts";
 import { moneyOf } from "../tasks/store.server.ts";
 import { comeBack } from "../team/store.server.ts";
 import { limitsOfTask } from "../usage/limits.ts";
-import { expire, fold, toDo, type Run } from "./store.server.ts";
+import { claim, expire, fold, toDo, type Run } from "./store.server.ts";
 import { sendTraces } from "./trace.server.ts";
 import { work } from "./work.server.ts";
 
@@ -23,6 +27,21 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
   async function one(id: string) {
     try {
       const db = await getDb();
+      const [its] = await db
+        .select({ agent: tasks.agent, steps: tasks.steps })
+        .from(runs)
+        .innerJoin(tasks, eq(tasks.id, runs.threadId))
+        .where(eq(runs.id, id));
+      if (its && isFlow(its)) {
+        const flow = agents.get(its.agent);
+        if (flow?.flow) await runFlow(db, id, flow, leave.signal);
+        else {
+          // While a new version starts, an old server still looks for work. In half a minute another one may take it.
+          console.error(`Run ${id}: there is no flow "${its.agent}" here`);
+          await claim(db, id);
+        }
+        return;
+      }
       let after: Parameters<typeof tidy>[1] | undefined;
       const setup = async ({ threadId, userId }: Run, name: string) => {
         const { task, above, group, caller } = await moneyOf(db, threadId);
@@ -50,7 +69,7 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
     const most = env().AT_ONCE;
     if (busy.size >= most || leave.signal.aborted) return;
     const db = await getDb();
-    await comeBack(db);
+    await Promise.all([comeBack(db), wake(db)]);
     for (const id of await toDo(db, most)) {
       if (busy.size >= most || leave.signal.aborted) return;
       if (busy.has(id)) continue;

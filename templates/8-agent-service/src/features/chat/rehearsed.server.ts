@@ -1,6 +1,22 @@
 import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import type { Line } from "../../server/scripted.server.ts";
 
+interface Form {
+  type?: string;
+  format?: string;
+  properties?: Record<string, Form>;
+  items?: Form;
+}
+/** Something that fits into a schema. */
+function sample({ type, format, properties = {}, items = {} }: Form): unknown {
+  if (type === "object")
+    return Object.fromEntries(Object.entries(properties).map(([name, form]) => [name, sample(form)]));
+  if (type === "array") return [sample(items)];
+  if (type === "integer" || type === "number") return 1;
+  if (type === "boolean") return true;
+  return format === "uri" ? "https://example.com/" : "Made up by a script";
+}
+
 /** What the script says as long as there is no key for a model. It uses the tools it has, so you can try everything:
  * give it an address, ask for a note, let it "ask researcher: …" or "run: ls", or ask it to answer slowly. */
 export function rehearsed({ prompt, tools = [] }: LanguageModelV4CallOptions): Line {
@@ -23,6 +39,8 @@ export function rehearsed({ prompt, tools = [] }: LanguageModelV4CallOptions): L
   // Whoever is told to answer with a verdict finds everything fine, or no factory would ever get to its end.
   const first = prompt[0];
   if (first?.role === "system" && first.content.includes('{"ok":')) return { say: '{"ok": true, "remarks": ""}' };
+  const form = /in this form: (\{.*\})$/s.exec(words)?.[1];
+  if (form) return { say: JSON.stringify(sample(JSON.parse(form) as Form)), slow };
   const others = [...words.matchAll(/\bask ([\w-]+):\s*(.+?)(?=\s*\bask [\w-]+:|$)/gi)];
   if (others.length && has("ask_agent"))
     return { use: others.map(([, to, task]) => ({ name: "ask_agent", input: { to: to!.toLowerCase(), task } })) };

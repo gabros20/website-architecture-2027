@@ -25,6 +25,14 @@ function png(width: number, height: number, bytes = 100) {
   return new Uint8Array(all);
 }
 
+/** The beginning of a JPEG: a part with nothing in it for us, then the one with its size. */
+function jpeg(width: number, height: number) {
+  const all = Buffer.alloc(100);
+  all.set([0xff, 0xd8, 0xff, 0xe0, 0, 16]);
+  all.set([0xff, 0xc0, 0, 17, 8, height >> 8, height & 255, width >> 8, width & 255], 20);
+  return new Uint8Array(all);
+}
+
 let db: Db;
 beforeEach(async () => {
   db = await openPglite("memory");
@@ -85,11 +93,13 @@ test("what nobody could read costs nothing, and says what to do instead", async 
     { path: "words.png", content: "not a picture" },
     { path: "empty.png", content: "" },
     { path: "page.png", content: png(1280, 800) },
+    { path: "wide.jpg", content: jpeg(5000, 10) },
   ]);
+  await expect(look(never, "wide.jpg")).rejects.toThrow("5000 × 10 dots");
   await expect(look(never, "long.png")).rejects.toThrow("1280 × 9000 dots");
   await expect(look(never, "heavy.png")).rejects.toThrow("4 MB");
-  await expect(look(never, "words.png")).rejects.toThrow("not a PNG");
-  await expect(look(never, "empty.png")).rejects.toThrow("not a PNG");
+  await expect(look(never, "words.png")).rejects.toThrow("neither a PNG nor a JPEG");
+  await expect(look(never, "empty.png")).rejects.toThrow("neither a PNG nor a JPEG");
   await expect(look(never, "gone.png")).rejects.toThrow("no file gone.png");
   await expect(look(() => undefined)).rejects.toThrow("No model here can see");
   await expect(look(never, "page.png", 1)).rejects.toThrow("not enough money");

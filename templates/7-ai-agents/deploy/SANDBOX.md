@@ -90,12 +90,29 @@ Then set `SANDBOX_IMAGE=box:1`. We took this from Vercel's documentation of 26 D
 
 To look at a picture, `look_at` asks the small model that sees: one of the provider whose key you have, or `PICTURE_NAME` on your own server. Without one, agents still read the page and its errors.
 
+## A computer with a screen
+
+For agents that use programs the way a person does, with the tools `computer` and `press` of the agent service. It needs your own runner. The image has 1.9 GB, with a browser, a text editor, files and a terminal.
+
+1. Put `SANDBOX_KIND=desk` into `deploy/.env` and deploy again with both files and `--build`. Programs that your agents need go into the stage `desk` of `deploy/sandbox/Dockerfile`.
+2. `COMPUTER_HOSTS` is what it may reach: `example.com,*.example.org`, or `*` for everything public. Without it, it reaches nothing. Addresses inside your network are never among it. Only https goes through.
+
+**The agent reads the screen instead of looking at it.** Programs describe themselves for people who can't see, and any model can read that. For the rest it asks the model that sees, which has to be there as for `look_at`.
+
+**A person can watch and take over** with `bun run watch`. The agent waits until they give it back, or have done nothing for a minute. It gets no picture and no words of the screen during that time. But it is the agent's computer: a program that it left running could still read along, and whatever somebody signs in to is open to it afterwards. So sign in with an account that you made for the agent, never with your own.
+
+**Buttons that buy, send, publish or delete** wait for a yes when the computer can reach something. We know them by the words on them, in English and Hungarian. A button with a picture on it, or a page that wants to deceive, gets past that. What must never happen belongs outside of `COMPUTER_HOSTS`.
+
+**It stays two hours** after the last use instead of ten minutes, because whoever has to say yes may be at lunch. Files and signed-in pages stay after that, open windows don't.
+
+On your own machine you get an assistant with a computer of its own beside yours, without gVisor, see the top of `sandbox.compose.yml`. We tested all of this in ordinary Docker. In gVisor and Kata we haven't, and one report says that a program like ours couldn't type in gVisor.
+
 ## What a sandbox can't do
 
-- **Reach anything.** Its network leads to the runner and nowhere else. A command that asks for the network gets through to the npm and Python registries, and to no other host. Change the list with `SANDBOX_HOSTS`.
+- **Reach anything,** except for a computer to which you gave hosts. Its network leads to the runner and nowhere else. A command that asks for the network gets through to the npm and Python registries, and to no other host. Change the list with `SANDBOX_HOSTS`.
 - **See a secret.** None of ours is ever put into it.
 - **Take the machine.** 4 GB of memory (`SANDBOX_MEMORY`), 2 processors, 1,000 processes, 10 minutes for a command, 10 sandboxes at once (`SANDBOX_MOST`). When one more is needed, the one that rested longest stops and keeps its files. It may write only into its own folder. More than 5 GB in there deletes it. That is checked once a minute, so leave room on the disk.
-- **Stay forever.** After ten minutes without use the container goes and the folder stays. After a week the folder goes too.
+- **Stay forever.** After ten minutes without use, two hours with a screen, the container goes and the folder stays. After a week the folder goes too.
 
 A program with access to the registries could put words into the name of a package it asks for. That is a narrow way out, so the network counts as one: a conversation that has read private data and words of strangers asks a person first.
 

@@ -51,6 +51,8 @@ Tested: with a stand-in for its client, once fast and once with a real Linux con
 
 ## Driving a computer: a browser yes, later. The rest no
 
+**A day later we built it after all,** as the next step of the same sandbox: see [23-computer](23-computer.md). What follows is what we thought before.
+
 | What | Verdict | Why |
 | --- | --- | --- |
 | **A browser that acts for a person** on real websites | Worth building when somebody needs it. The design is below | Search and `open_page` cover reading. Forms and pages made of scripts are what is missing |

@@ -61,8 +61,10 @@ test("the tasks of others don't exist: another key, and another person of the sa
         ? { id: crypto.randomUUID(), text: "Hi" }
         : path.endsWith("answers")
           ? { call: "1", yes: true }
-          : undefined;
-      const as = path.endsWith("answers") && other.as ? {} : other;
+          : path.endsWith("screen") && method === "POST"
+            ? {}
+            : undefined;
+      const as = (path.endsWith("answers") || (path.endsWith("screen") && method === "POST")) && other.as ? {} : other;
       expect([path, await code(ask(method, path.replace(":id", mine.id), { ...as, body }))]).toEqual([
         path,
         [404, "missing"],

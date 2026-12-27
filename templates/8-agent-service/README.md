@@ -17,7 +17,7 @@ Without a key the answers come from a script, and everything around them is real
 
 ## What it is made of
 
-There is no agent framework in here. The part that decides, remembers and pays is our own, about 8,000 lines of TypeScript that you can read, and everything it knows is in Postgres.
+There is no agent framework in here. The part that decides, remembers and pays is our own, about 10,000 lines of TypeScript that you can read, and everything it knows is in Postgres.
 
 | Part | With what |
 | --- | --- |
@@ -25,7 +25,7 @@ There is no agent framework in here. The part that decides, remembers and pays i
 | Surviving a crash, sharing the work | Postgres. A server takes a task for 30 seconds at a time, and another one takes over. No queue, no Redis, no workflow engine |
 | Talking to a model | [AI SDK 7](https://ai-sdk.dev), one `streamText` for each call. It translates to Anthropic, OpenAI, OpenRouter or your own server. It never runs a tool and never decides whether to go on |
 | Budgets, approvals, keys | Our own. Code around the model decides, the model only proposes |
-| Code that agents write | Runs in Docker with gVisor on your server, or in Vercel Sandbox |
+| Code that agents write | Runs in Docker with gVisor on your server, in Vercel Sandbox or in E2B |
 | The server | `Bun.serve` and Drizzle. No web framework, no React |
 
 [Why not eve, Mastra, LangGraph or the Workflow SDK](../../docs/ai-architecture.md#3-the-engine) has the reasons, each looked up in its code.
@@ -61,7 +61,57 @@ dollars: 2
 
 With a `team:` an agent has the tool `ask_agent`. Its helpers work at the same time, each as a task of its own, and all of them spend its two dollars. When a helper needs a yes, the question shows up at the task above.
 
-Use that when the agent should decide what to split. When you know the steps, write a program. A program is what holds a team together here: it starts tasks, checks what comes back with ordinary code, and decides what is next. Agents never talk to each other behind its back, so none of them can step on another. Four come along in `teams/`, to copy and change. The first two:
+Use that when the agent should decide what to split. When you know the steps, let code decide, in a flow or in a program. Agents never talk to each other behind its back, so none of them can step on another.
+
+## A flow: code decides what comes next
+
+A folder with a `flow.ts` in place of the `agent.md`. The steps are the same each time, and agents do what needs thinking:
+
+```ts
+import { flow, z } from "#flow";
+
+export default flow({
+  about: "Answers a letter, after a person has read the answer",
+  team: ["researcher", "editor"],
+  dollars: 2,
+  async run({ input, ask, approve, once, sleep }) {
+    const kind = await ask("kind", "editor", `What is this letter?\n\n${input}`, { as: z.object({ isOrder: z.boolean() }) });
+    if (!kind.isOrder) return "Nothing to do";
+    const [stock, price] = await Promise.all([
+      ask("stock", "researcher", `Is it there? ${input}`),
+      ask("price", "researcher", `What does it cost? ${input}`),
+    ]);
+    const reply = await ask("reply", "editor", `Write an answer.\n\n${input}\n\n${stock}\n\n${price}`);
+    if (!(await approve("send", { reply }))) return "Not sent";
+    await once("mail", ({ key }) => sendMail(reply, { idempotencyKey: key }));
+    await sleep("a week", 7 * 86_400);
+    return ask("later", "editor", `Write a friendly question whether everything arrived.\n\n${reply}`);
+  },
+});
+```
+
+**From outside it is an agent.** The same client, the same page to watch, the same chat in Telegram, the same budget. Another agent can ask it. So you can begin with an agent, and when you know the steps, a flow takes its place under the same name.
+
+| Step | What it does |
+| --- | --- |
+| `ask` | Gives an agent a task. With `as` the answer has to fit a schema, with `read` your code checks it. What isn't good enough goes back with the reason, twice at most |
+| `approve` | A person sees exactly these fields and says yes or no |
+| `once` | Code that changes something. When the server dies in the middle, nobody knows whether it happened: a person decides, or it runs again when you say `repeatable: true` |
+| `sleep` | A minute or a month |
+
+- **Every step is written down under its name.** After a crash the code runs again from the top, and each finished step gives at once what it gave before. So everything outside of a step only calculates: no clock, no chance, no address.
+- **Waiting costs nothing.** While its agents work or a person sleeps on it, a flow is a row in Postgres and no program.
+- **A mistake in the code is no loss.** Mend it, start the service and send the same words once more: it goes on where it broke off. To do a step again, give it another name.
+
+`agents/briefing` is a complete one. It runs without a key:
+
+```bash
+bun run agent ask briefing '{"subject":"paper","questions":["Who made it first?","How did it come to Europe?"]}'
+```
+
+## A program that uses many agents
+
+When the work begins and ends on your own machine, such as with a folder of code, a program in `teams/` does it from outside. Four come along, to copy and change. The first two:
 
 ```bash
 bun run research "How did paper come to Europe?"            # one reads, code checks every quote, one writes
@@ -70,7 +120,7 @@ bun run swarm researcher --dollars 5 < questions.txt        # one task for each 
 
 `research` begins with one agent. Others join only for parts of the question that nobody has looked for yet. A quote that isn't on its page never reaches the answer, and what nobody found is in it as not found, with where they looked.
 
-Both go on where they were after a crash: start them again with the same words. `research --alone` gives the same question and the same money to a single agent. Compare before you keep the team: on six questions with Claude Sonnet 5.6 one agent cost 5 cents each and got five of them right. For the sixth it asked back instead of answering. The team got all six, for 12 cents each.
+Both go on where they were after a crash. Nobody starts them again but you, with the same words. `research --alone` gives the same question and the same money to a single agent. Compare before you keep the team: on six questions with Claude Sonnet 5.6 one agent cost 5 cents each and got five of them right. For the sixth it asked back instead of answering. The team got all six, for 12 cents each.
 
 Agents find pages with a key from Brave in `SEARCH_KEY`, or with your own SearXNG in `SEARCH_URL`. Without one they only open addresses that you give them.
 
@@ -106,6 +156,23 @@ It names the branch at the end, and every task that didn't make it with the reas
 With ten small tasks and Claude Sonnet 5.6 one builder alone was right every time, for 7 cents each. The check and the reviewer add about 3.5 cents and 10 seconds, and had nothing to say about those ten. Of ten mistakes that we planted, the reviewer found all, also a broken rule that stands only in `AGENTS.md`. So write down there what matters to you.
 
 On four hard tasks in a real project, one builder alone passed every hidden test. In two of them the reviewer still found a real fault that no test had noticed, and the whole factory cost 1.2 to 3.5 times as much. Use it where a mistake is expensive.
+
+## An agent with a computer
+
+`operator` gets a whole computer: a Linux with a screen, a browser, a terminal, files and an editor. It is for work that has no other way in, such as a program or a website without an interface for machines.
+
+```bash
+bun run agent ask operator "Open the calendar on intranet.example and tell me what is on for Friday"
+```
+
+It needs the sandbox on your own server with `SANDBOX_KIND=desk`, see [deploy/SANDBOX.md](deploy/SANDBOX.md). `COMPUTER_HOSTS=intranet.example,*.wikipedia.org` says which websites it may open. Without that it has none.
+
+- **It reads the screen as words.** Programs already tell screen readers which buttons and fields they have. The agent gets that list, with a number for each, and clicks by number. So it works with models that can't see, and the conversation stays small. For what words don't say, it asks a model that sees about the picture.
+- **Several steps go in one call,** and the answer has only what changed. Filling in a form and sending it took 0.6 seconds here, and opening a page 0.9. The model takes much longer than that, so it should be asked as seldom as possible.
+- **You see its screen** in `bun run watch`, can take the mouse from it, sign in somewhere yourself and give it back. It never learns a password you typed.
+- **It asks before it buys, sends or deletes.** A button with such a word can only be pressed after your yes. That goes by the words on the button, in English and Hungarian, so it is a help and no wall. The wall is `COMPUTER_HOSTS`, and which accounts it is signed in to.
+
+It is not your own computer, and nothing in here reaches for that one.
 
 ## A chat in Telegram
 
@@ -212,7 +279,7 @@ const agents = connect("https://agents.example", process.env.AGENT_KEY!);
 console.log(await agents.run("researcher", "Which of these pages mention a refund?"));
 ```
 
-`src/client.ts` has no dependencies. Copy it into your project together with the types it imports, or speak HTTP yourself: there are nine addresses, and `curl` is enough.
+`src/client.ts` has no dependencies. Copy it into your project together with the types it imports, or speak HTTP yourself: `src/app.ts` lists all addresses, and `curl` is enough.
 
 ## What it did, and what it cost
 

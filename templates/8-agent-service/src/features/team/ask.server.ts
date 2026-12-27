@@ -1,13 +1,19 @@
 import { z } from "../../lib/zod.ts";
 import type { Agent } from "../agents/read.server.ts";
 import { Later, tool } from "../chat/tool.server.ts";
+import { formOf } from "../flows/flow.ts";
 import { HELPERS, mayStart, startHelper } from "./store.server.ts";
 
 /** The tool of an agent with a team. A helper is a task like any other, so it can crash, ask, be read and be stopped.
  * Who is in the team stands in the folder, never in what a model says. */
 export function askAgent(team: Agent[]) {
   const names = team.map((agent) => agent.name);
-  const who = team.map(({ name, about }) => `${name}: ${about}`).join("\n");
+  const who = team
+    .map(({ name, about, flow }) => {
+      const form = flow?.input ? ` Its \`task\` is JSON: ${JSON.stringify(formOf(flow.input))}` : "";
+      return `${name}: ${about}${form}`;
+    })
+    .join("\n");
   return tool({
     risk: "safe_write",
     repeatable: true,

@@ -40,7 +40,7 @@ services:
 
   # Only builds the image that every sandbox starts from.
   box:
-    # "web" has a browser in it.
+    # "web" has a browser in it, "desk" a whole screen.
     build: { context: sandbox, target: "${SANDBOX_KIND:-box}" }
     image: ai-agents-${SANDBOX_KIND:-box}
     command: "true"

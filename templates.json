@@ -684,6 +684,7 @@
       "engine/scripts/boxes.ts": "scripts/boxes.ts",
       "engine/deploy/SANDBOX.md": "deploy/SANDBOX.md",
       "engine/deploy/sandbox/Dockerfile": "deploy/sandbox/Dockerfile",
+      "engine/deploy/sandbox/desk.ts": "deploy/sandbox/desk.ts",
       "engine/deploy/sandbox/runner.ts": "deploy/sandbox/runner.ts"
     },
     "look": {

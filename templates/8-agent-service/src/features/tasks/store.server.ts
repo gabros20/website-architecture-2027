@@ -24,13 +24,13 @@ import type { Part, Status } from "../chat/part.ts";
 import { ask, deleteThread, readEntries } from "../chat/store.server.ts";
 import { pieces, runs, threads } from "../chat/tables.server.ts";
 import { askPart, lastWords } from "../chat/view.ts";
-import { answerCall, decide, readOperations, say, stop as stopRun } from "../runs/store.server.ts";
+import { decide, readOperations, say, stop as stopRun } from "../runs/store.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
 import { groupKey } from "../usage/limits.ts";
 import { usage, windows } from "../usage/tables.server.ts";
 import type { Event, Question, Task } from "./task.ts";
-import { helpersOf, stopHelpers } from "../team/store.server.ts";
-import { groups, isLast, messages, tasks } from "./tables.server.ts";
+import { bring, helpersOf, stopHelpers } from "../team/store.server.ts";
+import { groups, isFlow, isLast, messages, tasks } from "./tables.server.ts";
 
 export interface Wanted {
   id: string;
@@ -206,7 +206,7 @@ async function tokensOf(db: Db, id: string) {
 /** More words for a task. While it works they join before the next step, afterwards they are a new turn. */
 export async function tell(db: Db, owner: string, id: string, message: { id: string; text: string }) {
   await db.transaction(async (tx) => {
-    const { run } = await find(tx, owner, id);
+    const { run, task } = await find(tx, owner, id);
     const asked = hash([id, message.text]);
     const [fresh] = await tx
       .insert(messages)
@@ -218,6 +218,8 @@ export async function tell(db: Db, owner: string, id: string, message: { id: str
       if (known?.asked !== asked) throw new Expected("other");
       return;
     }
+    if (isFlow(task) && ["working", "away"].includes(run.status))
+      throw new Expected("busy", "A flow takes no words while it is at work. Stop it, or wait for its end");
     if (await say(tx, owner, run.id, message.text)) return;
     // Instructions and model stay those of the task: `ask` only takes them for a new conversation.
     const more = { ...message, threadId: id, model: "", instructions: "", zone: "UTC" };
@@ -260,9 +262,9 @@ export function remove(db: Db, owner: string, id: string) {
       ),
     );
     // Whoever waits for it would wait for ever.
-    const call = row?.call;
     const seen = { strangers: false, private: false };
-    if (call) await answerCall(tx, call.split(":")[0]!, call, { text: "This task was removed.", seen });
+    if (row?.call)
+      await bring(tx, row.call, { status: "stopped", why: "removed", said: "This task was removed.", seen });
     return all;
   });
 }
@@ -313,10 +315,10 @@ export async function moneyOf(db: Db, id: string) {
     .where(eq(tasks.id, id));
   const { task, group, caller } = row!;
   // What a helper spends is spent by everybody above it too.
-  const above: { id: string; most: number }[] = [];
+  const above: { id: string; most: number; isFlow: boolean }[] = [];
   for (let up = task.parent; up;) {
     const [next] = await db.select().from(tasks).where(eq(tasks.id, up));
-    above.push({ id: next!.id, most: next!.most });
+    above.push({ id: next!.id, most: next!.most, isFlow: isFlow(next!) });
     up = next!.parent;
   }
   return { task, above, caller, group: task.group === null ? null : { name: task.group, most: group! } };

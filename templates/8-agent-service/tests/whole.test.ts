@@ -181,3 +181,28 @@ test("in production it doesn't start without its settings, or with a new tool th
   const tool = await tries({ ...good, AGENTS: join(dir, "agents") });
   expect(tool).toMatchObject({ code: 1, err: expect.stringContaining("needs a new build") as string });
 }, 20_000);
+
+test("a flow goes on through deaths of its server: agents, a person, a file, and everything once", async () => {
+  const text = JSON.stringify({ subject: "paper", questions: ["Slowly, who made it first?", "Where was it sold?"] });
+  const { id } = await client.start("briefing", text);
+  const until = async (state: string) => {
+    for (;;) {
+      const task = await client.task(id);
+      if (task.state === state) return task;
+      if (["interrupted", "limit"].includes(task.state)) throw new Error(`${task.state} ${task.why ?? ""}`);
+      await Bun.sleep(50);
+    }
+  };
+  await until("away");
+  await change({});
+  const { questions } = await until("waiting");
+  expect(questions).toMatchObject([{ task: id, tool: "keep", fields: [["page", expect.any(String)]] }]);
+  await change({});
+  expect((await agent(["yes", id])).err).toContain("https://example.com/");
+  await client.answer(id, questions[0]!.call, true);
+  const { result } = await until("done");
+  const file = /Kept in (\S+)$/.exec(result!)![1]!;
+  expect(await Bun.file(file).text()).toStartWith("# paper\n\n");
+  rmSync(file);
+  expect(await client.tasks({ parent: id })).toHaveLength(3);
+}, 30_000);

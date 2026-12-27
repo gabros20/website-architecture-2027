@@ -1,5 +1,6 @@
 // The page of `bun run watch`, with the same client file as the terminal. No framework: it has two lists and one log.
 import { connect, isOver, type AgentCard, type Part, type Question, type Task } from "../src/client.ts";
+import { screenOf } from "./screen.ts";
 import { addPart } from "../src/features/chat/part.ts";
 
 const client = connect(location.origin, "", { patience: 5 });
@@ -185,6 +186,7 @@ function show(part: Part) {
   return nothing;
 }
 
+const screen = screenOf(client, attempt);
 let leave = new AbortController();
 let isListening = false;
 /** Shows one task from its first event on, and goes on as long as somebody looks at it. */
@@ -202,6 +204,7 @@ async function follow(id: string) {
     // An answer to later words begins anew, and what was said before stays above it.
     if (event.turn !== turn) from = parts.length;
     turn = event.turn;
+    if (event.parts.some((part) => part.type === "tool" && ["computer", "press"].includes(part.name))) screen.show(id);
     const now = parts.splice(from);
     let same = now.length - 1;
     for (const part of event.parts) {
@@ -234,6 +237,7 @@ function choose() {
   chosen = /^#([0-9a-f-]{36})$/.exec(location.hash)?.[1] ?? "";
   at("task").hidden = !chosen;
   at("pick").hidden = !!chosen;
+  screen.hide();
   if (!chosen) leave.abort();
   else {
     at("title").textContent = "";

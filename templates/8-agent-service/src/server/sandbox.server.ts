@@ -28,6 +28,9 @@ export interface Box {
   look: (ref: string) => Promise<Look>;
   /** Ends a command, and maybe whatever else runs in the box. */
   kill: (ref: string) => Promise<void>;
+  /** Asks the program that has its screen, see deploy/sandbox/desk.ts. `hosts` is what the computer may reach. Only a
+   * runner of your own has one. */
+  desk?: (path: string, how: { hosts: string; body?: unknown; signal?: AbortSignal }) => Promise<Response>;
   /** Deletes it with its folder. */
   remove: () => Promise<void>;
 }
@@ -53,18 +56,29 @@ export function boxOf(name: string, patience?: number): Box {
 
 /** Your own server, see deploy/sandbox. */
 export function onOwn(url: string, key: string, name: string, patience = 30): Box {
-  async function call(method: string, path: string, body?: BodyInit, until = Date.now() + patience * 1000) {
+  interface More {
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+  }
+  async function call(
+    method: string,
+    path: string,
+    body?: BodyInit,
+    more: More = {},
+    until = Date.now() + patience * 1000,
+  ): Promise<Response> {
     const response = await fetch(new URL(path, url), {
       method,
-      headers: { Authorization: `Bearer ${key}` },
-      signal: AbortSignal.timeout(90_000),
+      headers: { ...more.headers, Authorization: `Bearer ${key}` },
+      signal: more.signal ?? AbortSignal.timeout(90_000),
       ...(body !== undefined && { body }),
     });
     if (response.status === 503) {
       if (Date.now() > until) throw new Refused("All sandboxes are in use. Try again in a few minutes.");
       await sleep(500);
-      return call(method, path, body, until);
+      return call(method, path, body, more, until);
     }
+    if (response.status === 501) throw new Refused(await response.text());
     if (!response.ok && response.status !== 404)
       throw new Error(`Sandbox: ${response.status} ${await response.text()}`);
     return response;
@@ -90,6 +104,11 @@ export function onOwn(url: string, key: string, name: string, patience = 30): Bo
     async kill(ref) {
       await call("DELETE", `/run/${name}/${ref}`);
     },
+    desk: (path, { hosts, body, signal }) =>
+      call(body ? "POST" : "GET", `/desk/${name}/${path}`, body ? JSON.stringify(body) : undefined, {
+        headers: { "X-Hosts": hosts },
+        ...(signal && { signal }),
+      }),
     async remove() {
       await call("DELETE", `/box/${name}`);
     },

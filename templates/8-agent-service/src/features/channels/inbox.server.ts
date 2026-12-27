@@ -78,7 +78,7 @@ export async function hear(db: Db, desk: Desk, said: Said): Promise<Heard> {
     return undefined;
   });
   if (done === "again") return {};
-  if (done === "busy") return { say: "It is still stopping. Write that again in a moment.", isBusy: true };
+  if (done === "busy") return { say: "It is busy right now. Write that again in a moment.", isBusy: true };
   if (done) return done;
   desk.poke();
   // A helper asks, and whoever sent it waits: these words are heard after the decision.

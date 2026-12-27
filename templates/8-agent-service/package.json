@@ -4,6 +4,7 @@
   "type": "module",
   "packageManager": "bun@1.5.0",
   "imports": {
+    "#flow": "./src/flow.ts",
     "#tool": "./src/tool.ts"
   },
   "scripts": {

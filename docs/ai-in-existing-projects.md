@@ -20,7 +20,7 @@ The door is one file without dependencies, `src/front.ts`: a request goes in, a 
 | `5-tanstack-start-fullstack`, `5-nextjs-fullstack` | in a route of the app | the account that is already there | the recipe `agents`: one file, one route, one button |
 | `4-react-spa` | in the API behind the app | whoever your API knows | the same file in your API |
 | Another stack, with a server in JavaScript | in a route | your own login | the same file |
-| Another language, a phone app | your server speaks HTTP to the service | your own login | the header `For:` and the nine addresses |
+| Another language, a phone app | your server speaks HTTP to the service | your own login | the header `For:` and the addresses |
 
 People who should live in the chat, with saved conversations, files and settings, are a different product. For that, start with `6-ai-chat` or `7-ai-agents`.
 
