@@ -116,6 +116,7 @@ bun run agent ask briefing '{"subject":"paper","questions":["Who made it first?"
 - **The app decides what may be done,** as a list of names. An agent can't add to it or send anything along.
 - **The app also sees to it that a person hears of it.** When this service is down or slow, the alarm goes to a person as it did before.
 - What the errors of an app say may come from a stranger. The worst they can reach is a repair that wasn't needed.
+- **How good is it?** `bun run faults` asks your model about eleven made-up faults and compares the answers. Once through costs about 6 cents.
 - When the mistake is in the code, the report has a description for a developer. `bun run factory` makes a branch of it, and you merge.
 
 The full-stack templates bring the other half with `bun run add ops`. Here you need the app's address with its key, and a key for the app:

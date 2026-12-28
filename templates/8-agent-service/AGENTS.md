@@ -54,6 +54,7 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `bun run agents` | Reads all agent folders and names the first mistake |
 | `bun run key add <name> --may read,work --dollars 5` | A key for a caller, shown once |
 | `bun run costs --by agent,model` | What was spent, from the books |
+| `bun run faults --times 3` | Asks the real model about made-up faults, for about 18 cents. Run it after a change in `agents/detective` or of its model |
 | `bun run together <folder> tasks.txt --check "…"` | Builds many changes side by side and joins them |
 | `bun run check` | Agents, types, lint, format and tests. Run it after every edit |
 | `bun run ci` | The same, then the build and the test that kills it |

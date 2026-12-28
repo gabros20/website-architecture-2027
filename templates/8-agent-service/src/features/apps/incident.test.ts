@@ -17,7 +17,7 @@ const server = Bun.serve({
       expect(await request.json()).toEqual({ repair: "retryJobs" });
       app.repaired++;
       app.ok = app.helps;
-      return Response.json({ said: "1 jobs are being tried again." });
+      return Response.json({ said: "1 job is being tried again." });
     }
     const now = new Date().toISOString();
     const jobs = app.ok ? [] : [{ kind: "mail", error: app.error, count: 1, since: now }];
@@ -79,7 +79,7 @@ test("the cause is found, the repair is done, and code looks whether it helped",
   says = [found("retryJobs")];
   expect(await alarm()).toEqual({
     solved: true,
-    words: "It was down.\nDone: retryJobs. 1 jobs are being tried again.",
+    words: "It was down.\nDone: 1 job is being tried again.",
   });
   expect(app.repaired).toBe(1);
   expect(heard[0]).toContain("Mails are late");

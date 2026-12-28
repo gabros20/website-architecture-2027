@@ -35,6 +35,13 @@ export async function sendMail({ to, subject, text, replyTo, key }: Mail) {
     body: JSON.stringify({ from: MAIL_FROM, to, subject, text, reply_to: replyTo }),
     signal: AbortSignal.timeout(10_000),
   });
-  // This ends up in the log, so it doesn't name the person.
-  if (!answer.ok) throw new Error(`The mail service answered ${answer.status}`);
+  if (!answer.ok) throw new Error(await refusal(answer));
+}
+
+/** What the log keeps of a refusal. Resend has a word for each reason, like "daily_quota_exceeded". The sentence beside
+ * it can name the person, so it stays out. */
+export async function refusal(answer: Response) {
+  const said = (await answer.json().catch(() => null)) as { name?: unknown } | null;
+  const reason = typeof said?.name === "string" && /^[a-z_]{1,40}$/.test(said.name) ? ` (${said.name})` : "";
+  return `The mail service answered ${answer.status}${reason}`;
 }

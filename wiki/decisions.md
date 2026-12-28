@@ -206,5 +206,6 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 - **Repairs are names on a list in the app,** without input, harmless at the wrong moment. Errors can be made by strangers to steer an agent, so what it can reach has to be boring.
 - **A model only names the cause.** Code opens the app, does the repair and measures whether it helped.
 - **One app takes the forms of all static sites,** as a line for each in the block `forms`. The browser sends straight to it, because forwarding makes all visitors one.
+- **Measured, not assumed:** `bun run faults` asks the real model about eleven made-up faults. Run it after each change of its instructions or of the model.
 
 **Changes if** a real model finds the wrong cause so often that people stop reading the reports. Then the alarm goes straight to them again: it is one setting.

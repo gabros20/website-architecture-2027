@@ -21,6 +21,7 @@
     "db:migrate": "bun scripts/migrate.ts",
     "key": "bun scripts/key.ts",
     "costs": "bun scripts/costs.ts",
+    "faults": "bun scripts/faults.ts",
     "agents": "bun scripts/agents.ts",
     "tokens": "bun scripts/tokens.ts",
     "generated": "bun scripts/tokens.ts --check",

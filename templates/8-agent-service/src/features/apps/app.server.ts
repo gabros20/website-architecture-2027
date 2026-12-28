@@ -8,7 +8,16 @@ const State = z.object({
   ok: z.boolean(),
   now: z.string(),
   started: z.string(),
-  jobs: z.array(z.object({ kind: z.string(), error: z.nullable(z.string()), count: z.number(), since: z.string() })),
+  jobs: z.array(
+    z.object({
+      kind: z.string(),
+      error: z.nullable(z.string()),
+      count: z.number(),
+      /** The most that one of them was tried. */
+      tries: z.optional(z.number()),
+      since: z.string(),
+    }),
+  ),
   /** Names of settings that have no value. */
   unset: z.array(z.string()),
   /** What may be done there without asking a person. */

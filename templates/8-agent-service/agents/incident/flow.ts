@@ -1,9 +1,9 @@
 import { appOf, as, flow, NotYet, StepFailed, z } from "#flow";
 
 const Found = z.object({
-  cause: z.string().check(z.minLength(1), z.maxLength(1_000)),
+  cause: z.string().check(z.minLength(1), z.maxLength(500)),
   repair: z.nullable(z.string()),
-  next: z.prefault(z.string().check(z.maxLength(1_000)), ""),
+  next: z.prefault(z.string().check(z.maxLength(500)), ""),
   task: z.prefault(z.string().check(z.maxLength(2_000)), ""),
 });
 /** What the app does with the answer: it tells a person, and says whether there is anything left to do. */
@@ -56,6 +56,6 @@ export default flow({
     const did = await once("repair", ({ signal }) => app.repair(repair, signal), { repeatable: true });
     await sleep("until it has worked", 60);
     const { ok } = await once("look again", ({ signal }) => app.look(signal), { repeatable: true });
-    return report(ok, cause, `Done: ${repair}. ${did}`, !ok && "It didn't help.", ...rest);
+    return report(ok, cause, `Done: ${did}`, !ok && "It didn't help.", ...rest);
   },
 });

@@ -139,7 +139,15 @@ person: once, how it ended ◀────────  solved, or what is left
 
 **What others do** (read): [HolmesGPT](https://github.com/HolmesGPT/holmesgpt) is an open project for the same job in larger systems, with connections to monitoring tools and Kubernetes. It only reads. [Vercel Agent](https://vercel.com/docs/agent/investigation) looks into alerts on Vercel, for Pro with Observability Plus. Both find causes in logs and metrics that we don't have. We take over when a project has such tools: `/api/ops` is one address, and either could read it.
 
-**Tried:** the whole way with separate programs. A form on a static page, the form app, a mail service that was down, the agent service, a chat. From the alarm to "solved" it took 71 seconds, 60 of them the wait before the second look. One mail went out. The model saw neither the address of the visitor nor a key. **Not tried:** a real model as the detective. The answers in the test were written by us, so how often it finds the right cause is open.
+**Tried:** the whole way with separate programs. A form on a static page, the form app, a mail service that was down, the agent service, a chat. From the alarm to "solved" it took 71 seconds, 60 of them the wait before the second look. One mail went out. The model saw neither the address of the visitor nor a key. Later the same way with a real model (Claude Sonnet 5.6), and with [emulate](https://github.com/vercel-labs/emulate) as Resend and Slack: a mail service that was down was solved, one that refused the sender went to a person with the reason.
+
+**Does a real model find the cause?** `bun run faults` in the agent service asks it: eleven made-up faults, among them a used-up quota, a missing setting, a full disk and an error text that gives orders. The last version was right in 28 of 28 answers, for about half a cent each. We wrote the faults and changed the instructions after reading the first answers, so real alarms will be harder. What the runs changed:
+
+- **The app has to say more, not the model guess better.** "Answered 403" can be the key or the sender. Resend sends a word for the reason, and the app now keeps it. It also says how often a job was tried: never means that the clock has stopped.
+- **Answers got shorter by about 40%,** and no longer name a repair that only the code knows.
+- **One new sentence broke another case.** After it, the model left "too many mails" to a person in three of three answers. Without the command nobody would have seen that.
+
+**Not tried:** real accounts at a mail or chat service, and alarms of an app that people use.
 
 **Next, when a need names it:** the branch for a mistake in the code started by the alarm itself. It needs the project beside the service and a check that fails first because of that mistake.
 

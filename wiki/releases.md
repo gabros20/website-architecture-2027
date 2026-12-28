@@ -7,6 +7,31 @@ updated: 2026-12-28
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-28, the agent for alarms, tried with a real model
+
+`8-agent-service` **1.9.0**, `5-tanstack-start-fullstack` **1.11.1**, `5-nextjs-fullstack` **1.6.1**, `6-ai-chat` **1.6.1** and `7-ai-agents` **1.8.1**
+
+**New: `bun run faults`** (8) asks your model about eleven made-up faults and compares the answers: a service that was down, a wrong key, a used-up quota, a full disk, a mistake in the code, an error text that gives orders. Once through costs about 6 cents. Run it after a change of the model or of the words in `agents/detective`.
+
+- **The last version was right in 28 of 28 answers** of Claude Sonnet 5.6. We wrote the faults and changed the words after reading earlier answers, so real alarms will be harder.
+- **An error of the mail service says why** (5, 6, 7): `The mail service answered 429 (daily_quota_exceeded)`. The sentence beside it can name a person, so it stays out of the log.
+- **The app says how often a job was tried** (recipe `ops`). Never tried means that the clock has stopped.
+- **Answers for a person on a phone:** about 40% shorter, and without the inner names of repairs.
+- The recipe `ops` shows how to try given-up jobs again by hand, with one line.
+
+**Browser tests clean up after themselves** (5, 6, 7). In a project with a `tests/e2e/seed.ts`, each run left a database of 40 MB in the temporary folder.
+
+**Tried:** the whole way from a form on another website to a line in a chat, with the real model, and [emulate](https://github.com/vercel-labs/emulate) as Resend and Slack. A mail service that was down was solved after about two minutes, one that refused the sender went to a person with the reason after one. All of it cost about $0.82. **Not tried:** real accounts at a mail or chat service.
+
+**What you have to do:** nothing. A project that already has `ops` keeps its version, and works with the new service.
+
+| Template | Lines you own | Words for agents | Packages | Heaviest page, compressed |
+| --- | --- | --- | --- | --- |
+| `5-tanstack-start-fullstack` | 3,641 | 2,324 | 277 | the same as below |
+| `5-nextjs-fullstack` | 3,674 | 2,716 | 226 | the same as below |
+| `6-ai-chat` | 9,288 | 3,699 | 353 | the same as below |
+| `7-ai-agents` | 19,585 | 6,875 | 416 | the same as below |
+| `8-agent-service` | 13,665 | 2,511 | 311 | no pages |
 ## 2026-12-28, forms for all your websites, and alarms that an agent looks into
 
 `5-tanstack-start-fullstack` **1.11.0**, `5-nextjs-fullstack` **1.6.0**, `6-ai-chat` **1.6.0**, `7-ai-agents` **1.8.0** and `8-agent-service` **1.8.0**

@@ -199,7 +199,7 @@
       "id": "5-tanstack-start-fullstack",
       "stone": 5,
       "name": "Full-stack React (TanStack Start)",
-      "version": "1.11.0",
+      "version": "1.11.1",
       "status": "ready",
       "for": "Public pages, accounts and your own data in one project: a booking site, a member area, a SaaS",
       "demo": [
@@ -246,7 +246,7 @@
       "id": "5-nextjs-fullstack",
       "stone": 5,
       "name": "Full-stack Next.js",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "status": "ready",
       "for": "The same as the TanStack Start template, for teams and hosts that work with Next.js",
       "demo": [
@@ -292,7 +292,7 @@
       "id": "6-ai-chat",
       "stone": 6,
       "name": "AI chat",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "status": "ready",
       "for": "A chat with a language model for signed-in people: saved conversations, several providers, and limits on what it may cost",
       "demo": [
@@ -327,7 +327,7 @@
       "id": "7-ai-agents",
       "stone": 7,
       "name": "AI agents",
-      "version": "1.8.0",
+      "version": "1.8.1",
       "status": "ready",
       "for": "An assistant that does things: it uses tools and other services, asks before it changes anything outside, and goes on after a crash",
       "demo": [
@@ -367,7 +367,7 @@
       "id": "8-agent-service",
       "stone": 8,
       "name": "Agent service",
-      "version": "1.8.0",
+      "version": "1.9.0",
       "everyCore": true,
       "status": "ready",
       "for": "Agents without a web app: a small server that takes tasks from a website, a terminal, a desktop app or another agent",
@@ -490,6 +490,7 @@
       "fullstack/src/server/auth-options.server.ts": "src/server/auth-options.server.ts",
       "fullstack/src/server/auth-options.test.ts": "src/server/auth-options.test.ts",
       "fullstack/src/server/mail.server.ts": "src/server/mail.server.ts",
+      "fullstack/src/server/mail.test.ts": "src/server/mail.test.ts",
       "fullstack/src/features/account/AuthForm.tsx": "src/features/account/AuthForm.tsx",
       "fullstack/src/features/account/forms.tsx": "src/features/account/forms.tsx",
       "fullstack/recipes/SKILL.md": ".agents/skills/recipes/SKILL.md",

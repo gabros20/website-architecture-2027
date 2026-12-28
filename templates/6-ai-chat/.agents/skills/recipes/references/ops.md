@@ -16,7 +16,12 @@ The agent is the flow `incident` of the template `8-agent-service`. One service 
 | In this app | `OPS_KEY`, made with `openssl rand -hex 32`. `AGENT_URL`, the address of the service. `AGENT_KEY`, which `bun run key add <this app> --may work --dollars 1` shows there once |
 | In the service | `OPS_KEYS=https://<this app>=<its OPS_KEY>`, with commas between several |
 
-Without the two settings of the agent everything is as before. The door alone is useful too: `curl -H "Authorization: Bearer $OPS_KEY" https://<this app>/api/ops`.
+Without the two settings of the agent everything is as before. The door alone is useful too. The first line says how things are. The second tries again what was given up, after you have set the right key or mended the code:
+
+```sh
+curl -H "Authorization: Bearer $OPS_KEY" https://<this app>/api/ops
+curl -H "Authorization: Bearer $OPS_KEY" -d '{"repair":"retryJobs"}' https://<this app>/api/ops
+```
 
 **Another repair** is an export in `features/<name>/repairs.server.ts` and its line in `server/repairs.ts`. Ask first: would you mind if it ran at a random moment? If you would, it belongs to a person. Deleting, paying and writing to people never go on this list, and neither does anything that needs an input.
 
@@ -49,7 +54,7 @@ export const retryJobs: Repair = {
       .set({ runAt: sql`now()`, until: sql`greatest(${jobs.until}, now() + interval '3 days')` })
       .where(or(isNotNull(jobs.error), sql`${jobs.runAt} is null`))
       .returning({ id: jobs.id });
-    return `${some.length} jobs are being tried again.`;
+    return `${some.length} ${some.length === 1 ? "job is" : "jobs are"} being tried again.`;
   },
 };
 ```
@@ -61,7 +66,7 @@ export * from "../features/ops/repairs.server.ts";
 ```
 
 ```ts title="src/features/ops/door.server.ts"
-import { count, isNotNull, min, or } from "drizzle-orm";
+import { count, isNotNull, max, min, or } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { hasSecret } from "../jobs/http.server.ts";
@@ -84,7 +89,7 @@ const short = (error: string | null) =>
 /** How things are. No names, no addresses and no text of a visitor: this is read by a model somewhere else. */
 export async function look(db: Db, repairs: Record<string, Repair>) {
   const failing = await db
-    .select({ kind: jobs.kind, error: jobs.error, count: count(), since: min(jobs.due) })
+    .select({ kind: jobs.kind, error: jobs.error, count: count(), tries: max(jobs.tries), since: min(jobs.due) })
     .from(jobs)
     .where(or(isNotNull(jobs.error), LATE))
     .groupBy(jobs.kind, jobs.error)
@@ -401,7 +406,7 @@ test("the door says what is wrong, without a word of what is in a job", async ()
   const { ok, jobs: failing, repairs: known } = JSON.parse(said) as Awaited<ReturnType<typeof look>>;
   expect(ok).toBe(false);
   expect(failing).toMatchObject([
-    { kind: "mail", error: "Error: The mail service answered 401 for (address)", count: 1 },
+    { kind: "mail", error: "Error: The mail service answered 401 for (address)", count: 1, tries: 1 },
   ]);
   expect(known.map(({ name }) => name)).toEqual(["retryJobs"]);
   expect(said).not.toContain("ada@example.com");
@@ -422,7 +427,7 @@ test("jobs that were given up get another chance, and not without end", async ()
     .insert(jobs)
     .values({ kind: "mail", data: {}, runAt: null, error: "no", until: sql`now() - interval '1 day'` });
   expect(await (await ops("POST", { body: { repair: "retryJobs" } })).json()).toEqual({
-    said: "1 jobs are being tried again.",
+    said: "1 job is being tried again.",
   });
   expect(wake).toHaveBeenCalledTimes(1);
   expect(await runJobs(db, { mail: () => Promise.resolve() })).toBe(1);
