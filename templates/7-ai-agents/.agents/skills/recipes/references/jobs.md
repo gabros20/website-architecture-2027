@@ -7,7 +7,7 @@ Mail after a booking, imports, reports, calls to a slow service, a reminder tomo
 - **A job can run twice**: when a server stops in the middle, another one takes it after a minute. Give `job.id` to the other service as the idempotency key. Resend remembers a key for 24 hours, so a mail that is tried for longer can arrive twice.
 - One job is one small thing with less than 50 seconds of work. A thousand mails are a thousand jobs.
 - A job that fails is tried again for three days, or as many as you say with `days`. Then it stays in the table with its last error.
-- **Somebody hears about it.** 15 minutes after a job was due, and again when it is given up, one line goes to `ALARM_URL`: an incoming webhook of Slack, Mattermost or Google Chat, or of Discord with `/slack` at the end of its address. Without that setting it is only in the log.
+- **Somebody hears about it.** 15 minutes after a job was due, and again when it is given up, one line goes to `ALARM_URL`, an incoming webhook of Slack, Mattermost or Google Chat, or of Discord with `/slack` at the end of its address. `ALARM_TO` sends it by mail. Take the chat or both: mail alone says nothing when mail is what is broken. Without either it is only in the log. With [ops.md](ops.md) an agent looks for the cause first.
 
 What wakes it up when nobody visits:
 
@@ -129,14 +129,15 @@ export async function runJobs(db: Db, work: Work, seconds = 40) {
   return done;
 }
 
-const LATE = or(isNull(jobs.runAt), lte(jobs.due, sql`now() - interval '15 minutes'`));
+/** 15 minutes late, or nobody tries it again. */
+export const LATE = or(isNull(jobs.runAt), lte(jobs.due, sql`now() - interval '15 minutes'`));
 
 /** How many jobs are 15 minutes late or were given up. */
 export const lateJobs = (db: Db) => db.$count(jobs, LATE);
 
 /** Says once for each job that it is late, and once more when nobody tries it again. When this can't be said, the next
  * call says it. */
-export const tellLate = (db: Db, tell: (text: string) => Promise<void>) =>
+export const tellLate = (db: Db, tell: (text: string, tx: Db) => Promise<void>) =>
   db.transaction(async (tx) => {
     const late = await tx
       .update(jobs)
@@ -146,8 +147,8 @@ export const tellLate = (db: Db, tell: (text: string) => Promise<void>) =>
     const count = (list: typeof late) => `${list.length} (${[...new Set(list.map((job) => job.kind))].join(", ")})`;
     const gone = late.filter((job) => !job.runAt);
     const waiting = late.filter((job) => job.runAt);
-    if (waiting.length) await tell(`Jobs that are 15 minutes late: ${count(waiting)}. They are still being tried.`);
-    if (gone.length) await tell(`Jobs that nobody tries any more: ${count(gone)}. Look into the table "jobs".`);
+    if (waiting.length) await tell(`Jobs that are 15 minutes late: ${count(waiting)}. They are still being tried.`, tx);
+    if (gone.length) await tell(`Jobs that nobody tries any more: ${count(gone)}. Look into the table "jobs".`, tx);
   });
 ```
 
@@ -186,20 +187,22 @@ export async function forget(db: Db, keep: Keep) {
 }
 
 const hash = (text: string) => createHash("sha256").update(text).digest();
+/** Whether a request carries "Authorization: Bearer <secret>". Without a secret nobody has it. */
+export const hasSecret = (request: Request, secret: string | undefined) =>
+  !!secret && timingSafeEqual(hash(request.headers.get("authorization") ?? ""), hash(`Bearer ${secret}`));
 
 interface Options {
   db: Db;
   secret: string | undefined;
   work: Work;
   keep: Keep;
-  tell: (text: string) => Promise<void>;
+  tell: (text: string, tx: Db) => Promise<void>;
 }
 
 /** For whoever wakes the jobs up: this server, a schedule of the host, a service that watches the site. It sends
  * "Authorization: Bearer <secret>", and gets 503 while a job is late. Several may call at once. */
 export async function answerClock(request: Request, { db, secret, work, keep, tell }: Options) {
-  const given = request.headers.get("authorization") ?? "";
-  if (!secret || !timingSafeEqual(hash(given), hash(`Bearer ${secret}`))) return new Response(null, { status: 401 });
+  if (!hasSecret(request, secret)) return new Response(null, { status: 401 });
   const done = await runJobs(db, work);
   await forget(db, keep);
   await tellLate(db, tell);
@@ -244,17 +247,31 @@ export * from "../features/jobs/keep.server.ts";
 
 ```ts title="src/server/alarm.server.ts"
 import { env } from "./env.server.ts";
+import { sendMail } from "./mail.server.ts";
 
-/** Tells the people who run this, over another way than mail. It goes into the log, and to ALARM_URL when there is one.
- * Never put in what a visitor wrote: it is read in a chat, and stays there. */
+/** Tells the people who run this. Never put in what a visitor wrote: it is read in a chat, and stays there. */
 export async function alarm(text: string) {
   console.error(`ALARM: ${text}`);
-  const { ALARM_URL, SITE_URL } = env();
-  if (!ALARM_URL) return;
-  const answer = await fetch(ALARM_URL, {
+  await shout(text);
+}
+
+/** Sends a line to a chat, to an address, or to both. One of them is enough: the other may be what is broken. */
+export async function shout(text: string) {
+  const { ALARM_URL, ALARM_TO, SITE_URL } = env();
+  const line = `${new URL(SITE_URL).host}: ${text}`;
+  const ways: Promise<void>[] = [];
+  if (ALARM_URL) ways.push(chat(ALARM_URL, line));
+  if (ALARM_TO) ways.push(sendMail({ to: ALARM_TO, subject: line.split("\n")[0]!.slice(0, 150), text: line }));
+  const failed = (await Promise.allSettled(ways)).filter((way) => way.status === "rejected");
+  for (const { reason } of failed) console.error(reason);
+  if (ways.length && failed.length === ways.length) throw new Error("The alarm reached nobody");
+}
+
+async function chat(url: string, text: string) {
+  const answer = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ text: `${new URL(SITE_URL).host}: ${text}` }),
+    body: JSON.stringify({ text }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!answer.ok) throw new Error(`ALARM_URL answered ${answer.status}`);
@@ -346,10 +363,60 @@ import { startClock } from "../features/jobs/clock.ts";
 }
 ```
 
+```ts title="src/server/alarm.test.ts"
+import { afterAll, beforeEach, expect, spyOn, test } from "bun:test";
+import { shout } from "./alarm.server.ts";
+import { env } from "./env.server.ts";
+import * as mails from "./mail.server.ts";
+
+let [said, isDown]: [string[], boolean] = [[], false];
+const chat = Bun.serve({
+  port: 0,
+  async fetch(request) {
+    if (isDown) return new Response(null, { status: 500 });
+    said.push(((await request.json()) as { text: string }).text);
+    return new Response();
+  },
+});
+const send = spyOn(mails, "sendMail").mockImplementation(() => Promise.resolve());
+const quiet = spyOn(console, "error").mockImplementation(() => {});
+beforeEach(() => {
+  [said, isDown] = [[], false];
+  send.mockClear();
+  quiet.mockClear();
+  Object.assign(env(), { ALARM_URL: chat.url.href, ALARM_TO: "me@example.com" });
+});
+afterAll(async () => {
+  Object.assign(env(), { ALARM_URL: undefined, ALARM_TO: undefined });
+  send.mockRestore();
+  quiet.mockRestore();
+  await chat.stop(true);
+});
+
+test("an alarm goes to the chat and to the address", async () => {
+  await shout("Jobs are late\nThree of them");
+  expect(said[0]).toEndWith(": Jobs are late\nThree of them");
+  const [mail] = send.mock.calls[0]!;
+  expect(mail.to).toBe("me@example.com");
+  expect(mail.subject).toEndWith(": Jobs are late");
+});
+
+test("one way that is broken is in the log, and two are an error, so that it is tried again", async () => {
+  isDown = true;
+  await shout("Late");
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(quiet).toHaveBeenCalledTimes(1);
+  send.mockImplementationOnce(() => Promise.reject(new Error("The mail service answered 503")));
+  await expect(shout("Late")).rejects.toThrow("The alarm reached nobody");
+});
+```
+
 ```sh into=".env.example"
 # Where the app says that work is late or was given up: an incoming webhook of Slack, Mattermost, Google Chat, or of
 # Discord with /slack at the end. It gets {"text": "…"}. Without it, that is only in the log.
 ALARM_URL=
+# The same by mail. Best beside the chat, because mail may be what is broken.
+ALARM_TO=
 # For whoever wakes up the jobs at /api/jobs: Vercel, or a service that watches the site. Create one with: openssl rand -hex 32
 CRON_SECRET=
 ```

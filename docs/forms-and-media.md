@@ -1,6 +1,6 @@
 # Forms, images and video for client sites
 
-What we should use for contact forms, uploads and video, and who runs it. Written 28 December 2026. **Status: proposed, nothing of it is built.** `measured` means we ran it here, `read` means official docs, prices or source code on 27 December, `opinion` is a judgement.
+What we should use for contact forms, uploads and video, and who runs it. Written 28 December 2026. **Status: forms are built, also for many static sites with one app. Files and video are proposed.** `measured` means we ran it here, `read` means official docs, prices or source code on 27 December, `opinion` is a judgement.
 
 ## 1. The answer
 
@@ -43,6 +43,13 @@ These are three different jobs. Only one of them needs a service of ours.
 ## 4. The form service, from our own template
 
 `bun run new 5-tanstack-start-fullstack <folder> --blank`, then recipes. It becomes a project of its own, not a template, and what is missing on the way goes back into the templates.
+
+**Built on 28 December 2026.** `bun run add forms`, then one line for each website in `features/forms/sites.ts`: its address, who gets the messages, the language, the days they stay. The recipe [says the rest](../shared/fullstack/recipes/references/forms.md), with the form to copy. Two things are different from the table below:
+
+- **A client gets mails and no account.** Nobody has asked to look through old messages yet. When somebody does, `teams` and `lists` are the next step.
+- **No forwarding.** The browser sends the form straight to the service, see [building blocks](building-blocks.md), step 5.
+
+An alarm can go to an agent first: [section 8a there](building-blocks.md).
 
 | Part | Where it comes from | Missing |
 | --- | --- | --- |
@@ -110,8 +117,8 @@ A small service that carries every client's leads needs somebody who reads its a
 The form is the first block of [the building blocks](building-blocks.md), and its order of work covers steps 1 to 3 here.
 
 1. ✔ The recipe `forms`, with mails that are tried for days: `bun run add forms`. It fits both full-stack templates, the chat and the agents.
-2. Forwarding in `2-astro-vanilla`, and more than one address behind `/api` in all static templates.
-3. The service as a project, with one site of ours on it for two weeks before a client's.
+2. ✔ Static sites send their forms to one app. Tried with a plain HTML page in Chrome.
+3. The service on a server, with one site of ours on it for two weeks before a client's.
 4. Recipe `uploads`: look, sizes, cleaning up.
 5. R2 and video for `pnpm media:push`, and a real `<Video>` in `2-astro-vanilla`.
 

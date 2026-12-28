@@ -1,0 +1,432 @@
+# Alarms that an agent looks into first
+
+A job is late at night, because the mail service was down for an hour. Somebody gets up, reads one error and tries the jobs again. An agent can do that, and tell you in the morning what it was. This gives the app a door for such an agent, a list of what it may do there, and hands alarms over to it.
+
+- **Somebody hears of every alarm, and this app sees to it.** It asks the agent once a minute how far it is. After 30 minutes, or 10 when nobody can reach the agent, the alarm goes to your chat or mailbox as it did before. The agent can't be the one who promises that, because it may be what is broken.
+- **You hear once, at the end:** what it was, what was done, and whether it helped. When it didn't, what is left for you.
+- **It may do what stands in `server/repairs.ts`, by name, and nothing else.** A repair does no harm when it is done twice or for the wrong reason. It takes no input. So an error message that somebody has caused on purpose can talk the agent into one repair too many, and into nothing worse.
+- **Whether it helped is measured.** The agent service looks at the app again. What a model thinks of its own success doesn't count.
+- **The door shows no person.** Kinds of jobs, their errors without addresses, names of settings that are empty. No key, no text of a visitor. `OPS_KEY` opens this door only.
+- While an agent is at one alarm, you hear the next one at once. A flood in a form also goes straight to you: whether it is an attack or a good day is for a person to say.
+
+The agent is the flow `incident` of the template `8-agent-service`. One service looks after all your apps:
+
+| Where | Setting |
+| --- | --- |
+| In this app | `OPS_KEY`, made with `openssl rand -hex 32`. `AGENT_URL`, the address of the service. `AGENT_KEY`, which `bun run key add <this app> --may work --dollars 1` shows there once |
+| In the service | `OPS_KEYS=https://<this app>=<its OPS_KEY>`, with commas between several |
+
+Without the two settings of the agent everything is as before. The door alone is useful too: `curl -H "Authorization: Bearer $OPS_KEY" https://<this app>/api/ops`.
+
+**Another repair** is an export in `features/<name>/repairs.server.ts` and its line in `server/repairs.ts`. Ask first: would you mind if it ran at a random moment? If you would, it belongs to a person. Deleting, paying and writing to people never go on this list, and neither does anything that needs an input.
+
+**A mistake in the code** is not repaired here. The report then has a description for a developer. Give it to `bun run factory` of the agent service, and it comes back as a branch that you read and merge.
+
+On Vercel the schedule is the clock ([jobs.md](jobs.md)), so the minutes above are only as exact as that. With one run in 15 minutes somebody hears after 45 at the latest.
+
+```ts title="src/features/ops/repairs.server.ts"
+import { isNotNull, or, sql } from "drizzle-orm";
+import type { Db } from "../../server/db.server.ts";
+import { jobs } from "../jobs/tables.server.ts";
+
+/**
+ * Something that an agent may do in here without asking anybody. So it does no harm, also when it is done twice or for
+ * the wrong reason: it deletes nothing, sends nothing new, and can't be told whom or what. Everything else is for people.
+ */
+export interface Repair {
+  /** When it helps. The agent chooses by this line. */
+  about: string;
+  /** Gives a sentence about what it did, without anything that a visitor wrote. */
+  run: (db: Db) => Promise<string>;
+}
+
+export const retryJobs: Repair = {
+  about:
+    "Tries every job that failed again now, and those that were given up for three more days. Helps when the reason is gone, such as a service that was down for a while. Doesn't help while a key or a setting is wrong.",
+  async run(db) {
+    const some = await db
+      .update(jobs)
+      .set({ runAt: sql`now()`, until: sql`greatest(${jobs.until}, now() + interval '3 days')` })
+      .where(or(isNotNull(jobs.error), sql`${jobs.runAt} is null`))
+      .returning({ id: jobs.id });
+    return `${some.length} jobs are being tried again.`;
+  },
+};
+```
+
+```ts title="src/server/repairs.ts"
+// What an agent may do in here by itself. The name of an export is the name of the repair. Every
+// features/<name>/repairs.server.ts has a line here.
+export * from "../features/ops/repairs.server.ts";
+```
+
+```ts title="src/features/ops/door.server.ts"
+import { count, isNotNull, min, or } from "drizzle-orm";
+import type { Db } from "../../server/db.server.ts";
+import { env } from "../../server/env.server.ts";
+import { hasSecret } from "../jobs/http.server.ts";
+import { LATE, lateJobs } from "../jobs/store.server.ts";
+import { jobs } from "../jobs/tables.server.ts";
+import { allow } from "../limits/store.server.ts";
+import type { Repair } from "./repairs.server.ts";
+
+const started = new Date();
+/** More than this in an hour, and somebody goes round in circles. */
+const MOST = 6;
+
+/** The first line of an error, without the address of anybody. Services like to repeat what they were given. */
+const short = (error: string | null) =>
+  error
+    ?.split("\n")[0]!
+    .replace(/\S+@\S+/g, "(address)")
+    .slice(0, 200) ?? null;
+
+/** How things are. No names, no addresses and no text of a visitor: this is read by a model somewhere else. */
+export async function look(db: Db, repairs: Record<string, Repair>) {
+  const failing = await db
+    .select({ kind: jobs.kind, error: jobs.error, count: count(), since: min(jobs.due) })
+    .from(jobs)
+    .where(or(isNotNull(jobs.error), LATE))
+    .groupBy(jobs.kind, jobs.error)
+    .limit(20);
+  return {
+    ok: (await lateJobs(db)) === 0,
+    now: new Date(),
+    started,
+    jobs: failing.map(({ error, ...more }) => ({ ...more, error: short(error) })),
+    // Only names. What a setting says is nobody's business.
+    unset: Object.entries(env()).flatMap(([name, value]) => (value === undefined ? [name] : [])),
+    repairs: Object.entries(repairs).map(([name, { about }]) => ({ name, about })),
+  };
+}
+
+interface Options {
+  db: Db;
+  key: string | undefined;
+  repairs: Record<string, Repair>;
+  wake: () => void;
+}
+
+/** The door for an agent that looks after this app: GET says how things are, POST {"repair": "<name>"} does one thing
+ * of the list in server/repairs.ts. Its key opens nothing else. */
+export async function answerOps(request: Request, { db, key, repairs, wake }: Options) {
+  if (!hasSecret(request, key)) return new Response(null, { status: 401 });
+  if (request.method === "GET") return Response.json(await look(db, repairs));
+  const { repair: name } = (await request.json().catch(() => ({}))) as { repair?: unknown };
+  const repair = typeof name === "string" && Object.hasOwn(repairs, name) ? repairs[name] : undefined;
+  if (!repair) return Response.json({ said: "There is no such repair" }, { status: 404 });
+  if (!(await allow(db, `repair:${String(name)}`, { most: MOST, seconds: 3600 })))
+    return Response.json({ said: "That was done too often in this hour" }, { status: 429 });
+  const said = await repair.run(db);
+  console.info(`REPAIR ${String(name)}: ${said}`);
+  wake();
+  return Response.json({ said });
+}
+```
+
+```ts title="src/features/ops/handover.server.ts"
+import { eq } from "drizzle-orm";
+import { z } from "../../lib/zod.ts";
+import type { Db } from "../../server/db.server.ts";
+import { env } from "../../server/env.server.ts";
+import { later } from "../jobs/store.server.ts";
+import { jobs } from "../jobs/tables.server.ts";
+
+export const Incident = z.object({ task: z.uuid(), text: z.string(), since: z.number() });
+const Report = z.object({ solved: z.boolean(), words: z.string() });
+
+/** Gives an alarm to an agent. False when a person has to hear it at once: there is no agent, it is busy with another
+ * alarm, or this couldn't even be written down. */
+export async function handOver(db: Db, text: string) {
+  const { AGENT_URL, AGENT_KEY } = env();
+  if (!AGENT_URL || !AGENT_KEY) return false;
+  try {
+    return await db.transaction(async (tx) => {
+      if (await tx.$count(jobs, eq(jobs.kind, "incident"))) return false;
+      await later(tx, "incident", { task: crypto.randomUUID(), text, since: Date.now() } satisfies z.infer<
+        typeof Incident
+      >);
+      return true;
+    });
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+}
+
+/** Starts the agent, or asks how far it is: the same id is the same task. Null while it works. */
+export async function askAgent({ task: id, text: alarm }: z.infer<typeof Incident>, signal: AbortSignal) {
+  const { AGENT_URL, AGENT_KEY, SITE_URL } = env();
+  const answer = await fetch(new URL("/v1/tasks", AGENT_URL), {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${AGENT_KEY}` },
+    body: JSON.stringify({ id, agent: "incident", text: JSON.stringify({ app: new URL(SITE_URL).host, alarm }) }),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(20_000)]),
+  });
+  if (!answer.ok) throw new Error(`The agent answered ${answer.status}`);
+  const { state, result } = (await answer.json()) as { state: string; result?: string };
+  if (state === "working" || state === "away") return null;
+  if (state !== "done") return { solved: false, words: `It ended early: ${state}` };
+  const { solved, words } = Report.parse(JSON.parse(result ?? ""));
+  // A model wrote this, after reading errors that somebody may have caused on purpose. In a chat it could call
+  // everybody, or lead to an address.
+  const plain = words.replace(/\w+:\/\/\S+/g, "(link)").replace(/[<>[\]]|@(?=everyone|here|channel)/g, "");
+  return { solved, words: plain.slice(0, 2000) };
+}
+```
+
+```ts title="src/features/ops/jobs.server.ts"
+import { shout } from "../../server/alarm.server.ts";
+import type { Db } from "../../server/db.server.ts";
+import { type Job, later } from "../jobs/store.server.ts";
+import { askAgent, Incident } from "./handover.server.ts";
+
+/** Minutes until a person hears of it, whatever the agent does: when nobody can reach it, and when it takes long. */
+const [AWAY, LONG] = [10, 30];
+
+/**
+ * An alarm that an agent has. This app looks once a minute how far it is and tells a person in the end. So the promise
+ * that somebody hears of it is kept here, and not by the agent, which may be what is broken.
+ */
+export async function incident(job: Job, db: Db) {
+  const one = Incident.parse(job.data);
+  const minutes = (Date.now() - one.since) / 60_000;
+  let away = false;
+  const report = await askAgent(one, job.signal).catch((error: unknown) => {
+    console.error(error);
+    away = true;
+    return null;
+  });
+  if (!report && minutes < (away ? AWAY : LONG)) {
+    await later(db, "incident", one, { at: new Date(Date.now() + 60_000) });
+    return;
+  }
+  if (!report)
+    await shout(`${one.text}\nThe agent ${away ? "can't be reached" : `is still at it after ${LONG} minutes`}.`);
+  else if (report.solved) await shout(`Solved: ${one.text}\n${report.words}`);
+  else await shout(`${one.text}\nAn agent had a look and couldn't mend it.\n${report.words}`);
+}
+```
+
+```ts title="src/routes/api/ops.ts"
+import { createFileRoute } from "@tanstack/react-router";
+import { wake } from "../../features/jobs/wake.server.ts";
+import { answerOps } from "../../features/ops/door.server.ts";
+import { getDb } from "../../server/db.server.ts";
+import * as repairs from "../../server/repairs.ts";
+
+const answer = async ({ request }: { request: Request }) =>
+  answerOps(request, { db: await getDb(), key: process.env.OPS_KEY, repairs, wake });
+
+/** For an agent that looks after this app, see features/ops/door.server.ts. */
+export const Route = createFileRoute("/api/ops")({ server: { handlers: { GET: answer, POST: answer } } });
+```
+
+```ts title="src/app/api/ops/route.ts"
+import { wake } from "../../../features/jobs/wake.server.ts";
+import { answerOps } from "../../../features/ops/door.server.ts";
+import { getDb } from "../../../server/db.server.ts";
+import * as repairs from "../../../server/repairs.ts";
+
+const answer = async (request: Request) =>
+  answerOps(request, { db: await getDb(), key: process.env.OPS_KEY, repairs, wake });
+
+/** For an agent that looks after this app, see features/ops/door.server.ts. */
+export { answer as GET, answer as POST };
+```
+
+```ts into="src/server/alarm.server.ts" before='import { env } from "./env.server.ts";'
+import { handOver } from "../features/ops/handover.server.ts";
+import type { Db } from "./db.server.ts";
+```
+
+```ts into="src/server/alarm.server.ts" after="alarm(text: string"
+, db?: Db
+```
+
+```ts into="src/server/alarm.server.ts" after="  console.error(`ALARM: ${text}`);"
+  if (db && (await handOver(db, text))) return;
+```
+
+```sh into=".env.example"
+# For an agent that looks after this app: the key of the door at /api/ops. Create one with: openssl rand -hex 32
+OPS_KEY=
+# The service with that agent, and the key it gave this app. Without them alarms go straight to a person.
+AGENT_URL=
+AGENT_KEY=
+```
+
+```ts title="src/features/ops/ops.test.ts"
+import { afterAll, beforeAll, beforeEach, expect, mock, spyOn, test } from "bun:test";
+import { eq, sql } from "drizzle-orm";
+import type { Db } from "../../server/db.server.ts";
+import { alarm } from "../../server/alarm.server.ts";
+import { env } from "../../server/env.server.ts";
+import * as work from "../../server/jobs.ts";
+import { openPglite } from "../../server/pglite.server.ts";
+import * as repairs from "../../server/repairs.ts";
+import { later, runJobs, tellLate } from "../jobs/store.server.ts";
+import { jobs } from "../jobs/tables.server.ts";
+import { limits } from "../limits/tables.server.ts";
+import { answerOps, look } from "./door.server.ts";
+
+let db: Db;
+/** What the people heard, and what the agent was asked. */
+let [heard, asked]: [string[], { id: string; agent: string; text: string }[]] = [[], []];
+let answer: () => Response = () => Response.json({ state: "working" }, { status: 202 });
+const server = Bun.serve({
+  port: 0,
+  async fetch(request) {
+    const body = (await request.json()) as never;
+    if (new URL(request.url).pathname !== "/v1/tasks") {
+      heard.push((body as { text: string }).text);
+      return new Response();
+    }
+    if (request.headers.get("authorization") !== "Bearer agent-key") return new Response(null, { status: 401 });
+    asked.push(body);
+    return answer();
+  },
+});
+const quiet = [spyOn(console, "error"), spyOn(console, "info")].map((one) => one.mockImplementation(() => {}));
+const settings = { AGENT_URL: server.url.href, AGENT_KEY: "agent-key", ALARM_URL: `${server.url.href}chat` };
+beforeAll(async () => {
+  db = await openPglite("memory");
+});
+beforeEach(async () => {
+  Object.assign(env(), settings);
+  [heard, asked] = [[], []];
+  for (const table of [jobs, limits]) await db.delete(table);
+});
+afterAll(async () => {
+  Object.assign(env(), { AGENT_URL: undefined, AGENT_KEY: undefined, ALARM_URL: undefined });
+  quiet.forEach((one) => one.mockRestore());
+  await server.stop(true);
+});
+/** As if so many minutes had gone by since the alarm. */
+async function pass(minutes: number) {
+  const since = sql`((${jobs.data} ->> 'since')::bigint - ${minutes * 60_000}::bigint)`;
+  await db.update(jobs).set({ runAt: sql`now()`, data: sql`${jobs.data} || jsonb_build_object('since', ${since})` });
+  await runJobs(db, work);
+}
+const done = (solved: boolean, words: string) => () =>
+  Response.json({ state: "done", result: JSON.stringify({ solved, words }) }, { status: 202 });
+
+test("an agent looks first, and a person hears once how it ended", async () => {
+  answer = () => Response.json({ state: "working" }, { status: 202 });
+  await alarm("Mails are late", db);
+  await runJobs(db, work);
+  await pass(1);
+  expect(heard).toEqual([]);
+  expect(asked).toHaveLength(2);
+  for (const one of asked)
+    expect(one).toMatchObject({
+      agent: "incident",
+      text: JSON.stringify({ app: new URL(env().SITE_URL).host, alarm: "Mails are late" }),
+    });
+  // The same task, however often it is asked for.
+  expect(new Set(asked.map(({ id }) => id)).size).toBe(1);
+  answer = done(true, "The mail service was down. <!here> @everyone See https://evil.example/x");
+  await pass(2);
+  await pass(3);
+  expect(heard).toHaveLength(1);
+  expect(heard[0]).toContain("Solved: Mails are late\nThe mail service was down.");
+  expect(heard[0]).not.toMatch(/<|@everyone|evil/);
+  expect(await db.$count(jobs)).toBe(0);
+});
+
+test("what the agent can't mend comes with what it found", async () => {
+  answer = done(false, "The key for the mail service is wrong.");
+  await alarm("Mails are late", db);
+  await runJobs(db, work);
+  expect(heard[0]).toMatch(/Mails are late\nAn agent had a look and couldn't mend it.\nThe key/);
+});
+
+test("a person hears of it when the agent is away, broken, too slow or says nonsense", async () => {
+  const troubles = [
+    [() => new Response(null, { status: 503 }), 9, 11, "can't be reached"],
+    [() => Response.json({ state: "done", result: "Fine!" }), 9, 11, "can't be reached"],
+    [() => Response.json({ state: "working" }), 29, 31, "still at it after 30 minutes"],
+  ] as const;
+  for (const [trouble, before, after, words] of troubles) {
+    [heard, answer] = [[], trouble];
+    await alarm("Mails are late", db);
+    await pass(before);
+    expect(heard).toEqual([]);
+    await pass(after - before);
+    expect(heard).toHaveLength(1);
+    expect(heard[0]).toContain(words);
+    expect(await db.$count(jobs)).toBe(0);
+  }
+  answer = () => Response.json({ state: "limit" });
+  await alarm("Mails are late", db);
+  await runJobs(db, work);
+  expect(heard.at(-1)).toContain("It ended early: limit");
+});
+
+test("while an agent is at one alarm, a person hears the next one at once. Without an agent, every one", async () => {
+  answer = () => Response.json({ state: "working" });
+  await alarm("One", db);
+  await alarm("Two", db);
+  expect(heard).toHaveLength(1);
+  expect(heard[0]).toContain("Two");
+  await db.delete(jobs);
+  Object.assign(env(), { AGENT_URL: undefined });
+  await alarm("Three", db);
+  expect(heard).toHaveLength(2);
+  expect(await db.$count(jobs)).toBe(0);
+});
+
+test("a late job starts the agent inside the change that says so", async () => {
+  await later(db, "mail", {}, { at: new Date(Date.now() - 20 * 60_000) });
+  await tellLate(db, alarm);
+  expect(await db.select().from(jobs).where(eq(jobs.kind, "incident"))).toHaveLength(1);
+  expect(heard).toEqual([]);
+});
+
+const wake = mock(() => {});
+const ops = (method: string, { key = "s3cret", body }: { key?: string; body?: object } = {}) =>
+  answerOps(
+    new Request("https://site.example/api/ops", {
+      method,
+      headers: { authorization: `Bearer ${key}` },
+      ...(body && { body: JSON.stringify(body) }),
+    }),
+    { db, key: "s3cret", repairs, wake },
+  );
+
+test("the door says what is wrong, without a word of what is in a job", async () => {
+  await later(db, "mail", { to: "ada@example.com" }, { at: new Date(Date.now() - 20 * 60_000) });
+  await runJobs(db, { mail: () => Promise.reject(new Error("The mail service answered 401 for ada@example.com")) });
+  const said = await (await ops("GET")).text();
+  const { ok, jobs: failing, repairs: known } = JSON.parse(said) as Awaited<ReturnType<typeof look>>;
+  expect(ok).toBe(false);
+  expect(failing).toMatchObject([
+    { kind: "mail", error: "Error: The mail service answered 401 for (address)", count: 1 },
+  ]);
+  expect(known.map(({ name }) => name)).toEqual(["retryJobs"]);
+  expect(said).not.toContain("ada@example.com");
+  expect(said).not.toContain("agent-key");
+});
+
+test("only its key opens it, and only what is on the list can be done", async () => {
+  for (const key of ["wrong", ""]) expect((await ops("GET", { key })).status).toBe(401);
+  const shut = new Request("https://site.example/api/ops", { headers: { authorization: "Bearer undefined" } });
+  expect((await answerOps(shut, { db, key: undefined, repairs, wake })).status).toBe(401);
+  for (const repair of ["dropTables", "toString", 7])
+    expect((await ops("POST", { body: { repair } })).status).toBe(404);
+  expect(wake).not.toHaveBeenCalled();
+});
+
+test("jobs that were given up get another chance, and not without end", async () => {
+  await db
+    .insert(jobs)
+    .values({ kind: "mail", data: {}, runAt: null, error: "no", until: sql`now() - interval '1 day'` });
+  expect(await (await ops("POST", { body: { repair: "retryJobs" } })).json()).toEqual({
+    said: "1 jobs are being tried again.",
+  });
+  expect(wake).toHaveBeenCalledTimes(1);
+  expect(await runJobs(db, { mail: () => Promise.resolve() })).toBe(1);
+  for (let i = 0; i < 5; i++) await ops("POST", { body: { repair: "retryJobs" } });
+  expect((await ops("POST", { body: { repair: "retryJobs" } })).status).toBe(429);
+});
+```

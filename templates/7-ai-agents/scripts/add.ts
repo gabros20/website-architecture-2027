@@ -8,7 +8,12 @@ import { dirname, join } from "node:path";
 const root = join(import.meta.dirname, "..");
 const folder = join(root, ".agents/skills/recipes/references");
 /** Lists that grow with the project: every feature with such a file has a line in them. */
-const LISTS = { "src/server/schema.ts": "tables", "src/server/jobs.ts": "jobs", "src/server/keep.ts": "keep" };
+const LISTS = {
+  "src/server/schema.ts": "tables",
+  "src/server/jobs.ts": "jobs",
+  "src/server/keep.ts": "keep",
+  "src/server/repairs.ts": "repairs",
+};
 
 export interface Block {
   title?: string;

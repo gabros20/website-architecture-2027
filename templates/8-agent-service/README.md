@@ -109,6 +109,24 @@ export default flow({
 bun run agent ask briefing '{"subject":"paper","questions":["Who made it first?","How did it come to Europe?"]}'
 ```
 
+## An alarm that an agent looks into first
+
+`agents/incident` is a flow for your other apps. When one of them raises an alarm, it looks at what the app says about itself, asks the agent `detective` for the cause, does a repair if the app has one on its list, waits a minute, and looks whether it helped. Code does all of that except the thinking.
+
+- **The app decides what may be done,** as a list of names. An agent can't add to it or send anything along.
+- **The app also sees to it that a person hears of it.** When this service is down or slow, the alarm goes to a person as it did before.
+- What the errors of an app say may come from a stranger. The worst they can reach is a repair that wasn't needed.
+- When the mistake is in the code, the report has a description for a developer. `bun run factory` makes a branch of it, and you merge.
+
+The full-stack templates bring the other half with `bun run add ops`. Here you need the app's address with its key, and a key for the app:
+
+```bash
+OPS_KEYS=https://shop.example=<OPS_KEY of the shop>     # .env, with commas between several apps
+bun run key add shop --may work --dollars 1             # AGENT_KEY for the shop, shown once
+```
+
+Any other program can do the same with two answers at `/api/ops`: `src/features/apps/app.server.ts` says which.
+
 ## A program that uses many agents
 
 When the work begins and ends on your own machine, such as with a folder of code, a program in `teams/` does it from outside. Four come along, to copy and change. The first two:

@@ -98,6 +98,7 @@ services:
       SEARCH_KEY: ${SEARCH_KEY:-}
       SEARCH_URL: ${SEARCH_URL:-}
       INSIDE_HOSTS: ${INSIDE_HOSTS:-}
+      OPS_KEYS: ${OPS_KEYS:-}
       # Not passed on: PORT and AGENTS, which are right in the container, and SLACK_API, which is for tests.
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}

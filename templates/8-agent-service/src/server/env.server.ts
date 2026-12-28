@@ -115,6 +115,13 @@ const Env = z.object({
   OTEL_EXPORTER_OTLP_ENDPOINT: z.optional(z.url()),
   OTEL_EXPORTER_OTLP_HEADERS: z.optional(z.string()),
   OTEL_SERVICE_NAME: z.optional(z.string()),
+  /** Apps of yours whose alarms the agent "incident" looks into, each with its key for operators: address=key. */
+  OPS_KEYS: z.pipe(
+    words(/^https?:\/\/[^\s=/]+=\S{32,}$/),
+    z.transform((all) =>
+      all.map((one) => ({ origin: one.slice(0, one.indexOf("=")), key: one.slice(one.indexOf("=") + 1) })),
+    ),
+  ),
   /** Hosts in your own network that tools may open. */
   INSIDE_HOSTS: z.optional(z.string()),
   DATABASE_CONNECTIONS: z.optional(whole),
@@ -156,8 +163,8 @@ export function env() {
   if (SANDBOX?.startsWith("http") && !SANDBOX_KEY) throw new Error("SANDBOX needs its SANDBOX_KEY");
   if (SANDBOX === "e2b" && !process.env.E2B_API_KEY) throw new Error("SANDBOX=e2b needs E2B_API_KEY");
   cached = result.data;
-  // The site is ours, so it may stand in our own network, or run on this machine while you build it.
-  if (cached.SITE_URL)
-    cached.INSIDE_HOSTS = [cached.INSIDE_HOSTS, new URL(cached.SITE_URL).host].filter(Boolean).join();
+  // The site and the apps are ours, so they may stand in our own network, or run on this machine while you build them.
+  const ours = [cached.SITE_URL, ...cached.OPS_KEYS.map(({ origin }) => origin)].filter((one) => one !== undefined);
+  cached.INSIDE_HOSTS = [cached.INSIDE_HOSTS, ...ours.map((one) => new URL(one).host)].filter(Boolean).join();
   return cached;
 }

@@ -1,6 +1,6 @@
 ---
 title: Decisions
-updated: 2026-12-24
+updated: 2026-12-28
 ---
 
 # Decisions
@@ -197,3 +197,14 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 - **Freedom comes from protocols:** Postgres, SMTP, S3, an incoming webhook. No layer of ours in between.
 
 **Changes if** a product needs an order, limits for each customer or a page for its jobs. Then pg-boss takes over behind `later`.
+
+## D29. An agent may mend what an app has on a list, and the app keeps the promise
+
+2026-12-28. Built in the full-stack templates and the agent service, and tried with separate programs: [Building blocks, 8a](../docs/building-blocks.md).
+
+- **The app that raises an alarm sees to it that a person hears of it.** An agent looks first, and the deadline is a job in the app's own database. An agent that is down changes nothing but ten minutes.
+- **Repairs are names on a list in the app,** without input, harmless at the wrong moment. Errors can be made by strangers to steer an agent, so what it can reach has to be boring.
+- **A model only names the cause.** Code opens the app, does the repair and measures whether it helped.
+- **One app takes the forms of all static sites,** as a line for each in the block `forms`. The browser sends straight to it, because forwarding makes all visitors one.
+
+**Changes if** a real model finds the wrong cause so often that people stop reading the reports. Then the alarm goes straight to them again: it is one setting.

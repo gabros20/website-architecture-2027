@@ -7,6 +7,28 @@ updated: 2026-12-28
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-28, forms for all your websites, and alarms that an agent looks into
+
+`5-tanstack-start-fullstack` **1.11.0**, `5-nextjs-fullstack` **1.6.0**, `6-ai-chat` **1.6.0**, `7-ai-agents` **1.8.0** and `8-agent-service` **1.8.0**
+
+**One app for the forms of many websites.** `bun run add forms` now also takes forms from websites without a server of their own. Each is one line: its address, who gets the messages, the language, how many days they stay. The form is plain HTML with any fields, works without scripts, and brings the visitor back to the page they came from. A page elsewhere that copies the form only fills the spam shelf.
+
+**New: `ops`, an agent that looks into alarms.** When a job is late or was given up, the app hands the alarm to the agent service. There the new flow `incident` looks at the app, asks the new agent `detective` for the cause, does a repair from the list of the app, and looks whether it helped. You hear once how it ended.
+
+- The app keeps the deadline, not the agent: after 30 minutes, or 10 when the agent can't be reached, a person hears of it anyway.
+- The agent can't do anything that isn't on the list, and can't send anything along. The first repair on it tries failed jobs again.
+- The model sees no address of a visitor, no message and no key.
+
+**Alarms also by mail:** `ALARM_TO`, beside the chat or instead of it. One way that works is enough.
+
+**Tried:** all 16 recipes in a new project of each framework with their browser tests, and the whole way from a form on a static page to the line in a chat, with separate programs and a mail service that was down: 71 seconds, one mail. **Not tried:** a real model as the detective, and real mail or chat services.
+
+**What you have to do:** nothing. A project that already has `forms` or `jobs` keeps its version. `bun run add` sees the difference and stops.
+
+Why it is built this way: [Building blocks](../docs/building-blocks.md), [D29](decisions.md).
+
+TABLE
+
 ## 2026-12-28, features you can add
 
 `5-tanstack-start-fullstack` **1.10.0**, `5-nextjs-fullstack` **1.5.0**, `6-ai-chat` **1.5.0**, `7-ai-agents` **1.7.0** and `8-agent-service` **1.7.3**

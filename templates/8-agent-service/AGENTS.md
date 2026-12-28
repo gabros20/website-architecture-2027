@@ -19,6 +19,7 @@ A server for agents, without pages. Clients send tasks over HTTP, the server wor
 | `src/features/web/site.server.ts` | `read_site`: the pages of `SITE_URL` and of nobody else |
 | `src/features/tasks/` | What a caller sees: tasks, events, messages, answers. `task.ts` has every type that leaves the server |
 | `src/features/flows/` | `flow.ts` has the four steps that a flow knows, `run.server.ts` runs it. It has no tables: a flow is a task, and a step is a row in `operations` whose id begins with `step:` |
+| `agents/incident/`, `src/features/apps/` | Alarms of your other apps. The flow does only what the app has on its list of repairs, and `app.server.ts` opens only the apps in `OPS_KEYS`. Whether a repair helped is measured, never believed |
 | `src/features/team/` | `ask_agent`: helpers are tasks with a `parent`. `comeBack` brings their results, whoever finished them |
 | `watch/` | A page with every task. `serve.ts` runs on your own machine and adds the key, `page.ts` is a client like the terminal, `screen.ts` shows the computer of an agent, `talk.ts` is a call in a browser. Its colours come from `DESIGN.md` |
 | `teams/` | Programs that use many agents. `team.ts` has the budget, the places and the second try. `factory.ts` goes from a sentence to a branch, `together.ts` from many sentences to one, `research.ts` from a question to an answer with sources |

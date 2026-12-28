@@ -47,7 +47,7 @@ If this repository is already on the machine, use that copy. Then, in the new fo
 2. Install, and run its `ci` once before changing anything. It must pass, so later failures are yours.
 3. Brand it with its `brand` skill: values go into `DESIGN.md` and nowhere else.
 4. Replace the sample content. Search for "Paperweight" until nothing is left.
-   Projects from 5, 6 and 7 have `bun run add`: a contact form, jobs with an alarm, limits, mail over SMTP, teams, a staff area, notices, webhooks, lists, credits, an API, uploads and AI answers, each tested and with its tables, settings and pages. `bun run add` lists them, `--dry-run` shows what would change. Look there before building one of these.
+   Projects from 5, 6 and 7 have `bun run add`: a contact form (one app can take the forms of many static sites), alarms that an agent looks into, jobs with an alarm, limits, mail over SMTP, teams, a staff area, notices, webhooks, lists, credits, an API, uploads and AI answers, each tested and with its tables, settings and pages. `bun run add` lists them, `--dry-run` shows what would change. Look there before building one of these.
    An AI project answers from a script until a model has a key or an address in `.env`, so everything can be built and tested for free.
 5. Commit, then build the first real page or task, test first.
 

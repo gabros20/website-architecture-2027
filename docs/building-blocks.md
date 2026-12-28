@@ -1,6 +1,6 @@
 # Building blocks for the backend
 
-How storage, mail, files, limits and messages can be composed the way components are in React. Written 28 December 2026. **Status: steps 1 to 4 of section 8 are built and tested, the rest is proposed.** `counted` means we looked it up in our own code, `read` means official docs or source code, `tried` means we ran it, `opinion` is a judgement. The first use is [forms and media](forms-and-media.md).
+How storage, mail, files, limits and messages can be composed the way components are in React. Written 28 December 2026. **Status: steps 1 to 6 of section 8 are built and tested, the rest is proposed.** `counted` means we looked it up in our own code, `read` means official docs or source code, `tried` means we ran it, `opinion` is a judgement. The first use is [forms and media](forms-and-media.md).
 
 ## 1. The answer
 
@@ -53,7 +53,8 @@ Nobody but the recipe uses a file store, and no template needs video streaming.
 | Reminder, newsletter | `who` + `later` + `send` |
 | Payment | `once` + `later` |
 | Chat channel for an agent | `who` + `once` + `later` + `send` |
-| Alarm for ourselves | `later` + `send` |
+| One app for the forms of many websites (built: a line in `sites.ts`) | The contact form, and nothing more |
+| An alarm that an agent looks into (built: `bun run add ops`) | `later` + `send` + `limit` + a door with a list of repairs |
 
 The contact form and a chat channel use nearly the same atoms. That is why the agent service felt like it could do forms: it has them all, only woven into agents.
 
@@ -92,7 +93,7 @@ This is the useful half of "one app that does it all": one server to update, one
 4. **One recipe serves both frameworks.** Server part, screens and tests are the same. Only what the frameworks do differently is there twice.
 5. `template.json` remembers which version a block came from.
 
-The gate puts all 15 recipes into a new project of each kind and runs everything, in a real browser too (tried).
+The gate puts all 16 recipes into a new project of each kind and runs everything, in a real browser too (tried).
 
 **Still missing:** a way to bring a block up to date when we improve it (the version is written down, the comparing is not built), and one front for one server, so that several projects share a Caddy and a Postgres.
 
@@ -108,12 +109,39 @@ The gate puts all 15 recipes into a new project of each kind and runs everything
 2. ✔ `bun run add`.
 3. ✔ The atoms for the form: `later` for days with an alarm, `send`, `limit` for visitors, `forget`.
 4. ✔ The block `forms`, tested in all four templates that have a database and pages.
-5. Several addresses behind `/api` in the static templates, and forwarding in `2-astro-vanilla`.
-6. The form service as a project made with `bun run new` and `bun run add`. **That is the test of all this:** what we have to write by hand there is what the blocks still lack.
+5. ✔ Forms of static sites reach the service, **without forwarding.** The browser sends them straight to it. Forwarded, all visitors of a site would come from one address, and the limit for each visitor would stop the sixth. A site only names the service in its content policy.
+6. ✔ The form service, as a project made with `bun run new` and `bun run add forms`. **What it took by hand is one line for each website.** The recipe had to grow for that, by 81 lines in 675.
 7. One front for one server, when the form service moves in beside the agent service.
 8. `file`, with pictures as its first block.
 
-**What would prove this wrong:** if step 6 needs more code of its own than the blocks gave it, the blocks are cut in the wrong places. Then stop and keep only the contact form.
+**What would have proved this wrong:** a step 6 with more code of its own than the blocks gave it. It has none.
+
+## 8a. An alarm that an agent looks into
+
+The second test of the blocks, across two templates. An app has an alarm, and the agent service finds the cause, does what the app allows, and says how it went.
+
+```
+app: job is late ── hands over ──▶ agent service: flow "incident"
+  │                                   1. looks at the app         code
+  │  asks every minute                2. what is the cause?       a model, no tools
+  │                                   3. a repair from the list   code
+  ▼                                   4. waits, looks again       code
+person: once, how it ended ◀────────  solved, or what is left
+```
+
+| Question | Our answer | Why |
+| --- | --- | --- |
+| Who promises that a person hears of it? | The app, with a job in its own database. 30 minutes, or 10 when nobody can reach the agent | The agent may be what is broken |
+| What may the agent do? | Names on a list in the app, without any input. Each does no harm at the wrong moment | Errors can be caused on purpose to steer an agent. Researchers did that to several of them ([paper](https://arxiv.org/abs/2508.06394)). Their defence is ours: the agent gets fields and numbers, and as little text of strangers as possible |
+| Did it help? | Code looks at the app again | An agent that judges itself is an optimist |
+| And a mistake in the code? | The report describes it for a developer. `bun run factory` makes a branch, a person merges | Code that goes live by itself needs more proof than an alarm gives |
+| Servers? | Nothing yet. `restart: unless-stopped` restarts a dead container without an agent | An agent with a key to the server could do everything a stranger wants |
+
+**What others do** (read): [HolmesGPT](https://github.com/HolmesGPT/holmesgpt) is an open project for the same job in larger systems, with connections to monitoring tools and Kubernetes. It only reads. [Vercel Agent](https://vercel.com/docs/agent/investigation) looks into alerts on Vercel, for Pro with Observability Plus. Both find causes in logs and metrics that we don't have. We take over when a project has such tools: `/api/ops` is one address, and either could read it.
+
+**Tried:** the whole way with separate programs. A form on a static page, the form app, a mail service that was down, the agent service, a chat. From the alarm to "solved" it took 71 seconds, 60 of them the wait before the second look. One mail went out. The model saw neither the address of the visitor nor a key. **Not tried:** a real model as the detective. The answers in the test were written by us, so how often it finds the right cause is open.
+
+**Next, when a need names it:** the branch for a mistake in the code started by the alarm itself. It needs the project beside the service and a check that fails first because of that mistake.
 
 ## 9. Free to move
 

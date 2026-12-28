@@ -12,7 +12,32 @@ A contact page, a booking request, a newsletter sign-up: a message from somebody
 
 Another form is a line in `form.ts` and its fields on a page. Give it an `email` field, for the answer. When real spam gets through all of this, add a challenge that you host yourself, such as [ALTCHA](https://github.com/altcha-org/altcha): put its result into `suspicion`, so a wrong answer means the shelf and not a lost message.
 
-**From a static site**, let its host pass `/api/forms/*` on to this app. The browser then sees one address, so it needs no permission for other sites, and the form above works as it is.
+## One app for the forms of many websites
+
+A static website has nobody who could take a message. This app can do that for all of yours: each website is a line in `features/forms/sites.ts`, with its address, who gets its messages, in which language and for how many days they stay. Its forms have any fields you like:
+
+```html
+<form action="https://forms.example.com/api/forms/acme.contact" method="post">
+  <input type="hidden" name="_back" value="/contact" />
+  <p hidden><label>Leave this field empty <input name="website" tabindex="-1" autocomplete="off" /></label></p>
+  <label>Your email <input name="email" type="email" required maxlength="200" /></label>
+  <label>Your message <textarea name="message" required maxlength="5000"></textarea></label>
+  <button>Send</button>
+</form>
+<p id="sent">Thank you, your message has arrived.</p>
+<p id="unsent">That didn't work. Please try again in a few minutes.</p>
+<style>
+  #sent:not(:target), #unsent:not(:target) { display: none; }
+</style>
+```
+
+- `_back` is the path of the page. Browsers tell another website only the domain. It never leads anywhere but to the website in `sites.ts`.
+- **The name before the dot chooses who gets the mail.** Nothing that a browser sends can change that.
+- A website with a content policy has to allow it: `form-action 'self' https://forms.example.com`. In the static templates that is `"csp": { "form-action": "https://forms.example.com" }` in the `hosting` part of `package.json`.
+- With a script, send `Accept: application/json` and you get the problem as a code. Without the header the visitor comes back to `#sent` or `#unsent`.
+- The owner of the website gets the mails and needs no account. `/inbox` shows the messages of all websites, so it is for your own staff only.
+- Limits count for a website with all its forms, so a flood in one doesn't stop the others.
+- **Let the browser send the form straight to this app.** When the server of the website passes it on, all its visitors look like one, and the sixth message in ten minutes is refused.
 
 ```ts title="src/features/forms/form.ts"
 import { z } from "../../lib/zod.ts";
@@ -30,16 +55,31 @@ export const forms = {
     message: text(5000),
   }),
 };
-export type FormName = keyof typeof forms;
-export const isForm = (name: string): name is FormName => Object.hasOwn(forms, name);
+export const isForm = (name: string): name is keyof typeof forms => Object.hasOwn(forms, name);
+
+/** A form of another website, see sites.ts. Nobody here knows its fields, so any will do, up to 30 of them. */
+export const anyForm = z
+  .catchall(
+    z.object({ email: z.optional(z.string().check(z.trim(), z.maxLength(200, "tooLong"), z.email("email"))) }),
+    text(5000),
+  )
+  .check(
+    z.refine((fields) => {
+      const names = Object.keys(fields);
+      return names.length > 0 && names.length <= 30 && names.every((name) => /^[\p{L}\p{N} _-]{1,50}$/u.test(name));
+    }, "failed"),
+  );
 
 /** A field that people don't see. Programs fill it in, and so do some password managers: it is a hint, not a proof. */
 export const TRAP = "website";
+/** The path of the page with the form. Another website sends it along, because browsers keep it to themselves. */
+export const BACK = "_back";
 
 /** Why a message waits for somebody to look at it, or null. Nothing is thrown away: every rule is wrong sometimes. */
-export function suspicion(fields: Record<string, string>, trap: string) {
+export function suspicion(fields: Record<string, string>, trap: string, isElsewhere: boolean) {
   const all = Object.values(fields).join("\n");
   if (trap) return "trap";
+  if (isElsewhere) return "elsewhere";
   if (/<a\s|\[url|\[link/i.test(all) || (all.match(/https?:\/\//gi) ?? []).length > 3) return "links";
   if (/https?:|www\./i.test(fields.name ?? "")) return "links";
   return null;
@@ -50,6 +90,36 @@ export const Move = z.object({ id: z.uuid(), to: z.enum(["mail", "nowhere"]) });
 export type Move = z.infer<typeof Move>;
 ```
 
+```ts title="src/features/forms/sites.ts"
+import type { Locale } from "../../words/locales.ts";
+
+export interface Site {
+  /** Where its pages are, such as "https://acme.example". A message from anywhere else waits on the shelf. */
+  origin: string;
+  /** Who gets its messages. An answer goes to the visitor. */
+  to: string;
+  /** The language of the mails about them. */
+  locale: Locale;
+  /** Days until its messages are deleted here. A year without it. Its privacy notice has to say the same. */
+  days?: number;
+}
+
+/**
+ * Other websites whose forms arrive here, such as static ones without a server. Each is a line, and its forms go to
+ * /api/forms/<site>.<form>: "acme.contact". Its own pages say which fields a form has.
+ */
+export const sites: Record<string, Site> = {
+  // acme: { origin: "https://acme.example", to: "hello@acme.example", locale: "en" },
+};
+
+/** "acme" for "acme.contact", and "contact" for a form of this app. What is limited is limited for all of its forms. */
+export const sourceOf = (form: string) => form.split(".")[0]!;
+
+/** The site that a form belongs to. Nothing for the forms of this app. */
+export const siteOf = (form: string) =>
+  /^[\w-]+\.[\w-]{1,40}$/.test(form) && Object.hasOwn(sites, sourceOf(form)) ? sites[sourceOf(form)] : undefined;
+```
+
 ```ts title="src/features/forms/tables.server.ts"
 import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
@@ -58,12 +128,13 @@ export const messages = pgTable(
   "messages",
   {
     id: uuid().primaryKey().defaultRandom(),
+    /** "contact", or "acme.contact" for a form of the site "acme". */
     form: text().notNull(),
     fields: jsonb().$type<Record<string, string>>().notNull(),
     /** The language of the page it came from. The mail about it is in the same one. */
     locale: text().notNull(),
     /** On the shelf, and why. Null: it went on by mail. */
-    shelf: text({ enum: ["trap", "links", "flood"] }),
+    shelf: text({ enum: ["trap", "elsewhere", "links", "flood"] }),
     /** The same form with the same words on the same day. A second click doesn't make a second message. */
     once: text().notNull().unique(),
     createdAt: created,
@@ -81,33 +152,38 @@ import type { Db } from "../../server/db.server.ts";
 import { later } from "../jobs/store.server.ts";
 import { allow } from "../limits/store.server.ts";
 import { asStaff } from "../staff/store.server.ts";
-import { type FormName, suspicion } from "./form.ts";
+import { suspicion } from "./form.ts";
+import { siteOf, sourceOf } from "./sites.ts";
 import { messages } from "./tables.server.ts";
 
 const HOUR = 3600;
-/** More than this from one form in an hour are not mailed. They wait on the shelf, and an alarm says so. */
+/** More than this in an hour, from one form or from one other site, are not mailed. They wait on the shelf, and an alarm says so. */
 export const MOST = 60;
-/** Days until a message is deleted. Your privacy notice has to say the same. */
+/** Days until a message is deleted, unless its site says something else. Your privacy notice has to say the same. */
 const DAYS = { mailed: 365, shelf: 30 };
+const mailed = (form: string) => siteOf(form)?.days ?? DAYS.mailed;
 const stay = (days: number) => sql`now() + interval '1 day' * ${days}`;
 
 export interface Message {
-  form: FormName;
+  form: string;
   fields: Record<string, string>;
   locale: string;
   trap?: string;
+  /** It was sent from a page that isn't one of ours. */
+  isElsewhere?: boolean;
 }
 
 /** Keeps a message, and plans the mail about it in the same transaction: there is never one without the other. */
-export const receive = (db: Db, { form, fields, locale, trap = "" }: Message) =>
+export const receive = (db: Db, { form, fields, locale, trap = "", isElsewhere = false }: Message) =>
   db.transaction(async (tx) => {
     const day = new Date().toISOString().slice(0, 10);
     const once = createHash("sha256")
       .update(JSON.stringify([form, fields, day]))
       .digest("base64url");
-    const flood = !(await allow(tx, `form:${form}`, { most: MOST, seconds: HOUR }));
-    const shelf = suspicion(fields, trap) ?? (flood ? "flood" : null);
-    const until = stay(shelf ? DAYS.shelf : DAYS.mailed);
+    const source = sourceOf(form);
+    const flood = !(await allow(tx, `form:${source}`, { most: MOST, seconds: HOUR }));
+    const shelf = suspicion(fields, trap, isElsewhere) ?? (flood ? "flood" : null);
+    const until = stay(shelf ? DAYS.shelf : mailed(form));
     const [message] = await tx
       .insert(messages)
       .values({ form, fields, locale, shelf, once, until })
@@ -120,11 +196,11 @@ export const receive = (db: Db, { form, fields, locale, trap = "" }: Message) =>
     }
 
     // One mail a day about the shelf, however much lands there.
-    if (await allow(tx, `shelf:${form}`, { most: 1, seconds: 24 * HOUR }))
-      await later(tx, "shelfMail", { form, locale }, { at: new Date(Date.now() + 24 * HOUR * 1000) });
-    if (flood && (await allow(tx, `flood:${form}`, { most: 1, seconds: HOUR })))
+    if (await allow(tx, `shelf:${source}`, { most: 1, seconds: 24 * HOUR }))
+      await later(tx, "shelfMail", { source, locale }, { at: new Date(Date.now() + 24 * HOUR * 1000) });
+    if (flood && (await allow(tx, `flood:${source}`, { most: 1, seconds: HOUR })))
       await later(tx, "tell", {
-        text: `More than ${MOST} messages in an hour from the form "${form}". The rest waits in /inbox.`,
+        text: `More than ${MOST} messages in an hour from "${source}". The rest waits in /inbox.`,
       });
   });
 
@@ -148,11 +224,16 @@ export const release = (db: Db, staffId: string, id: string) =>
   db.transaction(async (tx) => {
     const [message] = await tx
       .update(messages)
-      .set({ shelf: null, until: stay(DAYS.mailed) })
+      .set({ shelf: null })
       .where(and(eq(messages.id, id), isNotNull(messages.shelf), asStaff(tx, staffId)))
-      .returning({ id: messages.id });
-    if (message) await later(tx, "formMail", { id });
-    return !!message;
+      .returning({ form: messages.form });
+    if (!message) return false;
+    await tx
+      .update(messages)
+      .set({ until: stay(mailed(message.form)) })
+      .where(eq(messages.id, id));
+    await later(tx, "formMail", { id });
+    return true;
   });
 
 /** Somebody asked you to forget them. A mail that was planned doesn't go out any more. */
@@ -173,26 +254,29 @@ export const oldMessages = { column: messages.until, days: 0 };
 ```
 
 ```ts title="src/features/forms/jobs.server.ts"
-import { and, eq, gt, isNotNull, sql } from "drizzle-orm";
+import { and, eq, gt, isNotNull, like, or, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { sendMail } from "../../server/mail.server.ts";
+import { brand } from "../../lib/brand.ts";
 import { formMails } from "../../words/form-mails.ts";
 import { type Locale, localize } from "../../words/locales.ts";
 import type { Job } from "../jobs/store.server.ts";
+import { siteOf, sites } from "./sites.ts";
 import { messages } from "./tables.server.ts";
 
+/** Where our own messages go, and what may be spam from everywhere. */
 function box() {
   const { FORM_TO, SITE_URL } = env();
   if (!FORM_TO && process.env.NODE_ENV === "production") throw new Error("FORM_TO is missing");
   return { to: FORM_TO ?? "you", inbox: (locale: Locale) => SITE_URL + localize("/inbox", locale) };
 }
+const nameOf = (source: string) => (Object.hasOwn(sites, source) ? new URL(sites[source]!.origin).host : brand);
 const wordsIn = (locale: string) => formMails[locale as Locale] ?? formMails.en;
 
 /** The mail about one message. An answer to it goes to the visitor. The visitor gets no copy: anybody could type a
  * stranger's address and write to them through us. */
 export async function formMail({ id: key, data }: Job, db: Db) {
-  const { to, inbox } = box();
   const [message] = await db
     .select()
     .from(messages)
@@ -200,21 +284,25 @@ export async function formMail({ id: key, data }: Job, db: Db) {
   if (!message) return;
   const { form, fields, locale } = message;
   const text = Object.entries(fields).map(([name, value]) => `${name}: ${value}`);
-  const { subject, end } = wordsIn(locale).message(form, inbox(locale as Locale));
-  await sendMail({ to, subject, text: `${text.join("\n\n")}\n\n${end}`, replyTo: fields.email, key });
+  // Another site gets no address of an inbox, because only our staff can open it.
+  const site = siteOf(form);
+  const { to, link } = site ? { to: site.to, link: "" } : { to: box().to, link: box().inbox(locale as Locale) };
+  const { subject, end } = wordsIn(locale).message(form.split(".").at(-1)!, nameOf(form.split(".")[0]!), link);
+  if (fields.email) text.push(end);
+  await sendMail({ to, subject, text: text.join("\n\n"), replyTo: fields.email, key });
 }
 
 /** Once a day, when something landed on the shelf. */
 export async function shelfMail({ id: key, data }: Job, db: Db) {
-  const { form, locale } = data as { form: string; locale: Locale };
+  const { source, locale } = data as { source: string; locale: Locale };
   const { to, inbox } = box();
   const waiting = and(
-    eq(messages.form, form),
+    or(eq(messages.form, source), like(messages.form, `${source.replaceAll("_", "\\_")}.%`)),
     isNotNull(messages.shelf),
     gt(messages.createdAt, sql`now() - interval '25 hours'`),
   );
   const count = await db.$count(messages, waiting);
-  if (count > 0) await sendMail({ to, ...wordsIn(locale).shelf(count, inbox(locale)), key });
+  if (count > 0) await sendMail({ to, ...wordsIn(locale).shelf(count, nameOf(source), inbox(locale)), key });
 }
 ```
 
@@ -223,7 +311,8 @@ import type { Db } from "../../server/db.server.ts";
 import { localeOf } from "../../words/locales.ts";
 import { z } from "../../lib/zod.ts";
 import { allow, visitorOf } from "../limits/store.server.ts";
-import { forms, isForm, TRAP } from "./form.ts";
+import { anyForm, BACK, forms, isForm, TRAP } from "./form.ts";
+import { type Site, siteOf, sourceOf } from "./sites.ts";
 import { receive } from "./store.server.ts";
 
 const MOST_BYTES = 64 * 1024;
@@ -244,31 +333,49 @@ async function read(request: Request) {
   );
 }
 
-/** The page with the form. Only its path is used, so this never leads to another site. */
-function pageOf(request: Request) {
-  const page = request.headers.get("referer") ?? "";
-  return URL.canParse(page) ? new URL(page).pathname.replace(/^\/+/, "/") : "/";
+/** The page with the form. Only its path is used, and it begins with one slash, so this never leads to another site. */
+const pageOf = (request: Request, back: string | undefined) =>
+  `/${URL.parse(back ?? request.headers.get("referer") ?? "", "http://here")?.pathname.replace(/^\/+/, "") ?? ""}`;
+
+/** Whether a page sent it that isn't one of this form. The browser says so, and a program can say anything. */
+function isElsewhere(request: Request, site: Site | undefined) {
+  if (!site) return /^(cross|same)-site$/.test(request.headers.get("sec-fetch-site") ?? "");
+  const origin = request.headers.get("origin") ?? "null";
+  return origin !== "null" && origin !== site.origin;
 }
+
+/** What a visitor filled in. Fields of ours and empty ones of another site don't count. */
+const filled = (sent: Record<string, string>) =>
+  Object.fromEntries(Object.entries(sent).filter(([name, value]) => name !== TRAP && name !== BACK && value.trim()));
 
 /**
  * Takes a form from anybody. With "Accept: application/json" the answer is a problem code, or null. A plain HTML form
- * works too, without any script and on a static site: the visitor goes back to their page, to #sent or #unsent.
+ * works too, without any script: the visitor goes back to their page, to #sent or #unsent. A form of another website
+ * comes straight from the browser of its visitor, never through its server: otherwise all of them would share one limit.
  */
 export async function answerForm(request: Request, name: string, { db, wake }: { db: Db; wake: () => void }) {
-  if (!isForm(name)) return new Response(null, { status: 404 });
-  const page = pageOf(request);
+  const site = siteOf(name);
+  if (!site && !isForm(name)) return new Response(null, { status: 404 });
+  let page = pageOf(request, undefined);
   const say = (status: number, problem: string | null, wrong?: object) =>
     request.headers.get("accept")?.includes("application/json")
-      ? Response.json({ problem, wrong }, { status })
-      : new Response(null, { status: 303, headers: { location: `${page}#${problem ? "unsent" : "sent"}` } });
+      ? Response.json({ problem, wrong }, { status, headers: site && { "access-control-allow-origin": site.origin } })
+      : new Response(null, {
+          status: 303,
+          headers: { location: `${site?.origin ?? ""}${page}#${problem ? "unsent" : "sent"}` },
+        });
   try {
     const sent = await read(request);
     if (!sent) return say(413, "tooLong");
-    const checked = forms[name].safeParse(sent);
+    if (site) page = pageOf(request, sent[BACK]);
+    const checked = isForm(name) ? forms[name].safeParse(sent) : anyForm.safeParse(filled(sent));
     if (!checked.success) return say(422, "failed", z.flattenError(checked.error).fieldErrors);
     const visitor = visitorOf(request);
-    if (visitor && !(await allow(db, `form:${name}:${visitor}`, { most: 5, seconds: 600 }))) return say(429, "tooMany");
-    await receive(db, { form: name, fields: checked.data, locale: localeOf(page), trap: sent[TRAP] ?? "" });
+    if (visitor && !(await allow(db, `form:${sourceOf(name)}:${visitor}`, { most: 5, seconds: 600 })))
+      return say(429, "tooMany");
+    const fields = checked.data as Record<string, string>;
+    const locale = site?.locale ?? localeOf(page);
+    await receive(db, { form: name, fields, locale, trap: sent[TRAP] ?? "", isElsewhere: isElsewhere(request, site) });
     wake();
     return say(200, null);
   } catch (error) {
@@ -389,7 +496,7 @@ interface Row {
   id: string;
   form: string;
   fields: Record<string, string>;
-  shelf: "trap" | "links" | "flood" | null;
+  shelf: "trap" | "elsewhere" | "links" | "flood" | null;
   createdAt: Date;
 }
 
@@ -415,12 +522,16 @@ export function Inbox({ rows, t }: { rows: Row[]; t: Words["forms"]["inbox"] }) 
       <article className="card stack message" key={id}>
         <h3>{name ?? form}</h3>
         <p className="cluster muted">
-          <a href={`mailto:${email}`}>{email}</a>
+          {form.includes(".") && <span className="badge">{form}</span>}
+          {email && <a href={`mailto:${email}`}>{email}</a>}
           <time dateTime={createdAt.toISOString()}>{time.format(createdAt)} UTC</time>
           {shelf && <span className="badge warning">{t[shelf]}</span>}
         </p>
-        {Object.entries(rest).map(([field, value]) => (
-          <p key={field}>{value}</p>
+        {Object.entries(rest).map(([field, value], _, all) => (
+          <p key={field}>
+            {all.length > 1 && <span className="muted">{field}: </span>}
+            {value}
+          </p>
         ))}
         <div className="cluster">
           {shelf && (
@@ -713,6 +824,7 @@ export const forms = {
     remove: "Delete",
     sure: "Delete for good?",
     trap: "a hidden field was filled in",
+    elsewhere: "sent from another website",
     links: "many links",
     flood: "too many messages in one hour",
   },
@@ -749,6 +861,7 @@ export const forms = {
     remove: "Törlés",
     sure: "Végleg törlöd?",
     trap: "egy rejtett mező ki volt töltve",
+    elsewhere: "másik weboldalról küldték",
     links: "sok link van benne",
     flood: "túl sok üzenet jött egy órán belül",
   },
@@ -761,28 +874,27 @@ export const formProblems = {
 ```
 
 ```ts title="src/words/form-mails.ts"
-// What you get when a visitor sends a form. Nothing a visitor wrote is in the subject.
-import { brand } from "../lib/brand.ts";
+// What you get when a visitor sends a form. Nothing a visitor wrote is in the subject. `site` is the name of the website.
 
 export const formMails = {
   en: {
-    message: (form: string, link: string) => ({
-      subject: `New message at ${brand} (${form})`,
-      end: `--\nAnswer this mail to write back. All messages: ${link}`,
+    message: (form: string, site: string, link: string) => ({
+      subject: `New message at ${site} (${form})`,
+      end: `--\nAnswer this mail to write back.${link && ` All messages: ${link}`}`,
     }),
-    shelf: (count: number, link: string) => ({
-      subject: `Messages that may be spam at ${brand}: ${count}`,
+    shelf: (count: number, site: string, link: string) => ({
+      subject: `Messages that may be spam at ${site}: ${count}`,
       text: `They were not mailed to you. Have a look whether a real one is among them. After 30 days they are deleted.\n\n${link}`,
     }),
   },
   // hungarian:start
   hu: {
-    message: (form: string, link: string) => ({
-      subject: `Új üzenet érkezett: ${brand} (${form})`,
-      end: `--\nHa erre a levélre válaszolsz, a feladónak írsz. Az összes üzenet: ${link}`,
+    message: (form: string, site: string, link: string) => ({
+      subject: `Új üzenet érkezett: ${site} (${form})`,
+      end: `--\nHa erre a levélre válaszolsz, a feladónak írsz.${link && ` Az összes üzenet: ${link}`}`,
     }),
-    shelf: (count: number, link: string) => ({
-      subject: `Spamgyanús üzenetek: ${brand} (${count})`,
+    shelf: (count: number, site: string, link: string) => ({
+      subject: `Spamgyanús üzenetek: ${site} (${count})`,
       text: `Ezeket nem küldtük el neked. Nézd át őket, hátha van köztük valódi. 30 nap után törlődnek.\n\n${link}`,
     }),
   },
@@ -812,6 +924,16 @@ import { formProblems, forms } from "./forms.hu.ts";
 
 ```ts into="src/words/hu.ts" after="  problems: {"
     ...formProblems,
+```
+
+```ts into="src/start.ts" only="tanstack" before='  const from = request.headers.get("sec-fetch-site");'
+  // Forms never look at who is signed in, and some come from other websites: see features/forms/sites.ts.
+  if (new URL(request.url).pathname.startsWith("/api/forms/")) return next();
+```
+
+```ts into="src/proxy.ts" only="nextjs" before="  // A form on another site can't change anything here."
+  // Forms never look at who is signed in, and some come from other websites: see features/forms/sites.ts.
+  if (request.nextUrl.pathname.startsWith("/api/forms/")) return NextResponse.next();
 ```
 
 ```css into="src/styles/index.css" after='@import "./site.css";'
@@ -854,8 +976,9 @@ import { jobs } from "../jobs/tables.server.ts";
 import { limits } from "../limits/tables.server.ts";
 import { staff } from "../staff/tables.server.ts";
 import { answerForm } from "./answer.server.ts";
-import { TRAP } from "./form.ts";
+import { BACK, TRAP } from "./form.ts";
 import { oldMessages } from "./keep.server.ts";
+import { sites } from "./sites.ts";
 import { inbox, MOST, receive, release, remove } from "./store.server.ts";
 import { messages } from "./tables.server.ts";
 
@@ -872,6 +995,7 @@ beforeEach(async () => {
   send.mockClear();
 });
 afterAll(() => {
+  delete sites.acme;
   send.mockRestore();
   quiet.mockRestore();
 });
@@ -1002,6 +1126,90 @@ test("a mail service that is down changes nothing for the visitor, and the mail 
   // Both tries carry the same key, so the service sends one mail even when only its answer was lost.
   expect(send.mock.calls[0]![0].key).toBe(send.mock.calls[1]![0].key);
   expect(await db.$count(jobs)).toBe(0);
+});
+
+/** Another website, whose pages have the form. */
+const acme = "https://acme.example";
+sites.acme = { origin: acme, to: "owner@acme.example", locale: "en" };
+function fromSite(fields: Record<string, string>, { form = "acme.order", json = false, origin = acme } = {}) {
+  const headers = {
+    "x-forwarded-for": `10.1.0.${++visitors}`,
+    origin,
+    referer: `${acme}/`,
+    "sec-fetch-site": "cross-site",
+    accept: json ? "application/json" : "text/html",
+  };
+  const body = new URLSearchParams(fields);
+  const request = new Request(`https://forms.example/api/forms/${form}`, { method: "POST", headers, body });
+  return answerForm(request, form, { db, wake });
+}
+
+test("a form of another website goes to its owner, and the visitor back to their page there", async () => {
+  const order = { Név: "Ben", email: "ben@example.com", "How many": "12" };
+  const answer = await fromSite({ ...order, Phone: "", [BACK]: "/order" });
+  expect([answer.status, answer.headers.get("location")]).toEqual([303, `${acme}/order#sent`]);
+  expect(await db.select().from(messages)).toMatchObject([{ form: "acme.order", fields: order, shelf: null }]);
+  await runJobs(db, work);
+  const [mail] = send.mock.calls[0]!;
+  expect(mail).toMatchObject({ to: "owner@acme.example", replyTo: "ben@example.com" });
+  expect(mail.subject).toContain("acme.example (order)");
+  expect(mail.text).toContain("How many: 12");
+  // Its owner has no account here.
+  expect(mail.text).not.toContain("/inbox");
+});
+
+test("the way back never leads away from that website", async () => {
+  for (const back of ["//evil.example/x", "https://evil.example/x", "/\\evil.example/x", "x:.evil.example/"]) {
+    const { headers } = await fromSite({ message: back, [BACK]: back });
+    expect(new URL(headers.get("location")!).origin).toBe(acme);
+  }
+});
+
+test("a script there may read the answer, and nobody else's", async () => {
+  const answer = await fromSite({ email: "ben" }, { json: true });
+  expect(answer.headers.get("access-control-allow-origin")).toBe(acme);
+  expect(await answer.json()).toEqual({ problem: "failed", wrong: { email: ["email"] } });
+  expect((await post(hello)).headers.has("access-control-allow-origin")).toBe(false);
+});
+
+test("a page elsewhere that uses the form fills the shelf, and a site that nobody knows gets nothing", async () => {
+  await fromSite({ message: "Hello" }, { origin: "https://copy.example" });
+  expect((await inbox(db, "ada")).map((one) => one.shelf)).toEqual(["elsewhere"]);
+  for (const form of ["other.contact", "acme.", "acme", "acme.a.b", "constructor.x"])
+    expect((await fromSite({ message: "Hello" }, { form })).status).toBe(404);
+  const many = Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`f${i}`, "x"]));
+  const statuses = [];
+  for (const fields of [{}, { "<b>": "x" }, many]) statuses.push((await fromSite(fields, { json: true })).status);
+  expect(statuses).toEqual([422, 422, 422]);
+});
+
+test("messages stay as long as their website says, also when they come from the shelf", async () => {
+  sites.acme = { ...sites.acme!, days: 7 };
+  const days = async () => {
+    const [row] = await db
+      .select({ days: sql<number>`round(extract(epoch from ${messages.until} - now()) / 86400)::int` })
+      .from(messages);
+    return row!.days;
+  };
+  await fromSite({ message: "Hello", [TRAP]: "x" });
+  expect(await days()).toBe(30);
+  const [message] = await inbox(db, "ada");
+  await release(db, "ada", message!.id);
+  expect(await days()).toBe(7);
+  await db.delete(messages);
+  await fromSite({ message: "Another" });
+  expect(await days()).toBe(7);
+});
+
+test("a site can't get more mails by making up names of forms", async () => {
+  await db.insert(limits).values({ key: "form:acme", count: MOST, until: sql`now() + interval '1 hour'` });
+  for (const form of ["acme.one", "acme.two"]) await fromSite({ message: form }, { form });
+  expect((await inbox(db, "ada")).map((one) => one.shelf)).toEqual(["flood", "flood"]);
+  expect((await db.select().from(jobs)).map((job) => job.kind).toSorted()).toEqual(["shelfMail", "tell"]);
+  await db.update(jobs).set({ runAt: sql`now()` });
+  await runJobs(db, { ...work, tell: () => Promise.resolve() });
+  // To whoever runs this. Only they can open the shelf.
+  expect(send.mock.calls[0]![0].subject).toContain("acme.example: 2");
 });
 ```
 
