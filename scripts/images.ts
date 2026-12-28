@@ -14,6 +14,15 @@ if (unknown.length) {
   process.exit(2);
 }
 const root = join(import.meta.dirname, "..");
+// The race tests run on this machine, against a Postgres in a container.
+const bare = catalog.templates
+  .filter(({ id }) => !wanted.length || wanted.includes(id))
+  .map(({ id }) => id)
+  .filter((id) => [...new Bun.Glob("src/**/*{race,docker}.test.ts").scanSync(join(root, "templates", id))].length && !existsSync(join(root, "templates", id, "node_modules")));
+if (bare.length) {
+  console.error(`✖ install first, for the race tests: ${bare.join(", ")}`);
+  process.exit(2);
+}
 let failed = false;
 for (const { id } of catalog.templates) {
   const folder = join(root, "templates", id);

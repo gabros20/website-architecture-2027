@@ -27,7 +27,13 @@ updated: 2026-12-28
 
 Why it is built this way: [Building blocks](../docs/building-blocks.md), [D29](decisions.md).
 
-TABLE
+| Template | Lines you own | Words for agents | Packages | Heaviest page, compressed |
+| --- | --- | --- | --- | --- |
+| `5-tanstack-start-fullstack` | 3,633 | 2,324 | 277 | the same as below |
+| `5-nextjs-fullstack` | 3,666 | 2,716 | 226 | the same as below |
+| `6-ai-chat` | 9,280 | 3,699 | 353 | the same as below |
+| `7-ai-agents` | 19,577 | 6,875 | 416 | the same as below |
+| `8-agent-service` | 13,656 | 2,481 | 311 | no pages |
 
 ## 2026-12-28, features you can add
 
