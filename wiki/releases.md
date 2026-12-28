@@ -1,11 +1,41 @@
 ---
 title: Releases
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # Releases
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
+
+## 2026-12-28, features you can add
+
+`5-tanstack-start-fullstack` **1.10.0**, `5-nextjs-fullstack` **1.5.0**, `6-ai-chat` **1.5.0**, `7-ai-agents` **1.7.0** and `8-agent-service` **1.7.3**
+
+**`bun run add <name>`** puts a tested feature into a project (5, 6, 7): code, tables with their migration, settings up to the container, words in both languages, pages and browser tests. It finds out by itself what else the feature needs, shows everything first with `--dry-run`, and changes nothing at all when a file is in the way.
+
+- **New: `forms`.** A contact page and an inbox for staff. A message is saved together with the plan to mail it, so none gets lost when the mail service is down. It works without scripts. What looks like spam waits on a shelf instead of disappearing.
+- **New: `smtp`.** Mail through any provider or your own server, with the same three settings.
+- **New: `credits`,** taken out of `limits`, which now also counts visitors without an account.
+- **`jobs` is a different one.** It tries for three days instead of two hours, says when something is late or was given up, and has a clock for your own server, for Vercel and for any service that can call an address. Three faults are gone: a server whose clock was ahead found no work, a request that hung could be done twice, and a new version could use up the tries of an old one.
+- **`agents` finally reaches the projects.** The recipe for an agent beside an app was in our folder, but nobody got it with a template (since 24 December).
+
+**Settings that never reached the container** (6, 7, 8): `MODEL_WINDOW`, the three for Vercel Sandbox, the addresses of a Telegram or GitHub server of your own, and in 7 the GitHub settings for everybody without the sandbox of `deploy/`. `src/server/env.test.ts` compares both lists from now on.
+
+**Also:** a mail can say where the answer goes (`replyTo`), and a `tests/e2e/seed.ts` fills the database before the browser tests.
+
+**Tried:** all 15 recipes together in a new project of each framework, 112 and 108 browser tests. Both servers got 71 messages at once while the mail service failed: the visitor waited 20 ms, exactly 60 mails went out, each once, and one alarm came. **Not tried:** a schedule on Vercel itself, and a real SMTP provider.
+
+**What you have to do:** nothing for the templates. A project that already has the old `jobs` recipe keeps it: `bun run add` sees that its files are different and stops. The new table has other columns, so moving over is a change by hand.
+
+Why it is built this way, and what we didn't take: [Building blocks](../docs/building-blocks.md), [D28](decisions.md).
+
+| Template | Lines you own | Words for agents | Packages | Heaviest page, compressed |
+| --- | --- | --- | --- | --- |
+| `5-tanstack-start-fullstack` | 3,633 | 2,324 | 277 | html 6.6 KB, css 3.6 KB, js 111.1 KB, later 4.7 KB |
+| `5-nextjs-fullstack` | 3,666 | 2,716 | 226 | html 10.6 KB, css 3.6 KB, js 188.1 KB |
+| `6-ai-chat` | 9,280 | 3,699 | 353 | html 7.0 KB, css 4.1 KB, js 113.8 KB, later 23.9 KB |
+| `7-ai-agents` | 19,576 | 6,875 | 416 | html 7.1 KB, css 5.1 KB, js 121.2 KB, later 28.9 KB |
+| `8-agent-service` | 13,548 | 2,442 | 311 | no pages |
 
 ## 2026-12-27, the tenth template
 

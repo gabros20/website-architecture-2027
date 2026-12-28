@@ -6,6 +6,7 @@ Stone 5 of the [template collection](../../README.md), next to the TanStack Star
 bun install
 bunx playwright install chromium   # once, for the browser tests
 bun run dev                        # http://localhost:4406, with its own database. No Docker, no account
+bun run add                        # features to put in: a contact form, jobs, teams, a staff area …
 ```
 
 You need Node 24 beside Bun: Next.js runs on Node, here and on the server.

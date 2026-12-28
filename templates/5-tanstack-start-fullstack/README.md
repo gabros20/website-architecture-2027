@@ -6,6 +6,7 @@ Stone 5 of the [template collection](../../README.md). Public pages, accounts an
 bun install
 bunx playwright install chromium   # once, for the browser tests
 bun run dev                        # http://localhost:4405, with its own database. No Docker, no account
+bun run add                        # features to put in: a contact form, jobs, teams, a staff area …
 ```
 
 **Good for** a booking site, a member area, a SaaS.

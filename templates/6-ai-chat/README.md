@@ -6,6 +6,7 @@ Stone 6 of the [template collection](../../README.md). A chat with a language mo
 bun install
 bunx playwright install chromium   # once, for the browser tests
 bun run dev                        # http://localhost:4407, with its own database. No Docker, no key
+bun run add                        # features to put in: a contact form, jobs, teams, a staff area …
 ```
 
 Without a key the answers come from a script, and everything around them is real. Put `ANTHROPIC_KEY`, `OPENAI_KEY` or `OPENROUTER_KEY` into `.env` for a real model, or `MODEL_URL` and `MODEL_NAME` for one on your own machine (Ollama, vLLM, LM Studio).
