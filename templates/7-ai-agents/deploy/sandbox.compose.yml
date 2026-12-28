@@ -5,12 +5,6 @@ services:
     environment:
       SANDBOX: http://runner:8080
       SANDBOX_KEY: ${SANDBOX_KEY:?Set SANDBOX_KEY}
-      # For pull requests, see GITHUB.md.
-      GITHUB_APP: ${GITHUB_APP:-}
-      GITHUB_APP_ID: ${GITHUB_APP_ID:-}
-      GITHUB_APP_SECRET: ${GITHUB_APP_SECRET:-}
-      GITHUB_APP_KEY: ${GITHUB_APP_KEY:-}
-      GITHUB_URL: ${GITHUB_URL:-}
     networks: [front, back, sandbox]
 
   # Starts a container for each sandbox. Its socket is as much as root on this machine, so nothing else gets it, and

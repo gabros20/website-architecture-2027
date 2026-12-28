@@ -44,6 +44,7 @@ services:
       MODEL_URL: ${MODEL_URL:-}
       MODEL_NAME: ${MODEL_NAME:-}
       MODEL_KEY: ${MODEL_KEY:-}
+      MODEL_WINDOW: ${MODEL_WINDOW:-}
       VOYAGE_KEY: ${VOYAGE_KEY:-}
       MEANING_NAME: ${MEANING_NAME:-}
       ELEVENLABS_KEY: ${ELEVENLABS_KEY:-}
@@ -60,6 +61,7 @@ services:
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-}
       INSIDE_HOSTS: ${INSIDE_HOSTS:-}
+      # Not passed on: MAIL_URL, which is for tests.
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

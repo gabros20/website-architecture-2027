@@ -46,6 +46,7 @@ services:
       MODEL_URL: ${MODEL_URL:-}
       MODEL_NAME: ${MODEL_NAME:-}
       MODEL_KEY: ${MODEL_KEY:-}
+      MODEL_WINDOW: ${MODEL_WINDOW:-}
       VOYAGE_KEY: ${VOYAGE_KEY:-}
       MEANING_NAME: ${MEANING_NAME:-}
       ELEVENLABS_KEY: ${ELEVENLABS_KEY:-}
@@ -62,12 +63,22 @@ services:
       SANDBOX: ${SANDBOX:-}
       SANDBOX_KEY: ${SANDBOX_KEY:-}
       SANDBOX_IMAGE: ${SANDBOX_IMAGE:-}
+      VERCEL_TOKEN: ${VERCEL_TOKEN:-}
+      VERCEL_TEAM_ID: ${VERCEL_TEAM_ID:-}
+      VERCEL_PROJECT_ID: ${VERCEL_PROJECT_ID:-}
       E2B_API_KEY: ${E2B_API_KEY:-}
       E2B_API_URL: ${E2B_API_URL:-}
       E2B_SANDBOX_URL: ${E2B_SANDBOX_URL:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      # For pull requests, see GITHUB.md.
+      GITHUB_APP: ${GITHUB_APP:-}
+      GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+      GITHUB_APP_SECRET: ${GITHUB_APP_SECRET:-}
+      GITHUB_APP_KEY: ${GITHUB_APP_KEY:-}
+      GITHUB_URL: ${GITHUB_URL:-}
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-}
+      # Not passed on: MAIL_URL, which is for tests, and CRON_SECRET, which only Vercel needs.
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

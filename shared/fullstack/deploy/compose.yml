@@ -38,6 +38,7 @@ services:
       MAIL_FROM: ${MAIL_FROM:-}
       GOOGLE_ID: ${GOOGLE_ID:-}
       GOOGLE_SECRET: ${GOOGLE_SECRET:-}
+      # Not passed on: MAIL_URL, which is for tests.
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

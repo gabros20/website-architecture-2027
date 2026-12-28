@@ -86,7 +86,7 @@ This is the useful half of "one app that does it all": one server to update, one
 
 1. **A block says what it needs.** Other recipes, packages, settings and resources, at the top of its file, for a program to read. Today it is a sentence.
 2. **`bun run add forms`** in a project copies a recipe with everything it needs, adds its tables and settings, and runs the check. `scripts/recipes.ts` does most of it already, only for all recipes at once and only for our own test. The form service would need seven recipes, too many to copy by hand.
-3. **A check that every setting arrives.** It would have found this: `deploy/compose.yml` of `7-ai-agents` doesn't pass on `GITHUB_APP` and its four companions, so the pull requests of `deploy/GITHUB.md` can't be switched on when self-hosting. `6-ai-chat` and `7-ai-agents` don't pass on `MODEL_WINDOW`. Both are in the released versions.
+3. **A check that every setting arrives.** Built on 28 December: `src/server/env.test.ts` compares the settings with `deploy/compose.yml`. It found `MODEL_WINDOW` missing in `6-ai-chat` and `7-ai-agents`, the three settings of Vercel Sandbox in `7-ai-agents` and `8-agent-service`, two addresses for servers of one's own in `8-agent-service`, and the GitHub settings of `7-ai-agents` for everybody who doesn't use `sandbox.compose.yml`.
 4. **Screens.** 11 of 12 recipes have only a server part. A block has three faces: the server, a screen with the classes of `kit.css`, and a snippet for static sites, as `chat.js` is for agents.
 5. **One front for one server:** one Caddy and one Postgres that several projects share.
 
