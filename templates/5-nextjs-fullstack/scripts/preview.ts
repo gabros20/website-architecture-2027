@@ -30,7 +30,12 @@ const server = Bun.spawn(["node", ".next/standalone/server.js"], {
     ...config.preview,
   },
 });
-for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => server.kill());
+let isAsked = false;
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.on(signal, () => {
+    isAsked = true;
+    server.kill();
+  });
 const code = await server.exited;
 data.done();
-process.exit(code);
+process.exit(isAsked ? 0 : code);

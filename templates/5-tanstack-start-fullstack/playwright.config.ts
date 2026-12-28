@@ -33,6 +33,8 @@ export default defineConfig({
     command: "bun run preview",
     url: `http://localhost:${port}${ready}`,
     reuseExistingServer: false,
+    // Without this it is killed at once and leaves its database behind.
+    gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
     stdout: "ignore",
     stderr: "pipe",
   },

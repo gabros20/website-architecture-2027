@@ -56,8 +56,13 @@ const server = Bun.spawn([process.execPath, "--preload", "./scripts/names.ts", "
     ...config.preview,
   },
 });
-for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => server.kill());
+let isAsked = false;
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.on(signal, () => {
+    isAsked = true;
+    server.kill();
+  });
 const code = await server.exited;
 data.done();
 await Promise.all([sandbox.stop(), hub.stop(), ink.stop()]);
-process.exit(code);
+process.exit(isAsked ? 0 : code);
