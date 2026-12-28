@@ -106,12 +106,13 @@ export async function ask(db: Db, userId: string, question: Question) {
   return db.transaction(async (tx) => {
     const title = storable(text.trim().replace(/\s+/g, " ").slice(0, 80));
     await tx.insert(threads).values({ id: threadId, userId, title, model, instructions }).onConflictDoNothing();
-    // Locked, so two questions at once wait here for each other.
+    // Locked, so two questions at once wait here for each other. Not "for update": the end of a run only looks whether its
+    // conversation is there, would wait for that, and we wait below for the end of the run.
     const [thread] = await tx
       .select()
       .from(threads)
       .where(and(eq(threads.id, threadId), eq(threads.userId, userId)))
-      .for("update");
+      .for("no key update");
     if (!thread) return "missing" as const;
     const [known] = await tx
       .select()

@@ -15,8 +15,10 @@ import { setKey } from "../callers/store.server.ts";
 import { runs, threads } from "../chat/tables.server.ts";
 import { tool } from "../chat/tool.server.ts";
 import { worker } from "../runs/start.server.ts";
+import { claim, finish, stepped } from "../runs/store.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
 import { holds, windows } from "../usage/tables.server.ts";
+import { begin, readTask, stop, tell } from "./store.server.ts";
 import type { Task } from "./task.ts";
 
 const url = process.env.RACE_URL;
@@ -165,3 +167,29 @@ race(
   },
   60_000,
 );
+
+// The end of a run looks after its conversation, and a new message locks that. Each waited for the other.
+race("a message at the very moment when a stopped answer ends goes through, and so does the end", async () => {
+  const [id, owner] = [crypto.randomUUID(), "race/end"];
+  const run = await db.transaction(async (tx) => {
+    const wanted = { id, agent: "plain", text: "Go" };
+    await begin(tx, { name: "race", owner }, wanted, agents.get("plain")!, "demo");
+    return (await claim(tx, id))!;
+  });
+  await stop(db, owner, id);
+  let more: Promise<unknown> | undefined;
+  await db.transaction(async (tx) => {
+    await stepped(tx, run, []);
+    more = tell(db, owner, id, { id: crypto.randomUUID(), text: "And this" }).then(
+      () => "heard",
+      (error: unknown) => error,
+    );
+    // Long enough for it to stand in front of the row that this one changes.
+    await Bun.sleep(500);
+    await finish(tx, run, "stopped");
+  });
+  expect(await more).toBe("heard");
+  poke();
+  for (let i = 0; i < 100 && (await readTask(db, owner, id)).state !== "done"; i++) await Bun.sleep(100);
+  expect((await readTask(db, owner, id)).result).toContain("And this");
+});

@@ -21,6 +21,8 @@ updated: 2026-12-28
 
 **Settings that never reached the container** (6, 7, 8): `MODEL_WINDOW`, the three for Vercel Sandbox, the addresses of a Telegram or GitHub server of your own, and in 7 the GitHub settings for everybody without the sandbox of `deploy/`. `src/server/env.test.ts` compares both lists from now on.
 
+**No more waiting for each other** (7, 8). When somebody wrote a message at the very moment a stopped answer ended, the database could stop one of the two after a second. A channel then sent the message again, so nothing was lost, but a person in a browser could get an error. `features/tasks/race.test.ts` hits this moment every time, and 80 runs with 25 people and four servers had no error left.
+
 **Also:** a mail can say where the answer goes (`replyTo`), and a `tests/e2e/seed.ts` fills the database before the browser tests.
 
 **Tried:** all 15 recipes together in a new project of each framework, 112 and 108 browser tests. Both servers got 71 messages at once while the mail service failed: the visitor waited 20 ms, exactly 60 mails went out, each once, and one alarm came. **Not tried:** a schedule on Vercel itself, and a real SMTP provider.

@@ -66,7 +66,8 @@ race(
     await Promise.all(
       [...given, ...given, ...given, ...halts, ...halts, ...halts].map(async (one) => {
         await Bun.sleep(Math.random() * 1_500);
-        await receive(db, desk, one);
+        // Told that it is busy, a person writes it again.
+        while (JSON.stringify(await receive(db, desk, one)).includes("busy right now")) await Bun.sleep(200);
       }),
     );
     const mine = like(tasks.owner, "telegram/%");
@@ -74,7 +75,9 @@ race(
     const open = async () => {
       const posts = await db.select().from(channelPosts).orderBy(channelPosts.n);
       const heard = posts.map(({ text }) => text).join("\n");
+      const [busy] = await client`select 1 from runs where status in ('working', 'away') limit 1`;
       return (
+        !!busy ||
         posts.some((post) => post.state !== "done") ||
         people.some((person) => person % 3 && !heard.includes(`of ${person}`))
       );
@@ -92,10 +95,13 @@ race(
       expect(sent.filter(({ body }) => body.chat_id === person)).toHaveLength(
         posts.filter(({ owner }) => owner === `telegram/${person}`).length,
       );
-    const [row] = await client<{ said: number }[]>`
-    select count(*)::int as said from entries e join tasks t on t.id = e.thread_id
-    where t.owner like 'telegram/%' and e.message->>'role' = 'user' and e.message::text like '%Message%'`;
-    expect(row!.said).toBe(given.length);
+    // Each message is in its conversation, or it came right before a stop. Then it waits there for the next question.
+    const said = await client<{ text: string }[]>`
+    select e.message::text as text from entries e join tasks t on t.id = e.thread_id
+    where t.owner like 'telegram/%' and e.message->>'role' = 'user'
+    union all select i.text from inbox i join runs r on r.id = i.run_id where r.status = 'stopped'`;
+    const found = said.flatMap(({ text }) => /Message \d of \d+/.exec(text) ?? []);
+    expect(found.toSorted()).toEqual(given.map((one) => one.message.text!).toSorted());
   },
   60_000,
 );
