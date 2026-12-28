@@ -1,15 +1,17 @@
-// bun run preview: the built server with an empty database in memory. The browser tests run against it, and they create
+// bun run preview: the built server with a database of its own. The browser tests run against it, and they create
 // accounts and bookings, so a DATABASE_URL in your shell is ignored. What it mails is at the port ten higher: http://localhost:4417/<address>.
 import { join } from "node:path";
+import { database } from "./database.ts";
 import { listener } from "./listener.ts";
 import { mailbox } from "./mailbox.ts";
 
 const root = join(import.meta.dirname, "..");
 const { config } = (await Bun.file(join(root, "package.json")).json()) as {
-  config: { port: number };
+  config: { port: number; preview?: Record<string, string> };
 };
 const port = process.env.PORT ?? String(config.port);
 const mail = mailbox(Number(port) + 10);
+const data = await database(root);
 const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
   cwd: root,
   stdio: ["ignore", "inherit", "inherit"],
@@ -18,7 +20,7 @@ const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
     NODE_ENV: "production",
     PORT: port,
     SITE_URL: `http://localhost:${port}`,
-    DATABASE_URL: "pglite:memory",
+    DATABASE_URL: data.url,
     MAIL_KEY: "test",
     GOOGLE_ID: "test",
     GOOGLE_SECRET: "test",
@@ -28,7 +30,10 @@ const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
     INSIDE_HOSTS: `127.0.0.1:${port}`,
     VOICE_NAME: "test",
     BETTER_AUTH_SECRET: crypto.randomUUID() + crypto.randomUUID(),
+    ...config.preview,
   },
 });
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => server.kill());
-process.exit(await server.exited);
+const code = await server.exited;
+data.done();
+process.exit(code);

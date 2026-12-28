@@ -62,8 +62,8 @@ async function blank(t: (typeof todo)[number], flag: '--blank' | '--english' = '
   const port = `PORT=${(config?.port ?? 4400) + (flag === '--blank' ? 1000 : 1200)}`;
   // The heavy template measures speed, which nothing may run beside.
   const test = t.alone ? `${t.check} && pnpm build` : flag === '--blank' ? `${port} ${t.ci}` : `${t.check} && bun run build && ${port} bun run budget && ${port} bun run e2e --project=desktop`;
-  // The recipes promise that their code works in a new project, so they are put into one.
-  const recipes = flag === '--blank' && t.shared?.includes('fullstack') ? ` && bun ${join(at, 'scripts/recipes.ts')} . && ${t.check}` : '';
+  // The recipes promise that they work in a new project, so all of them are put into one, pages and browser tests too.
+  const recipes = flag === '--blank' && t.shared?.includes('fullstack') ? ` && bun ${join(at, 'scripts/recipes.ts')} . && ${port} ${t.ci}` : '';
   try {
     return (await run(`${t.id} ${flag}`, `bun scripts/new.ts ${t.id} ${to} ${flag} && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && ${test}${recipes}`, at)) || keep(name, to);
   } finally {

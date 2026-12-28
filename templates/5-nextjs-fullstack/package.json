@@ -8,6 +8,7 @@
     "build": "next build && bun scripts/standalone.ts",
     "start": "node .next/standalone/server.js",
     "preview": "bun scripts/preview.ts",
+    "add": "bun scripts/add.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun scripts/migrate.ts",
     "db:seed": "bun scripts/seed.ts",

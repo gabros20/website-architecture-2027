@@ -1,39 +1,33 @@
-# Limits and credits
+# Limits for visitors and people
 
-For everything that costs you money or can be abused: AI answers, mails, exports, your API.
+For everything that costs you money or can be abused: forms, mails, AI answers, exports, your API. "20 a minute."
 
-- A limit protects you ("20 a minute"). Credits are what somebody paid for. You often need both.
-- Both live in one statement each, so clicks at the same moment can't slip past.
-- Take the credit before the work and give it back when the work fails. The other way round people get it for free.
-- Credits that were bought arrive with the webhook of the payment, in its transaction ([webhooks.md](webhooks.md)).
+- One statement counts and decides, so clicks at the same moment can't slip past, and it holds across several servers.
+- `visitorOf(request)` stands for somebody without an account. The database gets a hash that nobody can turn back into an address.
+- The address comes from `X-Forwarded-For`, which the proxies of `deploy/` and Vercel write themselves. With another proxy in front, check that it replaces what a visitor sent.
+- What somebody paid for is not a limit but a balance: [credits.md](credits.md).
 
-```ts title="src/features/usage/tables.server.ts"
-import { sql } from "drizzle-orm";
-import { check, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
-import { user } from "../account/tables.server.ts";
+```ts title="src/features/limits/tables.server.ts"
+import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
-export const limits = pgTable("limits", {
-  key: text().primaryKey(),
-  count: integer().notNull(),
-  until: timestamp({ withTimezone: true }).notNull(),
-});
-
-export const balances = pgTable(
-  "balances",
+export const limits = pgTable(
+  "limits",
   {
-    userId: text("user_id")
-      .primaryKey()
-      .references(() => user.id, { onDelete: "cascade" }),
-    credits: integer().notNull(),
+    key: text().primaryKey(),
+    count: integer().notNull(),
+    until: timestamp({ withTimezone: true }).notNull(),
   },
-  (t) => [check("never_below_zero", sql`${t.credits} >= 0`)],
+  (t) => [index().on(t.until)],
 );
 ```
 
-```ts title="src/features/usage/store.server.ts"
-import { and, eq, gte, sql } from "drizzle-orm";
+```ts title="src/features/limits/store.server.ts"
+import { createHmac } from "node:crypto";
+import { getIP } from "better-auth/api";
+import { sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
-import { balances, limits } from "./tables.server.ts";
+import { env } from "../../server/env.server.ts";
+import { limits } from "./tables.server.ts";
 
 /** Counts this try and says whether it is still allowed: allow(db, `ask:${userId}`, { most: 20, seconds: 60 }) */
 export async function allow(db: Db, key: string, { most, seconds }: { most: number; seconds: number }) {
@@ -53,37 +47,31 @@ export async function allow(db: Db, key: string, { most, seconds }: { most: numb
   return now!.count <= most;
 }
 
-/** Takes credits away, or returns false when there are too few. */
-export async function spend(db: Db, userId: string, amount: number) {
-  const paid = await db
-    .update(balances)
-    .set({ credits: sql`${balances.credits} - ${amount}` })
-    .where(and(eq(balances.userId, userId), gte(balances.credits, amount)))
-    .returning({ left: balances.credits });
-  return paid.length === 1;
+/** Stands for a visitor without an account, for the key of a limit. The address itself is not kept. Null when nobody
+ * says where the request came from: then don't count, or all visitors share one limit. */
+export function visitorOf(request: Request) {
+  const ip = getIP(request, {});
+  return ip && createHmac("sha256", env().BETTER_AUTH_SECRET).update(ip).digest("base64url").slice(0, 22);
 }
-
-/** Adds credits: bought, given, or back from work that failed. */
-export const give = (db: Db, userId: string, amount: number) =>
-  db
-    .insert(balances)
-    .values({ userId, credits: amount })
-    .onConflictDoUpdate({ target: balances.userId, set: { credits: sql`${balances.credits} + ${amount}` } });
 ```
 
-```ts title="src/features/usage/store.test.ts"
+```ts title="src/features/limits/keep.server.ts"
+import { limits } from "./tables.server.ts";
+
+export const oldLimits = { column: limits.until, days: 1 };
+```
+
+```ts title="src/features/limits/store.test.ts"
 import { beforeAll, expect, test } from "bun:test";
 import { sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
-import { user } from "../account/tables.server.ts";
-import { allow, give, spend } from "./store.server.ts";
+import { allow, visitorOf } from "./store.server.ts";
 import { limits } from "./tables.server.ts";
 
 let db: Db;
 beforeAll(async () => {
   db = await openPglite("memory");
-  await db.insert(user).values({ id: "ada", name: "Ada", email: "ada@example.com" });
 });
 
 test("a limit holds for clicks at the same moment, and opens again", async () => {
@@ -95,14 +83,12 @@ test("a limit holds for clicks at the same moment, and opens again", async () =>
   expect(await ask()).toBe(true);
 });
 
-test("nobody spends more than they have", async () => {
-  expect(await spend(db, "ada", 1)).toBe(false);
-  await give(db, "ada", 5);
-  const spent = await Promise.all(Array.from({ length: 10 }, () => spend(db, "ada", 2)));
-  expect(spent.filter(Boolean)).toHaveLength(2);
-  await give(db, "ada", 2);
-  expect(await spend(db, "ada", 3)).toBe(true);
+test("a visitor is the same one again, and their address stays out of the database", () => {
+  const [ada, again, ben] = ["203.0.113.7", "203.0.113.7", "203.0.113.8"].map((ip) =>
+    visitorOf(new Request("https://site.example", { headers: { "x-forwarded-for": ip } })),
+  );
+  expect(ada).toBe(again);
+  expect(ada).not.toBe(ben);
+  expect(ada).not.toContain("203.0");
 });
 ```
-
-Selling plans or credits? Keep the prices and the subscription at the payment service, and only what the app has to know here: the plan, until when, the credits. Never believe the page a buyer comes back to. Only the webhook says that money arrived.

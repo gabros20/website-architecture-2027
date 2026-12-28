@@ -1,6 +1,6 @@
 # Files from visitors
 
-Files go straight from the browser to a file store (S3, R2, Supabase, MinIO). Your server only signs the address, so a big file never passes through it. `bun add aws4fetch`: 3 KB, no dependencies.
+Files go straight from the browser to a file store (S3, R2, Supabase, or Garage on your own server). Your server only signs the address, so a big file never passes through it. `aws4fetch` does that: 3 KB, no dependencies.
 
 - **You choose the name in the store**, never the visitor. Their name is only a text in your table.
 - **The signature fixes the type and the size.** The store refuses anything else.
@@ -8,6 +8,10 @@ Files go straight from the browser to a file store (S3, R2, Supabase, MinIO). Yo
 - The bucket stays private. Allow `PUT` from your address in its CORS settings, with the header `content-type`.
 - Add the address of the store to `connect-src` in the security policy, or the browser refuses the upload. Showing pictures from it needs `img-src` too.
 - Write the row after the upload arrived. A rule of the store can delete files under `new/` after a day, and a job moves the ones you keep. Deleting an account has to delete its files: add a job for that in `beforeLeaving` (auth.server.ts).
+
+```json into="package.json"
+{ "dependencies": { "aws4fetch": "1.0.20" } }
+```
 
 ```ts title="src/features/files/store.server.ts"
 import { AwsV4Signer } from "aws4fetch";

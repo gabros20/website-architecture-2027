@@ -1,6 +1,6 @@
 # Building blocks for the backend
 
-How storage, mail, files, limits and messages can be composed the way components are in React. Written 28 December 2026. **Status: proposed, nothing of it is built.** `counted` means we looked it up in our own code, `read` means official docs, `opinion` is a judgement. The first use is [forms and media](forms-and-media.md).
+How storage, mail, files, limits and messages can be composed the way components are in React. Written 28 December 2026. **Status: steps 1 to 4 of section 8 are built and tested, the rest is proposed.** `counted` means we looked it up in our own code, `read` means official docs or source code, `tried` means we ran it, `opinion` is a judgement. The first use is [forms and media](forms-and-media.md).
 
 ## 1. The answer
 
@@ -36,19 +36,19 @@ Nobody but the recipe uses a file store, and no template needs video streaming.
 | Atom | Its promise | Today | To do |
 | --- | --- | --- | --- |
 | `who` | We know who asks: an account, a visitor, a program with a key | Accounts built in, visitors and keys in 8, recipe `public-api` | Stay apart. A person, a stranger and a program have different rights |
-| `limit` | Nobody gets more than their share, also with clicks at the same moment | Recipe `limits` counts, `usage` in 6 to 8 counts money | Stay apart. Let `limits` work for visitors too |
-| `once` | What arrives twice counts once | Recipe `webhooks`, and the inbox of 8 | Name it as an atom, so a form can use it |
-| `later` | It happens, also after a crash, or somebody is told | Recipe `jobs`, and the outbox of 8 | `jobs` gives up after two hours and tells nobody. Let each kind say for how long it tries, then raise an alarm |
-| `send` | One message goes to one address | `sendMail` in 5 to 7, chats in 8 | One small function per way: mail, Telegram, Slack, webhook. `later` calls them |
+| `limit` | Nobody gets more than their share, also with clicks at the same moment | Recipe `limits`, also for visitors without an account. `usage` in 6 to 8 counts money | Stay apart |
+| `once` | What arrives twice counts once | Recipes `webhooks` and `forms`, and the inbox of 8 | One line in a table each time, so it stays without a file of its own |
+| `later` | It happens, also after a crash, or somebody is told | Recipe `jobs`, and the outbox of 8 | Done: three days of tries, an alarm after 15 minutes, a clock for every host |
+| `send` | One message goes to one address | `sendMail` in 5 to 7, chats in 8 | Mail over HTTP or SMTP, and an alarm for a chat. Telegram and Slack when an app needs them |
 | `file` | A file is what it says, has an owner, and goes when its owner goes | Recipe `uploads`, half of it | Look at it, make sizes, clean up |
-| `forget` | What is too old is deleted | Only in 8 | One job with a number of days for each table |
+| `forget` | What is too old is deleted | Recipe `jobs`: a number of days for each table in `keep.ts` | |
 | `live` | A page shows what is new | Recipe `notices` asks every 20 seconds, answers of agents stream | Enough |
 
 **Blocks made of them:**
 
 | Block | Atoms |
 | --- | --- |
-| Contact form | `limit` + `once` + `later` + `send` + `forget` |
+| Contact form (built: `bun run add forms`) | `limit` + `once` + `later` + `send` + `forget` |
 | Profile picture, gallery | `who` + `limit` + `file` + `later` |
 | Reminder, newsletter | `who` + `later` + `send` |
 | Payment | `once` + `later` |
@@ -82,29 +82,65 @@ This is the useful half of "one app that does it all": one server to update, one
 
 **It doesn't work yet.** Every `deploy/compose.yml` of ours takes ports 80 and 443 and starts a Postgres, so two of our projects don't fit on one server (counted).
 
-## 6. What is missing
+## 6. How a block gets into a project
 
-1. **A block says what it needs.** Other recipes, packages, settings and resources, at the top of its file, for a program to read. Today it is a sentence.
-2. **`bun run add forms`** in a project copies a recipe with everything it needs, adds its tables and settings, and runs the check. `scripts/recipes.ts` does most of it already, only for all recipes at once and only for our own test. The form service would need seven recipes, too many to copy by hand.
-3. **A check that every setting arrives.** Built on 28 December: `src/server/env.test.ts` compares the settings with `deploy/compose.yml`. It found `MODEL_WINDOW` missing in `6-ai-chat` and `7-ai-agents`, the three settings of Vercel Sandbox in `7-ai-agents` and `8-agent-service`, two addresses for servers of one's own in `8-agent-service`, and the GitHub settings of `7-ai-agents` for everybody who doesn't use `sandbox.compose.yml`.
-4. **Screens.** 11 of 12 recipes have only a server part. A block has three faces: the server, a screen with the classes of `kit.css`, and a snippet for static sites, as `chat.js` is for agents.
-5. **One front for one server:** one Caddy and one Postgres that several projects share.
+`bun run add forms` in a project made from a full-stack or AI template. It reads the recipes that are in the project already, so it needs no network and no registry.
+
+1. **What a block needs is what its code imports.** From the contact form it finds jobs, limits and staff by itself. There is no list that could be wrong.
+2. **It plans first.** When a file is in the way that says something else, nothing is written at all. A second run changes nothing.
+3. **It reaches the places that people forget:** the setting in `env.server.ts`, `.env.example` and `compose.yml`, the schedule for Vercel, the words of both languages, the page in the sitemap and in the tests, the migration.
+4. **One recipe serves both frameworks.** Server part, screens and tests are the same. Only what the frameworks do differently is there twice.
+5. `template.json` remembers which version a block came from.
+
+The gate puts all 15 recipes into a new project of each kind and runs everything, in a real browser too (tried).
+
+**Still missing:** a way to bring a block up to date when we improve it (the version is written down, the comparing is not built), and one front for one server, so that several projects share a Caddy and a Postgres.
 
 ## 7. What we should not do
 
-- **No layer that hides the provider.** `sendMail` is one function. Whoever changes the service changes the request in it.
+- **No layer that hides the provider.** `sendMail` is one function. Whoever changes the service changes the request in it, or uses SMTP, which all of them speak.
 - **No rebuilding of the agent service.** Its outbox keeps the order of a conversation, `jobs` doesn't have to. Two atoms with different promises are not a duplicate. New features use the new atoms.
 - **No big library of blocks.** An atom is finished when a block needs it. The first block is the contact form.
 
 ## 8. Order of work
 
-1. Pass on the missing settings, and the check for them.
-2. `needs` in the recipes, and `bun run add`.
-3. The atoms for the form: `later` for days with an alarm, `send`, `limit` for visitors, `forget`.
-4. The block `forms` with its three faces, tested in both full-stack templates.
+1. ✔ Pass on the missing settings, and the check for them.
+2. ✔ `bun run add`.
+3. ✔ The atoms for the form: `later` for days with an alarm, `send`, `limit` for visitors, `forget`.
+4. ✔ The block `forms`, tested in all four templates that have a database and pages.
 5. Several addresses behind `/api` in the static templates, and forwarding in `2-astro-vanilla`.
 6. The form service as a project made with `bun run new` and `bun run add`. **That is the test of all this:** what we have to write by hand there is what the blocks still lack.
 7. One front for one server, when the form service moves in beside the agent service.
 8. `file`, with pictures as its first block.
 
 **What would prove this wrong:** if step 6 needs more code of its own than the blocks gave it, the blocks are cut in the wrong places. Then stop and keep only the contact form.
+
+## 9. Free to move
+
+The question for each piece: what do we have to change to leave this provider, and does it run on a server of our own?
+
+| Piece | Default | Also works, without new code | Leaving means |
+| --- | --- | --- | --- |
+| Jobs | A table in your Postgres | Every Postgres | Nothing to leave |
+| Clock | In the server itself, on Vercel its schedule | Any service that can call an address | Another line in another file |
+| Mail | Resend over HTTP | Everything that speaks SMTP: `bun run add smtp` | A setting |
+| Files | S3 with a signed address | R2, Hetzner, Tigris, Garage on your own server | A setting |
+| Alarm | A line of JSON to a chat | Slack, Mattermost, Google Chat, Discord | A setting |
+| Spam | Our own rules and a shelf | ALTCHA, hosted by yourself, when that isn't enough | Nothing to leave |
+
+**What we looked at and why it isn't the default** (read, partly tried, 28 December 2026):
+
+- **Vercel Queues** keep a message for seven days at most and can't join our transaction. A message would be saved without its mail, or the other way round.
+- **Workflow SDK** runs on Vercel and on a Postgres of your own, but those are two different engines, and it has 234 packages. It is right when one job has several steps that must not repeat or waits for a person. A mail doesn't.
+- **pg-boss** is the best of the finished ones: the same database, our transaction, MIT. It doesn't bring a clock for Vercel either, which is the hard part. **We change to it when** we need an order, limits for each customer or a page for jobs, or when a second fault turns up in our own.
+- **Inngest, Trigger.dev, Hatchet** need a service of their own when you host yourself. Trigger.dev asks for 3 processors and 6 GB of memory.
+- **The shadcn registry** is made for files that nobody has yet. With a file in the way it stopped in the middle and said that all was well, and it knows no migrations and no container settings (tried, 4.24.1). Our blocks look enough like its items that one could be made from them later.
+- **Vercel BotID** only works on Vercel.
+- **[emulate](https://github.com/vercel-labs/emulate)** stands in for Resend and Slack in tests, and `8-agent-service` uses it. It doesn't check the signature of an upload, so `uploads` has to be tried with each real store.
+- **MinIO** is archived. On your own server take Garage.
+
+**Two things to know about Vercel.** Cron jobs are the old way, and more than one a day stops a deployment on the free plan. Schedules are their successor, still a beta: every 15 minutes at most on the free plan, and 5,000 runs a month for all projects together. That is why ours runs once an hour, the first try of every job doesn't wait for it, and a service that watches the site is the better second clock.
+
+**What our own first version got wrong,** found by comparing it with pg-boss, graphile-worker and DBOS: it gave up after two hours without a word, a server whose clock was ahead of the database found no work, and a request that hung could be done twice.
+
+Sources: [Vercel Schedules](https://vercel.com/docs/schedules/limits), [from cron jobs to schedules](https://vercel.com/docs/schedules/migrate-from-cron-jobs), [Queues](https://vercel.com/docs/queues/pricing), [Workflow SDK](https://github.com/vercel/workflow), [pg-boss](https://github.com/timgit/pg-boss), [graphile-worker](https://github.com/graphile/worker), [DBOS](https://github.com/dbos-inc/dbos-transact-ts), [Trigger.dev on your own server](https://trigger.dev/docs/self-hosting/docker), [shadcn registry](https://ui.shadcn.com/docs/registry/registry-item-json), [ai-startup of Vercel Labs](https://github.com/vercel-labs/ai-startup), [Resend's keys](https://resend.com/docs/dashboard/emails/idempotency-keys), [Nodemailer](https://nodemailer.com/smtp), [mail from Vercel](https://vercel.com/kb/guide/sending-emails-from-an-application-on-vercel), [R2 and S3](https://developers.cloudflare.com/r2/api/s3/api/), [Garage](https://garagehq.deuxfleurs.fr/documentation/reference-manual/s3-compatibility/), [Discord webhooks](https://docs.discord.com/developers/resources/webhook), [ALTCHA](https://github.com/altcha-org/altcha), [BotID](https://vercel.com/docs/botid).

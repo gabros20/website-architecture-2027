@@ -109,7 +109,7 @@ A small service that carries every client's leads needs somebody who reads its a
 
 The form is the first block of [the building blocks](building-blocks.md), and its order of work covers steps 1 to 3 here.
 
-1. The recipe `forms` in both full-stack templates, with mails that are tried for days.
+1. ✔ The recipe `forms`, with mails that are tried for days: `bun run add forms`. It fits both full-stack templates, the chat and the agents.
 2. Forwarding in `2-astro-vanilla`, and more than one address behind `/api` in all static templates.
 3. The service as a project, with one site of ours on it for two weeks before a client's.
 4. Recipe `uploads`: look, sizes, cleaning up.

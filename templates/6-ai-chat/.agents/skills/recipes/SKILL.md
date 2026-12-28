@@ -1,11 +1,11 @@
 ---
 name: recipes
-description: Tested building blocks for what most products need next. Teams and roles, a staff area, changing a name or an email address, notices and live pages, webhooks and payments, background jobs, long lists with search and export, limits and credits, a public API with keys, uploads, answers from an AI model, and agents that work beside the app. Read the matching file before you build one of these here.
+description: Tested building blocks for what most products need next. Teams and roles, a staff area, changing a name or an email address, notices and live pages, webhooks and payments, background jobs, a contact form, long lists with search and export, limits and credits, mail over SMTP, a public API with keys, uploads, answers from an AI model, and agents that work beside the app. Read the matching file before you build one of these here.
 ---
 
 # Recipes
 
-The template has none of this built in, because no two products need the same. Each file has the reasons, the code and its tests. The code is applied to this template and tested with every release, so copy it as it is, then change it.
+The template has none of this built in, because no two products need the same. Each file has the reasons, the code and its tests. The code is applied to this template and tested with every release, so put it in as it is, then change it.
 
 | You need | Read |
 | --- | --- |
@@ -15,8 +15,11 @@ The template has none of this built in, because no two products need the same. E
 | A list that grows, search, an export for spreadsheets | [lists.md](references/lists.md) |
 | Another service that calls you, payments | [webhooks.md](references/webhooks.md) |
 | A bell with news, a page that updates itself | [notices.md](references/notices.md) |
-| Work after the answer, or at a certain time | [jobs.md](references/jobs.md) |
-| A limit on something expensive, credits, plans | [limits.md](references/limits.md) |
+| A contact page, or any form that strangers send | [forms.md](references/forms.md) |
+| Work after the answer, or at a certain time, with an alarm when it is late | [jobs.md](references/jobs.md) |
+| A limit for visitors or people | [limits.md](references/limits.md) |
+| Credits and plans that people pay for | [credits.md](references/credits.md) |
+| Mail through a server or provider of your choice | [smtp.md](references/smtp.md) |
 | Programs or a phone app that use your data | [public-api.md](references/public-api.md) |
 | Files from visitors | [uploads.md](references/uploads.md) |
 | Text from an AI model | [ai.md](references/ai.md) |
@@ -24,28 +27,30 @@ The template has none of this built in, because no two products need the same. E
 
 ## How
 
-1. Copy the blocks of the recipe into the files their titles name. Copy the recipes it needs first.
-2. Add each `tables.server.ts` to `src/server/schema.ts`. Run `bun run db:generate` and read the migration.
-3. Run `bun run check`. The tests of the recipe pass before you change anything.
-4. Settings (secrets, keys) go into `src/server/env.server.ts` and `.env.example`.
+1. `bun run add <recipe> --dry-run` shows what would change, `bun run add <recipe>` does it. It brings the recipes that the first one needs, new settings (also for the container), tables and their migration. When a file is there that says something else, it changes nothing at all.
+2. Read the recipe: what is left for you stands there in words. Read the migration in `drizzle/` too.
+3. Run `bun run check`, then `bun run ci`. The tests of the recipe pass before you change anything.
+4. From then on the code is yours. `template.json` remembers which version it came from.
 5. Pages call the functions of a `store.server.ts` like every other feature does, see "Add a feature" in `AGENTS.md`.
+
+To take a recipe out again before it is released, go back to the commit before it. After that its tables hold data, so it is a change like any other: first the code, and the tables a release later.
 
 ## An address in api/
 
 A function called `answer…` takes a `Request` and returns a `Response`, so it works in both full-stack templates and in a test. Only the last step differs.
 
-TanStack Start, `src/routes/api/jobs.ts`:
+TanStack Start, `src/routes/api/payments.ts`:
 
 ```ts
-export const Route = createFileRoute("/api/jobs")({
-  server: { handlers: { GET: async ({ request }) => answerClock(request, { db: await getDb(), secret, work }) } },
+export const Route = createFileRoute("/api/payments")({
+  server: { handlers: { POST: async ({ request }) => answerWebhook(request, { db: await getDb(), secret, work }) } },
 });
 ```
 
-Next.js, `src/app/api/jobs/route.ts`:
+Next.js, `src/app/api/payments/route.ts`:
 
 ```ts
-export const GET = async (request: Request) => answerClock(request, { db: await getDb(), secret, work });
+export const POST = async (request: Request) => answerWebhook(request, { db: await getDb(), secret, work });
 ```
 
 Who may call it is your question to answer, in the function itself:

@@ -1,15 +1,27 @@
 # Work after the answer
 
-Mail after a booking, imports, reports, calls to a slow service, a reminder tomorrow at nine. A table in your own database does this well up to many thousand jobs an hour, and it can't disagree with your data.
+Mail after a booking, imports, reports, calls to a slow service, a reminder tomorrow at nine. A table in your own database does this well up to many thousand jobs an hour. It can't disagree with your data, and it is the same on every host.
 
-- **Add the job in the same transaction as the change.** Then there is never one without the other.
-- **A job can run twice**: when a server stops in the middle, another one takes it after its time is up. Give `job.id` to the other service as the idempotency key.
-- One job is one small thing. A thousand mails are a thousand jobs.
-- Somebody has to wake it up every minute. On Vercel that is a cron in `vercel.json` (`{ "crons": [{ "path": "/api/jobs", "schedule": "* * * * *" }] }`, once a day on the free plan), which sends `CRON_SECRET` by itself. On your own server add a small service to `deploy/compose.yml` that calls the address in a loop.
+- **Add the job in the same transaction as the change.** Then there is never one without the other. No queue outside your database can promise that.
+- **Call `wake()` after the change is saved.** The first try is then right away, and the clock is only for what went wrong.
+- **A job can run twice**: when a server stops in the middle, another one takes it after a minute. Give `job.id` to the other service as the idempotency key. Resend remembers a key for 24 hours, so a mail that is tried for longer can arrive twice.
+- One job is one small thing with less than 50 seconds of work. A thousand mails are a thousand jobs.
+- A job that fails is tried again for three days, or as many as you say with `days`. Then it stays in the table with its last error.
+- **Somebody hears about it.** 15 minutes after a job was due, and again when it is given up, one line goes to `ALARM_URL`: an incoming webhook of Slack, Mattermost or Google Chat, or of Discord with `/slack` at the end of its address. Without that setting it is only in the log.
+
+What wakes it up when nobody visits:
+
+| Where it runs | The clock |
+| --- | --- |
+| Your own server, any container | `clock.ts` in the app itself, every five seconds |
+| Vercel | The schedule in `vercel.json`, once an hour. Set `CRON_SECRET` there, or the app doesn't start. On Pro write `*/5 * * * *`. The free plan allows one every 15 minutes, and 5,000 runs a month for all your projects together |
+
+**An alarm can't say that the alarm is broken.** Let a service that watches websites call `/api/jobs` every few minutes with the header `Authorization: Bearer <CRON_SECRET>`. It gets 503 while a job is late and nothing at all when the server is down. It is a clock too, on any host and any plan.
 
 ```ts title="src/features/jobs/tables.server.ts"
-import { index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import { created } from "../../server/columns.ts";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+
+const moment = { withTimezone: true, precision: 3 } as const;
 
 export const jobs = pgTable(
   "jobs",
@@ -17,104 +29,364 @@ export const jobs = pgTable(
     id: uuid().primaryKey().defaultRandom(),
     kind: text().notNull(),
     data: jsonb().notNull(),
-    /** Due from this moment. While it runs, this is when another server may take it over. */
-    runAt: timestamp("run_at", { withTimezone: true }).defaultNow().notNull(),
+    /** When it is wanted. */
+    due: timestamp(moment).defaultNow().notNull(),
+    /** The next try. While one runs, another server may take the job over at this moment. Null: nobody tries it again. */
+    runAt: timestamp("run_at", moment).defaultNow(),
+    /** So long it is tried. After that it stays here for you to look at. */
+    until: timestamp(moment).notNull(),
     tries: integer().default(0).notNull(),
-    createdAt: created,
+    /** What went wrong last time. */
+    error: text(),
+    /** Somebody knows that it is late. */
+    told: boolean().default(false).notNull(),
   },
-  (t) => [index().on(t.runAt)],
+  (t) => [index().on(t.runAt), index().on(t.due)],
 );
 ```
 
 ```ts title="src/features/jobs/store.server.ts"
-import { createHash, timingSafeEqual } from "node:crypto";
-import { and, asc, eq, lt, lte, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import { forLog } from "../../lib/log.server.ts";
 import type { Db } from "../../server/db.server.ts";
+import type * as all from "../../server/jobs.ts";
 import { jobs } from "./tables.server.ts";
 
-/** After this many it stays in the table for you to look at. */
-export const MOST_TRIES = 8;
+export interface Job {
+  id: string;
+  data: unknown;
+  /** Gives up after 50 seconds. Hand it to `fetch`. */
+  signal: AbortSignal;
+}
+/** What each kind does. After a minute another server may take the job over, so work has less than that. */
+export type Work = Record<string, (job: Job, db: Db) => Promise<void>>;
 
-/** Call it with the transaction of the change that needs it. */
-export const later = (tx: Db, kind: string, data: unknown, runAt = new Date()) =>
-  tx.insert(jobs).values({ kind, data, runAt });
+/** Call it with the transaction of the change that needs it. Without `at` it is due now, by the clock of the database. */
+export function later(
+  tx: Db,
+  kind: keyof typeof all,
+  data: unknown,
+  { at, days = 3 }: { at?: Date; days?: number } = {},
+) {
+  const due = at ? sql`${at.toISOString()}::timestamptz` : sql`now()`;
+  return tx.insert(jobs).values({ kind, data, due, runAt: due, until: sql`${due} + interval '1 day' * ${days}` });
+}
 
-/** Takes the next job that is due. Several servers can ask at once, each gets another one. Tries come after 1, 2, 4 … minutes. */
-async function take(db: Db) {
+/** Takes the next job that is due. Several servers can ask at once, each gets another one. It only takes what this
+ * version can do: while a new one starts, the old one leaves the new kinds alone. */
+async function take(db: Db, kinds: string[]) {
   const next = db
     .select({ id: jobs.id })
     .from(jobs)
-    .where(and(lte(jobs.runAt, sql`now()`), lt(jobs.tries, MOST_TRIES)))
+    .where(and(lte(jobs.runAt, sql`now()`), inArray(jobs.kind, kinds)))
     .orderBy(asc(jobs.runAt))
     .limit(1)
     .for("update", { skipLocked: true });
   const [job] = await db
     .update(jobs)
-    .set({ tries: sql`${jobs.tries} + 1`, runAt: sql`now() + interval '1 minute' * power(2, ${jobs.tries})` })
+    // A job that takes its server down every time waits longer each time.
+    .set({ tries: sql`${jobs.tries} + 1`, runAt: sql`now() + interval '1 minute' * (${jobs.tries} + 1)` })
     .where(eq(jobs.id, sql`(${next})`))
-    .returning();
+    .returning({ id: jobs.id, kind: jobs.kind, data: jobs.data, tries: jobs.tries, over: sql<boolean>`until < now()` });
   return job;
 }
 
-export interface Job {
-  id: string;
-  data: unknown;
+/** The next try comes after 1, 2, 4 … minutes, at most after eight and a half hours. After `until` there is none. */
+function failed(db: Db, { id, tries }: { id: string; tries: number }, error: string) {
+  const next = sql`now() + interval '1 minute' * power(2, least(${tries}::int, 10) - 1)`;
+  return db
+    .update(jobs)
+    .set({
+      error,
+      runAt: sql`case when ${next} < ${jobs.until} then ${next} end`,
+      told: sql`${jobs.told} and ${next} < ${jobs.until}`,
+    })
+    .where(and(eq(jobs.id, id), eq(jobs.tries, tries)));
 }
-/** What each kind does. A job has less than a minute: that is when somebody else may take it. */
-export type Work = Record<string, (job: Job) => Promise<void>>;
 
 /** Runs what is due, one after the other, until nothing is left or the time is up. */
 export async function runJobs(db: Db, work: Work, seconds = 40) {
   const end = Date.now() + seconds * 1000;
   let done = 0;
   while (Date.now() < end) {
-    const job = await take(db);
+    const job = await take(db, Object.keys(work));
     if (!job) break;
+    const signal = AbortSignal.timeout(50_000);
     try {
-      const run = work[job.kind];
-      if (!run) throw new Error(`Nobody does the job ${job.kind}`);
-      await run(job);
-      await db.delete(jobs).where(eq(jobs.id, job.id));
+      if (job.over && job.tries > 1) throw new Error("It never came to an end");
+      await Promise.race([
+        work[job.kind]!({ ...job, signal }, db),
+        new Promise((_, no) => signal.addEventListener("abort", () => no(new Error("It took too long")))),
+      ]);
+      // Somebody else may have it by now. Then it is theirs.
+      await db.delete(jobs).where(and(eq(jobs.id, job.id), eq(jobs.tries, job.tries)));
       done++;
     } catch (error) {
       console.error(error);
+      await failed(db, job, String(forLog(error)).slice(0, 500));
     }
   }
   return done;
 }
 
+const LATE = or(isNull(jobs.runAt), lte(jobs.due, sql`now() - interval '15 minutes'`));
+
+/** How many jobs are 15 minutes late or were given up. */
+export const lateJobs = (db: Db) => db.$count(jobs, LATE);
+
+/** Says once for each job that it is late, and once more when nobody tries it again. When this can't be said, the next
+ * call says it. */
+export const tellLate = (db: Db, tell: (text: string) => Promise<void>) =>
+  db.transaction(async (tx) => {
+    const late = await tx
+      .update(jobs)
+      .set({ told: true })
+      .where(and(eq(jobs.told, false), LATE))
+      .returning({ kind: jobs.kind, runAt: jobs.runAt });
+    const count = (list: typeof late) => `${list.length} (${[...new Set(list.map((job) => job.kind))].join(", ")})`;
+    const gone = late.filter((job) => !job.runAt);
+    const waiting = late.filter((job) => job.runAt);
+    if (waiting.length) await tell(`Jobs that are 15 minutes late: ${count(waiting)}. They are still being tried.`);
+    if (gone.length) await tell(`Jobs that nobody tries any more: ${count(gone)}. Look into the table "jobs".`);
+  });
+```
+
+```ts title="src/features/jobs/jobs.server.ts"
+import { alarm } from "../../server/alarm.server.ts";
+import { type Mail, sendMail } from "../../server/mail.server.ts";
+import type { Job } from "./store.server.ts";
+
+/** later(tx, "mail", { to, subject, text }). The same job never sends two, also when it runs again after a crash. */
+export const mail = ({ id, data }: Job) => sendMail({ ...(data as Mail), key: id });
+
+/** later(tx, "tell", { text }): an alarm that must not get lost. */
+export const tell = ({ data }: Job) => alarm((data as { text: string }).text);
+```
+
+```ts title="src/features/jobs/keep.server.ts"
+import { jobs } from "./tables.server.ts";
+
+/** Those that nobody tries any more. You have a month to look at them. */
+export const oldJobs = { column: jobs.until, days: 30 };
+```
+
+```ts title="src/features/jobs/http.server.ts"
+import { createHash, timingSafeEqual } from "node:crypto";
+import { lt, sql } from "drizzle-orm";
+import type { PgColumn } from "drizzle-orm/pg-core";
+import type { Db } from "../../server/db.server.ts";
+import { lateJobs, runJobs, tellLate, type Work } from "./store.server.ts";
+
+type Keep = Record<string, { column: PgColumn; days: number }>;
+
+/** Deletes what is too old, see server/keep.ts. */
+export async function forget(db: Db, keep: Keep) {
+  for (const { column, days } of Object.values(keep))
+    await db.delete(column.table).where(lt(column, sql`now() - interval '1 day' * ${days}`));
+}
+
 const hash = (text: string) => createHash("sha256").update(text).digest();
 
-/** For the clock that wakes it up. It sends "Authorization: Bearer <secret>". */
-export async function answerClock(request: Request, { db, secret, work }: { db: Db; secret: string; work: Work }) {
+interface Options {
+  db: Db;
+  secret: string | undefined;
+  work: Work;
+  keep: Keep;
+  tell: (text: string) => Promise<void>;
+}
+
+/** For whoever wakes the jobs up: this server, a schedule of the host, a service that watches the site. It sends
+ * "Authorization: Bearer <secret>", and gets 503 while a job is late. Several may call at once. */
+export async function answerClock(request: Request, { db, secret, work, keep, tell }: Options) {
   const given = request.headers.get("authorization") ?? "";
   if (!secret || !timingSafeEqual(hash(given), hash(`Bearer ${secret}`))) return new Response(null, { status: 401 });
-  return Response.json({ done: await runJobs(db, work) });
+  const done = await runJobs(db, work);
+  await forget(db, keep);
+  await tellLate(db, tell);
+  const late = await lateJobs(db);
+  return Response.json({ done, late }, { status: late ? 503 : 200 });
 }
 ```
 
+```ts title="src/features/jobs/clock.ts"
+/** Looks for jobs every five seconds, on a server that stays on. Vercel runs nothing between two visits: there a
+ * schedule calls the same address, see vercel.json. */
+export function startClock(call: (path: string, init: RequestInit) => Promise<Response>) {
+  if (process.env.VERCEL) {
+    if (!process.env.CRON_SECRET) throw new Error("Missing or wrong settings: CRON_SECRET");
+    return;
+  }
+  // When nobody else calls, only this process needs to know it.
+  process.env.CRON_SECRET ||= crypto.randomUUID();
+  const headers = { authorization: `Bearer ${process.env.CRON_SECRET}` };
+  let busy = false;
+  const look = async () => {
+    if (busy) return;
+    busy = true;
+    // 503 says that a job is late, and the alarm has told that already.
+    await call("/api/jobs", { headers }).catch((error: unknown) => console.error(error));
+    busy = false;
+  };
+  setInterval(() => void look(), 5_000).unref();
+}
+```
+
+```ts title="src/server/jobs.ts"
+// What each kind of job does. The name of an export is the kind. Every features/<name>/jobs.server.ts has a line here.
+export * from "../features/jobs/jobs.server.ts";
+```
+
+```ts title="src/server/keep.ts"
+// What is too old goes, a day at a time: a row is deleted so many days after the time in this column. Tables without a
+// line here keep everything. Every features/<name>/keep.server.ts has a line here.
+export * from "../features/jobs/keep.server.ts";
+```
+
+```ts title="src/server/alarm.server.ts"
+import { env } from "./env.server.ts";
+
+/** Tells the people who run this, over another way than mail. It goes into the log, and to ALARM_URL when there is one.
+ * Never put in what a visitor wrote: it is read in a chat, and stays there. */
+export async function alarm(text: string) {
+  console.error(`ALARM: ${text}`);
+  const { ALARM_URL, SITE_URL } = env();
+  if (!ALARM_URL) return;
+  const answer = await fetch(ALARM_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ text: `${new URL(SITE_URL).host}: ${text}` }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!answer.ok) throw new Error(`ALARM_URL answered ${answer.status}`);
+}
+```
+
+```ts title="src/features/jobs/wake.server.ts" only="tanstack"
+import { getRequest } from "@tanstack/react-start/server";
+import { getDb } from "../../server/db.server.ts";
+import * as work from "../../server/jobs.ts";
+import { runJobs } from "./store.server.ts";
+
+const run = async () => runJobs(await getDb(), work);
+
+/** Starts what is due, and the visitor doesn't wait for it. Call it after the change is saved, never inside its
+ * transaction. What it doesn't finish, the clock does. */
+export function wake() {
+  const running = run().catch((error: unknown) => console.error(error));
+  (getRequest() as { waitUntil?: (work: Promise<unknown>) => void }).waitUntil?.(running);
+}
+```
+
+```ts title="src/features/jobs/wake.server.ts" only="nextjs"
+import "server-only";
+import { after } from "next/server";
+import { getDb } from "../../server/db.server.ts";
+import * as work from "../../server/jobs.ts";
+import { runJobs } from "./store.server.ts";
+
+/** Starts what is due, and the visitor doesn't wait for it. Call it after the change is saved, never inside its
+ * transaction. What it doesn't finish, the clock does. */
+export const wake = () => after(async () => runJobs(await getDb(), work));
+```
+
+```ts title="src/routes/api/jobs.ts"
+import { createFileRoute } from "@tanstack/react-router";
+import { answerClock } from "../../features/jobs/http.server.ts";
+import { alarm } from "../../server/alarm.server.ts";
+import { getDb } from "../../server/db.server.ts";
+import * as keep from "../../server/keep.ts";
+import * as work from "../../server/jobs.ts";
+
+/** The clock calls it, see features/jobs/clock.ts. */
+export const Route = createFileRoute("/api/jobs")({
+  server: {
+    handlers: {
+      GET: async ({ request }) =>
+        answerClock(request, { db: await getDb(), secret: process.env.CRON_SECRET, work, keep, tell: alarm }),
+    },
+  },
+});
+```
+
+```ts title="src/app/api/jobs/route.ts"
+import { answerClock } from "../../../features/jobs/http.server.ts";
+import { alarm } from "../../../server/alarm.server.ts";
+import { getDb } from "../../../server/db.server.ts";
+import * as keep from "../../../server/keep.ts";
+import * as work from "../../../server/jobs.ts";
+
+/** The clock calls it, see features/jobs/clock.ts. */
+export const GET = async (request: Request) =>
+  answerClock(request, { db: await getDb(), secret: process.env.CRON_SECRET, work, keep, tell: alarm });
+```
+
+```ts into="src/server/boot.ts" only="tanstack" before='import { env } from "./env.server.ts";'
+import { serverFetch } from "nitro/app";
+import { startClock } from "../features/jobs/clock.ts";
+```
+
+```ts into="src/server/boot.ts" only="tanstack" after="  env();"
+  startClock((path, init) => serverFetch(path, init));
+```
+
+```ts into="src/instrumentation.ts" only="nextjs" after='  const { env } = await import("./server/env.server.ts");'
+  const { startClock } = await import("./features/jobs/clock.ts");
+```
+
+```ts into="src/instrumentation.ts" only="nextjs" after="    env();"
+    // It calls the server from outside: this file is a program of its own, with a second connection to the database.
+    startClock((path, init) => fetch(`http://localhost:${process.env.PORT ?? 3000}${path}`, init));
+```
+
+```json into="vercel.json"
+{
+  "schedules": {
+    "jobs": { "schedule": "0 * * * *", "path": "/api/jobs", "requestMethod": "GET" }
+  }
+}
+```
+
+```sh into=".env.example"
+# Where the app says that work is late or was given up: an incoming webhook of Slack, Mattermost, Google Chat, or of
+# Discord with /slack at the end. It gets {"text": "…"}. Without it, that is only in the log.
+ALARM_URL=
+# For whoever wakes up the jobs at /api/jobs: Vercel, or a service that watches the site. Create one with: openssl rand -hex 32
+CRON_SECRET=
+```
+
 ```ts title="src/features/jobs/store.test.ts"
-import { afterEach, beforeAll, expect, spyOn, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, beforeEach, expect, mock, spyOn, test } from "bun:test";
 import { sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
-import { answerClock, later, MOST_TRIES, runJobs } from "./store.server.ts";
+import { lateJobs, later, runJobs, tellLate } from "./store.server.ts";
 import { jobs } from "./tables.server.ts";
 
 let db: Db;
+const quiet = spyOn(console, "error").mockImplementation(() => {});
 beforeAll(async () => {
   db = await openPglite("memory");
 });
-afterEach(() => db.delete(jobs));
+beforeEach(async () => {
+  await db.delete(jobs);
+});
+afterEach(() => quiet.mockClear());
+afterAll(() => quiet.mockRestore());
 
-const ask = (authorization: string, secret = "s3cret") =>
-  answerClock(new Request("https://site.example/api/jobs", { headers: { authorization } }), { db, secret, work: {} });
+/** As if so much time had gone by. */
+const pass = (time: string) =>
+  db.update(jobs).set({
+    due: sql`${jobs.due} - ${time}::interval`,
+    runAt: sql`${jobs.runAt} - ${time}::interval`,
+    until: sql`${jobs.until} - ${time}::interval`,
+  });
+const fail = () => Promise.reject(new Error("no"));
 
 test("a job runs once, and one for tomorrow waits", async () => {
   const sent: unknown[] = [];
-  await later(db, "mail", { to: "ada" });
-  await later(db, "mail", { to: "ben" }, new Date(Date.now() + 86_400_000));
   const mail = ({ data }: { data: unknown }) => Promise.resolve(void sent.push(data));
+  await later(db, "mail", { to: "ada" });
+  await later(db, "mail", { to: "ben" }, { at: new Date(Date.now() + 86_400_000) });
   expect(await runJobs(db, { mail })).toBe(1);
   expect(await runJobs(db, { mail })).toBe(0);
   expect(sent).toEqual([{ to: "ada" }]);
@@ -126,31 +398,126 @@ test("a change that fails takes its job back", async () => {
     throw new Error("no room");
   });
   await expect(change).rejects.toThrow("no room");
-  expect(await runJobs(db, {})).toBe(0);
+  expect(await db.$count(jobs)).toBe(0);
 });
 
-test("a job that fails comes back later, and stops after some tries", async () => {
-  const quiet = spyOn(console, "error").mockImplementation(() => {});
-  let tries = 0;
-  const mail = () => Promise.reject(new Error(`try ${++tries}`));
+test("a job that fails is tried for three days, and stays with its reason", async () => {
+  const mail = mock(fail);
   await later(db, "mail", {});
-  await runJobs(db, { mail });
-  await runJobs(db, { mail });
-  expect(tries).toBe(1);
-  for (let i = 0; i < MOST_TRIES + 3; i++) {
-    await db.update(jobs).set({ runAt: sql`now()` });
+  const pauses: number[] = [];
+  for (let minutes = 0; minutes < 4 * 24 * 60; minutes += 30) {
+    const before = mail.mock.calls.length;
     await runJobs(db, { mail });
+    if (mail.mock.calls.length > before) pauses.push(minutes);
+    await pass("30 minutes");
   }
-  expect(tries).toBe(MOST_TRIES);
-  expect(await db.select().from(jobs)).toHaveLength(1);
-  quiet.mockRestore();
+  // Often in the first hours, and still on the third day.
+  expect(pauses.filter((at) => at <= 240).length).toBeGreaterThanOrEqual(4);
+  expect(pauses.at(-1)).toBeGreaterThan(2 * 24 * 60);
+  expect(pauses.at(-1)).toBeLessThanOrEqual(3 * 24 * 60);
+  const [left] = await db.select().from(jobs);
+  expect(left).toMatchObject({ runAt: null });
+  expect(left!.error).toContain("no");
 });
 
-test("only the clock wakes it up", async () => {
-  expect((await ask("Bearer wrong")).status).toBe(401);
-  expect((await ask("Bearer ", "")).status).toBe(401);
-  expect(await (await ask("Bearer s3cret")).json()).toEqual({ done: 0 });
+test("work that hangs is let go, and a server that was too slow changes nothing", async () => {
+  await later(db, "mail", {});
+  // While the first one works, a minute goes by and a second one takes the job over.
+  const second = mock(() => Promise.resolve());
+  const slow = async () => {
+    await pass("2 minutes");
+    await runJobs(db, { mail: () => second().then(fail) });
+  };
+  expect(await runJobs(db, { mail: slow })).toBe(1);
+  expect(second).toHaveBeenCalledTimes(1);
+  expect(await db.select().from(jobs)).toMatchObject([{ tries: 2 }]);
+});
+
+test("an old version leaves the jobs of a new one alone", async () => {
+  await later(db, "mail", {});
+  expect(await runJobs(db, { other: fail })).toBe(0);
+  expect(await db.select().from(jobs)).toMatchObject([{ tries: 0 }]);
+});
+
+test("a late job is told once, and once more when it is given up", async () => {
+  const told: string[] = [];
+  const tell = (text: string) => Promise.resolve(void told.push(text));
+  await later(db, "mail", { to: "ada@example.com" });
+  await runJobs(db, { mail: fail });
+  await tellLate(db, tell);
+  expect([told.length, await lateJobs(db)]).toEqual([0, 0]);
+  await pass("16 minutes");
+  await expect(tellLate(db, fail)).rejects.toThrow("no");
+  await tellLate(db, tell);
+  await tellLate(db, tell);
+  expect(told).toEqual(["Jobs that are 15 minutes late: 1 (mail). They are still being tried."]);
+  await pass("3 days");
+  await runJobs(db, { mail: fail });
+  await tellLate(db, tell);
+  await tellLate(db, tell);
+  expect(told).toHaveLength(2);
+  expect(told[1]).toContain("nobody tries any more: 1 (mail)");
+  expect(await lateJobs(db)).toBe(1);
 });
 ```
 
-Hours of work, or steps that wait for people? Use the durable workflows of your host, or a service such as Inngest or Trigger.dev. `later` stays, its job starts the workflow.
+```ts title="src/features/jobs/http.test.ts"
+import { beforeAll, expect, test } from "bun:test";
+import { sql } from "drizzle-orm";
+import type { Db } from "../../server/db.server.ts";
+import * as everything from "../../server/keep.ts";
+import { openPglite } from "../../server/pglite.server.ts";
+import { answerClock, forget } from "./http.server.ts";
+import { later } from "./store.server.ts";
+import { jobs } from "./tables.server.ts";
+
+let db: Db;
+beforeAll(async () => {
+  db = await openPglite("memory");
+});
+
+const told: string[] = [];
+const ask = (authorization: string, secret: string | undefined = "s3cret") =>
+  answerClock(new Request("https://site.example/api/jobs", { headers: { authorization } }), {
+    db,
+    secret,
+    work: { mail: () => Promise.resolve() },
+    keep: everything,
+    tell: (text) => Promise.resolve(void told.push(text)),
+  });
+
+test("only somebody with the secret wakes it up", async () => {
+  expect((await ask("Bearer wrong")).status).toBe(401);
+  expect((await ask("Bearer ", "")).status).toBe(401);
+  expect((await ask("Bearer undefined", undefined)).status).toBe(401);
+  expect(await (await ask("Bearer s3cret")).json()).toEqual({ done: 0, late: 0 });
+});
+
+test("a job that nobody can do makes the answer a 503, for whoever watches", async () => {
+  await db.insert(jobs).values({
+    kind: "gone",
+    data: {},
+    due: sql`now() - interval '1 hour'`,
+    until: sql`now() + interval '1 day'`,
+  });
+  const answer = await ask("Bearer s3cret");
+  expect([answer.status, await answer.json()]).toEqual([503, { done: 0, late: 1 }]);
+  expect(told).toHaveLength(1);
+  expect(told[0]).toContain("1 (gone)");
+});
+
+test("what is too old is deleted, and nothing else", async () => {
+  await db.delete(jobs);
+  await later(db, "mail", {});
+  await later(db, "mail", {}, { at: new Date(Date.now() - 40 * 86_400_000) });
+  await forget(db, { old: { column: jobs.until, days: 30 } });
+  expect(await db.$count(jobs)).toBe(1);
+  // Every entry of the list is a real column of a table in this project.
+  await forget(db, everything);
+});
+```
+
+Something else is better when:
+
+- jobs need an order, a limit for each customer, a priority or a page that shows them: [pg-boss](https://github.com/timgit/pg-boss) does that in the same database and can join your transaction. Keep `later` and change what is inside.
+- one job has several steps that must not repeat, waits for a person, or takes hours: durable workflows, for example the Workflow SDK, DBOS or Inngest. `later` stays, its job starts the workflow.

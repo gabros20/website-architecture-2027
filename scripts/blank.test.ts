@@ -82,6 +82,8 @@ for (const { id } of finished)
     const traces: string[] = [];
     for (const file of files(to)) {
       if (/^(\.git|\.agents|deploy)\/|\.(webp|png|lock|docx)$|^(DESIGN|README|template)\./.test(file)) continue;
+      // This one has to know the other language, to leave its parts of a recipe out.
+      if (file === 'scripts/add.ts') continue;
       if (/(^|\/)hu(\/|\.)|\.hu\./.test(file)) traces.push(file);
       const text = await Bun.file(join(to, file)).text();
       for (const [i, line] of text.split('\n').entries()) if ((hungarian.test(line) && !SEARCH.test(line)) || wordsOf(id).test(line)) traces.push(`${file}:${i + 1} ${line.trim().slice(0, 90)}`);

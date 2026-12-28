@@ -43,7 +43,8 @@ import type { Db } from "../../server/db.server.ts";
 import { session, user } from "../account/tables.server.ts";
 import { acts, staff, suspensions } from "./tables.server.ts";
 
-const asStaff = (db: Db, id: string) => exists(db.select().from(staff).where(eq(staff.id, id)));
+/** For the `where` of every query that only staff may ask. */
+export const asStaff = (db: Db, id: string) => exists(db.select().from(staff).where(eq(staff.id, id)));
 
 /** For the menu and the guard of the pages. The queries below ask again. */
 export const isStaff = async (db: Db, id: string) => (await db.$count(staff, eq(staff.id, id))) > 0;
@@ -187,9 +188,46 @@ test("what staff did stays when the account is deleted, and two clicks are one a
 });
 ```
 
-Two steps are yours, because they are in files you already have:
+Without its line in the plugins, a suspended person signs in again:
 
-1. `noSuspended()` in `plugins` in `src/server/auth.server.ts`, in front of the plugin that has to stay last. Without that line a suspended person signs in again.
-2. A sentence for `suspended` in `problems`, in every language. Say where they can write to you.
+```ts into="src/server/auth.server.ts" before="import { authOptions"
+import { noSuspended } from "../features/staff/no-suspended.server.ts";
+```
+
+```ts into="src/server/auth.server.ts" after="plugins: ["
+noSuspended(), 
+```
+
+```ts into="src/words/en.ts" after="  problems: {"
+    suspended: "This account is closed. Write to us if you think that's a mistake.",
+```
+
+```ts into="src/words/hu.ts" after="  problems: {"
+    suspended: "Ezt a fiókot lezártuk. Írj nekünk, ha szerinted tévedés.",
+```
+
+The browser tests need somebody from the staff, and no page can make one. `bun run preview` runs this file before the server starts:
+
+```ts title="tests/e2e/seed.ts"
+// What the browser tests find in the database when they begin. Only `bun run preview` calls it: bun tests/e2e/seed.ts <folder>
+import { betterAuth } from "better-auth";
+import { staff } from "../../src/features/staff/tables.server.ts";
+import { authOptions } from "../../src/server/auth-options.server.ts";
+import { openPglite } from "../../src/server/pglite.server.ts";
+import { boss } from "./staff.ts";
+
+const db = await openPglite(process.argv[2]!);
+const { user } = await betterAuth(authOptions(db)).api.signUpEmail({ body: boss });
+await db.insert(staff).values({ id: user.id });
+await db.execute(`update "user" set email_verified = true`);
+process.exit();
+```
+
+```ts title="tests/e2e/staff.ts"
+import type { Person } from "./person.ts";
+
+/** Somebody who runs the product. seed.ts puts them into the database. */
+export const boss: Person = { name: "Grace Boss", email: "boss@example.com", password: "correct horse battery" };
+```
 
 Guard the pages with `isStaff()` and answer 404. Signing in as somebody else to see their screen is a big right: if support needs it, use the `admin` plugin of Better Auth, which ends such a session by itself, and write it into `acts`.

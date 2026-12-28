@@ -186,3 +186,14 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 - **A process of its own would have worked too,** but not in the same way on Vercel and on your own server, and it needs a time limit that ordinary long pages would run into.
 
 **Changes if** agents often read pages where menus and adverts aren't marked as such. Then a service that reads pages is the next step, not a heavier library here.
+
+## D28. Blocks are copied by the project's own command, and jobs stay a table
+
+2026-12-28. Built and tried in four templates: [Building blocks](../docs/building-blocks.md).
+
+- **`bun run add` instead of a registry.** It works out from the imports what a block needs, plans first, and writes nothing when a file is in the way. The shadcn command stopped in the middle there and reported success, and it knows neither migrations nor container settings.
+- **Jobs stay a table in the database of the app.** Only that can save a message and plan its mail in one step, and it is the same on Vercel and on your own server.
+- **The clock comes from outside where the host has none.** Each host gets its own, and all of them call the same address.
+- **Freedom comes from protocols:** Postgres, SMTP, S3, an incoming webhook. No layer of ours in between.
+
+**Changes if** a product needs an order, limits for each customer or a page for its jobs. Then pg-boss takes over behind `later`.

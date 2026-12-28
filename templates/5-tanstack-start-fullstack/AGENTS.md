@@ -30,7 +30,7 @@ The print studio is the example. Its files are `features/catalogue`, `features/r
 4. A route. Private pages go into `routes/_signed-in/`. A public one goes into `sitemap[.]xml.ts` and `config.pages`, where every check finds it.
 5. Its words in every language, and a browser test for the one path that must never break.
 
-Teams, a staff area, a new email address for an account, notices, payments and other webhooks, background jobs, long lists, credits, an API with keys, uploads or AI answers? The `recipes` skill has tested code for each. Read it before you write your own.
+**Look here before you write your own.** `bun run add` lists what is tested and ready: a contact form, jobs that are tried for days, limits, mail over SMTP, teams, a staff area, a new email address for an account, notices, payments and other webhooks, long lists, credits, an API with keys, uploads, AI answers. `bun run add <name>` puts one in with everything it needs, and `--dry-run` shows it first. The `recipes` skill has the reasons.
 
 ## Rules
 
@@ -65,6 +65,7 @@ English has no prefix, every other language is under its code, such as `/de/abou
 | `bun run check` | After every edit: types, lint, format, unit and database tests, generated files |
 | `bun run ci` | Check, build, weight limits, browser tests. Runs by itself when you push `main` (`.githooks/pre-push`), and nowhere else: GitHub tests nothing |
 | `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
+| `bun run add <recipe>` | A tested feature with its tables, settings, pages and tests |
 | `bun run db:generate` | After changing a table. Read the SQL it writes |
 | `bun run db:migrate` | Updates the database in `DATABASE_URL`. Every deployment runs it |
 | `bun run db:seed` | Puts the sample machines into it. Once, by hand, if you want them | <!-- example -->
@@ -92,7 +93,7 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 | Loader → TanStack Query | Only for data that refreshes by itself. One client per router, never one per server | Loaders of the other pages |
 | Logging → Sentry, Axiom | `quiet` in `start.ts` (server, send `forLog(error)`), `lib/pages.tsx` (browser), `connect-src` in the policy | |
 | Mail service (Resend → Postmark, SES, SMTP) | `sendMail` in `server/mail.server.ts` | What is sent (`words/mails.ts`) and when (`server/auth-options.server.ts`) |
-| Slow or repeated work (mail after a booking, imports) | The job table of `recipes/references/jobs.md`, written in the same transaction as the change, or the queue of your host. Never only after the answer: that work is lost when the server stops | The change itself |
+| Slow or repeated work (mail after a booking, imports) | `bun run add jobs`: a table, written in the same transaction as the change, and an alarm when something is late. Never only after the answer: that work is lost when the server stops | The change itself |
 | Files | `recipes/references/uploads.md`: a store outside (S3, R2), the browser uploads with a signed address, the database keeps the key | |
 | Roles | In a customer's team: `recipes/references/teams.md`. Your own staff: `recipes/references/staff.md`. A table that names the account, asked in the query itself. Never a field a form could send | |
 

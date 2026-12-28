@@ -73,7 +73,7 @@ import type { Db } from "../../server/db.server.ts";
 import { z } from "../../lib/zod.ts";
 import { ListSearch, projectsOf } from "../teams/list.server.ts";
 import { createProject } from "../teams/store.server.ts";
-import { allow } from "../usage/store.server.ts";
+import { allow } from "../limits/store.server.ts";
 import { personOf } from "./store.server.ts";
 
 const Team = z.uuid();

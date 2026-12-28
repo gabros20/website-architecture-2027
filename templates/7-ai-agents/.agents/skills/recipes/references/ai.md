@@ -14,7 +14,8 @@ Needs [limits.md](limits.md). The model is one function that gives text in piece
 import type { Db } from "../../server/db.server.ts";
 import { streamed } from "../../lib/streamed.ts";
 import { z } from "../../lib/zod.ts";
-import { allow, give, spend } from "../usage/store.server.ts";
+import { allow } from "../limits/store.server.ts";
+import { give, spend } from "../usage/store.server.ts";
 
 export const Question = z.object({ question: z.string().check(z.trim(), z.minLength(1), z.maxLength(4000)) });
 

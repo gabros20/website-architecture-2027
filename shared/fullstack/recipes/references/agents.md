@@ -4,10 +4,15 @@ Needs a running [agent service](https://github.com/gabros20/website-architecture
 
 - **When:** people ask in their own words, or something has to go on after they closed the page. One text from one model call is [ai.md](ai.md).
 - A key for this app, made in the service: `bun run key add shop --may read,work,for --dollars 10`. The dollars are for everybody together, in a day. Leave `answer` out as long as the agent has no tool that asks first. With it, set `answers: true` below.
-- `AGENT_URL` and `AGENT_KEY` go into `src/server/env.server.ts` and `.env.example`.
 - **The agent only knows what its tools give it.** For the data of this app, write it a tool that calls your API ([public-api.md](public-api.md)) with the person from `asker.userId`. It then gets what that person may see, and nothing else.
 - Every person reads only their own tasks. The service checks that, by the id that your app sends.
 - `chat.js` is the window of the service, 5 KB, loaded with the first click. For a window of your own, copy `src/client.ts` of the service and start with `connect("/api/ai", "")`.
+
+```sh into=".env.example"
+# The agent service behind /api/ai, and the key that it made for this app.
+AGENT_URL=
+AGENT_KEY=
+```
 
 The door is the same file as in the service. Don't change it here, change its settings.
 
