@@ -25,7 +25,7 @@ updated: 2026-12-28
 
 **Also:** a mail can say where the answer goes (`replyTo`), and a `tests/e2e/seed.ts` fills the database before the browser tests.
 
-**Tried:** all 15 recipes together in a new project of each framework, 112 and 108 browser tests. Both servers got 71 messages at once while the mail service failed: the visitor waited 20 ms, exactly 60 mails went out, each once, and one alarm came. **Not tried:** a schedule on Vercel itself, and a real SMTP provider.
+**Tried:** all 15 recipes together in a new project of each framework, 112 and 108 browser tests. Both servers got 71 messages at once while the mail service failed: the visitor waited 20 ms, exactly 60 mails went out, each once, and one alarm came. The form also ran as a container with a read-only disk, and SMTP from both built servers. **Not tried:** a schedule on Vercel itself, and a real SMTP provider.
 
 **What you have to do:** nothing for the templates. A project that already has the old `jobs` recipe keeps it: `bun run add` sees that its files are different and stops. The new table has other columns, so moving over is a change by hand.
 
