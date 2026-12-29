@@ -189,8 +189,8 @@ The path of a purchase:
 
 | Attack | What happens | Our answer |
 | --- | --- | --- |
-| Two events at the same moment, each asks Stripe and saves the answer. It is the way of the [best known guide](https://github.com/t3dotgg/how-i-stripe) | **The older answer can be saved last.** In 29 of 2,000 simulated customers with four changes in a few milliseconds each (tried) | Every question gets a number from the database before it is asked. An answer to an older question is not saved. 0 of 2,000 (tried) |
-| 30 clicks at once on credits from several purchases | 57 credits, 3 for each click: 19 went through for each of 60 people, no sum was wrong (tried) | Rows are locked, the credits that end first go first |
+| Two events at the same moment, each asks Stripe and saves the answer. It is the way of the [best known guide](https://github.com/t3dotgg/how-i-stripe) | **The older answer can be saved last.** In 23 to 30 of 2,000 simulated customers with four changes in a few milliseconds each (tried) | Every question gets a number from the database before it is asked. An answer to an older question is not saved. 0 of 2,000 (tried) |
+| 30 clicks at once on credits from several purchases | 57 credits, 3 for each click: 19 went through for each of 60 people, no sum was wrong (tried, [script](research/selling/race.ts)) | Rows are locked, the credits that end first go first |
 | The card fails, the person buys again | Two subscriptions, both are charged. [Better Auth's plugin has this open](https://github.com/better-auth/better-auth/issues/13666) (read) | `past_due` is not "none". Step 1 |
 | Our database is down when the event comes | Saying "received" anyway loses the purchase. [Also open there](https://github.com/better-auth/better-auth/issues/10534) (read) | An error is an error. Stripe tries again for three days, step 7 finds the rest |
 | Payment by bank debit | The checkout is "completed" days before the money is there (read) | Access only when Stripe says paid |
@@ -282,5 +282,7 @@ Also left out: selling for others (Stripe Connect), several currencies chosen by
 **What would prove this wrong:** a format that needs a new column in `access`, when `selling` has to change `access`, or when a page has to know whether something was paid by Stripe.
 
 ## Sources
+
+All notes, with what we did not find out: [research](research/selling/README.md).
 
 [Stripe: fulfilment](https://docs.stripe.com/checkout/fulfillment), [subscriptions and events](https://docs.stripe.com/billing/subscriptions/webhooks), [order of events](https://docs.stripe.com/webhooks), [Entitlements](https://docs.stripe.com/billing/entitlements), [Managed Payments](https://docs.stripe.com/payments/managed-payments), [who and what it is for](https://docs.stripe.com/payments/managed-payments/eligibility), [its price](https://support.stripe.com/questions/managed-payments-pricing), [Better Auth and Stripe](https://github.com/better-auth/better-auth/blob/main/docs/content/docs/plugins/stripe.mdx), [Autumn](https://docs.useautumn.com/), [Lago](https://github.com/getlago/lago), [OpenMeter](https://github.com/openmeterio/openmeter), [withdrawal button in the EU](https://www.hoganlovells.com/en/publications/eu-consumer-protection-law-update-new-mandatory-withdrawal-button-what-online-traders-need-to-know), [streaming and withdrawal](https://www.insideprivacy.com/consumer-protection/cjeu-decides-when-streaming-subscriptions-are-subject-to-the-right-of-withdrawal/), [Számlázz.hu and NAV](https://szamlazz.hu/nav-online-invoicing).

@@ -221,3 +221,16 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 - **Four kinds of message:** what happens if nobody reads it? A guest stands before a closed door (message), nothing (notice), the answer becomes no (question), a promise breaks (alarm).
 
 **Changes if** nights or several units need other tables or another `hold`. Then meetings and rentals are two things.
+
+## D31. Whatever is sold, the buyer gets one of five things, and payment is only one way to get them
+
+2026-12-29. Forty formats, the code of three platforms and a model with 28 tests: [Selling](../docs/selling.md), [the notes](../docs/research/selling/README.md).
+
+- **`access` for a time, `credits` to count, `hold` for what only one can have,** work by a person, or nothing. None of them knows Stripe.
+- **Every right has a source.** When it ends, only what it gave ends.
+- **The owner is a name.** A code is an owner whose name is a secret, so gifts, guests, vouchers and places for a company need no piece of their own.
+- **Ask for the state, don't trust the event,** and give each question a number. Without the number an older answer was saved last.
+- **Errors, things that must not be, and what happened are three pieces.** The worst mistakes with money throw no error.
+- **No webshop.** With a cart, stock or shipping take Shopify or Medusa.
+
+**Changes if** a format needs a column in `access` that the others don't, or a page has to know who took the money.
