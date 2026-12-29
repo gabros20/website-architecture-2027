@@ -23,7 +23,7 @@ A visitor picks a free time at `/book/call`, without an account. Both sides get 
 
 Send yourself one booking with your real mail provider before you go live, and look at it in the mail programs that your guests use. Apple Mail shows the file below the text. Gmail shows a card with the time and the buttons Yes, Maybe and No, and two things about it matter:
 
-- **The first mail of a sender puts nothing into the calendar.** Gmail asks first. Press "Add to calendar" once in your own mail. A guest may never do it, so the reminder stays important.
+- **The first mail of a sender puts nothing into the calendar.** Gmail asks first, and "Yes" alone adds nothing either. Press "Add to calendar" once in your own mail. A guest may never do it, so the reminder stays important.
 - **"No" on that card cancels nothing.** Gmail answers to `BOOKING_TO` by mail, and the app doesn't read mails. The mail to the guest says so. When you get such an answer, cancel it in `/bookings`.
 
 ```ts title="src/features/booking/offers.ts"

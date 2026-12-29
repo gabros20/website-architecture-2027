@@ -14,9 +14,9 @@ updated: 2026-12-29
 The first bookings through a real mail service, Resend, into a real Gmail. Gmail shows them as a card with Yes, Maybe and No, and a cancelled one as cancelled. Two things came out:
 
 - **"No" on that card never reaches the app** (`booking`). The guest believes to have cancelled, and the time stays taken. The mail to the guest now says so, above the link that does cancel.
-- **Gmail puts nothing into the calendar for a sender it doesn't know.** The recipe says what that means for you and for your guests.
+- **Gmail puts nothing into the calendar for a sender it doesn't know,** also not after "Yes", only after "Add to calendar". The recipe says what that means for you and for your guests.
 
-**Tried:** booked, moved and cancelled with the code of the template over HTTP, and booked in Hungarian over SMTP. Gmail showed the card each time. **Not tried:** whether an accepted entry moves by itself in Google Calendar, a sender with a domain of its own, and Outlook.
+**Tried:** booked, moved and cancelled with the code of the template over HTTP, and booked in Hungarian over SMTP. Gmail showed the card each time. **Not tried:** whether an added entry moves by itself in Google Calendar, a sender with a domain of its own, and Outlook.
 
 **What you have to do:** in a project with `booking`, take over the sentence in `guest.booked` of `src/words/booking-mails.ts`.
 

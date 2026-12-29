@@ -162,7 +162,7 @@ Without a calendar everything works. Each step only comes with a need. **Built: 
 | One file, as Resend sends it and our `smtp` too | One entry, right time, right zone | One file |
 | Nodemailer's own way, `icalEvent` | The same file twice | The same file twice |
 | Card, sent by Resend (HTTP and SMTP) | | Booked and moved: time and Yes, Maybe, No. Cancelled: "This event has been cancelled" |
-| Entry by itself | | **No, not from a sender that is new to you.** Gmail asks first |
+| Entry by itself | | **No, not from a sender that is new to you.** Gmail asks first, and "Yes" turned green without adding anything. Only "Add to calendar" is left |
 
 So we send one ordinary file with its method. A cancelled entry that is only opened looked exactly like a booked one, so its title now begins with "Cancelled".
 
@@ -173,7 +173,9 @@ The card brought two things that we hadn't thought of:
 - **The calendar is a help and no proof.** Gmail holds back the entry of a sender that the guest never dealt with, and for a guest that is every one of us. So the mail says everything that the entry says, and the reminder comes by mail.
 - **Gmail shows "No", although our entry asks for no answer** (`RSVP=FALSE`). Whoever presses it believes to have cancelled. The answer goes by mail to the owner, and the time stays taken. The mail to the guest now says that "No" doesn't cancel, right above the link that does. Reading such answers would need an address that receives mail for the app. That is a step for later, when a real site loses times this way.
 
-**Not tried:** whether an entry that a guest has accepted moves and disappears by itself in Google Calendar, a sender with a domain of its own, and Outlook. **Send yourself one booking with your real mail service before you go live.**
+An entry that asks for an answer (`NEEDS-ACTION`, `RSVP=TRUE`) behaved the same, so ours stays as it is.
+
+**Not tried:** whether an entry that a guest has added moves and disappears by itself in Google Calendar, a sender with a domain of its own, and Outlook. **Send yourself one booking with your real mail service before you go live.**
 
 **Step 3, Google.** For one business that runs its own app, the shortest way is a service account to which the owner shares the calendar. No consent page, no review by Google, no token that expires. For many people with accounts of their own it is a login with Google. Then Google wants to review the app above 100 users, and an app in test mode loses its access after seven days (read). `emulate`, which we use already, has a Google Calendar for tests.
 
