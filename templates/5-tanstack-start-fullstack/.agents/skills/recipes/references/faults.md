@@ -45,10 +45,10 @@ const THEIRS = /node_modules|_libs|\bnode:|\bbun:|\bnative\b|<anonymous>/;
 
 /** What comes after these words in quotes is a name of the code, such as `column "paid_at"`. */
 const NAMED = "column|constraint|evaluating|function|index|module|named|package|reading|relation|table";
-const QUOTED = new RegExp(`(?<!\\w|\\b(?:${NAMED}) )(["'\`])(?:(?!\\1).)+\\1(?!\\w)`, "g");
+const QUOTED = new RegExp(`(?<!\\w|\\b(?:${NAMED}) )(["'\`])(?:(?!\\1).)+(?:\\1(?!\\w)|$)`, "g");
 
 /** Takes out what could be about a person: addresses, links, ids and whatever else stands in quotes. The answers 401 or
- * 503 of a service stay. */
+ * 503 of a service stay. A quote that nobody closes goes on to the end. */
 const clean = (text: string) =>
   text
     .replace(/\w+:\/\/\S+/g, "(link)")
@@ -60,8 +60,13 @@ const clean = (text: string) =>
 /** Reads an error out of what goes to the log. Null when it is only a line, when somebody left before the answer, and
  * for "JOB mail: …", which has an alarm of its own. */
 export function readFault(logged: unknown[]): Fault | null {
-  const text = logged.map((one) => String(forLog(one))).join(" ");
-  if (!/\n\s+at /.test(text) || /^[A-Z]+ [\w-]+: /.test(text)) return null;
+  // Somebody can have typed 200 KB of it, and what follows is slow with long lines.
+  const lines = logged
+    .map((one) => String(forLog(one)))
+    .join(" ")
+    .split("\n");
+  const text = lines.map((line) => line.slice(0, 500)).join("\n");
+  if (!/\n[ \t]+at /.test(text) || /^[A-Z]+ [\w-]+: /.test(text)) return null;
   // The last reason says most: "Failed query" is always caused by something.
   const reasons = text.split("\ncaused by ").toReversed();
   const what = clean(reasons[0]!.split("\n")[0]!.replace(/^\W+/, ""));
@@ -88,17 +93,24 @@ const MANY: Fault = { key: "many", what: "Many more kinds of errors", place: "" 
 
 export async function saveFault(db: Db, fault: Fault, times: number) {
   const more = { count: sql`${faults.count} + ${times}`, lastAt: sql`now()` };
-  const known = await db.update(faults).set({ ...more, place: fault.place }).where(eq(faults.key, fault.key)).returning();
+  const known = await db
+    .update(faults)
+    .set({ ...more, place: fault.place })
+    .where(eq(faults.key, fault.key))
+    .returning();
   if (known.length) return;
   const one = (await db.$count(faults)) < MOST ? fault : MANY;
-  await db.insert(faults).values({ ...one, count: times }).onConflictDoUpdate({ target: faults.key, set: more });
+  await db
+    .insert(faults)
+    .values({ ...one, count: times })
+    .onConflictDoUpdate({ target: faults.key, set: more });
 }
 
 /** On Vercel a function sleeps after its answer. This keeps it awake until the error is saved. */
 const stayAwake = (work: Promise<unknown>) =>
-  (
-    globalThis as { [vercel: symbol]: { get?: () => { waitUntil?: (work: Promise<unknown>) => void } } | undefined }
-  )[Symbol.for("@vercel/request-context")]
+  (globalThis as { [vercel: symbol]: { get?: () => { waitUntil?: (work: Promise<unknown>) => void } } | undefined })[
+    Symbol.for("@vercel/request-context")
+  ]
     ?.get?.()
     ?.waitUntil?.(work);
 
@@ -163,15 +175,14 @@ const NEW = or(eq(faults.told, 0), sql`${faults.count} >= ${faults.told}::bigint
 /** Says what is new, or has become 100 times as much. When this can't be said, the next call says it. */
 export const tellFaults = (db: Db, tell: Tell) =>
   db.transaction(async (tx) => {
-    const some = await tx
-      .update(faults)
-      .set({ told: faults.count })
-      .where(NEW)
-      .returning();
+    const some = await tx.update(faults).set({ told: faults.count }).where(NEW).returning();
     if (!some.length) return;
     const lines = some
       .slice(0, 5)
-      .map(({ what, place, count, firstAt }) => `${what}${place && `, at ${place}`}. ${count} × since ${firstAt.toISOString()}`);
+      .map(
+        ({ what, place, count, firstAt }) =>
+          `${what}${place && `, at ${place}`}. ${count} × since ${firstAt.toISOString()}`,
+      );
     if (some.length > 5) lines.push(`And ${some.length - 5} more, see the table "faults".`);
     // Straight to a person: nobody can mend code from outside.
     await tell(`Errors in the app:\n${lines.join("\n")}`);
@@ -180,7 +191,13 @@ export const tellFaults = (db: Db, tell: Tell) =>
 /** The newest errors, for whoever looks into it. */
 export const openFaults = (db: Db) =>
   db
-    .select({ what: faults.what, place: faults.place, count: faults.count, firstAt: faults.firstAt, lastAt: faults.lastAt })
+    .select({
+      what: faults.what,
+      place: faults.place,
+      count: faults.count,
+      firstAt: faults.firstAt,
+      lastAt: faults.lastAt,
+    })
     .from(faults)
     .orderBy(sql`${faults.lastAt} desc`)
     .limit(20);
@@ -257,7 +274,21 @@ afterAll(() => {
   log.mockRestore();
 });
 const failure = (message: string, place = "    at pay (/app/.output/server/checkout.mjs:12:3)") =>
-  Object.assign(new Error(message), { stack: `Error: ${message}\n    at get (/app/node_modules/x/y.js:1:1)\n${place}` });
+  Object.assign(new Error(message), {
+    stack: `Error: ${message}\n    at get (/app/node_modules/x/y.js:1:1)\n${place}`,
+  });
+
+test("a long text that somebody typed stops nobody, and nothing of it stays", () => {
+  const start = performance.now();
+  for (const part of ["'a", `"'\``, "a-", "\n", "\n at ", "at a ", "a:/"]) {
+    const found = readFault([failure(part.repeat(60_000))]);
+    expect((found?.what.length ?? 0) <= 200).toBe(true);
+  }
+  expect(performance.now() - start).toBeLessThan(1000);
+  // The quote that closes it is so far away that it's cut off.
+  const { what } = readFault([failure(`No room for 'Ada ${"lives here ".repeat(200)}' today`)])!;
+  expect(what).toBe("Error: No room for (…)");
+});
 
 test("an error in the log is counted by its kind, and a line isn't one", async () => {
   console.error("GET /book failed (render, 12)");

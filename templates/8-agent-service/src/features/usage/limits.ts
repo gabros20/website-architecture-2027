@@ -1,16 +1,22 @@
+import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { DOLLAR } from "./cost.ts";
 import type { Limit } from "./store.server.ts";
 
 /** Everybody together. This one always holds, whatever a task or a caller may spend. */
-export const limitsOf = (_owner?: string): Limit[] => [
-  { key: "day:everybody", most: env().DOLLARS_A_DAY * DOLLAR, hours: 24, shared: true },
-];
+const everybody = (): Limit => ({
+  key: "day:everybody",
+  most: env().DOLLARS_A_DAY * DOLLAR,
+  hours: 24,
+  shared: true,
+});
+/** For a call without limits of its own. */
+export const limitsOf = (_db: Db, _owner: string): Promise<Limit[]> => Promise.resolve([everybody()]);
 
 /** The day of one caller, and of everybody. */
 export const limitsOfCaller = ({ name, dollars }: { name: string; dollars: number }): Limit[] => [
   { key: `day:${name}`, most: dollars * DOLLAR, hours: 24, shared: true },
-  ...limitsOf(),
+  everybody(),
 ];
 
 interface Money {

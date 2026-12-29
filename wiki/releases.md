@@ -1,11 +1,43 @@
 ---
 title: Releases
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Releases
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
+
+## 2026-12-30, selling with Stripe, and knowing when something breaks
+
+`5-tanstack-start-fullstack` **1.13.0**, `5-nextjs-fullstack` **1.8.0**, `6-ai-chat` **1.8.0**, `7-ai-agents` **1.10.0** and `8-agent-service` **1.10.0**
+
+**New: `bun run add selling`** (5, 6, 7). A course, a plan or credits, paid once, monthly or yearly, as a gift, and without an account. Stripe takes the money on its own page. What is for sale is one entry in `products.ts`.
+
+**New: `bun run add access`,** the piece under it: who may use what, until when, and how much of it. It knows nothing of payments. A gift, a trial or somebody from the staff gives the same rights. It takes the place of `credits`.
+
+**New: `faults`, `watch`, `history` and `agreed`.** A new kind of error is told once. A question that must have no answer, such as "paid and no access", is asked by the clock. Who did what to whom stands in one place, and so does who agreed to which words.
+
+- **In the chat and the agents a plan raises the limits** (6, 7). `limitsOf` gets the database for that, and `access` puts the plan in.
+- **An event of Stripe only says where to look.** The app asks how things are, and also when no event ever comes.
+- **The button to withdraw** that the EU wants since June 2026 is there, without an account. Unused and within 14 days, the money goes back by itself.
+- **The detective of the agent service** reads errors and wrong answers of an app too, not only late jobs (8).
+- `ai` counts with `access` now, `webhooks` lends its "only once" to others, and `staff` writes into `history`.
+
+**Two mistakes in the log, mended in all five** (`src/lib/log.server.ts`). It leaves out what a visitor typed when a query fails. With 40,000 empty lines in that text the server stood still for 0.3 seconds, and twice as many take four times as long. After a line like `   at …` it also wrote down the rest. **Take over this file in projects you have.**
+
+**Tried:** all 23 recipes together in a new project of each framework, 446 tests of functions and 304 in a real browser. Buying, a gift, withdrawing and a failed card in all four templates, with a stand-in for Stripe. 40 buyers at once on Postgres 17, while their cards fail and work again: everybody ends with what Stripe says. That test found two checkouts open for one person, in 5 of 15 runs, now in none. More than 40 rules taken out one by one, and a test noticed each. **Not tried: the real Stripe.** Sell nothing before you have bought something in a test account.
+
+**What you have to do:** copy `log.server.ts`. In 6 and 7, code of yours that calls `limitsOf(userId)` now says `await limitsOf(db, userId)`. A project that has `credits` keeps it. `access` has other tables, so moving over is a change of yours.
+
+Why it is built this way: [Selling](../docs/selling.md), [D31](decisions.md).
+
+| Template | Lines you own | Words for agents | Packages | Heaviest page, compressed |
+| --- | --- | --- | --- | --- |
+| `5-tanstack-start-fullstack` | 3,666 | 2,337 | 277 | the same as below |
+| `5-nextjs-fullstack` | 3,699 | 2,729 | 226 | the same as below |
+| `6-ai-chat` | 9,319 | 3,733 | 353 | the same as below |
+| `7-ai-agents` | 19,616 | 6,909 | 416 | the same as below |
+| `8-agent-service` | 13,692 | 2,511 | 311 | the same as below |
 
 ## 2026-12-29, "No" in the calendar doesn't cancel a booking
 
