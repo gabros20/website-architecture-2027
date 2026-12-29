@@ -1,6 +1,6 @@
 ---
 title: Decisions
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Decisions
@@ -209,3 +209,15 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 - **Measured, not assumed:** `bun run faults` asks the real model about eleven made-up faults. Run it after each change of its instructions or of the model.
 
 **Changes if** a real model finds the wrong cause so often that people stop reading the reports. Then the alarm goes straight to them again: it is one setting.
+
+## D30. What only one can have is an atom of its own, and booking is built on it
+
+2026-12-29. Fourteen booking engines read, a prototype, then two recipes: [Booking](../docs/booking.md).
+
+- **`holds` promises that nobody else gets it while it is yours,** and knows nothing of bookings. A loan or an order can use it as it is.
+- **The promise is a rule in the database.** Checking first and saving then booked twice in 25 of 25 rounds. Drizzle can't describe the rule, so `bun run add` brings SQL of its own.
+- **A thing is a name, an offer is a line in a file.** No tables for opening hours until somebody wants to change them without a developer.
+- **The app decides, a calendar shows.** The mail carries the entry. No account at Google or Apple, and so no token that runs out.
+- **Four kinds of message:** what happens if nobody reads it? A guest stands before a closed door (message), nothing (notice), the answer becomes no (question), a promise breaks (alarm).
+
+**Changes if** nights or several units need other tables or another `hold`. Then meetings and rentals are two things.

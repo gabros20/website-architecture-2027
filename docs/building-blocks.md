@@ -42,7 +42,7 @@ Nobody but the recipe uses a file store, and no template needs video streaming.
 | `send` | One message goes to one address | `sendMail` in 5 to 7, chats in 8 | Mail over HTTP or SMTP, and an alarm for a chat. Telegram and Slack when an app needs them |
 | `file` | A file is what it says, has an owner, and goes when its owner goes | Recipe `uploads`, half of it | Look at it, make sizes, clean up |
 | `forget` | What is too old is deleted | Recipe `jobs`: a number of days for each table in `keep.ts` | |
-| `hold` | While it is yours, nobody else gets it | The demo has it for whole days | Hours, several of a kind, things together: tried, not built. See [booking](booking.md) |
+| `hold` | While it is yours, nobody else gets it | Recipe `holds`: hours or nights, several of a kind, things together. The demo has its own for whole days | A page for nights. See [booking](booking.md) |
 | `live` | A page shows what is new | Recipe `notices` asks every 20 seconds, answers of agents stream | Enough |
 
 **Blocks made of them:**
@@ -53,7 +53,7 @@ Nobody but the recipe uses a file store, and no template needs video streaming.
 | Profile picture, gallery | `who` + `limit` + `file` + `later` |
 | Reminder, newsletter | `who` + `later` + `send` |
 | Payment | `once` + `later` |
-| Booking a person, a tool, a room or a home ([proposed](booking.md)) | `hold` + `limit` + `later` + `send` + `forget` |
+| Booking a call, a visit, a room or a tool by the hour (built: `bun run add booking`, [why](booking.md)) | `hold` + `limit` + `later` + `send` + `forget` |
 | Chat channel for an agent | `who` + `once` + `later` + `send` |
 | One app for the forms of many websites (built: a line in `sites.ts`) | The contact form, and nothing more |
 | An alarm that an agent looks into (built: `bun run add ops`) | `later` + `send` + `limit` + a door with a list of repairs |
@@ -91,11 +91,11 @@ This is the useful half of "one app that does it all": one server to update, one
 
 1. **What a block needs is what its code imports.** From the contact form it finds jobs, limits and staff by itself. There is no list that could be wrong.
 2. **It plans first.** When a file is in the way that says something else, nothing is written at all. A second run changes nothing.
-3. **It reaches the places that people forget:** the setting in `env.server.ts`, `.env.example` and `compose.yml`, the schedule for Vercel, the words of both languages, the page in the sitemap and in the tests, the migration.
+3. **It reaches the places that people forget:** the setting in `env.server.ts`, `.env.example` and `compose.yml`, the schedule for Vercel, the words of both languages, the page in the sitemap and in the tests, the migration, also with SQL that Drizzle has no word for.
 4. **One recipe serves both frameworks.** Server part, screens and tests are the same. Only what the frameworks do differently is there twice.
 5. `template.json` remembers which version a block came from.
 
-The gate puts all 16 recipes into a new project of each kind and runs everything, in a real browser too (tried).
+The gate puts all 18 recipes into a new project of each kind and runs everything, in a real browser too (tried).
 
 **Still missing:** a way to bring a block up to date when we improve it (the version is written down, the comparing is not built), and one front for one server, so that several projects share a Caddy and a Postgres.
 

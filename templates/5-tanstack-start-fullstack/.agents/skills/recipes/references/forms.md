@@ -306,24 +306,14 @@ export async function shelfMail({ id: key, data }: Job, db: Db) {
 }
 ```
 
-```ts title="src/features/forms/answer.server.ts"
-import type { Db } from "../../server/db.server.ts";
-import { localeOf } from "../../words/locales.ts";
-import { z } from "../../lib/zod.ts";
-import { allow, visitorOf } from "../limits/store.server.ts";
-import { anyForm, BACK, forms, isForm, TRAP } from "./form.ts";
-import { type Site, siteOf, sourceOf } from "./sites.ts";
-import { receive } from "./store.server.ts";
-
-const MOST_BYTES = 64 * 1024;
-
-/** What was sent, or null when it is too big or not a form. A sender can lie about the length, so this counts. */
-async function read(request: Request) {
+```ts title="src/lib/read-form.server.ts"
+/** What a form has sent, or null when it is too big or not a form. A sender can lie about the length, so this counts. */
+export async function readForm(request: Request, mostBytes = 64 * 1024) {
   const parts: Uint8Array[] = [];
   let size = 0;
   for await (const part of request.body ?? []) {
     size += part.length;
-    if (size > MOST_BYTES) return null;
+    if (size > mostBytes) return null;
     parts.push(part);
   }
   const headers = { "content-type": request.headers.get("content-type") ?? "" };
@@ -332,6 +322,17 @@ async function read(request: Request) {
     sent && Object.fromEntries([...sent].filter((field): field is [string, string] => typeof field[1] === "string"))
   );
 }
+```
+
+```ts title="src/features/forms/answer.server.ts"
+import type { Db } from "../../server/db.server.ts";
+import { localeOf } from "../../words/locales.ts";
+import { readForm } from "../../lib/read-form.server.ts";
+import { z } from "../../lib/zod.ts";
+import { allow, visitorOf } from "../limits/store.server.ts";
+import { anyForm, BACK, forms, isForm, TRAP } from "./form.ts";
+import { type Site, siteOf, sourceOf } from "./sites.ts";
+import { receive } from "./store.server.ts";
 
 /** The page with the form. Only its path is used, and it begins with one slash, so this never leads to another site. */
 const pageOf = (request: Request, back: string | undefined) =>
@@ -365,7 +366,7 @@ export async function answerForm(request: Request, name: string, { db, wake }: {
           headers: { location: `${site?.origin ?? ""}${page}#${problem ? "unsent" : "sent"}` },
         });
   try {
-    const sent = await read(request);
+    const sent = await readForm(request);
     if (!sent) return say(413, "tooLong");
     if (site) page = pageOf(request, sent[BACK]);
     const checked = isForm(name) ? forms[name].safeParse(sent) : anyForm.safeParse(filled(sent));
@@ -578,7 +579,8 @@ export function Inbox({ rows, t }: { rows: Row[]; t: Words["forms"]["inbox"] }) 
 }
 ```
 
-```css title="src/features/forms/forms.css"
+```css title="src/styles/open-form.css"
+/* For forms that anybody may send. */
 /* A form that was sent without a script comes back to #sent or #unsent. */
 .came-back:not(:target) {
   display: none;
@@ -591,6 +593,9 @@ export function Inbox({ rows, t }: { rows: Row[]; t: Words["forms"]["inbox"] }) 
   overflow: hidden;
   clip-path: inset(50%);
 }
+```
+
+```css title="src/features/forms/forms.css"
 .message p {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -938,6 +943,10 @@ import { formProblems, forms } from "./forms.hu.ts";
 
 ```css into="src/styles/index.css" after='@import "./site.css";'
 @import "../features/forms/forms.css";
+```
+
+```css into="src/styles/index.css" after='@import "./site.css";'
+@import "./open-form.css";
 ```
 
 ```ts into="src/routes/sitemap[.]xml.ts" only="tanstack" after='sitemap(["/"'

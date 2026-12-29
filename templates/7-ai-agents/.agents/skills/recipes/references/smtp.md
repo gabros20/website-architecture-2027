@@ -26,13 +26,21 @@ export async function sendBySmtp(server: string, password: string, from: string,
     disableFileAccess: true,
     disableUrlAccess: true,
   });
-  const { to, subject, text, replyTo, key } = mail;
+  const { to, subject, text, replyTo, key, calendar } = mail;
   // SMTP has no key against sending twice. With the same id, most mailboxes show two copies as one.
   const messageId = key && `<${key}@${/@([^>\s]+)/.exec(from)?.[1] ?? hostname}>`;
+  // One file with its method, not `icalEvent`: that one is in the mail twice, and Apple Mail shows both.
+  const attachments = calendar && [
+    {
+      filename: "calendar.ics",
+      content: calendar.file,
+      contentType: `text/calendar; charset=utf-8; method=${calendar.method}`,
+    },
+  ];
   const envelope = { from: /<([^>]+)>/.exec(from)?.[1] ?? from, to };
   const signal = AbortSignal.timeout(10_000);
   const failed = await transport
-    .sendMail({ from, to: { name: "", address: to }, envelope, subject, text, replyTo, messageId, signal })
+    .sendMail({ from, to: { name: "", address: to }, envelope, subject, text, replyTo, messageId, attachments, signal })
     .then(
       () => null,
       (error: { code?: string; responseCode?: number }) => error,
@@ -49,7 +57,7 @@ import { sendBySmtp } from "./smtp.server.ts";
 
 ```ts into="src/server/mail.server.ts" before="  const answer = await fetch(MAIL_URL, {"
   if (MAIL_URL.startsWith("smtp")) {
-    await sendBySmtp(MAIL_URL, MAIL_KEY, MAIL_FROM!, { to, subject, text, replyTo, key });
+    await sendBySmtp(MAIL_URL, MAIL_KEY, MAIL_FROM!, { to, subject, text, replyTo, key, calendar });
     return;
   }
 ```
@@ -121,6 +129,13 @@ test("a line break can't smuggle in a second line of the head", async () => {
   await send({ subject: "Hello\r\nBcc: eve@example.com" });
   expect(heard.join("")).not.toMatch(/^Bcc:/m);
   expect(heard.join("")).not.toContain("RCPT TO:<eve@");
+});
+
+test("an entry for the calendar is one file that says what to do with it", async () => {
+  await send({ calendar: { method: "CANCEL", file: "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n" } });
+  const all = heard.join("");
+  expect(all).toMatch(/^Content-Type: text\/calendar; charset=utf-8; method=CANCEL/m);
+  expect(all.match(/filename=/g)).toHaveLength(1);
 });
 
 test("a refusal is an error that names nobody", async () => {

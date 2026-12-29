@@ -1,14 +1,14 @@
 # Booking: meetings, tools, rooms and homes
 
-How one small core can book a person's time, a machine, a room or a holiday home, and how it fits into our [building blocks](building-blocks.md). Written 29 December 2026. **Status: researched and tried as a prototype. No recipe is built yet.** `tried` means we ran it, `read` means source code or official docs, `opinion` is a judgement.
+How one small core can book a person's time, a machine, a room or a holiday home, and how it fits into our [building blocks](building-blocks.md). Written 29 December 2026. **Status: `bun run add holds` and `bun run add booking` are built and tested, steps 1 and 2 of section 12. Connections to Google and Apple, payment and pages for nights are proposed.** `tried` means we ran it, `read` means source code or official docs, `opinion` is a judgement.
 
 ## 1. The answer
 
-Yes, it is one thing. Every kind of booking makes the same promise: **while it is yours, nobody else gets it.** That is the one atom we don't have. We call it `hold`. Everything else a booking needs is there already.
+Yes, it is one thing. Every kind of booking makes the same promise: **while it is yours, nobody else gets it.** That was the one atom we didn't have. We call it `hold`. Everything else a booking needs was there already.
 
-| Block `booking` | Atom | Today |
+| A booking needs | Atom | Where it is |
 | --- | --- | --- |
-| Nobody else gets the same time | **`hold`** | **New.** The print studio of our demo has a simple form of it, for whole days |
+| Nobody else gets the same time | **`hold`** | **New:** recipe `holds`. The print studio of our demo has a simple form of it, for whole days |
 | Confirmation, reminder, calendar entry | `later` + `send` | Recipe `jobs` |
 | Nobody blocks the whole calendar | `limit` | Recipe `limits` |
 | A payment that arrives twice counts once | `once` | Recipe `webhooks` |
@@ -30,59 +30,59 @@ Yes, it is one thing. Every kind of booking makes the same promise: **while it i
 
 These are settings and numbers. The core never learns what a holiday home is. **What stays in each app:** prices, seasons, deposits, taxes, handing things over, house rules. The five rental engines we read have a thing, a period, states that keep it busy and a check for free times in common, and differ in exactly those points.
 
-## 3. The core
+## 3. What we challenged before building, and what changed
 
-Three tables and one function.
+The first draft had one feature with three tables. We held it against our own rules: an atom makes one promise, a block is made of atoms, nothing is built before a need names it.
+
+| The draft | What was wrong with it | Built |
+| --- | --- | --- |
+| `bookings` and `claims` belong together | A loan, a repair or an order needs the promise too, and none of them is a booking | **Two recipes.** `holds` knows things, periods and holders. It has no page, no mail and no idea what a booking is |
+| Length, gap, steps and opening hours are columns of the thing | One person has a short call and a long visit on offer. The thing is the same, the offer isn't | **Thing and offer are apart.** Two offers that need the same person can't overlap, without a line of code for it |
+| Tables for opening hours and exceptions | A page to edit them that nobody asked for | Offers are in one file, `offers.ts`. Closed days are claims without a booking, and staff enter them on a page |
+| Somebody has to create a thing first | A step to forget, and a second list beside the tools or rooms you have already | A thing is a name, `person:anna` or `tool:${id}`. `hold` makes the row |
+| The key of a guest is random and stored as a hash | A reminder has to contain the link, and a hash can't be turned back | The key is the id with a signature. Every mail can build it, and nothing is stored. The price: a new `BETTER_AUTH_SECRET` ends the old links |
+| Guests confirm their address first | One more step for everybody, against a few bad ones | Limits. A flood or a filled trap turns into a question to the owner |
+
+## 4. The core as built
+
+**`holds`, the atom:** two tables and four functions.
+
+```ts
+hold(db, holder, needs, { starts, ends, until? })  // all of it, or "taken" and nothing has changed
+letGo(db, holder)
+isFree(needs, starts, ends, except?)               // for the `where` of any query
+```
 
 ```sql
-create table things (
-  id int generated always as identity primary key,
-  zone text not null,             -- where the thing is, never where the server or the visitor is
-  units int not null default 1,   -- how many there are of it
-  gap int not null default 0,     -- minutes it needs afterwards
-  step int not null default 30    -- minutes between two times on offer
-);
-create table bookings (
-  id uuid primary key default gen_random_uuid(),
-  state text not null,            -- held, asked, booked, cancelled
-  until timestamptz,              -- held and asked end here
-  starts timestamptz not null, ends timestamptz not null,
-  version int not null default 0  -- counts changes, the calendar entry needs it
-);
-create table claims (
-  thing int not null references things, unit int not null,
-  during tstzrange not null check (not isempty(during)),   -- with the gap
-  booking uuid references bookings on delete cascade,      -- empty: closed for repair, holiday
-  constraint one_at_a_time exclude using gist (
-    int4range(thing, thing, '[]') with &&, int4range(unit, unit, '[]') with &&, during with &&)
+ALTER TABLE "claims" ADD CONSTRAINT "one_at_a_time" EXCLUDE USING gist (
+  int4range("thing_id", "thing_id", '[]') WITH &&,
+  int4range("unit", "unit", '[]') WITH &&,
+  tstzrange("starts", "ends") WITH &&
 );
 ```
 
-`exclude` is a unique key for periods: Postgres refuses a second row that overlaps. Written with ranges like this, it needs no extension, so it is the same on Neon, on your own server and in PGlite.
+`EXCLUDE` is a unique key for periods: Postgres refuses a second row that overlaps. Written with ranges like this, it needs no extension, so it is the same on Neon, on your own server and in PGlite. Drizzle can't describe it, so `bun run add` learned to bring SQL of its own.
 
-```text
-hold(tx, booking, things, from, to)
-  1. lock the rows of these things and of those the booking had, always in the order of their numbers
-  2. let go of what this booking had, and of holds on these things that have run out
-  3. for each thing: take the first unit that is free for the whole period and the gap
-  4. nothing free? Error, and the transaction takes everything back
-```
-
-**The rules around it:**
-
-1. **Every change goes through `hold`:** book, move, confirm, extend, pay. The lock makes it orderly, the constraint makes it true, also for code that forgets the lock.
-2. **A booking that is moved stays the same row.** Its claims are exchanged in one step, so it never stands in its own way.
-3. **A payment claims again.** It doesn't look whether its hold is still there, see section 4.
+1. **Every change goes through `hold`:** book, move, confirm, extend, pay. It locks the things in the order of their names, gives back what the holder had, removes holds that have run out, and takes the first free units. The lock makes it orderly, the constraint makes it true, also for code that forgets the lock.
+2. **What is moved never stands in its own way,** because old and new are exchanged in one step.
+3. **A payment claims again.** It doesn't look whether its hold is still there, see section 5.
 4. **The gap is part of the claim.** Then the database guards it too.
 5. **A period includes its start and not its end.** One guest leaves at 11, the next may come at 11, plus the gap.
-6. **The server offers and checks with the same query.** A time that wasn't offered can't be booked by changing the request.
-7. **The price is calculated on the server and copied into the booking,** in cents.
 
-A course is a thing with 20 units, and the time of its teacher is closed with a claim without a booking. A whole house claims all its rooms.
+**`booking`, the block:** one table of its own, made of `hold`, `later`, `send`, `limit` and `forget`.
 
-## 4. What we tried
+- `/book/<offer>` for visitors, `/booking/<key>` for guests, `/bookings` for staff.
+- **The server offers and checks with the same query.** A time that wasn't offered can't be booked by changing the request.
+- **Booking and mails are one transaction.** Each mail names the version of the booking it is about. When the booking has changed before it leaves, it does nothing.
+- **Guests need no script and no account.** Every change is a plain form.
 
-On Postgres 17, on a Mac.
+A course is a thing with 20 units, and the time of its teacher is closed with a claim without a booking. A whole house claims all its rooms. A price is calculated on the server and copied into the booking, in cents.
+
+**Is it one core?** We said it isn't if tools need other tables or another `hold`. They don't: a test takes nights with cleaning, a house with its rooms and five drills through the same code. What nights need is another page than a list of times, and that page isn't built.
+
+## 5. What we tried
+
+On Postgres 17, on a Mac, with the prototype. The race test of the recipe repeats the second and third row of it: 50 people want the same hour, then 1,600 changes, 40 at once.
 
 | Question | Result |
 | --- | --- |
@@ -103,11 +103,11 @@ On Postgres 17, on a Mac.
 | --- | --- |
 | Whole days, one of each | A row for each day with a primary key, as in the demo. The simplest, keep it |
 | Hours, gaps, several units, things together | `hold` |
-| One person's meetings and nothing else | Buy it, see section 9 |
+| One person's meetings and nothing else | Buy it, see section 10 |
 
 A row for every five minutes works too (tried, 24 ms for 50 people). It writes 12 rows for an hour, and somebody has to choose the smallest step on the first day. `without overlaps` in Postgres 18 is the same promise in the SQL standard. It would need Postgres 18 and an extension for the numbers.
 
-## 5. How a booking lives
+## 6. How a booking lives
 
 ```text
             ┌── time is up ──▶ (free again)
@@ -123,7 +123,9 @@ asked ── the owner says yes ────────────────
 - **With Stripe a hold lasts at least 30 minutes,** because a checkout can't end sooner (read). Give the hold a few minutes more.
 - **Paid, but the time is gone?** Give the money back and say so. That has to be a job that is tried again.
 
-## 6. Message, notice, question, alarm
+`asked`, `booked` and `cancelled` are built. `held` waits for the first project that takes money, and `hold` has the date for it already.
+
+## 7. Message, notice, question, alarm
 
 You asked for the difference between alert and notify. The question that separates them: **what happens if nobody reads it?** With that there are four, not two.
 
@@ -137,12 +139,12 @@ You asked for the difference between alert and notify. The question that separat
 - **Which channel is a setting, not a kind.** All four can go by mail or into a chat. A message to a guest needs a channel that the guest gave us, so today it is mail.
 - **Chats get no names.** "New booking, Tuesday 14:00" and a link. What a visitor typed doesn't belong into a chat, that rule exists already in `alarm`.
 - **Alarms go to the operator, notices to the owner.** The studio that rents out printers can't do anything about a wrong mail key.
-- **Built today:** message (`later` + `sendMail`), notice (recipe `notices`), alarm (recipes `jobs` and `ops`). **Missing is the question.** It is a booking in the state `asked`, a job for its deadline, and a page with yes and no. The page asks for a login, because a chat link can be passed on.
+- **All four are built:** message (`later` + `sendMail`), notice (recipe `notices`), alarm (recipes `jobs` and `ops`), and since `booking` the question. It is a booking in the state `asked`, a job that asks a second time, one for the deadline, and a page with yes and no. The page asks for a login, because a link can be passed on.
 - **Reminders need no cancelling.** The job carries the booking and its start. When it runs and the booking was moved or cancelled, it does nothing. In one engine we read, a moved appointment is never reminded again, because its log only knows that a reminder went out.
 
-## 7. Calendars, from none to both ways
+## 8. Calendars, from none to both ways
 
-Without a calendar everything works. Each step only comes with a need.
+Without a calendar everything works. Each step only comes with a need. **Built: steps 0 and 1.**
 
 | Step | What the person gets | What it costs |
 | --- | --- | --- |
@@ -153,7 +155,15 @@ Without a calendar everything works. Each step only comes with a need.
 | 4. Bookings are written into the calendar | They appear at once | The same connection, one job for each booking |
 | 5. Changes in the calendar change the booking | | **Not planned.** The app decides, the calendar shows |
 
-**Step 1.** The entry keeps its identity through `UID`, which is the id of the booking, and through `SEQUENCE`, which is `version`. A cancellation is the same `UID` with `METHOD:CANCEL`. Times in UTC need no description of the zone (read). SMTP with Nodemailer sends the file in both forms that mail programs look for. Resend over HTTP documents it only as an attachment. **How Gmail, Outlook and Apple Mail show that has to be tried with real mailboxes.**
+**Step 1.** The entry keeps its identity through `UID`, which is the id of the booking, and through `SEQUENCE`, which is `version`. A cancellation is the same `UID` with `METHOD:CANCEL`. Times in UTC need no description of the zone (read). What a real mailbox showed on 29 December 2026:
+
+| | Apple Mail | Gmail in the browser |
+| --- | --- | --- |
+| One file, as Resend sends it and our `smtp` too | One entry, right time, right zone | One file |
+| Nodemailer's own way, `icalEvent` | The same file twice | The same file twice |
+| Card with yes and no, entry by itself | | **Not tried.** Gmail needs `method=` in the head of the mail, and every way to send one without a key of a mail service removed it |
+
+So we send one ordinary file with its method. A cancelled entry that is only opened looked exactly like a booked one, so its title now begins with "Cancelled". Outlook is not tried. **Send yourself one booking with your real mail service before you go live.**
 
 **Step 3, Google.** For one business that runs its own app, the shortest way is a service account to which the owner shares the calendar. No consent page, no review by Google, no token that expires. For many people with accounts of their own it is a login with Google. Then Google wants to review the app above 100 users, and an app in test mode loses its access after seven days (read). `emulate`, which we use already, has a Google Calendar for tests.
 
@@ -167,12 +177,13 @@ Without a calendar everything works. Each step only comes with a need.
 
 **Airbnb and Booking.com** exchange calendar files every three and every two hours (read). No program can prevent double booking over that. Whoever rents one home on several platforms needs a paid channel manager, or answers each request by hand.
 
-## 8. Security
+## 9. Security
 
 | What can go wrong | What we do |
 | --- | --- |
-| Somebody blocks the whole calendar with free bookings | `limit` for each visitor and address, a hold until the address is confirmed, and at most so many ahead for each person |
-| A guest without an account changes a booking | A link with a random key, stored as a hash, valid until the booking is over |
+| Somebody blocks the whole calendar with free bookings | Five tries in ten minutes for each visitor, three a day for each address. More than 30 an hour for one offer wait for a yes |
+| Somebody uses us to write to strangers | A mail to a guest has no word in it that anybody typed. The page doesn't show the link, only the mail has it |
+| A guest without an account changes a booking | A signed link that opens one booking and no other, until it is over |
 | A mail scanner opens every link and cancels | A link only shows a page. Cancelling is a button |
 | Free times tell when somebody is away | Only as far ahead as needed, and never a reason |
 | A changed request: other price, other time, other length | Price and offer are calculated again on the server |
@@ -181,7 +192,7 @@ Without a calendar everything works. Each step only comes with a need.
 
 An agent books with the same functions. Looking at free times is `read`. It may hold a time, and the person confirms.
 
-## 9. What others do
+## 10. What others do
 
 Fourteen engines, source code read on 29 December 2026, nothing of it run. The largest looks were at the way a booking is saved.
 
@@ -194,7 +205,7 @@ Fourteen engines, source code read on 29 December 2026, nothing of it run. The l
 | [Kamra](https://github.com/Kamra-PMS/kamra-pms), hotel. [Seatsurfing](https://github.com/seatsurfing/seatsurfing) | Locks | One path each, giving out rooms and approving, goes past them |
 | [Cal.diy](https://github.com/calcom/cal.diy) | A unique key from start, end and person | 9:00 to 10:00 and 9:30 to 10:30 are two different keys. Confirming sets no key |
 | [Pronto](https://github.com/SGrappelli/pronto), salons | Two locks with different names | "Anyone" and "Anna" don't wait for each other |
-| [Easy!Appointments](https://github.com/alextselegidis/easyappointments), [LibreBooking](https://github.com/LibreBooking/librebooking), [QloApps](https://github.com/Qloapps/QloApps), [Thunderbird Appointment](https://github.com/thunderbird/appointment), [CloudMeet](https://github.com/dennisklappe/CloudMeet) | A check before saving | The first row of our table in section 4 |
+| [Easy!Appointments](https://github.com/alextselegidis/easyappointments), [LibreBooking](https://github.com/LibreBooking/librebooking), [QloApps](https://github.com/Qloapps/QloApps), [Thunderbird Appointment](https://github.com/thunderbird/appointment), [CloudMeet](https://github.com/dennisklappe/CloudMeet) | A check before saving | The first row of our table in section 5 |
 
 **What we take as ideas:** the constraint from Dayotter, jobs in the same transaction from Tymeslot, "claim again, or give the money back" from Louez, conflicts from outside that wait for a person from Kamra, guest links as hashes from Calnode. **No code:** several of them are AGPL or GPL.
 
@@ -203,52 +214,27 @@ Fourteen engines, source code read on 29 December 2026, nothing of it run. The l
 - **One person takes meetings:** use a hosted service and link to it. It has video links, all calendars and a free plan.
 - **Build it when** the thing isn't a person's time, when a booking hangs on your own data or payments, or when several clients need the same.
 
-## 10. What we leave out
+## 11. What we leave out
 
 - **Tickets for events.** Thousands of people at one second, seats and scanning at the door are another trade. [pretix](https://github.com/pretix/pretix) and [Hi.Events](https://github.com/HiEventsDev/Hi.Events) do that.
 - **Repeated bookings.** Later as twelve bookings that belong together, never as a rule that is calculated.
 - **Overbooking on purpose,** waiting lists, taking turns between colleagues, limits per week and month.
 - **A second framework for times.** No library for repeated events and none for time zones.
 
-## 11. Order of work
+## 12. Order of work
 
-1. **Recipe `hold`:** the tables, the function, the query for free times, and the tests from section 4. `bun run add` has to learn to bring its own SQL, because Drizzle can't describe this constraint. A test must fail when the constraint is missing.
-2. **Recipe `booking`, for meetings:** page with free times, guests without an account, calendar file, reminder, link for changes, page for the owner, the question. Calendar steps 0 to 2.
+1. ✔ **Recipe `holds`:** the tables, the functions, the constraint. Its tests fail when the constraint is missing (tried).
+2. ✔ **Recipe `booking`:** free times, guests without an account, calendar file, reminder, link for changes, page for staff, the question. In all four templates that have a database and pages.
 3. **Use it ourselves,** for calls booked on one of our own sites, in the same app as its contact form.
-4. **Several units and days,** with the tools of the print studio as the test that the core is the same.
-5. **Google and Apple,** steps 3 and 4.
+4. **A page for nights and for several units,** with the tools of the print studio. The core for it is tested.
+5. **An address to subscribe to, then Google and Apple,** steps 2 to 4 of section 8.
 6. **Payment with a hold,** when a project takes money.
 
-Steps 1, 2 and 4 need no account.
-
-**What would prove this wrong:** if step 4 has to change the tables or `hold` for tools, then it isn't one core. Then meetings and rentals become two blocks that share the idea only.
+Step 5 and 6 need accounts.
 
 ## Appendix: the query for free times
 
-The one from section 4. `$1` thing, `$2` and `$3` first and last day, `$4` length in minutes, `$5` earliest start. `hours` has the opening hours for each weekday in minutes from midnight, up to 48 hours so that a night can end tomorrow. `special` replaces them on single days, and an empty time there means closed.
-
-```sql
-with p as (select * from things where id = $1),
- d as (select day::date from generate_series($2::date - 1, $3::date, '1 day') day),
- o as (select d.day, h.opens, h.closes from d join hours h on h.thing = $1 and h.weekday = extract(isodow from d.day)
-       where not exists (select 1 from special s where s.thing = $1 and s.day = d.day)
-       union all
-       select s.day, s.opens, s.closes from special s join d using (day) where s.thing = $1 and s.opens is not null),
- w as (select (o.day + make_interval(mins => o.opens)) at time zone p.zone a,
-              (o.day + make_interval(mins => o.closes)) at time zone p.zone b from o, p),
- s as (select distinct g starts, g + make_interval(mins => $4) ends
-       from w, p, generate_series(w.a, w.b - make_interval(mins => $4), make_interval(mins => p.step)) g)
-select s.starts from s, p
-where (s.starts at time zone p.zone)::date between $2::date and $3::date and s.starts > $5
-  and exists (select 1 from generate_series(1, p.units) u where not exists (
-    select 1 from claims c
-    where int4range(c.thing, c.thing, '[]') && int4range(p.id, p.id, '[]')
-      and int4range(c.unit, c.unit, '[]') && int4range(u, u, '[]')
-      and c.during && tstzrange(s.starts, s.ends + make_interval(mins => p.gap))))
-order by 1
-```
-
-It doesn't yet leave out holds that have run out. For days and nights the length is counted in calendar days and not in 24 hours, which is part of step 4.
+It is in `times.server.ts` of the recipe. Postgres goes through the days in the zone of the place, puts the opening hours on the clock of each day, cuts them into steps and leaves out what `isFree` says is taken. For nights the length has to be counted in calendar days and not in 24 hours, which is part of step 4.
 
 ## Sources
 

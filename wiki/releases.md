@@ -1,11 +1,38 @@
 ---
 title: Releases
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Releases
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
+
+## 2026-12-29, booking a time, and anything that only one can have
+
+`5-tanstack-start-fullstack` **1.12.0**, `5-nextjs-fullstack` **1.7.0**, `6-ai-chat` **1.7.0** and `7-ai-agents` **1.9.0**
+
+**New: `bun run add booking`** (5, 6, 7). Visitors pick a free time without an account and without scripts. Both sides get a mail with an entry for their calendar, the guest also a link to move or cancel and a reminder a day before. Staff see what is coming up, close times, and say yes or no where they want to. What can be booked is one entry in `offers.ts`.
+
+**New: `bun run add holds`,** the promise under it: while it is yours, nobody else gets it. For tools, rooms, homes and places too, several of a kind and several things together. The database refuses what overlaps, however many people click.
+
+- **No calendar account.** The app decides, the calendar shows. An appointment entered in the calendar blocks nothing in the app yet.
+- **Nothing that somebody typed reaches a stranger by mail,** and nobody can fill the calendar with a script: a flood waits for a yes.
+- **Mails can carry a calendar entry** (`calendar` in `sendMail`), over Resend and SMTP.
+- **`bun run add` brings SQL that Drizzle has no word for,** as a migration of its own.
+- `forms` shares two small files with `booking` now. It does the same as before.
+
+**Tried:** all 18 recipes in new projects of both frameworks, and `booking` with `smtp` in 6 and 7, each with its browser tests. 50 people who want the same hour on Postgres 17: one gets it. The mail in Apple Mail and in Gmail: one file, right time. A test fails when the rule in the database is missing. **Not tried:** a real mail service, so also not the card with yes and no in Gmail, and Outlook.
+
+**What you have to do:** nothing. A project that already has `forms` or `smtp` keeps its version. To add `booking` to an older project, copy `mail.server.ts`, `scripts/add.ts` and the recipes from the new version first. If it has `smtp`, take over the lines for `calendar` in `smtp.server.ts` by hand, or the mails go out without the entry.
+
+Why it is built this way: [Booking](../docs/booking.md), [D30](decisions.md).
+
+| Template | Lines you own | Words for agents | Packages | Heaviest page, compressed |
+| --- | --- | --- | --- | --- |
+| `5-tanstack-start-fullstack` | 3,656 | 2,327 | 277 | the same as below |
+| `5-nextjs-fullstack` | 3,689 | 2,719 | 226 | the same as below |
+| `6-ai-chat` | 9,303 | 3,702 | 353 | the same as below |
+| `7-ai-agents` | 19,600 | 6,878 | 416 | the same as below |
 
 ## 2026-12-28, the agent for alarms, tried with a real model
 

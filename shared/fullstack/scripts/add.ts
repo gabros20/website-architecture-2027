@@ -2,6 +2,7 @@
 // need. It plans first. When a file is in the way that says something else, nothing is written at all.
 // A block of a recipe is a whole file (title="…"), or a piece for a file that exists: into="…" with after="…" or
 // before="…". Pieces for .json files are merged, and one for .env.example also reaches env.server.ts and compose.yml.
+// migration="…" is SQL that Drizzle can't write from the tables. It becomes a migration of its own, after theirs.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -18,6 +19,7 @@ const LISTS = {
 export interface Block {
   title?: string;
   into?: string;
+  migration?: string;
   after?: string;
   before?: string;
   only?: string;
@@ -26,7 +28,7 @@ export interface Block {
 
 /** The blocks of a recipe that belong to a file. The others are examples to read. */
 export const blocks = (text: string): Block[] =>
-  [...text.matchAll(/^```\w+ ([^\n]*(?:title|into)=[^\n]*)\n([^]*?)^```$/gm)].map(([, marks, body]) => ({
+  [...text.matchAll(/^```\w+ ([^\n]*(?:title|into|migration)=[^\n]*)\n([^]*?)^```$/gm)].map(([, marks, body]) => ({
     ...(Object.fromEntries(
       [...marks!.matchAll(/(\w+)=(?:"([^"]*)"|'([^']*)')/g)].map(([, name, a, b]) => [name!, a ?? b!]),
     ) as Omit<Block, "body">),
@@ -181,6 +183,9 @@ async function main(args: string[]) {
       .filter((line) => !text.includes(line.trim()));
     if (lines.length) files.set(list, `${text.trimEnd()}\n${lines.join("")}`);
   }
+  const migrations = has("drizzle") ? readdirSync(join(root, "drizzle")) : [];
+  const isThere = (name: string) => migrations.some((file) => file.endsWith(`_${name}.sql`));
+  const ownSql = parts.filter(({ migration }) => migration && !isThere(migration));
 
   if (inTheWay.size || missing.size) {
     for (const path of inTheWay) console.error(`✖ ${path} is there already and says something else.`);
@@ -190,7 +195,8 @@ async function main(args: string[]) {
   }
   console.info(`${dry ? "Would add" : "Adding"} ${chosen.join(", ")}`);
   for (const path of [...files.keys()].toSorted()) console.info(`  ${has(path) ? "~" : "+"} ${path}`);
-  if (!files.size) console.info("  Everything is there already.");
+  for (const { migration } of ownSql) console.info(`  + drizzle/…_${migration}.sql`);
+  if (!files.size && !ownSql.length) console.info("  Everything is there already.");
   if (!dry) {
     // Which version they came from, for the day when the template has a better one.
     const about = JSON.parse(read("template.json") ?? "{}") as { version?: string };
@@ -199,6 +205,11 @@ async function main(args: string[]) {
     for (const [path, body] of files) await Bun.write(join(root, path), body);
     if (files.has("package.json")) run(["bun", "install"]);
     if ([...files.keys()].some((path) => path.endsWith("/tables.server.ts"))) run(["bun", "run", "db:generate"]);
+    for (const { migration, body } of ownSql) {
+      run(["bun", "run", "db:generate", "--custom", `--name=${migration}`]);
+      const file = readdirSync(join(root, "drizzle")).find((one) => one.endsWith(`_${migration}.sql`));
+      await Bun.write(join(root, "drizzle", file!), body);
+    }
     // The router writes its list of pages while it builds.
     if ([...files.keys()].some((path) => path.startsWith("src/routes/"))) run(["bun", "run", "build"]);
   }

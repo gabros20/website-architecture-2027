@@ -38,6 +38,14 @@ test('a file that says something else stops everything before anything is writte
   expect(run(to, 'scripts/add.ts', 'nothing').said).toContain('There is no recipe "nothing"');
 });
 
+test('SQL that Drizzle cannot write becomes a migration of its own, once', async () => {
+  const to = start('5-tanstack-start-fullstack', '--blank');
+  const line = 'drizzle/…_one_at_a_time.sql';
+  expect(run(to, 'scripts/add.ts', 'booking', '--dry-run').said).toContain(line);
+  await Bun.write(join(to, 'drizzle/0009_one_at_a_time.sql'), '');
+  expect(run(to, 'scripts/add.ts', 'booking', '--dry-run').said).not.toContain(line);
+});
+
 test('the same file in two recipes is the same', () => {
   for (const nextjs of [true, false]) {
     const seen = new Map<string, string>();
