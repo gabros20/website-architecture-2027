@@ -44,6 +44,8 @@ Nobody but the recipe uses a file store, and no template needs video streaming.
 | `forget` | What is too old is deleted | Recipe `jobs`: a number of days for each table in `keep.ts` | |
 | `hold` | While it is yours, nobody else gets it | Recipe `holds`: hours or nights, several of a kind, things together. The demo has its own for whole days | A page for nights. See [booking](booking.md) |
 | `access` | Whoever has a right to something gets in, whatever the right came from | Missing | Proposed in [selling](selling.md) |
+| `credits` | Nobody spends more than there is, and every credit has an origin | Recipe, one number per person | A new version, proposed in [selling](selling.md) |
+| `agreed` | We can show who agreed to which words, and when | Missing | Proposed in [selling](selling.md) |
 | `watch`, `faults`, `history` | You hear of what must not happen, of errors in the app, and see what happened to one person | Late jobs, and what staff did | Proposed in [selling](selling.md) |
 | `live` | A page shows what is new | Recipe `notices` asks every 20 seconds, answers of agents stream | Enough |
 

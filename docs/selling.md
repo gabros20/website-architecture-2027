@@ -1,71 +1,175 @@
 # Selling: courses, subscriptions, credits, and knowing when something breaks
 
-How our templates can sell digital things and access to them, and which pieces that needs. Written 29 December 2026, one step in our [building blocks](building-blocks.md). **Status: designed, nothing of it is built.** `tried` means we ran it, `read` means official docs, source code or the text of a law, `opinion` is a judgement.
+How our templates can sell digital things and access to them, and which pieces that needs. Written 29 December 2026, one step in our [building blocks](building-blocks.md). **Status: designed and tried as a small model, no recipe is built.** `tried` means we ran it, `read` means official docs, source code or the text of a law, `opinion` is a judgement.
 
 ## 1. The answer
 
-**The payment is the small part. The missing piece is who may use what, and until when.** A course that was bought once, a subscription, a gift, a seat in a webinar and a free month from support all end in the same question. We call that atom `access`, and it knows nothing of Stripe.
+**The payment is the small part. Whatever somebody sells, the buyer gets one of five things:**
+
+| What the buyer gets | Piece | Examples |
+| --- | --- | --- |
+| A right for a time, or for good | **`access`** | Course, membership, plan |
+| A right that can be counted | **`credits`** | 100 pictures, 5 coaching hours, 10 seats |
+| Something that nobody else gets | `hold`, built | An hour with a person, a place in a webinar, number 7 of 100 |
+| Work by a person | A task with `later` | A logo review, a commission |
+| Nothing but a thank you | `send` | A tip, a donation |
+
+We took 40 formats and tried to say each with these pieces. None needed a sixth, and most are one or two of them. The hard ones ran as tests against a real Postgres ([model](research/selling/model.ts), [28 tests](research/selling/formats.test.ts)).
 
 | Piece | Level | Its promise | Today |
 | --- | --- | --- | --- |
-| **`access`** | Atom | Whoever has a right to something gets in, and nobody else, whatever the right came from | **Missing** |
-| **`credits`** | Atom | Nobody spends more than they have, and every credit has an origin | Recipe, but only one number per person. Needs a new version |
+| **`access`** | Atom | Whoever has a right gets in, and nobody else, whatever the right came from | **Missing** |
+| **`credits`** | Atom | Nobody spends more than there is, and every credit has an origin | Recipe, but only one number per person. Needs a new version |
+| **`agreed`** | Atom | We can show who agreed to which words, and when, and they can take it back | **Missing** |
 | **`watch`** | Atom | When something that must never happen has happened, somebody hears of it | Only for late jobs |
 | **`faults`** | Atom | An error in the app is counted, and a new one is told once | **Missing.** Errors go to a log that nobody reads |
 | **`history`** | Atom | For a person or a purchase you can see what happened, and who did it | Only for staff who suspend somebody |
-| **`selling`** | Block | Paid once means access once. Not paid means none | **Missing** |
-
-Everything else is there: `once` for an event that comes twice, `later` for work that must happen, `send`, `limit`, `forget`, `hold` for places in a webinar, and the alarm.
+| **`selling`** | Block | Paid once means given once. Not paid means nothing | **Missing** |
 
 ```text
-Stripe ─┐
-gift  ──┤            ┌─ course page, download, film
-bank  ──┼─▶ access ──┼─ limits of the AI chat
-shop  ──┘   credits  └─ pictures, exports, minutes
-                │
-   watch, faults, history ──▶ alarm ──▶ you, or the agent first
+where it comes from            what somebody has            what it opens
+
+Stripe ──┐                 ┌─ access   (until when)  ──▶  pages, files, films, limits of the chat
+gift ────┤                 │
+trial ───┼──▶  a source ───┼─ credits  (how many)    ──▶  pictures, hours, seats, exports
+staff ───┤                 │
+a shop ──┘                 └─ hold     (only one)    ──▶  a time, a place, a number
+
+              watch · faults · history  ──▶  alarm  ──▶  you, or the agent first
 ```
 
-Left of `access` anything can change without touching what is on its right. That is our way out of a provider, and there is no layer "to be able to swap Stripe".
+Everything on the left can change without touching what is on the right. That is our way out of a provider, and there is no layer "to be able to swap Stripe".
 
-## 2. What people sell, and which pieces it takes
+## 2. Three ideas that carry all of it
 
-| | Paid | `access` | `credits` | Also |
+1. **Every right has a source,** such as `stripe:sub_123`, `trial:ada` or `staff:anna/sorry`. When a source ends, only what it gave ends. Somebody who bought a course and also has it through a subscription keeps it when the subscription is over. Polar ties each right to an order, a subscription or a person of the staff too (read).
+2. **The owner is a name, and not always a person.** `user:ada`, `team:4`, `advert:77`, `everyone`, or `code:7Hq2`. **A code is an owner whose name is a secret.** Whoever opens the link gets what it owns.
+3. **A credit can be exchanged for access.** "One year, from the day the gift is opened" is one credit now, and access for a year when it is used.
+
+The second and the third idea save five pieces that we would have built otherwise:
+
+| Looks like a piece of its own | Is |
+| --- | --- |
+| Gifts, vouchers | A code that owns something |
+| Buying without an account | The same. The link comes by mail, and opening it signed in hands it over |
+| 20 places for a company | 20 codes |
+| A campaign, "the first 100 get a month" | A code that owns 100 credits |
+| Seats of a team | Credits of the team. Joining takes one, leaving gives it back |
+| Film to rent, 48 hours from the first look | A credit, exchanged for 48 hours |
+
+## 3. Every format, and what it takes
+
+Paid by: **once**, **monthly** (or yearly), **free**. In brackets what isn't built.
+
+| Format | Paid | (access) | (credits) | Also |
 | --- | --- | --- | --- | --- |
-| Course, e-book, template | Once | `course:astro`, no end | | Files or films with signed addresses |
-| Membership, premium articles | Monthly | `plan:member`, to the end of the period | | |
-| Webinar | Once | `event:42` | | `hold` for the places, reminder and calendar entry from [booking](booking.md) |
-| AI chat | Monthly | `plan:pro`, which gives higher limits | Extra credits when the limit is used up | The limits in `6-ai-chat` stay, their numbers depend on the plan |
-| Picture tool | Credits | | 100 pictures, some with an end date | Take before the work, give back when it fails |
-| A team pays | Monthly | The owner is the team | The team's | Recipe `teams` |
+| **Things to keep** | | | | |
+| E-book, template, preset, sound, font | once | for good | | `file` with a signed address |
+| Course, films to watch | once | for good | | Film service with signed addresses |
+| Bundle | once | several at once | | |
+| Lifetime deal | once | the plan, for good | | |
+| Software with a year of updates | once | one year | | A key, as in `public-api`. A version from that year stays usable |
+| Preorder | once | begins later | | A mail on the day |
+| In instalments | monthly, 3 times | month by month, after the last one for good | | |
+| Numbered print, exclusive licence | once | for good | | `hold` with 100 units, or one |
+| **Things that go on** | | | | |
+| Membership, premium articles | monthly | to the end of the period | | |
+| Magazine | monthly | the same | | An issue asks for the day it came out |
+| Paid newsletter | monthly | the same | | `later` + `send` for each reader, (`agreed`) |
+| Private podcast | monthly | the same | | An address with a key |
+| Community on your site | monthly | the same | | `notices` |
+| Room on Discord, repository on GitHub | monthly | the same | | (A mirror, section 5) |
+| A plan for software | monthly | `plan:pro` | | `limits` ask for the plan |
+| A plan for a team | monthly | the team's | seats | Recipe `teams` |
+| **Learning with others** | | | | |
+| Course with a start day | once | begins then | | |
+| Lessons one after the other | once | counted from its first day | | |
+| Webinar, workshop | once | the link, later the recording | | `hold` for the places, reminder and entry from [booking](booking.md) |
+| Certificate | in the course | | | Your own table of what is done |
+| **Time of a person** | | | | |
+| One call | once | | | [booking](booking.md), `hold` with `until` while they pay |
+| Five coaching hours | once | | 5 hours | Booking takes one, cancelling in time gives it back |
+| Review, commission, work on order | once | | | A task, `later` as reminder, (`watch`: paid and not delivered) |
+| Support with an answer in 4 hours | monthly | `support:fast` | | `later` |
+| **AI and tools** | | | | |
+| AI chat | monthly | `plan:pro` | extra ones after the limit | The limits in `6-ai-chat` |
+| Pictures, films, music from a model | credits | | first take, then make | `later`, `file`. A failed one gives them back |
+| Voice, phone minutes | credits | | hold the most, give back the rest | |
+| Agent that works for hours | credits | | the same | Budget of a task in `8-agent-service` |
+| API | monthly or credits | `plan:api` | calls | Key and limit, `public-api` |
+| Credits every month, and extra ones | both | | each month a source with an end | What ends first is used first |
+| Filling up by itself | when low | | | Later. Only one open refill for each person |
+| **Ways to begin** | | | | |
+| Trial without a card | free | 14 days, source `trial:ada` | or 10 pictures | The source has the person in its name, so there is one |
+| Free part, "3 articles a month" | free | | | `limits` |
+| Open weekend | free | owner `everyone` | | |
+| Gift, voucher, code of a campaign | once, free | owner is a code | owner is a code | `limits` against guessing |
+| Discount, early bird, price by country | | | | Stripe |
+| Pay what you want | once | as the thing itself | | Stripe, but not together with other things, and not monthly (read) |
+| **Not a person** | | | | |
+| Job advert for 30 days, highlighted entry | once | `listed`, owner is the advert | | |
+| Place for a sponsor | once | | | `hold` |
+| **Nothing in return** | | | | |
+| Tip, donation, supporter | once, monthly | perhaps a badge | | `send` |
 
-## 3. `access`
+**For a format that isn't here, five questions are enough:** Who owns it, a person, a team, a thing or a code? For how long, and from when? Can it be counted? Can only one have it? Does a person have to do something? The answers are the pieces.
 
-One table and three functions.
+### What the trial changed
+
+| Our first design | What broke, or was too much | Now |
+| --- | --- | --- |
+| The owner is an account | An advert, a gift, a guest and "everyone" don't fit | The owner is a name, as the things in `holds` |
+| Credits never go below zero, as a rule of the database | A team with 5 people changes to 3 seats | More may be used than there is. Only taking is refused |
+| `give` adds what a source gives | **After changing to the small plan people kept the large one** (tried) | It sets: what a source no longer gives is over |
+| Each payment names the buyer as owner | **A subscription as a gift went back to the empty code after a break** (tried) | The first owner counts once. Whoever was handed it keeps it |
+| One row for each right | An issue that came out during a break was free | After a break a new row begins |
+
+To see whether the tests are any good, we took 14 rules out of the model, one at a time. Nine were noticed at first. After sharper tests all 14 are (tried).
+
+## 4. The two atoms
 
 ```ts
-grant(db, source, owner, ["course:astro"], { until? })  // sets everything this source gives, in one step
-end(db, source, why)
-may(owner, "course:astro")                              // for the `where` of any query
+// access
+give(source, owner, { access: ["course:astro"], credits: { picture: 100 }, starts?, ends? })
+end(source, why, { undo? })          // undo: the money went back, as if it had never been
+may([user, team, "everyone"], "course:astro", at?)   // for the `where` of any query
+since(owners, what)                  // for lessons that open one after the other
+pass(from, to)                       // a code is opened. Works once
+
+// credits
+spend(id, owner, "picture", 25, then?)   // `then` in the same step: exchange it for access
+giveBack(id, amount?)
+left(owner, "picture")
 ```
 
-- **Every right has a source,** such as `stripe:sub_123` or `gift:anna`. Somebody who bought a course and has a subscription with the same course keeps it when the subscription ends. With a single field `plan` on the account they would lose it.
-- **`grant` sets, it doesn't add.** The same call twice changes nothing, so an event that comes twice does no harm.
+- **`give` sets, it doesn't add.** The same call twice changes nothing, also ten times at the same moment.
 - **Rows are ended and never deleted.** "Why did my access stop on Tuesday" has an answer.
-- **A subscription is granted to the end of its period, and three days more.** When our server hears nothing from Stripe, a subscription ends late and never runs for free forever.
-- **The check is in the query of the content,** as with teams, and not only in the page. A film or a file gets a signed address that ends after some minutes.
+- **A subscription is given to the end of its period, and three days more.** When our server hears nothing from Stripe, it ends late and never runs for free forever.
+- **`spend` takes an id.** A second click on the same picture costs nothing. What ends first is used first.
+- **The check is in the query of the content,** and not only in the page. A film or a file gets a signed address that ends after some minutes.
+- **Credits aren't money.** They can't be paid out or used elsewhere. A wallet with real money falls under the law for payment services (opinion, ask before building one).
 
-**Why not Stripe's own Entitlements?** They follow subscriptions, and the guide says nothing of things paid once (read). Gifts, bank transfers and staff wouldn't be there either, and Stripe itself advises to keep a copy.
+**Why not Stripe's own Entitlements?** They follow subscriptions, and the guide says nothing of things paid once (read). Gifts, trials and staff wouldn't be there either.
 
-## 4. `selling`
+`agreed` is small: who, which words in which version, when, and when they took it back. A newsletter in the EU has to be able to prove it, giving up the 14 days needs it (section 8), and an AI tool for its terms.
+
+## 5. The same thing in another place
+
+A room on Discord, a repository, a mailing list and a seat in Zoom have one problem in common: **access that ends by time sends no event.** Nobody presses a button on the 30th.
+
+So it isn't "when access ends, remove them there". The clock compares who may with who is there, and what differs becomes a job. That also finds whoever was added by hand. The comparing is one query (tried), the rest is one file for each service. We build it when the first project needs one.
+
+It is the same thought as with Stripe, only the other way round: **don't trust the event, compare the states.**
+
+## 6. `selling`
 
 What is on offer stands in one file. Prices, taxes, discounts and texts of the checkout stay at Stripe, found by a name that is the same in the test account and in the real one.
 
 ```ts
 export const products = {
   astro_course: { gives: ["course:astro"] },
-  pro_monthly:  { gives: ["plan:pro"], credits: 500 },
-  pictures_100: { credits: 100 },
+  pro_monthly:  { gives: ["plan:pro"], credits: { picture: 50 } },
+  pictures_100: { credits: { picture: 100 } },
 } as const;
 ```
 
@@ -75,8 +179,9 @@ The path of a purchase:
 2. **Stripe's own page takes the money.** No card number comes near us. Our pages load no script of Stripe.
 3. **The event arrives.** Signature, `once`, and a job "look at this customer" in the same transaction. The answer goes out at once.
 4. **The job asks Stripe how things are** and sets `access` and `credits` from that. What the event itself said doesn't count, because events come in any order.
-5. **The page after the payment starts the same job.** So nobody waits for the event, and it is no second way.
-6. **Once a day the app compares** what was paid with what was given. That finds the events which never came.
+5. **Whoever has no account gets a link by mail.** The purchase belongs to a code until they open it. Buying a gift is the same, with another address.
+6. **The page after the payment starts the same job.** So nobody waits for the event, and it is no second way.
+7. **Once a day the app compares** what was paid with what was given. That finds the events which never came.
 
 **Cancelling, changing the card, invoices:** the portal of Stripe. We build no pages for it.
 
@@ -87,14 +192,14 @@ The path of a purchase:
 | Two events at the same moment, each asks Stripe and saves the answer. It is the way of the [best known guide](https://github.com/t3dotgg/how-i-stripe) | **The older answer can be saved last.** In 29 of 2,000 simulated customers with four changes in a few milliseconds each (tried) | Every question gets a number from the database before it is asked. An answer to an older question is not saved. 0 of 2,000 (tried) |
 | 30 clicks at once on credits from several purchases | 57 credits, 3 for each click: 19 went through for each of 60 people, no sum was wrong (tried) | Rows are locked, the credits that end first go first |
 | The card fails, the person buys again | Two subscriptions, both are charged. [Better Auth's plugin has this open](https://github.com/better-auth/better-auth/issues/13666) (read) | `past_due` is not "none". Step 1 |
-| Our database is down when the event comes | Saying "received" anyway loses the purchase. [Also open there](https://github.com/better-auth/better-auth/issues/10534) (read) | An error is an error. Stripe tries again for three days, step 6 finds the rest |
+| Our database is down when the event comes | Saying "received" anyway loses the purchase. [Also open there](https://github.com/better-auth/better-auth/issues/10534) (read) | An error is an error. Stripe tries again for three days, step 7 finds the rest |
 | Payment by bank debit | The checkout is "completed" days before the money is there (read) | Access only when Stripe says paid |
 | Money back, or the bank takes it back | Access stays | Full refund ends this source only. A dispute ends it and raises an alarm |
 | The account is deleted | The subscription goes on and takes money | A job cancels it, in `beforeLeaving`. The purchase stays for the books, without the person |
 
 **Why not the plugin of Better Auth?** It is MIT and does subscriptions, but no single purchases by itself and no credits, and the two open reports above are exactly the hard part. **Why not Autumn, Lago or OpenMeter?** They count usage and bill by it. Each is a service of its own beside the app. We take one when a customer needs contracts, or a price for every token.
 
-## 5. Who is the seller
+## 7. Who is the seller
 
 This decides about taxes and invoices, and it is a switch in the same code (read).
 
@@ -110,16 +215,16 @@ This decides about taxes and invoices, and it is a switch in the same code (read
 
 **Our advice (opinion): start with Stripe as the seller** for courses and AI tools sold to private people in several countries. One bill to Stripe in place of an invoice for each buyer is worth 3.5% until the sums get large. Selling mostly to companies in Hungary, sell yourself. Ask your accountant before the first sale, also what your own invoice to Stripe looks like.
 
-## 6. What the law wants on the page
+## 8. What the law wants on the page
 
 Not legal advice, a list for the lawyer. All of it applies to private buyers in the EU.
 
 - **A button to withdraw, since 19 June 2026.** The Hungarian decree gives the words: „elállás a szerződéstől”, then „elállás megerősítése”. It has to be easy to find during the whole 14 days, and a confirmation with the day and the time has to go out by mail ([45/2014, § 22](https://njt.jog.gov.hu/jogszabaly/2014-45-20-22), read). `selling` brings it, because a portal for cancelling is something else.
-- **Giving up the 14 days works for digital content only,** when the buyer agrees before it starts, says that they know what they lose, and gets that confirmed by mail (§ 29, read). The time and the words are kept with the purchase.
+- **Giving up the 14 days works for digital content only,** when the buyer agrees before it starts, says that they know what they lose, and gets that confirmed by mail (§ 29, read). `agreed` keeps the time and the words.
 - **A subscription is often a digital service, and there it doesn't work.** The European court said so on 9 July 2026 for a streaming service ([C-234/25](https://curia.europa.eu/site/upload/docs/application/pdf/2026-07/cp260097en.pdf), read in summaries). Whether a course is one or the other depends on how it is made. **We don't know, so the default is to give the money back within 14 days.**
 - Whether Stripe shows such a button when it is the seller, we didn't find.
 
-## 7. Knowing when something breaks
+## 9. Knowing when something breaks
 
 "Monitoring" is three different things, and one more that we have already.
 
@@ -140,7 +245,7 @@ All three end in the alarm we have: a chat, a mail, or first the agent of `ops`,
 
 **When it isn't enough:** steps before an error, many servers, or a team that assigns errors. Then a service that takes the format of Sentry: [GlitchTip](https://glitchtip.com) (MIT) or [Bugsink](https://www.bugsink.com) (one program, but its licence forbids offering it as a competing service), both on your own server, or Sentry itself (read).
 
-## 8. When it is a webshop
+## 10. When it is a webshop
 
 Take a shop when one of these is true: a cart with several goods, stock, shipping, sizes and colours, returns. Our way ends there on purpose.
 
@@ -152,7 +257,7 @@ Take a shop when one of these is true: a cart with several goods, stock, shippin
 
 A shop that also sells a course reports the payment, and that becomes a source in `access`. The course doesn't know where the money came from.
 
-## 9. What we challenged, and what we leave out
+## 11. What we challenged, and what we leave out
 
 | The idea | What is wrong with it | Instead |
 | --- | --- | --- |
@@ -161,19 +266,20 @@ A shop that also sells a course reports the payment, and that becomes a source i
 | Stripe's library | It would be the largest part of the block, for about six calls | Try `fetch` first, as with mail. The signature is 15 lines. Take the library when types save more than it costs |
 | A course system with lessons, tests and certificates | Every course is different, and nobody asked | Pages with `access`. Progress when the first course needs it |
 | Usage sent to Stripe for every answer | Money for the counting, and Stripe doesn't stop anybody at zero | Our own limits and credits |
+| Pieces for gifts, vouchers, seats, rentals and guests | Five tables with the same content | Names as owners, and credits that turn into access |
 | One monitoring block | Three promises in one, and most apps want `faults` without payments | Three atoms |
 
 Also left out: selling for others (Stripe Connect), several currencies chosen by us, licence keys, affiliate links, and a price for every seat until a team buys something.
 
-## 10. Order of work
+## 12. Order of work
 
 1. **`faults` and `watch`.** Useful in every project from today, also without a payment, and they watch over the rest. No account needed.
-2. **`access`, the new `credits`, and `history`.** Tested against a real Postgres with clicks at the same moment. No account needed.
-3. **`selling`:** once, monthly, credits, refund, withdrawal, deleted account. Needs a test account at Stripe, because the stand-in we use ([emulate](https://github.com/vercel-labs/emulate)) knows checkouts but no subscriptions and no refunds (read). Real events recorded there become the tests of the gate, so the gate never calls Stripe.
+2. **`access`, the new `credits`, `history` and `agreed`.** The model and its tests are the start. No account needed.
+3. **`selling`:** once, monthly, credits, gift, without an account, refund, withdrawal, deleted account. Needs a test account at Stripe, because the stand-in we use ([emulate](https://github.com/vercel-labs/emulate)) knows checkouts but no subscriptions and no refunds (read). Real events recorded there become the tests of the gate, so the gate never calls Stripe.
 4. **Plans in `6-ai-chat` and `7-ai-agents`:** the limits depend on `plan:…`, credits come after them.
 5. **When the first project asks for it:** invoices through Számlázz.hu or Billingo, a course with films, a webinar.
 
-**What would prove this wrong:** when `selling` has to change `access`, or when a page has to know whether something was paid by Stripe.
+**What would prove this wrong:** a format that needs a new column in `access`, when `selling` has to change `access`, or when a page has to know whether something was paid by Stripe.
 
 ## Sources
 
