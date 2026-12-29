@@ -217,10 +217,12 @@ export const has = async (db: Db, owners: string[], what: string, at?: Date) =>
 
 /** Since when somebody may use it, for lessons that open one after the other. Null: not at all. */
 export const since = async (db: Db, owners: string[], what: string) =>
-  (await db
-    .select({ at: min(access.starts) })
-    .from(access)
-    .where(whose(owners, what)))[0]!.at;
+  (
+    await db
+      .select({ at: min(access.starts) })
+      .from(access)
+      .where(whose(owners, what))
+  )[0]!.at;
 
 const mineNow = (owner: string, kind: string) =>
   and(eq(credits.owner, owner), eq(credits.kind, kind), or(isNull(credits.ends), gt(credits.ends, now)));
@@ -275,7 +277,12 @@ export const spend = (
 export const giveBack = (db: Db, id: string, amount = Infinity) =>
   db.transaction(async (tx) => {
     let open = amount;
-    const rows = await tx.select().from(spent).where(eq(spent.id, id)).orderBy(sql`${spent.source} desc`).for("update");
+    const rows = await tx
+      .select()
+      .from(spent)
+      .where(eq(spent.id, id))
+      .orderBy(sql`${spent.source} desc`)
+      .for("update");
     for (const { source, kind, amount: taken } of rows) {
       const some = Math.min(open, taken);
       if (!(some > 0)) break;
@@ -305,7 +312,11 @@ export const pass = (db: Db, from: string, to: string) =>
       .union(tx.select({ source: credits.source }).from(credits).where(eq(credits.owner, from)));
     // `give` waits for these, or it could write the old name once more.
     for (const { source } of sources.toSorted((a, b) => (a.source < b.source ? -1 : 1))) await alone(tx, source);
-    const some = await tx.update(access).set({ owner: to }).where(eq(access.owner, from)).returning({ to: access.owner });
+    const some = await tx
+      .update(access)
+      .set({ owner: to })
+      .where(eq(access.owner, from))
+      .returning({ to: access.owner });
     const more = await tx
       .update(credits)
       .set({ owner: to })
@@ -335,7 +346,22 @@ import { beforeAll, beforeEach, expect, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
-import { end, give, giveBack, has, idOf, known, left, may, me, newCode, ownerOf, pass, since, spend } from "./store.server.ts";
+import {
+  end,
+  give,
+  giveBack,
+  has,
+  idOf,
+  known,
+  left,
+  may,
+  me,
+  newCode,
+  ownerOf,
+  pass,
+  since,
+  spend,
+} from "./store.server.ts";
 import { access, credits, spent } from "./tables.server.ts";
 
 let db: Db;
@@ -385,7 +411,11 @@ test("a membership ends when nobody pays, and a break stays visible", async () =
   await give(db, "stripe:sub_1", ada, { access: ["plan:member"], ends: days(33) });
   // 74 days after the beginning. The issue of day 70 came out in the break.
   await go(1);
-  expect([await can(ada, "plan:member"), await can(ada, "plan:member", days(-5)), await can(ada, "plan:member", days(-20))]).toEqual([true, false, true]);
+  expect([
+    await can(ada, "plan:member"),
+    await can(ada, "plan:member", days(-5)),
+    await can(ada, "plan:member", days(-20)),
+  ]).toEqual([true, false, true]);
   expect(await db.$count(access)).toBe(2);
 });
 
@@ -407,7 +437,11 @@ test("the card fails, access ends, and a week later it is paid again", async () 
 });
 
 test("after a change to the small plan, the large one is over", async () => {
-  await give(db, "stripe:sub_1", ada, { access: ["plan:pro", "plan:member"], credits: { picture: 50 }, ends: days(33) });
+  await give(db, "stripe:sub_1", ada, {
+    access: ["plan:pro", "plan:member"],
+    credits: { picture: 50 },
+    ends: days(33),
+  });
   const picture = id();
   await spend(db, picture, ada, "picture", 5);
   await give(db, "stripe:sub_1", ada, { access: ["plan:member"], ends: days(63) });
@@ -418,7 +452,8 @@ test("after a change to the small plan, the large one is over", async () => {
 
 test("paid now and open later, and it never opens when the money went back before", async () => {
   for (const source of ["stripe:cs_1", "stripe:cs_2"])
-    for (let n = 0; n < 2; n++) await give(db, source, source === "stripe:cs_1" ? ada : ben, { access: ["course:astro"], starts: days(40) });
+    for (let n = 0; n < 2; n++)
+      await give(db, source, source === "stripe:cs_1" ? ada : ben, { access: ["course:astro"], starts: days(40) });
   expect([await db.$count(access), await can(ada, "course:astro")]).toEqual([2, false]);
   await end(db, "stripe:cs_2", "Refunded", { undo: true });
   await go(41);
@@ -429,7 +464,8 @@ test("each person has a calendar of their own for lessons that open one after th
   await give(db, "stripe:cs_1", ada, { access: ["course:astro"] });
   await go(10);
   await give(db, "stripe:cs_2", ben, { access: ["course:astro"] });
-  const age = async (who: string) => Math.round((Date.now() - (await since(db, [who], "course:astro"))!.getTime()) / 86_400_000);
+  const age = async (who: string) =>
+    Math.round((Date.now() - (await since(db, [who], "course:astro"))!.getTime()) / 86_400_000);
   expect([await age(ada), await age(ben)]).toEqual([10, 0]);
   expect(await since(db, ["user:eve"], "course:astro")).toBeNull();
 });
@@ -456,7 +492,8 @@ test("a long answer gives back what it didn't need, and nobody makes credits out
   await spend(db, call, ada, "minute", 8);
   await giveBack(db, call, 5);
   expect(await left(db, ada, "minute")).toBe(7);
-  for (const amount of [-5, 0, 0.5, NaN, Infinity]) await expect(spend(db, id(), ada, "minute", amount)).rejects.toThrow("Not a number");
+  for (const amount of [-5, 0, 0.5, NaN, Infinity])
+    await expect(spend(db, id(), ada, "minute", amount)).rejects.toThrow("Not a number");
   for (const amount of [-5, 0, NaN]) await giveBack(db, call, amount);
   await giveBack(db, call, 100);
   expect(await left(db, ada, "minute")).toBe(10);
@@ -466,7 +503,9 @@ test("a film to rent: 48 hours from the first look, and what the shop says every
   const bought = { credits: { "rent:film": 1 }, ends: days(30) };
   await give(db, "stripe:cs_1", ada, bought);
   const play = () =>
-    spend(db, id(), ada, "rent:film", 1, (tx, source) => give(tx, `${source}/film:7`, ada, { access: ["film:7"], ends: days(2) }));
+    spend(db, id(), ada, "rent:film", 1, (tx, source) =>
+      give(tx, `${source}/film:7`, ada, { access: ["film:7"], ends: days(2) }),
+    );
   await go(20);
   await play();
   await expect(play()).rejects.toThrow("credits");
@@ -489,7 +528,11 @@ test("a gift belongs to a code until somebody opens it, and money that goes back
   expect(await pass(db, ownerOf(code), ada)).toBe(false);
   // The next news about it still names the code.
   await give(db, "stripe:cs_1", ownerOf(code), { access: ["course:astro", "course:css"], credits: { picture: 10 } });
-  expect([await can(ben, "course:astro"), await can(ben, "course:css"), await left(db, ben, "picture")]).toEqual([true, true, 10]);
+  expect([await can(ben, "course:astro"), await can(ben, "course:css"), await left(db, ben, "picture")]).toEqual([
+    true,
+    true,
+    10,
+  ]);
   await end(db, "stripe:cs_1", "Refunded", { undo: true });
   expect(await can(ben, "course:astro")).toBe(false);
 });
@@ -515,7 +558,8 @@ test("a code of a campaign: a free month, for as many as you say and once for ea
 });
 
 test("seats of a team: with fewer seats than people nobody is thrown out, and nobody new gets in", async () => {
-  const plan = (seat: number) => give(db, "stripe:sub_1", "team:4", { access: ["plan:team"], credits: { seat }, ends: days(33) });
+  const plan = (seat: number) =>
+    give(db, "stripe:sub_1", "team:4", { access: ["plan:team"], credits: { seat }, ends: days(33) });
   await plan(5);
   const seats = Array.from({ length: 5 }, id);
   for (const seat of seats) await spend(db, seat, "team:4", "seat", 1);
@@ -533,9 +577,15 @@ test("an advert for 30 days, a weekend that is open for everyone, and a trial th
   await give(db, "stripe:cs_1", "advert:77", { access: ["listed"], ends: days(30) });
   await give(db, "staff:anna/open", "everyone", { access: ["plan:member"], ends: days(2) });
   await give(db, "trial:ada", ada, { access: ["plan:pro"], ends: days(14) });
-  expect([await has(db, me("eve"), "plan:member"), await known(db, "trial:ada"), await known(db, "trial:ben")]).toEqual([true, true, false]);
+  expect([await has(db, me("eve"), "plan:member"), await known(db, "trial:ada"), await known(db, "trial:ben")]).toEqual(
+    [true, true, false],
+  );
   await go(20);
-  expect([await can("advert:77", "listed"), await has(db, me("eve"), "plan:member"), await can(ada, "plan:pro")]).toEqual([true, false, false]);
+  expect([
+    await can("advert:77", "listed"),
+    await has(db, me("eve"), "plan:member"),
+    await can(ada, "plan:pro"),
+  ]).toEqual([true, false, false]);
   expect(await known(db, "trial:ada")).toBe(true);
 });
 

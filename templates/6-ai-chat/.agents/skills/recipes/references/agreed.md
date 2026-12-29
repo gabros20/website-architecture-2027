@@ -36,7 +36,11 @@ export const agreed = pgTable(
     at: time("at").defaultNow().notNull(),
     takenBack: time("taken_back"),
   },
-  (t) => [uniqueIndex("agreed_once").on(t.owner, t.what).where(sql`${t.takenBack} is null`)],
+  (t) => [
+    uniqueIndex("agreed_once")
+      .on(t.owner, t.what)
+      .where(sql`${t.takenBack} is null`),
+  ],
 );
 ```
 

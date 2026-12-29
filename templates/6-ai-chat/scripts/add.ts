@@ -209,6 +209,9 @@ async function main(args: string[]) {
     const from = Object.fromEntries(chosen.map((name) => [name, about.version ?? ""]));
     if (files.size) files.set("template.json", `${JSON.stringify(merge(about, { recipes: from }), null, 2)}\n`);
     for (const [path, body] of files) await Bun.write(join(root, path), body);
+    // A line that several recipes write into can get too long, and none of them knows.
+    const written = [...files.keys()].filter((path) => /\.(tsx?|css|json)$/.test(path));
+    if (written.length) run(["bun", "fmt", "--no-script", ...written]);
     if (files.has("package.json")) run(["bun", "install"]);
     if ([...files.keys()].some((path) => path.endsWith("/tables.server.ts"))) run(["bun", "run", "db:generate"]);
     for (const { migration, body } of ownSql) {
