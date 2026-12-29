@@ -42,6 +42,7 @@ Nobody but the recipe uses a file store, and no template needs video streaming.
 | `send` | One message goes to one address | `sendMail` in 5 to 7, chats in 8 | Mail over HTTP or SMTP, and an alarm for a chat. Telegram and Slack when an app needs them |
 | `file` | A file is what it says, has an owner, and goes when its owner goes | Recipe `uploads`, half of it | Look at it, make sizes, clean up |
 | `forget` | What is too old is deleted | Recipe `jobs`: a number of days for each table in `keep.ts` | |
+| `hold` | While it is yours, nobody else gets it | The demo has it for whole days | Hours, several of a kind, things together: tried, not built. See [booking](booking.md) |
 | `live` | A page shows what is new | Recipe `notices` asks every 20 seconds, answers of agents stream | Enough |
 
 **Blocks made of them:**
@@ -52,6 +53,7 @@ Nobody but the recipe uses a file store, and no template needs video streaming.
 | Profile picture, gallery | `who` + `limit` + `file` + `later` |
 | Reminder, newsletter | `who` + `later` + `send` |
 | Payment | `once` + `later` |
+| Booking a person, a tool, a room or a home ([proposed](booking.md)) | `hold` + `limit` + `later` + `send` + `forget` |
 | Chat channel for an agent | `who` + `once` + `later` + `send` |
 | One app for the forms of many websites (built: a line in `sites.ts`) | The contact form, and nothing more |
 | An alarm that an agent looks into (built: `bun run add ops`) | `later` + `send` + `limit` + a door with a list of repairs |
