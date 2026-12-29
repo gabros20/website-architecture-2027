@@ -36,10 +36,10 @@ export async function pay<T>(
   model: string,
   most: number,
   call: () => Promise<Paid<T>>,
-  { about, task, labels, limits = limitsOf(userId) }: Purse = {},
+  { about, task, labels, limits }: Purse = {},
 ) {
   const noted = { model, about, task, labels };
-  const held = await holdInLine(db, userId, limits, most, { call: noted });
+  const held = await holdInLine(db, userId, limits ?? (await limitsOf(db, userId)), most, { call: noted });
   if (!held.ok) return { ok: false as const, why: "limit" as const, until: held.until };
   const startedAt = new Date();
   const paid = await call().catch((error: unknown) => console.error(error));

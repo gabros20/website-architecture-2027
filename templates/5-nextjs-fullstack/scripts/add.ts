@@ -2,6 +2,7 @@
 // need. It plans first. When a file is in the way that says something else, nothing is written at all.
 // A block of a recipe is a whole file (title="…"), or a piece for a file that exists: into="…" with after="…" or
 // before="…". Pieces for .json files are merged, and one for .env.example also reaches env.server.ts and compose.yml.
+// when="…" names a file that only some templates have, and the block is for those.
 // migration="…" is SQL that Drizzle can't write from the tables. It becomes a migration of its own, after theirs.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -25,6 +26,8 @@ export interface Block {
   after?: string;
   before?: string;
   only?: string;
+  /** A file that only some templates have. Without it the block stays out. */
+  when?: string;
   body: string;
 }
 
@@ -105,7 +108,7 @@ async function main(args: string[]) {
     is.hungarian ? text : text.replace(/^.*\/\/ hungarian:start\n[^]*?\/\/ hungarian:end\n|^.*\/\/ hungarian\n/gm, "");
   const partsOf = (name: string) =>
     blocks(recipes.get(name)!)
-      .filter((block) => belongs(block, is))
+      .filter((block) => belongs(block, is) && (!block.when || has(block.when)))
       .map((block) => ({ ...block, body: mine(block.body) }));
 
   // What a recipe needs is what its code imports, so there is no second list that could be wrong.

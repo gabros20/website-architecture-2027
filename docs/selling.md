@@ -275,6 +275,7 @@ A shop that also sells a course reports the payment, and that becomes a source i
 | Usage sent to Stripe for every answer | Money for the counting, and Stripe doesn't stop anybody at zero | Our own limits and credits |
 | Pieces for gifts, vouchers, seats, rentals and guests | Five tables with the same content | Names as owners, and credits that turn into access |
 | One monitoring block | Three promises in one, and most apps want `faults` without payments | Three atoms |
+| A watch for every feature we have, such as a booking without its hour | Both are written in one transaction, so the database keeps that promise already | Watches are for promises that somebody else can break, such as Stripe |
 
 Also left out: selling for others (Stripe Connect), several currencies chosen by us, licence keys, affiliate links, and a price for every seat until a team buys something.
 
@@ -284,7 +285,7 @@ Also left out: selling for others (Stripe Connect), several currencies chosen by
 2. ✔ **`access` with credits, `history` and `agreed`.** `ai` counts with `access` now.
 3. ✔ **`selling`:** once, monthly, credits, gift, without an account, refund, dispute, withdrawal, deleted account. 28 tests and three ways through a real browser, in both frameworks. More than 40 rules were taken out one at a time, and a test noticed each. On a real Postgres 40 buyers whose card fails and works again while everything asks at once: at the end everybody has what Stripe says.
    **Open: the same with a test account at Stripe.** The stand-in ([scripts/stripe.ts](../shared/fullstack/recipes/references/selling.md)) behaves as Stripe's documents say, and documents can be wrong. Stripe's own events, recorded there, then become tests, so the gate never calls Stripe.
-4. **Plans in `6-ai-chat` and `7-ai-agents`:** the limits depend on `plan:…`, credits come after them.
+4. ✔ **Plans in `6-ai-chat` and `7-ai-agents`:** `access` puts one into `limitsOf`, and whoever has `plan:pro` may spend five times as much, from the next question on. Bought in a real browser in both. Extra credits after the limit aren't built: limits count money, credits count things, and nobody has asked for the exchange yet.
 5. **When the first project asks for it:** invoices through Számlázz.hu or Billingo, a course with films, a webinar.
 
 **What would prove this wrong:** a format that needs a new column in `access`, when `selling` has to change `access`, or when a page has to know whether something was paid by Stripe.

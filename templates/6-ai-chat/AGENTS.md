@@ -13,7 +13,7 @@ A chat with a language model, on accounts and a database of your own. The server
 | `src/features/files/` | The files people add. `read.ts` reads them in the browser, `store.server.ts` searches. See Files |
 | `src/features/voice/` | Dictating a question and reading answers aloud. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/feedback/` | Was the answer right? `cases.server.ts` turns corrected answers into tests. See Feedback |
-| `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers. `trace.server.ts` sends answers to a service for traces |
+| `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers. **Selling a larger limit?** `bun run add selling` brings a plan for it, `bun run add access` the plan without the payment. `trace.server.ts` sends answers to a service for traces |
 | `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
 | `src/server/page.server.ts` | Reads a page of the internet as text. `html.ts` goes over it once, in pieces, so no page can hold up the server. Keep it that way: no tree, no library that builds one |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
@@ -36,7 +36,7 @@ A chat with a language model, on accounts and a database of your own. The server
 4. A route. Private pages go into `routes/_signed-in/`. A public one goes into `sitemap[.]xml.ts` and `config.pages`, where every check finds it.
 5. Its words in every language, and a browser test for the one path that must never break.
 
-**Look here before you write your own.** `bun run add` lists what is tested and ready: a contact form, booking a time, jobs that are tried for days, limits, mail over SMTP, teams, a staff area, a new email address for an account, notices, payments and other webhooks, long lists, plans and credits, errors that somebody hears of, an API with keys, uploads, AI answers. `bun run add <name>` puts one in with everything it needs, and `--dry-run` shows it first. The `recipes` skill has the reasons. `ai` and `uploads` don't fit in here, because the chat has its own.
+**Look here before you write your own.** `bun run add` lists what is tested and ready: a contact form, booking a time, jobs that are tried for days, limits, mail over SMTP, teams, a staff area, a new email address for an account, notices, webhooks, long lists, selling a course or a plan with Stripe, credits, errors that somebody hears of, an API with keys, uploads, AI answers. `bun run add <name>` puts one in with everything it needs, and `--dry-run` shows it first. The `recipes` skill has the reasons. `ai` and `uploads` don't fit in here, because the chat has its own.
 
 ## The chat
 

@@ -30,7 +30,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 | `src/server/seal.server.ts` | Locks keys and logins before they go into the database |
 | `src/features/voice/` | Dictating a question and reading answers aloud. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/feedback/` | Was the answer right? `cases.server.ts` turns corrected answers into tests. See Feedback |
-| `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers. `trace.server.ts` sends answers to a service for traces |
+| `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers. **Selling a larger limit?** `bun run add selling` brings a plan for it, `bun run add access` the plan without the payment. `trace.server.ts` sends answers to a service for traces |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
 | `src/lib/brand.ts` | The name of the product |
 | `src/words/` | Every sentence a visitor reads, one file per language. `home.*.ts` is the front page. See Languages |
@@ -51,7 +51,7 @@ An assistant that uses tools, asks before it changes anything outside, and goes 
 4. A route. Private pages go into `routes/_signed-in/`. A public one goes into `sitemap[.]xml.ts` and `config.pages`, where every check finds it.
 5. Its words in every language, and a browser test for the one path that must never break.
 
-**Look here before you write your own.** `bun run add` lists what is tested and ready: a contact form, booking a time, jobs that are tried for days, limits, mail over SMTP, teams, a staff area, a new email address for an account, notices, payments and other webhooks, long lists, plans and credits, errors that somebody hears of, an API with keys, uploads, AI answers. `bun run add <name>` puts one in with everything it needs, and `--dry-run` shows it first. The `recipes` skill has the reasons. `ai` and `uploads` don't fit in here, because the assistant has its own.
+**Look here before you write your own.** `bun run add` lists what is tested and ready: a contact form, booking a time, jobs that are tried for days, limits, mail over SMTP, teams, a staff area, a new email address for an account, notices, webhooks, long lists, selling a course or a plan with Stripe, credits, errors that somebody hears of, an API with keys, uploads, AI answers. `bun run add <name>` puts one in with everything it needs, and `--dry-run` shows it first. The `recipes` skill has the reasons. `ai` and `uploads` don't fit in here, because the assistant has its own.
 
 ## The conversation
 

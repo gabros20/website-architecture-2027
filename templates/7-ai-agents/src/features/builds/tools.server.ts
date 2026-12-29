@@ -215,7 +215,7 @@ async function read({ db, userId, threadId, signal, key }: Asker, build: typeof 
     name: `review-${build.id}`,
     task: "review",
     about: key.slice(0, key.indexOf(":")),
-    limits: [...limitsOf(userId), limitOfBuild(build.id)],
+    limits: [...(await limitsOf(db, userId)), limitOfBuild(build.id)],
     signal,
   });
   if (!made.ok && made.why === "limit") throw new Refused("The limit is reached, so nobody can read it now.");

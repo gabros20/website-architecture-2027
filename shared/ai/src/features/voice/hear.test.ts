@@ -46,7 +46,7 @@ const spent = async () => (await db.select().from(windows)).map((w) => [w.held, 
 test("the words come back, and the seconds are paid", async () => {
   expect(await ask(says(" Hello there. ", 10))).toEqual([200, { text: "Hello there." }]);
   // Ten seconds at 36 cents an hour are a tenth of a cent.
-  expect(await spent()).toEqual(limitsOf("ada").map(() => [0, DOLLAR / 1000]));
+  expect(await spent()).toEqual((await limitsOf(db, "ada")).map(() => [0, DOLLAR / 1000]));
   expect(await db.select({ model: usage.model, cost: usage.cost }).from(usage)).toEqual([
     { model: "ear", cost: DOLLAR / 1000 },
   ]);
@@ -54,7 +54,7 @@ test("the words come back, and the seconds are paid", async () => {
 
 test("a service that doesn't say how long it was is paid for the longest it can be", async () => {
   await ask(says("Hello."));
-  expect(await spent()).toEqual(limitsOf("ada").map(() => [0, DOLLAR / 1000]));
+  expect(await spent()).toEqual((await limitsOf(db, "ada")).map(() => [0, DOLLAR / 1000]));
 });
 
 test("silence is said to be silence", async () => {
@@ -83,12 +83,12 @@ test("a service that fails costs nothing, and its reason stays on the server", a
   expect(await ask(down)).toEqual([502, { code: "voiceDown" }]);
   expect(log).toHaveBeenCalledTimes(1);
   log.mockRestore();
-  expect(await spent()).toEqual(limitsOf("ada").map(() => [0, 0]));
+  expect(await spent()).toEqual((await limitsOf(db, "ada")).map(() => [0, 0]));
 });
 
 test("somebody whose limit is used up can't speak either", async () => {
-  const [first] = limitsOf("ada");
-  const all = await hold(db, "ada", limitsOf("ada"), first!.most);
+  const [first] = await limitsOf(db, "ada");
+  const all = await hold(db, "ada", await limitsOf(db, "ada"), first!.most);
   if (all.ok) await db.transaction((tx) => settle(tx, all.id, first!.most));
   expect(await ask(says("Hello.", 1))).toEqual([429, { code: "limit" }]);
 });

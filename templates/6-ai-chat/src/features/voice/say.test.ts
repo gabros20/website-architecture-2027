@@ -41,7 +41,7 @@ test("a text comes back as sound, and its letters are paid", async () => {
     "Hello there",
   ]);
   // Eleven letters at 40 dollars a million.
-  expect(await spent()).toEqual(limitsOf("ada").map(() => [0, (11 * 40 * DOLLAR) / 1_000_000]));
+  expect(await spent()).toEqual((await limitsOf(db, "ada")).map(() => [0, (11 * 40 * DOLLAR) / 1_000_000]));
 });
 
 test("no text, too much text or no service costs nothing", async () => {
@@ -54,7 +54,7 @@ test("no text, too much text or no service costs nothing", async () => {
   const answer = await ask(JSON.stringify({ text: "Hello" }), down);
   log.mockRestore();
   expect([answer.status, await answer.json()]).toEqual([502, { code: "speechDown" }]);
-  expect(await spent()).toEqual(limitsOf("ada").map(() => [0, 0]));
+  expect(await spent()).toEqual((await limitsOf(db, "ada")).map(() => [0, 0]));
 });
 
 test("each service gets the fields it knows", async () => {

@@ -41,7 +41,7 @@ async function one(db: Db, id: string, onPart?: (part: Part) => void) {
     let after: Parameters<typeof tidy>[1] | undefined;
     let team = false;
     const setup = async ({ threadId, userId }: Run, name: string) => {
-      const [model, limits] = [findModel(name), limitsOf(userId)];
+      const [model, limits] = [findModel(name), await limitsOf(db, userId)];
       const [tools, helper, plan] = [
         await toolsOf(db, userId),
         await helperIn(db, userId, threadId),

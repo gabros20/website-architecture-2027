@@ -53,7 +53,7 @@ test("a page comes back as its text, and the model gets the picture itself", asy
   expect(await ask(eyes, post("page"))).toEqual([200, { text: "# Prices\n\nBlue: 4 euros" }]);
   expect(seen[0]).toMatchObject({ role: "system", content: expect.stringContaining("word for word") as string });
   expect(seen[1]!.content[0]).toMatchObject({ type: "file", mediaType: "image/jpeg" });
-  expect(await spent()).toEqual(limitsOf("ada").map(() => [0, true]));
+  expect(await spent()).toEqual((await limitsOf(db, "ada")).map(() => [0, true]));
 });
 
 test("a picture gets a description, words to search for and its text, in the language of the page", async () => {
@@ -103,7 +103,7 @@ test("what is no picture never reaches the model, and a model that fails costs n
   const log = spyOn(console, "error").mockImplementation(() => {});
   expect(await ask(model(() => ({ down: true })))).toEqual([502, { code: "pictureDown" }]);
   log.mockRestore();
-  expect(await spent()).toEqual(limitsOf("ada").map(() => [0, false]));
+  expect(await spent()).toEqual((await limitsOf(db, "ada")).map(() => [0, false]));
 });
 
 test("a picture is found by what is on it, and only by its person", async () => {

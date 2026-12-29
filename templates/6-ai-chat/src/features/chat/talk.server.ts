@@ -52,7 +52,7 @@ export async function talk(db: Db, userId: string, request: Request) {
     run,
     model: findModel(thread.model),
     tools: { ...fileTools, look_back: tool(lookBack) },
-    limits: limitsOf(userId),
+    limits: await limitsOf(db, userId),
     // Who listens is free at the end of the answer. The work goes on for a moment when the conversation gets long.
     onPart: (part) => {
       parts.push(part);

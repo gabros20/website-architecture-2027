@@ -9,7 +9,7 @@ export const getUsage = createServerFn()
   .middleware([signedIn])
   .handler(async ({ context }) => {
     const db = await getDb();
-    const limits = limitsOf(context.user.id);
+    const limits = await limitsOf(db, context.user.id);
     const [windows, days] = await Promise.all([left(db, limits), byDay(db, context.user.id)]);
     // The keys hold an id, so only the kind leaves the server.
     return {

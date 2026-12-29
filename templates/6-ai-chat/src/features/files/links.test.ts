@@ -56,7 +56,9 @@ async function refused(address: string) {
 test("a page is kept with who wrote it, when and where", async () => {
   const id = crypto.randomUUID();
   await save(`${here}/moved`, id);
-  expect((await db.select().from(windows)).map((w) => w.used)).toEqual(limitsOf("ada").map(() => DOLLAR / 1000));
+  expect((await db.select().from(windows)).map((w) => w.used)).toEqual(
+    (await limitsOf(db, "ada")).map(() => DOLLAR / 1000),
+  );
   await save(`${here}/moved`, id);
   const [file, ...more] = await listFiles(db, "ada");
   expect(more).toEqual([]);
@@ -85,8 +87,8 @@ test("an address inside our own network is refused, also when a page leads there
 });
 
 test("nobody lets us fetch pages without an end", async () => {
-  const [first] = limitsOf("ada");
-  const all = await hold(db, "ada", limitsOf("ada"), first!.most);
+  const [first] = await limitsOf(db, "ada");
+  const all = await hold(db, "ada", await limitsOf(db, "ada"), first!.most);
   if (all.ok) await db.transaction((tx) => settle(tx, all.id, first!.most));
   await expect(save(here)).rejects.toThrow("limit");
   expect(reached).toBe(0);

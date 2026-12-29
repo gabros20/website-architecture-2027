@@ -93,7 +93,9 @@ test("a meaning is found without a shared word, and it is paid for", async () =>
     ["fake", 10, 200],
     ["fake", 10, 200],
   ]);
-  expect((await db.select().from(windows)).map((w) => [w.held, w.used])).toEqual(limitsOf("ada").map(() => [0, 800]));
+  expect((await db.select().from(windows)).map((w) => [w.held, w.used])).toEqual(
+    (await limitsOf(db, "ada")).map(() => [0, 800]),
+  );
 });
 
 test("another model reads everything again, and only what is missing", async () => {
@@ -115,7 +117,8 @@ test("without a budget, or when the model is down, words still find it", async (
   expect(await found("ada", "oil", down)).toHaveLength(1);
   log.mockRestore();
   expect((await db.select().from(windows)).every((w) => w.held === 0 && w.used === 0)).toBe(true);
-  for (const { key, most } of limitsOf("ada")) await db.update(windows).set({ used: most }).where(eq(windows.key, key));
+  for (const { key, most } of await limitsOf(db, "ada"))
+    await db.update(windows).set({ used: most }).where(eq(windows.key, key));
   expect(await found("ada", "oil", meanings("fake", calls))).toHaveLength(1);
   expect(calls).toEqual([]);
 });

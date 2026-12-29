@@ -1,7 +1,6 @@
 import type { ModelMessage, streamText } from "ai";
 import type { Db } from "../../server/db.server.ts";
 import { costOf, mostOf, tokensIn } from "../usage/cost.ts";
-import { limitsOf } from "../usage/limits.ts";
 import { pay } from "../usage/pay.server.ts";
 import type { Limit } from "../usage/store.server.ts";
 import type { Labels, Task } from "../usage/tables.server.ts";
@@ -31,7 +30,7 @@ const TRIES = 3;
 
 /** One question to a model outside of a conversation, paid like every other call. Half an answer counts as none. */
 export async function askOnce(db: Db, once: Once) {
-  const { userId, model, name, about, task, labels, limits = limitsOf(userId) } = once;
+  const { userId, model, name, about, task, labels, limits } = once;
   const { instructions, tools, messages, signal = AbortSignal.timeout(120_000) } = once;
   const { size = tokensIn(JSON.stringify([instructions, messages])) } = once;
   /** The provider found it too long, or the answer had no end. With a shorter request it can go right. */
@@ -68,7 +67,7 @@ export async function askOnce(db: Db, once: Once) {
         failed: made.failed,
       };
     },
-    { ...(about && { about }), ...(task && { task }), labels, limits },
+    { ...(about && { about }), ...(task && { task }), labels, ...(limits && { limits }) },
   );
   if (!paid.ok) return { ...paid, shorter };
   return paid.got === undefined
