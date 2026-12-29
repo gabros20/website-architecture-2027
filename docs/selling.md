@@ -1,6 +1,6 @@
 # Selling: courses, subscriptions, credits, and knowing when something breaks
 
-How our templates can sell digital things and access to them, and which pieces that needs. Written 29 December 2026, one step in our [building blocks](building-blocks.md). **Status: designed and tried as a small model, no recipe is built.** `tried` means we ran it, `read` means official docs, source code or the text of a law, `opinion` is a judgement.
+How our templates can sell digital things and access to them, and which pieces that needs. Written 29 December 2026, one step in our [building blocks](building-blocks.md). **Status: built as recipes and tested with a stand-in for Stripe. The real Stripe hasn't seen it yet.** `bun run add selling` brings the block, `access`, `agreed`, `faults`, `watch` and `history` can be added alone. `tried` means we ran it, `read` means official docs, source code or the text of a law, `opinion` is a judgement.
 
 ## 1. The answer
 
@@ -18,13 +18,13 @@ We took 40 formats and tried to say each with these pieces. None needed a sixth,
 
 | Piece | Level | Its promise | Today |
 | --- | --- | --- | --- |
-| **`access`** | Atom | Whoever has a right gets in, and nobody else, whatever the right came from | **Missing** |
-| **`credits`** | Atom | Nobody spends more than there is, and every credit has an origin | Recipe, but only one number per person. Needs a new version |
-| **`agreed`** | Atom | We can show who agreed to which words, and when, and they can take it back | **Missing** |
-| **`watch`** | Atom | When something that must never happen has happened, somebody hears of it | Only for late jobs |
-| **`faults`** | Atom | An error in the app is counted, and a new one is told once | **Missing.** Errors go to a log that nobody reads |
-| **`history`** | Atom | For a person or a purchase you can see what happened, and who did it | Only for staff who suspend somebody |
-| **`selling`** | Block | Paid once means given once. Not paid means nothing | **Missing** |
+| **`access`** | Atom | Whoever has a right gets in, and nobody else, whatever the right came from | Built |
+| **`credits`** | Atom | Nobody spends more than there is, and every credit has an origin | Built, in the recipe `access` |
+| **`agreed`** | Atom | We can show who agreed to which words, and when, and they can take it back | Built |
+| **`watch`** | Atom | When something that must never happen has happened, somebody hears of it | Built |
+| **`faults`** | Atom | An error in the app is counted, and a new one is told once | Built |
+| **`history`** | Atom | For a person or a purchase you can see what happened, and who did it | Built |
+| **`selling`** | Block | Paid once means given once. Not paid means nothing | Built, not tried with the real Stripe |
 
 ```text
 where it comes from            what somebody has            what it opens
@@ -59,7 +59,7 @@ The second and the third idea save five pieces that we would have built otherwis
 
 ## 3. Every format, and what it takes
 
-Paid by: **once**, **monthly** (or yearly), **free**. In brackets what isn't built.
+Paid by: **once**, **monthly** (or yearly), **free**. The two columns in brackets are the two atoms. A mirror, a film service and a refill that starts by itself aren't built.
 
 | Format | Paid | (access) | (credits) | Also |
 | --- | --- | --- | --- | --- |
@@ -129,6 +129,7 @@ To see whether the tests are any good, we took 14 rules out of the model, one at
 ## 4. The two atoms
 
 ```ts
+// Every call takes the database first, so it can be part of a transaction.
 // access
 give(source, owner, { access: ["course:astro"], credits: { picture: 100 }, starts?, ends? })
 end(source, why, { undo? })          // undo: the money went back, as if it had never been
@@ -145,7 +146,7 @@ left(owner, "picture")
 - **`give` sets, it doesn't add.** The same call twice changes nothing, also ten times at the same moment.
 - **Rows are ended and never deleted.** "Why did my access stop on Tuesday" has an answer.
 - **A subscription is given to the end of its period, and three days more.** When our server hears nothing from Stripe, it ends late and never runs for free forever.
-- **`spend` takes an id.** A second click on the same picture costs nothing. What ends first is used first.
+- **`spend` takes an id.** A second click on the same picture costs nothing, and `spend` says that it was the second. What ends first is used first.
 - **The check is in the query of the content,** and not only in the page. A film or a file gets a signed address that ends after some minutes.
 - **Credits aren't money.** They can't be paid out or used elsewhere. A wallet with real money falls under the law for payment services (opinion, ask before building one).
 
@@ -167,21 +168,21 @@ What is on offer stands in one file. Prices, taxes, discounts and texts of the c
 
 ```ts
 export const products = {
-  astro_course: { gives: ["course:astro"] },
-  pro_monthly:  { gives: ["plan:pro"], credits: { picture: 50 } },
-  pictures_100: { credits: { picture: 100 } },
+  course:   { prices: ["course"], gives: ["course:first"] },
+  pro:      { prices: ["pro_monthly", "pro_yearly"], gives: ["plan:pro"], credits: { answer: 500 }, only: "plan" },
+  answers:  { prices: ["answers"], credits: { answer: 500 } },
 } as const;
 ```
 
 The path of a purchase:
 
-1. **The page asks for a checkout.** The app checks first: does this person have it already, or a subscription that isn't over? Then they go to the portal of Stripe, not to a second payment.
+1. **The page asks for a checkout.** The app checks first: does this person have it already, or a subscription that isn't over? Then they go to their purchases, not to a second payment. Each person has one open checkout for one thing, also in two tabs.
 2. **Stripe's own page takes the money.** No card number comes near us. Our pages load no script of Stripe.
-3. **The event arrives.** Signature, `once`, and a job "look at this customer" in the same transaction. The answer goes out at once.
+3. **The event arrives.** Signature, `once`, and a job "look at this purchase" in the same transaction. The answer goes out at once.
 4. **The job asks Stripe how things are** and sets `access` and `credits` from that. What the event itself said doesn't count, because events come in any order.
-5. **Whoever has no account gets a link by mail.** The purchase belongs to a code until they open it. Buying a gift is the same, with another address.
+5. **Whoever has no account gets a link by mail.** The purchase belongs to a code until they open it. A gift is the same: the buyer gets the link and passes it on. Only things paid once can be a gift, because nobody could cancel a subscription that belongs to somebody else.
 6. **The page after the payment starts the same job.** So nobody waits for the event, and it is no second way.
-7. **Once a day the app compares** what was paid with what was given. That finds the events which never came.
+7. **Every hour the app asks Stripe which events there were,** and handles those that never came. Once a day it goes back three days. When a month is over it asks without any event. So the address for events makes things faster, and nothing depends on it. Two watches compare what was paid with what was given.
 
 **Cancelling, changing the card, invoices:** the portal of Stripe. We build no pages for it.
 
@@ -194,8 +195,14 @@ The path of a purchase:
 | The card fails, the person buys again | Two subscriptions, both are charged. [Better Auth's plugin has this open](https://github.com/better-auth/better-auth/issues/13666) (read) | `past_due` is not "none". Step 1 |
 | Our database is down when the event comes | Saying "received" anyway loses the purchase. [Also open there](https://github.com/better-auth/better-auth/issues/10534) (read) | An error is an error. Stripe tries again for three days, step 7 finds the rest |
 | Payment by bank debit | The checkout is "completed" days before the money is there (read) | Access only when Stripe says paid |
-| Money back, or the bank takes it back | Access stays | Full refund ends this source only. A dispute ends it and raises an alarm |
-| The account is deleted | The subscription goes on and takes money | A job cancels it, in `beforeLeaving`. The purchase stays for the books, without the person |
+| Money back, or the bank takes it back | Access stays | Full refund ends this source only. A dispute raises an alarm and ends what was paid once. A subscription goes on until a person cancels it |
+| The account is deleted | The subscription goes on and takes money | The clock finds subscriptions whose account is gone, whichever way it went, and cancels them. The purchase stays for the books |
+| The card fails every month | Stripe opens the new month before it is paid, so three days of patience would come back each month | They count from the last month that was paid |
+| An event about something else that the same account at Stripe sells | It has no number of ours. **Our first version compared with nothing, and that matched any purchase** (tried) | Without a number and without a payment it is left alone |
+| Ten clicks on "buy" at the same moment | Two checkouts stayed open in 5 of 15 runs, so somebody could have paid twice (tried) | A checkout is closed by what the row says now, not by what it said a moment ago. 0 of 15 (tried) |
+| Somebody withdraws and uses up the credits before the refund goes out | 500 answers for nothing, and as long as Stripe doesn't answer | Rights end in the transaction of the withdrawal, the money follows |
+| The form for withdrawing sends a confirmation to any address | A mailbox can be flooded from many computers | Five a day for each address, and no typed name in a mail about an unknown number |
+| A year is paid at once | 500 credits for a year, or 6,000 on the first day | Each month is a source of its own, without a gap, also from the 31st |
 
 **Why not the plugin of Better Auth?** It is MIT and does subscriptions, but no single purchases by itself and no credits, and the two open reports above are exactly the hard part. **Why not Autumn, Lago or OpenMeter?** They count usage and bill by it. Each is a service of its own beside the app. We take one when a customer needs contracts, or a price for every token.
 
@@ -235,11 +242,11 @@ Not legal advice, a list for the lawyer. All of it applies to private buyers in 
 | What happened to this one? | `history` | "Bought, paid, card failed twice, ended, given back by Anna" |
 | Is a job late? | `later` | Built |
 
-- **`faults`:** one row for each kind of error, with a count, first and last time and the version. A new one is told at once, a known one again only after a release that should have mended it. The same for errors in the browser, with a limit. No values and no addresses, as in our log today. A flood makes a number bigger and never the table.
+- **`faults`:** one row for each kind of error, with a count, first and last time and the version. A new one is told at once, a known one again when it was quiet for 14 days, or after somebody marked it as mended. Errors in the browser are left out: most come from extensions and old tabs, and the address for them would be open to everybody. No values and no addresses, as in our log today. A flood makes a number bigger and never the table.
 - **`watch`:** each feature brings questions that must have no answer, as a query: paid without access, access without a source, credits below zero, no event from Stripe although something was sold. The clock asks them, and anything that comes back is an alarm. **This is the most useful one for money: the worst mistakes throw no error.**
 - **`history`:** one line in the same transaction as the change: who, what, about whom. It takes the place of the list that the staff recipe has already. For support and not for statistics, forgotten after a time that you set.
 
-All three end in the alarm we have: a chat, a mail, or first the agent of `ops`, which can then also read faults and watches. Without them it only knows late jobs.
+All three end in the alarm we have: a chat, a mail, or first the agent of `ops`, which also reads faults and watches. **An error in the code goes to a person at once,** because the agent can start a job again and can't mend code.
 
 **What an app can't see itself:** that it is down. A service outside that opens `/api/health` stays necessary.
 
@@ -273,9 +280,10 @@ Also left out: selling for others (Stripe Connect), several currencies chosen by
 
 ## 12. Order of work
 
-1. **`faults` and `watch`.** Useful in every project from today, also without a payment, and they watch over the rest. No account needed.
-2. **`access`, the new `credits`, `history` and `agreed`.** The model and its tests are the start. No account needed.
-3. **`selling`:** once, monthly, credits, gift, without an account, refund, withdrawal, deleted account. Needs a test account at Stripe, because the stand-in we use ([emulate](https://github.com/vercel-labs/emulate)) knows checkouts but no subscriptions and no refunds (read). Real events recorded there become the tests of the gate, so the gate never calls Stripe.
+1. ✔ **`faults` and `watch`.**
+2. ✔ **`access` with credits, `history` and `agreed`.** `ai` counts with `access` now.
+3. ✔ **`selling`:** once, monthly, credits, gift, without an account, refund, dispute, withdrawal, deleted account. 28 tests and three ways through a real browser, in both frameworks. More than 40 rules were taken out one at a time, and a test noticed each. On a real Postgres 40 buyers whose card fails and works again while everything asks at once: at the end everybody has what Stripe says.
+   **Open: the same with a test account at Stripe.** The stand-in ([scripts/stripe.ts](../shared/fullstack/recipes/references/selling.md)) behaves as Stripe's documents say, and documents can be wrong. Stripe's own events, recorded there, then become tests, so the gate never calls Stripe.
 4. **Plans in `6-ai-chat` and `7-ai-agents`:** the limits depend on `plan:…`, credits come after them.
 5. **When the first project asks for it:** invoices through Számlázz.hu or Billingo, a course with films, a webinar.
 

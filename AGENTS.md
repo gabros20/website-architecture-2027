@@ -19,7 +19,7 @@ This repository is a collection of web templates, one per stepping stone from a 
 | Know how storage, mail, files and messages are composed, and when something becomes a service | [docs/building-blocks.md](docs/building-blocks.md): `bun run add`, forms and alarms for an agent are built, files are proposed |
 | Add a contact form, uploads or video to a client site | [docs/forms-and-media.md](docs/forms-and-media.md): the form is built, also as one app for many static sites, files and video are proposed |
 | Add booking for meetings, tools, rooms or homes | [docs/booking.md](docs/booking.md): one core and what engines get wrong. `bun run add booking` is built, and `holds` for everything else that only one can have. Calendar connections are proposed |
-| Sell a course, a subscription or credits, or hear when something breaks | [docs/selling.md](docs/selling.md): who may use what is an atom of its own, payment is one way to get it. Proposed, nothing is built |
+| Sell a course, a subscription or credits, or hear when something breaks | [docs/selling.md](docs/selling.md): who may use what is an atom of its own, payment is one way to get it. `bun run add selling` is built, and `access`, `faults`, `watch`, `history` and `agreed` alone. Not tried with the real Stripe yet |
 | Work on agents that run without a web app, or on teams of them | [docs/agent-architecture.md](docs/agent-architecture.md): the folder, the nine addresses, the order of work |
 
 ## Rules

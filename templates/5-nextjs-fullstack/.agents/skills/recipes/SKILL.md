@@ -1,6 +1,6 @@
 ---
 name: recipes
-description: Tested building blocks for what most products need next. Teams and roles, a staff area, changing a name or an email address, notices and live pages, webhooks and payments, background jobs, a contact form that can also serve your static websites, errors and broken promises that somebody hears of, alarms that an agent looks into, booking a time or anything that only one can have, long lists with search and export, limits, plans and credits, proof of consent, mail over SMTP, a public API with keys, uploads, answers from an AI model, and agents that work beside the app. Read the matching file before you build one of these here.
+description: Tested building blocks for what most products need next. Teams and roles, a staff area, changing a name or an email address, notices and live pages, webhooks, selling a course, a plan or credits through Stripe, background jobs, a contact form that can also serve your static websites, errors and broken promises that somebody hears of, alarms that an agent looks into, booking a time or anything that only one can have, long lists with search and export, limits, plans and credits, proof of consent, mail over SMTP, a public API with keys, uploads, answers from an AI model, and agents that work beside the app. Read the matching file before you build one of these here.
 ---
 
 # Recipes
@@ -13,7 +13,7 @@ The template has none of this built in, because no two products need the same. E
 | An area for your own staff: look up people, suspend one | [staff.md](references/staff.md) |
 | People who change their name or email address | [profile.md](references/profile.md) |
 | A list that grows, search, an export for spreadsheets | [lists.md](references/lists.md) |
-| Another service that calls you, payments | [webhooks.md](references/webhooks.md) |
+| Another service that calls you | [webhooks.md](references/webhooks.md) |
 | A bell with news, a page that updates itself | [notices.md](references/notices.md) |
 | A contact page, any form that strangers send, one app for the forms of many websites | [forms.md](references/forms.md) |
 | An agent that looks into alarms and mends what it may | [ops.md](references/ops.md) |
@@ -22,6 +22,7 @@ The template has none of this built in, because no two products need the same. E
 | Work after the answer, or at a certain time, with an alarm when it is late | [jobs.md](references/jobs.md) |
 | A limit for visitors or people | [limits.md](references/limits.md) |
 | Plans, courses, credits, gifts, trials: who may use what, until when and how much | [access.md](references/access.md) |
+| Selling one of those: once, every month, as a gift, without an account | [selling.md](references/selling.md) |
 | Proof of who agreed to the newsletter or the terms | [agreed.md](references/agreed.md) |
 | A message when the app has a new error | [faults.md](references/faults.md) |
 | A message when something is wrong and nothing failed, such as paid and no access | [watch.md](references/watch.md) |

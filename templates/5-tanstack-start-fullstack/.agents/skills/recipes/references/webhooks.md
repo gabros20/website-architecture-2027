@@ -2,7 +2,7 @@
 
 Another service tells you that something happened: a payment, a sent mail, a new commit. Three things go wrong: anybody can send one, the same one comes twice, and yours fails halfway.
 
-- **Check the signature over the text as it came**, before parsing it. This code reads the [Standard Webhooks](https://www.standardwebhooks.com) format, which Resend, Clerk, OpenAI, Polar and many others send. Stripe has its own: call `stripe.webhooks.constructEventAsync(text, signature, secret)` in place of `signed`.
+- **Check the signature over the text as it came**, before parsing it. This code reads the [Standard Webhooks](https://www.standardwebhooks.com) format, which Resend, Clerk, OpenAI, Polar and many others send. Stripe has its own, and [selling.md](selling.md) reads it.
 - **Do the work and remember the id in one transaction.** A repeat then finds the id. When the work fails, both are gone and the next try starts clean.
 - **Answer fast.** Anything slow becomes a job in the same transaction ([jobs.md](jobs.md)).
 - Events come in any order. Read the current state from the service when it matters, such as a subscription.
@@ -15,10 +15,22 @@ import { created } from "../../server/columns.ts";
 export const webhooks = pgTable("webhooks", { id: text().primaryKey(), createdAt: created });
 ```
 
+```ts title="src/features/webhooks/store.server.ts"
+import type { Db } from "../../server/db.server.ts";
+import { webhooks } from "./tables.server.ts";
+
+/** Does the work once for each id. It writes with `tx`, so the work and the id are saved together or not at all. */
+export const once = (db: Db, id: string, work: (tx: Db) => Promise<void>) =>
+  db.transaction(async (tx) => {
+    const fresh = await tx.insert(webhooks).values({ id }).onConflictDoNothing().returning();
+    if (fresh.length) await work(tx);
+  });
+```
+
 ```ts title="src/features/webhooks/http.server.ts"
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Db } from "../../server/db.server.ts";
-import { webhooks } from "./tables.server.ts";
+import { once } from "./store.server.ts";
 
 const FIVE_MINUTES = 300;
 
@@ -46,11 +58,7 @@ interface Options {
 export async function answerWebhook(request: Request, { db, secret, work }: Options) {
   const text = await request.text();
   if (!signed(request.headers, text, secret)) return new Response(null, { status: 401 });
-  await db.transaction(async (tx) => {
-    const id = request.headers.get("webhook-id")!;
-    const fresh = await tx.insert(webhooks).values({ id }).onConflictDoNothing().returning();
-    if (fresh.length) await work(tx, JSON.parse(text));
-  });
+  await once(db, request.headers.get("webhook-id")!, (tx) => work(tx, JSON.parse(text)));
   return new Response(null, { status: 204 });
 }
 ```

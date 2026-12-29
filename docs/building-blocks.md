@@ -57,7 +57,7 @@ Nobody but the recipe uses a file store, and no template needs video streaming.
 | Contact form (built: `bun run add forms`) | `limit` + `once` + `later` + `send` + `forget` |
 | Profile picture, gallery | `who` + `limit` + `file` + `later` |
 | Reminder, newsletter | `who` + `later` + `send` |
-| Selling something once, monthly or as credits (proposed, [why](selling.md)) | `access` + `once` + `later` + `watch` |
+| Selling something once, monthly or as credits (built: `bun run add selling`, [why](selling.md)) | `access` + `once` + `later` + `watch` |
 | Booking a call, a visit, a room or a tool by the hour (built: `bun run add booking`, [why](booking.md)) | `hold` + `limit` + `later` + `send` + `forget` |
 | Chat channel for an agent | `who` + `once` + `later` + `send` |
 | One app for the forms of many websites (built: a line in `sites.ts`) | The contact form, and nothing more |
@@ -100,7 +100,7 @@ This is the useful half of "one app that does it all": one server to update, one
 4. **One recipe serves both frameworks.** Server part, screens and tests are the same. Only what the frameworks do differently is there twice.
 5. `template.json` remembers which version a block came from.
 
-The gate puts all 22 recipes into a new project of each kind and runs everything, in a real browser too (tried).
+The gate puts all 23 recipes into a new project of each kind and runs everything, in a real browser too (tried).
 
 **Still missing:** a way to bring a block up to date when we improve it (the version is written down, the comparing is not built), and one front for one server, so that several projects share a Caddy and a Postgres.
 

@@ -39,10 +39,11 @@ export const blocks = (text: string): Block[] =>
 
 /** Whether a block is for this kind of project: its framework, and its languages. */
 export function belongs({ title = "", into = "", only }: Block, is: { nextjs: boolean; hungarian: boolean }) {
+  const path = title || into;
   const framework =
-    only ?? (title.startsWith("src/app/") ? "nextjs" : title.startsWith("src/routes/") ? "tanstack" : null);
+    only ?? (path.startsWith("src/app/") ? "nextjs" : path.startsWith("src/routes/") ? "tanstack" : null);
   if (framework && (framework === "nextjs") !== is.nextjs) return false;
-  return is.hungarian || !/[./]hu\.ts$/.test(title || into);
+  return is.hungarian || !/[./]hu\.ts$/.test(path);
 }
 
 const count = (text: string, part: string) => text.split(part).length - 1;
