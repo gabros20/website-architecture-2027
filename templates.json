@@ -199,7 +199,7 @@
       "id": "5-tanstack-start-fullstack",
       "stone": 5,
       "name": "Full-stack React (TanStack Start)",
-      "version": "1.12.0",
+      "version": "1.12.1",
       "status": "ready",
       "for": "Public pages, accounts and your own data in one project: a booking site, a member area, a SaaS",
       "demo": [
@@ -246,7 +246,7 @@
       "id": "5-nextjs-fullstack",
       "stone": 5,
       "name": "Full-stack Next.js",
-      "version": "1.7.0",
+      "version": "1.7.1",
       "status": "ready",
       "for": "The same as the TanStack Start template, for teams and hosts that work with Next.js",
       "demo": [
@@ -292,7 +292,7 @@
       "id": "6-ai-chat",
       "stone": 6,
       "name": "AI chat",
-      "version": "1.7.0",
+      "version": "1.7.1",
       "status": "ready",
       "for": "A chat with a language model for signed-in people: saved conversations, several providers, and limits on what it may cost",
       "demo": [
@@ -327,7 +327,7 @@
       "id": "7-ai-agents",
       "stone": 7,
       "name": "AI agents",
-      "version": "1.9.0",
+      "version": "1.9.1",
       "status": "ready",
       "for": "An assistant that does things: it uses tools and other services, asks before it changes anything outside, and goes on after a crash",
       "demo": [

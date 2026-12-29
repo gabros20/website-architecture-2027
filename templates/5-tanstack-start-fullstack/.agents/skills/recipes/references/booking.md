@@ -21,7 +21,10 @@ A visitor picks a free time at `/book/call`, without an account. Both sides get 
 - **Payment:** `hold` with `until`, then [webhooks.md](webhooks.md), and `hold` again without it when the money is there.
 - **Into a chat:** call `alarm` from [jobs.md](jobs.md) or a webhook of your own in `bookingMail`. Send the time and a link, and no names.
 
-Send yourself one booking with your real mail provider before you go live, and look at it in the mail programs that your guests use. Apple Mail shows the file below the text. Gmail shows an invitation only for a mail that says `method=REQUEST` in its head, as this one does.
+Send yourself one booking with your real mail provider before you go live, and look at it in the mail programs that your guests use. Apple Mail shows the file below the text. Gmail shows a card with the time and the buttons Yes, Maybe and No, and two things about it matter:
+
+- **The first mail of a sender puts nothing into the calendar.** Gmail asks first. Press "Add to calendar" once in your own mail. A guest may never do it, so the reminder stays important.
+- **"No" on that card cancels nothing.** Gmail answers to `BOOKING_TO` by mail, and the app doesn't read mails. The mail to the guest says so. When you get such an answer, cancel it in `/bookings`.
 
 ```ts title="src/features/booking/offers.ts"
 import type { Locale } from "../../words/locales.ts";
@@ -1678,7 +1681,7 @@ const english = {
   guest: {
     booked: ({ title, time, link, isMoved }: Guest) => ({
       subject: `${isMoved ? "New time" : "Booked"}: ${title}`,
-      text: `${isMoved ? "Your booking has moved." : "Your booking is confirmed."}\n\n${title}\n${time}\n\nYou can move or cancel it here:\n${link}\n\nIf you didn't book at ${brand}, somebody typed your address by mistake. Cancel it with the same link.`,
+      text: `${isMoved ? "Your booking has moved." : "Your booking is confirmed."}\n\n${title}\n${time}\n\n"No" in your calendar doesn't cancel it. You can move or cancel it here:\n${link}\n\nIf you didn't book at ${brand}, somebody typed your address by mistake. Cancel it with the same link.`,
     }),
     asked: ({ title, time, link }: Guest) => ({
       subject: `We've got your request: ${title}`,
@@ -1718,7 +1721,7 @@ export const bookingMails = {
     guest: {
       booked: ({ title, time, link, isMoved }) => ({
         subject: `${isMoved ? "Új időpont" : "Lefoglalva"}: ${title}`,
-        text: `${isMoved ? "Áthelyeztük a foglalásodat." : "Lefoglaltuk az időpontodat."}\n\n${title}\n${time}\n\nItt módosíthatod vagy lemondhatod:\n${link}\n\nHa nem te foglaltál (${brand}), valaki tévedésből a te címedet írta be. Ugyanezen a linken lemondhatod.`,
+        text: `${isMoved ? "Áthelyeztük a foglalásodat." : "Lefoglaltuk az időpontodat."}\n\n${title}\n${time}\n\nA naptárban adott „Nem” még nem lemondás. Módosítani és lemondani itt tudsz:\n${link}\n\nHa nem te foglaltál (${brand}), valaki tévedésből a te címedet írta be. Ugyanezen a linken lemondhatod.`,
       }),
       asked: ({ title, time, link }) => ({
         subject: `Megkaptuk a kérésedet: ${title}`,
@@ -2006,6 +2009,8 @@ test("a booked time is gone, and both people get a mail with an entry for their 
   const { id } = await only();
   expect(guest).toMatchObject({ replyTo: "owner@example.com", calendar: { method: "REQUEST" } });
   expect(guest!.text).toContain(`/booking/${keyOf(id)}`);
+  // Gmail puts a "No" under the entry. It never gets here, so the time would stay taken.
+  expect(guest!.text).toContain('"No" in your calendar');
   expect(owner).toMatchObject({ replyTo: "ben@example.com", calendar: { method: "REQUEST" } });
   expect(owner!.text).toContain("A new roof");
   // Anybody can type the address of a stranger, so it says nothing that somebody typed.

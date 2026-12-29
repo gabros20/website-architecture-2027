@@ -7,6 +7,26 @@ updated: 2026-12-29
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-29, "No" in the calendar doesn't cancel a booking
+
+`5-tanstack-start-fullstack` **1.12.1**, `5-nextjs-fullstack` **1.7.1**, `6-ai-chat` **1.7.1** and `7-ai-agents` **1.9.1**
+
+The first bookings through a real mail service, Resend, into a real Gmail. Gmail shows them as a card with Yes, Maybe and No, and a cancelled one as cancelled. Two things came out:
+
+- **"No" on that card never reaches the app** (`booking`). The guest believes to have cancelled, and the time stays taken. The mail to the guest now says so, above the link that does cancel.
+- **Gmail puts nothing into the calendar for a sender it doesn't know.** The recipe says what that means for you and for your guests.
+
+**Tried:** booked, moved and cancelled with the code of the template over HTTP, and booked in Hungarian over SMTP. Gmail showed the card each time. **Not tried:** whether an accepted entry moves by itself in Google Calendar, a sender with a domain of its own, and Outlook.
+
+**What you have to do:** in a project with `booking`, take over the sentence in `guest.booked` of `src/words/booking-mails.ts`.
+
+| Template | Lines you own | Words for agents | Packages | Heaviest page, compressed |
+| --- | --- | --- | --- | --- |
+| `5-tanstack-start-fullstack` | 3,656 | 2,327 | 277 | the same as below |
+| `5-nextjs-fullstack` | 3,689 | 2,719 | 226 | the same as below |
+| `6-ai-chat` | 9,303 | 3,702 | 353 | the same as below |
+| `7-ai-agents` | 19,600 | 6,878 | 416 | the same as below |
+
 ## 2026-12-29, booking a time, and anything that only one can have
 
 `5-tanstack-start-fullstack` **1.12.0**, `5-nextjs-fullstack` **1.7.0**, `6-ai-chat` **1.7.0** and `7-ai-agents` **1.9.0**
