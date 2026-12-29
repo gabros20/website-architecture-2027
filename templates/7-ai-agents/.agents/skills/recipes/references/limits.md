@@ -5,7 +5,7 @@ For everything that costs you money or can be abused: forms, mails, AI answers, 
 - One statement counts and decides, so clicks at the same moment can't slip past, and it holds across several servers.
 - `visitorOf(request)` stands for somebody without an account. The database gets a hash that nobody can turn back into an address.
 - The address comes from `X-Forwarded-For`, which the proxies of `deploy/` and Vercel write themselves. With another proxy in front, check that it replaces what a visitor sent.
-- What somebody paid for is not a limit but a balance: [credits.md](credits.md).
+- What somebody paid for is not a limit but a balance: [access.md](access.md).
 
 ```ts title="src/features/limits/tables.server.ts"
 import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";

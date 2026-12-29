@@ -13,6 +13,8 @@ const LISTS = {
   "src/server/schema.ts": "tables",
   "src/server/jobs.ts": "jobs",
   "src/server/keep.ts": "keep",
+  "src/server/rounds.ts": "rounds",
+  "src/server/watches.ts": "watches",
   "src/server/repairs.ts": "repairs",
 };
 

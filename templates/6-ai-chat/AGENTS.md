@@ -36,7 +36,7 @@ A chat with a language model, on accounts and a database of your own. The server
 4. A route. Private pages go into `routes/_signed-in/`. A public one goes into `sitemap[.]xml.ts` and `config.pages`, where every check finds it.
 5. Its words in every language, and a browser test for the one path that must never break.
 
-**Look here before you write your own.** `bun run add` lists what is tested and ready: a contact form, booking a time, jobs that are tried for days, limits, mail over SMTP, teams, a staff area, a new email address for an account, notices, payments and other webhooks, long lists, credits, an API with keys, uploads, AI answers. `bun run add <name>` puts one in with everything it needs, and `--dry-run` shows it first. The `recipes` skill has the reasons. `ai`, `credits` and `uploads` don't fit in here, because the chat has its own.
+**Look here before you write your own.** `bun run add` lists what is tested and ready: a contact form, booking a time, jobs that are tried for days, limits, mail over SMTP, teams, a staff area, a new email address for an account, notices, payments and other webhooks, long lists, plans and credits, errors that somebody hears of, an API with keys, uploads, AI answers. `bun run add <name>` puts one in with everything it needs, and `--dry-run` shows it first. The `recipes` skill has the reasons. `ai` and `uploads` don't fit in here, because the chat has its own.
 
 ## The chat
 

@@ -22,17 +22,20 @@ const server = Bun.serve({
     const now = new Date().toISOString();
     const jobs = app.ok ? [] : [{ kind: "mail", error: app.error, count: 1, since: now }];
     const repairs = [{ name: "retryJobs", about: "Tries every job that failed again" }];
-    return Response.json({ ok: app.ok, now, started: now, jobs, unset: [], repairs });
+    // An app from before these two lists says nothing about them, see the first test.
+    return Response.json({ ok: app.ok, now, started: now, jobs, unset: [], repairs, ...more });
   },
 });
 const host = server.url.host;
+/** What a newer app says beside that. */
+let more: object = {};
 /** What the detective says each time it is asked, and what it was told. */
 let [says, heard]: [string[], string[]] = [[], []];
 
 beforeEach(() => {
   Object.assign(env(), { OPS_KEYS: [{ origin: server.url.origin, key: KEY }], INSIDE_HOSTS: host });
   app = { ok: false, helps: true, error: "The mail service answered 503", repaired: 0, status: 200 };
-  [says, heard] = [[], []];
+  [says, heard, more] = [[], [], {}];
   const plain = parts.agents.get("plain")!;
   const detective = { ...plain, name: "detective" };
   parts.agents.set("detective", detective);
@@ -73,7 +76,7 @@ const alarm = async (from = host) => {
   const { result } = await until(id, "done");
   return JSON.parse(result!) as { solved: boolean; words: string };
 };
-const found = (repair: string | null, more = {}) => JSON.stringify({ cause: "It was down.", repair, ...more });
+const found = (repair: string | null, rest = {}) => JSON.stringify({ cause: "It was down.", repair, ...rest });
 
 test("the cause is found, the repair is done, and code looks whether it helped", async () => {
   says = [found("retryJobs")];
@@ -85,6 +88,18 @@ test("the cause is found, the repair is done, and code looks whether it helped",
   expect(heard[0]).toContain("Mails are late");
   expect(heard[0]).toContain("answered 503");
   expect(heard[0]).not.toContain(KEY);
+});
+
+test("the agent also hears of errors in the app, and of what is wrong without one", async () => {
+  const now = new Date().toISOString();
+  more = {
+    faults: [{ what: "TypeError: no", place: "GET /pay", count: 3, firstAt: now, lastAt: now }],
+    wrong: [{ name: "unpaid", about: "Paid and no access", count: null, since: now }],
+  };
+  says = [found("retryJobs")];
+  await alarm();
+  expect(heard[0]).toContain("GET /pay");
+  expect(heard[0]).toContain("Paid and no access");
 });
 
 test("a repair that didn't help is not called one, whatever the agent thinks", async () => {

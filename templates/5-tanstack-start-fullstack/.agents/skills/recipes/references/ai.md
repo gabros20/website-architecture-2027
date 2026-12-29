@@ -1,6 +1,6 @@
 # Answers from a model
 
-Needs [limits.md](limits.md). The model is one function that gives text in pieces, so tests need no key and changing the provider touches one line.
+Needs [limits.md](limits.md) and the credits of [access.md](access.md). The model is one function that gives text in pieces, so tests need no key and changing the provider touches one line.
 
 - Every question costs you money. Check the person, the limit and the credits before you ask, and give the model a longest answer.
 - Wait for the first piece before answering. A provider that is down then gives a real error, and the credit goes back.
@@ -11,11 +11,12 @@ Needs [limits.md](limits.md). The model is one function that gives text in piece
 - Longer than a minute? Write the answer into a row from a job ([jobs.md](jobs.md)), and let the page read the row.
 
 ```ts title="src/features/ask/http.server.ts"
-import type { Db } from "../../server/db.server.ts";
+import { Expected } from "../../lib/expected.ts";
 import { streamed } from "../../lib/streamed.ts";
 import { z } from "../../lib/zod.ts";
+import type { Db } from "../../server/db.server.ts";
+import { giveBack, spend } from "../access/store.server.ts";
 import { allow } from "../limits/store.server.ts";
-import { give, spend } from "../usage/store.server.ts";
 
 export const Question = z.object({ question: z.string().check(z.trim(), z.minLength(1), z.maxLength(4000)) });
 
@@ -32,7 +33,7 @@ async function* from(first: IteratorResult<string>, rest: AsyncIterator<string>)
   }
 }
 
-/** Answers with text that grows. The codes are keys of `problems`, or 402 when the credits are used up. */
+/** Answers with text that grows. The codes are keys of `problems`, with 402 when the credits are used up. */
 export async function answerQuestion(
   request: Request,
   { db, userId, ask }: { db: Db; userId: string | null; ask: Ask },
@@ -41,7 +42,13 @@ export async function answerQuestion(
   const input = Question.safeParse(await request.json().catch(() => null));
   if (!input.success) return no(422, "failed");
   if (!(await allow(db, `ask:${userId}`, { most: 20, seconds: 60 }))) return no(429, "tooMany");
-  if (!(await spend(db, userId, 1))) return no(402, "noCredits");
+  const id = crypto.randomUUID();
+  try {
+    await spend(db, id, `user:${userId}`, "answer", 1);
+  } catch (error) {
+    if (error instanceof Expected) return no(402, error.code);
+    throw error;
+  }
 
   const words = ask(input.data.question, request.signal)[Symbol.asyncIterator]();
   try {
@@ -50,7 +57,7 @@ export async function answerQuestion(
     return new Response(streamed(from(first, words)), { headers });
   } catch (error) {
     console.error(error);
-    await give(db, userId, 1);
+    await giveBack(db, id);
     return no(502, "failed");
   }
 }
@@ -77,8 +84,8 @@ export function streamed(parts: AsyncIterator<string>) {
 import { beforeAll, beforeEach, expect, mock, spyOn, test } from "bun:test";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
-import { user } from "../account/tables.server.ts";
-import { give, spend } from "../usage/store.server.ts";
+import { give, left } from "../access/store.server.ts";
+import { credits } from "../access/tables.server.ts";
 import { answerQuestion, type Ask } from "./http.server.ts";
 
 let db: Db;
@@ -86,9 +93,8 @@ beforeAll(async () => {
   db = await openPglite("memory");
 });
 beforeEach(async () => {
-  await db.delete(user);
-  await db.insert(user).values({ id: "ada", name: "Ada", email: "ada@example.com" });
-  await give(db, "ada", 1);
+  await db.delete(credits);
+  await give(db, "stripe:cs_1", "user:ada", { credits: { answer: 1 } });
 });
 
 const send = (ask: Ask, userId: string | null = "ada", body = '{"question":"Why?"}') =>
@@ -110,7 +116,7 @@ test("the answer comes in pieces and costs one credit", async () => {
 test("a model that is down costs nothing", async () => {
   const quiet = spyOn(console, "error").mockImplementation(() => {});
   expect((await send(down)).status).toBe(502);
-  expect(await spend(db, "ada", 1)).toBe(true);
+  expect(await left(db, "user:ada", "answer")).toBe(1);
   quiet.mockRestore();
 });
 

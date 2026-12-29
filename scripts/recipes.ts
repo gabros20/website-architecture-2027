@@ -22,7 +22,7 @@ for (const name of readdirSync(folder)) {
   let now = text;
   for (const block of blocks(text)) {
     // These are lists that have grown in the project.
-    if (!block.title || !belongs(block, is) || /^src\/server\/(jobs|keep|repairs)\.ts$/.test(block.title)) continue;
+    if (!block.title || !belongs(block, is) || /^src\/server\/(jobs|keep|repairs|rounds|watches)\.ts$/.test(block.title)) continue;
     // A project may have only some of the recipes.
     if (!existsSync(join(project, block.title))) continue;
     let made = await Bun.file(join(project, block.title)).text();

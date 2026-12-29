@@ -1,6 +1,6 @@
 ---
 name: recipes
-description: Tested building blocks for what most products need next. Teams and roles, a staff area, changing a name or an email address, notices and live pages, webhooks and payments, background jobs, a contact form that can also serve your static websites, alarms that an agent looks into, booking a time or anything that only one can have, long lists with search and export, limits and credits, mail over SMTP, a public API with keys, uploads, answers from an AI model, and agents that work beside the app. Read the matching file before you build one of these here.
+description: Tested building blocks for what most products need next. Teams and roles, a staff area, changing a name or an email address, notices and live pages, webhooks and payments, background jobs, a contact form that can also serve your static websites, errors and broken promises that somebody hears of, alarms that an agent looks into, booking a time or anything that only one can have, long lists with search and export, limits, plans and credits, proof of consent, mail over SMTP, a public API with keys, uploads, answers from an AI model, and agents that work beside the app. Read the matching file before you build one of these here.
 ---
 
 # Recipes
@@ -21,7 +21,11 @@ The template has none of this built in, because no two products need the same. E
 | Anything that only one can have at a time: tools, homes, places | [holds.md](references/holds.md) |
 | Work after the answer, or at a certain time, with an alarm when it is late | [jobs.md](references/jobs.md) |
 | A limit for visitors or people | [limits.md](references/limits.md) |
-| Credits and plans that people pay for | [credits.md](references/credits.md) |
+| Plans, courses, credits, gifts, trials: who may use what, until when and how much | [access.md](references/access.md) |
+| Proof of who agreed to the newsletter or the terms | [agreed.md](references/agreed.md) |
+| A message when the app has a new error | [faults.md](references/faults.md) |
+| A message when something is wrong and nothing failed, such as paid and no access | [watch.md](references/watch.md) |
+| Who did what to whom, for support | [history.md](references/history.md) |
 | Mail through a server or provider of your choice | [smtp.md](references/smtp.md) |
 | Programs or a phone app that use your data | [public-api.md](references/public-api.md) |
 | Files from visitors | [uploads.md](references/uploads.md) |

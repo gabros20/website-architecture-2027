@@ -122,7 +122,8 @@ export async function runJobs(db: Db, work: Work, seconds = 40) {
       await db.delete(jobs).where(and(eq(jobs.id, job.id), eq(jobs.tries, job.tries)));
       done++;
     } catch (error) {
-      console.error(error);
+      // "WHO what:" in front says that this has an alarm of its own. Whoever counts errors leaves it out.
+      console.error(`JOB ${job.kind}:`, error);
       await failed(db, job, String(forLog(error)).slice(0, 500));
     }
   }
@@ -176,9 +177,14 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { lt, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import type { Db } from "../../server/db.server.ts";
-import { lateJobs, runJobs, tellLate, type Work } from "./store.server.ts";
+import { lateJobs, runJobs, type Work } from "./store.server.ts";
 
 type Keep = Record<string, { column: PgColumn; days: number }>;
+/** With `tx`, an agent may look first, when there is one. Without, a person hears it at once. */
+export type Tell = (text: string, tx?: Db) => Promise<void>;
+/** Something the clock looks after each time, see server/rounds.ts. It comes every five seconds, on several servers at
+ * once, so it is one cheap query when there is nothing to do. */
+export type Round = (db: Db, tell: Tell) => Promise<unknown>;
 
 /** Deletes what is too old, see server/keep.ts. */
 export async function forget(db: Db, keep: Keep) {
@@ -196,16 +202,18 @@ interface Options {
   secret: string | undefined;
   work: Work;
   keep: Keep;
-  tell: (text: string, tx: Db) => Promise<void>;
+  rounds: Record<string, Round>;
+  tell: Tell;
 }
 
 /** For whoever wakes the jobs up: this server, a schedule of the host, a service that watches the site. It sends
  * "Authorization: Bearer <secret>", and gets 503 while a job is late. Several may call at once. */
-export async function answerClock(request: Request, { db, secret, work, keep, tell }: Options) {
+export async function answerClock(request: Request, { db, secret, work, keep, rounds, tell }: Options) {
   if (!hasSecret(request, secret)) return new Response(null, { status: 401 });
   const done = await runJobs(db, work);
   await forget(db, keep);
-  await tellLate(db, tell);
+  // One that fails doesn't stop the others.
+  for (const round of Object.values(rounds)) await round(db, tell).catch((error: unknown) => console.error(error));
   const late = await lateJobs(db);
   return Response.json({ done, late }, { status: late ? 503 : 200 });
 }
@@ -243,6 +251,15 @@ export * from "../features/jobs/jobs.server.ts";
 // What is too old goes, a day at a time: a row is deleted so many days after the time in this column. Tables without a
 // line here keep everything. Every features/<name>/keep.server.ts has a line here.
 export * from "../features/jobs/keep.server.ts";
+```
+
+```ts title="src/features/jobs/rounds.server.ts"
+export { tellLate } from "./store.server.ts";
+```
+
+```ts title="src/server/rounds.ts"
+// What the clock looks after each time. Every features/<name>/rounds.server.ts has a line here.
+export * from "../features/jobs/rounds.server.ts";
 ```
 
 ```ts title="src/server/alarm.server.ts"
@@ -312,6 +329,7 @@ import { answerClock } from "../../features/jobs/http.server.ts";
 import { alarm } from "../../server/alarm.server.ts";
 import { getDb } from "../../server/db.server.ts";
 import * as keep from "../../server/keep.ts";
+import * as rounds from "../../server/rounds.ts";
 import * as work from "../../server/jobs.ts";
 
 /** The clock calls it, see features/jobs/clock.ts. */
@@ -319,7 +337,7 @@ export const Route = createFileRoute("/api/jobs")({
   server: {
     handlers: {
       GET: async ({ request }) =>
-        answerClock(request, { db: await getDb(), secret: process.env.CRON_SECRET, work, keep, tell: alarm }),
+        answerClock(request, { db: await getDb(), secret: process.env.CRON_SECRET, work, keep, rounds, tell: alarm }),
     },
   },
 });
@@ -330,11 +348,12 @@ import { answerClock } from "../../../features/jobs/http.server.ts";
 import { alarm } from "../../../server/alarm.server.ts";
 import { getDb } from "../../../server/db.server.ts";
 import * as keep from "../../../server/keep.ts";
+import * as rounds from "../../../server/rounds.ts";
 import * as work from "../../../server/jobs.ts";
 
 /** The clock calls it, see features/jobs/clock.ts. */
 export const GET = async (request: Request) =>
-  answerClock(request, { db: await getDb(), secret: process.env.CRON_SECRET, work, keep, tell: alarm });
+  answerClock(request, { db: await getDb(), secret: process.env.CRON_SECRET, work, keep, rounds, tell: alarm });
 ```
 
 ```ts into="src/server/boot.ts" only="tanstack" before='import { env } from "./env.server.ts";'
@@ -529,11 +548,12 @@ test("a late job is told once, and once more when it is given up", async () => {
 ```
 
 ```ts title="src/features/jobs/http.test.ts"
-import { beforeAll, expect, test } from "bun:test";
+import { beforeAll, expect, spyOn, test } from "bun:test";
 import { sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import * as everything from "../../server/keep.ts";
 import { openPglite } from "../../server/pglite.server.ts";
+import * as rounds from "../../server/rounds.ts";
 import { answerClock, forget } from "./http.server.ts";
 import { later } from "./store.server.ts";
 import { jobs } from "./tables.server.ts";
@@ -544,12 +564,13 @@ beforeAll(async () => {
 });
 
 const told: string[] = [];
-const ask = (authorization: string, secret: string | undefined = "s3cret") =>
+const ask = (authorization: string, secret: string | undefined = "s3cret", more = {}) =>
   answerClock(new Request("https://site.example/api/jobs", { headers: { authorization } }), {
     db,
     secret,
     work: { mail: () => Promise.resolve() },
     keep: everything,
+    rounds: { ...more, ...rounds },
     tell: (text) => Promise.resolve(void told.push(text)),
   });
 
@@ -567,7 +588,11 @@ test("a job that nobody can do makes the answer a 503, for whoever watches", asy
     due: sql`now() - interval '1 hour'`,
     until: sql`now() + interval '1 day'`,
   });
-  const answer = await ask("Bearer s3cret");
+  // And a round that fails doesn't keep the others from saying it.
+  const quiet = spyOn(console, "error").mockImplementation(() => {});
+  const answer = await ask("Bearer s3cret", "s3cret", { broken: () => Promise.reject(new Error("no")) });
+  expect(quiet).toHaveBeenCalledTimes(1);
+  quiet.mockRestore();
   expect([answer.status, await answer.json()]).toEqual([503, { done: 0, late: 1 }]);
   expect(told).toHaveLength(1);
   expect(told[0]).toContain("1 (gone)");

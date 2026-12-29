@@ -43,10 +43,11 @@ Nobody but the recipe uses a file store, and no template needs video streaming.
 | `file` | A file is what it says, has an owner, and goes when its owner goes | Recipe `uploads`, half of it | Look at it, make sizes, clean up |
 | `forget` | What is too old is deleted | Recipe `jobs`: a number of days for each table in `keep.ts` | |
 | `hold` | While it is yours, nobody else gets it | Recipe `holds`: hours or nights, several of a kind, things together. The demo has its own for whole days | A page for nights. See [booking](booking.md) |
-| `access` | Whoever has a right to something gets in, whatever the right came from | Missing | Proposed in [selling](selling.md) |
-| `credits` | Nobody spends more than there is, and every credit has an origin | Recipe, one number per person | A new version, proposed in [selling](selling.md) |
-| `agreed` | We can show who agreed to which words, and when | Missing | Proposed in [selling](selling.md) |
-| `watch`, `faults`, `history` | You hear of what must not happen, of errors in the app, and see what happened to one person | Late jobs, and what staff did | Proposed in [selling](selling.md) |
+| `access` | Whoever has a right gets in, whatever it came from, and nobody spends more credits than there are | Recipe `access`, [why](selling.md) | A mirror for rooms and lists elsewhere, when a project has one |
+| `agreed` | We can show who agreed to which words, and when | Recipe `agreed` | |
+| `faults` | An error in the app is counted, and a new one is told once | Recipe `faults`. 8 has its log | Errors in the browser, when somebody misses them |
+| `watch` | When something is wrong though nothing failed, somebody hears of it | Recipe `watch` | A question for each new promise |
+| `history` | For a person or a purchase you can see what happened, and who did it | Recipe `history`, used by `staff` | |
 | `live` | A page shows what is new | Recipe `notices` asks every 20 seconds, answers of agents stream | Enough |
 
 **Blocks made of them:**
@@ -99,7 +100,7 @@ This is the useful half of "one app that does it all": one server to update, one
 4. **One recipe serves both frameworks.** Server part, screens and tests are the same. Only what the frameworks do differently is there twice.
 5. `template.json` remembers which version a block came from.
 
-The gate puts all 18 recipes into a new project of each kind and runs everything, in a real browser too (tried).
+The gate puts all 22 recipes into a new project of each kind and runs everything, in a real browser too (tried).
 
 **Still missing:** a way to bring a block up to date when we improve it (the version is written down, the comparing is not built), and one front for one server, so that several projects share a Caddy and a Postgres.
 

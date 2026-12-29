@@ -6,10 +6,10 @@ The people who run the product: they look up an account, suspend one, answer a c
 - No page makes somebody staff. Do it in the database: `insert into staff (id) select id from "user" where email = '…' and email_verified`.
 - Every query asks whether the person is staff, in the query itself. For everybody else the pages answer 404, so nobody learns they exist.
 - Suspending somebody ends their sessions and stops the next login, also through Google. Nothing is asked on the other requests, so it costs nothing.
-- What staff do is written down in the same transaction. Ids only, no names, so the list can stay when an account is deleted.
+- What staff do is written down in the same transaction, with [history.md](history.md): `historyOf(db, "user:<id>")`.
 
 ```ts title="src/features/staff/tables.server.ts"
-import { index, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
 import { user } from "../account/tables.server.ts";
 
@@ -22,26 +22,14 @@ const person = () =>
 export const staff = pgTable("staff", { id: person(), createdAt: created });
 
 export const suspensions = pgTable("suspensions", { id: person(), reason: text().notNull(), createdAt: created });
-
-/** What staff did. Nothing here points at an account, so the row outlives both people. */
-export const acts = pgTable(
-  "acts",
-  {
-    id: uuid().primaryKey().defaultRandom(),
-    staffId: text("staff_id").notNull(),
-    act: text({ enum: ["suspend", "restore"] }).notNull(),
-    userId: text("user_id").notNull(),
-    createdAt: created,
-  },
-  (t) => [index().on(t.userId, t.createdAt)],
-);
 ```
 
 ```ts title="src/features/staff/store.server.ts"
 import { and, desc, eq, exists, ilike, or } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { session, user } from "../account/tables.server.ts";
-import { acts, staff, suspensions } from "./tables.server.ts";
+import { note } from "../history/store.server.ts";
+import { staff, suspensions } from "./tables.server.ts";
 
 /** For the `where` of every query that only staff may ask. */
 export const asStaff = (db: Db, id: string) => exists(db.select().from(staff).where(eq(staff.id, id)));
@@ -82,7 +70,7 @@ export const suspend = (db: Db, staffId: string, userId: string, reason: string)
     const now = await tx.insert(suspensions).values({ id: userId, reason }).onConflictDoNothing().returning();
     if (now.length === 0) return false;
     await tx.delete(session).where(eq(session.userId, userId));
-    await tx.insert(acts).values({ staffId, act: "suspend", userId });
+    await note(tx, { who: `user:${staffId}`, did: "suspend", about: `user:${userId}` });
     return true;
   });
 
@@ -93,7 +81,7 @@ export const restore = (db: Db, staffId: string, userId: string) =>
       .where(and(eq(suspensions.id, userId), asStaff(tx, staffId)))
       .returning();
     if (gone.length === 0) return false;
-    await tx.insert(acts).values({ staffId, act: "restore", userId });
+    await note(tx, { who: `user:${staffId}`, did: "restore", about: `user:${userId}` });
     return true;
   });
 ```
@@ -136,9 +124,10 @@ import { authOptions } from "../../server/auth-options.server.ts";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { session, user } from "../account/tables.server.ts";
+import { historyOf } from "../history/store.server.ts";
 import { noSuspended } from "./no-suspended.server.ts";
 import { isStaff, people, restore, suspend } from "./store.server.ts";
-import { acts, staff } from "./tables.server.ts";
+import { staff } from "./tables.server.ts";
 
 const password = "correct horse battery";
 let db: Db;
@@ -184,7 +173,7 @@ test("nobody else can suspend or restore, and staff can't be suspended", async (
 test("what staff did stays when the account is deleted, and two clicks are one act", async () => {
   await Promise.all([suspend(db, ids.ada, ids.ben, "Spam"), suspend(db, ids.ada, ids.ben, "Spam")]);
   await db.delete(user).where(eq(user.id, ids.ben));
-  expect(await db.select().from(acts)).toMatchObject([{ staffId: ids.ada, act: "suspend", userId: ids.ben }]);
+  expect(await historyOf(db, `user:${ids.ben}`)).toMatchObject([{ who: `user:${ids.ada}`, did: "suspend" }]);
 });
 ```
 
@@ -230,4 +219,4 @@ import type { Person } from "./person.ts";
 export const boss: Person = { name: "Grace Boss", email: "boss@example.com", password: "correct horse battery" };
 ```
 
-Guard the pages with `isStaff()` and answer 404. Signing in as somebody else to see their screen is a big right: if support needs it, use the `admin` plugin of Better Auth, which ends such a session by itself, and write it into `acts`.
+Guard the pages with `isStaff()` and answer 404. Signing in as somebody else to see their screen is a big right: if support needs it, use the `admin` plugin of Better Auth, which ends such a session by itself, and write it into the history.

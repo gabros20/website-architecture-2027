@@ -4,7 +4,7 @@ import { outside, Refused } from "../../server/outside.server.ts";
 
 /** What an app says about itself at /api/ops. The recipe "ops" of the full-stack templates answers like this. */
 const State = z.object({
-  /** Nothing is late, and nothing was given up. */
+  /** Nothing is late, nothing was given up, and nothing is `wrong`. */
   ok: z.boolean(),
   now: z.string(),
   started: z.string(),
@@ -17,6 +17,18 @@ const State = z.object({
       tries: z.optional(z.number()),
       since: z.string(),
     }),
+  ),
+  /** Errors in its code, counted by kind. They have been told already, but they may be the cause. */
+  faults: z.prefault(
+    z.array(
+      z.object({ what: z.string(), place: z.string(), count: z.number(), firstAt: z.string(), lastAt: z.string() }),
+    ),
+    [],
+  ),
+  /** What must never be and is, though nothing failed. Without a count, the app couldn't find out. */
+  wrong: z.prefault(
+    z.array(z.object({ name: z.string(), about: z.string(), count: z.nullable(z.number()), since: z.string() })),
+    [],
   ),
   /** Names of settings that have no value. */
   unset: z.array(z.string()),

@@ -6,8 +6,8 @@ A job is late at night, because the mail service was down for an hour. Somebody 
 - **You hear once, at the end:** what it was, what was done, and whether it helped. When it didn't, what is left for you.
 - **It may do what stands in `server/repairs.ts`, by name, and nothing else.** A repair does no harm when it is done twice or for the wrong reason. It takes no input. So an error message that somebody has caused on purpose can talk the agent into one repair too many, and into nothing worse.
 - **Whether it helped is measured.** The agent service looks at the app again. What a model thinks of its own success doesn't count.
-- **The door shows no person.** Kinds of jobs, their errors without addresses, names of settings that are empty. No key, no text of a visitor. `OPS_KEY` opens this door only.
-- While an agent is at one alarm, you hear the next one at once. A flood in a form also goes straight to you: whether it is an attack or a good day is for a person to say.
+- **The door shows no person.** Kinds of jobs, errors of the app without the words of a visitor ([faults.md](faults.md)), questions with a wrong answer ([watch.md](watch.md)), names of settings that are empty. No key, no text of a visitor. `OPS_KEY` opens this door only.
+- While an agent is at one alarm, you hear the next one at once. An error in the code and a flood in a form also go straight to you: nobody can mend code from outside, and whether many messages are an attack or a good day is for a person to say.
 
 The agent is the flow `incident` of the template `8-agent-service`. One service looks after all your apps:
 
@@ -25,6 +25,12 @@ curl -H "Authorization: Bearer $OPS_KEY" -d '{"repair":"retryJobs"}' https://<th
 
 **Another repair** is an export in `features/<name>/repairs.server.ts` and its line in `server/repairs.ts`. Ask first: would you mind if it ran at a random moment? If you would, it belongs to a person. Deleting, paying and writing to people never go on this list, and neither does anything that needs an input.
 
+**After a release that mends something,** let it forget the errors. What still happens is then told as new, and what is mended stays quiet:
+
+```sh
+curl -H "Authorization: Bearer $OPS_KEY" -d '{"repair":"forgetFaults"}' https://<this app>/api/ops
+```
+
 **A mistake in the code** is not repaired here. The report then has a description for a developer. Give it to `bun run factory` of the agent service, and it comes back as a branch that you read and merge.
 
 On Vercel the schedule is the clock ([jobs.md](jobs.md)), so the minutes above are only as exact as that. With one run in 15 minutes somebody hears after 45 at the latest.
@@ -32,11 +38,12 @@ On Vercel the schedule is the clock ([jobs.md](jobs.md)), so the minutes above a
 ```ts title="src/features/ops/repairs.server.ts"
 import { isNotNull, or, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
+import { faults } from "../faults/tables.server.ts";
 import { jobs } from "../jobs/tables.server.ts";
 
 /**
  * Something that an agent may do in here without asking anybody. So it does no harm, also when it is done twice or for
- * the wrong reason: it deletes nothing, sends nothing new, and can't be told whom or what. Everything else is for people.
+ * the wrong reason: it deletes nothing of a person, sends nothing new, and can't be told whom or what. Everything else is for people.
  */
 export interface Repair {
   /** When it helps. The agent chooses by this line. */
@@ -57,6 +64,15 @@ export const retryJobs: Repair = {
     return `${some.length} ${some.length === 1 ? "job is" : "jobs are"} being tried again.`;
   },
 };
+
+export const forgetFaults: Repair = {
+  about:
+    "Forgets the list of errors in the app, so that whatever still happens is told as new. Helps after a release that mends them. It mends nothing by itself.",
+  async run(db) {
+    const some = await db.delete(faults).returning({ key: faults.key });
+    return `${some.length} ${some.length === 1 ? "kind of error is" : "kinds of errors are"} forgotten.`;
+  },
+};
 ```
 
 ```ts title="src/server/repairs.ts"
@@ -69,10 +85,12 @@ export * from "../features/ops/repairs.server.ts";
 import { count, isNotNull, max, min, or } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
+import { openFaults } from "../faults/store.server.ts";
 import { hasSecret } from "../jobs/http.server.ts";
 import { LATE, lateJobs } from "../jobs/store.server.ts";
 import { jobs } from "../jobs/tables.server.ts";
 import { allow } from "../limits/store.server.ts";
+import { troubles, type Watch } from "../watch/store.server.ts";
 import type { Repair } from "./repairs.server.ts";
 
 const started = new Date();
@@ -87,18 +105,21 @@ const short = (error: string | null) =>
     .slice(0, 200) ?? null;
 
 /** How things are. No names, no addresses and no text of a visitor: this is read by a model somewhere else. */
-export async function look(db: Db, repairs: Record<string, Repair>) {
+export async function look(db: Db, repairs: Record<string, Repair>, watches: Record<string, Watch>) {
   const failing = await db
     .select({ kind: jobs.kind, error: jobs.error, count: count(), tries: max(jobs.tries), since: min(jobs.due) })
     .from(jobs)
     .where(or(isNotNull(jobs.error), LATE))
     .groupBy(jobs.kind, jobs.error)
     .limit(20);
+  const wrong = await troubles(db, watches);
   return {
-    ok: (await lateJobs(db)) === 0,
+    ok: (await lateJobs(db)) === 0 && !wrong.length,
     now: new Date(),
     started,
     jobs: failing.map(({ error, ...more }) => ({ ...more, error: short(error) })),
+    faults: await openFaults(db),
+    wrong,
     // Only names. What a setting says is nobody's business.
     unset: Object.entries(env()).flatMap(([name, value]) => (value === undefined ? [name] : [])),
     repairs: Object.entries(repairs).map(([name, { about }]) => ({ name, about })),
@@ -109,14 +130,15 @@ interface Options {
   db: Db;
   key: string | undefined;
   repairs: Record<string, Repair>;
+  watches: Record<string, Watch>;
   wake: () => void;
 }
 
 /** The door for an agent that looks after this app: GET says how things are, POST {"repair": "<name>"} does one thing
  * of the list in server/repairs.ts. Its key opens nothing else. */
-export async function answerOps(request: Request, { db, key, repairs, wake }: Options) {
+export async function answerOps(request: Request, { db, key, repairs, watches, wake }: Options) {
   if (!hasSecret(request, key)) return new Response(null, { status: 401 });
-  if (request.method === "GET") return Response.json(await look(db, repairs));
+  if (request.method === "GET") return Response.json(await look(db, repairs, watches));
   const { repair: name } = (await request.json().catch(() => ({}))) as { repair?: unknown };
   const repair = typeof name === "string" && Object.hasOwn(repairs, name) ? repairs[name] : undefined;
   if (!repair) return Response.json({ said: "There is no such repair" }, { status: 404 });
@@ -198,7 +220,7 @@ export async function incident(job: Job, db: Db) {
   const minutes = (Date.now() - one.since) / 60_000;
   let away = false;
   const report = await askAgent(one, job.signal).catch((error: unknown) => {
-    console.error(error);
+    console.error("OPS incident:", error);
     away = true;
     return null;
   });
@@ -219,9 +241,10 @@ import { wake } from "../../features/jobs/wake.server.ts";
 import { answerOps } from "../../features/ops/door.server.ts";
 import { getDb } from "../../server/db.server.ts";
 import * as repairs from "../../server/repairs.ts";
+import * as watches from "../../server/watches.ts";
 
 const answer = async ({ request }: { request: Request }) =>
-  answerOps(request, { db: await getDb(), key: process.env.OPS_KEY, repairs, wake });
+  answerOps(request, { db: await getDb(), key: process.env.OPS_KEY, repairs, watches, wake });
 
 /** For an agent that looks after this app, see features/ops/door.server.ts. */
 export const Route = createFileRoute("/api/ops")({ server: { handlers: { GET: answer, POST: answer } } });
@@ -232,9 +255,10 @@ import { wake } from "../../../features/jobs/wake.server.ts";
 import { answerOps } from "../../../features/ops/door.server.ts";
 import { getDb } from "../../../server/db.server.ts";
 import * as repairs from "../../../server/repairs.ts";
+import * as watches from "../../../server/watches.ts";
 
 const answer = async (request: Request) =>
-  answerOps(request, { db: await getDb(), key: process.env.OPS_KEY, repairs, wake });
+  answerOps(request, { db: await getDb(), key: process.env.OPS_KEY, repairs, watches, wake });
 
 /** For an agent that looks after this app, see features/ops/door.server.ts. */
 export { answer as GET, answer as POST };
@@ -270,9 +294,13 @@ import { env } from "../../server/env.server.ts";
 import * as work from "../../server/jobs.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import * as repairs from "../../server/repairs.ts";
+import { faults } from "../faults/tables.server.ts";
 import { later, runJobs, tellLate } from "../jobs/store.server.ts";
 import { jobs } from "../jobs/tables.server.ts";
 import { limits } from "../limits/tables.server.ts";
+import { watches } from "../watch/tables.server.ts";
+import { saveFault } from "../faults/store.server.ts";
+import { askWatches } from "../watch/store.server.ts";
 import { answerOps, look } from "./door.server.ts";
 
 let db: Db;
@@ -300,7 +328,8 @@ beforeAll(async () => {
 beforeEach(async () => {
   Object.assign(env(), settings);
   [heard, asked] = [[], []];
-  for (const table of [jobs, limits]) await db.delete(table);
+  wake.mockClear();
+  for (const table of [jobs, limits, faults, watches]) await db.delete(table);
 });
 afterAll(async () => {
   Object.assign(env(), { AGENT_URL: undefined, AGENT_KEY: undefined, ALARM_URL: undefined });
@@ -389,6 +418,8 @@ test("a late job starts the agent inside the change that says so", async () => {
 });
 
 const wake = mock(() => {});
+let missing = 0;
+const unsent = { about: "Paid and not sent", ask: () => Promise.resolve(missing) };
 const ops = (method: string, { key = "s3cret", body }: { key?: string; body?: object } = {}) =>
   answerOps(
     new Request("https://site.example/api/ops", {
@@ -396,7 +427,7 @@ const ops = (method: string, { key = "s3cret", body }: { key?: string; body?: ob
       headers: { authorization: `Bearer ${key}` },
       ...(body && { body: JSON.stringify(body) }),
     }),
-    { db, key: "s3cret", repairs, wake },
+    { db, key: "s3cret", repairs, watches: { unsent }, wake },
   );
 
 test("the door says what is wrong, without a word of what is in a job", async () => {
@@ -408,15 +439,34 @@ test("the door says what is wrong, without a word of what is in a job", async ()
   expect(failing).toMatchObject([
     { kind: "mail", error: "Error: The mail service answered 401 for (address)", count: 1, tries: 1 },
   ]);
-  expect(known.map(({ name }) => name)).toEqual(["retryJobs"]);
+  expect(known.map(({ name }) => name).toSorted()).toEqual(["forgetFaults", "retryJobs"]);
   expect(said).not.toContain("ada@example.com");
   expect(said).not.toContain("agent-key");
+});
+
+test("it also says which errors the app has, and what is wrong without one", async () => {
+  await saveFault(db, { key: "a", what: "TypeError: no", place: "GET /pay" }, 3);
+  missing = 2;
+  await askWatches(db, { unsent }, () => Promise.resolve());
+  const said = (await (await ops("GET")).json()) as Awaited<ReturnType<typeof look>>;
+  expect(said).toMatchObject({
+    ok: false,
+    faults: [{ what: "TypeError: no", place: "GET /pay", count: 3 }],
+    wrong: [{ name: "unsent", count: 2 }],
+  });
+  expect(await (await ops("POST", { body: { repair: "forgetFaults" } })).json()).toEqual({
+    said: "1 kind of error is forgotten.",
+  });
+  expect(await db.$count(faults)).toBe(0);
+  // Whoever has mended it doesn't wait for the next round.
+  missing = 0;
+  expect(await (await ops("GET")).json()).toMatchObject({ ok: true, wrong: [] });
 });
 
 test("only its key opens it, and only what is on the list can be done", async () => {
   for (const key of ["wrong", ""]) expect((await ops("GET", { key })).status).toBe(401);
   const shut = new Request("https://site.example/api/ops", { headers: { authorization: "Bearer undefined" } });
-  expect((await answerOps(shut, { db, key: undefined, repairs, wake })).status).toBe(401);
+  expect((await answerOps(shut, { db, key: undefined, repairs, watches: {}, wake })).status).toBe(401);
   for (const repair of ["dropTables", "toString", 7])
     expect((await ops("POST", { body: { repair } })).status).toBe(404);
   expect(wake).not.toHaveBeenCalled();
