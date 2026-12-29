@@ -43,6 +43,8 @@ Nobody but the recipe uses a file store, and no template needs video streaming.
 | `file` | A file is what it says, has an owner, and goes when its owner goes | Recipe `uploads`, half of it | Look at it, make sizes, clean up |
 | `forget` | What is too old is deleted | Recipe `jobs`: a number of days for each table in `keep.ts` | |
 | `hold` | While it is yours, nobody else gets it | Recipe `holds`: hours or nights, several of a kind, things together. The demo has its own for whole days | A page for nights. See [booking](booking.md) |
+| `access` | Whoever has a right to something gets in, whatever the right came from | Missing | Proposed in [selling](selling.md) |
+| `watch`, `faults`, `history` | You hear of what must not happen, of errors in the app, and see what happened to one person | Late jobs, and what staff did | Proposed in [selling](selling.md) |
 | `live` | A page shows what is new | Recipe `notices` asks every 20 seconds, answers of agents stream | Enough |
 
 **Blocks made of them:**
@@ -52,7 +54,7 @@ Nobody but the recipe uses a file store, and no template needs video streaming.
 | Contact form (built: `bun run add forms`) | `limit` + `once` + `later` + `send` + `forget` |
 | Profile picture, gallery | `who` + `limit` + `file` + `later` |
 | Reminder, newsletter | `who` + `later` + `send` |
-| Payment | `once` + `later` |
+| Selling something once, monthly or as credits (proposed, [why](selling.md)) | `access` + `once` + `later` + `watch` |
 | Booking a call, a visit, a room or a tool by the hour (built: `bun run add booking`, [why](booking.md)) | `hold` + `limit` + `later` + `send` + `forget` |
 | Chat channel for an agent | `who` + `once` + `later` + `send` |
 | One app for the forms of many websites (built: a line in `sites.ts`) | The contact form, and nothing more |
