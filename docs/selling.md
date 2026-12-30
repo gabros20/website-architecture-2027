@@ -220,7 +220,7 @@ A code either changes a price or gives something. The first belongs to Stripe, t
 
 - **A link brings the code:** `/buy/pro?code=SPRING`. A wrong one is said on our page.
 - **The field on Stripe's page is off at first.** Whoever sees one and has no code goes looking for one (opinion). It is one line in `products.ts`.
-- **"Once for each person" isn't safe for guests.** Stripe takes a code for first-time buyers from everybody without an account there (read). Make single codes with `max_redemptions=1` for that.
+- **"Only for the first purchase" isn't safe.** Stripe knows somebody only when they have a customer there, and that comes with their first plan. A guest, and also somebody signed in here who has only bought things once, counts as new each time (tried). Make single codes with `max_redemptions=1` for that.
 
 ### What the real Stripe showed
 
@@ -237,6 +237,8 @@ Tried on 30 December 2026 with a test account, API `2026-12-16.endive` and Strip
 | Bank dispute, lost, won, and only a question | An alarm each time. The course is gone when the bank asks for the money, stays gone when lost, comes back when won, and a question changes nothing |
 | Five months on Stripe's test clock | Two renewals, a refused card, another card, refused again, the end. Three days of grace each time, and one month of credits at a time |
 | Voucher (Multibanco) | The order waits. Paid three minutes later it gives the course, and when the voucher runs out the order is gone |
+| Discount code by link: a fifth off, everything off, a free first month | €7.20 instead of €9, and €7.20 back after a withdrawal. Free ones work, and end when somebody withdraws |
+| Code that is wrong, used up, for another product, or below its sum | Said on our page each time |
 
 It changed seven things:
 

@@ -539,10 +539,9 @@ async function start(
     row.number,
   );
   const made = (await asked.catch((error: unknown) => {
-    // For example only for the first purchase, only for another product, or only from a sum on.
-    if (!code || !(error instanceof StripeError) || error.status !== 400) throw error;
-    console.error(error);
-    throw new Expected("badCode");
+    // It exists, but it's for another product, or only from a sum on.
+    if (error instanceof StripeError && /^(coupon|promotion_code)_/.test(error.code)) throw new Expected("badCode");
+    throw error;
   })) as { id: string; url: string };
   const [now] = await db
     .update(purchases)
@@ -1247,9 +1246,9 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
     }
     if (kind === "sessions" && !one) {
       const promotion_code = fields["discounts[0][promotion_code]"];
-      // Stripe takes one or the other. And some codes are only for the first purchase, or from a sum on.
-      if (promotion_code && (fields.allow_promotion_codes || refused.has(promotion_code)))
-        throw new No(400, "invalid_request_error");
+      // Stripe takes one or the other. And some codes are only from a sum on.
+      if (promotion_code && fields.allow_promotion_codes) throw new No(400, "invalid_request_error");
+      if (refused.has(promotion_code ?? "")) throw new No(400, "promotion_code_amount_insufficient");
       const session: Session = {
         id: id("cs"),
         url: "",

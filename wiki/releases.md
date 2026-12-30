@@ -20,7 +20,7 @@ updated: 2026-12-30
 
 `stripe listen` now needs `--all-snapshot`, and the recipe says so.
 
-**Tried at the real Stripe:** disputes lost, won and only asked, five months on its test clock with a card that is refused, and vouchers. [What it showed](../docs/selling.md#what-the-real-stripe-showed). **Not tried:** a debit from a bank account, and a restricted key.
+**Tried at the real Stripe:** disputes lost, won and only asked, five months on its test clock with a card that is refused, vouchers, and discount codes. [What it showed](../docs/selling.md#what-the-real-stripe-showed). **Not tried:** a debit from a bank account, and a restricted key.
 
 **What you have to do:** where you have added `selling`, copy `ask` and `TAKEN` in `ask.server.ts` and `look` in `store.server.ts` from the recipe, and the word `waiting`. For the codes also `codeOf`, `buy` and `start`, `Act`, `Buy.tsx`, the page `/buy`, and the words `code` and `badCode`. There is no migration. `STRIPE_KEY` has to read promotion codes.
 
