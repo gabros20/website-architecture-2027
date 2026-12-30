@@ -1234,7 +1234,9 @@ const site = () => test.info().project.use.baseURL!;
 async function mailed(page: Page) {
   const box = new URL("/inbox@example.com", site());
   box.port = String(Number(box.port) + 10);
-  return ((await (await page.request.get(box.href)).json()) as string[]).join("\n");
+  // On a busy computer one question can stay without an answer. No answer twice is an error, never "no mail".
+  const ask = () => page.request.get(box.href, { timeout: 1000 });
+  return ((await (await ask().catch(ask)).json()) as string[]).join("\n");
 }
 
 async function write(page: Page, { name, email }: { name: string; email: string }, message: string) {

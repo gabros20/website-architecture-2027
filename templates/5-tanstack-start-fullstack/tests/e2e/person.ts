@@ -45,7 +45,12 @@ export async function linkFor(page: Page, { email }: Person, count = 1) {
   box.port = String(Number(box.port) + 10);
   let mails: string[] = [];
   await expect
-    .poll(async () => (mails = (await (await page.request.get(`${box.origin}/${email}`)).json()) as string[]).length)
+    .poll(async () => {
+      // On a busy computer one question can stay without an answer, and it would use up the whole time.
+      const answer = await page.request.get(`${box.origin}/${email}`, { timeout: 1000 }).catch(() => null);
+      if (answer) mails = (await answer.json()) as string[];
+      return mails.length;
+    })
     .toBe(count);
   return /https?:\S+/.exec(mails.at(-1)!)![0];
 }

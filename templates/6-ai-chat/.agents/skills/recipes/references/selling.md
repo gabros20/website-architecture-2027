@@ -1284,7 +1284,8 @@ import { stripeStandIn } from "./stripe.ts";
 ```
 
 ```ts into="scripts/preview.ts" after="const mail = mailbox(Number(port) + 10);"
-const bank = stripeStandIn({ port: Number(port) + 11, site: `http://localhost:${port}`, secret: "whsec_test" });
+// Not eleven: that is the mailbox of a project whose port is one higher.
+const bank = stripeStandIn({ port: Number(port) + 20, site: `http://localhost:${port}`, secret: "whsec_test" });
 ```
 
 ```ts into="scripts/preview.ts" after="    MAIL_URL: mail.url.href,"
