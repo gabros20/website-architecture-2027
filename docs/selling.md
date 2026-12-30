@@ -194,7 +194,7 @@ The path of a purchase:
 | 30 clicks at once on credits from several purchases | 57 credits, 3 for each click: 19 went through for each of 60 people, no sum was wrong (tried, [script](research/selling/race.ts)) | Rows are locked, the credits that end first go first |
 | The card fails, the person buys again | Two subscriptions, both are charged. [Better Auth's plugin has this open](https://github.com/better-auth/better-auth/issues/13666) (read) | `past_due` is not "none". Step 1 |
 | Our database is down when the event comes | Saying "received" anyway loses the purchase. [Also open there](https://github.com/better-auth/better-auth/issues/10534) (read) | An error is an error. Stripe tries again for three days, step 7 finds the rest |
-| Payment by bank debit | The checkout is "completed" days before the money is there (read) | Access only when Stripe says paid |
+| Payment by bank debit or voucher | The checkout is "completed" days before the money is there (tried with a voucher) | Access only when Stripe says paid |
 | Money back, or the bank takes it back | Access stays | Full refund ends this source only. A dispute raises an alarm and ends what was paid once. A subscription goes on until a person cancels it |
 | The account is deleted | The subscription goes on and takes money | The clock finds subscriptions whose account is gone, whichever way it went, and cancels them. The purchase stays for the books |
 | The card fails every month | Stripe opens the new month before it is paid, so three days of patience would come back each month | They count from the last month that was paid |
@@ -218,13 +218,18 @@ Tried on 30 December 2026 with a test account, API `2026-12-16.endive` and Strip
 | Refund made at Stripe | The right ends within 4 seconds with events, and with the next hourly question without any |
 | Two tabs, two prices | One checkout open, the other one expired |
 | Period begins, card refused, other card, cancelled for the end, resumed, cancelled | Our state is right each time, access ends three days after what was paid |
-| Bank dispute | The alarm came. What follows is closed to an account that nobody has claimed |
+| Bank dispute, lost, won, and only a question | An alarm each time. The course is gone when the bank asks for the money, stays gone when lost, comes back when won, and a question changes nothing |
+| Five months on Stripe's test clock | Two renewals, a refused card, another card, refused again, the end. Three days of grace each time, and one month of credits at a time |
+| Voucher (Multibanco) | The order waits. Paid three minutes later it gives the course, and when the voucher runs out the order is gone |
 
-It changed four things:
+It changed seven things:
 
 - **A refund could fail in silence.** If Stripe listed no payment, the plan ended, no money went back and nobody heard of it. Now that is an error, so the job tries again and then tells somebody.
 - **The page of a purchase said "Not paid yet"** after the money had gone back. It says "This purchase has ended".
 - **Stripe writes our number on a subscription, but not on its payments.** The stand-in did both, and no longer does.
+- **A voucher lost its order.** Stripe calls the checkout complete and the payment `requires_action`, and we only knew `processing`, for debits. The order was deleted, and whoever paid three days later got nothing.
+- **So did a dispute that was faster than the event of the payment.** Whoever won it later kept the money, and the buyer had nothing.
+- **`stripe listen` wants to know which events.** The command in the recipe didn't say it.
 - **Stripe offers other currencies by itself.** Somebody in Hungary sees forints on Stripe's page and euros on ours.
 
 [emulate](https://github.com/vercel-labs/emulate) 0.15 can't stand in here. It has no events to ask for, refunds, subscriptions, disputes, invoices or portal, it finds no price by its lookup key, and it answered our checkout with 500. For GitHub, Slack and mail we use it.
@@ -308,7 +313,7 @@ Also left out: selling for others (Stripe Connect), several currencies chosen by
 2. ✔ **`access` with credits, `history` and `agreed`.** `ai` counts with `access` now.
 3. ✔ **`selling`:** once, monthly, credits, gift, without an account, refund, dispute, withdrawal, deleted account. 28 tests and three ways through a real browser, in both frameworks. More than 40 rules were taken out one at a time, and a test noticed each. On a real Postgres 40 buyers whose card fails and works again while everything asks at once: at the end everybody has what Stripe says.
    **✔ The same with a test account at Stripe,** in the TanStack template. The stand-in ([scripts/stripe.ts](../shared/fullstack/recipes/references/selling.md)) now does what we saw there, so the gate never calls Stripe.
-   **Open:** money that arrives days later (SEPA), a dispute that a bank decides, a renewal after a real month, and the restricted key. An account that nobody has claimed can't do these.
+   **Open:** a debit from a bank account (SEPA), which needs an account number, and the restricted key.
 4. ✔ **Plans in `6-ai-chat` and `7-ai-agents`:** `access` puts one into `limitsOf`, and whoever has `plan:pro` may spend five times as much, from the next question on. Bought in a real browser in both. Extra credits after the limit aren't built: limits count money, credits count things, and nobody has asked for the exchange yet.
 5. **When the first project asks for it:** invoices through Számlázz.hu or Billingo, a course with films, a webinar.
 

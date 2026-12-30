@@ -14,7 +14,7 @@ stripe prices create --product=pro --lookup-key=pro_monthly --currency=eur --uni
 - **A new price** gets the lookup key of the old one with `transfer_lookup_key=true`. Whoever pays the old price keeps it: a running subscription is known by its product.
 - **Somebody from another country** can pay in their own currency: Stripe offers that by itself, and 2 to 4 % for the exchange are in the price that they see. The page here says €9 and Stripe's page 3,403 forints. You get the euros. Whoever doesn't want that switches off "Adaptive Pricing" at Stripe.
 - **`STRIPE_KEY`** is a restricted key (`rk_…`): Checkout Sessions, Subscriptions, Customer portal and Refunds with *write*, Prices, Payment Intents, Charges, Invoices, Disputes and Events with *read*.
-- **The address for events** is `/api/stripe`, with the kinds of `EVENTS` in `events.server.ts`. On your computer: `stripe listen --forward-to localhost:<port>/api/stripe`. Without it everything still works, but up to an hour late: the clock asks which events there were.
+- **The address for events** is `/api/stripe`, with the kinds of `EVENTS` in `events.server.ts`. On your computer: `stripe listen --all-snapshot --forward-to localhost:<port>/api/stripe`. Without it everything still works, but up to an hour late: the clock asks which events there were.
 - **Cancelling, another card, invoices, a larger plan** are in the customer portal of Stripe. Switch on there what people may do. When all your plans are in it, somebody can change between them.
 - **Under Billing, Subscriptions and emails** say what happens after the last failed try. "Cancel the subscription" is the simplest.
 - `bun run preview` and the tests have a stand-in for Stripe (`scripts/stripe.ts`), so neither needs an account. It was compared with a test account of Stripe on 30 December 2026.
@@ -24,9 +24,10 @@ What the code takes care of:
 
 - **An event says only where to look.** Events come late, twice and in any order. So each one becomes a job that asks Stripe how things are now. Every question has a number, and the answer to an older question is thrown away, or two answers could overtake each other.
 - **Nobody pays twice for the same thing.** One open checkout for each person and thing, also in two tabs. Whoever has a plan is sent to it, also when their card has just failed.
+- **Money that comes days later** gives nothing until it's here: a bank debit, or a voucher that somebody pays at a cash machine. Until it's paid or has run out, the same person can't buy the same thing again. Stripe has these ways to pay switched off at first.
 - **A failed card isn't a paid month.** At Stripe the period goes on before the money is there. Here access ends three days after the last month that was paid, and comes back with the money.
 - **Without an account it works too.** Who paid gets a link by mail, and whoever opens it has it. A gift is the same: the link is for passing on.
-- **Money back ends what it paid for,** and nothing else that somebody has. When a buyer asks their bank for the money you get an alarm. Something paid once ends by itself then. A subscription goes on until you cancel it at Stripe, because one month in dispute says nothing about the next.
+- **Money back ends what it paid for,** and nothing else that somebody has. When a buyer asks their bank for the money you get an alarm. Something paid once ends by itself then, and comes back when you win. A subscription goes on until you cancel it at Stripe, because one month in dispute says nothing about the next.
 - **Whoever deletes their account doesn't pay on.** The clock cancels subscriptions whose account is gone. They can't get the rest of the month back, so say it on the page.
 - **A year is paid at once, its credits come every month.**
 
@@ -169,7 +170,7 @@ export const purchases = pgTable(
     /** Somebody has one open checkout for each. */
     slot: text().notNull(),
     locale: text().notNull(),
-    /** open: at the checkout. left: at another one by now. waiting: the bank needs some days. late: the card failed. */
+    /** open: at the checkout. left: at another one by now. waiting: the money takes some days. late: the card failed. */
     state: text({ enum: ["open", "left", "waiting", "paid", "late", "over"] })
       .default("open")
       .notNull(),
@@ -359,6 +360,9 @@ function ofSubscription(row: Purchase, { id, status, customer, ...all }: z.infer
   return { ...known, state: "over", why: "cancelled", renews: false };
 }
 
+/** This isn't always the end: when you win, the money stays. */
+export const TAKEN = "taken back by the bank";
+
 /** A bank asks for the money back, or has it already. */
 async function isTaken(charge: string) {
   const said = await stripe("GET", "disputes", { charge, limit: 10 });
@@ -380,12 +384,13 @@ export async function ask(row: Purchase): Promise<Facts | null> {
   if (subscription) return { ...ofSubscription(row, subscription), email };
   const known = { product: row.product as ProductName, customer, payment: payment?.id ?? null, email };
   if (session.payment_status === "unpaid")
-    return payment?.status === "processing"
+    // The bank works on it, or they have a voucher and pay it in the next days.
+    return payment?.status === "processing" || payment?.status === "requires_action"
       ? { ...known, state: "waiting" }
       : { ...known, state: "over", why: "unpaid" };
   const charge = payment?.latest_charge;
   if (charge?.refunded) return { ...known, state: "over", why: "refunded" };
-  if (charge?.disputed && (await isTaken(charge.id))) return { ...known, state: "over", why: "taken back by the bank" };
+  if (charge?.disputed && (await isTaken(charge.id))) return { ...known, state: "over", why: TAKEN };
   return { ...known, state: "paid", until: null, ends: null };
 }
 
@@ -441,7 +446,7 @@ import { sellingMails } from "../../words/selling-mails.ts";
 import { end, give, newCode, ownerOf, pass } from "../access/store.server.ts";
 import { credits } from "../access/tables.server.ts";
 import { later } from "../jobs/store.server.ts";
-import { ask, type Facts, offersOf, paymentsOf } from "./ask.server.ts";
+import { ask, type Facts, offersOf, paymentsOf, TAKEN } from "./ask.server.ts";
 import { checkout, DAYS_TO_WITHDRAW, isProduct, type ProductName, productOf } from "./products.ts";
 import { type Act, numberFrom } from "./selling.ts";
 import { stripe, unless } from "./stripe.server.ts";
@@ -596,7 +601,7 @@ export async function look(db: Db, number: string) {
     const [was] = await tx.select().from(purchases).where(eq(purchases.number, number)).for("update");
     // Somebody asked after us and was faster.
     if (!was || was.heard >= row.asked) return;
-    if (!facts || (facts.state === "over" && !was.paidAt)) {
+    if (!facts || (facts.state === "over" && !was.paidAt && facts.why !== TAKEN)) {
       if (!was.paidAt) await tx.delete(purchases).where(eq(purchases.number, number));
       return;
     }
@@ -1986,7 +1991,7 @@ export const selling = {
     mine: "It's yours, and you can start right away.",
     guest: "We've sent you a mail with a link. Open it to use what you bought.",
     gift: "We've sent you a mail with a link. Pass it on to whoever gets the gift.",
-    waiting: "Your bank needs a few days for this. We'll write to you as soon as the money is here.",
+    waiting: "The money isn't here yet. A bank can take a few days, and a voucher waits until you've paid it. We'll write to you as soon as it's here.",
     open: "Nothing has arrived here yet. If you have just paid, load this page again in a minute.",
   },
   open: {
@@ -2054,7 +2059,7 @@ export const selling: typeof en = {
     mine: "A tiéd, már használhatod is.",
     guest: "Küldtünk egy e-mailt egy linkkel. Nyisd meg, és használhatod, amit vettél.",
     gift: "Küldtünk egy e-mailt egy linkkel. Add tovább annak, akinek az ajándékot szánod.",
-    waiting: "A bankodnak ehhez pár nap kell. Írunk, amint megjött a pénz.",
+    waiting: "A pénz még nincs itt. A banknál ez pár nap is lehet, a befizetési kód pedig addig vár, amíg be nem fizeted. Írunk, amint megjött.",
     open: "Még nem érkezett meg a fizetés. Ha most fizettél, egy perc múlva töltsd be újra az oldalt.",
   },
   open: {
@@ -2352,7 +2357,10 @@ test("something paid once gives its right and one mail, however often the event 
   await expect(buy(db, ada, wants("course", "course"))).rejects.toThrow("bought");
 });
 
-test("nothing is given before the money is there, and a bank debit can take days", async () => {
+test.each([
+  ["a debit that the bank works on", "processing"],
+  ["a voucher that they pay at a cash machine", "requires_action"],
+])("nothing is given before the money is there, and that can take days: %s", async (_, status) => {
   const session = sessionAt(await buy(db, ada, wants("course", "course")));
   await look(db, session.client_reference_id);
   expect([await may("course:first"), (await mails()).length]).toEqual([false, 0]);
@@ -2360,7 +2368,7 @@ test("nothing is given before the money is there, and a bank debit can take days
   session.payment_status = "unpaid";
   const payment = bank.payments.get(session.payment_intent!)!;
   const charge = payment.latest_charge;
-  Object.assign(payment, { status: "processing", latest_charge: null });
+  Object.assign(payment, { status, latest_charge: null });
   await run();
   expect(await purchaseOf(db, session.client_reference_id)).toMatchObject({ state: "waiting" });
   expect(await may("course:first")).toBe(false);
@@ -2536,6 +2544,22 @@ test("when a bank takes money back access ends and somebody hears of it, and win
   bank.disputes[0]!.status = "won";
   await look(db, number);
   expect(await may("course:first")).toBe(true);
+});
+
+test("a bank that is faster than we are leaves the purchase, and winning gives it", async () => {
+  const session = sessionAt(await buy(db, null, wants("course", "course")));
+  await bank.pay(session);
+  const payment = bank.payments.get(session.payment_intent!)!;
+  await bank.dispute(payment);
+  await run();
+  const number = session.client_reference_id;
+  expect(await purchaseOf(db, number)).toMatchObject({ state: "over", canWithdraw: false });
+  expect([await db.$count(access), (await mails()).length]).toEqual([0, 0]);
+  bank.disputes.at(-1)!.status = "won";
+  await bank.send("charge.dispute.closed", { id: "du_1", payment_intent: payment.id, metadata: {} });
+  await run();
+  expect(await purchaseOf(db, number)).toMatchObject({ state: "paid" });
+  expect((await mails())[0]!.text).toContain("/open/");
 });
 
 test("a guest gets a link that works once, for one account", async () => {

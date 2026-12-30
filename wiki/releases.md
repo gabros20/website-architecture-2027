@@ -7,6 +7,23 @@ updated: 2026-12-30
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-30, money that comes later, and disputes
+
+`5-tanstack-start-fullstack` **1.13.2**, `5-nextjs-fullstack` **1.8.2**, `6-ai-chat` **1.8.2** and `7-ai-agents` **1.10.2**
+
+Two mistakes in `bun run add selling`, found with a claimed test account of Stripe. In both, money came and the buyer got nothing, and nobody heard of it.
+
+- **A voucher** that somebody pays days later. The order was deleted as "never paid", because Stripe calls that state `requires_action` and we only waited for `processing`. It happens only when you have switched on such a way to pay, like Multibanco. At Stripe they are off at first.
+- **A bank dispute that is faster than the event of the payment.** The order was deleted too, and winning the dispute didn't bring it back.
+
+`stripe listen` now needs `--all-snapshot`, and the recipe says so.
+
+**Tried at the real Stripe:** disputes lost, won and only asked, five months on its test clock with a card that is refused, and vouchers. [What it showed](../docs/selling.md#what-the-real-stripe-showed). **Not tried:** a debit from a bank account, and a restricted key.
+
+**What you have to do:** where you have added `selling`, copy `ask` and `TAKEN` in `ask.server.ts` and `look` in `store.server.ts` from the recipe, and the word `waiting`.
+
+The numbers are those of the release below.
+
 ## 2026-12-30, tried with the real Stripe, and answers that can't stop the agent service
 
 `5-tanstack-start-fullstack` **1.13.1**, `5-nextjs-fullstack` **1.8.1**, `6-ai-chat` **1.8.1**, `7-ai-agents` **1.10.1** and `8-agent-service` **1.10.1**
