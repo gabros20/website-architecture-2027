@@ -9,11 +9,15 @@ A course, a plan for an AI tool, 500 answers more. Stripe takes the money on its
 # account and in the real one, so nothing in the code changes.
 stripe products create --id=pro --name="Pro"
 stripe prices create --product=pro --lookup-key=pro_monthly --currency=eur --unit-amount=900 -d "recurring[interval]=month" -d tax_behavior=inclusive
+# A fifth off the first three months, for the first 100 buyers. --expires-at ends it on a day, in seconds since 1970.
+stripe coupons create --id=spring --percent-off=20 --duration=repeating --duration-in-months=3 -d "applies_to[products][0]=pro"
+stripe promotion_codes create -d "promotion[type]=coupon" -d "promotion[coupon]=spring" --code=SPRING --max-redemptions=100
 ```
 
 - **A new price** gets the lookup key of the old one with `transfer_lookup_key=true`. Whoever pays the old price keeps it: a running subscription is known by its product.
 - **Somebody from another country** can pay in their own currency: Stripe offers that by itself, and 2 to 4 % for the exchange are in the price that they see. The page here says €9 and Stripe's page 3,403 forints. You get the euros. Whoever doesn't want that switches off "Adaptive Pricing" at Stripe.
-- **`STRIPE_KEY`** is a restricted key (`rk_…`): Checkout Sessions, Subscriptions, Customer portal and Refunds with *write*, Prices, Payment Intents, Charges, Invoices, Disputes and Events with *read*.
+- **Discount codes** are made and counted at Stripe, because the invoice, the taxes, a refund and the next months have to know them. A link brings one along: `/buy/pro?code=SPRING`. A field for them on Stripe's page is one line in `products.ts`. A code that gives something **without a price**, like a free month for the first 100, isn't a discount and needs no Stripe: see campaigns in [access.md](access.md).
+- **`STRIPE_KEY`** is a restricted key (`rk_…`): Checkout Sessions, Subscriptions, Customer portal and Refunds with *write*, Prices, Promotion Codes, Payment Intents, Charges, Invoices, Disputes and Events with *read*.
 - **The address for events** is `/api/stripe`, with the kinds of `EVENTS` in `events.server.ts`. On your computer: `stripe listen --all-snapshot --forward-to localhost:<port>/api/stripe`. Without it everything still works, but up to an hour late: the clock asks which events there were.
 - **Cancelling, another card, invoices, a larger plan** are in the customer portal of Stripe. Switch on there what people may do. When all your plans are in it, somebody can change between them.
 - **Under Billing, Subscriptions and emails** say what happens after the last failed try. "Cancel the subscription" is the simplest.
@@ -24,6 +28,7 @@ What the code takes care of:
 
 - **An event says only where to look.** Events come late, twice and in any order. So each one becomes a job that asks Stripe how things are now. Every question has a number, and the answer to an older question is thrown away, or two answers could overtake each other.
 - **Nobody pays twice for the same thing.** One open checkout for each person and thing, also in two tabs. Whoever has a plan is sent to it, also when their card has just failed.
+- **A wrong discount code is said on your own page,** before the payment. Whoever has a checkout open and comes back with a code gets a new one. With 100 % off nothing is paid, and it works all the same.
 - **Money that comes days later** gives nothing until it's here: a bank debit, or a voucher that somebody pays at a cash machine. Until it's paid or has run out, the same person can't buy the same thing again. Stripe has these ways to pay switched off at first.
 - **A failed card isn't a paid month.** At Stripe the period goes on before the money is there. Here access ends three days after the last month that was paid, and comes back with the money.
 - **Without an account it works too.** Who paid gets a link by mail, and whoever opens it has it. A gift is the same: the link is for passing on.
@@ -60,8 +65,11 @@ export type ProductName = keyof typeof products;
 export const isProduct = (name: string): name is ProductName => Object.hasOwn(products, name);
 export const productOf = (name: ProductName): Product => products[name];
 
-/** Goes with every checkout. The two exclude each other. */
+/** Goes with every checkout. */
 export const checkout: Record<string, string> = {
+  // A field for discount codes on Stripe's page. Whoever has none goes looking for one, so a link with ?code= is better:
+  // allow_promotion_codes: "true",
+  // Only one of the next two.
   // Stripe is the seller, and VAT and invoices are Stripe's:
   // "managed_payments[enabled]": "true",
   // You are the seller, and Stripe calculates the tax. First tell Stripe where you are registered:
@@ -94,7 +102,14 @@ const key = z.string().check(z.maxLength(60));
 
 /** Everything a visitor can do, at /api/selling. */
 export const Act = z.discriminatedUnion("act", [
-  z.object({ act: z.literal("buy"), locale: language, product: key, price: key, gift: z.optional(z.literal("on")) }),
+  z.object({
+    act: z.literal("buy"),
+    locale: language,
+    product: key,
+    price: key,
+    gift: z.optional(z.literal("on")),
+    code: z.optional(key),
+  }),
   z.object({ act: z.literal("open"), locale: language, code: key }),
   z.object({ act: z.literal("manage"), locale: language, number: Number12 }),
   z.object({
@@ -388,6 +403,8 @@ export async function ask(row: Purchase): Promise<Facts | null> {
     return payment?.status === "processing" || payment?.status === "requires_action"
       ? { ...known, state: "waiting" }
       : { ...known, state: "over", why: "unpaid" };
+  // With a code for everything there is no payment, so no refund will ever say that it's over.
+  if (!payment && row.stop) return { ...known, state: "over", why: row.stop };
   const charge = payment?.latest_charge;
   if (charge?.refunded) return { ...known, state: "over", why: "refunded" };
   if (charge?.disputed && (await isTaken(charge.id))) return { ...known, state: "over", why: TAKEN };
@@ -415,6 +432,15 @@ export async function offersOf(name: ProductName) {
   return offers;
 }
 
+const Code = listOf(z.object({ id: z.string(), customer: z.nullable(z.string()) }));
+
+/** What a discount code is called at Stripe. Null: there is none, or not any more. A code for one customer only works in
+ * the field on Stripe's page, because only Stripe knows who that is. */
+export const codeOf = async (code: string) =>
+  Code.parse(await stripe("GET", "promotion_codes", { code, active: "true", limit: 10 })).data.find(
+    ({ customer }) => !customer,
+  )?.id ?? null;
+
 const Paid = listOf(z.object({ id: z.string(), amount_paid: z.number() }));
 const Payments = listOf(z.object({ payment: z.object({ payment_intent: z.optional(z.string()) }) }));
 
@@ -439,6 +465,7 @@ export async function paymentsOf({ subscription, payment }: Purchase) {
 import { randomBytes } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
+import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { type Locale, localize } from "../../words/locales.ts";
@@ -446,10 +473,10 @@ import { sellingMails } from "../../words/selling-mails.ts";
 import { end, give, newCode, ownerOf, pass } from "../access/store.server.ts";
 import { credits } from "../access/tables.server.ts";
 import { later } from "../jobs/store.server.ts";
-import { ask, type Facts, offersOf, paymentsOf, TAKEN } from "./ask.server.ts";
+import { ask, codeOf, type Facts, offersOf, paymentsOf, TAKEN } from "./ask.server.ts";
 import { checkout, DAYS_TO_WITHDRAW, isProduct, type ProductName, productOf } from "./products.ts";
 import { type Act, numberFrom } from "./selling.ts";
-import { stripe, unless } from "./stripe.server.ts";
+import { stripe, StripeError, unless } from "./stripe.server.ts";
 import { purchases } from "./tables.server.ts";
 
 type Purchase = typeof purchases.$inferSelect;
@@ -459,6 +486,11 @@ interface Buyer {
   email: string;
 }
 const HOUR = 3_600_000;
+const Open = z.object({
+  status: z.string(),
+  url: z.nullable(z.string()),
+  discounts: z.nullish(z.array(z.object({ promotion_code: z.nullish(z.string()) }))),
+});
 const sourceOf = (number: string) => `bought:${number}`;
 const link = (path: string, locale: string) => env().SITE_URL + localize(path, locale as Locale);
 const one = async (db: Db, number: string) =>
@@ -473,14 +505,20 @@ const hasIt = async (db: Db, owner: string, name: ProductName) => {
 };
 
 /** Makes a checkout and gives its address. The same number again gives the same checkout. */
-async function start(db: Db, row: Purchase, buyer: Buyer | null, offer: Awaited<ReturnType<typeof offersOf>>[number]) {
+async function start(
+  db: Db,
+  row: Purchase,
+  buyer: Buyer | null,
+  { offer, code }: { offer: Awaited<ReturnType<typeof offersOf>>[number]; code: string | null },
+) {
+  const { allow_promotion_codes: field, ...always } = checkout;
   const [known] = await db
     .select({ customer: purchases.customer })
     .from(purchases)
     .where(and(eq(purchases.owner, buyer ? `user:${buyer.id}` : ""), isNotNull(purchases.customer)))
     .orderBy(desc(purchases.createdAt))
     .limit(1);
-  const made = (await stripe(
+  const asked = stripe(
     "POST",
     "checkout/sessions",
     {
@@ -494,10 +532,18 @@ async function start(db: Db, row: Purchase, buyer: Buyer | null, offer: Awaited<
       success_url: link(`/bought/${row.number}`, row.locale),
       cancel_url: link(`/buy/${row.product}`, row.locale),
       ...(known ? { customer: known.customer! } : buyer && { customer_email: buyer.email }),
-      ...checkout,
+      ...always,
+      // Stripe takes one or the other.
+      ...(code ? { "discounts[0][promotion_code]": code } : field && { allow_promotion_codes: field }),
     },
     row.number,
-  )) as { id: string; url: string };
+  );
+  const made = (await asked.catch((error: unknown) => {
+    // For example only for the first purchase, only for another product, or only from a sum on.
+    if (!code || !(error instanceof StripeError) || error.status !== 400) throw error;
+    console.error(error);
+    throw new Expected("badCode");
+  })) as { id: string; url: string };
   const [now] = await db
     .update(purchases)
     .set({ session: made.id })
@@ -514,6 +560,8 @@ export async function buy(db: Db, buyer: Buyer | null, wanted: Omit<Buy, "act">)
   const { product: name, price, locale } = wanted;
   const offer = isProduct(name) && (await offersOf(name)).find(({ key }) => key === price);
   if (!offer) throw new Expected("notForSale");
+  const code = wanted.code?.trim() ? await codeOf(wanted.code.trim()) : null;
+  if (wanted.code?.trim() && !code) throw new Expected("badCode");
   // A plan can't be a gift: nobody could cancel it.
   const gift = wanted.gift === "on" && !offer.every;
   const owner = buyer && !gift ? `user:${buyer.id}` : null;
@@ -527,7 +575,7 @@ export async function buy(db: Db, buyer: Buyer | null, wanted: Omit<Buy, "act">)
       .values({ ...row, number })
       .onConflictDoNothing()
       .returning();
-    if (mine) return start(db, mine, buyer, offer);
+    if (mine) return start(db, mine, buyer, { offer, code });
     const [old] = await db
       .select()
       .from(purchases)
@@ -535,9 +583,10 @@ export async function buy(db: Db, buyer: Buyer | null, wanted: Omit<Buy, "act">)
     if (!old) continue;
     let isOpen = true;
     if (old.session) {
-      const { status, url } = (await stripe("GET", `checkout/sessions/${old.session}`)) as Record<string, string>;
+      const { status, url, discounts } = Open.parse(await stripe("GET", `checkout/sessions/${old.session}`));
       isOpen = status === "open";
-      if (isOpen && old.price === price && old.locale === locale) return url!;
+      const isSame = old.price === price && old.locale === locale && (!code || discounts?.[0]?.promotion_code === code);
+      if (isOpen && isSame) return url!;
       if (!isOpen) await look(db, old.number);
     }
     // It stays: when somebody pays there after all, we still know who.
@@ -1093,8 +1142,12 @@ interface Session {
   customer_details: { email: string } | null;
   subscription: string | null;
   payment_intent: string | null;
+  discounts: { promotion_code: string }[];
   fields: Fields;
 }
+/** What a visitor can type, and how much it takes off. */
+const CODES: Record<string, number> = { WELCOME: 20, FREE: 100 };
+const codeOf = (session: Session) => session.discounts[0]?.promotion_code.replace("promo_", "") ?? "";
 
 const page = (title: string, body: string) =>
   new Response(`<!doctype html><html lang="en"><title>${title}</title><h1>${title}</h1>${body}`, {
@@ -1110,6 +1163,8 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
   const disputes: { charge: string; status: string }[] = [];
   const events: { id: string; type: string; created: number; data: { object: unknown } }[] = [];
   const answers = new Map<string, unknown>();
+  /** Codes that exist and that Stripe doesn't take from this buyer. */
+  const refused = new Set<string>();
   /** Every call, like "POST refunds". */
   const calls: string[] = [];
 
@@ -1128,19 +1183,20 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
   async function pay(session: Session, email = "buyer@example.com") {
     const key = session.fields["line_items[0][price]"]!.replace("price_", "");
     const number = session.client_reference_id;
+    const amount_paid = (priceOf(key)!.unit_amount * (100 - (CODES[codeOf(session)] ?? 0))) / 100;
     const payment = newPayment(session.fields.mode === "subscription" ? undefined : number);
-    payments.set(payment.id, payment);
+    if (amount_paid) payments.set(payment.id, payment);
     session.status = "complete";
-    session.payment_status = "paid";
+    session.payment_status = amount_paid ? "paid" : "no_payment_required";
     session.customer_details = { email: session.fields.customer_email ?? email };
     if (session.fields.mode === "subscription") {
       session.customer ??= id("cus");
       const subscription = newSubscription(key, number, session.customer);
       subscriptions.set(subscription.id, subscription);
       session.subscription = subscription.id;
-      const amount_paid = priceOf(key)!.unit_amount;
-      invoices.push({ id: id("in"), subscription: subscription.id, amount_paid, payment: payment.id });
-    } else session.payment_intent = payment.id;
+      const paid = amount_paid ? { payment: payment.id } : {};
+      invoices.push({ id: id("in"), subscription: subscription.id, amount_paid, ...paid });
+    } else if (amount_paid) session.payment_intent = payment.id;
     await send("checkout.session.completed", session);
   }
 
@@ -1185,7 +1241,15 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
       const size = Math.min(Number(fields.limit), 3);
       return { data: all.slice(from, from + size), has_more: all.length > from + size };
     }
+    if (kind === "promotion_codes") {
+      const code = fields.code!.toUpperCase();
+      return list(code in CODES ? [{ id: `promo_${code}`, code, active: true, customer: null }] : []);
+    }
     if (kind === "sessions" && !one) {
+      const promotion_code = fields["discounts[0][promotion_code]"];
+      // Stripe takes one or the other. And some codes are only for the first purchase, or from a sum on.
+      if (promotion_code && (fields.allow_promotion_codes || refused.has(promotion_code)))
+        throw new No(400, "invalid_request_error");
       const session: Session = {
         id: id("cs"),
         url: "",
@@ -1196,6 +1260,7 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
         customer_details: null,
         subscription: null,
         payment_intent: null,
+        discounts: promotion_code ? [{ promotion_code }] : [],
         fields,
       };
       session.url = `${server.url.origin}/pay/${session.id}`;
@@ -1247,7 +1312,10 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
       const session = sessions.get(pathname.split("/")[2] ?? "");
       if (pathname.startsWith("/pay/") && session) {
         if (request.method === "GET")
-          return page("Pay", `<form method="post"><input name="email" aria-label="Email"><button>Pay</button></form>`);
+          return page(
+            "Pay",
+            `<p>${codeOf(session)}</p><form method="post"><input name="email" aria-label="Email"><button>Pay</button></form>`,
+          );
         const email = new URLSearchParams(await request.text()).get("email");
         await pay(session, email || undefined);
         return new Response(null, { status: 303, headers: { location: session.fields.success_url! } });
@@ -1281,6 +1349,7 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
     payments,
     invoices,
     disputes,
+    refused,
     events,
     calls,
     send,
@@ -1453,13 +1522,22 @@ export const To = ({ path, className, children }: { path: string; className?: st
 "use client";
 
 import { useState } from "react";
+import { Field } from "../../lib/Field.tsx";
 import { useLanguage } from "../../words/client.tsx";
 import type { Words } from "../../words/index.ts";
 import { Go } from "./Go.tsx";
 import type { ProductName } from "./products.ts";
 import { type Offer, priceOf } from "./selling.ts";
 
-export function Buy({ product, offers, t }: { product: ProductName; offers: Offer[]; t: Words["selling"]["buy"] }) {
+interface Props {
+  product: ProductName;
+  offers: Offer[];
+  /** From a link with ?code=. Without it nobody is asked for one. */
+  code: string;
+  t: Words["selling"]["buy"];
+}
+
+export function Buy({ product, offers, code, t }: Props) {
   const { locale } = useLanguage();
   const [chosen, choose] = useState(offers[0]?.key);
   const offer = offers.find(({ key }) => key === chosen);
@@ -1480,14 +1558,30 @@ export function Buy({ product, offers, t }: { product: ProductName; offers: Offe
         <p className="lead">{priceOf(offer, locale)}</p>
       )}
       <Go act="buy" label={t.send} fields={{ product, price: offer.key }}>
-        {() =>
-          !offer.every && (
-            <label className="offer">
-              <input type="checkbox" name="gift" />
-              {t.gift}
-            </label>
-          )
-        }
+        {() => (
+          <>
+            {code && (
+              <Field label={t.code}>
+                {(props) => (
+                  <input
+                    className="input"
+                    name="code"
+                    defaultValue={code}
+                    maxLength={60}
+                    autoComplete="off"
+                    {...props}
+                  />
+                )}
+              </Field>
+            )}
+            {!offer.every && (
+              <label className="offer">
+                <input type="checkbox" name="gift" />
+                {t.gift}
+              </label>
+            )}
+          </>
+        )}
       </Go>
       <p className="muted small">{offer.every ? t.monthly : t.once}</p>
     </div>
@@ -1642,9 +1736,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Buy } from "../../features/selling/Buy.tsx";
 import { productPage } from "../../features/selling/functions.ts";
 import { seo } from "../../lib/seo.ts";
+import { fallback, z } from "../../lib/zod.ts";
 import { useWords } from "../../words/index.ts";
 
 export const Route = createFileRoute("/buy/$product")({
+  validateSearch: z.object({ code: fallback(z.optional(z.string().check(z.maxLength(60))), undefined) }),
   loader: ({ params }) => productPage({ data: { product: params.product } }),
   head: ({ loaderData, matches, match }) =>
     loaderData
@@ -1665,7 +1761,7 @@ function BuyPage() {
     <div className="page section stack">
       <h1>{t.products[product].title}</h1>
       <p className="muted lead">{t.products[product].description}</p>
-      <Buy product={product} offers={offers} t={t.buy} />
+      <Buy product={product} offers={offers} code={Route.useSearch().code ?? ""} t={t.buy} />
     </div>
   );
 }
@@ -1826,9 +1922,9 @@ export async function generateMetadata({ params }: Props) {
   return isProduct(product) ? seo({ path: `/buy/${product}`, ...words.selling.products[product] }) : {};
 }
 
-export default async function BuyPage({ params }: Props) {
+export default async function BuyPage({ params, searchParams }: Props) {
   await connection();
-  const [{ product: name }, words] = await Promise.all([params, getWords()]);
+  const [{ product: name }, { code }, words] = await Promise.all([params, searchParams, getWords()]);
   const found = await readProduct(name);
   if (!found) notFound();
   const { products, buy } = words.selling;
@@ -1836,7 +1932,7 @@ export default async function BuyPage({ params }: Props) {
     <div className="page section stack">
       <h1>{products[found.product].title}</h1>
       <p className="muted lead">{products[found.product].description}</p>
-      <Buy {...found} t={buy} />
+      <Buy {...found} code={typeof code === "string" ? code.slice(0, 60) : ""} t={buy} />
     </div>
   );
 }
@@ -1979,6 +2075,7 @@ export const selling = {
   buy: {
     which: "How do you want to pay?",
     gift: "It's a gift. I'll get a link to pass on.",
+    code: "Discount code, taken off on the next page",
     send: "Continue to payment",
     once: "You pay once, on the page of Stripe. We never see your card.",
     monthly: "It renews by itself until you cancel. You can do that at any time under Your purchases.",
@@ -2029,6 +2126,7 @@ export const selling = {
 export const sellingProblems = {
   bought: "You have this already. Look under Your purchases.",
   notForSale: "This isn't for sale any more.",
+  badCode: "This code doesn't work for this, or not any more. Check it, or leave the field empty.",
   opened: "Somebody has used this link already, or it isn't complete.",
   number: "The number has twelve letters and digits, like K7QX-M2PD-9FRT.",
 };
@@ -2047,6 +2145,7 @@ export const selling: typeof en = {
   buy: {
     which: "Hogyan szeretnél fizetni?",
     gift: "Ajándékba veszem. Kapok egy linket, amit továbbadhatok.",
+    code: "Kedvezménykód, a következő oldalon vonjuk le",
     send: "Tovább a fizetéshez",
     once: "Egyszer fizetsz, a Stripe oldalán. A kártyád adatait mi nem látjuk.",
     monthly: "Magától megújul, amíg le nem mondod. Ezt bármikor megteheted a Vásárlásaid oldalon.",
@@ -2097,6 +2196,7 @@ export const selling: typeof en = {
 export const sellingProblems = {
   bought: "Ez már megvan neked. Nézd meg a Vásárlásaid oldalon.",
   notForSale: "Ez már nem kapható.",
+  badCode: "Ez a kód erre nem érvényes, vagy már lejárt. Nézd meg újra, vagy hagyd üresen a mezőt.",
   opened: "Ezt a linket már felhasználta valaki, vagy hiányos.",
   number: "Az azonosító tizenkét betűből és számjegyből áll, például K7QX-M2PD-9FRT.",
 };
@@ -2283,6 +2383,7 @@ import { answerSelling } from "./answer.server.ts";
 import { answerStripe, missed, selling } from "./events.server.ts";
 import * as work from "./jobs.server.ts";
 import { readProduct } from "./page.server.ts";
+import { checkout } from "./products.ts";
 import { Act, monthOf, Number12, priceOf } from "./selling.ts";
 import { buy, look, open, purchaseOf, purchasesOf, stop, withdraw } from "./store.server.ts";
 import { purchases } from "./tables.server.ts";
@@ -2313,6 +2414,7 @@ beforeEach(async () => {
   await db.insert(user).values({ ...ada, name: "Ada" });
   bank.events.length = 0;
   bank.calls.length = 0;
+  bank.refused.clear();
 });
 
 const mails = async () =>
@@ -2560,6 +2662,61 @@ test("a bank that is faster than we are leaves the purchase, and winning gives i
   await run();
   expect(await purchaseOf(db, number)).toMatchObject({ state: "paid" });
   expect((await mails())[0]!.text).toContain("/open/");
+});
+
+const withCode = (code: string, price = "course", product = "course") => ({ ...wants(product, price), code });
+
+test("a code goes with the checkout, however it is typed, and a wrong one is said before the payment", async () => {
+  for (const wrong of ["NOPE", "constructor"]) await expect(buy(db, ada, withCode(wrong))).rejects.toThrow("badCode");
+  expect(await db.$count(purchases)).toBe(0);
+  expect(sessionAt(await buy(db, ada, withCode(" welcome "))).discounts).toEqual([{ promotion_code: "promo_WELCOME" }]);
+  expect(sessionAt(await buy(db, null, withCode(""))).discounts).toEqual([]);
+});
+
+test("whoever comes back with a code doesn't land in the checkout without it", async () => {
+  const before = await buy(db, ada, wants("course", "course"));
+  const after = await buy(db, ada, withCode("WELCOME"));
+  expect([sessionAt(before).status, sessionAt(after).status]).toEqual(["expired", "open"]);
+  expect(await buy(db, ada, withCode("welcome"))).toBe(after);
+});
+
+test("a code that Stripe doesn't take from this buyer is said, and without it they can buy", async () => {
+  bank.refused.add("promo_WELCOME");
+  await expect(buy(db, ada, withCode("WELCOME"))).rejects.toThrow("badCode");
+  await bank.pay(sessionAt(await buy(db, ada, wants("course", "course"))));
+  await run();
+  expect(await may("course:first")).toBe(true);
+});
+
+test("with a code for everything nothing is paid, it works all the same, and nothing goes back", async () => {
+  for (const [product, price, right] of [
+    ["course", "course", "course:first"],
+    ["pro", "pro_monthly", "plan:pro"],
+  ] as const) {
+    const session = sessionAt(await buy(db, ada, withCode("FREE", price, product)));
+    await bank.pay(session);
+    await run();
+    const number = session.client_reference_id;
+    expect([session.payment_status, session.payment_intent, await may(right)]).toEqual([
+      "no_payment_required",
+      null,
+      true,
+    ]);
+    await withdraw(db, { act: "withdraw", number, name: "Ada", email: ada.email, locale: "en" });
+    await run();
+    expect([await may(right), (await purchaseOf(db, number))?.state]).toEqual([false, "over"]);
+  }
+  expect(bank.calls).not.toContain("POST refunds");
+});
+
+test("the field on Stripe's page and a code from a link exclude each other", async () => {
+  checkout.allow_promotion_codes = "true";
+  try {
+    expect(sessionAt(await buy(db, null, wants("course", "course"))).fields.allow_promotion_codes).toBe("true");
+    expect(sessionAt(await buy(db, null, withCode("WELCOME"))).discounts).toHaveLength(1);
+  } finally {
+    delete checkout.allow_promotion_codes;
+  }
 });
 
 test("a guest gets a link that works once, for one account", async () => {
@@ -3039,5 +3196,19 @@ test("somebody who comes back without paying finds the page as it was", async ({
   await expect(page.getByRole("heading", { name: "Pay" })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("button", { name: "Continue to payment" })).toBeEnabled();
+});
+
+test("a link brings a code, and a wrong one can be mended before the payment", async ({ page }) => {
+  await open(page, "/buy/course");
+  await expect(page.getByLabel("Discount code")).toHaveCount(0);
+  await open(page, "/buy/course?code=OLD");
+  const code = page.getByLabel("Discount code");
+  await expect(code).toHaveValue("OLD");
+  await isFine(page);
+  await page.getByRole("button", { name: "Continue to payment" }).click();
+  await expect(alert(page)).toContainText("This code doesn't work");
+  await code.fill("welcome");
+  await page.getByRole("button", { name: "Continue to payment" }).click();
+  await expect(page.getByText("WELCOME")).toBeVisible();
 });
 ```

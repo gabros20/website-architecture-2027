@@ -7,11 +7,13 @@ updated: 2026-12-30
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
-## 2026-12-30, money that comes later, and disputes
+## 2026-12-30, discount codes, and money that comes later
 
-`5-tanstack-start-fullstack` **1.13.2**, `5-nextjs-fullstack` **1.8.2**, `6-ai-chat` **1.8.2** and `7-ai-agents` **1.10.2**
+`5-tanstack-start-fullstack` **1.14.0**, `5-nextjs-fullstack` **1.9.0**, `6-ai-chat` **1.9.0** and `7-ai-agents` **1.11.0**
 
-Two mistakes in `bun run add selling`, found with a claimed test account of Stripe. In both, money came and the buyer got nothing, and nobody heard of it.
+**New in `bun run add selling`: discount codes.** You make them at Stripe, and a link brings one along: `/buy/pro?code=SPRING`. A wrong code is said on your page, before the payment. A field on Stripe's page is one line in `products.ts`. With 100 % off it works without a payment. [Why Stripe has them and not our database](../docs/selling.md#whose-codes).
+
+**Two mistakes in it,** found with a claimed test account of Stripe. In both, money came and the buyer got nothing, and nobody heard of it.
 
 - **A voucher** that somebody pays days later. The order was deleted as "never paid", because Stripe calls that state `requires_action` and we only waited for `processing`. It happens only when you have switched on such a way to pay, like Multibanco. At Stripe they are off at first.
 - **A bank dispute that is faster than the event of the payment.** The order was deleted too, and winning the dispute didn't bring it back.
@@ -20,7 +22,7 @@ Two mistakes in `bun run add selling`, found with a claimed test account of Stri
 
 **Tried at the real Stripe:** disputes lost, won and only asked, five months on its test clock with a card that is refused, and vouchers. [What it showed](../docs/selling.md#what-the-real-stripe-showed). **Not tried:** a debit from a bank account, and a restricted key.
 
-**What you have to do:** where you have added `selling`, copy `ask` and `TAKEN` in `ask.server.ts` and `look` in `store.server.ts` from the recipe, and the word `waiting`.
+**What you have to do:** where you have added `selling`, copy `ask` and `TAKEN` in `ask.server.ts` and `look` in `store.server.ts` from the recipe, and the word `waiting`. For the codes also `codeOf`, `buy` and `start`, `Act`, `Buy.tsx`, the page `/buy`, and the words `code` and `badCode`. There is no migration. `STRIPE_KEY` has to read promotion codes.
 
 The numbers are those of the release below.
 

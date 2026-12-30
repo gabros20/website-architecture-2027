@@ -104,7 +104,7 @@ Paid by: **once**, **monthly** (or yearly), **free**. The two columns in bracket
 | Free part, "3 articles a month" | free | | | `limits` |
 | Open weekend | free | owner `everyone` | | |
 | Gift, voucher, code of a campaign | once, free | owner is a code | owner is a code | `limits` against guessing |
-| Discount, early bird, price by country | | | | Stripe |
+| Discount code, early bird, price by country | | | | Stripe ([why](#whose-codes)) |
 | Pay what you want | once | as the thing itself | | Stripe, but not together with other things, and not monthly (read) |
 | **Not a person** | | | | |
 | Job advert for 30 days, highlighted entry | once | `listed`, owner is the advert | | |
@@ -205,6 +205,22 @@ The path of a purchase:
 | A year is paid at once | 500 credits for a year, or 6,000 on the first day | Each month is a source of its own, without a gap, also from the 31st |
 
 **Why not the plugin of Better Auth?** It is MIT and does subscriptions, but no single purchases by itself and no credits, and the two open reports above are exactly the hard part. **Why not Autumn, Lago or OpenMeter?** They count usage and bill by it. Each is a service of its own beside the app. We take one when a customer needs contracts, or a price for every token.
+
+### Whose codes
+
+A code either changes a price or gives something. The first belongs to Stripe, the second to us.
+
+| The code | Lives in | Because |
+| --- | --- | --- |
+| 20 % off, €5 off, three months for half | Stripe | The invoice, the tax, a refund and the next months have to know it |
+| Only for the first 100, until Friday, for one product, from a sum on | Stripe | It counts at the moment of paying, also when two people pay at once |
+| A free month, 100 answers for a campaign, a gift, 20 seats | `access`, in Postgres | Nothing is paid, so no card and no checkout are needed |
+
+**In our own database** a discount would need the same rules a second time: counting while people pay, giving a place back when somebody doesn't, rounding, tax, and what a renewal costs. Stripe would still need a coupon for every one of them, or the invoice shows another price. The price of leaving it to Stripe is that codes don't move along to another provider.
+
+- **A link brings the code:** `/buy/pro?code=SPRING`. A wrong one is said on our page.
+- **The field on Stripe's page is off at first.** Whoever sees one and has no code goes looking for one (opinion). It is one line in `products.ts`.
+- **"Once for each person" isn't safe for guests.** Stripe takes a code for first-time buyers from everybody without an account there (read). Make single codes with `max_redemptions=1` for that.
 
 ### What the real Stripe showed
 
