@@ -31,11 +31,15 @@ const taken = async (amount: number, limits: Limit[] = both, call?: Noted) => {
   if (!got.ok) throw new Error("full");
   return got.id;
 };
-const later = (key: string) =>
-  db
+/** Ends a window. It is known by the millisecond of its start, so the next one has to begin in another. Outside of a test
+ * hours lie between the two. */
+const later = async (key: string) => {
+  await db
     .update(windows)
     .set({ endsAt: sql`now() - interval '1 second'` })
     .where(eq(windows.key, key));
+  await Bun.sleep(2);
+};
 
 test("the real cost takes the place of what was put aside, once", async () => {
   const id = await taken(60);
