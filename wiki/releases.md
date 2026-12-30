@@ -19,7 +19,9 @@ We make the first version, and you and your coding agent take it further. That w
 - **Eight of the recipes bring only the server half,** such as `teams` and `staff`. You could find that out only by adding them. Now it is the first line under "Where it stops".
 - `bun run add` ends with where to read on.
 
-No code of a block has changed: 285 pieces compared before and after. **What you have to do:** nothing.
+No code of a block has changed: 285 pieces compared before and after.
+
+**One bug in all ten templates is fixed.** For people who prefer reduced motion, the styles gave every transition 0.01 ms. That is a common snippet, and it switches a transition on for every property of every element. On a busy computer text could stay at the browser's own size: 14 of 408 pages in a test under load. **What you have to do:** in `kit.css` (in the Astro template `styles/overrides.css`), under `prefers-reduced-motion: reduce`, replace `transition-duration: 0.01ms !important` with `transition: none !important`. In `0-single-html` it is in `public/index.html` too.
 
 The numbers are those of the release below.
 

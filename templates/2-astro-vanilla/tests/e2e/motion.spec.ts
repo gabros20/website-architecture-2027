@@ -199,6 +199,21 @@ for (const width of [390, 1280]) {
   });
 }
 
+// `transition-duration: 0.01ms` on everything switches transitions on where there were none, for every property.
+// On a busy computer a heading then stayed at the browser's own size.
+test('with reduced motion nothing has a transition, so a style applies at once', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.goto(caseStudy);
+  const sizes = await page.locator('h1.split').evaluate((el: HTMLElement) => {
+    const before = getComputedStyle(el).fontSize;
+    el.style.fontSize = '20px';
+    return [before === '20px', getComputedStyle(el).fontSize, el.getAnimations().length];
+  });
+  expect(sizes).toEqual([false, '20px', 0]);
+  await context.close();
+});
+
 for (const width of [390, 1440]) {
   test.describe(`home motion at ${width}px`, () => {
     test.use({ viewport: { width, height: width === 390 ? 844 : 900 } });

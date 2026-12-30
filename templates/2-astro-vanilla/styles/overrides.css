@@ -12,7 +12,8 @@
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Not a short duration: that would give every property of every element a transition it never had. */
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }
