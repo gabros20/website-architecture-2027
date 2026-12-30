@@ -12,7 +12,7 @@ What we learned, what we decided because of it, and what each release changed. W
 | [agent-files](topics/agent-files.md) | Write files agents read: AGENTS.md, skills, DESIGN.md, this wiki | 2026-12-22 |
 | [sources](sources.md) | Check where a claim comes from | 2026-12-22 |
 
-Longer research has pages of its own: [the AI templates](../docs/research/ai/README.md), [blocks, and how to build on them](../docs/blocks.md) with [the research behind it](../docs/building-blocks.md), [forms, images and video](../docs/forms-and-media.md), [selling](../docs/selling.md) with [its notes](../docs/research/selling/README.md), [fluid sizing](../docs/research/fluid-sizing.md), [motion](../docs/research/motion-orchestration.md), [3D scroll benchmark](../docs/benchmarks/3d-scroll.md), and the [spec behind 2-astro-vanilla](../docs/architecture-final.md).
+Longer research has pages of its own: [the AI templates](../docs/research/ai/README.md), [blocks, and how to build on them](../docs/blocks.md) with [the research behind it](../docs/building-blocks.md), [the review by Astra with what we found true](../docs/research/review-by-astra-2026-12-31.md), [forms, images and video](../docs/forms-and-media.md), [selling](../docs/selling.md) with [its notes](../docs/research/selling/README.md), [fluid sizing](../docs/research/fluid-sizing.md), [motion](../docs/research/motion-orchestration.md), [3D scroll benchmark](../docs/benchmarks/3d-scroll.md), and the [spec behind 2-astro-vanilla](../docs/architecture-final.md).
 
 ## How it works
 
