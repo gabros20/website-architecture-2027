@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { split, toHtml } from "./format.ts";
+import { split, toGithub, toHtml, toSlack, toSpeech } from "./format.ts";
 
 test("what a model writes becomes the few tags of Telegram, and everything else stays text", () => {
   expect(toHtml("# Ink & paper\n\n- **two** `a<b`\n- *slanted*, 2 * 3 * 4, snake_case")).toBe(
@@ -58,3 +58,41 @@ test("no message is longer than Telegram takes, and no letter gets lost", () => 
     expect(letters(parts.join(""))).toBe(letters(text));
   }
 });
+
+test("a fence that nobody closes takes nothing away, and a long first line of code isn't repeated", () => {
+  const words = "Before it. ".repeat(3);
+  expect(split(`${words}\n\`\`\`js\n\`\`\`\`\`x`, 30).join("")).toContain("Before it.");
+  const parts = split(`\`\`\`${"a".repeat(3000)}\nrun()\n\`\`\``, 1500);
+  expect(parts.every((part) => part.length <= 1500)).toBe(true);
+  expect(parts.join("")).toContain("run()");
+  expect(toHtml("[a [b](https://x.example)")).toBe('[a <a href="https://x.example/">b</a> (x.example)');
+});
+
+test("an answer that somebody made long on purpose stops nobody", () => {
+  // A page that the model has read can ask for this.
+  const start = performance.now();
+  for (const sign of [
+    "[",
+    "![",
+    "[a](",
+    "[a]([",
+    "**",
+    "*a",
+    "`",
+    "` ``",
+    "```\n",
+    "```a\n",
+    "```\n\n",
+    "|\n",
+    "~~~\n",
+    "\n",
+    " ",
+    " |",
+  ])
+    for (const head of ["", "```\n", "[a]("]) {
+      const text = head + sign.repeat(100_000 / sign.length);
+      for (const write of [toHtml, toSlack, toGithub, toSpeech]) write(text);
+      expect(split(text, 4000).every((part) => part.length <= 4000)).toBe(true);
+    }
+  expect(performance.now() - start).toBeLessThan(5000);
+}, 60_000);

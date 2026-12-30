@@ -2,7 +2,7 @@
 // or a phone, so nothing in an answer can run, load or look like a part of the site.
 
 const INLINE =
-  /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(((?:[^\s()]|\([^\s()]*\))+)\)|(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)])/g;
+  /\*\*(.+?)\*\*|`([^`]+)`|\[([^[\]]+)\]\(((?:[^\s()]|\([^\s()]*\))+)\)|(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)])/g;
 
 /** A link to somewhere else says where, because its words come from a model that may have read a stranger's page. */
 function link(words: string, to: string): Node {

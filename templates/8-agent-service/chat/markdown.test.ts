@@ -32,6 +32,13 @@ test("paragraphs, lists, bold words and code", async () => {
   expect(await html("Look:\n```js\na < **b**\n```\ndone")).toBe("<p>Look:</p><pre>a &lt; **b**</pre><p>done</p>");
 });
 
+test("an answer that somebody made long on purpose stops nobody", async () => {
+  const start = performance.now();
+  for (const sign of ["[", "[a](", "**", "`", "```\n", "\n", "http://", "- ", "|", "1. a\n "])
+    await html(sign.repeat(100_000 / sign.length));
+  expect(performance.now() - start).toBeLessThan(5000);
+});
+
 test("a link leads to the web, a mail or a phone, and one to elsewhere opens beside the site", async () => {
   expect(await html("[Prices](/prices) or https://example.com/a.")).toBe(
     `<p><a href="${server.url.origin}/prices">Prices</a> or <a href="https://example.com/a" target="_blank" rel="noopener noreferrer">https://example.com/a</a>.</p>`,

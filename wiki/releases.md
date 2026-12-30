@@ -7,6 +7,32 @@ updated: 2026-12-30
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-30, tried with the real Stripe, and answers that can't stop the agent service
+
+`5-tanstack-start-fullstack` **1.13.1**, `5-nextjs-fullstack` **1.8.1**, `6-ai-chat` **1.8.1**, `7-ai-agents` **1.10.1** and `8-agent-service` **1.10.1**
+
+**A model's answer could stop the agent service** (8). An answer with 100,000 brackets, which a page that the model has read can ask for, kept the server busy for 4 to 5 seconds, and twice as many for four times as long. Six functions read such text: for Telegram, Slack, GitHub, a voice, JSON, and to cut long answers. We tried 29,169 combinations of signs, and now none takes longer than 0.14 seconds.
+
+- **Cutting a long answer lost words** when a fence of code was never closed, and a very long first line of code made parts longer than the channel takes. Both are mended.
+- A bracket in front of a link stays outside of it now, as in markdown.
+
+**`selling` against a test account of Stripe** (5, 6, 7). Buying, a gift link, a refused card, withdrawing, refunds, two tabs, and no events at all work as planned. [What it showed](../docs/selling.md#what-the-real-stripe-showed):
+
+- When Stripe lists no payment for a refund, that is an error now. Before, the plan ended, no money went back and nobody heard of it.
+- The page of a purchase says that it has ended. It said "Not paid yet" after a refund.
+
+**A browser test that failed once without a reason** (5, 6, 7). Playwright waits 5 seconds for `::1` before it tries `127.0.0.1`, and our test gave up after 5. The tests ask `127.0.0.1` now. What kept the first address silent, we don't know.
+
+**Tried:** the real payment page of Stripe with its test cards, in the TanStack template. **Not tried:** money that arrives days later, the end of a dispute, a renewal after a real month, and a restricted key.
+
+**What you have to do:** in projects with the agent service, copy `src/lib/answer.ts`, `src/features/channels/format.ts` and `chat/markdown.ts`. Where you have added `selling`, copy `paymentsOf` in `ask.server.ts` and `Bought` in `Purchase.tsx` from the recipe, with the word `ended`.
+
+| Template | Lines you own | Words for agents | Packages | Heaviest page, compressed |
+| --- | --- | --- | --- | --- |
+| `8-agent-service` | 13,723 | 2,511 | 311 | the same as below |
+
+The others have the numbers from below.
+
 ## 2026-12-30, selling with Stripe, and knowing when something breaks
 
 `5-tanstack-start-fullstack` **1.13.0**, `5-nextjs-fullstack` **1.8.0**, `6-ai-chat` **1.8.0**, `7-ai-agents` **1.10.0** and `8-agent-service` **1.10.0**

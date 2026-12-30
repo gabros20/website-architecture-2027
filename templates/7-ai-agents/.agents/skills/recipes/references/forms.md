@@ -1233,6 +1233,7 @@ const site = () => test.info().project.use.baseURL!;
 /** What was mailed to FORM_TO, from all tests together. */
 async function mailed(page: Page) {
   const box = new URL("/inbox@example.com", site());
+  box.hostname = "127.0.0.1"; // as in person.ts
   box.port = String(Number(box.port) + 10);
   // On a busy computer one question can stay without an answer. No answer twice is an error, never "no mail".
   const ask = () => page.request.get(box.href, { timeout: 1000 });

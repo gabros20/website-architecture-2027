@@ -42,6 +42,8 @@ const site = () => test.info().project.use.baseURL!;
 /** The link in the newest of `count` mails to somebody. `bun run preview` keeps them at the port ten higher. */
 export async function linkFor(page: Page, { email }: Person, count = 1) {
   const box = new URL(site());
+  // By number: for "localhost" Playwright waits five seconds for ::1 before it tries this one.
+  box.hostname = "127.0.0.1";
   box.port = String(Number(box.port) + 10);
   let mails: string[] = [];
   await expect

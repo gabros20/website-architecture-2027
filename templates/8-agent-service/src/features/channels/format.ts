@@ -4,8 +4,10 @@
 
 const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
+// The words of a link hold no "[". Otherwise every one of them would search the whole line, and a line full of them would
+// stop the server.
 const INLINE =
-  /`([^`\n]+)`|\*\*(.+?)\*\*|(?<![\w*])\*(?![\s*])([^*\n]+?)(?<!\s)\*(?![\w*])|!?\[([^\]\n]+)\]\(((?:[^\s()]|\([^\s()]*\))+)\)/g;
+  /`([^`\n]+)`|\*\*(.+?)\*\*|(?<![\w*])\*(?![\s*])([^*\n]+?)(?<!\s)\*(?![\w*])|!?\[([^[\]\n]+)\]\(((?:[^\s()]|\([^\s()]*\))+)\)/g;
 
 /** Where a link leads. `host` is empty when its words say that already. */
 function leads(words: string, to: string) {
@@ -65,7 +67,7 @@ export const toHtml = (text: string) =>
     })
     .join("");
 
-const LINK = /!?\[([^\]\n]*)\]\(((?:[^\s()]|\([^\s()]*\))+)\)/g;
+const LINK = /!?\[([^[\]\n]*)\]\(((?:[^\s()]|\([^\s()]*\))+)\)/g;
 
 const GAP = "\u200b";
 /** Text that can't begin anything by itself: no mention, no picture, no link of a form that we don't know, no code. */
@@ -81,8 +83,7 @@ function linked(text: string) {
   let made = "";
   let at = 0;
   for (const found of text.matchAll(LINK)) {
-    const [all, given = "", to = ""] = found;
-    const words = given.replaceAll("[", "");
+    const [all, words = "", to = ""] = found;
     const place = leads(words, to);
     made += unread(text.slice(at, found.index));
     const name = unread(words || "link");
@@ -144,13 +145,32 @@ export const toGithub = (text: string) =>
     .map((piece, i) => (i % 2 ? piece : piece.replace(/@(?=\w)/g, `@${GAP}`).replace(/(#|\bGH-)(?=\d)/gi, `$1${GAP}`)))
     .join("");
 
+const isEnd = (row: string) => /^```[ \t]*\r?$/.test(row);
+/** Text and blocks of code in turns, the text first. A fence that nobody closes is text. It walks through the lines once:
+ * a pattern would look for the end again from every fence. */
+function pieces(text: string) {
+  const rows = text.split("\n");
+  const last = rows.findLastIndex(isEnd);
+  const made: string[] = [];
+  let from = 0;
+  for (let at = 0; at < last; at++) {
+    if (!rows[at]!.startsWith("```")) continue;
+    const start = at++;
+    while (!isEnd(rows[at]!)) at++;
+    made.push(rows.slice(from, start).join("\n"), rows.slice(start, at + 1).join("\n"));
+    from = at + 1;
+  }
+  return [...made, rows.slice(from).join("\n")];
+}
+
 /** As somebody would read it out: no code, no signs and no addresses. */
 export const toSpeech = (text: string) =>
-  text
-    .replace(/^```[^]*?^```[ \t]*$/gm, "")
+  pieces(text)
+    .filter((_, i) => i % 2 === 0)
+    .join("\n")
     .replace(LINK, "$1")
     .replace(/https?:\/\/\S+/g, "")
-    .replace(/^\s*(#{1,6}|[-*>]|\|?[-|: ]+\|)\s+/gm, "")
+    .replace(/^[^\S\n]*(#{1,6}|[-*>]|[-|:][-|: ]*\|)\s+/gm, "")
     .replace(/[*`|]/g, "")
     .replace(/\n{2,}/g, "\n")
     .trim();
@@ -165,27 +185,30 @@ export function split(given: string, most: number): string[] {
     if (part.trim()) parts.push(part.trim());
     part = "";
   };
-  const blocks = text
-    .split(/(^```[^]*?^```[ \t]*$)/m)
+  const blocks = pieces(text)
     .flatMap((piece, i) => (i % 2 ? [piece] : piece.split(/\n\s*\n/)))
     .filter((block) => block.trim());
   for (const block of blocks) {
     if (part && part.length + block.length + 2 > most) end();
     if (block.length <= most) {
-      part += (part && "\n\n") + block.replace(/^\n+|\s+$/g, "");
+      part += (part && "\n\n") + block.replace(/^\n+/, "").trimEnd();
       continue;
     }
-    const [open] = /^```.*$/m.exec(block) ?? [""];
+    // It is repeated in every part, so a line that long is text.
+    const [open] = /^```.{0,50}$/m.exec(block.split("\n", 1)[0]!) ?? [""];
     const rows = open ? block.split("\n").slice(1, -1) : block.split("\n");
-    const pieces = rows.flatMap((row) => (row.length > most / 2 ? row.match(/.{1,1000}/gu)! : [row]));
+    const short = rows.flatMap((row) => (row.length > most / 2 ? row.match(/.{1,1000}/gu)! : [row]));
     let some: string[] = [];
     const wrap = () => (open ? [open, ...some, "```"] : some).join("\n");
-    for (const piece of pieces) {
-      if (some.length && wrap().length + piece.length + 1 > most) {
+    const empty = open ? open.length + 4 : -1;
+    let size = empty;
+    for (const piece of short) {
+      if (some.length && size + piece.length + 1 > most) {
         parts.push(wrap());
-        some = [];
+        [some, size] = [[], empty];
       }
       some.push(piece);
+      size += piece.length + 1;
     }
     part = wrap();
   }

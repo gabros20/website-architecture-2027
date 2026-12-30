@@ -52,7 +52,7 @@ Teachable, Podia, Kajabi, Whop and beehiiv add coaching hours, workshops and les
 | ["How I stay sane implementing Stripe"](https://github.com/t3dotgg/how-i-stripe) | The idea is right and ours too: one function that asks for the state. As written, an older answer can be saved last |
 | [Autumn](https://docs.useautumn.com/), [Lago](https://github.com/getlago/lago) (AGPL), [OpenMeter](https://github.com/openmeterio/openmeter) (Apache) | A service beside the app, made for counting usage. Autumn lets people in when it can't be reached (summary) |
 | [Stripe's sync engine](https://github.com/stripe/sync-engine) (Apache) | Copies all of Stripe into Postgres. We need six facts |
-| [emulate](https://github.com/vercel-labs/emulate) for the tests | Has customers, prices, checkouts and signed events. No subscriptions, portal or refunds (read in its README) |
+| [emulate](https://github.com/vercel-labs/emulate) for the tests | Has customers, prices, checkouts and signed events. No subscriptions, portal, refunds or list of events, and our checkout got a 500 (tried, 0.15) |
 | [Bugsink](https://github.com/bugsink/bugsink), [GlitchTip](https://gitlab.com/glitchtip/glitchtip-backend) | The next step after `faults`. PolyForm Shield and MIT |
 | [Medusa](https://github.com/medusajs/medusa), [Vendure](https://github.com/vendurehq/vendure) | For real shops. MIT with a part for companies, and GPL or paid |
 

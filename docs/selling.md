@@ -1,6 +1,6 @@
 # Selling: courses, subscriptions, credits, and knowing when something breaks
 
-How our templates can sell digital things and access to them, and which pieces that needs. Written 29 December 2026, one step in our [building blocks](building-blocks.md). **Status: built as recipes and tested with a stand-in for Stripe. The real Stripe hasn't seen it yet.** `bun run add selling` brings the block, `access`, `agreed`, `faults`, `watch` and `history` can be added alone. `tried` means we ran it, `read` means official docs, source code or the text of a law, `opinion` is a judgement.
+How our templates can sell digital things and access to them, and which pieces that needs. Written 29 December 2026, one step in our [building blocks](building-blocks.md). **Status: built as recipes, tested with a stand-in, and tried with a test account at the real Stripe on 30 December 2026 ([what that showed](#what-the-real-stripe-showed)).** `bun run add selling` brings the block, `access`, `agreed`, `faults`, `watch` and `history` can be added alone. `tried` means we ran it, `read` means official docs, source code or the text of a law, `opinion` is a judgement.
 
 ## 1. The answer
 
@@ -24,7 +24,7 @@ We took 40 formats and tried to say each with these pieces. None needed a sixth,
 | **`watch`** | Atom | When something that must never happen has happened, somebody hears of it | Built |
 | **`faults`** | Atom | An error in the app is counted, and a new one is told once | Built |
 | **`history`** | Atom | For a person or a purchase you can see what happened, and who did it | Built |
-| **`selling`** | Block | Paid once means given once. Not paid means nothing | Built, not tried with the real Stripe |
+| **`selling`** | Block | Paid once means given once. Not paid means nothing | Built, tried with a test account at Stripe |
 
 ```text
 where it comes from            what somebody has            what it opens
@@ -206,6 +206,29 @@ The path of a purchase:
 
 **Why not the plugin of Better Auth?** It is MIT and does subscriptions, but no single purchases by itself and no credits, and the two open reports above are exactly the hard part. **Why not Autumn, Lago or OpenMeter?** They count usage and bill by it. Each is a service of its own beside the app. We take one when a customer needs contracts, or a price for every token.
 
+### What the real Stripe showed
+
+Tried on 30 December 2026 with a test account, API `2026-12-16.endive` and Stripe's own payment page.
+
+| Tried | Result |
+| --- | --- |
+| Course without an account, link by mail, into an account | As planned |
+| Yearly plan, bought twice, portal, withdrawn | The second try is refused. Stripe shows €90 given back |
+| Card refused, then another one | The buyer stays on Stripe's page and can go on |
+| Refund made at Stripe | The right ends within 4 seconds with events, and with the next hourly question without any |
+| Two tabs, two prices | One checkout open, the other one expired |
+| Period begins, card refused, other card, cancelled for the end, resumed, cancelled | Our state is right each time, access ends three days after what was paid |
+| Bank dispute | The alarm came. What follows is closed to an account that nobody has claimed |
+
+It changed four things:
+
+- **A refund could fail in silence.** If Stripe listed no payment, the plan ended, no money went back and nobody heard of it. Now that is an error, so the job tries again and then tells somebody.
+- **The page of a purchase said "Not paid yet"** after the money had gone back. It says "This purchase has ended".
+- **Stripe writes our number on a subscription, but not on its payments.** The stand-in did both, and no longer does.
+- **Stripe offers other currencies by itself.** Somebody in Hungary sees forints on Stripe's page and euros on ours.
+
+[emulate](https://github.com/vercel-labs/emulate) 0.15 can't stand in here. It has no events to ask for, refunds, subscriptions, disputes, invoices or portal, it finds no price by its lookup key, and it answered our checkout with 500. For GitHub, Slack and mail we use it.
+
 ## 7. Who is the seller
 
 This decides about taxes and invoices, and it is a switch in the same code (read).
@@ -284,7 +307,8 @@ Also left out: selling for others (Stripe Connect), several currencies chosen by
 1. ✔ **`faults` and `watch`.**
 2. ✔ **`access` with credits, `history` and `agreed`.** `ai` counts with `access` now.
 3. ✔ **`selling`:** once, monthly, credits, gift, without an account, refund, dispute, withdrawal, deleted account. 28 tests and three ways through a real browser, in both frameworks. More than 40 rules were taken out one at a time, and a test noticed each. On a real Postgres 40 buyers whose card fails and works again while everything asks at once: at the end everybody has what Stripe says.
-   **Open: the same with a test account at Stripe.** The stand-in ([scripts/stripe.ts](../shared/fullstack/recipes/references/selling.md)) behaves as Stripe's documents say, and documents can be wrong. Stripe's own events, recorded there, then become tests, so the gate never calls Stripe.
+   **✔ The same with a test account at Stripe,** in the TanStack template. The stand-in ([scripts/stripe.ts](../shared/fullstack/recipes/references/selling.md)) now does what we saw there, so the gate never calls Stripe.
+   **Open:** money that arrives days later (SEPA), a dispute that a bank decides, a renewal after a real month, and the restricted key. An account that nobody has claimed can't do these.
 4. ✔ **Plans in `6-ai-chat` and `7-ai-agents`:** `access` puts one into `limitsOf`, and whoever has `plan:pro` may spend five times as much, from the next question on. Bought in a real browser in both. Extra credits after the limit aren't built: limits count money, credits count things, and nobody has asked for the exchange yet.
 5. **When the first project asks for it:** invoices through Számlázz.hu or Billingo, a course with films, a webinar.
 

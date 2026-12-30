@@ -18,14 +18,24 @@ export const RETRY = ["modelDown", "interrupted"];
 export const GO_ON =
   "You were interrupted. Go on where you stopped, and then give your whole answer, not only the rest of it.";
 
+/** The JSON in an answer: in the first fence, or from the first bracket to the last. One pattern for all of it would
+ * search to the end again from every bracket, and an answer full of them would stop the server. */
+function inside(said: string) {
+  const fence = /```(?:json)?[^\S\n]*\n/.exec(said);
+  const from = fence ? fence.index + fence[0].length : 0;
+  const end = fence ? said.indexOf("```", from) : -1;
+  if (end >= 0) return said.slice(from, end);
+  const [first, last] = [said.search(/[[{]/), Math.max(said.lastIndexOf("]"), said.lastIndexOf("}"))];
+  return first >= 0 && last > first ? said.slice(first, last + 1) : said;
+}
+
 /** Reads JSON out of an answer, also when there are words or a fence around it. */
 export const json =
   <T>(read: (value: unknown) => T): Read<T> =>
   (said) => {
-    const text = /```(?:json)?\s*\n(.*?)```/s.exec(said)?.[1] ?? /[[{].*[\]}]/s.exec(said)?.[0] ?? said;
     let value: unknown;
     try {
-      value = JSON.parse(text);
+      value = JSON.parse(inside(said));
     } catch {
       throw new NotYet("I need JSON and nothing else");
     }

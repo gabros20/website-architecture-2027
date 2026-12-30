@@ -12,11 +12,13 @@ stripe prices create --product=pro --lookup-key=pro_monthly --currency=eur --uni
 ```
 
 - **A new price** gets the lookup key of the old one with `transfer_lookup_key=true`. Whoever pays the old price keeps it: a running subscription is known by its product.
+- **Somebody from another country** can pay in their own currency: Stripe offers that by itself, and 2 to 4 % for the exchange are in the price that they see. The page here says €9 and Stripe's page 3,403 forints. You get the euros. Whoever doesn't want that switches off "Adaptive Pricing" at Stripe.
 - **`STRIPE_KEY`** is a restricted key (`rk_…`): Checkout Sessions, Subscriptions, Customer portal and Refunds with *write*, Prices, Payment Intents, Charges, Invoices, Disputes and Events with *read*.
 - **The address for events** is `/api/stripe`, with the kinds of `EVENTS` in `events.server.ts`. On your computer: `stripe listen --forward-to localhost:<port>/api/stripe`. Without it everything still works, but up to an hour late: the clock asks which events there were.
 - **Cancelling, another card, invoices, a larger plan** are in the customer portal of Stripe. Switch on there what people may do. When all your plans are in it, somebody can change between them.
 - **Under Billing, Subscriptions and emails** say what happens after the last failed try. "Cancel the subscription" is the simplest.
-- `bun run preview` and the tests have a stand-in for Stripe (`scripts/stripe.ts`), so neither needs an account.
+- `bun run preview` and the tests have a stand-in for Stripe (`scripts/stripe.ts`), so neither needs an account. It was compared with a test account of Stripe on 30 December 2026.
+- **Before the first sale** buy something in a test account of your own (`stripe sandbox create`, card `4242 4242 4242 4242`), withdraw, and look at Stripe whether the money went back.
 
 What the code takes care of:
 
@@ -408,16 +410,21 @@ export async function offersOf(name: ProductName) {
   return offers;
 }
 
+const Paid = listOf(z.object({ id: z.string(), amount_paid: z.number() }));
 const Payments = listOf(z.object({ payment: z.object({ payment_intent: z.optional(z.string()) }) }));
 
-/** Every payment of a purchase, to give it back. */
+/** Every payment of a purchase, to give it back. Money that isn't found is an error: the job tries again and then tells
+ * somebody, and nobody waits for a refund that never comes. */
 export async function paymentsOf({ subscription, payment }: Purchase) {
   if (!subscription) return payment ? [payment] : [];
   const said = await stripe("GET", "invoices", { subscription, status: "paid", limit: 10 });
   const paid = [];
-  for (const { id } of listOf(z.object({ id: z.string() })).parse(said).data) {
+  for (const { id, amount_paid } of Paid.parse(said).data) {
+    if (!amount_paid) continue;
     const { data } = Payments.parse(await stripe("GET", "invoice_payments", { invoice: id, status: "paid" }));
-    paid.push(...data.flatMap((one) => one.payment.payment_intent ?? []));
+    const found = data.flatMap((one) => one.payment.payment_intent ?? []);
+    if (!found.length) throw new Error(`Stripe lists no payment for the paid invoice ${id}`);
+    paid.push(...found);
   }
   return paid;
 }
@@ -1049,11 +1056,12 @@ function priceOf(key: string) {
 }
 
 const newCharge = () => ({ id: id("ch"), refunded: false, disputed: false });
-const newPayment = (number: string) => ({
+/** Without a number for a subscription: Stripe writes it only on the subscription itself. */
+const newPayment = (number?: string) => ({
   id: id("pi"),
   status: "succeeded",
   latest_charge: newCharge() as ReturnType<typeof newCharge> | null,
-  metadata: { number },
+  metadata: number ? { number } : {},
 });
 type Payment = ReturnType<typeof newPayment>;
 const newSubscription = (key: string, number: string, customer: string, from = now()) => {
@@ -1093,7 +1101,7 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
   const sessions = new Map<string, Session>();
   const subscriptions = new Map<string, Subscription>();
   const payments = new Map<string, Payment>();
-  const invoices: { id: string; subscription: string; payment: string }[] = [];
+  const invoices: { id: string; subscription: string; amount_paid: number; payment?: string }[] = [];
   const disputes: { charge: string; status: string }[] = [];
   const events: { id: string; type: string; created: number; data: { object: unknown } }[] = [];
   const answers = new Map<string, unknown>();
@@ -1115,7 +1123,7 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
   async function pay(session: Session, email = "buyer@example.com") {
     const key = session.fields["line_items[0][price]"]!.replace("price_", "");
     const number = session.client_reference_id;
-    const payment = newPayment(number);
+    const payment = newPayment(session.fields.mode === "subscription" ? undefined : number);
     payments.set(payment.id, payment);
     session.status = "complete";
     session.payment_status = "paid";
@@ -1125,7 +1133,8 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
       const subscription = newSubscription(key, number, session.customer);
       subscriptions.set(subscription.id, subscription);
       session.subscription = subscription.id;
-      invoices.push({ id: id("in"), subscription: subscription.id, payment: payment.id });
+      const amount_paid = priceOf(key)!.unit_amount;
+      invoices.push({ id: id("in"), subscription: subscription.id, amount_paid, payment: payment.id });
     } else session.payment_intent = payment.id;
     await send("checkout.session.completed", session);
   }
@@ -1548,9 +1557,16 @@ export function Purchase({ one, isOwn, t }: { one: Shown; isOwn: boolean; t: Wor
   );
 }
 
-/** What comes after the payment. */
+/** What comes after the payment, and what somebody finds there much later. */
 export function Bought({ one, t }: { one: Shown; t: Words["selling"] }) {
   const isPaid = one.state === "paid";
+  if (one.state === "over" || one.state === "late")
+    return (
+      <>
+        <h1>{one.state === "over" ? t.bought.ended : t.states.late}</h1>
+        <Purchase one={one} isOwn={false} t={t} />
+      </>
+    );
   const text = isPaid
     ? one.isMine
       ? "mine"
@@ -1966,6 +1982,7 @@ export const selling = {
   bought: {
     title: "Thank you",
     notYet: "Not paid yet",
+    ended: "This purchase has ended",
     mine: "It's yours, and you can start right away.",
     guest: "We've sent you a mail with a link. Open it to use what you bought.",
     gift: "We've sent you a mail with a link. Pass it on to whoever gets the gift.",
@@ -2033,6 +2050,7 @@ export const selling: typeof en = {
   bought: {
     title: "Köszönjük!",
     notYet: "Még nincs kifizetve",
+    ended: "Ez a vásárlás lezárult",
     mine: "A tiéd, már használhatod is.",
     guest: "Küldtünk egy e-mailt egy linkkel. Nyisd meg, és használhatod, amit vettél.",
     gift: "Küldtünk egy e-mailt egy linkkel. Add tovább annak, akinek az ajándékot szánod.",
@@ -2582,6 +2600,21 @@ test("money that a person has given back already is no reason to fail", async ()
   expect((await purchaseOf(db, number))!.state).toBe("over");
 });
 
+test("money that can't be found to give it back is an error, never silence", async () => {
+  const { number, subscription } = await bought("pro", "pro_monthly");
+  const invoice = bank.invoices.find((one) => one.subscription === subscription.id)!;
+  const { payment } = invoice;
+  delete invoice.payment;
+  await expect(stop(db, { number, refund: true })).rejects.toThrow("no payment");
+  // The job tries again.
+  invoice.payment = payment!;
+  await stop(db, { number, refund: true });
+  expect(bank.payments.get(payment!)!.latest_charge!.refunded).toBe(true);
+  // Nothing was paid, for example in a month with a full discount.
+  Object.assign(invoice, { amount_paid: 0, payment: undefined });
+  await stop(db, { number, refund: true });
+});
+
 test("whoever withdraws can't use it any more, also when Stripe doesn't answer for a while", async () => {
   const { number, subscription } = await bought("pro", "pro_monthly");
   expect(await withdraw(db, wish(number))).toBe(true);
@@ -2916,6 +2949,7 @@ test("somebody buys a plan, manages it and withdraws", async ({ page, person }) 
   await pay(page);
   await expect(page.getByText("It's yours")).toBeVisible();
   await isFine(page);
+  const thanks = page.url();
 
   await open(page, "/account");
   await page.getByRole("link", { name: "Your purchases" }).click();
@@ -2946,6 +2980,9 @@ test("somebody buys a plan, manages it and withdraws", async ({ page, person }) 
     await open(page, "/purchases");
     await expect(page.getByText("Over", { exact: true })).toBeVisible({ timeout: 500 });
   }).toPass();
+  await open(page, thanks);
+  await expect(page.getByRole("heading", { name: "This purchase has ended" })).toBeVisible();
+  await expect(page.getByText("Not paid")).toHaveCount(0);
 });
 
 test("without an account the link in the mail opens it", async ({ page, person }) => {
