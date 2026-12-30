@@ -10,6 +10,33 @@ Needs [teams.md](teams.md), [lists.md](lists.md) and [limits.md](limits.md) for 
 - What you publish stays. Put `/v1/` into the address, add fields freely, never rename or remove one.
 - **A phone app** signs people in with the `bearer` plugin of Better Auth in `auth.server.ts`. The answer to a sign-in carries the token in `set-auth-token`, the app keeps it in the keychain and sends it as `Authorization: Bearer …`. `getSession` then knows the person, and so does everything built on it.
 
+## What is in it
+
+| | |
+| --- | --- |
+| Brings along | [limits](limits.md), [lists](lists.md), [teams](teams.md) |
+| Pages | none |
+| Tables | `api_keys` |
+| To call from your code | `createKey`, `deleteKey`, `keysOf`, `personOf` |
+| Tests | `src/features/api/projects.test.ts` |
+
+## Where it stops
+
+- One address stands here as the example, for the projects of a team.
+- There is no page to make a key. `createKey`, `keysOf` and `deleteKey` wait for yours.
+- A key may do whatever its person may do, and it doesn't run out.
+- It answers when it is asked. It tells other services nothing by itself.
+
+## Build on it
+
+- **Another address:** copy `projects.server.ts`. Person, limit, input, then the same `store.server.ts` that your pages use.
+- **A key that only reads** is a column in `api_keys` that `personOf` gives back with the person, and a question in each address that writes.
+- **A key that ends** is a date in the same table and in the `where` of `personOf`.
+- **Telling others** is a job for each receiver, signed as in [webhooks.md](webhooks.md), so a receiver that is down gets it later.
+- **Keep:** what is under `/v1/` only grows.
+
+## The code
+
 ```ts title="src/features/api/tables.server.ts"
 import { index, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";

@@ -18,6 +18,29 @@ const readers = await db.select({ email: user.email }).from(user)
   .where(and(eq(user.emailVerified, true), agrees(db, sql`'user:' || ${user.id}`, "newsletter")));
 ```
 
+## What is in it
+
+| | |
+| --- | --- |
+| Pages | none |
+| Tables | `agreed` |
+| To call from your code | `agree`, `agreedBy`, `agrees`, `takeBack` |
+| Tests | `src/features/agreed/agreed.test.ts` |
+
+## Where it stops
+
+- It has no page, no checkbox and no mail. It is the proof, and the form around it is yours.
+- It isn't a cookie banner.
+- Which words you need, and how long you keep them, is a question for your lawyer.
+
+## Build on it
+
+- **A newsletter** takes four pieces: a form from [forms.md](forms.md), a first mail with `later` from [jobs.md](jobs.md), `agree` when its link is opened, and `agrees` in the query that sends. Put a link to `takeBack` into every mail.
+- **New terms** get a new name and a page that asks everybody who has no row for it.
+- **Keep:** save the words that the person saw, taken from the words file at that moment.
+
+## The code
+
 ```ts title="src/features/agreed/tables.server.ts"
 import { sql } from "drizzle-orm";
 import { pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";

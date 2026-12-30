@@ -1,6 +1,8 @@
 # AGENTS.md
 
-This repository is a collection of web templates, one per stepping stone from a single HTML file to a full-stack app. People and agents copy a template and build on it; we keep improving the templates here.
+This repository is a collection of web templates, one per stepping stone from a single HTML file to a full-stack app and a server for agents, and of blocks to put into them. People and agents copy them and build on the copy; we keep improving the originals here.
+
+**The mission: we make the first version once and make it well, and somebody else takes it further.** So whatever we build here has to work on its own, fit to the rest, say where it stops, and show how to go on. A small thing with a clear edge is worth more than a large one that does everything. [docs/blocks.md](docs/blocks.md) has the rules for that. Read it before you add or change a block.
 
 ## Find your way
 
@@ -10,6 +12,7 @@ This repository is a collection of web templates, one per stepping stone from a 
 | Change the index page of the demos | [site/AGENTS.md](site/AGENTS.md) |
 | Change what a demo shows, or where it runs | [docs/demos.md](docs/demos.md) |
 | Write or change words on a page, in English or Hungarian | [docs/voice.md](docs/voice.md) |
+| Know how blocks fit together, change one or make a new one | [docs/blocks.md](docs/blocks.md), then `bun scripts/blocks.ts` and `bun run sync` |
 | Change a template | its own `templates/<id>/AGENTS.md`. Read it before touching its code |
 | Know why something is this way, or record research | [wiki/README.md](wiki/README.md) |
 | Pick a stack or migrate an existing project | [skills/web-templates/SKILL.md](skills/web-templates/SKILL.md) |
@@ -28,6 +31,7 @@ This repository is a collection of web templates, one per stepping stone from a 
 2. **Shared files live in `shared/`.** Templates own identical copies. Edit `shared/`, then `bun run sync`; the check fails on drift.
 3. **Start on the lowest stone that covers the job.** Climb when a named need forces it, never because "we might need it".
 4. **Checks, not promises.** A rule that matters is a check that fails. Run a template's `check` after every edit.
+   This holds for documents too: every template and every block says where it stops, how to build on it and what to keep, and `bun run check` fails without it.
 5. **`main` gets only what was tested.** The pre-push hook runs `scripts/gate.ts`: the CI of each template the push touches. Never skip it with `--no-verify`. No tests run on GitHub, here or in a project made from a template: no workflow files. It has no Docker: after a change in `shared/deploy`, a Dockerfile or a lockfile, and before a release, run `bun run images`. Push with `bun run push`: it sends the exact commit that was tested, so you can keep committing meanwhile.
 6. **Commit per milestone, tag per release** (`<template>@<version>`), so any step can be undone. A release raises the version in `templates.json` and gets an entry in [wiki/releases.md](wiki/releases.md) with numbers from `bun run measure`.
 7. Repo scripts run on the pinned Bun (`npx bun@1.5.0 install`, then `node_modules/.bin/bun`; Bun 1.3 can't read the lockfile). `2-astro-vanilla` uses Node 24 and pnpm 10.

@@ -7,6 +7,32 @@ Several people share data: companies, workspaces, clubs, families. The team owns
 - Put the team into the address (`/t/<id>/…`), not into the session. Two tabs can then show two teams.
 - An invitation goes to an address, so connect mail first. Without it nobody proves that an address is theirs.
 
+## What is in it
+
+| | |
+| --- | --- |
+| Used by | [lists](lists.md), [public-api](public-api.md) |
+| Pages | none |
+| Tables | `invitations`, `members`, `projects`, `teams` |
+| To call from your code | `createProject`, `createTeam`, `inTeam`, `invite`, `join`, `onlyOwnedBy`, `renameProject`, `roleIn`, `teamsOf` |
+| Tests | `src/features/teams/store.test.ts` |
+
+## Where it stops
+
+- There are no pages. Here are the tables, the queries and the invitation.
+- Nobody can leave a team, be removed or become an owner yet. `onlyOwnedBy` says which teams would be left alone.
+- There are two roles. More than two, or permissions that customers define themselves? Look at the `organization` plugin of Better Auth. Call it on the server and keep its addresses out of `authCalls`. Company logins (SAML, OIDC) are its `sso` plugin.
+- Paying for places isn't here. Count the members against a right from [access.md](access.md), with the owner `team:<id>`.
+
+## Build on it
+
+- **Something of yours that a team owns:** take `projects` as the pattern. `team_id`, an index that begins with it, and `inTeam` in every `where`.
+- **Leaving and removing** are a `delete` in `members` that never takes the last owner. Lock the row of the team first, or two owners leave at the same moment.
+- **What only owners may do** asks for the role in the query, as `invite` does.
+- **Keep:** the person is in every query. A test with somebody from another team comes first.
+
+## The code
+
 ```ts title="src/features/teams/tables.server.ts"
 import { index, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { created, updated } from "../../server/columns.ts";
@@ -225,5 +251,3 @@ test("a team that would lose its last owner is known", async () => {
   expect(await onlyOwnedBy(db, ben.id)).toEqual([]);
 });
 ```
-
-More than two roles, or permissions that customers define themselves? Look at the `organization` plugin of Better Auth. Call it on the server and keep its addresses out of `authCalls`. Company logins (SAML, OIDC) are its `sso` plugin.

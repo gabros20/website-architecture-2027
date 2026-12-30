@@ -24,6 +24,21 @@ bun run add                        # features to put in: a contact form, jobs, t
 - The house design system in light and dark. Replace the brand in `DESIGN.md`.
 - Unit, database and browser tests, accessibility checks, weight limits.
 
+## Where it stops
+
+- Accounts, pages and your own data are here. Teams, staff, payment, files and work in the background are not, until you add them.
+- Everybody with an account may do the same.
+- A login has one factor. Better Auth has plugins for a second one, for passkeys and for leaked passwords.
+- Errors are in the log, and nobody is told.
+- On Cloudflare the database needs a piece that isn't written, see `AGENTS.md`.
+
+## Build on it
+
+- **Look for a block first.** `bun run add` lists them, each with its tests and with a page that says where it stops and how to go on: booking, selling, forms, teams, jobs and more. They share one database transaction, so they work together.
+- **A feature of your own** is a folder in `src/features/` with the same file names as the others. `AGENTS.md` has the five steps.
+- **Another provider or library:** "Change a part" says what to touch and what stays.
+- **Keep:** a query for one person asks for that person's id, in the query itself, and the database keeps the promises.
+
 ## Put it online
 
 Copy `.env.example` and fill it in. Three settings are required, two more connect mail. Then Vercel, or your own server with Postgres, HTTPS and daily backups from one file ([deploy/VPS.md](deploy/VPS.md)). Cloudflare needs one extra step, described in `AGENTS.md`.

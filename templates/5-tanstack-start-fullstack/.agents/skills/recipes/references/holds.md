@@ -29,6 +29,33 @@ One thing for whole days needs none of this: a table with a primary key of thing
 
 `race.test.ts` lets 50 people want the same hour and then makes 1,600 changes, 40 at once. It needs a real, empty Postgres: `RACE_URL=postgres://… bun test holds/race`. Run it after every change here.
 
+## What is in it
+
+| | |
+| --- | --- |
+| Used by | [booking](booking.md) |
+| Pages | none |
+| Tables | `claims`, `things` |
+| To call from your code | `hold`, `isFree`, `letGo` |
+| Adds itself to | `server/keep.ts` |
+| Tests | `src/features/holds/race.test.ts`, `src/features/holds/store.test.ts` |
+
+## Where it stops
+
+- It has no page, no words and no prices.
+- It is for things with a beginning and an end. "We have 40 mugs" is a number in a column with a check that it stays above zero.
+- It has no waiting list. Whoever comes too late hears `taken`.
+- It counts how many of a kind are gone. When people choose one of them, as with seats, give each its own name.
+
+## Build on it
+
+- **Something new to hold** is a table of yours with a uuid, and that id is the `holder`. Prices, words and states stand there.
+- **A calendar of what is free** asks `isFree` for all its periods in one query.
+- **Paying first** is `until`, then `hold` again. When it says `taken`, give the money back.
+- **Keep:** nobody writes to `claims` but `hold` and `letGo`. After a change run `race.test.ts`.
+
+## The code
+
 ```ts title="src/features/holds/tables.server.ts"
 import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 

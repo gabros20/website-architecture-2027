@@ -22,6 +22,32 @@ export const unsentOrders: Watch = {
 
 `bun run add` gives every such file its line in `server/watches.ts`. For one that you write yourself, add it.
 
+## What is in it
+
+| | |
+| --- | --- |
+| Brings along | [jobs](jobs.md) |
+| Used by | [ops](ops.md), [selling](selling.md) |
+| Pages | none |
+| Tables | `watches` |
+| To call from your code | `askWatches`, `troubles` |
+| Adds itself to | `server/rounds.ts`, `server/watches.ts` |
+| Tests | `src/features/watch/watch.test.ts` |
+
+## Where it stops
+
+- It asks this database and nothing else. Whether the website can be reached is a question for somebody outside, see [jobs.md](jobs.md).
+- It asks as often as the clock runs: every five minutes on a server, once an hour on the free plan of Vercel.
+- It says how many are wrong, and not which ones. The query that finds them is yours to run.
+
+## Build on it
+
+- **Another question** is an export of the type `Watch` in `features/<name>/watches.server.ts` and its line in `server/watches.ts`. Give it a test with a row that is wrong and one that is right.
+- **What to ask:** take each promise that costs money or trust, and count the rows that break it.
+- **Keep:** it only looks. What can be mended safely is a repair in [ops.md](ops.md).
+
+## The code
+
 ```ts title="src/features/watch/tables.server.ts"
 import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 

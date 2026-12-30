@@ -5,7 +5,9 @@ description: Tested building blocks for what most products need next. Teams and 
 
 # Recipes
 
-The template has none of this built in, because no two products need the same. Each file has the reasons, the code and its tests. The code is applied to this template and tested with every release, so put it in as it is, then change it.
+The template has none of this built in, because no two products need the same. The code is applied to this template and tested with every release, so put it in as it is, then change it. It is a first version that is made to be built on: small, tested, and with its limits written down.
+
+Each file has the same parts: the reasons, **What is in it**, **Where it stops**, **Build on it**, and **The code**. Read the first four before you decide. The code comes by itself.
 
 | You need | Read |
 | --- | --- |
@@ -36,12 +38,21 @@ The template has none of this built in, because no two products need the same. E
 ## How
 
 1. `bun run add <recipe> --dry-run` shows what would change, `bun run add <recipe>` does it. It brings the recipes that the first one needs, new settings (also for the container), tables and their migration. When a file is there that says something else, it changes nothing at all.
-2. Read the recipe: what is left for you stands there in words. Read the migration in `drizzle/` too.
-3. Run `bun run check`, then `bun run ci`. The tests of the recipe pass before you change anything.
-4. From then on the code is yours. `template.json` remembers which version it came from.
+2. Read "Where it stops": some recipes bring pages, others only the server half, and the pages are yours. Read the migration in `drizzle/` too.
+3. Run `bun run check`, then `bun run ci`. The tests of the recipe pass before you change anything. Commit here, so you can always see what you changed.
+4. From then on the code is yours. "Build on it" says where to go on and what to keep. Write the test for your own case first. `template.json` remembers which version it came from.
 5. Pages call the functions of a `store.server.ts` like every other feature does, see "Add a feature" in `AGENTS.md`.
 
 To take a recipe out again before it is released, go back to the commit before it. After that its tables hold data, so it is a change like any other: first the code, and the tables a release later.
+
+## Several of them together
+
+- **One transaction.** Every function that reads or writes takes the database first. Give it `tx`, and the credit, the job and the line in the history happen together or not at all. Call `wake()` afterwards.
+- **One kind of owner.** `user:<id>`, `team:<id>` or `code:<hash>` is the same name everywhere.
+- **One place for each list.** Jobs, deadlines for deleting, rounds, watches and repairs of a feature are lines in `src/server/`. `bun run add` writes them for a recipe. For your own feature you do.
+- **Downwards only.** A recipe calls the ones it is made of, and they don't know it. When a small one has to learn about a large one, something is in the wrong place.
+
+Your own features fit as well when they do the same.
 
 ## An address in api/
 

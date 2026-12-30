@@ -19,4 +19,19 @@ bun run check    # after every edit
 - A strict security policy that allows only this page's own scripts, written for Vercel, Cloudflare and Caddy.
 - Browser tests that use Bun's built-in WebView, so there is no browser to download on a Mac.
 
+## Where it stops
+
+- It is one page at one address, and search engines see only its English text.
+- What a visitor types stays in their browser, or in the link that they pass on. Nobody else sees it.
+- It can't send a form anywhere.
+- The page has no npm packages and no TypeScript.
+
+## Build on it
+
+- **Another text or number** is in `Data` and `Words`, in every language.
+- **Another button** is a function in `actions`. Whatever comes from a link or from storage goes through `clean()`.
+- **Keep:** everything stays in the one file, and `html` prints every value. Write the behaviour into `tests/page.test.ts` first.
+
+## Put it online
+
 To host it on your own server see [deploy/VPS.md](deploy/VPS.md).

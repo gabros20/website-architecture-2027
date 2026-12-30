@@ -4,7 +4,9 @@
 
 # Web templates
 
-Ten starting points for the web, from one HTML file to a server full of agents. Each folder in [`templates/`](templates/) is complete on its own: copy it, give it to a coding agent, build the product. We improve the templates here, once, and every new project starts from the latest version.
+Ten starting points for the web, from one HTML file to a server full of agents, and blocks to put into them: booking, selling, forms, teams, jobs and more. You copy them, and from then on they are yours.
+
+**What this is for.** The first version of a login, a booking or a payment is always the same work, and most of it goes wrong in the same places. We do that part once and do it well: tables, functions, pages, tests and a guide that says where it stops. You and your coding agent build the product on top of it. It is what shadcn/ui does for components, for whole features and their servers. [How the pieces fit together](docs/blocks.md).
 
 **See them live:** [website-architecture-2027.vercel.app](https://website-architecture-2027.vercel.app) shows all ten and helps to choose one.
 
@@ -34,6 +36,19 @@ bun run new 2-astro-vanilla ~/Projects/my-site   # copies the template, starts a
 # --english is --blank in one language, without the Hungarian pages
 ```
 
+## Add a block
+
+In a project made from `5-tanstack-start-fullstack`, `5-nextjs-fullstack`, `6-ai-chat` or `7-ai-agents`:
+
+```bash
+bun run add                    # lists the blocks
+bun run add booking --dry-run  # shows every file it would touch
+bun run add booking            # brings its pages, tables, settings, mails, words and tests, and the blocks it is made of
+bun run check                  # passes before you change anything
+```
+
+Blocks share one database transaction, one kind of owner and one place for jobs, so they work together without knowing each other. Each has a page with what is in it, where it stops and how to build on it. [All blocks](docs/blocks.md#the-blocks).
+
 ## What is where
 
 | Path | What it is |
@@ -42,6 +57,7 @@ bun run new 2-astro-vanilla ~/Projects/my-site   # copies the template, starts a
 | [`templates.json`](templates.json) | The list: version, purpose and commands of each template |
 | [`shared/`](shared/) | The files several templates carry: `DESIGN.md`, the CSS kit, tooling, hosting. Edit here, then `bun run sync` |
 | [`scripts/`](scripts/) | `check`, `sync`, `gate` (what a push must pass) and `new` |
+| [`docs/blocks.md`](docs/blocks.md) | What this project is for, the rules that make the pieces fit, every block, and when a new one is finished |
 | [`wiki/`](wiki/README.md) | Research, decisions, sources and release notes, with dates and numbers |
 | [`skills/web-templates`](skills/web-templates/SKILL.md) | The skill that picks a template, starts a project, and migrates an old one |
 | [`docs/architecture-final.md`](docs/architecture-final.md) | The spec behind `2-astro-vanilla` and the ladder |

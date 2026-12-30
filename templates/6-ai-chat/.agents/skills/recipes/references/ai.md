@@ -10,6 +10,32 @@ Needs [limits.md](limits.md) and the credits of [access.md](access.md). The mode
 - With the AI SDK, `ask` returns the `textStream` of `streamText({ model, prompt, abortSignal, maxOutputTokens })`. Read in its documentation how your version reports an error in the stream, and throw it.
 - Longer than a minute? Write the answer into a row from a job ([jobs.md](jobs.md)), and let the page read the row.
 
+## What is in it
+
+| | |
+| --- | --- |
+| Brings along | [access](access.md), [limits](limits.md) |
+| Pages | none |
+| To call from your code | `answerQuestion` |
+| Tests | `src/features/ask/http.test.ts` |
+
+## Where it stops
+
+- One question gets one answer. There is no conversation, nothing is saved, and the model has no tools.
+- The box for the question and the function that calls the model are yours.
+- Each question takes one credit of the kind `answer`, so somebody has to `give` them first.
+- When the server stops in the middle, the answer is lost and its credit is used.
+- For a chat with saved conversations and costs in dollars start from `6-ai-chat` instead.
+
+## Build on it
+
+- **Another provider** is another function of the type `Ask`. Nothing else knows it.
+- **Free answers every month** are `give` from [access.md](access.md) with a source for each month.
+- **A longer piece of work** is a job that writes its answer into a row, and the page reads the row.
+- **Keep:** limit, credit, then model, in this order. The tests hold it.
+
+## The code
+
 ```ts title="src/features/ask/http.server.ts"
 import { Expected } from "../../lib/expected.ts";
 import { streamed } from "../../lib/streamed.ts";

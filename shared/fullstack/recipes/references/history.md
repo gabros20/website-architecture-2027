@@ -16,6 +16,31 @@ await db.transaction(async (tx) => {
 const lines = await historyOf(db, `user:${userId}`);
 ```
 
+## What is in it
+
+| | |
+| --- | --- |
+| Used by | [staff](staff.md) |
+| Pages | none |
+| Tables | `history` |
+| To call from your code | `historyOf`, `note` |
+| Adds itself to | `server/keep.ts` |
+| Tests | `src/features/history/history.test.ts` |
+
+## Where it stops
+
+- It writes down what you tell it. Nothing is recorded by itself, and nothing about who only looked.
+- It has no page. `historyOf` gives the last 100 lines about one person or thing.
+- Whoever can write to the database can change it, so it is a help for support and no evidence for a court.
+
+## Build on it
+
+- **Another thing to note:** `note(tx, { who, did, about, more })` beside the change, in its transaction.
+- **On a page for staff** show `historyOf(db, "user:<id>")` with a sentence for each `did` in your words files.
+- **Keep:** ids and words of the code only. Then a line may outlive the person.
+
+## The code
+
 ```ts title="src/features/history/tables.server.ts"
 import { index, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";

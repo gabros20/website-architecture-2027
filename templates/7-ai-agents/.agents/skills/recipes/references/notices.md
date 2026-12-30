@@ -8,6 +8,32 @@ The bell in the header: "Ben answered your question". The same small helper keep
 - Asking every 20 seconds while somebody looks at the page is enough for most products, and works on every host. It stops in a hidden tab.
 - Also by mail? Let a job ([jobs.md](jobs.md)) look for notices that are still unread after an hour, and send one mail for all of them.
 
+## What is in it
+
+| | |
+| --- | --- |
+| Pages | none |
+| Tables | `notices` |
+| To call from your code | `markRead`, `noticesOf`, `notify`, `unread` |
+| Tests | `src/features/notices/store.test.ts`, `src/lib/while-visible.test.ts` |
+
+## Where it stops
+
+- The bell is yours. Here are the table, the queries and the helper that asks again.
+- It shows the last 30 and counts up to 100.
+- Nothing deletes old ones. With [jobs.md](jobs.md) add `{ column: notices.createdAt, days: 90 }` in a `keep.server.ts` of this folder.
+- It reaches nobody who isn't on the site. There is no push message and no mail.
+- For a chat, or several people in one document, twenty seconds is too slow. Then you need a connection that stays open: a service for it (Ably, Pusher, Liveblocks), or your own server with server-sent events. Send only "something changed" over it and load the data the usual way, so the rights are still checked in one place.
+
+## Build on it
+
+- **Another kind of news** is a line in the type `Notice` and a sentence in every words file. Then `notify(tx, ids, { kind: … })` in the transaction of the change.
+- **By mail too:** a job that looks for what is unread after an hour, and sends one mail for all of it.
+- **Any page that should stay fresh** uses `whileVisible`, also without the bell.
+- **Keep:** the kind and the names are stored, and never the sentence.
+
+## The code
+
 ```ts title="src/features/notices/tables.server.ts"
 import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
@@ -230,4 +256,4 @@ useEffect(() => whileVisible(() => router.invalidate(), 20), [router]);
 useEffect(() => whileVisible(() => router.refresh(), 20), [router]);
 ```
 
-On a heavy page ask only for the number, with a server function of its own. For a chat, or several people in one document, twenty seconds is too slow. Then you need a connection that stays open: a service for it (Ably, Pusher, Liveblocks), or your own server with server-sent events. Send only "something changed" over it and load the data the usual way, so the rights are still checked in one place.
+On a heavy page ask only for the number, with a server function of its own.

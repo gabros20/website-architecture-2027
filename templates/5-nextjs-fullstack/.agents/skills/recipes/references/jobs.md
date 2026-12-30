@@ -18,6 +18,35 @@ What wakes it up when nobody visits:
 
 **An alarm can't say that the alarm is broken.** Let a service that watches websites call `/api/jobs` every few minutes with the header `Authorization: Bearer <CRON_SECRET>`. It gets 503 while a job is late and nothing at all when the server is down. It is a clock too, on any host and any plan.
 
+## What is in it
+
+| | |
+| --- | --- |
+| Used by | [booking](booking.md), [faults](faults.md), [forms](forms.md), [ops](ops.md), [selling](selling.md), [watch](watch.md) |
+| Pages | none |
+| Addresses | `/api/jobs` |
+| Tables | `jobs` |
+| Settings | `ALARM_TO`, `ALARM_URL`, `CRON_SECRET` |
+| To call from your code | `alarm`, `answerClock`, `forget`, `hasSecret`, `lateJobs`, `later`, `runJobs`, `shout`, `tellLate`, `wake` |
+| Adds itself to | `server/jobs.ts`, `server/keep.ts`, `server/rounds.ts` |
+| Tests | `src/features/jobs/http.test.ts`, `src/features/jobs/store.test.ts`, `src/server/alarm.test.ts` |
+
+## Where it stops
+
+- Jobs that need an order, a limit for each customer, a priority or a page that shows them: [pg-boss](https://github.com/timgit/pg-boss) does that in the same database and can join your transaction. Keep `later` and change what is inside.
+- One job with several steps that must not repeat, that waits for a person, or takes hours: durable workflows, for example the Workflow SDK, DBOS or Inngest. `later` stays, its job starts the workflow.
+- On the free plan of Vercel the second try can come an hour later. On a server of your own it takes seconds.
+
+## Build on it
+
+- **Another job** is an exported function in `features/<name>/jobs.server.ts`. Its name is the kind: `later(tx, "sendReport", { id })`. `bun run add` writes the line in `server/jobs.ts`, for your own feature you do.
+- **Every five minutes** is a round: an export in `rounds.server.ts` and its line in `server/rounds.ts`.
+- **Something to delete after a while** is `{ column, days }` in `keep.server.ts` and its line in `server/keep.ts`.
+- **The alarm somewhere else:** `server/alarm.server.ts` is the only place that knows where it goes.
+- **Keep:** a job may run twice, so give `job.id` to whatever it calls. A job that was planned before a release runs after it, so it has to understand the old `data` for some days.
+
+## The code
+
 ```ts title="src/features/jobs/tables.server.ts"
 import { boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
@@ -608,8 +637,3 @@ test("what is too old is deleted, and nothing else", async () => {
   await forget(db, everything);
 });
 ```
-
-Something else is better when:
-
-- jobs need an order, a limit for each customer, a priority or a page that shows them: [pg-boss](https://github.com/timgit/pg-boss) does that in the same database and can join your transaction. Keep `later` and change what is inside.
-- one job has several steps that must not repeat, waits for a person, or takes hours: durable workflows, for example the Workflow SDK, DBOS or Inngest. `later` stays, its job starts the workflow.

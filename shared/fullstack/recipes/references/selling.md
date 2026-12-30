@@ -42,6 +42,38 @@ What the code takes care of:
 
 **In a page:** `<a href="/buy/pro">`, and for the content `may(db, me(user.id), "plan:pro")` as in [access.md](access.md).
 
+## What is in it
+
+| | |
+| --- | --- |
+| Brings along | [access](access.md), [jobs](jobs.md), [limits](limits.md), [watch](watch.md), [webhooks](webhooks.md) |
+| Pages | `/bought/<number>`, `/buy/<product>`, `/open/<code>` (signed in), `/purchases` (signed in), `/withdraw` |
+| Addresses | `/api/selling`, `/api/stripe` |
+| Tables | `purchases` |
+| Settings | `SELLING_TO`, `STRIPE_KEY`, `STRIPE_URL`, `STRIPE_WEBHOOK_SECRET` |
+| To call from your code | `buy`, `look`, `manage`, `open`, `purchaseOf`, `purchasesOf`, `stop`, `withdraw` |
+| Adds itself to | `server/jobs.ts`, `server/keep.ts`, `server/rounds.ts`, `server/watches.ts` |
+| Tests | `src/features/selling/race.test.ts`, `src/features/selling/selling.test.ts`, `tests/e2e/selling.spec.ts` |
+
+## Where it stops
+
+- One thing for each purchase, and one seller. No cart, no stock, no shipping, no places for the partners of a marketplace.
+- Payment runs through Stripe, and names, prices, discounts and invoices stay there when you leave it. What people may use is yours, in `access`.
+- A plan can't be a gift, and nobody buys ten places for a team in one go.
+- There are no prices for what was used, such as cents for each picture. Sell credits for that.
+- The app gives money back in full. A part of it you give back at Stripe, and the access stays.
+- Not tried at the real Stripe yet: a debit from a bank account, and the restricted key.
+
+## Build on it
+
+- **Something new to sell** is a line in `products.ts`, its price at Stripe with a lookup key, and its words. Many of the [forty formats we looked at](https://github.com/gabros20/website-architecture-2027/blob/main/docs/selling.md) need nothing else.
+- **Something has to happen after a purchase,** such as a mail from a teacher or a parcel: plan a job with `later` in `settle`, where the rights are given. That code runs again with every question to Stripe, so note that it was done.
+- **A date that belongs to it,** such as a webinar or an hour with you: sell the right, and let [booking.md](booking.md) ask for it with `may`.
+- **Another provider** means new versions of `stripe.server.ts`, `ask.server.ts` and `events.server.ts`, and of the calls to Stripe in `store.server.ts`. `Facts` is the shape to give back. Table, rights and pages stay.
+- **Keep:** an event only says where to look, and nobody gets anything because a page was opened. Give the stand-in in `scripts/stripe.ts` the new case first, and see the test fail.
+
+## The code
+
 ```ts title="src/features/selling/products.ts"
 /** What is for sale. A name here is the id of the product at Stripe. */
 export interface Product {

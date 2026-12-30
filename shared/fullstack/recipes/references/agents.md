@@ -8,6 +8,30 @@ Needs a running [agent service](https://github.com/gabros20/website-architecture
 - Every person reads only their own tasks. The service checks that, by the id that your app sends.
 - `chat.js` is the window of the service, 5 KB, loaded with the first click. For a window of your own, copy `src/client.ts` of the service and start with `connect("/api/ai", "")`.
 
+## What is in it
+
+| | |
+| --- | --- |
+| Pages | none |
+| Settings | `AGENT_KEY`, `AGENT_URL` |
+| Tests | `src/features/agents/door.test.ts` |
+
+## Where it stops
+
+- There is no agent in this app. Without the service the button says that the assistant is away.
+- One door leads to one agent.
+- The agent knows nothing of this app until you give it a tool.
+- For an assistant with pages, files and memory of its own start from `7-ai-agents` instead.
+
+## Build on it
+
+- **A tool for your data:** an address as in [public-api.md](public-api.md), and in the service a file in the `tools/` of the agent. Begin with one that only reads.
+- **A second assistant** is a second route with another `agent` in `door.server.ts`.
+- **A window of your own** uses `src/client.ts` of the service. The door stays as it is.
+- **Keep:** who asks comes from the login of this app, and never from the browser.
+
+## The code
+
 ```sh into=".env.example"
 # The agent service behind /api/ai, and the key that it made for this app.
 AGENT_URL=

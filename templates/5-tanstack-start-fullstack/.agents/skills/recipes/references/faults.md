@@ -10,7 +10,33 @@ The log has every error, and nobody reads it. This keeps one row for each kind o
 - **A flood makes a number bigger, and never the table.** While one saving is on its way, the others only count. More than 200 kinds are one row "many more".
 - **When the database is gone, nothing is saved.** That is what `/api/health` and a service outside are for ([jobs.md](jobs.md)).
 
-Errors in the browser aren't here. Anybody can send them, extensions cause most of them, and without a map of the source they say `t is undefined`. When you need those, or the steps before an error, take a service that understands the clients of Sentry: [GlitchTip](https://glitchtip.com) and [Bugsink](https://www.bugsink.com) run on a server of your own.
+## What is in it
+
+| | |
+| --- | --- |
+| Brings along | [jobs](jobs.md) |
+| Used by | [ops](ops.md) |
+| Pages | none |
+| Tables | `faults` |
+| To call from your code | `keepFaults`, `openFaults`, `saveFault`, `tellFaults` |
+| Adds itself to | `server/keep.ts`, `server/rounds.ts` |
+| Tests | `src/features/faults/faults.test.ts` |
+
+## Where it stops
+
+- It counts kinds of errors. Which person it was and what they clicked before is not kept.
+- It hears only what this server logs as an error with a place in the code.
+- There is no page. The message is the page, and your log has the details.
+- Errors in the browser aren't here. Anybody can send them, extensions cause most of them, and without a map of the source they say `t is undefined`. When you need those, or the steps before an error, take a service that understands the clients of Sentry: [GlitchTip](https://glitchtip.com) and [Bugsink](https://www.bugsink.com) run on a server of your own.
+
+## Build on it
+
+- **A page for staff** reads `openFaults(db)`. Guard it as [staff.md](staff.md) says.
+- **Louder or quieter:** `NEW` in `store.server.ts` says when a kind is told again.
+- **An agent that looks into it** is [ops.md](ops.md).
+- **Keep:** `readFault` cleans the text before anything is saved. When something slips through, add it to the test first.
+
+## The code
 
 ```ts title="src/features/faults/tables.server.ts"
 import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";

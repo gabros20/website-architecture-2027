@@ -7,6 +7,22 @@ updated: 2026-12-30
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2026-12-30, every piece says where it stops and how to build on it
+
+`0-single-html` **1.4.4**, `1-vite-vanilla` **1.4.4**, `2-astro-vanilla` **1.3.1**, `3-astro-react-islands` **1.4.4**, `4-react-spa` **1.6.2** and `8-agent-service` **1.10.2**. The other four have it in the versions of the entry below.
+
+We make the first version, and you and your coding agent take it further. That was the idea from the start, and now it is written down and checked.
+
+- **[Blocks, and how to build on them](../docs/blocks.md)** has the rules that make the pieces fit, the way from a block to your own feature, a list of all blocks, and when a new one is finished.
+- **Each of the 23 recipes** says what is in it, where it stops, how to build on it and what to keep. The first part is written from the code by `bun scripts/blocks.ts`.
+- **Each template** has the same in its `README.md`, and its `AGENTS.md` tells an agent that the project is its own now.
+- **Eight of the recipes bring only the server half,** such as `teams` and `staff`. You could find that out only by adding them. Now it is the first line under "Where it stops".
+- `bun run add` ends with where to read on.
+
+No code of a block has changed: 285 pieces compared before and after. **What you have to do:** nothing.
+
+The numbers are those of the release below.
+
 ## 2026-12-30, discount codes, and money that comes later
 
 `5-tanstack-start-fullstack` **1.14.0**, `5-nextjs-fullstack` **1.9.0**, `6-ai-chat` **1.9.0** and `7-ai-agents` **1.11.0**

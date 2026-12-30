@@ -342,6 +342,21 @@ With `OTEL_EXPORTER_OTLP_ENDPOINT` every answer goes to Langfuse, Grafana or you
 - **Small.** Ready after 60 ms, 51 MB at rest, 161 MB while it works on a hundred tasks at once (M3 Pro, a script as the model, its own Postgres).
 - **Any number of servers.** They share the work through Postgres. Nothing else is needed, no queue and no Redis.
 
+## Where it stops
+
+- It has no accounts and no pages for customers. It knows who calls, and the app in front says for whom.
+- It remembers tasks and nothing about people.
+- It doesn't start tasks by the clock. One line in cron does, as a client like any other.
+- Not proven yet: more than a hundred tasks in one process, the real Telegram, Slack and GitHub, gVisor under the runner, the service on Vercel, and a person in a call. [The list](../../docs/agent-architecture.md#11-not-proven-yet).
+
+## Build on it
+
+- **Another agent** is a folder with an `agent.md`. Begin with one agent and a small budget, and let others in when its results show what is missing.
+- **Steps that you know already** are a flow: code decides what comes next, and a model only answers.
+- **A tool, a channel, a team:** `AGENTS.md` has a section "Add …" for each.
+- **An app of yours** talks to it through `src/front.ts` or `src/client.ts`. A new address is the last thing to add.
+- **Keep:** every address filters by the owner, an id from the caller makes twice into once, and code that a model wrote runs in a sandbox and nowhere else.
+
 ## Put it online
 
 On your own server, one file brings everything: two copies of the service, HTTPS, Postgres and a backup every day. [deploy/VPS.md](deploy/VPS.md) prepares the server.

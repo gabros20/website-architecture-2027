@@ -78,6 +78,18 @@ The output is static files. One policy ([`lib/hosting.ts`](lib/hosting.ts)) defi
 
 After a deploy, `pnpm smoke https://your.domain` checks the result. Before the first real release, set `origin` in `content/site.json`: release mode rejects placeholders.
 
+## Where it stops
+
+- Content is files in git. There is no editor in the browser for people who don't work with git.
+- There is no server. A form needs an address outside: one app made from `5-tanstack-start-fullstack` with `bun run add forms` takes those of many websites.
+- There is no React in it. A part with a lot of state belongs into `3-astro-react-islands`.
+
+## Build on it
+
+- **A case study, a language, a link, a section, a scene:** the recipes in [`AGENTS.md`](AGENTS.md) have the steps for each.
+- **A kind of section that isn't there yet** begins with its schema, then its component, then its stress content in `/_specimen`.
+- **Keep:** a check that fails is right until somebody shows why not. Make the page lighter before you raise a budget.
+
 ## How the starter is built
 
 ```

@@ -7,6 +7,30 @@ Another service tells you that something happened: a payment, a sent mail, a new
 - **Answer fast.** Anything slow becomes a job in the same transaction ([jobs.md](jobs.md)).
 - Events come in any order. Read the current state from the service when it matters, such as a subscription.
 
+## What is in it
+
+| | |
+| --- | --- |
+| Used by | [selling](selling.md) |
+| Pages | none |
+| Tables | `webhooks` |
+| To call from your code | `answerWebhook`, `once`, `signed` |
+| Tests | `src/features/webhooks/http.test.ts` |
+
+## Where it stops
+
+- It receives. Sending events to others is a job of yours, see [public-api.md](public-api.md).
+- It knows one kind of signature, Standard Webhooks.
+- The ids of events stay. With [jobs.md](jobs.md) add `{ column: webhooks.createdAt, days: 40 }` in a `keep.server.ts` of this folder. [selling.md](selling.md) brings that along.
+
+## Build on it
+
+- **Another service** is an address with its own secret and its own `work`.
+- **Another signature:** write your own `signed` beside it and call `once` with the id of the event. `fromStripe` in [selling.md](selling.md) is an example.
+- **Keep:** the signature is checked over the text as it came, and the id is saved in the transaction of the work.
+
+## The code
+
 ```ts title="src/features/webhooks/tables.server.ts"
 import { pgTable, text } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";

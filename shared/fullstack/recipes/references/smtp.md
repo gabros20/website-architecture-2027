@@ -7,6 +7,28 @@ The template sends mail with one HTTP request to Resend. SMTP is the way that ev
 - Vercel and most hosts close port 25. Use 465 or 587.
 - **SMTP can't promise that a mail goes out once.** After a lost answer the second try is a second mail, with the same `Message-ID`. Resend over HTTP remembers the key of a mail for 24 hours, so stay with it when that matters more than the choice.
 
+## What is in it
+
+| | |
+| --- | --- |
+| Pages | none |
+| Settings | `MAIL_URL` |
+| To call from your code | `sendBySmtp` |
+| Tests | `src/server/smtp.test.ts` |
+
+## Where it stops
+
+- One mail goes to one address, as text. The calendar entry of [booking.md](booking.md) is the only file that it takes along.
+- It doesn't hear about mails that came back. Look at your provider, or let it call you with [webhooks.md](webhooks.md).
+- Thousands of newsletters need a service that is made for them, because a mailbox that sends so many is blocked.
+
+## Build on it
+
+- **HTML in a mail** is one more field in `Mail`, here and in the request to Resend. Keep the text beside it.
+- **Keep:** the rest of the app calls `sendMail` and doesn't know which way it goes.
+
+## The code
+
 ```ts title="src/server/smtp.server.ts"
 import { createTransport } from "nodemailer";
 import type { Mail } from "./mail.server.ts";

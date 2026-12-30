@@ -8,6 +8,33 @@ The people who run the product: they look up an account, suspend one, answer a c
 - Suspending somebody ends their sessions and stops the next login, also through Google. Nothing is asked on the other requests, so it costs nothing.
 - What staff do is written down in the same transaction, with [history.md](history.md): `historyOf(db, "user:<id>")`.
 
+## What is in it
+
+| | |
+| --- | --- |
+| Brings along | [history](history.md) |
+| Used by | [booking](booking.md), [forms](forms.md) |
+| Pages | none |
+| Tables | `staff`, `suspensions` |
+| To call from your code | `asStaff`, `isStaff`, `people`, `restore`, `suspend` |
+| Tests | `src/features/staff/store.test.ts` |
+
+## Where it stops
+
+- There are no pages. Here are the queries for finding, suspending and letting somebody in again.
+- Everybody on the staff may do the same.
+- The search gives 50 people.
+- Signing in as somebody else to see their screen is a big right, and it isn't here. If support needs it, use the `admin` plugin of Better Auth, which ends such a session by itself, and write it into the history.
+
+## Build on it
+
+- **A page for staff:** guard it with `isStaff()` and answer 404.
+- **Another thing that staff may do** is a query with `asStaff(db, staffId)` in its `where`, and a `note` in the same transaction.
+- **Two kinds of staff** are a column in `staff` that `asStaff` asks for.
+- **Keep:** nobody becomes staff through a page.
+
+## The code
+
 ```ts title="src/features/staff/tables.server.ts"
 import { pgTable, text } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
@@ -218,5 +245,3 @@ import type { Person } from "./person.ts";
 /** Somebody who runs the product. seed.ts puts them into the database. */
 export const boss: Person = { name: "Grace Boss", email: "boss@example.com", password: "correct horse battery" };
 ```
-
-Guard the pages with `isStaff()` and answer 404. Signing in as somebody else to see their screen is a big right: if support needs it, use the `admin` plugin of Better Auth, which ends such a session by itself, and write it into the history.

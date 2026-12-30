@@ -37,6 +37,22 @@ Without a key the answers come from a script, and everything around them is real
 - **Safe to show.** What a model writes becomes elements, never HTML. A picture becomes a link, because its address could carry your words to a stranger.
 - Accounts, mails, English and Hungarian, light and dark, and the checks of `5-tanstack-start-fullstack`.
 
+## Where it stops
+
+- It answers and searches in files. It changes nothing for anybody. For that take `7-ai-agents`.
+- Conversations and files belong to one person. Nobody can share them or work on them together.
+- Everybody has the same limits, until you add `access` and give somebody a plan.
+- Prices of models stand in a file, and you keep them up to date.
+- A file is read and not kept. When people need the original back, add `uploads`.
+- Not proven yet: how good the search is in Hungarian, and how well a real model reads scans.
+
+## Build on it
+
+- **What it knows and how it talks** are its instructions. Collect mistakes with "Feedback", and `bun run cases --try` says whether a change made it better.
+- **Another thing to look up** is a tool, see "More" in `AGENTS.md`. Test it with a model that says what the test tells it.
+- **What isn't about the chat,** such as selling or a contact form, is a block: `bun run add`.
+- **Keep:** a conversation only grows and is never rewritten, and every call to a model goes through `holdFor` and `bill`.
+
 ## Put it online
 
 Copy `.env.example` and fill it in. The database needs pgvector, which Neon, Supabase and RDS have. Then Vercel, or your own server with Postgres, HTTPS and daily backups from one file ([deploy/VPS.md](deploy/VPS.md)).

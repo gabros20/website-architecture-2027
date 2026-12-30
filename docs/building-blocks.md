@@ -1,5 +1,7 @@
 # Building blocks for the backend
 
+This is the research and the reasons. [Blocks, and how to build on them](blocks.md) is the short guide with the rules and the list of all blocks.
+
 How storage, mail, files, limits and messages can be composed the way components are in React. Written 28 December 2026. **Status: steps 1 to 6 of section 8 are built and tested, the rest is proposed.** `counted` means we looked it up in our own code, `read` means official docs or source code, `tried` means we ran it, `opinion` is a judgement. The first use is [forms and media](forms-and-media.md).
 
 ## 1. The answer
@@ -100,7 +102,7 @@ This is the useful half of "one app that does it all": one server to update, one
 4. **One recipe serves both frameworks.** Server part, screens and tests are the same. Only what the frameworks do differently is there twice.
 5. `template.json` remembers which version a block came from.
 
-The gate puts all 23 recipes into a new project of each kind and runs everything, in a real browser too (tried).
+The gate puts all recipes into a new project of each kind and runs everything, in a real browser too (tried).
 
 **Still missing:** a way to bring a block up to date when we improve it (the version is written down, the comparing is not built), and one front for one server, so that several projects share a Caddy and a Postgres.
 

@@ -1,6 +1,7 @@
 // bun run check: the repo itself, in under a second. Manifest and folders agree, and no Markdown link is dead.
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { look } from './blocks.ts';
 import { named, root, templates } from './lib.ts';
 
 const errors: string[] = [];
@@ -13,7 +14,23 @@ for (const t of templates) {
   for (const f of ['AGENTS.md', 'README.md', ...(t.shared?.includes('service') ? [] : ['DESIGN.md'])]) if (!existsSync(join(root, 'templates', t.id, f))) errors.push(`templates/${t.id} has no ${f}`);
 }
 
-const docs = ['README.md', 'AGENTS.md', 'site/README.md', 'site/AGENTS.md', 'docs/demos.md', ...new Bun.Glob('{wiki,skills}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];
+// Whoever copies a template has to know where it stops, how to go on, and that it is theirs now.
+const yours = await Bun.file(join(root, 'shared/yours.md')).text();
+for (const { id } of templates) {
+  const [readme, guide] = await Promise.all(['README.md', 'AGENTS.md'].map((f) => Bun.file(join(root, 'templates', id, f)).text()));
+  for (const head of ['## Where it stops', '## Build on it']) if (!readme!.includes(`\n${head}\n\n- `)) errors.push(`templates/${id}/README.md says nothing under "${head}"`);
+  if (!readme!.includes('\n- **Keep:** ')) errors.push(`templates/${id}/README.md does not say what to keep`);
+  if (!guide!.includes(yours)) errors.push(`templates/${id}/AGENTS.md differs from shared/yours.md`);
+}
+
+// The same for each block, and what it brings is written from its code.
+{
+  const { errors: wrong, old } = await look();
+  errors.push(...wrong);
+  for (const [path] of old) errors.push(`${path.slice(root.length + 1)} is older than the code of the blocks: bun scripts/blocks.ts`);
+}
+
+const docs = ['README.md', 'AGENTS.md', 'site/README.md', 'site/AGENTS.md', 'docs/demos.md', 'docs/blocks.md', 'docs/building-blocks.md', ...new Bun.Glob('{wiki,skills}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];
 for (const doc of docs) {
   if (!existsSync(join(root, doc))) continue;
   const text = (await Bun.file(join(root, doc)).text()).replace(/```[\s\S]*?```/g, '');

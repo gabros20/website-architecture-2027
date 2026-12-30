@@ -5,14 +5,14 @@ What we learned, what we decided because of it, and what each release changed. W
 | Page | Read it to | Updated |
 | --- | --- | --- |
 | [releases](releases.md) | See each version with its numbers, and the research behind it | 2026-12-30 |
-| [decisions](decisions.md) | Know why something is the way it is, before changing it | 2026-12-29 |
+| [decisions](decisions.md) | Know why something is the way it is, before changing it | 2026-12-30 |
 | [stacks](topics/stacks.md) | Compare frameworks and pick one | 2026-12-23 |
 | [fast-checks](topics/fast-checks.md) | Make tests and pipelines faster | 2026-12-22 |
 | [hosting-security](topics/hosting-security.md) | Host on a platform or a server, safely | 2026-12-23 |
 | [agent-files](topics/agent-files.md) | Write files agents read: AGENTS.md, skills, DESIGN.md, this wiki | 2026-12-22 |
 | [sources](sources.md) | Check where a claim comes from | 2026-12-22 |
 
-Longer research has pages of its own: [the AI templates](../docs/research/ai/README.md), [building blocks for the backend](../docs/building-blocks.md), [forms, images and video](../docs/forms-and-media.md), [selling](../docs/selling.md) with [its notes](../docs/research/selling/README.md), [fluid sizing](../docs/research/fluid-sizing.md), [motion](../docs/research/motion-orchestration.md), [3D scroll benchmark](../docs/benchmarks/3d-scroll.md), and the [spec behind 2-astro-vanilla](../docs/architecture-final.md).
+Longer research has pages of its own: [the AI templates](../docs/research/ai/README.md), [blocks, and how to build on them](../docs/blocks.md) with [the research behind it](../docs/building-blocks.md), [forms, images and video](../docs/forms-and-media.md), [selling](../docs/selling.md) with [its notes](../docs/research/selling/README.md), [fluid sizing](../docs/research/fluid-sizing.md), [motion](../docs/research/motion-orchestration.md), [3D scroll benchmark](../docs/benchmarks/3d-scroll.md), and the [spec behind 2-astro-vanilla](../docs/architecture-final.md).
 
 ## How it works
 

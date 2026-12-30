@@ -1,6 +1,6 @@
 ---
 title: Decisions
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Decisions
@@ -234,3 +234,15 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 - **No webshop.** With a cart, stock or shipping take Shopify or Medusa.
 
 **Changes if** a format needs a column in `access` that the others don't, or a page has to know who took the money.
+
+## D32. We make first versions that others take further, and each says where it stops
+
+2026-12-30. What shadcn/ui does for components, for features and their servers: [Blocks](../docs/blocks.md).
+
+- **A block is finished when its promise holds, its limits are written down, and a stranger can add the next thing.** Not when it can do everything.
+- **Every template and every block has the same sections:** where it stops, how to build on it, and what to keep. `bun run check` fails without them.
+- **What a block brings is written from its code,** so a list of tables or settings can't be wrong. What it can't do is written by hand, because no code says that.
+- **Blocks need each other in one direction only,** and the check finds a circle.
+- **The copy belongs to the project.** Improvements don't reach it by themselves. The release notes say what to copy.
+
+**Changes if** projects ask for updates more often than for changes of their own. Then blocks have to become packages, and lose what makes them easy to change.

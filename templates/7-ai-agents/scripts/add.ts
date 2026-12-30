@@ -224,6 +224,9 @@ async function main(args: string[]) {
   }
   for (const piece of byHand) console.info(`\n! By hand: ${piece}`);
   if (!dry && files.size) console.info("\nRead the new migration in drizzle/, then: bun run check");
+  // From here on it's their code, and these two sections say how to go on with it.
+  console.info(`\n"Where it stops" and "Build on it" stand in .agents/skills/recipes/references/:`);
+  console.info(`  ${chosen.map((name) => `${name}.md`).join("  ")}`);
   return byHand.length ? 1 : 0;
 }
 

@@ -22,4 +22,17 @@ bun run dev                        # works at once, with a stand-in API. The pas
 - Unit tests, browser tests on a phone and a desktop with their own data each, accessibility checks, weight limits.
 - One hosting policy for Vercel, Cloudflare and your own server ([deploy/VPS.md](deploy/VPS.md)).
 
+## Where it stops
+
+- It has no data and keeps no secrets. Your API checks every request, counts login tries and refuses other websites. This app can do none of that.
+- The stand-in API lets everybody in. It is for building and testing.
+- Search engines find nothing here.
+- The list loads all its rows. For thousands of them `AGENTS.md` says what to change.
+
+## Build on it
+
+- **A feature** begins in `mock/`: what the API answers is agreed there first. Then come the schema, the page and the test.
+- **Another way to the data,** such as GraphQL or Supabase, stays inside of `lib/http.ts` and the `api.ts` files.
+- **Keep:** every answer of the API has a schema, and `lib/contract.test.ts` holds the real one to it.
+
 `AGENTS.md` has the folder map, the rules, the commands and how to connect your API.

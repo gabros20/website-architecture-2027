@@ -56,6 +56,21 @@ There is no agent framework in here. What decides, remembers and pays is our own
 - **Safe to show.** What a model writes becomes elements, never HTML. A picture becomes a link, because its address could carry your words to a stranger.
 - Accounts, mails, English and Hungarian, light and dark, and the checks of `5-tanstack-start-fullstack`.
 
+## Where it stops
+
+- Every person works alone with the assistant. Conversations, files, memory and skills belong to one account.
+- Code, a browser and changes in a project are off until you set up a sandbox and a GitHub App.
+- It works for people who sign in. For programs, chats like Telegram, or many agents without pages take `8-agent-service`.
+- Prices of models stand in a file, and you keep them up to date.
+- Not proven yet: gVisor, Vercel Sandbox and a real GitHub App under it, and hundreds of answers at once. [The list](../../docs/ai-architecture.md#16-not-proven-yet).
+
+## Build on it
+
+- **Something it should do** is a tool with a `risk`. Without the line it asks first. When the service speaks MCP, connecting it takes no code at all.
+- **Something it should do the same way each time** is a skill, and no longer instructions.
+- **Work with fixed steps** doesn't need the assistant to decide. Write a job with `bun run add jobs`, or a flow in `8-agent-service`.
+- **Keep:** the person comes from `asker` and never from the model, and text from outside is never an instruction.
+
 ## Put it online
 
 Copy `.env.example` and fill it in. The database needs pgvector, which Neon, Supabase and RDS have. Then Vercel, or your own server with Postgres, HTTPS and daily backups from one file ([deploy/VPS.md](deploy/VPS.md)).

@@ -23,4 +23,16 @@ bun run dev
 - Unit tests, browser tests on a phone and a desktop, accessibility checks on every page, weight limits.
 - One hosting policy for Vercel, Cloudflare and your own server ([deploy/VPS.md](deploy/VPS.md)).
 
+## Where it stops
+
+- You write each page yourself. When you copy one for the fifth time, `2-astro-vanilla` is cheaper.
+- There is no server. A form needs an address outside: one app made from `5-tanstack-start-fullstack` with `bun run add forms` takes those of many websites.
+- Texts are files in the project. Nobody can change them in the browser.
+
+## Build on it
+
+- **A page, a language, something from another site:** `AGENTS.md` has the steps for each.
+- **Something that moves** is a file in `src/elements/`. It loads only on pages that contain its tag.
+- **Keep:** a page makes sense without scripts, and what it calculates is a plain function in `src/lib/` with a test.
+
 `AGENTS.md` has the folder map, the rules and the commands.

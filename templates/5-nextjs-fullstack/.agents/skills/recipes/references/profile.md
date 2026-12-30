@@ -8,6 +8,27 @@ People marry, leave a company and mistype their name on the first day. The accou
 - Somebody who can't read the old address any more needs a person: let your staff ([staff.md](staff.md)) do it, after a check that you have written down.
 - Paid plans and newsletters keep their own copy of the address. Change it there too, in `afterEmailVerification` of `emailVerification`.
 
+## What is in it
+
+| | |
+| --- | --- |
+| Pages | none |
+| Tests | `src/features/profile/profile.test.ts` |
+
+## Where it stops
+
+- The forms are yours, see "Put it in place" below. Here are the two calls and the mail.
+- A new address needs mail that works, and somebody who can still read the old one.
+- There is no picture, and nothing about a person but name and address.
+
+## Build on it
+
+- **More about a person,** such as a phone number or a company, goes into a table of its own with the id of the account. The login doesn't load it then, and no call to the login service can change it.
+- **A picture** is a file from [uploads.md](uploads.md) and its key in that table.
+- **Keep:** the old address agrees first, then the new one proves that it exists.
+
+## The code
+
 ```ts title="src/features/profile/profile.ts"
 import { z } from "../../lib/zod.ts";
 

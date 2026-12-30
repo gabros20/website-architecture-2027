@@ -23,4 +23,16 @@ bun run dev
 - Unit tests, browser tests on a phone and a desktop, accessibility checks, weight limits.
 - One hosting policy for Vercel, Cloudflare and your own server ([deploy/VPS.md](deploy/VPS.md)).
 
+## Where it stops
+
+- The form sends to an address that you bring. One app made from `5-tanstack-start-fullstack` with `bun run add forms` can be that.
+- The catalogue is a file, so another entry is a release. A loader for your own source goes into `src/content.config.ts`.
+- What a visitor collects stays in their browser. There are no accounts.
+
+## Build on it
+
+- **A page, a collection, an island:** "Add something" in `AGENTS.md` has the steps for each.
+- **Two islands that know of each other** share a plain `.ts` file with the state.
+- **Keep:** HTML first and an island last. Count the kilobytes of a page before and after a new one.
+
 `AGENTS.md` has the folder map, the rules and the commands.

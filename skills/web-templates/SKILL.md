@@ -5,7 +5,7 @@ description: Pick, start, grow or migrate a web project with the ten ready templ
 
 # Web templates
 
-Ten starting points, each complete with design system, tests, hosting and instructions for agents. Your job is to pick the lowest one that covers the need, copy it, and let its own `AGENTS.md` take over.
+Ten starting points, each complete with design system, tests, hosting and instructions for agents, and blocks to put into the full-stack and AI ones. They are first versions that are made to be built on. Your job is to pick the lowest one that covers the need, copy it, put in the blocks that fit, and take it further from there. The `README.md` of each says where it stops and how to go on.
 
 ## 1. Pick
 
@@ -47,9 +47,11 @@ If this repository is already on the machine, use that copy. Then, in the new fo
 2. Install, and run its `ci` once before changing anything. It must pass, so later failures are yours.
 3. Brand it with its `brand` skill: values go into `DESIGN.md` and nowhere else.
 4. Replace the sample content. Search for "Paperweight" until nothing is left.
-   Projects from 5, 6 and 7 have `bun run add`: a contact form (one app can take the forms of many static sites), alarms that an agent looks into, jobs with an alarm, limits, mail over SMTP, teams, a staff area, notices, webhooks, lists, credits, an API, uploads and AI answers, each tested and with its tables, settings and pages. `bun run add` lists them, `--dry-run` shows what would change. Look there before building one of these.
-   An AI project answers from a script until a model has a key or an address in `.env`, so everything can be built and tested for free.
-5. Commit, then build the first real page or task, test first.
+5. **Look for a block before you write a feature.** Projects from 5, 6 and 7 have `bun run add`: booking, selling a course, a plan or credits through Stripe, a contact form (one app can take the forms of many static sites), who may use what, teams, a staff area, jobs with an alarm, limits, notices, webhooks, lists, proof of consent, errors and broken promises that somebody hears of, alarms that an agent looks into, mail over SMTP, an API, uploads and AI answers.
+   - `bun run add` lists them, `--dry-run` shows what would change. Each brings its tables, settings and tests, and the blocks it is made of.
+   - Read "Where it stops" and "Build on it" in its recipe, add it, run `check`, commit. Then write the test for your own case and change the copy. What stands after "Keep" stays, or its test changes first.
+   - Blocks take the database first, so several of them fit into one transaction. Build your own features the same way. `docs/blocks.md` in the repository has the rules.
+6. Commit, then build the first real page or task, test first. An AI project answers from a script until a model has a key or an address in `.env`, so everything can be built and tested for free.
 
 `template.json` records the template and version, so later improvements can be compared with it.
 

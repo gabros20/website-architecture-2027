@@ -42,6 +42,33 @@ A typed code can be guessed, so count the tries of each visitor.
 
 `race.test.ts` lets everybody buy, spend, open and cancel at the same moment. It needs a real, empty Postgres: `RACE_URL=postgres://… bun test access/race`. Run it after every change here.
 
+## What is in it
+
+| | |
+| --- | --- |
+| Used by | [ai](ai.md), [selling](selling.md) |
+| Pages | none |
+| Tables | `access`, `credits`, `spent` |
+| To call from your code | `end`, `give`, `giveBack`, `has`, `idOf`, `known`, `left`, `may`, `me`, `newCode`, `ownerOf`, `pass`, `since`, `spend` |
+| Adds itself to | `server/keep.ts` |
+| Tests | `src/features/access/access.test.ts`, `src/features/access/race.test.ts`, `src/features/usage/plan.test.ts` |
+
+## Where it stops
+
+- It has no page and no price. `selling` brings both, or you call `give` yourself, for a trial or a sorry.
+- Every right is for a time or counted. "The tenth is free" and other rules of a shop belong to whoever takes the money.
+- A right that ends is noticed at the next question. A page that is open stays open, and a signed address of a file works until it runs out.
+- It opens nothing outside. A room in a chat or a list at another service needs a job of yours that follows `may`.
+
+## Build on it
+
+- **Another right** is a name, such as `course:second`. Nothing has to be registered: `give` it, and ask with `may` in the `where` of the content.
+- **Another way to get one,** such as an invoice, an import or a contract, calls `give` with a source of its own. The other sources don't notice.
+- **Something else to count** is a word: `spend(db, id, owner, "picture", 1, (tx) => later(tx, "draw", …))`.
+- **Keep:** all writing goes through `give`, `end`, `spend`, `giveBack` and `pass`. After a change in them run `race.test.ts`.
+
+## The code
+
 ```ts title="src/features/access/tables.server.ts"
 import { sql } from "drizzle-orm";
 import { check, index, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";

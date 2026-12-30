@@ -23,8 +23,6 @@ curl -H "Authorization: Bearer $OPS_KEY" https://<this app>/api/ops
 curl -H "Authorization: Bearer $OPS_KEY" -d '{"repair":"retryJobs"}' https://<this app>/api/ops
 ```
 
-**Another repair** is an export in `features/<name>/repairs.server.ts` and its line in `server/repairs.ts`. Ask first: would you mind if it ran at a random moment? If you would, it belongs to a person. Deleting, paying and writing to people never go on this list, and neither does anything that needs an input.
-
 **After a release that mends something,** let it forget the errors. What still happens is then told as new, and what is mended stays quiet:
 
 ```sh
@@ -34,6 +32,32 @@ curl -H "Authorization: Bearer $OPS_KEY" -d '{"repair":"forgetFaults"}' https://
 **A mistake in the code** is not repaired here. The report then has a description for a developer. Give it to `bun run factory` of the agent service, and it comes back as a branch that you read and merge.
 
 On Vercel the schedule is the clock ([jobs.md](jobs.md)), so the minutes above are only as exact as that. With one run in 15 minutes somebody hears after 45 at the latest.
+
+## What is in it
+
+| | |
+| --- | --- |
+| Brings along | [faults](faults.md), [jobs](jobs.md), [limits](limits.md), [watch](watch.md) |
+| Pages | none |
+| Addresses | `/api/ops` |
+| Settings | `AGENT_KEY`, `AGENT_URL`, `OPS_KEY` |
+| Adds itself to | `server/jobs.ts`, `server/repairs.ts` |
+| Tests | `src/features/ops/ops.test.ts` |
+
+## Where it stops
+
+- The agent is in another project. Without it this is a door that you can ask yourself.
+- It can try jobs again and forget errors. It never changes code, a setting or a server.
+- It sees numbers, names and cleaned errors. Causes that only show in the text of a visitor stay hidden from it.
+
+## Build on it
+
+- **Another repair** is an export in `features/<name>/repairs.server.ts` and its line in `server/repairs.ts`. Ask first: would you mind if it ran at a random moment? If you would, it belongs to a person. Deleting, paying and writing to people never go on this list.
+- **Something else to look at** is a watch, see [watch.md](watch.md). The door shows it by itself.
+- **Another agent or a service** can read `/api/ops` with the same key.
+- **Keep:** the promise that a person hears of it stays a job in this app.
+
+## The code
 
 ```ts title="src/features/ops/repairs.server.ts"
 import { isNotNull, or, sql } from "drizzle-orm";
