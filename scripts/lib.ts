@@ -44,7 +44,23 @@ export function changed(base: string | undefined, head = 'HEAD'): string[] {
 
 /** The templates a set of changed files can affect. */
 export function affected(files: string[]): Template[] {
-  return templates.filter((t) => files.some((f) => f.startsWith(`templates/${t.id}/`) || f.startsWith(`shared/blank/${t.id}/`) || (f.startsWith('shared/blank/fullstack/') && t.shared?.includes('fullstack'))));
+  return templates.filter((t) => files.some((f) => f.startsWith(`templates/${t.id}/`) || f.startsWith(`shared/blank/${t.id}/`) || (f.startsWith('shared/blank/fullstack/') && t.shared?.includes('fullstack')) || (/^shared\/blank\/[^/]+$/.test(f) && !!t.demo)));
+}
+
+/** The templates whose new projects change with these files, though they don't change themselves: what makes a project,
+ * and what puts the blocks into it. `before` is the manifest as it was. A release raises a version there and no more. */
+export function remade(files: string[], before: Template[] | null = null): Template[] {
+  const makes = files.some((f) => ['scripts/new.ts', 'scripts/lib.ts', 'scripts/gate.ts'].includes(f));
+  const adds = files.some((f) => ['scripts/recipes.ts', 'scripts/races.ts'].includes(f));
+  const entry = (t?: Template) => JSON.stringify({ ...t, version: '' });
+  const isOther = (t: Template) => files.includes('templates.json') && entry(before?.find(({ id }) => id === t.id)) !== entry(t);
+  return templates.filter((t) => t.demo && (makes || (adds && takesBlocks(t)) || isOther(t)));
+}
+
+/** The manifest at a commit, or null when nobody knows. */
+export function manifestAt(commit: string): Template[] | null {
+  const r = Bun.spawnSync(['git', 'show', `${commit}:templates.json`], { cwd: root, stderr: 'ignore' });
+  return r.exitCode === 0 ? (JSON.parse(r.stdout.toString()) as { templates: Template[] }).templates : null;
 }
 
 /** The template a name means: its id, or any part of it that fits only one template ("full-stack", "islands"). */

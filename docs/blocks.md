@@ -89,7 +89,7 @@ Commit after step 3. The difference between that commit and today is what makes 
 | Block | What it is | Brings along | Pages | Tables |
 | --- | --- | --- | --- | --- |
 | [`access`](../shared/fullstack/recipes/references/access.md) | Who may use what, until when, and how much of it |   |   | `access`, `credits`, `spent`, `taken` |
-| [`agents`](../shared/fullstack/recipes/references/agents.md) | Agents behind your app |   |   |   |
+| [`agents`](../shared/fullstack/recipes/references/agents.md) | Agents behind your app | [jobs](../shared/fullstack/recipes/references/jobs.md) |   |   |
 | [`agreed`](../shared/fullstack/recipes/references/agreed.md) | Who agreed to what, and when |   |   | `agreed` |
 | [`ai`](../shared/fullstack/recipes/references/ai.md) | Answers from a model | [access](../shared/fullstack/recipes/references/access.md), [limits](../shared/fullstack/recipes/references/limits.md) |   |   |
 | [`faults`](../shared/fullstack/recipes/references/faults.md) | An error is told once, and then counted | [jobs](../shared/fullstack/recipes/references/jobs.md) |   | `faults` |

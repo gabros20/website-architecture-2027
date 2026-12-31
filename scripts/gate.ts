@@ -1,17 +1,21 @@
 // bun run gate [base] [--all] [--commit=<sha>]: what must pass before a push reaches main.
 // With --commit it tests a clean copy of that commit in the temp folder, so work can go on while a push runs.
 // 1. The repo check. 2. The CI of every template the push touches: light ones a few at a time, then the ones that
-// need the whole machine, each alone. A push that touches no template runs only the repo check.
+// need the whole machine, each alone. A push that changes how projects are
+// made tests new ones. One that touches neither runs only the repo check.
 import { cpSync, existsSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { racesIn } from './races.ts';
-import { affected, changed, root, run, takesBlocks, templates } from './lib.ts';
+import { affected, changed, manifestAt, remade, root, run, takesBlocks, templates } from './lib.ts';
 
 const all = process.argv.includes('--all');
 const base = process.argv.slice(2).find((a) => !a.startsWith('-'));
 const commit = process.argv.find((a) => a.startsWith('--commit='))?.slice(9);
-const todo = all ? templates : affected(changed(base ?? 'origin/main', commit));
+const files = changed(base ?? 'origin/main', commit);
+const todo = all ? templates : affected(files);
+// Their own files are as they were, so of these only the new project is tested.
+const made = all ? [] : remade(files, manifestAt(base ?? 'origin/main')).filter((t) => !todo.includes(t));
 
 const start = performance.now();
 const copy = commit && join(tmpdir(), `gate-${commit.slice(0, 12)}-${process.pid}`);
@@ -30,6 +34,7 @@ if (copy) {
 
 if (!(await run('repo check', 'bun scripts/check.ts && bun test scripts', at))) process.exit(1);
 console.log(todo.length ? `templates to test: ${todo.map((t) => t.id).join(', ')}` : 'no template changed');
+if (made.length) console.log(`new projects to test: ${made.map((t) => t.id).join(', ')}`);
 
 // Packages come from the working copy when it has the same lockfile, as copy-on-write clones. Otherwise from the lockfile.
 async function packages(t: (typeof todo)[number]): Promise<boolean> {
@@ -40,7 +45,7 @@ async function packages(t: (typeof todo)[number]): Promise<boolean> {
   if (same && Bun.spawnSync(['cp', '-cR', join(from, 'node_modules'), join(to, 'node_modules')]).exitCode === 0) return true;
   return run(`${t.id} setup`, t.setup, to);
 }
-if (!(await Promise.all(todo.map(packages))).every(Boolean)) process.exit(1);
+if (!(await Promise.all([...todo, ...made].map(packages))).every(Boolean)) process.exit(1);
 
 /** The copies are deleted, so the pictures and traces of a failed browser test move out first. */
 const failures = join(tmpdir(), 'gate-failed');
@@ -86,12 +91,12 @@ async function few(jobs: (() => Promise<boolean>)[], atOnce = Math.max(1, Math.f
 const quiet = (t: (typeof todo)[number]) => t.alone || t.everyCore;
 const side = todo.filter((t) => !quiet(t));
 // The last templates are the longest, so they go first and nothing long is left for the end.
-const light = await few([...side.map((t) => () => ci(t)).reverse(), ...todo.map((t) => () => blank(t)).reverse(), ...side.filter((t) => t.stone > 0).map((t) => () => blank(t, '--english')).reverse()]);
+const light = await few([...side.map((t) => () => ci(t)).reverse(), ...[...todo, ...made].map((t) => () => blank(t)).reverse(), ...side.filter((t) => t.stone > 0).map((t) => () => blank(t, '--english')).reverse()]);
 let ok = light.every(Boolean);
 for (const t of todo.filter(quiet)) ok = (await ci(t)) && ok;
 
 // The index shows names and figures of the templates, so it is tested when any of them changes too.
-if (all || changed(base ?? 'origin/main', commit).some((f) => /^(site\/|templates\.json|bench\/.*results\.json)/.test(f)))
+if (all || files.some((f) => /^(site\/|templates\.json|bench\/.*results\.json)/.test(f)))
   ok = (await run('site', 'bun install --frozen-lockfile && bun run ci', join(at, 'site'))) && ok;
 
 console.log(`${ok ? '✔' : '✖'} gate  ${((performance.now() - start) / 1000).toFixed(1)}s`);

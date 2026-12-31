@@ -551,7 +551,8 @@ test("a long answer gives back what it didn't need, and nobody makes credits out
   expect(await left(db, ada, "minute")).toBe(7);
   for (const amount of [-5, 0, 0.5, NaN, Infinity])
     await expect(spend(db, id(), ada, "minute", amount, null)).rejects.toThrow("Not a number");
-  for (const used of [-5, 0.5, NaN, Infinity]) await expect(giveBack(db, call, { used })).rejects.toThrow("Not a number");
+  for (const used of [-5, 0.5, NaN, Infinity])
+    await expect(giveBack(db, call, { used })).rejects.toThrow("Not a number");
   // It was all for nothing, and may be tried again.
   await giveBack(db, call);
   expect(await left(db, ada, "minute")).toBe(10);

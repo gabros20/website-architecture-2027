@@ -462,13 +462,13 @@ const ops = (method: string, { key = "s3cret", body }: { key?: string; body?: ob
 
 test("the door says what is wrong, without a word of what is in a job", async () => {
   await later(db, "mail", { to: "ada@example.com" }, { at: new Date(Date.now() - 20 * 60_000) });
-  await runJobs(db, { mail: () => Promise.reject(new Error("The mail service answered 401 for Ada Kern, ada@example.com")) });
+  await runJobs(db, {
+    mail: () => Promise.reject(new Error("The mail service answered 401 for Ada Kern, ada@example.com")),
+  });
   const said = await (await ops("GET")).text();
   const { ok, jobs: failing, repairs: known } = JSON.parse(said) as Awaited<ReturnType<typeof look>>;
   expect(ok).toBe(false);
-  expect(failing).toMatchObject([
-    { kind: "mail", error: "Error 401", count: 1, tries: 1 },
-  ]);
+  expect(failing).toMatchObject([{ kind: "mail", error: "Error 401", count: 1, tries: 1 }]);
   expect(known.map(({ name }) => name).toSorted()).toEqual(["forgetFaults", "retryJobs"]);
   expect(said).not.toMatch(/ada/i);
   expect(said).not.toContain("agent-key");

@@ -128,7 +128,10 @@ beforeAll(async () => {
 
 const fail = () => Promise.reject(new Error("no"));
 
-function event(id: string, { body = '{"type":"paid"}', sent = '{"type":"paid"}', at = Date.now() / 1000, key = KEY } = {}) {
+function event(
+  id: string,
+  { body = '{"type":"paid"}', sent = '{"type":"paid"}', at = Date.now() / 1000, key = KEY } = {},
+) {
   const time = String(Math.floor(at));
   const signature = createHmac("sha256", key).update(`${id}.${time}.${body}`).digest("base64");
   const headers = { "webhook-id": id, "webhook-timestamp": time, "webhook-signature": `v1,b2xk v1,${signature}` };
@@ -143,7 +146,9 @@ test("the example of the standard has the right signature", () => {
 
 test("an event counts once, also when two copies arrive together", async () => {
   const work = mock(() => Promise.resolve());
-  const answers = await Promise.all([1, 2, 3].map(() => answerWebhook(event("msg_2"), { db, from: "shop", secret, work })));
+  const answers = await Promise.all(
+    [1, 2, 3].map(() => answerWebhook(event("msg_2"), { db, from: "shop", secret, work })),
+  );
   expect(answers.map((one) => one.status)).toEqual([204, 204, 204]);
   expect(work).toHaveBeenCalledTimes(1);
 });

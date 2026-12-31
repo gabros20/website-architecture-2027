@@ -50,6 +50,20 @@ test('a table that has the name already stops everything too, and says where it 
   expect(run(to, 'scripts/add.ts', 'forms', '--dry-run').exitCode).toBe(0);
 });
 
+test('a block that is there belongs to its owner: a second run leaves it alone, and brings what is new', async () => {
+  const to = start('5-tanstack-start-fullstack', '--blank');
+  // As `add` leaves them, without its formatting and migrations.
+  const said = run(to, 'scripts/add.ts', 'limits', '--dry-run').said;
+  const file = 'src/features/limits/store.server.ts';
+  expect(said).toContain(`+ ${file}`);
+  await Bun.write(join(to, file), '// Changed by hand\n');
+  expect(run(to, 'scripts/add.ts', 'limits', '--dry-run')).toMatchObject({ exitCode: 1, said: expect.stringContaining(`✖ ${file} is there already`) });
+  const about = await Bun.file(join(to, 'template.json')).json();
+  await Bun.write(join(to, 'template.json'), JSON.stringify({ ...about, recipes: { limits: '1.0.0' } }));
+  const again = run(to, 'scripts/add.ts', 'limits', '--dry-run');
+  expect([again.exitCode, again.said.includes(file), again.said.includes('+ src/features/limits/tables.server.ts')]).toEqual([0, false, true]);
+});
+
 test('SQL that Drizzle cannot write becomes a migration of its own, once', async () => {
   const to = start('5-tanstack-start-fullstack', '--blank');
   const line = 'drizzle/…_one_at_a_time.sql';

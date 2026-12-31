@@ -114,7 +114,8 @@ export function keptIn(all: Offer[]) {
   for (const { needs, zone } of all)
     for (const { key, units = 1 } of needs) {
       // Otherwise the one that says more would give away what isn't there.
-      if ((found.get(key)?.units ?? units) !== units) throw new Error(`Two offers disagree on how many ${key} there are`);
+      if ((found.get(key)?.units ?? units) !== units)
+        throw new Error(`Two offers disagree on how many ${key} there are`);
       found.set(key, { units, zone: found.get(key)?.zone ?? zone });
     }
   return found;
@@ -1739,7 +1740,8 @@ export const booking: typeof en = {
 
 export const bookingProblems = {
   changed: "Ez megváltozott, mióta megnyitottad az oldalt. Töltsd be újra, és nézd meg még egyszer.",
-  sentBefore: "Ezt az űrlapot már elküldted. Nézd meg a leveleidet, vagy töltsd be újra az oldalt, ha másik időpontot is foglalnál.",
+  sentBefore:
+    "Ezt az űrlapot már elküldted. Nézd meg a leveleidet, vagy töltsd be újra az oldalt, ha másik időpontot is foglalnál.",
   over: "Ezen a foglaláson már nem lehet változtatni.",
   order: "A vége legyen később, mint az eleje.",
 };

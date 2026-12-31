@@ -5,6 +5,7 @@ Needs a running [agent service](https://github.com/gabros20/website-architecture
 - **When:** people ask in their own words, or something has to go on after they closed the page. One text from one model call is [ai.md](ai.md).
 - A key for this app, made in the service: `bun run key add shop --may read,work,for --dollars 10 --agents guide`, with the agents that this app uses. The dollars are for everybody together, in a day. Leave `answer` out as long as the agent has no tool that asks first. With it, set `answers: true` below.
 - **The agent only knows what its tools give it.** For the data of this app, write it a tool that calls your API ([public-api.md](public-api.md)) with the person from `asker.userId`. It then gets what that person may see, and nothing else.
+- **Whoever deletes their account takes their conversations along.** They are in the database of the service, so a job deletes them there, and tries again for three days while it is away. A visitor without an account has only a number in a cookie: for those set `KEEP_DAYS` in the service, or what they wrote stays for good.
 - Every person reads only their own tasks. The service checks that, by the id that your app sends.
 - `chat.js` is the window of the service, 5 KB, loaded with the first click. For a window of your own, copy `src/client.ts` of the service and start with `connect("/api/ai", "")`.
 
@@ -12,15 +13,18 @@ Needs a running [agent service](https://github.com/gabros20/website-architecture
 
 | | |
 | --- | --- |
+| Brings along | [jobs](jobs.md) |
 | Pages | none |
 | Settings | `AGENT_KEY`, `AGENT_URL` |
-| Tests | `src/features/agents/door.test.ts` |
+| Adds itself to | `server/jobs.ts`, `server/leaving.ts` |
+| Tests | `src/features/agents/door.test.ts`, `src/features/agents/leaving.test.ts` |
 
 ## Where it stops
 
 - **It needs a service that is at least as new.** The service refuses a field that it doesn't know, so update the service first, and then the door.
 - There is no agent in this app. Without the service the button says that the assistant is away.
 - One door leads to one agent.
+- A suspended person can't get in, but a task that runs is finished.
 - The agent knows nothing of this app until you give it a tool.
 - For an assistant with pages, files and memory of its own start from `7-ai-agents` instead.
 
@@ -183,6 +187,48 @@ export const doorFor = ({ AGENT_URL, AGENT_KEY }: Settings, who: () => Promise<{
   });
 ```
 
+```ts title="src/features/agents/leaving.server.ts"
+import type { Db } from "../../server/db.server.ts";
+import { env } from "../../server/env.server.ts";
+import { later } from "../jobs/store.server.ts";
+
+/** What somebody said to an agent is in another database, so it doesn't go with the account by itself. */
+export async function forgetTalks(db: Db, userId: string) {
+  if (env().AGENT_URL) await later(db, "forgetTasks", { userId });
+}
+```
+
+```ts title="src/features/agents/jobs.server.ts"
+import { eq } from "drizzle-orm";
+import type { Db } from "../../server/db.server.ts";
+import { env } from "../../server/env.server.ts";
+import { user } from "../account/tables.server.ts";
+import type { Job } from "../jobs/store.server.ts";
+
+/** Deletes everything that somebody has at the agent service. What it cost stays in the books there. */
+export async function forgetTasks({ data, signal }: Job, db: Db) {
+  const { userId } = data as { userId: string };
+  // This was planned a moment before the account went. When that failed, they still want to read it.
+  if (await db.$count(user, eq(user.id, userId))) throw new Error("The account is still there");
+  const { AGENT_URL, AGENT_KEY } = env();
+  const ask = async (path: string, method = "GET") => {
+    const headers = { authorization: `Bearer ${AGENT_KEY}`, for: userId };
+    const answer = await fetch(new URL(path, AGENT_URL), { method, headers, signal, redirect: "error" });
+    // Helpers go with the task that asked them, so some are gone before their turn.
+    if (!answer.ok && !(method === "DELETE" && answer.status === 404))
+      throw new Error(`The agent service answered ${answer.status}`);
+    return answer.json() as Promise<{ tasks: { id: string }[] }>;
+  };
+  // It gives at most a hundred at once.
+  for (;;) {
+    const { tasks } = await ask("/v1/tasks");
+    if (!tasks.length) return;
+    for (const { id } of tasks) await ask(`/v1/tasks/${id}`, "DELETE");
+  }
+}
+forgetTasks.again = true;
+```
+
 ```tsx title="src/features/agents/AskButton.tsx"
 "use client";
 import { type ReactNode, useState } from "react";
@@ -275,5 +321,64 @@ test("without a login nothing leaves the app, and nobody chooses another agent",
   expect((await send(null)).status).toBe(401);
   expect((await send("ann", { agent: "builder" })).status).toBe(400);
   expect(seen).toEqual([]);
+});
+```
+
+```ts title="src/features/agents/leaving.test.ts"
+import { afterAll, beforeEach, expect, test } from "bun:test";
+import type { Db } from "../../server/db.server.ts";
+import { openPglite } from "../../server/pglite.server.ts";
+import { leave } from "../account/acting.server.ts";
+import { user } from "../account/tables.server.ts";
+import { runJobs } from "../jobs/store.server.ts";
+import { jobs } from "../jobs/tables.server.ts";
+import { forgetTasks } from "./jobs.server.ts";
+
+// Stands in for the service. A helper goes with the task that asked it, as there.
+let talks: { id: string; of: string; parent?: string }[] = [];
+let isAway = false;
+const service = Bun.serve({
+  port: 0,
+  fetch(request) {
+    if (isAway) return new Response("", { status: 503 });
+    const own = talks.filter(({ of }) => of === request.headers.get("for"));
+    if (request.method === "GET") return Response.json({ tasks: own.slice(0, 2) });
+    const id = new URL(request.url).pathname.split("/")[3];
+    const isThere = own.some((one) => one.id === id);
+    talks = talks.filter((one) => one.id !== id && one.parent !== id);
+    return Response.json({}, { status: isThere ? 200 : 404 });
+  },
+});
+Object.assign(process.env, { AGENT_URL: service.url.origin, AGENT_KEY: "the-key" });
+afterAll(() => service.stop(true));
+
+let db: Db;
+beforeEach(async () => {
+  isAway = false;
+  talks = [
+    { id: "1", of: "ann" },
+    { id: "2", of: "ann", parent: "1" },
+    { id: "3", of: "ann" },
+    { id: "4", of: "bob" },
+  ];
+  db = await openPglite("memory");
+  await db.insert(user).values({ id: "ann", name: "Ann", email: "ann@example.com" });
+  await leave(db, "ann");
+});
+const run = () => runJobs(db, { forgetTasks });
+
+test("what somebody said goes with their account, and nobody else's", async () => {
+  await db.delete(user);
+  expect(await run()).toBe(1);
+  expect(talks.map(({ id }) => id)).toEqual(["4"]);
+});
+
+test("while the service is away it waits, and so it does while the account is still there", async () => {
+  expect(await run()).toBe(0);
+  await db.delete(user);
+  isAway = true;
+  await db.update(jobs).set({ runAt: new Date(0) });
+  expect(await run()).toBe(0);
+  expect([talks.length, await db.$count(jobs)]).toEqual([4, 1]);
 });
 ```

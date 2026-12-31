@@ -42,7 +42,10 @@ import { teamProjects } from "./tables.server.ts";
 
 /** The part of the address that says where a page starts. Anything strange means the first page. */
 export const ListSearch = z.object({
-  after: fallback(z.optional(z.string().check(z.regex(/^\d{1,13}_[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/))), undefined),
+  after: fallback(
+    z.optional(z.string().check(z.regex(/^\d{1,13}_[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/))),
+    undefined,
+  ),
   q: fallback(z.optional(z.string().check(z.maxLength(100))), undefined),
 });
 

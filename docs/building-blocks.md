@@ -97,7 +97,7 @@ This is the useful half of "one app that does it all": one server to update, one
 `bun run add forms` in a project made from a full-stack or AI template. Each block fits into all four of them. It reads the recipes that are in the project already, so it needs no network and no registry.
 
 1. **What a block needs is what its code imports.** From the contact form it finds jobs, limits and staff by itself. There is no list that could be wrong.
-2. **It plans first.** When a file is in the way that says something else, or your project has a table or an export with the same name, nothing is written at all and it says where. A second run changes nothing.
+2. **It plans first.** When a file is in the way that says something else, or your project has a table or an export with the same name, nothing is written at all and it says where. A block that is in the project already is yours: a second run leaves it alone and brings only what is missing.
 3. **It reaches the places that people forget:** the setting in `env.server.ts`, `.env.example` and `compose.yml`, the schedule for Vercel, the words of both languages, the page in the sitemap and in the tests, the migration, also with SQL that Drizzle has no word for.
 4. **One recipe serves both frameworks.** Server part, screens and tests are the same. Only what the frameworks do differently is there twice.
 5. `template.json` remembers which version a block came from.

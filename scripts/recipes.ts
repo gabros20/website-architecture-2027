@@ -11,7 +11,17 @@ if (!process.argv[2] || !existsSync(join(project, 'src/server/schema.ts'))) {
   console.error('usage: bun scripts/recipes.ts <a full-stack project> [--write]');
   process.exit(1);
 }
-if (!process.argv.includes('--write')) process.exit((await run('recipes in place', 'bun scripts/add.ts --all', project)) ? 0 : 1);
+if (!process.argv.includes('--write')) {
+  if (!(await run('recipes in place', 'bun scripts/add.ts --all', project))) process.exit(1);
+  // The files are formatted when they are written. A block that isn't formatted here would be in its own way after that.
+  if (!(await run('a second time changes nothing', 'bun scripts/add.ts --all --dry-run | grep -q "Everything is there already"', project))) {
+    console.error('  Put all blocks into a project, run bun fmt there, then: bun scripts/recipes.ts <project> --write');
+    process.exit(1);
+  }
+  // What the blocks do to each other can only be tested where all of them are.
+  await Bun.write(join(project, 'src/together.test.ts'), Bun.file(join(root, 'shared/fullstack/together/together.test.ts')));
+  process.exit(0);
+}
 
 const folder = join(root, 'shared/fullstack/recipes/references');
 const is = { nextjs: existsSync(join(project, 'src/app')), hungarian: existsSync(join(project, 'src/words/hu.ts')) };

@@ -1,5 +1,6 @@
 // bun run add <recipe …> [--dry-run]: puts recipes of .agents/skills/recipes/ into this project, with everything they
-// need. It plans first. When a file is in the way that says something else, nothing is written at all.
+// need. It plans first. When a file, a table or an export is in the way that says something else, nothing is written at all.
+// What template.json says is here already belongs to this project: a second run leaves it and brings what is missing.
 // A block of a recipe is a whole file (title="…"), or a piece for a file that exists: into="…" with after="…" or
 // before="…". Pieces for .json files are merged, and one for .env.example also reaches env.server.ts and compose.yml.
 // when="…" names a file that only some templates have, and the block is for those. when="!…" is for all others.
@@ -119,7 +120,7 @@ async function main(args: string[]) {
   const partsOf = (name: string) =>
     blocks(recipes.get(name)!)
       .filter((block) => belongs(block, is) && fits(block.when))
-      .map((block) => ({ ...block, body: mine(block.body) }));
+      .map((block) => ({ ...block, name, body: mine(block.body) }));
 
   // What a recipe needs is what its code imports, so there is no second list that could be wrong.
   const chosen: string[] = [];
@@ -152,8 +153,11 @@ async function main(args: string[]) {
     else if (now !== text) files.set(path, now);
   };
   const parts = chosen.flatMap(partsOf);
-  for (const { title, body } of parts) {
-    if (!title) continue;
+  // What is in the project already belongs to its owner. It gets what is missing, and nothing of theirs is touched.
+  const about = JSON.parse(read("template.json") ?? "{}") as { version?: string; recipes?: Record<string, string> };
+  const isTheirs = (name: string) => Object.hasOwn(about.recipes ?? {}, name);
+  for (const { name, title, body } of parts) {
+    if (!title || (isTheirs(name) && has(title))) continue;
     const text = read(title);
     if (text === null) files.set(title, body);
     else if (text !== body && !(title in LISTS)) inTheWay.add(title);
@@ -184,7 +188,7 @@ async function main(args: string[]) {
         if (!new RegExp(`^ {6}${name}: `, "m").test(read(compose) ?? ""))
           put({ into: compose, before: "      # Not passed on:", body: `      ${name}: \${${name}:-}\n` });
       }
-    } else put(block);
+    } else if (!isTheirs(block.name)) put(block);
   }
   // The lists, from the features that are there now.
   const features = new Set([...files.keys()].flatMap((path) => /^src\/features\/([^/]+)\//.exec(path)?.[1] ?? []));
@@ -228,7 +232,6 @@ async function main(args: string[]) {
   if (!files.size && !ownSql.length) console.info("  Everything is there already.");
   if (!dry) {
     // Which version they came from, for the day when the template has a better one.
-    const about = JSON.parse(read("template.json") ?? "{}") as { version?: string };
     const from = Object.fromEntries(chosen.map((name) => [name, about.version ?? ""]));
     if (files.size) files.set("template.json", `${JSON.stringify(merge(about, { recipes: from }), null, 2)}\n`);
     for (const [path, body] of files) await Bun.write(join(root, path), body);

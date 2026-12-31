@@ -247,7 +247,10 @@ export const leaveTeams = (db: Db, userId: string) =>
     // Two owners can leave at the same moment. The second one waits here, and then finds nobody else.
     await tx.select({ id: teams.id }).from(teams).where(inArray(teams.id, owned)).orderBy(asc(teams.id)).for("update");
     if ((await onlyOwnedBy(tx, userId)).length > 0) throw new Expected("lastOwner");
-    const left = await tx.delete(teamMembers).where(eq(teamMembers.userId, userId)).returning({ id: teamMembers.teamId });
+    const left = await tx
+      .delete(teamMembers)
+      .where(eq(teamMembers.userId, userId))
+      .returning({ id: teamMembers.teamId });
     const others = alias(teamMembers, "others");
     const somebody = tx
       .select({ one: sql`1` })
@@ -318,7 +321,10 @@ test("an invitation works once, for its own address", async () => {
 });
 
 test("the newest invitation counts, and old ones are gone", async () => {
-  const [first, second] = [await invite(db, ada.id, team, "eve@example.com"), await invite(db, ada.id, team, eve.email)];
+  const [first, second] = [
+    await invite(db, ada.id, team, "eve@example.com"),
+    await invite(db, ada.id, team, eve.email),
+  ];
   expect(await db.$count(invitations)).toBe(1);
   expect(await join(db, eve.id, first!)).toBeNull();
   await db.update(invitations).set({ expiresAt: new Date(0) });

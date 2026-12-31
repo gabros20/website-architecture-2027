@@ -334,7 +334,7 @@ export async function stripe(
 /** Everything in a list, page after page. */
 export async function pages(path: string, fields: Record<string, string | number>) {
   const all: { id: string }[] = [];
-  for (let page: Record<string, string> = {}; ; ) {
+  for (let page: Record<string, string> = {}; ;) {
     const said = await stripe("GET", path, { ...fields, limit: 100, ...page });
     const { data, has_more } = said as { data: { id: string }[]; has_more: boolean };
     all.push(...data);
@@ -442,7 +442,14 @@ function ofSubscription(row: Purchase, { id, status, customer, ...all }: z.infer
   if (["active", "trialing"].includes(status)) {
     const stops = all.cancel_at ?? (all.cancel_at_period_end ? to : null);
     const ends = stops ?? new Date(to.getTime() + GRACE);
-    return { ...known, state: "paid", until: stops ?? to, renews: !stops, ends, months: monthsOf(from, to, new Date()) };
+    return {
+      ...known,
+      state: "paid",
+      until: stops ?? to,
+      renews: !stops,
+      ends,
+      months: monthsOf(from, to, new Date()),
+    };
   }
   // The period that has begun isn't paid, and maybe not the one before either.
   if (["past_due", "unpaid", "paused"].includes(status)) {
@@ -810,7 +817,8 @@ export const open = (db: Db, userId: string, code: string) =>
     if (row && isProduct(row.product) && (await hasIt(tx, to, row.product))) throw new Expected("bought");
     if (!(await pass(tx, from, to))) throw new Expected("opened");
     // A gift stays with whoever paid it: only they can give it back.
-    if (row && !row.gift) await tx.update(purchases).set({ owner: to, byLink: true }).where(eq(purchases.number, row.number));
+    if (row && !row.gift)
+      await tx.update(purchases).set({ owner: to, byLink: true }).where(eq(purchases.number, row.number));
   });
 
 /** The link gives what was bought, and it can be passed on. The card behind it belongs to the address that paid. */
@@ -1133,7 +1141,11 @@ const rights = (db: Db, what?: string) =>
     .select({ one: sql`1` })
     .from(access)
     .where(
-      and(eq(access.source, source), what ? eq(access.what, what) : undefined, or(isNull(access.ends), gt(access.ends, now))),
+      and(
+        eq(access.source, source),
+        what ? eq(access.what, what) : undefined,
+        or(isNull(access.ends), gt(access.ends, now)),
+      ),
     );
 /** `late`: so long they may be over already. */
 const counted = (db: Db, { kind, late = "0" }: { kind?: string; late?: string } = {}) =>
@@ -1503,9 +1515,16 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
       }
       return subscription;
     }
-    if (kind === "disputes") return list(disputes.filter(({ charge }) => charge === fields.charge), fields);
+    if (kind === "disputes")
+      return list(
+        disputes.filter(({ charge }) => charge === fields.charge),
+        fields,
+      );
     if (kind === "invoices")
-      return list(invoices.filter(({ subscription }) => subscription === fields.subscription), fields);
+      return list(
+        invoices.filter(({ subscription }) => subscription === fields.subscription),
+        fields,
+      );
     if (kind === "invoice_payments")
       return list(
         invoices
@@ -2311,7 +2330,8 @@ export const selling = {
     mine: "It's yours, and you can start right away.",
     guest: "We've sent you a mail with a link. Open it to use what you bought.",
     gift: "We've sent you a mail with a link. Pass it on to whoever gets the gift.",
-    waiting: "The money isn't here yet. A bank can take a few days, and a voucher waits until you've paid it. We'll write to you as soon as it's here.",
+    waiting:
+      "The money isn't here yet. A bank can take a few days, and a voucher waits until you've paid it. We'll write to you as soon as it's here.",
     open: "Nothing has arrived here yet. If you have just paid, load this page again in a minute.",
   },
   open: {
@@ -2351,7 +2371,8 @@ export const sellingProblems = {
   notForSale: "This isn't for sale any more.",
   badCode: "This code doesn't work for this, or not any more. Check it, or leave the field empty.",
   opened: "Somebody has used this link already, or it isn't complete.",
-  notPayer: "The card and the invoices belong to whoever paid. Sign in with the email address from the payment, or write to us.",
+  notPayer:
+    "The card and the invoices belong to whoever paid. Sign in with the email address from the payment, or write to us.",
   number: "The number has twelve letters and digits, like K7QX-M2PD-9FRT.",
 };
 ```
@@ -2380,7 +2401,8 @@ export const selling: typeof en = {
     mine: "A tiéd, már használhatod is.",
     guest: "Küldtünk egy e-mailt egy linkkel. Nyisd meg, és használhatod, amit vettél.",
     gift: "Küldtünk egy e-mailt egy linkkel. Add tovább annak, akinek az ajándékot szánod.",
-    waiting: "A pénz még nincs itt. A banknál ez pár nap is lehet, a befizetési kód pedig addig vár, amíg be nem fizeted. Írunk, amint megjött.",
+    waiting:
+      "A pénz még nincs itt. A banknál ez pár nap is lehet, a befizetési kód pedig addig vár, amíg be nem fizeted. Írunk, amint megjött.",
     open: "Még nem érkezett meg a fizetés. Ha most fizettél, egy perc múlva töltsd be újra az oldalt.",
   },
   open: {
@@ -2420,7 +2442,8 @@ export const sellingProblems = {
   notForSale: "Ez már nem kapható.",
   badCode: "Ez a kód erre nem érvényes, vagy már lejárt. Nézd meg újra, vagy hagyd üresen a mezőt.",
   opened: "Ezt a linket már felhasználta valaki, vagy hiányos.",
-  notPayer: "A kártyát és a számlákat csak az kezelheti, aki fizetett. Lépj be azzal az e-mail-címmel, amellyel a fizetés történt, vagy írj nekünk.",
+  notPayer:
+    "A kártyát és a számlákat csak az kezelheti, aki fizetett. Lépj be azzal az e-mail-címmel, amellyel a fizetés történt, vagy írj nekünk.",
   number: "Az azonosító tizenkét betűből és számjegyből áll, például K7QX-M2PD-9FRT.",
 };
 ```
@@ -3533,7 +3556,12 @@ test.skipIf(!url)(
       await Promise.allSettled([paying(), ...begins]);
       const isPaid = first.status === "complete";
       const numbers = new Set(
-        (await db.select().from(purchases).where(eq(purchases.owner, `user:${who.id}`))).map(({ number }) => number),
+        (
+          await db
+            .select()
+            .from(purchases)
+            .where(eq(purchases.owner, `user:${who.id}`))
+        ).map(({ number }) => number),
       );
       const still = [...bank.sessions.values()].filter(
         (one) => one.status === "open" && numbers.has(one.client_reference_id),

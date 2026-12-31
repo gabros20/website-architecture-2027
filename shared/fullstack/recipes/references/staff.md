@@ -26,6 +26,7 @@ The people who run the product: they look up an account, suspend one, answer a c
 - Everybody on the staff may do the same.
 - The search gives 50 people.
 - An answer or a job that had begun before the suspension is finished.
+- **What somebody pays for goes on.** Suspending is about what they do, and their money is a decision of its own. They can't get in to cancel, so end the plan at Stripe, and give money back if that is right. Withdrawing works without a login.
 - Signing in as somebody else to see their screen is a big right, and it isn't here. If support needs it, use the `admin` plugin of Better Auth, which ends such a session by itself, and write it into the history.
 
 ## Build on it

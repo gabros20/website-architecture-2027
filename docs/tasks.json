@@ -866,7 +866,9 @@
               "title": "Blocks together",
               "text": "Three small projects of tests: teams, staff and API. Access, selling and jobs. Agents and ops. Each asks what one block does to the others: suspended, deleted, refunded.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "shared/fullstack/together/together.test.ts in all four templates. agents deletes what somebody said when their account goes, staff says that a plan goes on"
             },
             {
               "id": "2.5",
@@ -898,7 +900,9 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "remade() in scripts/lib.ts, lib.test.ts"
             },
             {
               "id": "2.9",

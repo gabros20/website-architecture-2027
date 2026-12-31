@@ -41,14 +41,14 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (62) | Doing (0) | Waiting for a person (1) | Built, not on main (62) | Done (0 of 130) |
+| Next (60) | Doing (0) | Waiting for a person (1) | Built, not on main (64) | Done (0 of 130) |
 | --- | --- | --- | --- | --- |
-| **2.4** Blocks together<br><br>**2.5** A test for "whose is it" that every block uses<br><br>**2.6** Every example in the documents runs<br><br>**2.7** An old copy can be updated<br><br>**2.8** The gate tests what `scripts/new.ts` and other shared scripts change<br><br>and 57 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 54 more |   |
+| **2.5** A test for "whose is it" that every block uses<br><br>**2.6** Every example in the documents runs<br><br>**2.7** An old copy can be updated<br><br>**2.9** The gate finds what we break on purpose<br><br>**2.10** A table of hosts that says what was really tried<br><br>and 55 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 56 more |   |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
 | 1 | Mend what is wrong | 0 of 59 | 59 |
-| 2 | Prove what we promise | 0 of 11 | 3 |
+| 2 | Prove what we promise | 0 of 11 | 5 |
 | 3 | A copy that stays healthy | 0 of 12 |   |
 | 4 | The parts that every product needs | 0 of 14 |   |
 | 5 | As easy on the screen as on the server | 0 of 12 |   |
@@ -146,11 +146,11 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 - ◐ **2.1 Race tests of blocks run before every push that touches them.** On a real Postgres, in the project into which the gate has put all blocks. Fails when Docker is missing or a race test was skipped. (#57, read, M) *Built, 2026-12-31:* scripts/races.ts, in the gate and in images. 4, 4, 5, 8 and 3 files pass
 - ◐ **2.2 Each block says for which templates it is,.** And the gate puts it into every one of them. The table in `docs/blocks.md` is written from that. (#56, read, M) *Built, 2026-12-31:* every block fits into all four, so there is no list to keep. add.test.ts and the gate hold it
 - ◐ **2.3 `uploads` fits into the AI templates.** A folder of its own instead of `features/files`. (#55, seen, S) *Built, 2026-12-31:* features/uploads, tried in 6 and 7
-- ☐ **2.4 Blocks together.** Three small projects of tests: teams, staff and API. Access, selling and jobs. Agents and ops. Each asks what one block does to the others: suspended, deleted, refunded. (M)
+- ◐ **2.4 Blocks together.** Three small projects of tests: teams, staff and API. Access, selling and jobs. Agents and ops. Each asks what one block does to the others: suspended, deleted, refunded. (M) *Built, 2026-12-31:* shared/fullstack/together/together.test.ts in all four templates. agents deletes what somebody said when their account goes, staff says that a plan goes on
 - ☐ **2.5 A test for "whose is it" that every block uses.** Two people, two teams, two keys, one of staff, and every way in: page, API, job, tool. (M)
 - ☐ **2.6 Every example in the documents runs.** It comes out of a test, or it is marked as a sketch. (S)
 - ☐ **2.7 An old copy can be updated.** A database of the release before with people, purchases, jobs and bookings gets the new migrations, and jobs that were planned by the old version still run. (L)
-- ☐ **2.8 The gate tests what `scripts/new.ts` and other shared scripts change.** Today a change there tests no template. (#60, read, S)
+- ◐ **2.8 The gate tests what `scripts/new.ts` and other shared scripts change.** Today a change there tests no template. (#60, read, S) *Built, 2026-12-31:* remade() in scripts/lib.ts, lib.test.ts
 - ☐ **2.9 The gate finds what we break on purpose.** Take out a `where` for the owner, the rule `one_at_a_time`, an anchor, and see that it fails. Like the fixtures of `2-astro-vanilla`. (M)
 - ☐ **2.10 A table of hosts that says what was really tried.** Builds, tested, ran in production, with a date. Also how late a clock can be there. (S, decision D-4)
 - ☐ **2.11 Measure the database.** Queries for each important action, queries of an idle server in an hour, rows that one clearing deletes. Only measure, mend what is bad. (M)

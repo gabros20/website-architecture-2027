@@ -30,7 +30,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | BLK-10 | holds | PASS |   | E3 | See ATOM-04 |   | 2026-12-31 |
 | BLK-10 | access | PASS |   | E3 | `access/race.test.ts` on Postgres 17: one id at once for two pools and two owners, one wins, 20 rounds |   | 2026-12-31 |
 | BLK-11 | all blocks in one blank project of each 5 | PASS |   | E2 | Every list has each line once, types and lint pass, 229 tests pass in TanStack Start. Next.js had one failure, see REL-20 |   | 2026-12-31 |
-| BLK-12 | suggested combinations | UNVERIFIED | P1 | E1 | All blocks run beside each other, but only few tests ask what one does to another | 2.4 | 2026-12-31 |
+| BLK-12 | suggested combinations | PASS | P1 | E3 | `together.test.ts` runs in all four templates: suspended, taken out of a team, two teams on one key, a change that fails, and a deleted account whose name is then looked for in every table. Forms, selling, booking and ops have theirs in their own tests. When it was written it showed that the agent service kept what a deleted person had said |   | 2026-12-31 |
 | BLK-16 | access | PASS |   | E2 | `spend` does the work itself, once for each id. Its type asks for the work, so leaving it out is something to write down |   | 2026-12-31 |
 
 ## Browser and layout
@@ -127,7 +127,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| REL-02 | collection | UNVERIFIED | P1 | E1 | A change in `scripts/new.ts` tests no template | 2.8 | 2026-12-31 |
+| REL-02 | collection | PASS | P1 | E3 | `lib.test.ts`: a change in `scripts/new.ts`, `gate.ts`, the manifest or what puts blocks in tests new projects, and a new version alone tests none |   | 2026-12-31 |
 | REL-04 | collection | UNVERIFIED | P2 | E1 | Only template 2 has fixtures that have to fail | 2.9 | 2026-12-31 |
 | REL-11 | blocks | PASS | P1 | E3 | `scripts/races.ts` runs every race test on Postgres 17, in the gate after the blocks are in and with `bun run images`. Without Docker, or when a test was skipped, it fails: `races.test.ts` |   | 2026-12-31 |
 | REL-19 | collection | PASS |   | E2 | No workflow file anywhere, no `gate-*` folder left, own containers stopped |   | 2026-12-31 |
