@@ -21,11 +21,11 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | GEN-01 | collection | PASS | P2 | E3 | Manifest, folders and commands agree, and so does the order of the questions. All of it is checked on each commit |   | 2026-12-31 |
 | GEN-04 | 1 to 7 | PASS |   | E2 | push gate at `f07de93`: blank projects of all, English ones of all but 2, with checks, build and browser tests |   | 2026-12-30 |
 | GEN-06 | collection | PASS |   | E2 | `bun run sync` twice, the second copies 0 files. A changed copy fails `bun run check` |   | 2026-12-31 |
-| GEN-12 | 5, 6, 7 | FAIL | P1 | E2 | `template.json` knows a version and no commit, file or change. A copy can't see which fixes it lacks | 3.4, 3.5, 3.6, 3.7 | 2026-12-31 |
+| GEN-12 | 5, 6, 7 | PARTIAL | P2 | E2 | `bun run blocks` says which blocks are in a copy, from which version, which files were changed, and whether the folder beside it has another version. No way yet to see both changes side by side. Nobody has a copy outside, so it can wait | 3.6 | 2026-12-31 |
 | GEN-13 | docs/blocks.md | PARTIAL | P2 | E2 | The example drew twice for one credit when it was sent twice. Its work stands inside `spend` now, so it can't. No test runs the example itself | 2.6 | 2026-12-31 |
 | BLK-02 | all four with blocks | PASS | P1 | E3 | All 23 blocks together in a fresh project of each of the four: the whole check, and in 6 and 7 every page in Chrome (99 and 125 tests). Each block alone in 5-nextjs and 7: types, lint, its tests. `teams` and the stand-in for Stripe broke 7 before. `add.test.ts`: a table or an export with the same name stops the installer |   | 2026-12-31 |
-| BLK-03 | 5 | UNVERIFIED | P2 | E1 | Read only: files are planned before writing, migration and build are not shown | 3.1 | 2026-12-31 |
-| BLK-04 | 5 | FAIL | P1 | E2 | An empty migration counts as installed. After an install that broke off a second one finds everything there | 3.1, 3.2, 3.3 | 2026-12-31 |
+| BLK-03 | 5, 6, 7 | PASS | P2 | E2 | `add.test.ts`: `--dry-run` for each block alone and for all, in blank, English and whole projects. It names files, tables, migrations, places that are gone and other versions of a package. What the generator will write into the SQL is only seen afterwards |   | 2026-12-31 |
+| BLK-04 | 5, 6, 7 | PASS | P1 | E3 | Stopped at the migration by taking its settings away: the next run finished tables, SQL, types and tests. `all-blocks.ts` plans all 23 again as if stopped at the end and finds nothing to do. That found a line that would have been put in twice because the formatter had wrapped it. A place that is gone stops everything before it writes |   | 2026-12-31 |
 | BLK-10 | teams | PASS |   | E3 | `teams/race.test.ts` on Postgres 17: two owners leave at once, one stays, 20 rounds. Without the lock it fails |   | 2026-12-31 |
 | BLK-10 | holds | PASS |   | E3 | See ATOM-04 |   | 2026-12-31 |
 | BLK-10 | access | PASS |   | E3 | `access/race.test.ts` on Postgres 17: one id at once for two pools and two owners, one wins, 20 rounds |   | 2026-12-31 |
@@ -76,7 +76,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | SEC-12 | webhooks, selling | PASS |   | E2 | `webhooks/http.test.ts`: missing, empty and short secrets get 401, also with a signature made of nothing. More than 1 MB gets 413 and isn't read on. Before, an empty secret let anybody in |   | 2026-12-31 |
-| SEC-14 | all blocks | FAIL | P1 | E1 | Release notes say in words what was wrong. No copy can ask whether it is affected | 3.7 | 2026-12-31 |
+| SEC-14 | all blocks | PARTIAL | P2 | E1 | A copy knows what it has, see GEN-12. Corrections as data aren't there. To do before the first copy leaves this house | 3.7 | 2026-12-31 |
 
 ## Recipe contracts
 

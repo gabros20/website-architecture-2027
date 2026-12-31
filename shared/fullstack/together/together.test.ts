@@ -1,4 +1,4 @@
-// What one block does to the others, in a project that has them all. scripts/recipes.ts puts this file into the project
+// What one block does to the others, in a project that has them all. scripts/all-blocks.ts puts this file into the project
 // in which the gate tries every block; `bun run add` doesn't bring it.
 import { afterAll, beforeEach, expect, test } from "bun:test";
 import { and, eq, sql } from "drizzle-orm";

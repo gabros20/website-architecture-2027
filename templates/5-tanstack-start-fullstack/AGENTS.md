@@ -39,7 +39,7 @@ The print studio is the example. Its files are `features/catalogue`, `features/r
 4. A route. Private pages go into `routes/_signed-in/`. A public one goes into `sitemap[.]xml.ts` and `config.pages`, where every check finds it.
 5. Its words in every language, and a browser test for the one path that must never break.
 
-**Look here before you write your own.** `bun run add` lists what is tested and ready: a contact form, booking a time, jobs that are tried for days, limits, mail over SMTP, teams, a staff area, a new email address for an account, notices, webhooks, long lists, selling a course or a plan with Stripe, credits, errors that somebody hears of, an API with keys, uploads, AI answers. `bun run add <name>` puts one in with everything it needs, and `--dry-run` shows it first. The `recipes` skill has the reasons.
+**Look here before you write your own.** `bun run add` lists what is tested and ready: a contact form, booking a time, jobs that are tried for days, limits, mail over SMTP, teams, a staff area, a new email address for an account, notices, webhooks, long lists, selling a course or a plan with Stripe, credits, errors that somebody hears of, an API with keys, uploads, AI answers. `bun run add <name>` puts one in with everything it needs, and `--dry-run` shows it first. The `blocks` skill has the reasons.
 
 ## Rules
 
@@ -74,7 +74,8 @@ English has no prefix, every other language is under its code, such as `/de/abou
 | `bun run check` | After every edit: types, lint, format, unit and database tests, generated files |
 | `bun run ci` | Check, build, weight limits, browser tests. Runs by itself when you push `main` (`.githooks/pre-push`), and nowhere else: GitHub tests nothing |
 | `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
-| `bun run add <recipe>` | A tested feature with its tables, settings, pages and tests |
+| `bun run add <block>` | A tested feature with its tables, settings, pages and tests |
+| `bun run blocks` | Which blocks are here, and which of their files you changed |
 | `bun run db:generate` | After changing a table. Read the SQL it writes |
 | `bun run db:migrate` | Updates the database in `DATABASE_URL`. Every deployment runs it |
 | `bun run db:seed` | Puts the sample machines into it. Once, by hand, if you want them | <!-- example -->
@@ -97,14 +98,14 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 | Postgres host (Neon, Supabase, RDS, your own) | `DATABASE_URL` | All code |
 | Drizzle → Kysely, Prisma, SQL | `store.server.ts` files, `server/schema.ts`, `server/db.server.ts`, `drizzle/`, both `db:` scripts, the adapter in `auth-options.server.ts` | Server functions, routes, components, the tests' cases |
 | Better Auth → Clerk, WorkOS, Supabase Auth | `server/auth*.server.ts`, `routes/api/auth/`, `features/account/` (`user.server.ts` answers who is asking). Move the accounts | `signedIn` and everything that uses it |
-| Server functions → a public API, also for a phone app | Add a file in `routes/api/`. Check the user with `currentUser()`, the input with the same schema, and call the same `store.server.ts`. Keys: `recipes/references/public-api.md` | Both can exist side by side |
+| Server functions → a public API, also for a phone app | Add a file in `routes/api/`. Check the user with `currentUser()`, the input with the same schema, and call the same `store.server.ts`. Keys: `blocks/public-api/README.md` | Both can exist side by side |
 | Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check its scripts and styles against the policy in `start.ts` | Data, routes, logic |
 | Loader → TanStack Query | Only for data that refreshes by itself. One client per router, never one per server | Loaders of the other pages |
 | Logging → Sentry, Axiom | `quiet` in `start.ts` (server, send `forLog(error)`), `lib/pages.tsx` (browser), `connect-src` in the policy | |
 | Mail service (Resend → Postmark, SES, SMTP) | `sendMail` in `server/mail.server.ts` | What is sent (`words/mails.ts`) and when (`server/auth-options.server.ts`) |
 | Slow or repeated work (mail after a booking, imports) | `bun run add jobs`: a table, written in the same transaction as the change, and an alarm when something is late. Never only after the answer: that work is lost when the server stops | The change itself |
-| Files | `recipes/references/uploads.md`: a store outside (S3, R2), the browser uploads with a signed address, the database keeps the key | |
-| Roles | In a customer's team: `recipes/references/teams.md`. Your own staff: `recipes/references/staff.md`. A table that names the account, asked in the query itself. Never a field a form could send | |
+| Files | `blocks/uploads/README.md`: a store outside (S3, R2), the browser uploads with a signed address, the database keeps the key | |
+| Roles | In a customer's team: `blocks/teams/README.md`. Your own staff: `blocks/staff/README.md`. A table that names the account, asked in the query itself. Never a field a form could send | |
 
 ## Accounts and mail
 
@@ -117,7 +118,7 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 - **The example of that:** `letGo` in `features/reservations`. Bookings ahead are cancelled with the account, and while a machine is out, the account stays and the loan can't be cancelled. <!-- example -->
 - **Sign in with Google** appears when `GOOGLE_ID` and `GOOGLE_SECRET` are set. It opens an existing account only when its address was confirmed here, so nobody can wait for you with an account in your name. Somebody without a password sees that on the account page, and can delete the account within five minutes of signing in.
 - **Another service, such as GitHub or Microsoft**, takes the same five places: its two settings in `env.server.ts`, `socialProviders` in `auth-options.server.ts`, its way back in `arrivals` (`account.ts`), a button in `forms.tsx` and its words. Copy the Google tests. Apple comes back with a POST from its own site, which `ownSite` in `start.ts` refuses, so let `callback/apple` through there.
-- **A hook of the login service** may run in the middle of its transaction. Ask the database there with `getCurrentAdapter()` of Better Auth, never with `getDb()`: that waits for a second connection while it holds the first. `recipes/references/staff.md` has an example.
+- **A hook of the login service** may run in the middle of its transaction. Ask the database there with `getCurrentAdapter()` of Better Auth, never with `getDb()`: that waits for a second connection while it holds the first. `blocks/staff/README.md` has an example.
 - **A new call to the login service** needs a line in `authCalls`, and its codes need sentences in `problems`.
 
 ## Security
@@ -131,4 +132,4 @@ What already holds, each with a test: the address after a login stays on this si
 - **Accounts worth stealing?** The login limit counts per visitor, so many visitors can try one account. Add a second factor and the check for leaked passwords, both are plugins of Better Auth.
 - **Another host than Vercel or `deploy/`?** Limit the size of a request in front of the app. Caddy stops at 200 KB, Vercel at 4.5 MB, the login itself has no limit.
 
-**Skills:** `recipes`, `brand`, `ship`, `climb` in `.agents/skills/`.
+**Skills:** `blocks`, `brand`, `ship`, `climb` in `.agents/skills/`.

@@ -121,7 +121,7 @@ export const home: typeof en = {
     ],
     no: "Keress mást",
     noList: [
-      "Ha egy meglévő termékbe egyetlen kérdés és egyetlen válasz kell. A full-stack sablonban van erre recept",
+      "Ha egy meglévő termékbe egyetlen kérdés és egyetlen válasz kell. A full-stack sablonhoz van erre blokk",
       "Ha az asszisztens levelet küldene, éjjel is dolgozna, vagy máshol módosítana valamit. Arra ott az AI-agentek sablon",
       "Ha emberek beszélgetnének egymással. Itt minden egy modell köré épül",
     ],

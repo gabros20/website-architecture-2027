@@ -12,45 +12,45 @@ Yes, our templates need the same few things again and again. They fit into four 
 | --- | --- | --- | --- |
 | Resource | The browser | Postgres, a file store, a mail sender, a clock, a model, a sandbox | Bought or hosted. The code knows an address and a key |
 | Atom | `Button` | One promise with its table and its test, such as "this happens, even after a crash" | Copied into the project, called like a function |
-| Block | `LoginForm` | A feature made of atoms: a contact form, a profile picture, a reminder | A recipe with a server part, a screen and a snippet for static sites |
+| Block | `LoginForm` | A feature made of atoms: a contact form, a profile picture, a reminder | A block with a server part, a screen and a snippet for static sites |
 | App or service | The page | A project that runs by itself | Only when section 4 asks for it |
 
 **We share resources and copy code. We don't turn atoms into services.** No central mail service and no storage service.
 
 ## 2. What each template uses today
 
-Counted in the code. "Recipe" means that the project has it after copying.
+Counted in the code. "Block" means that the project has it after copying.
 
 | Resource | Static, 0 to 4 | Full-stack, 5 | Chat, 6 | Agents, 7 | Agent service, 8 |
 | --- | --- | --- | --- | --- | --- |
 | Postgres | | yes | yes | yes | yes |
 | Mail sender | | yes | yes | yes | |
-| File store | planned in 2 | recipe | recipe | recipe | |
-| Clock | | recipe | recipe | yes | inside |
-| Model | | recipe | yes | yes | yes |
+| File store | planned in 2 | block | block | block | |
+| Clock | | block | block | yes | inside |
+| Model | | block | yes | yes | yes |
 | Sandbox | | | | yes | yes |
 | Telegram, Slack, GitHub | | | | GitHub | yes |
 
-Nobody but the recipe uses a file store, and no template needs video streaming.
+Nobody but the block uses a file store, and no template needs video streaming.
 
 ## 3. The atoms
 
 | Atom | Its promise | Today | To do |
 | --- | --- | --- | --- |
-| `who` | We know who asks: an account, a visitor, a program with a key | Accounts built in, visitors and keys in 8, recipe `public-api` | Stay apart. A person, a stranger and a program have different rights |
-| `limit` | Nobody gets more than their share, also with clicks at the same moment | Recipe `limits`, also for visitors without an account. `usage` in 6 to 8 counts money | Stay apart |
-| `once` | What arrives twice counts once | Recipes `webhooks` and `forms`, and the inbox of 8 | One line in a table each time, so it stays without a file of its own |
-| `later` | It happens, also after a crash, or somebody is told | Recipe `jobs`, and the outbox of 8 | Done: three days of tries, an alarm after 15 minutes, a clock for every host |
+| `who` | We know who asks: an account, a visitor, a program with a key | Accounts built in, visitors and keys in 8, block `public-api` | Stay apart. A person, a stranger and a program have different rights |
+| `limit` | Nobody gets more than their share, also with clicks at the same moment | Block `limits`, also for visitors without an account. `usage` in 6 to 8 counts money | Stay apart |
+| `once` | What arrives twice counts once | Blocks `webhooks` and `forms`, and the inbox of 8 | One line in a table each time, so it stays without a file of its own |
+| `later` | It happens, also after a crash, or somebody is told | Block `jobs`, and the outbox of 8 | Done: three days of tries, an alarm after 15 minutes, a clock for every host |
 | `send` | One message goes to one address | `sendMail` in 5 to 7, chats in 8 | Mail over HTTP or SMTP, and an alarm for a chat. Telegram and Slack when an app needs them |
-| `file` | A file is what it says, has an owner, and goes when its owner goes | Recipe `uploads`, half of it | Look at it, make sizes, clean up |
-| `forget` | What is too old is deleted | Recipe `jobs`: a number of days for each table in `keep.ts` | |
-| `hold` | While it is yours, nobody else gets it | Recipe `holds`: hours or nights, several of a kind, things together. The demo has its own for whole days | A page for nights. See [booking](booking.md) |
-| `access` | Whoever has a right gets in, whatever it came from, and nobody spends more credits than there are | Recipe `access`, [why](selling.md) | A mirror for rooms and lists elsewhere, when a project has one |
-| `agreed` | We can show who agreed to which words, and when | Recipe `agreed` | |
-| `faults` | An error in the app is counted, and a new one is told once | Recipe `faults`. 8 has its log | Errors in the browser, when somebody misses them |
-| `watch` | When something is wrong though nothing failed, somebody hears of it | Recipe `watch` | A question for each new promise |
-| `history` | For a person or a purchase you can see what happened, and who did it | Recipe `history`, used by `staff` | |
-| `live` | A page shows what is new | Recipe `notices` asks every 20 seconds, answers of agents stream | Enough |
+| `file` | A file is what it says, has an owner, and goes when its owner goes | Block `uploads`, half of it | Look at it, make sizes, clean up |
+| `forget` | What is too old is deleted | Block `jobs`: a number of days for each table in `keep.ts` | |
+| `hold` | While it is yours, nobody else gets it | Block `holds`: hours or nights, several of a kind, things together. The demo has its own for whole days | A page for nights. See [booking](booking.md) |
+| `access` | Whoever has a right gets in, whatever it came from, and nobody spends more credits than there are | Block `access`, [why](selling.md) | A mirror for rooms and lists elsewhere, when a project has one |
+| `agreed` | We can show who agreed to which words, and when | Block `agreed` | |
+| `faults` | An error in the app is counted, and a new one is told once | Block `faults`. 8 has its log | Errors in the browser, when somebody misses them |
+| `watch` | When something is wrong though nothing failed, somebody hears of it | Block `watch` | A question for each new promise |
+| `history` | For a person or a purchase you can see what happened, and who did it | Block `history`, used by `staff` | |
+| `live` | A page shows what is new | Block `notices` asks every 20 seconds, answers of agents stream | Enough |
 
 **Blocks made of them:**
 
@@ -94,15 +94,15 @@ This is the useful half of "one app that does it all": one server to update, one
 
 ## 6. How a block gets into a project
 
-`bun run add forms` in a project made from a full-stack or AI template. Each block fits into all four of them. It reads the recipes that are in the project already, so it needs no network and no registry.
+`bun run add forms` in a project made from a full-stack or AI template. Each block fits into all four of them. It reads the blocks that are in the project already, so it needs no network and no registry.
 
 1. **What a block needs is what its code imports.** From the contact form it finds jobs, limits and staff by itself. There is no list that could be wrong.
 2. **It plans first.** When a file is in the way that says something else, or your project has a table or an export with the same name, nothing is written at all and it says where. A block that is in the project already is yours: a second run leaves it alone and brings only what is missing.
 3. **It reaches the places that people forget:** the setting in `env.server.ts`, `.env.example` and `compose.yml`, the schedule for Vercel, the words of both languages, the page in the sitemap and in the tests, the migration, also with SQL that Drizzle has no word for.
-4. **One recipe serves both frameworks.** Server part, screens and tests are the same. Only what the frameworks do differently is there twice.
+4. **One block serves both frameworks.** Server part, screens and tests are the same. Only what the frameworks do differently is there twice.
 5. `template.json` remembers which version a block came from.
 
-The gate puts all recipes into a new project of each kind and runs everything: in a real browser, and the races on a real Postgres (tried).
+The gate puts all blocks into a new project of each kind and runs everything: in a real browser, and the races on a real Postgres (tried).
 
 **Still missing:** a way to bring a block up to date when we improve it (the version is written down, the comparing is not built), and one front for one server, so that several projects share a Caddy and a Postgres.
 
@@ -119,7 +119,7 @@ The gate puts all recipes into a new project of each kind and runs everything: i
 3. ✔ The atoms for the form: `later` for days with an alarm, `send`, `limit` for visitors, `forget`.
 4. ✔ The block `forms`, tested in all four templates that have a database and pages.
 5. ✔ Forms of static sites reach the service, **without forwarding.** The browser sends them straight to it. Forwarded, all visitors of a site would come from one address, and the limit for each visitor would stop the sixth. A site only names the service in its content policy.
-6. ✔ The form service, as a project made with `bun run new` and `bun run add forms`. **What it took by hand is one line for each website.** The recipe had to grow for that, by 81 lines in 675.
+6. ✔ The form service, as a project made with `bun run new` and `bun run add forms`. **What it took by hand is one line for each website.** The block had to grow for that, by 81 lines in 675.
 7. One front for one server, when the form service moves in beside the agent service.
 8. `file`, with pictures as its first block.
 

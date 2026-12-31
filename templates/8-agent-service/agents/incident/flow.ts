@@ -13,7 +13,7 @@ const report = (solved: boolean, ...words: (string | false)[]) => ({ solved, wor
  * An app raised an alarm. An agent finds the cause, and code does the rest: it only does what the app itself has on its
  * list of repairs, and looks afterwards whether it helped. What an agent says about its own success doesn't count.
  *
- * The app waits for this and tells a person in any case, see the recipe "ops". So nothing here has to be reliable.
+ * The app waits for this and tells a person in any case, see the block "ops". So nothing here has to be reliable.
  */
 export default flow({
   about: "Takes an alarm of one of your apps: finds the cause, does a repair that the app allows, and says how it went",

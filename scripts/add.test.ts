@@ -1,15 +1,15 @@
-// bun test scripts: every recipe finds what it needs, in each kind of project. The gate also runs their code.
+// bun test scripts: every block finds what it needs, in each kind of project. The gate also runs their code.
 import { afterAll, describe, expect, test } from 'bun:test';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { belongs, blocks, insert, merge } from '../shared/fullstack/scripts/add.ts';
+import { forProject, hash, insert, merge, readBlocks } from '../shared/fullstack/scripts/blocks.ts';
 import { root, takesBlocks, templates } from './lib.ts';
 
 const made = mkdtempSync(join(tmpdir(), 'add-test-'));
 afterAll(() => rmSync(made, { recursive: true, force: true }));
-const folder = join(root, 'shared/fullstack/recipes/references');
-const names = readdirSync(folder).map((file) => file.replace(/\.md$/, ''));
+const blocks = readBlocks(join(root, 'shared/fullstack/blocks'));
+const names = [...blocks.keys()];
 const run = (cwd: string, ...command: string[]) => {
   const { exitCode, stdout, stderr } = Bun.spawnSync([process.execPath, ...command], { cwd });
   return { exitCode, said: stdout.toString() + stderr.toString() };
@@ -23,9 +23,9 @@ const start = (id: string, ...flags: string[]) => {
 
 for (const { id } of templates.filter(takesBlocks))
   for (const flags of [[], ['--blank'], ['--english']])
-    test(`${id} ${flags.join('')}: each recipe finds its place, alone and with all others`, () => {
+    test(`${id} ${flags.join('')}: each block finds its place, alone and with all others`, () => {
       const to = start(id, ...flags);
-      for (const wanted of [...names, '--all']) expect({ wanted, ...run(to, 'scripts/add.ts', wanted, '--dry-run') }).toMatchObject({ exitCode: 0, said: expect.not.stringContaining('By hand') });
+      for (const wanted of [...names, '--all']) expect({ wanted, ...run(to, 'scripts/add.ts', wanted, '--dry-run') }).toMatchObject({ exitCode: 0, said: expect.not.stringContaining('no place') });
     }, 60_000);
 
 test('a file that says something else stops everything before anything is written', async () => {
@@ -35,7 +35,7 @@ test('a file that says something else stops everything before anything is writte
   const { exitCode, said } = run(to, 'scripts/add.ts', 'forms');
   expect([exitCode, said.includes('✖ src/features/jobs/clock.ts')]).toEqual([1, true]);
   expect([...new Bun.Glob('**/*').scanSync({ cwd: to })]).toHaveLength(before);
-  expect(run(to, 'scripts/add.ts', 'nothing').said).toContain('There is no recipe "nothing"');
+  expect(run(to, 'scripts/add.ts', 'nothing').said).toContain('There is no block "nothing"');
 });
 
 test('a table that has the name already stops everything too, and says where it is', async () => {
@@ -59,8 +59,9 @@ test('a block that is there belongs to its owner: a second run leaves it alone, 
   await Bun.write(join(to, file), '// Changed by hand\n');
   expect(run(to, 'scripts/add.ts', 'limits', '--dry-run')).toMatchObject({ exitCode: 1, said: expect.stringContaining(`✖ ${file} is there already`) });
   const about = await Bun.file(join(to, 'template.json')).json();
-  await Bun.write(join(to, 'template.json'), JSON.stringify({ ...about, recipes: { limits: '1.0.0' } }));
+  await Bun.write(join(to, 'template.json'), JSON.stringify({ ...about, blocks: { limits: { version: '1.0.0', mark: 'old', files: { [file]: hash('something else') } } } }));
   const again = run(to, 'scripts/add.ts', 'limits', '--dry-run');
+  expect(run(to, 'scripts/add.ts', '--status').said).toBe(`limits       from 1.0.0, 1 files, 1 changed by you. .agents/skills/blocks/ has another version of it\n  ~ ${file}\n`);
   expect([again.exitCode, again.said.includes(file), again.said.includes('+ src/features/limits/tables.server.ts')]).toEqual([0, false, true]);
 });
 
@@ -68,20 +69,63 @@ test('SQL that Drizzle cannot write becomes a migration of its own, once', async
   const to = start('5-tanstack-start-fullstack', '--blank');
   const line = 'drizzle/…_one_at_a_time.sql';
   expect(run(to, 'scripts/add.ts', 'booking', '--dry-run').said).toContain(line);
-  await Bun.write(join(to, 'drizzle/0009_one_at_a_time.sql'), '');
+  // One with this name and nothing in it is what an installation leaves that was stopped. The rule isn't there.
+  const journal = join(to, 'drizzle/meta/_journal.json');
+  const { entries, ...rest } = await Bun.file(journal).json();
+  await Bun.write(journal, JSON.stringify({ ...rest, entries: [...entries, { ...entries.at(-1), idx: 9, tag: '0009_one_at_a_time' }] }));
+  await Bun.write(join(to, 'drizzle/0009_one_at_a_time.sql'), '-- Custom SQL migration file, put your code below! --');
+  expect(run(to, 'scripts/add.ts', 'booking', '--dry-run').said).toContain(line);
+  await Bun.write(join(to, 'drizzle/0009_one_at_a_time.sql'), blocks.get('holds')!.sql[0]!.body);
   expect(run(to, 'scripts/add.ts', 'booking', '--dry-run').said).not.toContain(line);
+  rmSync(join(to, 'drizzle/0009_one_at_a_time.sql'));
+  expect(run(to, 'scripts/add.ts', 'booking', '--dry-run')).toMatchObject({ exitCode: 1, said: expect.stringContaining('only half written: 0009_one_at_a_time.sql') });
 });
 
-test('the same file in two recipes is the same', () => {
-  for (const nextjs of [true, false]) {
-    const seen = new Map<string, string>();
-    for (const name of names)
-      for (const block of blocks(readFileSync(join(folder, `${name}.md`), 'utf8')))
-        if (block.title && belongs(block, { nextjs, hungarian: true })) {
-          expect([name, block.title, seen.get(block.title) ?? block.body]).toEqual([name, block.title, block.body]);
-          seen.set(block.title, block.body);
-        }
+test('a place that is gone from your file stops everything, unless you do it by hand', async () => {
+  const to = start('5-tanstack-start-fullstack', '--blank');
+  const words = join(to, 'src/words/en.ts');
+  await Bun.write(words, (await Bun.file(words).text()).replace('  problems: {', '  problems: Object.assign({}, mine, {'));
+  const before = [...new Bun.Glob('**/*').scanSync({ cwd: to, dot: true })].length;
+  const { exitCode, said } = run(to, 'scripts/add.ts', 'access');
+  expect([exitCode, said.includes('no place any more'), said.includes('src/words/en.ts, after `  problems: {`'), said.includes('Nothing was changed')]).toEqual([1, true, true, true]);
+  expect([...new Bun.Glob('**/*').scanSync({ cwd: to, dot: true })]).toHaveLength(before);
+  expect(run(to, 'scripts/add.ts', 'access', '--by-hand', '--dry-run').exitCode).toBe(0);
+});
+
+test('a run that was stopped is said, and the next one goes on with all of it', async () => {
+  const to = start('5-tanstack-start-fullstack', '--blank');
+  const about = await Bun.file(join(to, 'template.json')).json();
+  await Bun.write(join(to, 'template.json'), JSON.stringify({ ...about, adding: ['limits'] }));
+  for (const { path, body } of blocks.get('limits')!.files.slice(0, 1)) await Bun.write(join(to, path), body);
+  expect(run(to, 'scripts/add.ts', '--status')).toMatchObject({ exitCode: 1, said: expect.stringContaining('Not finished: limits') });
+  const { exitCode, said } = run(to, 'scripts/add.ts', 'history', '--dry-run');
+  expect([exitCode, said.includes('goes on with limits'), said.includes('Would add limits, history')]).toEqual([0, true, true]);
+});
+
+test('another version of a package that you have already is said, and yours stays', async () => {
+  const to = start('5-tanstack-start-fullstack', '--blank');
+  const pkg = await Bun.file(join(to, 'package.json')).json();
+  await Bun.write(join(to, 'package.json'), JSON.stringify({ ...pkg, dependencies: { ...pkg.dependencies, nodemailer: '1.0.0' } }));
+  expect(run(to, 'scripts/add.ts', 'smtp', '--dry-run').said).toContain('You have nodemailer 1.0.0, and smtp was tested with');
+});
+
+test('every page in a sitemap is one that the block has here', () => {
+  for (const kinds of [['nextjs'], ['tanstack'], ['tanstack', 'ai']]) {
+    const { files, pieces } = forProject(blocks.get('selling')!, { kinds: new Set(kinds), hungarian: true });
+    const sells = (path: string) => [...pieces.filter(({ into }) => into === path), ...files.filter((file) => file.path === path)].map(({ body }) => body).join('');
+    const listed = [...pieces.filter(({ into }) => into.includes('sitemap')).map(({ body }) => body).join('').matchAll(/"\/buy\/(\w+)"/g)].map(([, id]) => id!);
+    expect(listed).toContain('course');
+    for (const id of listed) expect([kinds, id, new RegExp(`^  ${id}: {`, 'm').test(sells('src/features/selling/products.ts'))]).toEqual([kinds, id, true]);
   }
+});
+
+test('the same file in two blocks is the same', () => {
+  const seen = new Map<string, string>();
+  for (const { name, files } of blocks.values())
+    for (const { path, only = '', body } of files) {
+      expect([name, path, seen.get(only + path) ?? body]).toEqual([name, path, body]);
+      seen.set(only + path, body);
+    }
 });
 
 describe('a piece for a file that exists', () => {
@@ -90,6 +134,17 @@ describe('a piece for a file that exists', () => {
     expect(insert(text, { after: 'a', body: 'new\n' })).toBeNull(); // "a" is in "last" too
     expect(insert(text, { before: 'b', body: 'new\n' })).toBe('a\nplugins: [last()]\nnew\nb\n');
     expect(insert(text, { after: 'plugins: [', body: 'mine(), \n' })).toBe('a\nplugins: [mine(), last()]\nb\n');
+  });
+  test('is recognised after the formatter put it on two lines', () => {
+    const long = { after: 'a: {', body: '  sentence: "A long one that ends here.",\n' };
+    const wrapped = 'a: {\n  sentence:\n    "A long one that ends here.",\n}\n';
+    expect(insert(wrapped, long)).toBe(wrapped);
+  });
+  test('of one word is only there when it stands beside its place', () => {
+    const word = { before: ' function y(', body: ' async\n' };
+    const once = '// not async\nexport async function y(\n';
+    expect(insert('// not async\nexport function y(\n', word)).toBe(once);
+    expect(insert(once, word)).toBe(once);
   });
   test('goes in once', () => {
     const once = insert(text, { before: 'b', body: 'new\n' })!;

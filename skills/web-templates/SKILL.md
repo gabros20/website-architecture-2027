@@ -26,9 +26,9 @@ Ask from the top. The first yes decides.
 
 - Say the pick and the reason in one sentence, then start. Ask only if two answers lead to different templates.
 - Not reasons to go higher: animation, 3D, page transitions, a contact form, search, dark mode, "we might need it later".
-- One question with one answer from a model, inside another product, is no reason for `6-ai-chat`: the `recipes` skill of the full-stack templates has it in one file. A chat that only answers is no reason for `7-ai-agents`.
+- One question with one answer from a model, inside another product, is no reason for `6-ai-chat`: the `blocks` skill of the full-stack templates has it, it is called `ai`. A chat that only answers is no reason for `7-ai-agents`.
 - **`7-ai-agents` or `8-agent-service`?** If people sign in and talk to it in the browser, 7. If programs talk to it, 8. 
-- **AI for a project that already exists:** put `8-agent-service` beside it and open its door. A static site needs one setting and a button, a full-stack one the recipe `agents`. Read `docs/ai-in-existing-projects.md` in the repository first: often a search is enough.
+- **AI for a project that already exists:** put `8-agent-service` beside it and open its door. A static site needs one setting and a button, a full-stack one the block `agents`. Read `docs/ai-in-existing-projects.md` in the repository first: often a search is enough.
 - A website and an app can be two projects: `2-astro-vanilla` on the main address, `4-react-spa` or a full-stack one on `app.`.
 - The user names another framework, or the project already has one that works: use that. Offer the design system and the checks from a template, not the stack.
 
@@ -49,7 +49,7 @@ If this repository is already on the machine, use that copy. Then, in the new fo
 4. Replace the sample content. Search for "Paperweight" until nothing is left.
 5. **Look for a block before you write a feature.** Projects from 5, 6 and 7 have `bun run add`: booking, selling a course, a plan or credits through Stripe, a contact form (one app can take the forms of many static sites), who may use what, teams, a staff area, jobs with an alarm, limits, notices, webhooks, lists, proof of consent, errors and broken promises that somebody hears of, alarms that an agent looks into, mail over SMTP, an API, uploads and AI answers.
    - `bun run add` lists them, `--dry-run` shows what would change. Each brings its tables, settings and tests, and the blocks it is made of.
-   - Read "Where it stops" and "Build on it" in its recipe, add it, run `check`, commit. Then write the test for your own case and change the copy. What stands after "Keep" stays, or its test changes first.
+   - Read "Where it stops" and "Build on it" in its block, add it, run `check`, commit. Then write the test for your own case and change the copy. What stands after "Keep" stays, or its test changes first.
    - Blocks take the database first, so several of them fit into one transaction. Build your own features the same way. `docs/blocks.md` in the repository has the rules.
 6. Commit, then build the first real page or task, test first. An AI project answers from a script until a model has a key or an address in `.env`, so everything can be built and tested for free.
 

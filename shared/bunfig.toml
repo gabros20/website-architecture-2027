@@ -8,7 +8,8 @@ preload = ["./scripts/no-env.ts"]
 
 [lint]
 typeAware = true
-ignorePatterns = ["src/routeTree.gen.ts", ".output", ".next"]
+# Blocks are not part of the project until "bun run add" puts them there.
+ignorePatterns = ["src/routeTree.gen.ts", ".output", ".next", ".agents", ".claude"]
 
 [lint.categories]
 correctness = "error"

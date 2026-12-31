@@ -119,7 +119,7 @@ export const home = {
     ],
     no: "Look elsewhere for",
     noList: [
-      "One question with one answer inside another product. The full-stack template has a recipe for that",
+      "One question with one answer inside another product. The full-stack template has a block for that",
       "An assistant that sends mails, works overnight or changes things elsewhere. That's the AI agents template",
       "People talking to each other. This one is built around a model",
     ],

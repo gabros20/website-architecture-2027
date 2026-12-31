@@ -1,15 +1,15 @@
 # Foundation audit for Web Templates
 
-**Agent checklist · 239 checks · 10 templates · 23 recipes**  
+**Agent checklist · 239 checks · 10 templates · 23 blocks**  
 Reviewed 31 December 2026 against [gabros20/website-architecture-2027 at f07de93](https://github.com/gabros20/website-architecture-2027/commit/f07de93da923ce5bcb54f4b2aed7d0c6a25365a2). Results stand in [the report](audits/foundation.md), what is done about them on [the board](tasks.md).
 
 Use this to decide whether a template can be copied safely, whether a feature works in a particular copy, and whether that product can launch. Give each decision separately. A static site can pass without an account system. A paid agent service needs evidence for money, authority and recovery together.
 
-**Review boundary.** I checked the manifest, guides, repository wiki, design docs, recipe references and selected implementation and verification files. I did not run the template suites, install recipes or verify live environments. The descriptions of current behavior below are tied to the linked revision. The checkboxes describe what an auditor should verify. All start open.
+**Review boundary.** I checked the manifest, guides, repository wiki, design docs, block references and selected implementation and verification files. I did not run the template suites, install blocks or verify live environments. The descriptions of current behavior below are tied to the linked revision. The checkboxes describe what an auditor should verify. All start open.
 
 [Start the audit](#start-the-audit) · [Pick a template](#pick-a-template) · [Check coverage](#check-coverage) · [Report results](#report-results)
 
-[Architecture and copies](#architecture-and-copies) · [UI](#browser-and-layout) · [APIs](#api-and-business-logic) · [Data](#data-and-recovery) · [Identity](#identity-and-ownership) · [Security](#security-and-privacy) · [Recipes](#recipe-contracts) · [Commerce](#commerce) · [AI](#models-and-chat) · [Agents](#agents-and-services) · [Release](#release-and-operations) · [Sources](#sources)
+[Architecture and copies](#architecture-and-copies) · [UI](#browser-and-layout) · [APIs](#api-and-business-logic) · [Data](#data-and-recovery) · [Identity](#identity-and-ownership) · [Security](#security-and-privacy) · [Blocks](#block-contracts) · [Commerce](#commerce) · [AI](#models-and-chat) · [Agents](#agents-and-services) · [Release](#release-and-operations) · [Sources](#sources)
 
 ## In this repository
 
@@ -23,24 +23,24 @@ This list is the standard, the report has the results, and the board has the wor
 4. Write the test that fails, then mend.
 5. Write the result into the report: what was run, what came out, what is left. A new gap gets a card.
 
-**Where a pattern belongs.** Take the first that is true: a product needs it and nobody else does, so it stays there. Two templates need it, so it goes into `shared/`. Several blocks need it, so it is an atom. Some products need it, so it is a recipe. Every product needs it on its first day, so it is in the template. Nobody needs it yet, so it is a sentence that says where it would go.
+**Where a pattern belongs.** Take the first that is true: a product needs it and nobody else does, so it stays there. Two templates need it, so it goes into `shared/`. Several blocks need it, so it is an atom. Some products need it, so it is a block. Every product needs it on its first day, so it is in the template. Nobody needs it yet, so it is a sentence that says where it would go.
 
 **Our own limits stand above this list:** no tests on GitHub, heavy runs one after another and never beside each other, no real mail, purchase or deployment without a yes, and everything that a run downloaded or built is deleted afterwards. The push gate already runs in a clean copy of the commit, so its result counts as evidence with that commit and date.
 
 ## Start the audit
 
-> Read the applicable `AGENTS.md` files. Identify the revision, supported use cases, generated variant, recipes and target. Follow the relevant checks in this document. Start with the failures that could leak data, spend money, duplicate an action or prevent recovery. Use disposable copies and synthetic data. Report what you verified, the evidence you still need, and the smallest change that would resolve each blocker. Leave the source and shared environments unchanged during review.
+> Read the applicable `AGENTS.md` files. Identify the revision, supported use cases, generated variant, blocks and target. Follow the relevant checks in this document. Start with the failures that could leak data, spend money, duplicate an action or prevent recovery. Use disposable copies and synthetic data. Report what you verified, the evidence you still need, and the smallest change that would resolve each blocker. Leave the source and shared environments unchanged during review.
 
-**Suggested first pass for this collection.** Generate a clean copy, install one recipe by itself and rehearse recovery from a partial install (GEN-02 through GEN-09 and BLK-02 through BLK-04). Then follow the highest-impact boundary each template exposes. Start with verified email (AUTH-02), owner isolation (DATA-04), fulfillment (PAY-06), approvals (TOOL-03) and delegated identity (SVC-02) where applicable.
+**Suggested first pass for this collection.** Generate a clean copy, install one block by itself and rehearse recovery from a partial install (GEN-02 through GEN-09 and BLK-02 through BLK-04). Then follow the highest-impact boundary each template exposes. Start with verified email (AUTH-02), owner isolation (DATA-04), fulfillment (PAY-06), approvals (TOOL-03) and delegated identity (SVC-02) where applicable.
 
 Choose the question first.
 
-1. **Can we distribute the collection?** Check ARCH, GEN, BLK, SEC and REL across the advertised inventory. Test each template’s own capabilities in generated projects. Include recipes offered to consumers even if the demos omit them.
+1. **Can we distribute the collection?** Check ARCH, GEN, BLK, SEC and REL across the advertised inventory. Test each template’s own capabilities in generated projects. Include blocks offered to consumers even if the demos omit them.
 2. **Can we use this copy?** Identify the source from `template.json` when present. Review local changes, dependencies and the enabled features. Skip collection-only tooling unless the copy depends on it. A product does not inherit a passing result from its source template.
 3. **Can we launch on this host?** Add the real deployment configuration, provider contracts, data recovery, access controls, alerts and cutoff procedures. Name the exact environment and the remaining uncertainties.
 4. **Did this change break anything?** Follow the changed contract to its consumers and their tests. Record exclusions. A focused review only answers the question for that change.
 
-Read the [root guide](../AGENTS.md), the selected project’s guide, relevant [decisions](../wiki/decisions.md) and recipe limits. Where the project has `project-context`, load the relevant scope with `ctx context --scope <scope>` or `ctx context --path <path>`. Use the actual checkout for the audit. If it differs from this snapshot, refresh the inventory and report drift.
+Read the [root guide](../AGENTS.md), the selected project’s guide, relevant [decisions](../wiki/decisions.md) and block limits. Where the project has `project-context`, load the relevant scope with `ctx context --scope <scope>` or `ctx context --path <path>`. Use the actual checkout for the audit. If it differs from this snapshot, refresh the inventory and report drift.
 
 Run checks in a disposable checkout. Keep test output, generated copies, dependency installs and disposable databases outside the original working tree. Review scripts before running them. Use approved test environments, local stand-ins and dummy credentials. Keep live mail, purchases, deployments, remote writes and real user records out of the audit. If a necessary environment is unavailable, state what remains unverified.
 
@@ -53,12 +53,12 @@ Start with the smallest one that owns the required behavior. Every profile inclu
 - [`2-astro-vanilla`](../templates/2-astro-vanilla/AGENTS.md) — content and languages. Check generated routes, scenes, budgets and the separate Node/pnpm toolchain.
 - [`3-astro-react-islands`](../templates/3-astro-react-islands/AGENTS.md) — static pages with interactive islands. Verify what hydrates and what stays usable before hydration.
 - [`4-react-spa`](../templates/4-react-spa/AGENTS.md) — client for an existing API. Check UI, session transitions and API assumptions. Its permissive mock cannot establish backend authorization.
-- [`5-tanstack-start-fullstack`](../templates/5-tanstack-start-fullstack/AGENTS.md) and [`5-nextjs-fullstack`](../templates/5-nextjs-fullstack/AGENTS.md) — owned accounts, server and data. Check each framework’s actual routing, server boundary and installed recipes separately.
+- [`5-tanstack-start-fullstack`](../templates/5-tanstack-start-fullstack/AGENTS.md) and [`5-nextjs-fullstack`](../templates/5-nextjs-fullstack/AGENTS.md) — owned accounts, server and data. Check each framework’s actual routing, server boundary and installed blocks separately.
 - [`6-ai-chat`](../templates/6-ai-chat/AGENTS.md) — add saved conversations, model usage and enabled lookup tools. Ordinary background jobs and chat lookups do not establish durable, approved actions.
 - [`7-ai-agents`](../templates/7-ai-agents/AGENTS.md) — account-backed agents. Add run recovery, tool policy, approvals and any enabled agent teams or workflows.
 - [`8-agent-service`](../templates/8-agent-service/AGENTS.md) — headless service with caller keys and delegated identity. Include API, data, AI, run, tool and SVC checks. Add UI checks for the optional widget or an actual client. It has its own extensions.
 
-**Recipe scope.** Both 5s, 6 and 7 support the full-stack installer. The `ai` recipe adds a bounded model call. The `agents` recipe connects a front end to 8. Audit both sides when a site uses an external service. Use TEN for people and their organizations, TEAM for cooperating agents.
+**Block scope.** Both 5s, 6 and 7 support the full-stack installer. The `ai` block adds a bounded model call. The `agents` block connects a front end to 8. Audit both sides when a site uses an external service. Use TEN for people and their organizations, TEAM for cooperating agents.
 
 **Choosing between 6 and 7.** The [README](../README.md) and [selection skill](../skills/web-templates/SKILL.md) give them a different order (card 1.59). For saved chat with durable actions use 7, or 8 when the caller needs a separate service. Keep ordinary lookup-only chat on 6.
 
@@ -86,8 +86,8 @@ bun run gate --all --commit="$(git rev-parse HEAD)"
 - **Selection.** [The affected template calculation](../scripts/lib.ts) covers template paths and certain blank overlays. Confirm that shared edits reached their copies. Use the full gate for changes affecting many templates, tooling, manifest or release scope. A [local pre-push hook](../.githooks/pre-push) has a narrower scope than remote enforcement. `bun run push` actually pushes.
 - **Isolation.** [The gate](../scripts/gate.ts) can reuse installed dependencies and invokes helper code from the checkout. Use the same clean revision throughout. If a generated-copy check stops because the host lacks `cp -cR` or a runtime, report that environment limitation and the unverified cases. Also install from scratch outside the collection.
 - **Variants.** [Blank and English checks](../scripts/gate.ts) depend on demo metadata. The blank project for 2 gets a check and build. The English pass for 1, 3, 4, both 5s, 6 and 7 uses check, build, budget and desktop browser tests. Consult the [job selection](../scripts/gate.ts) before claiming other coverage.
-- **Recipes.** The gate runs the [combined installation](../scripts/recipes.ts) on blank copies whose shared list includes `fullstack`. At this revision that selects the two 5s. It cannot establish independent installation of each recipe or cover installation on 6 and 7. Start with BLK-02 and BLK-12.
-- **Containers.** Follow the root guide for `bun run images` on releases and relevant deployment, Dockerfile or lockfile changes. Use a trusted isolated Docker host. [The image tests](../scripts/images.ts) select race tests in the tested trees. Confirm installed recipe tests separately. The [runner test](../scripts/images.ts) with Docker access and `runc` cannot establish production sandbox isolation.
+- **Blocks.** The gate runs the [combined installation](../scripts/all-blocks.ts) on blank copies whose shared list includes `fullstack`. At this revision that selects the two 5s. It cannot establish independent installation of each block or cover installation on 6 and 7. Start with BLK-02 and BLK-12.
+- **Containers.** Follow the root guide for `bun run images` on releases and relevant deployment, Dockerfile or lockfile changes. Use a trusted isolated Docker host. [The image tests](../scripts/images.ts) select race tests in the tested trees. Confirm installed block tests separately. The [runner test](../scripts/images.ts) with Docker access and `runc` cannot establish production sandbox isolation.
 
 ### Copied project commands
 
@@ -111,7 +111,7 @@ Compare files before and after the preview. Then test the actual install, genera
 
 **B** is required within its section’s scope. **C** is required when the capability is advertised, configured, reachable or needed for the decision. **D** records an optional design choice. If its trigger exists, evaluate the resulting requirement as conditional. Do not implement every option to fill a checklist.
 
-Record one result for each check ID, template, variant, recipe set and environment under review. Split materially different outcomes. Group omissions by ID range with reasons. Leave this master checklist unchecked. Use separate dated reports for results.
+Record one result for each check ID, template, variant, block set and environment under review. Split materially different outcomes. Group omissions by ID range with reasons. Leave this master checklist unchecked. Use separate dated reports for results.
 
 - **PASS** — the exact claim has sufficient current evidence.
 - **FAIL** — observed behavior violates the requirement. A failed assertion takes precedence over passing subcases.
@@ -126,7 +126,7 @@ Evidence should match the question. Use **E0** for a claim or historical report,
 
 **Report format**
 
-- Date, revision and local changes, decision, profiles, recipes, data store, provider mode and host.
+- Date, revision and local changes, decision, profiles, blocks, data store, provider mode and host.
 - For each result, record ID, scope, status, severity if open, evidence level, path or test, command, expected and actual outcome, remaining action and owner. Redact secrets and personal data.
 - Give separate verdicts for the copy, installed capability and launch. List blockers first, then exceptions, omissions and the smallest regression tests and fixes in dependency order. Reuse shared evidence with explicit scope.
 - For example, if the only evidence is a combined install on 5, report **BLK-02 · 6-ai-chat · blank · selling · UNVERIFIED**. The missing evidence is an independent install with only its declared dependencies, a passing project check and a working purchase flow on 6.
@@ -157,7 +157,7 @@ The [generator](../scripts/new.ts) can include non-ignored untracked files and p
 - [ ] **GEN-05 B** — Test bad IDs, non-empty destinations, interrupted copies and setup failure in scratch space. Preserve unrelated files, detect incomplete output and give a safe retry path.
 - [ ] **GEN-06 B** — In a disposable checkout, run `bun run sync` twice. The second run should produce no further changes. Compare affected copies and detect unsynced edits.
 - [ ] **GEN-07 B** — Use known-bad fixtures for a manifest mismatch, shared-file drift and a missing required file. Check for the expected failure message and exit code.
-- [ ] **GEN-08 B** — Verify [generated provenance](../scripts/new.ts) against template ID, version and short source commit. Check Git initialization separately. An initial commit is not guaranteed. Recipe entries record the source template version when files are added.
+- [ ] **GEN-08 B** — Verify [generated provenance](../scripts/new.ts) against template ID, version and short source commit. Check Git initialization separately. An initial commit is not guaranteed. Block entries record the source template version when files are added.
 - [ ] **GEN-09 B** — Inspect copied files and resolved symlinks. Exclude secrets, private logs, personal data, build caches, machine settings, upstream Git metadata and links outside the project.
 - [ ] **GEN-10 B** — Record tested OS, architecture, tool versions and host. Separate generator portability from the runtime portability of an already generated project.
 - [ ] **GEN-11 B** — Follow the copy’s README, agent instructions, applicable design guide and skills offline. Flag broken relative paths and missing instructions for essential changes.
@@ -166,13 +166,13 @@ The [generator](../scripts/new.ts) can include non-ignored untracked files and p
 
 ### Installing blocks
 
-Use the [composition rules](blocks.md) and [installer](../shared/fullstack/scripts/add.ts). Keep a before-and-after file list. A recipe’s own feature files, merged registrations and generated artifacts are separate parts of the result.
+Use the [composition rules](blocks.md) and [installer](../shared/fullstack/scripts/add.ts). Keep a before-and-after file list. A block’s own feature files, merged registrations and generated artifacts are separate parts of the result.
 
-- [ ] **BLK-01 B** — Reconcile recipe files with generated inventory, dependencies, tables, settings, pages, jobs, tests, limits and extension rules. Regenerate only in scratch space.
-- [ ] **BLK-02 B** — Install each supported recipe into its own fresh blank copy with only declared prerequisites. For the full collection, start with 23 recipes across four installers. Document any exclusions and verify the resulting route or operation.
+- [ ] **BLK-01 B** — Reconcile block files with generated inventory, dependencies, tables, settings, pages, jobs, tests, limits and extension rules. Regenerate only in scratch space.
+- [ ] **BLK-02 B** — Install each supported block into its own fresh blank copy with only declared prerequisites. For the full collection, start with 23 blocks across four installers. Document any exclusions and verify the resulting route or operation.
 - [ ] **BLK-03 B** — Confirm `--dry-run` leaves the tree unchanged and identifies direct edits and manual steps. Separately compare metadata, formatting, lockfile, generated SQL, routes and build output.
 - [ ] **BLK-04 B** — Verify [hard conflicts and missing files](../shared/fullstack/scripts/add.ts) stop before writes. A [missing insertion point](../shared/fullstack/scripts/add.ts) can produce `By hand` and exit 1 after edits. Test recovery, repeated installs, order changes, unknown names and invalid dependencies without losing local edits.
-- [ ] **BLK-05 B** — Review recipe sources like code. Use disposable fixtures to verify that paths and links keep all file operations inside the intended project.
+- [ ] **BLK-05 B** — Review block sources like code. Use disposable fixtures to verify that paths and links keep all file operations inside the intended project.
 - [ ] **BLK-06 B** — Inspect generated and custom SQL. Apply in order to empty and populated databases. Repeat an install and confirm prior rows and migration history remain intact.
 - [ ] **BLK-07 B** — Verify merged settings, examples, environment validation, package metadata, translations, route imports and registries. A required missing setting must lead to clear, safe behavior.
 - [ ] **BLK-08 B** — Check feature ownership, server-only files, database handle passing, provider boundaries and import direction. Reuse an existing transaction where the use case requires atomicity.
@@ -181,7 +181,7 @@ Use the [composition rules](blocks.md) and [installer](../shared/fullstack/scrip
 - [ ] **BLK-11 B** — Inspect explicit schema, jobs, keep, rounds, watches and repairs lists where applicable. Registrations should appear exactly once and resolve after customization.
 - [ ] **BLK-12 B** — Exercise the combinations below in relevant framework and AI variants. Change install order and test one shared failure per combination.
 - [ ] **BLK-13 B** — Compare stand-ins to documented provider behavior for duplicate events, partial responses, errors and retries. Record separately which real integrations were exercised.
-- [ ] **BLK-14 B** — Follow the copied recipe’s `Where it stops`, `Build on it` and `Keep` sections. A new developer should be able to extend it without the collection.
+- [ ] **BLK-14 B** — Follow the copied block’s `Where it stops`, `Build on it` and `Keep` sections. A new developer should be able to extend it without the collection.
 - [ ] **BLK-15 D** — Extract another service, adapter or plugin layer only when a consumer, repeated behavior or a safety requirement justifies it.
 - [ ] **BLK-16 B** — Find the answers of an atom that a caller can overlook, such as `false` for a repeated ID. Overlooking one must fail a check, or do no harm.
 
@@ -278,7 +278,7 @@ For a shared product, draw the actual path from organization to team, project an
 - [ ] **TEN-02 C** — Open two teams in separate tabs. Bind each request to its intended team and recheck membership for that team. Switching tabs must preserve scope.
 - [ ] **TEN-03 C** — Write a small role-by-action matrix for read, edit, share, export, delete and administration. Check inherited grants, explicit exceptions and a denied case for each sensitive action.
 - [ ] **TEN-04 C** — Invite a verified address. Check the wrong account, expiry, duplicate membership, concurrent acceptance and revocation where offered. Only the intended current identity can join.
-- [ ] **TEN-05 C** — Before supporting membership changes, test leave, removal, transfer, last-owner protection, project archive and retained access. The [teams recipe](../shared/fullstack/recipes/references/teams.md) covers the deleting of an account. Leaving, removal and transfer are left to the product (card 4.2).
+- [ ] **TEN-05 C** — Before supporting membership changes, test leave, removal, transfer, last-owner protection, project archive and retained access. The [teams block](../shared/fullstack/blocks/teams/README.md) covers the deleting of an account. Leaving, removal and transfer are left to the product (card 4.2).
 - [ ] **TEN-06 C** — For paid seats, check simultaneous acceptance at capacity, downgrade below occupancy, removal and ownership change. Require both membership and the relevant entitlement.
 - [ ] **TEN-07 C** — Check staff-only actions, sensitive support visibility, reasons and audit history. Define where cross-customer access is intentional and prevent ordinary members from inheriting it.
 - [ ] **TEN-08 C** — Check key generation, one-time display, protected storage, rotation and revocation. Assess full-person authority and indefinite lifetime before exposing a machine API to customers.
@@ -293,66 +293,66 @@ For a shared product, draw the actual path from organization to team, project an
 - [ ] **SEC-04 C** — For browser writes, verify protections against cross-site requests, including cookie and origin behavior. Restrict credentialed CORS to intended callers. Enforce authorization independently.
 - [ ] **SEC-05 C** — For URL readers, validate allowed protocols and destinations through resolution and redirects. Enforce outbound network policy, request deadlines and size limits at the actual fetch boundary.
 - [ ] **SEC-06 B** — Inspect the public build, source maps, logs, examples, generated copies and error paths for private configuration. Missing required secrets must never select a permissive production fallback.
-- [ ] **SEC-07 B** — Check lockfile integrity, dependency provenance, lifecycle scripts, licenses, update policy and relevant advisories. Include copied recipes, skills, build tools and container base images.
+- [ ] **SEC-07 B** — Check lockfile integrity, dependency provenance, lifecycle scripts, licenses, update policy and relevant advisories. Include copied blocks, skills, build tools and container base images.
 - [ ] **SEC-08 C** — Scope database, storage, mail, payment, model, Git and tool credentials to their environments and operations. Verify revocation and replacement without displaying credential values.
 - [ ] **SEC-09 C** — For each sensitive field record purpose, access, transmission, storage protection, external processors, retention and deletion. Check exported records, backups and logs against that policy.
 - [ ] **SEC-10 C** — Put bounded limits before costly or repeatable work. Check shared IPs, trusted proxy configuration, invitations, public forms, account recovery, model calls and expensive batches.
 - [ ] **SEC-11 C** — Check owner-controlled upload and download paths, expiry, verified size and content, isolation of untrusted files and cleanup. Treat client MIME and filename as claims.
 - [ ] **SEC-12 C** — Verify the original webhook body with the provider’s supported verifier. Check endpoint, environment, event class, freshness where supported, duplicate delivery and durable acceptance.
 - [ ] **SEC-13 B** — Keep regression tests for important denial and recovery cases. Assert final state, side effects and absence of sensitive output, including in test reports.
-- [ ] **SEC-14 C** — Identify affected template and recipe revisions when a fix ships. Document the contact, mitigation, compatible patch, consumer notification path and retest for older copies.
+- [ ] **SEC-14 C** — Identify affected template and block revisions when a fix ships. Document the contact, mitigation, compatible patch, consumer notification path and retest for older copies.
 - [ ] **SEC-15 D** — Assess specialized controls, certification programs and additional security infrastructure against risk, hosting model and required obligations. Record triggers and compensating controls.
 
-## Recipe contracts
+## Block contracts
 
-The recipe names below link to their implementation references. Review the dependency chain and the code that calls each recipe. Treat each extension as a separate product decision.
+The block names below link to their implementation references. Review the dependency chain and the code that calls each block. Treat each extension as a separate product decision.
 
 ### Jobs, webhooks and messages
 
-- [ ] **JOB-01 C** — [`jobs`](../shared/fullstack/recipes/references/jobs.md) — commit queued work with its business change and wake the worker after commit. A rolled-back write must leave no deliverable job.
+- [ ] **JOB-01 C** — [`jobs`](../shared/fullstack/blocks/jobs/README.md) — commit queued work with its business change and wake the worker after commit. A rolled-back write must leave no deliverable job.
 - [ ] **JOB-02 C** — Race two workers, then stop one after claiming work. Verify recovery, bounded retries, timeouts, final failure visibility and a controlled way to retry.
 - [ ] **JOB-03 C** — Stop a handler after a provider accepts work and before the result is stored. Use a stable operation ID or reconcile the outcome before repeating the action.
 - [ ] **JOB-04 C** — Demonstrate clock and worker progress without incoming user traffic. Check deployment time limits, credentials, concurrency and delayed schedules on each claimed host.
-- [ ] **JOB-05 C** — [`webhooks`](../shared/fullstack/recipes/references/webhooks.md) — verify Standard Webhooks at intake. Record the event ID and work in one transaction. Rollback must allow redelivery. Stripe uses its own verifier and can reuse `once`.
-- [ ] **JOB-06 C** — [`smtp`](../shared/fullstack/recipes/references/smtp.md) — check sender, recipient, reply address, rendering and delivery errors in a mail sink. Distinguish provider acceptance from inbox delivery. Bounce handling needs a separate integration.
-- [ ] **JOB-07 C** — [`notices`](../shared/fullstack/recipes/references/notices.md) — verify recipient scope, localized rendering, read state, polling and refresh after reconnect. Record list limits and cleanup. Background push delivery is a separate capability.
+- [ ] **JOB-05 C** — [`webhooks`](../shared/fullstack/blocks/webhooks/README.md) — verify Standard Webhooks at intake. Record the event ID and work in one transaction. Rollback must allow redelivery. Stripe uses its own verifier and can reuse `once`.
+- [ ] **JOB-06 C** — [`smtp`](../shared/fullstack/blocks/smtp/README.md) — check sender, recipient, reply address, rendering and delivery errors in a mail sink. Distinguish provider acceptance from inbox delivery. Bounce handling needs a separate integration.
+- [ ] **JOB-07 C** — [`notices`](../shared/fullstack/blocks/notices/README.md) — verify recipient scope, localized rendering, read state, polling and refresh after reconnect. Record list limits and cleanup. Background push delivery is a separate capability.
 - [ ] **JOB-08 C** — Inspect scheduled cleanup. Keep active work and required receipts through their retry windows. Test a missed schedule, resumed cleanup and bounded deletion.
 - [ ] **JOB-09 C** — Let the system rest. Count requests, queries and provider calls of an hour without work. Nothing may call itself again without something to do.
 
 ### Reusable building blocks
 
-- [ ] **ATOM-01 C** — [`limits`](../shared/fullstack/recipes/references/limits.md) — verify concurrent counts within one fixed window. Measure the possible burst across a boundary and check shared-address and proxy assumptions.
-- [ ] **ATOM-02 C** — [`access`](../shared/fullstack/recipes/references/access.md) — grant, replace and revoke by source. Overlapping rights from a different purchase or trial must survive. Check the exact expiry boundary.
+- [ ] **ATOM-01 C** — [`limits`](../shared/fullstack/blocks/limits/README.md) — verify concurrent counts within one fixed window. Measure the possible burst across a boundary and check shared-address and proxy assumptions.
+- [ ] **ATOM-02 C** — [`access`](../shared/fullstack/blocks/access/README.md) — grant, replace and revoke by source. Overlapping rights from a different purchase or trial must survive. Check the exact expiry boundary.
 - [ ] **ATOM-03 C** — Race two spends for the last credit. Verify the remaining balance and source. If a calling operation can retry, prove where duplicate spending is prevented.
-- [ ] **ATOM-04 C** — [`holds`](../shared/fullstack/recipes/references/holds.md) — verify the `one_at_a_time` exclusion in Postgres. Test adjacent slots and concurrent reservations. A failed move must preserve the original reservation.
-- [ ] **ATOM-05 C** — [`history`](../shared/fullstack/recipes/references/history.md) — check trusted actor, action, owner, timestamps, redaction and visibility. This mutable support history cannot establish tamper-resistant evidence by itself.
-- [ ] **ATOM-06 C** — [`agreed`](../shared/fullstack/recipes/references/agreed.md) — verify the receipt identifies who accepted which words and when. Check withdrawal, display, retention and legal review separately when required.
-- [ ] **ATOM-07 C** — [`staff`](../shared/fullstack/recipes/references/staff.md) — the recipe has one staff privilege tier. Check controlled assignment, suspension, reactivation and the handling of previously active sessions.
-- [ ] **ATOM-08 C** — [`profile`](../shared/fullstack/recipes/references/profile.md) — validate name changes. For an address change confirm old-address approval, new-address proof and duplicate handling. Check dependent billing and mailing records separately.
-- [ ] **ATOM-09 C** — [`lists`](../shared/fullstack/recipes/references/lists.md) — verify owner scope, forward cursor order, ties and filtering. Check export escaping and spreadsheet safety. Page counts and reverse navigation require separate work.
-- [ ] **ATOM-10 C** — [`uploads`](../shared/fullstack/recipes/references/uploads.md) — the recipe signs URLs. Verify storage enforcement of type and size separately. Test ownership, private retrieval, content validation, abandoned objects, replacement and deletion in the consumer.
-- [ ] **ATOM-11 C** — [`public-api`](../shared/fullstack/recipes/references/public-api.md) — the example has one route, keys acting as their person and no built-in expiry. Verify current membership, limits and revocation. Record whether narrower grants are required.
-- [ ] **ATOM-12 C** — [`teams`](../shared/fullstack/recipes/references/teams.md) — verify owner and member operations through the server functions. Check consumers against TEN. Pages, member removal and transfer need separate product coverage.
+- [ ] **ATOM-04 C** — [`holds`](../shared/fullstack/blocks/holds/README.md) — verify the `one_at_a_time` exclusion in Postgres. Test adjacent slots and concurrent reservations. A failed move must preserve the original reservation.
+- [ ] **ATOM-05 C** — [`history`](../shared/fullstack/blocks/history/README.md) — check trusted actor, action, owner, timestamps, redaction and visibility. This mutable support history cannot establish tamper-resistant evidence by itself.
+- [ ] **ATOM-06 C** — [`agreed`](../shared/fullstack/blocks/agreed/README.md) — verify the receipt identifies who accepted which words and when. Check withdrawal, display, retention and legal review separately when required.
+- [ ] **ATOM-07 C** — [`staff`](../shared/fullstack/blocks/staff/README.md) — the block has one staff privilege tier. Check controlled assignment, suspension, reactivation and the handling of previously active sessions.
+- [ ] **ATOM-08 C** — [`profile`](../shared/fullstack/blocks/profile/README.md) — validate name changes. For an address change confirm old-address approval, new-address proof and duplicate handling. Check dependent billing and mailing records separately.
+- [ ] **ATOM-09 C** — [`lists`](../shared/fullstack/blocks/lists/README.md) — verify owner scope, forward cursor order, ties and filtering. Check export escaping and spreadsheet safety. Page counts and reverse navigation require separate work.
+- [ ] **ATOM-10 C** — [`uploads`](../shared/fullstack/blocks/uploads/README.md) — the block signs URLs. Verify storage enforcement of type and size separately. Test ownership, private retrieval, content validation, abandoned objects, replacement and deletion in the consumer.
+- [ ] **ATOM-11 C** — [`public-api`](../shared/fullstack/blocks/public-api/README.md) — the example has one route, keys acting as their person and no built-in expiry. Verify current membership, limits and revocation. Record whether narrower grants are required.
+- [ ] **ATOM-12 C** — [`teams`](../shared/fullstack/blocks/teams/README.md) — verify owner and member operations through the server functions. Check consumers against TEN. Pages, member removal and transfer need separate product coverage.
 
 ### Forms and booking
 
-- [ ] **FORMS-01 C** — [`forms`](../shared/fullstack/recipes/references/forms.md) — submit with and without JavaScript. Check validation, persistence and queued mail together. Suspected spam remains recoverable. Visitor-controlled text must never be echoed to an arbitrary address.
+- [ ] **FORMS-01 C** — [`forms`](../shared/fullstack/blocks/forms/README.md) — submit with and without JavaScript. Check validation, persistence and queued mail together. Suspected spam remains recoverable. Visitor-controlled text must never be echoed to an arbitrary address.
 - [ ] **FORMS-02 C** — The operator’s staff inbox spans all sites. Verify site-specific recipients, allowed return locations and limits. Site owners receive mail. If customers need their own inbox, require separate authorization and data isolation.
-- [ ] **BOOK-01 C** — [`booking`](../shared/fullstack/recipes/references/booking.md) — race two offers sharing a person or room. Verify all required resources, buffers, closures, adjacent slots and daylight-saving transitions using the venue’s time zone.
+- [ ] **BOOK-01 C** — [`booking`](../shared/fullstack/blocks/booking/README.md) — race two offers sharing a person or room. Verify all required resources, buffers, closures, adjacent slots and daylight-saving transitions using the venue’s time zone.
 - [ ] **BOOK-02 C** — Treat the emailed link as authority over one booking. Opening it must leave the booking unchanged. Test move, cancellation, stale links, repeated actions and the effects of rotating the signing secret.
 - [ ] **BOOK-03 C** — Test `asks: true` with the two-day hold, reminder, decision and expiry. Check calendar updates and cancellation. Calendar attachment delivery is one-way. Inbound calendar blocking, deposits and overnight stays require added design.
 
 ### Operations and model integrations
 
-- [ ] **OP-01 C** — [`faults`](../shared/fullstack/recipes/references/faults.md) — repeat one eligible server error and introduce a distinct one. Check grouping, counts, redaction and notifications. Record which browser and server errors are outside coverage.
-- [ ] **OP-02 C** — [`watch`](../shared/fullstack/recipes/references/watch.md) — seed a broken local invariant. Check detection, repeated alerts and recovery. A local database check cannot establish agreement with a remote provider.
-- [ ] **OP-03 C** — [`ops`](../shared/fullstack/recipes/references/ops.md) — verify restricted incident data and named repairs, including retrying jobs. Check authorization, repeat safety and audit history. Keep server, code and configuration changes outside this interface.
-- [ ] **OP-04 C** — [`agents`](../shared/fullstack/recipes/references/agents.md) — verify the service bridge against SVC. For [`ai`](../shared/fullstack/recipes/references/ai.md), verify one bounded answer against AI-04. Neither recipe alone supplies a durable run engine.
+- [ ] **OP-01 C** — [`faults`](../shared/fullstack/blocks/faults/README.md) — repeat one eligible server error and introduce a distinct one. Check grouping, counts, redaction and notifications. Record which browser and server errors are outside coverage.
+- [ ] **OP-02 C** — [`watch`](../shared/fullstack/blocks/watch/README.md) — seed a broken local invariant. Check detection, repeated alerts and recovery. A local database check cannot establish agreement with a remote provider.
+- [ ] **OP-03 C** — [`ops`](../shared/fullstack/blocks/ops/README.md) — verify restricted incident data and named repairs, including retrying jobs. Check authorization, repeat safety and audit history. Keep server, code and configuration changes outside this interface.
+- [ ] **OP-04 C** — [`agents`](../shared/fullstack/blocks/agents/README.md) — verify the service bridge against SVC. For [`ai`](../shared/fullstack/blocks/ai/README.md), verify one bounded answer against AI-04. Neither block alone supplies a durable run engine.
 - [ ] **ATOM-13 D** — Add media processing, inbound calendar synchronization, additional delivery channels or physical logistics only when a consumer needs them and owns the resulting failure modes.
 
 ## Commerce
 
-The [selling recipe](../shared/fullstack/recipes/references/selling.md) covers **one item per purchase and one seller**, using Stripe Checkout and local rights in `access`. See the [product design](selling.md). Audit the actual product, payment methods, refund rules and integrations enabled for the launch.
+The [selling block](../shared/fullstack/blocks/selling/README.md) covers **one item per purchase and one seller**, using Stripe Checkout and local rights in `access`. See the [product design](selling.md). Audit the actual product, payment methods, refund rules and integrations enabled for the launch.
 
 Follow one purchase from offer to order, provider state, job, grant and use. Then follow the reversal. At each step record the purchase ID, provider reference, expected local state and effective rights. Verify final balances and access even when the buyer never returns to the site.
 
@@ -364,18 +364,18 @@ Follow one purchase from offer to order, provider state, job, grant and use. The
 - [ ] **PAY-04 C** — Verify Stripe events with the Stripe verifier. Correlate provider state with buyer, product, amount, discounts and currency. A return URL or completed browser redirect alone must never grant rights.
 - [ ] **PAY-05 C** — Map provider outcomes to local `open`, `left`, `waiting`, `paid`, `late` and `over`. Test abandoned checkout, pending debit, later success, failure and expiry. A pending payment cannot unlock paid content.
 - [ ] **PAY-06 C** — Deliver duplicate and out-of-order notifications. Verify jobs read current provider state, stale responses cannot overwrite newer ones, and one purchase yields one intended grant. Mail goes out at least once: with the key of the provider twice only after its window, so its words must be true both times.
-- [ ] **PAY-07 C** — Verify guest delivery, gift transfer and code redemption. Test simultaneous claims, re-opening, wrong recipient assumptions and link disclosure. The recipe excludes gifted plans. Treat possession of a claim link as sensitive.
-- [ ] **PAY-08 C** — Test a full refund through the app and partial refund at Stripe. The recipe keeps access for a partial refund. Check one-time dispute suspension and reinstatement after a win. Subscription disputes follow separate cancellation policy.
+- [ ] **PAY-07 C** — Verify guest delivery, gift transfer and code redemption. Test simultaneous claims, re-opening, wrong recipient assumptions and link disclosure. The block excludes gifted plans. Treat possession of a claim link as sensitive.
+- [ ] **PAY-08 C** — Test a full refund through the app and partial refund at Stripe. The block keeps access for a partial refund. Check one-time dispute suspension and reinstatement after a win. Subscription disputes follow separate cancellation policy.
 - [ ] **PAY-09 C** — Check pages, APIs and downloads at the next authorization decision after expiry or revocation. Measure how long a previously signed URL remains usable. Decide whether that interval fits the product.
 - [ ] **PAY-10 C** — Reconcile provider payments, refunds and disputes with orders and grants by source ID. Simulate a missed event and clock catch-up. Flag paid-but-unfulfilled orders and verify a repeat-safe repair.
 
 ### Renewals, cancellations and customer support
 
-- [ ] **BILL-01 C** — Verify renewal, failed collection, late recovery and cancellation at period end. The recipe gives three days beyond the last paid period after renewal failure. Check monthly credit delivery on annual plans where offered.
+- [ ] **BILL-01 C** — Verify renewal, failed collection, late recovery and cancellation at period end. The block gives three days beyond the last paid period after renewal failure. Check monthly credit delivery on annual plans where offered.
 - [ ] **BILL-02 C** — For enabled plan changes, compare price, proration, effective date and rights. Test an old subscription after a price change, a switch with a pending invoice and concurrent portal changes.
 - [ ] **BILL-03 C** — Name the seller and owners of tax, invoice, receipt, refund and recordkeeping decisions. Confirm the selected market and product rules with the responsible specialist. Check actual customer documents.
 - [ ] **BILL-04 C** — Follow renewal disclosures, cancellation and `/withdraw` as an account holder and eligible guest. Check unused credits versus manual review, failed refund communication and clock-driven subscription cleanup after account deletion.
-- [ ] **BILL-05 C** — Run approved provider test-mode purchase, fulfillment, refund and reconciliation flows for each enabled method. The [recipe’s recorded limits](../shared/fullstack/recipes/references/selling.md) include bank debit and restricted-key testing. Seek newer evidence before relying on either.
+- [ ] **BILL-05 C** — Run approved provider test-mode purchase, fulfillment, refund and reconciliation flows for each enabled method. The [block’s recorded limits](../shared/fullstack/blocks/selling/README.md) include bank debit and restricted-key testing. Seek newer evidence before relying on either.
 - [ ] **BILL-06 D** — Add carts, variants, stock, shipping, partial fulfillment, returns, marketplace payouts or metered billing only on demand. For physical commerce, include stock races, reservation expiry, split shipments and partial return totals.
 
 ## Models and chat
@@ -498,4 +498,4 @@ Use these external references to deepen relevant checks. Record the version or d
 - **Access and identity** — [OWASP authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), [transaction authorization](https://cheatsheetseries.owasp.org/cheatsheets/Transaction_Authorization_Cheat_Sheet.html) and [OAuth 2.0 Security Best Current Practice, RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html).
 - **Files and agents** — [OWASP file uploads](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) and [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/).
 - **Browser experience** — [WCAG 2.2](https://www.w3.org/TR/WCAG22/) and [Core Web Vitals](https://web.dev/articles/vitals).
-- **Payments** — Stripe’s guidance on [Checkout fulfillment](https://docs.stripe.com/checkout/fulfillment), [webhook delivery](https://docs.stripe.com/webhooks) and [refunds](https://docs.stripe.com/refunds). Provider guidance and this recipe’s entitlement policy are separate decisions.
+- **Payments** — Stripe’s guidance on [Checkout fulfillment](https://docs.stripe.com/checkout/fulfillment), [webhook delivery](https://docs.stripe.com/webhooks) and [refunds](https://docs.stripe.com/refunds). Provider guidance and this block’s entitlement policy are separate decisions.

@@ -21,7 +21,7 @@ This project began as a copy of a template. What is here is tested and works tog
 | `src/app.ts` | All addresses with the right each one needs. It takes a `Request` and gives a `Response`, nothing more |
 | `src/main.ts` | The server around it: settings, start, stop |
 | `src/client.ts` | The client, without dependencies. `src/cli.ts` is the terminal, built on it |
-| `src/front.ts` | The door for browsers: who is asking, which agent, how much money. No imports, because apps copy it. The recipe `agents` of the full-stack templates has the same file, and a check of the collection compares them |
+| `src/front.ts` | The door for browsers: who is asking, which agent, how much money. No imports, because apps copy it. The block `agents` of the full-stack templates has the same file, and a check of the collection compares them |
 | `src/features/visitors/` | Opens the door when `SITE_URL` is set, and forgets visitors after 30 quiet days |
 | `chat/` | The window on a website, one file for the browser. `words.ts` has its languages, `markdown.ts` turns answers into elements |
 | `src/features/channels/` | Telegram, Slack and GitHub. `inbox.server.ts` turns messages into tasks, `outbox.server.ts` turns results into posts, `channel.server.ts` is the clock between them, and none of the three knows a channel. `telegram.server.ts`, `slack.server.ts` and `github.server.ts` do. Their tests have a made-up Telegram, and the Slack and GitHub of `emulate` |

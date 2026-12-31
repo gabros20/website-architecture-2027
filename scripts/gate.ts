@@ -68,11 +68,11 @@ async function blank(t: (typeof todo)[number], flag: '--blank' | '--english' = '
   const port = `PORT=${(config?.port ?? 4400) + (flag === '--blank' ? 1000 : 1200)}`;
   // The heavy template measures speed, which nothing may run beside.
   const test = t.alone ? `${t.check} && pnpm build` : flag === '--blank' ? `${port} ${t.ci}` : `${t.check} && bun run build && ${port} bun run budget && ${port} bun run e2e --project=desktop`;
-  // The recipes promise that they work in a new project, so all of them are put into one, pages, browser tests and races
+  // The blocks promise that they work in a new project, so all of them are put into one, pages, browser tests and races
   // too. The races of the template itself are in there as well.
-  const recipes = flag === '--blank' && takesBlocks(t) ? ` && bun ${join(at, 'scripts/recipes.ts')} . && ${port} ${t.ci} && bun ${join(at, 'scripts/races.ts')} .` : '';
+  const blocks = flag === '--blank' && takesBlocks(t) ? ` && bun ${join(at, 'scripts/all-blocks.ts')} . && ${port} ${t.ci} && bun ${join(at, 'scripts/races.ts')} .` : '';
   try {
-    return (await run(`${t.id} ${flag}`, `bun scripts/new.ts ${t.id} ${to} ${flag} && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && ${test}${recipes}`, at)) || keep(name, to);
+    return (await run(`${t.id} ${flag}`, `bun scripts/new.ts ${t.id} ${to} ${flag} && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && ${test}${blocks}`, at)) || keep(name, to);
   } finally {
     rmSync(to, { recursive: true, force: true });
   }

@@ -2,7 +2,7 @@ import { z } from "../../lib/zod.ts";
 import { env } from "../../server/env.server.ts";
 import { outside, Refused } from "../../server/outside.server.ts";
 
-/** What an app says about itself at /api/ops. The recipe "ops" of the full-stack templates answers like this. */
+/** What an app says about itself at /api/ops. The block "ops" of the full-stack templates answers like this. */
 const State = z.object({
   /** Nothing is late, nothing was given up, and nothing is `wrong`. */
   ok: z.boolean(),

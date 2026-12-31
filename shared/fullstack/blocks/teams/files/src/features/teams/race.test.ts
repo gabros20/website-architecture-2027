@@ -1,0 +1,51 @@
+// Two owners leave at the same moment, and somebody is taken out while they still do something. The Postgres inside the tests has one connection, so this needs a real, empty one:
+// RACE_URL=postgres://… bun test teams/race. Run it after a change in this folder.
+import { expect, test } from "bun:test";
+import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import postgres from "postgres";
+import * as schema from "../../server/schema.ts";
+import { user } from "../account/tables.server.ts";
+import { leaveTeams } from "./leaving.server.ts";
+import { createProject, createTeam, invite } from "./store.server.ts";
+import { invitations, teamMembers, teamProjects, teams } from "./tables.server.ts";
+
+const url = process.env.RACE_URL;
+
+test.skipIf(!url)("of two owners who leave together one stays, and the team keeps an owner", async () => {
+  const client = postgres(url!, { max: 20, onnotice: () => {} });
+  const db = drizzle({ client, schema });
+  await migrate(db, { migrationsFolder: "drizzle" });
+  for (let round = 0; round < 20; round++) {
+    const [a, b, c] = ["a", "b", "c"].map((name) => `${name}-${crypto.randomUUID()}`) as [string, string, string];
+    await db.insert(user).values([a, b, c].map((id) => ({ id, name: id, email: `${id}@example.com` })));
+    const team = await createTeam(db, a, "Print");
+    await db.insert(teamMembers).values([
+      { teamId: team.id, userId: b, role: "owner" },
+      { teamId: team.id, userId: c, role: "member" },
+    ]);
+    const said = await Promise.allSettled([leaveTeams(db, a), leaveTeams(db, b)]);
+    expect(said.map(({ status }) => status).toSorted()).toEqual(["fulfilled", "rejected"]);
+  }
+  expect(await db.$count(teams)).toBe(20);
+
+  // Somebody is being taken out, and that isn't saved yet. What they do now waits, and then it's too late.
+  const [last] = await db.select().from(teamMembers).where(eq(teamMembers.role, "owner")).limit(1);
+  const { teamId, userId } = last!;
+  const saved = Promise.withResolvers<void>();
+  const isOut = Promise.withResolvers<void>();
+  const out = db.transaction(async (tx) => {
+    await tx.delete(teamMembers).where(eq(teamMembers.userId, userId));
+    isOut.resolve();
+    await saved.promise;
+  });
+  await isOut.promise;
+  const late = Promise.all([createProject(db, userId, teamId, "Mine"), invite(db, userId, teamId, "x@example.com")]);
+  await Bun.sleep(200);
+  saved.resolve();
+  await out;
+  expect(await late).toEqual([null, null]);
+  expect([await db.$count(teamProjects), await db.$count(invitations)]).toEqual([0, 0]);
+  await client.end();
+});

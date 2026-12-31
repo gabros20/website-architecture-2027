@@ -17,7 +17,7 @@ The door is one file without dependencies, `src/front.ts`: a request goes in, a 
 | You have | Where the door is | Who is asking | What you add |
 | --- | --- | --- | --- |
 | `0-single-html`, `1-vite-vanilla`, `2-astro-vanilla`, `3-astro-react-islands` | in the service | a visitor, by a random number in a cookie | `config.hosting.api` with the address of the service, a button, three lines of script |
-| `5-tanstack-start-fullstack`, `5-nextjs-fullstack` | in a route of the app | the account that is already there | the recipe `agents`: one file, one route, one button |
+| `5-tanstack-start-fullstack`, `5-nextjs-fullstack` | in a route of the app | the account that is already there | the block `agents`: the door, its route and a button |
 | `4-react-spa` | in the API behind the app | whoever your API knows | the same file in your API |
 | Another stack, with a server in JavaScript | in a route | your own login | the same file |
 | Another language, a phone app | your server speaks HTTP to the service | your own login | the header `For:` and the addresses |
@@ -31,7 +31,7 @@ Start on the lowest step that does the job, and climb when a named need forces i
 | Step | The need | Take |
 | --- | --- | --- |
 | No AI | Visitors look for a page | Search, better navigation, a page of common questions |
-| One answer | A button that shortens, translates or fills in something | The recipe `ai` in a full-stack project. No conversation is saved |
+| One answer | A button that shortens, translates or fills in something | The block `ai` in a full-stack project. No conversation is saved |
 | Questions | People ask in their own words, and the answers are on your pages | The service with the agent `guide`, and the door |
 | Work | It has to do something, look things up in your data, or take longer than a request | The same service. The agent gets a tool that calls your API as this person |
 | A product | The conversation is the product: accounts, files, memory, voice | `6-ai-chat`, then `7-ai-agents` |
@@ -76,7 +76,7 @@ In the site, the address of the service in `config.hosting.api`, and this:
 ## 5. Tried
 
 - The whole way in a real browser: a page that forwards, the button, a question, the page the agent reads, the next page of the site, deleting. `tests/visitors.test.ts` does it with every release.
-- `5-tanstack-start-fullstack` and `5-nextjs-fullstack`, each as a fresh project with the recipe, built for production: a signed-in person asks and gets the answer, a second person gets 404, somebody without a login 401, and the security policy has nothing to say (24 December 2026, Chrome, desktop and phone).
+- `5-tanstack-start-fullstack` and `5-nextjs-fullstack`, each as a fresh project with the block, built for production: a signed-in person asks and gets the answer, a second person gets 404, somebody without a login 401, and the security policy has nothing to say (24 December 2026, Chrome, desktop and phone).
 
 ## 6. The design under attack
 
@@ -85,7 +85,7 @@ Our first plan was larger: addresses for the chat of `6-ai-chat`, visitors as ro
 | Question | What came out |
 | --- | --- |
 | **Is the chat template not the right thing behind a site?** | It carries accounts, files and React for a visitor who has one question. The service has more lines by now, 13,400 instead of 9,200, but most of them sleep until a setting wakes them, and it takes half the memory of the assistant |
-| **Two copies of the door will drift** | A check compares the recipe with the file in the service, letter by letter |
+| **Two copies of the door will drift** | A check compares the block with the file in the service, letter by letter |
 | **The model reads the site again for every question** | Yes, one list and one or two pages, a few thousand tokens. An index would be cheaper for each question and would be out of date. For a site with thousands of pages the list no longer fits: give `guide` a search tool then |
 | **An iframe, or a widget from another address** | Its own scrolling and focus, a cookie that Safari blocks, and a hole in the security policy. Right for a widget on *other people's* sites, which is another product |
 | **Merge the chat into an app that has its own accounts** | Tried on paper: 127 files added, 10 places with conflicts. Whoever needs the whole chat starts from it. Everybody else needs the door |

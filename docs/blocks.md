@@ -58,7 +58,7 @@ When one line fails, none of them happened. The same `id` again does nothing at 
 For you, and for the agent that works with you.
 
 1. **See what is there.** `bun run add` lists the blocks, `bun run add <name> --dry-run` shows every file it would touch.
-2. **Read three sections of its recipe:** what is in it, where it stops, how to build on it. If the thing you need is past the point where it stops, you know now and not in a week.
+2. **Read its README:** what is in it, where it stops, how to build on it. If the thing you need is past the point where it stops, you know now and not in a week.
 3. **Add it and run `bun run check`.** It passes before you change anything, so later failures are yours.
 4. **Write the next test,** for what your product needs, and see it fail.
 5. **Change the copy.** Under "Build on it" stands where. What stands after "Keep" is the promise that others rely on. When you change that, look at every block in "Used by" first.
@@ -66,7 +66,20 @@ For you, and for the agent that works with you.
 
 Commit after step 3. The difference between that commit and today is what makes your product yours, and it shows what to carry over when a block here gets better.
 
-**Improvements don't reach your copy by themselves.** `template.json` remembers which version a block came from, and [the releases](../wiki/releases.md) say what to copy by hand.
+**Improvements don't reach your copy by themselves.** `bun run blocks` says which blocks are in it, from which version, and which of their files you changed. [The releases](../wiki/releases.md) say what to carry over.
+
+## A block is a folder
+
+`shared/fullstack/blocks/<name>/`, and the same folder in every project that can take blocks, under `.agents/skills/blocks/`.
+
+| In it | What it is |
+| --- | --- |
+| `README.md` | What it promises, where it stops, how to build on it. At its end the few lines that it puts into files of yours, each with the place where they go |
+| `files/…` | Whole files, at the path that they get in the project |
+| `files.nextjs/…`, `files.tanstack/…`, `files.ai/…` | The same, only for that kind of project |
+| `sql/…` | A rule that Drizzle can't write, as a migration of its own |
+
+So an agent reads one page to decide, and opens the code only for what it changes. To change a block, put it into a project, work there with types and tests, and take it back: `bun scripts/all-blocks.ts <project> --write`.
 
 ## The blocks
 
@@ -80,34 +93,34 @@ Commit after step 3. The difference between that commit and today is what makes 
 
 | Block | What it is | Brings along | Pages | Tables |
 | --- | --- | --- | --- | --- |
-| [`booking`](../shared/fullstack/recipes/references/booking.md) | Booking a time | [holds](../shared/fullstack/recipes/references/holds.md), [jobs](../shared/fullstack/recipes/references/jobs.md), [limits](../shared/fullstack/recipes/references/limits.md), [staff](../shared/fullstack/recipes/references/staff.md) | `/book/<offer>`, `/booking/<key>`, `/bookings` (signed in) | `bookings`, `closings` |
-| [`forms`](../shared/fullstack/recipes/references/forms.md) | Forms that anybody may send | [jobs](../shared/fullstack/recipes/references/jobs.md), [limits](../shared/fullstack/recipes/references/limits.md), [staff](../shared/fullstack/recipes/references/staff.md) | `/contact`, `/inbox` (signed in) | `messages` |
-| [`selling`](../shared/fullstack/recipes/references/selling.md) | Selling: once, every month, as a gift, without an account | [access](../shared/fullstack/recipes/references/access.md), [jobs](../shared/fullstack/recipes/references/jobs.md), [limits](../shared/fullstack/recipes/references/limits.md), [watch](../shared/fullstack/recipes/references/watch.md), [webhooks](../shared/fullstack/recipes/references/webhooks.md) | `/bought/<number>`, `/buy/<product>`, `/open/<code>` (signed in), `/purchases` (signed in), `/withdraw` | `caught_up`, `purchases`, `withdrawals` |
+| [`booking`](../shared/fullstack/blocks/booking/README.md) | Booking a time | [holds](../shared/fullstack/blocks/holds/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [staff](../shared/fullstack/blocks/staff/README.md) | `/book/<offer>`, `/booking/<key>`, `/bookings` (signed in) | `bookings`, `closings` |
+| [`forms`](../shared/fullstack/blocks/forms/README.md) | Forms that anybody may send | [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [staff](../shared/fullstack/blocks/staff/README.md) | `/contact`, `/inbox` (signed in) | `messages` |
+| [`selling`](../shared/fullstack/blocks/selling/README.md) | Selling: once, every month, as a gift, without an account | [access](../shared/fullstack/blocks/access/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [watch](../shared/fullstack/blocks/watch/README.md), [webhooks](../shared/fullstack/blocks/webhooks/README.md) | `/bought/<number>`, `/buy/<product>`, `/open/<code>` (signed in), `/purchases` (signed in), `/withdraw` | `caught_up`, `purchases`, `withdrawals` |
 
 ### Without pages, to call from yours
 
 | Block | What it is | Brings along | Pages | Tables |
 | --- | --- | --- | --- | --- |
-| [`access`](../shared/fullstack/recipes/references/access.md) | Who may use what, until when, and how much of it |   |   | `access`, `credits`, `spent`, `taken` |
-| [`agents`](../shared/fullstack/recipes/references/agents.md) | Agents behind your app | [jobs](../shared/fullstack/recipes/references/jobs.md) |   |   |
-| [`agreed`](../shared/fullstack/recipes/references/agreed.md) | Who agreed to what, and when |   |   | `agreed` |
-| [`ai`](../shared/fullstack/recipes/references/ai.md) | Answers from a model | [access](../shared/fullstack/recipes/references/access.md), [limits](../shared/fullstack/recipes/references/limits.md) |   |   |
-| [`faults`](../shared/fullstack/recipes/references/faults.md) | An error is told once, and then counted | [jobs](../shared/fullstack/recipes/references/jobs.md) |   | `faults` |
-| [`history`](../shared/fullstack/recipes/references/history.md) | What happened to this one, and who did it |   |   | `history` |
-| [`holds`](../shared/fullstack/recipes/references/holds.md) | While it is yours, nobody else gets it |   |   | `claims`, `things` |
-| [`jobs`](../shared/fullstack/recipes/references/jobs.md) | Work after the answer |   |   | `jobs` |
-| [`limits`](../shared/fullstack/recipes/references/limits.md) | Limits for visitors and people |   |   | `limits` |
-| [`lists`](../shared/fullstack/recipes/references/lists.md) | Long lists, search and export | [teams](../shared/fullstack/recipes/references/teams.md) |   |   |
-| [`notices`](../shared/fullstack/recipes/references/notices.md) | Notices, and pages that update themselves |   |   | `notices` |
-| [`ops`](../shared/fullstack/recipes/references/ops.md) | Alarms that an agent looks into first | [faults](../shared/fullstack/recipes/references/faults.md), [jobs](../shared/fullstack/recipes/references/jobs.md), [limits](../shared/fullstack/recipes/references/limits.md), [watch](../shared/fullstack/recipes/references/watch.md) |   |   |
-| [`profile`](../shared/fullstack/recipes/references/profile.md) | A new name, a new email address |   |   |   |
-| [`public-api`](../shared/fullstack/recipes/references/public-api.md) | A public API and API keys | [limits](../shared/fullstack/recipes/references/limits.md), [lists](../shared/fullstack/recipes/references/lists.md), [teams](../shared/fullstack/recipes/references/teams.md) |   | `api_keys` |
-| [`smtp`](../shared/fullstack/recipes/references/smtp.md) | Mail through any server |   |   |   |
-| [`staff`](../shared/fullstack/recipes/references/staff.md) | Staff | [history](../shared/fullstack/recipes/references/history.md) |   | `staff`, `suspensions` |
-| [`teams`](../shared/fullstack/recipes/references/teams.md) | Teams |   |   | `invitations`, `team_members`, `team_projects`, `teams` |
-| [`uploads`](../shared/fullstack/recipes/references/uploads.md) | Files from visitors |   |   |   |
-| [`watch`](../shared/fullstack/recipes/references/watch.md) | When something is wrong and nothing failed | [jobs](../shared/fullstack/recipes/references/jobs.md) |   | `watches` |
-| [`webhooks`](../shared/fullstack/recipes/references/webhooks.md) | Webhooks |   |   | `webhooks` |
+| [`access`](../shared/fullstack/blocks/access/README.md) | Who may use what, until when, and how much of it |   |   | `access`, `credits`, `spent`, `taken` |
+| [`agents`](../shared/fullstack/blocks/agents/README.md) | Agents behind your app | [jobs](../shared/fullstack/blocks/jobs/README.md) |   |   |
+| [`agreed`](../shared/fullstack/blocks/agreed/README.md) | Who agreed to what, and when |   |   | `agreed` |
+| [`ai`](../shared/fullstack/blocks/ai/README.md) | Answers from a model | [access](../shared/fullstack/blocks/access/README.md), [limits](../shared/fullstack/blocks/limits/README.md) |   |   |
+| [`faults`](../shared/fullstack/blocks/faults/README.md) | An error is told once, and then counted | [jobs](../shared/fullstack/blocks/jobs/README.md) |   | `faults` |
+| [`history`](../shared/fullstack/blocks/history/README.md) | What happened to this one, and who did it |   |   | `history` |
+| [`holds`](../shared/fullstack/blocks/holds/README.md) | While it is yours, nobody else gets it |   |   | `claims`, `things` |
+| [`jobs`](../shared/fullstack/blocks/jobs/README.md) | Work after the answer |   |   | `jobs` |
+| [`limits`](../shared/fullstack/blocks/limits/README.md) | Limits for visitors and people |   |   | `limits` |
+| [`lists`](../shared/fullstack/blocks/lists/README.md) | Long lists, search and export | [teams](../shared/fullstack/blocks/teams/README.md) |   |   |
+| [`notices`](../shared/fullstack/blocks/notices/README.md) | Notices, and pages that update themselves |   |   | `notices` |
+| [`ops`](../shared/fullstack/blocks/ops/README.md) | Alarms that an agent looks into first | [faults](../shared/fullstack/blocks/faults/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [watch](../shared/fullstack/blocks/watch/README.md) |   |   |
+| [`profile`](../shared/fullstack/blocks/profile/README.md) | A new name, a new email address |   |   |   |
+| [`public-api`](../shared/fullstack/blocks/public-api/README.md) | A public API and API keys | [limits](../shared/fullstack/blocks/limits/README.md), [lists](../shared/fullstack/blocks/lists/README.md), [teams](../shared/fullstack/blocks/teams/README.md) |   | `api_keys` |
+| [`smtp`](../shared/fullstack/blocks/smtp/README.md) | Mail through any server |   |   |   |
+| [`staff`](../shared/fullstack/blocks/staff/README.md) | Staff | [history](../shared/fullstack/blocks/history/README.md) |   | `staff`, `suspensions` |
+| [`teams`](../shared/fullstack/blocks/teams/README.md) | Teams |   |   | `invitations`, `team_members`, `team_projects`, `teams` |
+| [`uploads`](../shared/fullstack/blocks/uploads/README.md) | Files from visitors |   |   |   |
+| [`watch`](../shared/fullstack/blocks/watch/README.md) | When something is wrong and nothing failed | [jobs](../shared/fullstack/blocks/jobs/README.md) |   | `watches` |
+| [`webhooks`](../shared/fullstack/blocks/webhooks/README.md) | Webhooks |   |   | `webhooks` |
 
 <!-- blocks:end -->
 
@@ -125,7 +138,7 @@ Build one when a second project needs the same thing, or when the first version 
 - [ ] It works in both full-stack frameworks, in both languages, in light and dark, without scripts where that is possible.
 - [ ] It runs without an account at any service, and it was tried once with the real one. If not, that stands under "Where it stops".
 - [ ] `bun run add` puts it in, together with its settings, migration, jobs and words.
-- [ ] Its recipe has the reasons on top, and then the four sections: `What is in it` (written from the code), `Where it stops`, `Build on it` with a line `Keep`, and `The code`.
+- [ ] Its `README.md` has the reasons on top, and then the sections `What is in it` (written from the code), `Where it stops` and `Build on it` with a line `Keep`. What it changes in files that exist stands last, under `In your files`.
 - [ ] The number of things it can do is as small as the promise allows. Everything else is a line under "Build on it".
 
-`bun run check` refuses a recipe without these sections, and blocks that need each other in a circle.
+`bun run check` refuses a README without these sections, and blocks that need each other in a circle.

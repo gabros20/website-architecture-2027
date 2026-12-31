@@ -8,12 +8,12 @@ Yes, it is one thing. Every kind of booking makes the same promise: **while it i
 
 | A booking needs | Atom | Where it is |
 | --- | --- | --- |
-| Nobody else gets the same time | **`hold`** | **New:** recipe `holds`. The print studio of our demo has a simple form of it, for whole days |
-| Confirmation, reminder, calendar entry | `later` + `send` | Recipe `jobs` |
-| Nobody blocks the whole calendar | `limit` | Recipe `limits` |
-| A payment that arrives twice counts once | `once` | Recipe `webhooks` |
-| The owner sees what is new | `live` | Recipe `notices` |
-| Guests are forgotten after a while | `forget` | Recipe `jobs` |
+| Nobody else gets the same time | **`hold`** | **New:** block `holds`. The print studio of our demo has a simple form of it, for whole days |
+| Confirmation, reminder, calendar entry | `later` + `send` | Block `jobs` |
+| Nobody blocks the whole calendar | `limit` | Block `limits` |
+| A payment that arrives twice counts once | `once` | Block `webhooks` |
+| The owner sees what is new | `live` | Block `notices` |
+| Guests are forgotten after a while | `forget` | Block `jobs` |
 
 **It is a block inside an app, and no central service.** Booking and payment, or booking and loan, belong into one transaction. For static sites it is an app beside them, made with `bun run new` and `bun run add`, like the one for [forms](forms-and-media.md).
 
@@ -36,7 +36,7 @@ The first draft had one feature with three tables. We held it against our own ru
 
 | The draft | What was wrong with it | Built |
 | --- | --- | --- |
-| `bookings` and `claims` belong together | A loan, a repair or an order needs the promise too, and none of them is a booking | **Two recipes.** `holds` knows things, periods and holders. It has no page, no mail and no idea what a booking is |
+| `bookings` and `claims` belong together | A loan, a repair or an order needs the promise too, and none of them is a booking | **Two blocks.** `holds` knows things, periods and holders. It has no page, no mail and no idea what a booking is |
 | Length, gap, steps and opening hours are columns of the thing | One person has a short call and a long visit on offer. The thing is the same, the offer isn't | **Thing and offer are apart.** Two offers that need the same person can't overlap, without a line of code for it |
 | Tables for opening hours and exceptions | A page to edit them that nobody asked for | Offers are in one file, `offers.ts`. Closed days are claims without a booking, and staff enter them on a page |
 | Somebody has to create a thing first | A step to forget, and a second list beside the tools or rooms you have already | A thing is a name, `person:anna` or `tool:${id}`. `hold` makes the row |
@@ -82,7 +82,7 @@ A course is a thing with 20 units, and the time of its teacher is closed with a 
 
 ## 5. What we tried
 
-On Postgres 17, on a Mac, with the prototype. The race test of the recipe repeats the second and third row of it: 50 people want the same hour, then 1,600 changes, 40 at once.
+On Postgres 17, on a Mac, with the prototype. The race test of the block repeats the second and third row of it: 50 people want the same hour, then 1,600 changes, 40 at once.
 
 | Question | Result |
 | --- | --- |
@@ -139,7 +139,7 @@ You asked for the difference between alert and notify. The question that separat
 - **Which channel is a setting, not a kind.** All four can go by mail or into a chat. A message to a guest needs a channel that the guest gave us, so today it is mail.
 - **Chats get no names.** "New booking, Tuesday 14:00" and a link. What a visitor typed doesn't belong into a chat, that rule exists already in `alarm`.
 - **Alarms go to the operator, notices to the owner.** The studio that rents out printers can't do anything about a wrong mail key.
-- **All four are built:** message (`later` + `sendMail`), notice (recipe `notices`), alarm (recipes `jobs` and `ops`), and since `booking` the question. It is a booking in the state `asked`, a job that asks a second time, one for the deadline, and a page with yes and no. The page asks for a login, because a link can be passed on.
+- **All four are built:** message (`later` + `sendMail`), notice (block `notices`), alarm (blocks `jobs` and `ops`), and since `booking` the question. It is a booking in the state `asked`, a job that asks a second time, one for the deadline, and a page with yes and no. The page asks for a login, because a link can be passed on.
 - **Reminders need no cancelling.** The job carries the booking and its start. When it runs and the booking was moved or cancelled, it does nothing. In one engine we read, a moved appointment is never reminded again, because its log only knows that a reminder went out.
 
 ## 8. Calendars, from none to both ways
@@ -235,8 +235,8 @@ Fourteen engines, source code read on 29 December 2026, nothing of it run. The l
 
 ## 12. Order of work
 
-1. ✔ **Recipe `holds`:** the tables, the functions, the constraint. Its tests fail when the constraint is missing (tried).
-2. ✔ **Recipe `booking`:** free times, guests without an account, calendar file, reminder, link for changes, page for staff, the question. In all four templates that have a database and pages.
+1. ✔ **Block `holds`:** the tables, the functions, the constraint. Its tests fail when the constraint is missing (tried).
+2. ✔ **Block `booking`:** free times, guests without an account, calendar file, reminder, link for changes, page for staff, the question. In all four templates that have a database and pages.
 3. **Use it ourselves,** for calls booked on one of our own sites, in the same app as its contact form.
 4. **A page for nights and for several units,** with the tools of the print studio. The core for it is tested.
 5. **An address to subscribe to, then Google and Apple,** steps 2 to 4 of section 8.
@@ -246,7 +246,7 @@ Step 5 and 6 need accounts.
 
 ## Appendix: the query for free times
 
-It is in `times.server.ts` of the recipe. Postgres goes through the days in the zone of the place, puts the opening hours on the clock of each day, cuts them into steps and leaves out what `isFree` says is taken. For nights the length has to be counted in calendar days and not in 24 hours, which is part of step 4.
+It is in `times.server.ts` of the block. Postgres goes through the days in the zone of the place, puts the opening hours on the clock of each day, cuts them into steps and leaves out what `isFree` says is taken. For nights the length has to be counted in calendar days and not in 24 hours, which is part of step 4.
 
 ## Sources
 

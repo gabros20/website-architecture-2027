@@ -116,17 +116,17 @@ Left to the project, and named under "Before a real launch" in both `AGENTS.md`:
 - **Images by version, not by digest.** `postgres:17-alpine` brings its security fixes with the next deploy. A digest needs a robot that updates it.
 **Changes if** a project keeps data where one of these is not enough.
 
-## D21. What most products need is a tested recipe, not part of the template
+## D21. What most products need is a tested block, not part of the template
 
 2026-12-23. We went through the products people build now (team tools, shops with subscriptions, AI apps, APIs, booking) and looked where the full-stack templates leave them alone.
 - **Every product needs it, so it is built in:** confirmed addresses, lost and changed passwords, deleting the account, mail behind one function, and `--blank` with accounts only.
-- **Most need one or two, never the same ones, so it is a recipe:** teams, webhooks, jobs, long lists, credits, an API with keys, uploads, AI answers, an area for staff, notices. Built in, each one would be code that most projects have to understand and delete.
-- **A recipe is code that runs.** `scripts/recipes.ts` puts all of them into a blank project of both templates, and the gate runs their tests with every push. Prose or untested snippets would be wrong after the next release of a library.
-- **HTTP parts take a `Request` and return a `Response`,** so one recipe works in TanStack Start, in Next.js and in a test.
+- **Most need one or two, never the same ones, so it is a block:** teams, webhooks, jobs, long lists, credits, an API with keys, uploads, AI answers, an area for staff, notices. Built in, each one would be code that most projects have to understand and delete.
+- **A block is code that runs.** `scripts/all-blocks.ts` puts all of them into a blank project of both templates, and the gate runs their tests with every push. Prose or untested snippets would be wrong after the next release of a library.
+- **HTTP parts take a `Request` and return a `Response`,** so one block works in TanStack Start, in Next.js and in a test.
 - **Dates have milliseconds.** Postgres keeps microseconds, JavaScript cuts them off. A list paged by date showed 14 of 130 rows because of that. The in-memory Postgres of the tests never makes microseconds, so the test writes one itself.
-- **Google is built in, and off without its settings.** It touches the login, the settings, the forms and the account page, and a recipe can only add files.
+- **Google is built in, and off without its settings.** It touches the login, the settings, the forms and the account page, and a block can only add files.
 - **Not covered:** payments end to end, and a connection that stays open for chats. They depend on a service or a product. An upload was tested against the signature Amazon publishes, not against a real store.
-**Changes if** most projects add the same recipe on their first day. Then it belongs into the template.
+**Changes if** most projects add the same block on their first day. Then it belongs into the template.
 
 ## D22. AI apps get two templates, one engine and no agent framework
 
@@ -212,7 +212,7 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 
 ## D30. What only one can have is an atom of its own, and booking is built on it
 
-2026-12-29. Fourteen booking engines read, a prototype, then two recipes: [Booking](../docs/booking.md).
+2026-12-29. Fourteen booking engines read, a prototype, then two blocks: [Booking](../docs/booking.md).
 
 - **`holds` promises that nobody else gets it while it is yours,** and knows nothing of bookings. A loan or an order can use it as it is.
 - **The promise is a rule in the database.** Checking first and saving then booked twice in 25 of 25 rounds. Drizzle can't describe the rule, so `bun run add` brings SQL of its own.

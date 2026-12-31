@@ -36,7 +36,7 @@ The request names five levels: a chat, an agent with tools, a personal assistant
 
 In `7-ai-agents` each level is a feature folder. Deleting `features/factory` leaves a working team, deleting `features/teams` leaves a working assistant. The gate proves that by building the template without them.
 
-The engine lives in `shared/ai` and is copied into both templates, like `shared/fullstack`. It takes a `Request` and returns a `Response`, so it also works in Next.js. That gets a tested recipe, not a third template.
+The engine lives in `shared/ai` and is copied into both templates, like `shared/fullstack`. It takes a `Request` and returns a `Response`, so it also works in Next.js. That gets a tested block, not a third template.
 
 ## 3. The engine
 
@@ -54,7 +54,7 @@ browser ──▶ route ──▶ thread log ──▶ run ──▶ one step at
 
 | Option | Why not as the base (24 Dec 2026) |
 | --- | --- |
-| Vercel Workflow SDK | On Vercel its storage isn't your Postgres. On your own server most killed steps go on after a restart. One that had a job of its own, such as the fourth of several at once or a second try, stays locked for four hours, unless `WORKFLOW_POSTGRES_JOB_LOCK_STALE_SECONDS` is set, for which its docs say 30 ([#6250](https://github.com/vercel/workflow/issues/6250), open, read on 31 Dec 2026). Offered as a recipe |
+| Vercel Workflow SDK | On Vercel its storage isn't your Postgres. On your own server most killed steps go on after a restart. One that had a job of its own, such as the fourth of several at once or a second try, stays locked for four hours, unless `WORKFLOW_POSTGRES_JOB_LOCK_STALE_SECONDS` is set, for which its docs say 30 ([#6250](https://github.com/vercel/workflow/issues/6250), open, read on 31 Dec 2026). Offered as a block |
 | HarnessAgent 2 of the AI SDK | Experimental, wants a sandbox for every tool, no limits on money, and built on the Workflow SDK (read, 24 December). It doesn't repeat a tool that was cut off, unlike the plain loop of the SDK |
 | DBOS | A good engine, but the team declined PGlite, which our tests and `bun run dev` use, and it does not run on Vercel (read) |
 | Inngest, Trigger.dev, Restate, Temporal | Each needs its own server. Inngest's is SSPL, Restate's is BSL (read) |
@@ -150,7 +150,7 @@ Every tool, ours or from MCP, goes through one function, `policy()`, right befor
 - **Measured on Postgres 17:** 50 requests at once against a limit of 10 let exactly 10 through, 20 rounds in each of four cases. Settling without a fixed order of locks deadlocked 110 times. With it there were none in 200 reservations, and the sum was exact. PGlite can't show this, because it does one thing at a time, so this one test needs a real Postgres.
 - **Own keys** of a customer are encrypted and only ever go to the address of that provider.
 
-Payment stays a recipe: a webhook adds credits, and our gate decides. Polar for example does not stop anybody at zero (read).
+Payment stays a block: a webhook adds credits, and our gate decides. Polar for example does not stop anybody at zero (read).
 
 ## 7. Documents and search
 
@@ -318,7 +318,7 @@ Each step ends tested, committed and pushed. A step that fails its proof changes
 | 4 | Memory, skills, schedules, learning | Forgetting reaches every copy. Exact values survive a long conversation |
 | 5 | Teams and the board | A lost helper never blocks its parent. The budget holds for the whole tree |
 | 6 | Sandbox and factory | No secret is readable inside. A red check never becomes a green pull request |
-| 7 | Demos in both languages, release, recipes: Next.js, Workflow SDK, credits | The gate, on both databases |
+| 7 | Demos in both languages, release, blocks: Next.js, Workflow SDK, credits | The gate, on both databases |
 
 The public demos answer with the scripted model, so they cost nothing and can't be abused, and they say so on the page.
 

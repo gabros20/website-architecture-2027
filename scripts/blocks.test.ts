@@ -1,23 +1,31 @@
 // bun test scripts: the facts about a block come from its code, and a block without its limits doesn't pass.
 import { expect, test } from 'bun:test';
 import { circle, factsOf, gaps } from './blocks.ts';
+import { type Block, piecesOf } from '../shared/fullstack/scripts/blocks.ts';
 
-const whole = `# Mugs\n\nWhy.\n\n## What is in it\n\n## Where it stops\n\n- No saucers.\n\n## Build on it\n\n- **A cup** is a mug.\n- **Keep:** the handle.\n\n## The code\n\n\`\`\`ts title="src/a.ts"\nexport const a = 1;\n\`\`\`\n`;
+const whole = `# Mugs\n\nWhy.\n\n## What is in it\n\n## Where it stops\n\n- No saucers.\n\n## Build on it\n\n- **A cup** is a mug.\n- **Keep:** the handle.\n\n## In your files\n\n\`\`\`ts into="src/a.ts" after="b"\nexport const a = 1;\n\`\`\`\n`;
 
-test('a block has its four sections, once and in order, and says what to keep', () => {
+test('a block has its sections, once and in order, and says what to keep', () => {
   expect(gaps(whole)).toEqual([]);
   expect(gaps(whole.replace('## Where it stops', '## Limits'))).toEqual(['needs "## Where it stops" once']);
   expect(gaps(whole.replace('- No saucers.', ''))).toEqual(['says nothing under "## Where it stops"']);
   expect(gaps(whole.replace('**Keep:**', 'Keep'))[0]).toContain('what to keep');
   expect(gaps(whole.replace('## Where it stops', 'X').replace('## Build on it', '## Where it stops').replace('X', '## Build on it'))[0]).toContain('another order');
+  expect(gaps(whole.replace('## In your files', '## Where it stops'))).toEqual(['needs "## Where it stops" once']);
+  expect(gaps(whole.split('## In your files')[0]!)).toEqual([]);
   // A heading inside of code is no section.
   expect(gaps(whole.replace('export const a = 1;', '## Build on it'))).toEqual([]);
 });
 
 test('what a block brings is read from its code', () => {
+  const block = (name: string, files: Record<string, string>, readme = ''): [string, Block] => [name, { name, title: name, readme, files: Object.entries(files).map(([path, body]) => ({ path, body })), pieces: piecesOf(readme), sql: [], mark: '' }];
   const [mugs, shelf] = factsOf(new Map([
-    ['mugs', '# Mugs\n```ts title="src/features/mugs/store.server.ts"\nimport { hang } from "../shelf/store.server.ts";\nexport async function fill() {}\nexport const MOST = 3;\n```\n```ts title="src/features/mugs/tables.server.ts"\nexport const mugs = pgTable(\n  "mugs", {});\n```\n```ts title="src/routes/_signed-in/mug.$id.tsx"\n```\n```ts title="src/routes/api/mugs.ts"\n```\n```sh into=".env.example"\n# MUG_KEY=\n```\n```ts title="src/features/mugs/jobs.server.ts"\n```\n'],
-    ['shelf', '# Shelf\n```ts title="src/features/shelf/store.server.ts"\nexport const hang = 1;\n```\n'],
+    block('mugs', {
+      'src/features/mugs/store.server.ts': 'import { hang } from "../shelf/store.server.ts";\nexport async function fill() {}\nexport const MOST = 3;\n',
+      'src/features/mugs/tables.server.ts': 'export const mugs = pgTable(\n  "mugs", {});\n',
+      'src/routes/_signed-in/mug.$id.tsx': '', 'src/routes/api/mugs.ts': '', 'src/features/mugs/jobs.server.ts': '',
+    }, '```sh into=".env.example"\n# MUG_KEY=\n```\n'),
+    block('shelf', { 'src/features/shelf/store.server.ts': 'export const hang = 1;\n' }),
   ]));
   expect(mugs).toMatchObject({ needs: ['shelf'], pages: ['/mug/<id> (signed in)'], addresses: ['/api/mugs'], tables: ['mugs'], settings: ['MUG_KEY'], calls: ['fill'], lists: ['jobs'] });
   expect(shelf!.needs).toEqual([]);

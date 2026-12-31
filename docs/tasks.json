@@ -947,7 +947,9 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "scripts/blocks.ts plans everything first: files, tables, exports, places that are gone, half written migrations, other versions of a package. add.test.ts"
             },
             {
               "id": "3.2",
@@ -958,7 +960,9 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "template.json has adding until the end. Stopped at the migration, the next run finished it, with types and tests. all-blocks.ts rehearses a stop after all 23"
             },
             {
               "id": "3.3",
@@ -969,14 +973,18 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "known by its SQL. An empty one with the right name doesn't count: add.test.ts. The test of holds asks the database"
             },
             {
               "id": "3.4",
               "title": "`template.json` says exactly what was put in",
               "text": "Block, its version, the whole commit, the variant, and a hash for each file. Each block gets a version of its own.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "template.json has version, a mark over the whole block and a hash for each file. The mark takes the place of a version for each block"
             },
             {
               "id": "3.5",
@@ -986,7 +994,9 @@
               "after": [
                 "3.4"
               ],
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "bun run blocks. Corrections wait for 3.7"
             },
             {
               "id": "3.6",
@@ -1393,7 +1403,9 @@
               "title": "The code of large blocks as real files",
               "text": "Keep the code of the largest blocks as real files and write the Markdown from them. When the next large change hurts.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "All blocks, not only the large ones. shared/fullstack/blocks/<name>/. The Markdown is only the guide"
             }
           ]
         }

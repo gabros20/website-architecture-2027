@@ -1,6 +1,6 @@
 # Selling: courses, subscriptions, credits, and knowing when something breaks
 
-How our templates can sell digital things and access to them, and which pieces that needs. Written 29 December 2026, one step in our [building blocks](building-blocks.md). **Status: built as recipes, tested with a stand-in, and tried with a test account at the real Stripe on 30 December 2026 ([what that showed](#what-the-real-stripe-showed)).** `bun run add selling` brings the block, `access`, `agreed`, `faults`, `watch` and `history` can be added alone. `tried` means we ran it, `read` means official docs, source code or the text of a law, `opinion` is a judgement.
+How our templates can sell digital things and access to them, and which pieces that needs. Written 29 December 2026, one step in our [building blocks](building-blocks.md). **Status: built as blocks, tested with a stand-in, and tried with a test account at the real Stripe on 30 December 2026 ([what that showed](#what-the-real-stripe-showed)).** `bun run add selling` brings the block, `access`, `agreed`, `faults`, `watch` and `history` can be added alone. `tried` means we ran it, `read` means official docs, source code or the text of a law, `opinion` is a judgement.
 
 ## 1. The answer
 
@@ -19,7 +19,7 @@ We took 40 formats and tried to say each with these pieces. None needed a sixth,
 | Piece | Level | Its promise | Today |
 | --- | --- | --- | --- |
 | **`access`** | Atom | Whoever has a right gets in, and nobody else, whatever the right came from | Built |
-| **`credits`** | Atom | Nobody spends more than there is, and every credit has an origin | Built, in the recipe `access` |
+| **`credits`** | Atom | Nobody spends more than there is, and every credit has an origin | Built, in the block `access` |
 | **`agreed`** | Atom | We can show who agreed to which words, and when, and they can take it back | Built |
 | **`watch`** | Atom | When something that must never happen has happened, somebody hears of it | Built |
 | **`faults`** | Atom | An error in the app is counted, and a new one is told once | Built |
@@ -80,7 +80,7 @@ Paid by: **once**, **monthly** (or yearly), **free**. The two columns in bracket
 | Community on your site | monthly | the same | | `notices` |
 | Room on Discord, repository on GitHub | monthly | the same | | (A mirror, section 5) |
 | A plan for software | monthly | `plan:pro` | | `limits` ask for the plan |
-| A plan for a team | monthly | the team's | seats | Recipe `teams` |
+| A plan for a team | monthly | the team's | seats | Block `teams` |
 | **Learning with others** | | | | |
 | Course with a start day | once | begins then | | |
 | Lessons one after the other | once | counted from its first day | | |
@@ -250,7 +250,7 @@ It changed seven things:
 - **Stripe writes our number on a subscription, but not on its payments.** The stand-in did both, and no longer does.
 - **A voucher lost its order.** Stripe calls the checkout complete and the payment `requires_action`, and we only knew `processing`, for debits. The order was deleted, and whoever paid three days later got nothing.
 - **So did a dispute that was faster than the event of the payment.** Whoever won it later kept the money, and the buyer had nothing.
-- **`stripe listen` wants to know which events.** The command in the recipe didn't say it.
+- **`stripe listen` wants to know which events.** The command in the block didn't say it.
 - **Stripe offers other currencies by itself.** Somebody in Hungary sees forints on Stripe's page and euros on ours.
 
 [emulate](https://github.com/vercel-labs/emulate) 0.15 can't stand in here. It has no events to ask for, refunds, subscriptions, disputes, invoices or portal, it finds no price by its lookup key, and it answered our checkout with 500. For GitHub, Slack and mail we use it.
@@ -293,7 +293,7 @@ Not legal advice, a list for the lawyer. All of it applies to private buyers in 
 
 - **`faults`:** one row for each kind of error, with a count, first and last time and the version. A new one is told at once, a known one again when it was quiet for 14 days, or after somebody marked it as mended. Errors in the browser are left out: most come from extensions and old tabs, and the address for them would be open to everybody. No values and no addresses, as in our log today. A flood makes a number bigger and never the table.
 - **`watch`:** each feature brings questions that must have no answer, as a query: paid without access, access without a source, credits below zero, no event from Stripe although something was sold. The clock asks them, and anything that comes back is an alarm. **This is the most useful one for money: the worst mistakes throw no error.**
-- **`history`:** one line in the same transaction as the change: who, what, about whom. It takes the place of the list that the staff recipe has already. For support and not for statistics, forgotten after a time that you set.
+- **`history`:** one line in the same transaction as the change: who, what, about whom. It takes the place of the list that the staff block has already. For support and not for statistics, forgotten after a time that you set.
 
 All three end in the alarm we have: a chat, a mail, or first the agent of `ops`, which also reads faults and watches. **An error in the code goes to a person at once,** because the agent can start a job again and can't mend code.
 
@@ -333,7 +333,7 @@ Also left out: selling for others (Stripe Connect), several currencies chosen by
 1. ✔ **`faults` and `watch`.**
 2. ✔ **`access` with credits, `history` and `agreed`.** `ai` counts with `access` now.
 3. ✔ **`selling`:** once, monthly, credits, gift, without an account, refund, dispute, withdrawal, deleted account. 28 tests and three ways through a real browser, in both frameworks. More than 40 rules were taken out one at a time, and a test noticed each. On a real Postgres 40 buyers whose card fails and works again while everything asks at once: at the end everybody has what Stripe says.
-   **✔ The same with a test account at Stripe,** in the TanStack template. The stand-in ([scripts/stripe.ts](../shared/fullstack/recipes/references/selling.md)) now does what we saw there, so the gate never calls Stripe.
+   **✔ The same with a test account at Stripe,** in the TanStack template. The stand-in ([scripts/stripe.ts](../shared/fullstack/blocks/selling/files/scripts/stripe.ts)) now does what we saw there, so the gate never calls Stripe.
    **Open:** a debit from a bank account (SEPA), which needs an account number, and the restricted key.
 4. ✔ **Plans in `6-ai-chat` and `7-ai-agents`:** `access` puts one into `limitsOf`, and whoever has `plan:pro` may spend five times as much, from the next question on. Bought in a real browser in both. Extra credits after the limit aren't built: limits count money, credits count things, and nobody has asked for the exchange yet.
 5. **When the first project asks for it:** invoices through Számlázz.hu or Billingo, a course with films, a webinar.

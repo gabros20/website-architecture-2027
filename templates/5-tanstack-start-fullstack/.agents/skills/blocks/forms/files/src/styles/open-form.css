@@ -1,0 +1,13 @@
+/* For forms that anybody may send. */
+/* A form that was sent without a script comes back to #sent or #unsent. */
+.came-back:not(:target) {
+  display: none;
+}
+/* Not display: none, because programs that fill in forms look for that. */
+.trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

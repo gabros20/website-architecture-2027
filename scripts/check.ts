@@ -46,7 +46,7 @@ for (const { id } of templates) {
 // The audit: every result belongs to a check, has its evidence, and what is open has a next step.
 errors.push(...lookAtAudit().errors);
 
-const docs = ['README.md', 'AGENTS.md', 'site/README.md', 'site/AGENTS.md', 'docs/demos.md', 'docs/blocks.md', 'docs/building-blocks.md', 'docs/tasks.md', 'docs/foundation-audit.md', 'docs/audits/foundation.md', ...new Bun.Glob('{wiki,skills}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];
+const docs = ['README.md', 'AGENTS.md', 'site/README.md', 'site/AGENTS.md', 'docs/demos.md', 'docs/blocks.md', 'docs/building-blocks.md', 'docs/tasks.md', 'docs/foundation-audit.md', 'docs/audits/foundation.md', ...new Bun.Glob('{wiki,skills,shared/fullstack/blocks}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];
 for (const doc of docs) {
   if (!existsSync(join(root, doc))) continue;
   const text = (await Bun.file(join(root, doc)).text()).replace(/```[\s\S]*?```/g, '');
@@ -138,10 +138,10 @@ for (const [page, line] of claims) {
   for (const { id } of templates) if (!readme!.split(', ').includes(id)) errors.push(`README.md doesn't help to choose ${id}`);
 }
 
-// The door for browsers is written once, in the agent service. Full-stack projects get it with a recipe.
+// The door for browsers is written once, in the agent service. Full-stack projects get it with a block.
 {
-  const [ours, recipe] = await Promise.all(['templates/8-agent-service/src/front.ts', 'shared/fullstack/recipes/references/agents.md'].map((f) => Bun.file(join(root, f)).text()));
-  if (!recipe!.includes(`\n${ours}\`\`\``)) errors.push('shared/fullstack/recipes/references/agents.md: its front.ts differs from templates/8-agent-service/src/front.ts');
+  const [ours, theirs] = await Promise.all(['templates/8-agent-service/src/front.ts', 'shared/fullstack/blocks/agents/files/src/features/agents/front.ts'].map((f) => Bun.file(join(root, f)).text()));
+  if (ours !== theirs) errors.push('shared/fullstack/blocks/agents: its front.ts differs from templates/8-agent-service/src/front.ts');
 }
 
 // The agent service has no pages: what is said about it is a page of the index.

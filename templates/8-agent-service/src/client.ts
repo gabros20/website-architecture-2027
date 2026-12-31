@@ -190,7 +190,7 @@ export async function stepId(...names: string[]) {
   const bytes = new Uint8Array(
     await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(names))),
   ).slice(0, 16);
-  // Marked as version 8, the one for own recipes.
+  // Marked as version 8, the one for rules of our own.
   bytes[6] = (bytes[6]! & 0x0f) | 0x80;
   bytes[8] = (bytes[8]! & 0x3f) | 0x80;
   const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");

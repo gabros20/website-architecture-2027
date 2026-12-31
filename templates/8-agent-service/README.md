@@ -306,7 +306,7 @@ Set `SITE_URL=https://your-site.example`, let your site forward `/api/*` to this
 
 Visitors ask the agent `guide`, which reads your pages when it is asked, so there is nothing to teach or to keep up to date. Its words are in `agents/guide/agent.md`. The window weighs 5 KB, loads with the first click and takes the colours of your site. All visitors together may spend `SITE_DOLLARS` a day, two unless you say otherwise.
 
-**In an app with its own login,** copy `src/front.ts` into a route and say who is signed in. The full-stack templates have a recipe for it, `agents`:
+**In an app with its own login,** copy `src/front.ts` into a route and say who is signed in. The full-stack templates have a block for it, `agents`:
 
 ```ts
 export const POST = front({ service: AGENT_URL, key: AGENT_KEY, agent: "guide", who: async () => (await getUser())?.id });

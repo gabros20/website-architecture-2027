@@ -1,0 +1,86 @@
+import { afterEach, beforeAll, expect, test } from "bun:test";
+import { betterAuth } from "better-auth";
+import { eq } from "drizzle-orm";
+import { authOptions } from "../../server/auth-options.server.ts";
+import type { Db } from "../../server/db.server.ts";
+import type { Mail } from "../../server/mail.server.ts";
+import { openPglite } from "../../server/pglite.server.ts";
+import { user } from "../account/tables.server.ts";
+import { movable, rename } from "./profile.server.ts";
+import { NewName } from "./profile.ts";
+
+const site = "https://site.example";
+const ada = { name: "Ada Kern", email: "ada@example.com", password: "correct horse battery" };
+
+let db: Db;
+beforeAll(async () => {
+  process.env.SITE_URL = site;
+  db = await openPglite("memory");
+});
+afterEach(async () => {
+  await db.delete(user);
+});
+
+async function start() {
+  const box: Mail[] = [];
+  const send = (mail: Mail) => Promise.resolve(void box.push(mail));
+  const options = authOptions(db, { send });
+  const auth = betterAuth({
+    ...options,
+    user: { ...options.user, changeEmail: movable(send) },
+    rateLimit: { enabled: false },
+    logger: { disabled: true },
+  });
+  const call = async (path: string, body?: object, cookie = "") => {
+    const answer = await auth.handler(
+      new Request(`${site}/api/auth/${path}`, {
+        method: body ? "POST" : "GET",
+        headers: { "content-type": "application/json", origin: site, cookie },
+        ...(body && { body: JSON.stringify(body) }),
+      }),
+    );
+    const cookies = answer.headers.getSetCookie().map((one) => one.split(";")[0]);
+    return { status: answer.status, cookie: cookies.join("; "), body: await answer.text() };
+  };
+  /** Opens the page of the last mail and presses the button there. */
+  const press = () => call(`verify-email?token=${/token=(\S+)/.exec(box.at(-1)!.text)![1]!}`);
+  await call("sign-up/email", ada);
+  await press();
+  const { cookie } = await call("sign-in/email", ada);
+  return { box, call, press, cookie };
+}
+
+const people = () => db.select({ name: user.name, email: user.email }).from(user);
+
+test("an address changes after the old one agreed and the new one answered", async () => {
+  const { box, call, press, cookie } = await start();
+  expect((await call("change-email", { newEmail: "ada@new.example" }, cookie)).status).toBe(200);
+  expect(box.at(-1)!.to).toBe(ada.email);
+  await press();
+  expect(box.at(-1)!.to).toBe("ada@new.example");
+  expect(await people()).toEqual([{ name: ada.name, email: ada.email }]);
+  await press();
+  expect(await people()).toEqual([{ name: ada.name, email: "ada@new.example" }]);
+  expect((await call("sign-in/email", ada)).status).toBe(401);
+  expect((await call("sign-in/email", { ...ada, email: "ada@new.example" })).status).toBe(200);
+});
+
+test("nobody learns whether an address has an account, and nobody without a session changes one", async () => {
+  const { box, call, cookie } = await start();
+  await call("sign-up/email", { ...ada, email: "ben@example.com" });
+  const mails = box.length;
+  const taken = await call("change-email", { newEmail: "ben@example.com" }, cookie);
+  expect(box).toHaveLength(mails);
+  const free = await call("change-email", { newEmail: "free@example.com" }, cookie);
+  expect([taken.status, taken.body]).toEqual([free.status, free.body]);
+  expect((await call("change-email", { newEmail: "eve@example.com" })).status).toBe(401);
+});
+
+test("a name is checked and changes for one person only", async () => {
+  await start();
+  await db.insert(user).values({ id: "ben", name: "Ben", email: "ben@example.com" });
+  for (const name of [" ", "x", "x".repeat(101)]) expect(NewName.safeParse({ name }).success).toBe(false);
+  await rename(db, "ben", NewName.parse({ name: " Ben Lind " }).name);
+  expect((await db.select().from(user).where(eq(user.id, "ben")))[0]?.name).toBe("Ben Lind");
+  expect((await people()).map(({ name }) => name).toSorted()).toEqual(["Ada Kern", "Ben Lind"]);
+});

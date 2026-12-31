@@ -41,19 +41,19 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (60) | Doing (0) | Waiting for a person (1) | Built, not on main (64) | Done (0 of 130) |
+| Next (56) | Doing (0) | Waiting for a person (1) | Built, not on main (70) | Done (0 of 130) |
 | --- | --- | --- | --- | --- |
-| **2.5** A test for "whose is it" that every block uses<br><br>**2.6** Every example in the documents runs<br><br>**2.7** An old copy can be updated<br><br>**2.9** The gate finds what we break on purpose<br><br>**2.10** A table of hosts that says what was really tried<br><br>and 55 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 56 more |   |
+| **2.5** A test for "whose is it" that every block uses<br><br>**2.6** Every example in the documents runs<br><br>**2.7** An old copy can be updated<br><br>**2.9** The gate finds what we break on purpose<br><br>**2.10** A table of hosts that says what was really tried<br><br>and 51 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 62 more |   |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
 | 1 | Mend what is wrong | 0 of 59 | 59 |
 | 2 | Prove what we promise | 0 of 11 | 5 |
-| 3 | A copy that stays healthy | 0 of 12 |   |
+| 3 | A copy that stays healthy | 0 of 12 | 5 |
 | 4 | The parts that every product needs | 0 of 14 |   |
 | 5 | As easy on the screen as on the server | 0 of 12 |   |
 | 6 | Agents | 0 of 8 |   |
-| 7 | Large files, when we are in them anyway | 0 of 7 |   |
+| 7 | Large files, when we are in them anyway | 0 of 7 | 1 |
 | 8 | Versions to look at | 0 of 2 |   |
 | 9 | Open from before | 0 of 5 |   |
 
@@ -157,11 +157,11 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## 3. A copy that stays healthy
 
-- ☐ **3.1 `bun run add` knows everything before it writes.** Anchors that are missing, versions that don't fit, files in the way, the migration. `--dry-run` shows all of it. (#51, #54, #59, read, M)
-- ☐ **3.2 An install that broke off can go on.** A small note of what is still to do. Until then a second try finds "everything there". (#53, read, M)
-- ☐ **3.3 A migration is known by what is in it.** And a check asks the database whether `one_at_a_time` is really there. The test of `holds` finds it today, the installer doesn't. (#52, seen, S)
-- ☐ **3.4 `template.json` says exactly what was put in.** Block, its version, the whole commit, the variant, and a hash for each file. Each block gets a version of its own. (M)
-- ☐ **3.5 `bun run blocks status`.** What is in here, how old, what was changed since, and which corrections apply. (M, after 3.4)
+- ◐ **3.1 `bun run add` knows everything before it writes.** Anchors that are missing, versions that don't fit, files in the way, the migration. `--dry-run` shows all of it. (#51, #54, #59, read, M) *Built, 2026-12-31:* scripts/blocks.ts plans everything first: files, tables, exports, places that are gone, half written migrations, other versions of a package. add.test.ts
+- ◐ **3.2 An install that broke off can go on.** A small note of what is still to do. Until then a second try finds "everything there". (#53, read, M) *Built, 2026-12-31:* template.json has adding until the end. Stopped at the migration, the next run finished it, with types and tests. all-blocks.ts rehearses a stop after all 23
+- ◐ **3.3 A migration is known by what is in it.** And a check asks the database whether `one_at_a_time` is really there. The test of `holds` finds it today, the installer doesn't. (#52, seen, S) *Built, 2026-12-31:* known by its SQL. An empty one with the right name doesn't count: add.test.ts. The test of holds asks the database
+- ◐ **3.4 `template.json` says exactly what was put in.** Block, its version, the whole commit, the variant, and a hash for each file. Each block gets a version of its own. (M) *Built, 2026-12-31:* template.json has version, a mark over the whole block and a hash for each file. The mark takes the place of a version for each block
+- ◐ **3.5 `bun run blocks status`.** What is in here, how old, what was changed since, and which corrections apply. (M, after 3.4) *Built, 2026-12-31:* bun run blocks. Corrections wait for 3.7
 - ☐ **3.6 `bun run blocks diff <block>`.** What we improved, what you changed, and where both did. It shows and changes nothing. (M, after 3.4)
 - ☐ **3.7 Corrections as data.** For each fault: block, versions, what happens, a test that shows it, the smallest change. `status` reads it, and the release notes are made from it. Starts with milestone 1. (M, decision D-3)
 - ☐ **3.8 Migrations wait a short time for a lock and then give up,.** And one that locks a big table says so. (#58, read, S)
@@ -223,7 +223,7 @@ In this order. The first two finish something that exists.
 - ☐ **7.4 Better names when a function changes anyway.** Better names when a function changes anyway: `spend` with an object, `end` without a boolean, `look`, `open`. Never only for the name. (S)
 - ☐ **7.5 One way to say no.** One way to say no: nothing found, a code, or an error that turns back the transaction. Written into `docs/blocks.md`, then block by block. (M)
 - ☐ **7.6 A type for "this needs a transaction".** A type for "this needs a transaction", where a normal connection would be a mistake: `later`, `note`. (S)
-- ☐ **7.7 The code of large blocks as real files.** Keep the code of the largest blocks as real files and write the Markdown from them. When the next large change hurts. (M)
+- ◐ **7.7 The code of large blocks as real files.** Keep the code of the largest blocks as real files and write the Markdown from them. When the next large change hurts. (M) *Built, 2026-12-31:* All blocks, not only the large ones. shared/fullstack/blocks/<name>/. The Markdown is only the guide
 
 ## 8. Versions to look at
 
