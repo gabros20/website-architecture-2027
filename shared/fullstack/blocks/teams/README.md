@@ -16,7 +16,7 @@ Several people share data: companies, workspaces, clubs, families. The team owns
 | Pages | none |
 | Tables | `invitations`, `team_members`, `team_projects`, `teams` |
 | To call from your code | `createProject`, `createTeam`, `exportProjects`, `heldRole`, `inTeam`, `invite`, `join`, `onlyOwnedBy`, `projectsOf`, `renameProject`, `roleIn`, `teamsOf` |
-| Adds itself to | `server/leaving.ts` |
+| Adds itself to | `server/keep.ts`, `server/leaving.ts` |
 | Tests | `src/features/teams/members.test.ts`, `src/features/teams/projects.test.ts`, `src/features/teams/race.test.ts`, `src/features/teams/store.test.ts` |
 
 ## Where it stops

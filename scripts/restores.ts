@@ -9,15 +9,15 @@ import { $ } from 'bun';
 
 /** What somebody with a hole in the app would try. All of it has to fail. */
 const FORBIDDEN = [
-  'drop table things',
-  'alter table things drop column name',
-  'truncate things',
+  'drop table made_up_rows',
+  'alter table made_up_rows drop column name',
+  'truncate made_up_rows',
   'create table mine (id int)',
   'create temp table mine (id int)',
   'create schema mine',
   "create function mine() returns int language sql as 'select 1'",
-  'create trigger mine before insert on things execute function suppress_redundant_updates_trigger()',
-  "copy things to program 'id'",
+  'create trigger mine before insert on made_up_rows execute function suppress_redundant_updates_trigger()',
+  "copy made_up_rows to program 'id'",
   'set role owner',
   'select * from drizzle.__drizzle_migrations',
 ];
@@ -55,11 +55,11 @@ export async function restores(folder: string): Promise<boolean> {
     await $`docker ${compose} up -d backup`.env(env).quiet();
     const migrations = readdirSync(join(folder, 'drizzle')).filter((name) => name.endsWith('.sql')).toSorted();
     const all = await Promise.all(migrations.map((name) => Bun.file(join(folder, 'drizzle', name)).text()));
-    const made = await owner(`${all.join('\n')}\ncreate schema drizzle; create table drizzle.__drizzle_migrations (id int);\ncreate table things (id serial primary key, name text);`);
+    const made = await owner(`${all.join('\n')}\ncreate schema drizzle; create table drizzle.__drizzle_migrations (id int);\ncreate table made_up_rows (id serial primary key, name text);`);
     if (!made.ok) throw new Error(`The owner can't migrate: ${made.said}`);
     const hasJobs = (await owner("select to_regclass('jobs') is not null")).said === 't';
 
-    expect('the app writes rows', (await app("insert into things (name) values ('Ada')")).ok);
+    expect('the app writes rows', (await app("insert into made_up_rows (name) values ('Ada')")).ok);
     for (const sql of FORBIDDEN) expect(`the app must not: ${sql}`, !(await app(sql)).ok);
     expect('the app stays in its own database', !(await app('select 1', 'tryout')).ok);
     if (hasJobs) await app("insert into jobs (kind, data, until, due) select kind, '{}', now() + interval '9 days', now() + days * interval '1 day' from (values ('was', 0), ('will', 5)) as one (kind, days)");
@@ -67,7 +67,7 @@ export async function restores(folder: string): Promise<boolean> {
     const now = await backup('now');
     if (!now.ok) throw new Error(`No backup: ${now.said}`);
     const [dump] = (await run(['backup', 'sh', '-c', 'ls /backups/*.dump'])).said.split('\n');
-    await owner("delete from things; create table newer (id int primary key); alter table things add column more text");
+    await owner("delete from made_up_rows; create table newer (id int primary key); alter table made_up_rows add column more text");
 
     await run(['backup', 'sh', '-c', `head -c $(($(stat -c %s ${dump}) / 2)) ${dump} > /backups/half`]);
     for (const word of ['try', 'restore']) expect(`half a backup is refused by "${word}"`, !(await backup(word, '/backups/half')).ok);
@@ -75,10 +75,10 @@ export async function restores(folder: string): Promise<boolean> {
 
     const back = await backup('restore', dump!);
     expect('the backup comes back', back.ok, back.said);
-    expect('with its rows', (await app('select name from things')).said === 'Ada');
+    expect('with its rows', (await app('select name from made_up_rows')).said === 'Ada');
     expect('without what came later', (await app("select to_regclass('newer') is null")).said === 't');
-    expect('the app writes on', (await app("insert into things (name) values ('Ben')")).ok);
-    expect('and still owns nothing', !(await app('drop table things')).ok);
+    expect('the app writes on', (await app("insert into made_up_rows (name) values ('Ben')")).ok);
+    expect('and still owns nothing', !(await app('drop table made_up_rows')).ok);
     await owner('create table later (id int)');
     expect('new tables are open to the app', (await app('insert into later values (1)')).ok);
     if (hasJobs) {

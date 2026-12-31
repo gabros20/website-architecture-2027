@@ -22,7 +22,7 @@ What wakes it up when nobody visits:
 
 | | |
 | --- | --- |
-| Used by | [agents](../agents/README.md), [booking](../booking/README.md), [faults](../faults/README.md), [forms](../forms/README.md), [ops](../ops/README.md), [selling](../selling/README.md), [uploads](../uploads/README.md), [watch](../watch/README.md) |
+| Used by | [agents](../agents/README.md), [booking](../booking/README.md), [faults](../faults/README.md), [forms](../forms/README.md), [mend](../mend/README.md), [ops](../ops/README.md), [selling](../selling/README.md), [uploads](../uploads/README.md), [watch](../watch/README.md) |
 | Pages | none |
 | Addresses | `/api/jobs` |
 | Tables | `jobs` |

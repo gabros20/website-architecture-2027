@@ -10,7 +10,9 @@ import { bookings, closings } from "./features/booking/tables.server.ts";
 import * as booking from "./features/booking/store.server.ts";
 import * as forms from "./features/forms/store.server.ts";
 import { messages } from "./features/forms/tables.server.ts";
+import { jobs } from "./features/jobs/tables.server.ts";
 import * as keys from "./features/keys/store.server.ts";
+import * as mend from "./features/mend/store.server.ts";
 import * as notices from "./features/notices/store.server.ts";
 import { notices as noticeRows } from "./features/notices/tables.server.ts";
 import * as selling from "./features/selling/store.server.ts";
@@ -31,7 +33,17 @@ Object.assign(process.env, { STRIPE_KEY: "rk_test", STRIPE_URL: bank.url });
 afterAll(() => bank.stop());
 
 /** The ids of what is Adaline Quill's, or what only staff may see. */
-const its = { team: "", project: "", invitation: "", key: "", notice: "", message: "", booking: "", number: "" };
+const its = {
+  team: "",
+  project: "",
+  invitation: "",
+  key: "",
+  notice: "",
+  message: "",
+  booking: "",
+  number: "",
+  job: "",
+};
 
 const person = (id: string, name: string) => ({ id, name, email: `${id}@example.com`, emailVerified: true });
 const old = (hours: number) => ({
@@ -56,7 +68,7 @@ beforeAll(async () => {
   await db.insert(teamMembers).values({ teamId: its.team, userId: "zoe", role: "member" });
   its.project = (await projects.createProject(db, "ada", its.team, "Quill poster"))!.id;
   its.invitation = (await teams.invite(db, "ada", its.team, "ben@example.com"))!;
-  await keys.createKey(db, "ada", "Quill script");
+  await keys.createKey(db, "ada", { name: "Quill script", may: "write" });
   its.key = (await keys.keysOf(db, "ada"))[0]!.id;
   // An old one of each, and then a newer one of hers.
   await db.insert(noticeRows).values([
@@ -75,6 +87,10 @@ beforeAll(async () => {
   const [offer] = Object.keys((await import("./features/booking/offers.ts")).offers);
   const guest = { name: "Quill", email: "ada@example.com", note: "", locale: "en" as const, sent: "" };
   const time = { starts, ends: new Date(starts.getTime() + 3_600_000), until: starts };
+  // One that failed and that nobody tries any more.
+  const failed = { error: "The service is away", tries: 1, runAt: null, until: new Date() };
+  const stuck = { kind: "tell", data: { text: "It's Quill" }, ...failed };
+  its.job = (await db.insert(jobs).values(stuck).returning())[0]!.id;
   its.booking = (
     await db
       .insert(bookings)
@@ -106,6 +122,9 @@ const tries: Record<string, Try> = {
   "forms/remove": ["sam", (tx, who) => forms.remove(tx, who, its.message)],
   "keys/keysOf": ["ada", (tx, who) => keys.keysOf(tx, who)],
   "keys/deleteKey": ["ada", (tx, who) => keys.deleteKey(tx, who, its.key)],
+  "mend/jobsInTrouble": ["sam", (tx, who) => mend.jobsInTrouble(tx, who)],
+  "mend/tryAgain": ["sam", (tx, who) => mend.tryAgain(tx, who, { id: its.job, tries: 1 })],
+  "mend/letGo": ["sam", (tx, who) => mend.letGo(tx, who, { id: its.job, tries: 1 })],
   "notices/unread": ["ada", (tx, who) => notices.unread(tx, who)],
   "notices/noticesOf": ["ada", (tx, who) => notices.noticesOf(tx, who)],
   "notices/markRead": ["ada", (tx, who) => notices.markRead(tx, who, its.notice)],

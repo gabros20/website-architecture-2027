@@ -1,6 +1,7 @@
 // bun run blocks                which blocks are here, and which of their files you changed
 // bun run blocks diff <block>   what you changed, what the block in .agents/skills/blocks/ has new, and where both did
 // bun run blocks uses <block>   who calls it, and what would have to go with it
+// bun run blocks data           what is kept about people, and how long
 // It reads and never changes a file. What to do with it is up to you.
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -18,6 +19,7 @@ import {
   since,
   tablesIn,
 } from "./blocks.ts";
+import { tellKept } from "./kept.ts";
 
 const root = join(import.meta.dirname, "..");
 const folder = ".agents/skills/blocks";
@@ -174,8 +176,12 @@ if (import.meta.main) {
   const { blocks = {}, adding = [] } = aboutOf(root);
   const one = Object.hasOwn(blocks, name) ? blocks[name] : undefined;
   if (!what) process.exit(status(blocks, adding));
+  if (what === "data") {
+    await tellKept(root);
+    process.exit(0);
+  }
   if (what !== "diff" && what !== "uses") {
-    console.error("bun run blocks, bun run blocks diff <block>, bun run blocks uses <block>");
+    console.error("bun run blocks, bun run blocks data, bun run blocks diff <block>, bun run blocks uses <block>");
     process.exit(1);
   }
   if (!one) {

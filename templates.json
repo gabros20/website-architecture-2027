@@ -502,6 +502,7 @@
       "fullstack/scripts/mailbox.ts": "scripts/mailbox.ts",
       "fullstack/scripts/blocks.ts": "scripts/blocks.ts",
       "fullstack/scripts/add.ts": "scripts/add.ts",
+      "fullstack/scripts/kept.ts": "scripts/kept.ts",
       "fullstack/scripts/status.ts": "scripts/status.ts",
       "fullstack/scripts/database.ts": "scripts/database.ts",
       "fullstack/src/words/account.en.ts": "src/words/account.en.ts",

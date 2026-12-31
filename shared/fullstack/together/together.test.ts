@@ -84,7 +84,7 @@ beforeEach(async () => {
   await db.insert(staff).values({ id: "sam" });
   team = (await createTeam(db, "ada", "Print")).id;
   await createProject(db, "ada", team, "Poster");
-  key = await createKey(db, "ada", "My script");
+  key = await createKey(db, "ada", { name: "My script", may: "write" });
   talks.clear();
   for (const id of ["1", "2", "3"]) talks.set(id, "ada");
   talks.set("4", "ben");

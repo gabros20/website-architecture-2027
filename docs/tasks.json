@@ -1122,7 +1122,9 @@
               "title": "What we keep about people, and how long",
               "text": "Each block says it in one place, the page about it is written from that, and the clearing up tells when it hasn't run.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "bun run blocks data reads it from the tables and server/keep.ts. kept.test.ts: a table without an end needs a reason. Expired sessions and invitations now go"
             },
             {
               "id": "4.5",
@@ -1145,7 +1147,9 @@
               "title": "API keys",
               "text": "Rights, an end, last used, exchange. When two rights are really different.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "keys can read or write, end after a year and say when they were used last. Exchange is createKey, then deleteKey"
             },
             {
               "id": "4.8",
@@ -1155,7 +1159,9 @@
               "after": [
                 "1.31"
               ],
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "the block mend: staff sees what is stuck and whether twice does harm, tries again or lets go, once for each look at the page"
             },
             {
               "id": "4.9",

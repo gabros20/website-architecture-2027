@@ -41,16 +41,16 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (35) | Doing (0) | Waiting for a person (1) | Built, not on main (92) | Done (1 of 130) |
+| Next (32) | Doing (0) | Waiting for a person (1) | Built, not on main (95) | Done (1 of 130) |
 | --- | --- | --- | --- | --- |
-| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.4** What we keep about people, and how long<br><br>**4.6** Two people change the same thing<br><br>**4.7** API keys<br><br>and 30 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 84 more | **7.1** Split the largest blocks into smaller files |
+| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.6** Two people change the same thing<br><br>**4.9** Why do I have this?<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>and 27 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 87 more | **7.1** Split the largest blocks into smaller files |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
 | 1 | Mend what is wrong | 0 of 59 | 59 |
 | 2 | Prove what we promise | 0 of 11 | 10 |
 | 3 | A copy that stays healthy | 0 of 12 | 11 |
-| 4 | The parts that every product needs | 0 of 14 | 6 |
+| 4 | The parts that every product needs | 0 of 14 | 9 |
 | 5 | As easy on the screen as on the server | 0 of 12 |   |
 | 6 | Agents | 0 of 8 |   |
 | 7 | Large files, when we are in them anyway | 1 of 7 | 6 |
@@ -177,11 +177,11 @@ In this order. The first two finish something that exists.
 - ◐ **4.1 Deleting an account is one list,.** The list is there since 1.3 (`server/leaving.ts`, all or nothing). Still missing: what is cleared up at other services afterwards, and the lines of purchases, files, bookings and agents. (M, after 1.3) *Built, 2026-12-31:* server/leaving.ts, with files, teams, agents and reservations. Subscriptions end by the clock
 - ◐ **4.2 Teams, complete.** Leave, remove, hand over, take back an invitation, delete the team. (M) *Built, 2026-12-31:* members.server.ts: leave, take out, roles, hand over, invitations, rename, delete. Raced on Postgres
 - ◐ **4.3 Files with an owner.** `begin`, `confirm`, `address`, `remove`, and clearing up what was never finished. The name in the store can't be replaced afterwards. Then images and video as [planned](forms-and-media.md). (L) *Built, 2026-12-31:* uploads with a table, an owner, confirming by copy, and a clock that deletes. Not asked yet: a real store. Pictures and video stay as planned in forms-and-media
-- ☐ **4.4 What we keep about people, and how long.** Each block says it in one place, the page about it is written from that, and the clearing up tells when it hasn't run. (M)
+- ◐ **4.4 What we keep about people, and how long.** Each block says it in one place, the page about it is written from that, and the clearing up tells when it hasn't run. (M) *Built, 2026-12-31:* bun run blocks data reads it from the tables and server/keep.ts. kept.test.ts: a table without an end needs a reason. Expired sessions and invitations now go
 - ◐ **4.5 The data of a job has a type and a version.** `later` and the job share one schema, and old jobs are still understood after a release. (M) *Built, 2026-12-31:* Job<Data>: later takes only what the job says, wrong words are type errors
 - ☐ **4.6 Two people change the same thing.** A version in the row, one small function, and a sentence that says what to do. As a pattern in `AGENTS.md`, not as a block. (S)
-- ☐ **4.7 API keys.** Rights, an end, last used, exchange. When two rights are really different. (M)
-- ☐ **4.8 Look at jobs and mend them.** Failed, unknown, try again, give up. For staff. (M, after 1.31)
+- ◐ **4.7 API keys.** Rights, an end, last used, exchange. When two rights are really different. (M) *Built, 2026-12-31:* keys can read or write, end after a year and say when they were used last. Exchange is createKey, then deleteKey
+- ◐ **4.8 Look at jobs and mend them.** Failed, unknown, try again, give up. For staff. (M, after 1.31) *Built, 2026-12-31:* the block mend: staff sees what is stuck and whether twice does harm, tries again or lets go, once for each look at the page
 - ☐ **4.9 Why do I have this?.** Where a right or a credit came from and where it went, for the person and for support. (M)
 - ☐ **4.10 Which messages somebody wants, and addresses that bounce.** (M)
 - ☐ **4.11 An action outside that must not happen twice.** Begun, sure, unknown, and how to find out. First inside of selling and flows. A block only when a third one needs it. (M, after 1.46)
@@ -250,7 +250,7 @@ What we would do stands first. Without an answer we do that.
 | D-2 | Can customers who don't know each other share one agent service? | No, one service for each. Then 1.4 protects your own apps from each other |
 | D-3 | Do we tell owners of old copies about faults? | Yes, as data that `blocks status` reads. We don't change their code |
 | D-4 | Which hosts do we promise? | Your own server with Compose, and Vercel. The others are "builds" until somebody uses them |
-| D-5 | No new blocks until milestone 3? | Yes. Finishing `teams` and `uploads` in milestone 4 isn't new |
+| D-5 | No new blocks until milestone 3? | Yes. Finishing `teams` and `uploads` in milestone 4 isn't new. One exception, 2026-12-31: `mend`, because 4.8 needs `jobs`, `staff` and `history` together and none of them may know the others |
 
 ## What we don't build
 

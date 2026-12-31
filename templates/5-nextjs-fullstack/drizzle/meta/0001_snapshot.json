@@ -1,5 +1,5 @@
 {
-  "id": "52904f1f-c371-4ecd-a77b-30c4b019fa10",
+  "id": "8f5f2509-60d3-402b-a3c2-41d7ac996f60",
   "prevId": "be094b19-d323-4e04-ad8c-7a6fbadf7029",
   "version": "7",
   "dialect": "postgresql",
@@ -254,6 +254,21 @@
           "columns": [
             {
               "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "session_expires_at_index": {
+          "name": "session_expires_at_index",
+          "columns": [
+            {
+              "expression": "expires_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

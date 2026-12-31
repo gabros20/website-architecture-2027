@@ -13,8 +13,9 @@ const no = (status: number, error: string) =>
 
 /** GET /api/v1/projects?team=…&after=… and POST /api/v1/projects { team, name } */
 export async function answerProjects(request: Request, db: Db) {
-  const userId = await personOf(db, request);
-  if (!userId) return no(401, "This needs a valid API key");
+  const needs = request.method === "GET" ? "read" : "write";
+  const userId = await personOf(db, request, needs);
+  if (!userId) return no(401, `This needs a valid API key that may ${needs}`);
   if (!(await allow(db, `api:${userId}`, { most: 120, seconds: 60 })))
     return no(429, "Too many requests, wait a minute");
 

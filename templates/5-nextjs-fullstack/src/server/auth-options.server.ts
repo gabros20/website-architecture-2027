@@ -1,7 +1,7 @@
 import type { BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { and, eq, like } from "drizzle-orm";
+import { and, eq, inArray, like, lt } from "drizzle-orm";
 import { SignUp } from "../features/account/account.ts";
 import { leave } from "../features/account/acting.server.ts";
 import { Expected } from "../lib/expected.ts";
@@ -53,6 +53,19 @@ export function authOptions(db: Db, { send, google }: Connected = {}) {
       .where(and(eq(verification.value, userId), like(verification.identifier, "reset-password:%")));
   };
 
+  /** The login service deletes a session that is over only when somebody comes back with it. The others would stay for
+   * ever, each with an address on the internet and a browser. So every login takes some of them along. */
+  const clearSessions = async () => {
+    const { session } = schema;
+    const over = db
+      .select({ id: session.id })
+      .from(session)
+      .where(lt(session.expiresAt, new Date()))
+      .limit(100)
+      .for("update", { skipLocked: true });
+    await db.delete(session).where(inArray(session.id, over)).catch(console.error);
+  };
+
   return {
     database: drizzleAdapter(db, { provider: "pg", schema, transaction: true }),
     baseURL: env().SITE_URL,
@@ -95,6 +108,7 @@ export function authOptions(db: Db, { send, google }: Connected = {}) {
     },
     databaseHooks: {
       user: { create: { before: cutName }, update: { after: ({ id }) => dropLinks(id) } },
+      session: { create: { after: clearSessions } },
       // After a reset the service says only how many it changed, not whose. `onPasswordReset` does it then.
       account: { update: { after: ({ userId }: { userId?: string }) => dropLinks(userId) } },
     },

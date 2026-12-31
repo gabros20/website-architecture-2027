@@ -296,6 +296,7 @@ English has no prefix, every other language is under its code, such as `/de/abou
 | `bun run add <block>` | A tested feature with its tables, settings, pages and tests |
 | `bun run blocks` | Which blocks are here, and which of their files you changed |
 | `bun run blocks diff <block>` | What you changed in it, what the block in `.agents` has new, and where both did |
+| `bun run blocks data` | What is kept about people and how long, read from the tables. The privacy notice has to say the same |
 | `bun run blocks uses <block>` | Who calls it, and what would have to go with it. Look here before you change what it exports |
 | `bun run db:generate` | After changing a table. Read the SQL it writes |
 | `bun run cases` | The answers that people corrected. With `--try` it asks them again, which costs three calls each. Stop `bun dev` before, when both use the database on your machine |

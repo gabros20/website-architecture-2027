@@ -30,7 +30,7 @@ if (!process.argv.includes('--write')) {
   }
   if (!(await compile(project))) process.exit(1);
   // What the blocks do to each other can only be tested where all of them are.
-  for (const name of ['together', 'whose']) await Bun.write(join(project, `src/${name}.test.ts`), Bun.file(join(root, `shared/fullstack/together/${name}.test.ts`)));
+  for (const name of ['together', 'whose', 'kept']) await Bun.write(join(project, `src/${name}.test.ts`), Bun.file(join(root, `shared/fullstack/together/${name}.test.ts`)));
 }
 
 const folder = join(root, 'shared/fullstack/blocks');

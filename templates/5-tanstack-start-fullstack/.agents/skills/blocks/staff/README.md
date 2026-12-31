@@ -13,7 +13,7 @@ The people who run the product: they look up an account, suspend one, answer a c
 | | |
 | --- | --- |
 | Brings along | [history](../history/README.md) |
-| Used by | [booking](../booking/README.md), [forms](../forms/README.md) |
+| Used by | [booking](../booking/README.md), [forms](../forms/README.md), [mend](../mend/README.md) |
 | Pages | none |
 | Tables | `staff`, `suspensions` |
 | To call from your code | `asStaff`, `isStaff`, `people`, `restore`, `suspend` |

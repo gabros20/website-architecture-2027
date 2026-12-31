@@ -20,7 +20,7 @@ const lines = await historyOf(db, `user:${userId}`);
 
 | | |
 | --- | --- |
-| Used by | [staff](../staff/README.md) |
+| Used by | [mend](../mend/README.md), [staff](../staff/README.md) |
 | Pages | none |
 | Tables | `history` |
 | To call from your code | `historyOf`, `note` |

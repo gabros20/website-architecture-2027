@@ -123,6 +123,7 @@ So an agent reads one page to decide, and opens the code only for what it change
 | [`keys`](../shared/fullstack/blocks/keys/README.md) | API keys |   |   | `api_keys` |
 | [`limits`](../shared/fullstack/blocks/limits/README.md) | Limits for visitors and people |   |   | `limits` |
 | [`lists`](../shared/fullstack/blocks/lists/README.md) | Long lists, search and export |   |   | `listed` |
+| [`mend`](../shared/fullstack/blocks/mend/README.md) | Jobs that got stuck | [history](../shared/fullstack/blocks/history/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [staff](../shared/fullstack/blocks/staff/README.md) |   |   |
 | [`notices`](../shared/fullstack/blocks/notices/README.md) | Notices, and pages that update themselves |   |   | `notices` |
 | [`ops`](../shared/fullstack/blocks/ops/README.md) | Alarms that an agent looks into first | [faults](../shared/fullstack/blocks/faults/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [watch](../shared/fullstack/blocks/watch/README.md) |   |   |
 | [`profile`](../shared/fullstack/blocks/profile/README.md) | A new name, a new email address |   |   |   |

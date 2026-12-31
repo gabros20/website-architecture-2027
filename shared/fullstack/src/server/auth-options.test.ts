@@ -5,7 +5,7 @@ import { authOptions } from "./auth-options.server.ts";
 import type { Db } from "./db.server.ts";
 import type { Mail } from "./mail.server.ts";
 import { openPglite } from "./pglite.server.ts";
-import { account, user } from "./schema.ts";
+import { account, session, user } from "./schema.ts";
 
 const site = "https://site.example";
 const ada = { name: "Ada Kern", email: "ada@example.com", password: "correct horse battery" };
@@ -150,6 +150,21 @@ test("changing the password needs the old one and ends the other sessions", asyn
   expect(right.status).toBe(200);
   expect(await signedIn(phone)).toBe(false);
   expect(await signedIn(right.cookie)).toBe(true);
+});
+
+test("a session that is over goes when somebody signs in, whoever's it was", async () => {
+  const { join, call, signedIn } = start();
+  const cookie = await join();
+  await db.insert(user).values({ id: "ben", name: "Ben", email: "ben@example.com" });
+  const old = { userId: "ben", ipAddress: "203.0.113.7", userAgent: "Old browser" };
+  await db.insert(session).values([
+    { ...old, id: "over", token: "over", expiresAt: new Date(Date.now() - 1000) },
+    { ...old, id: "open", token: "open", expiresAt: new Date(Date.now() + 60_000) },
+  ]);
+  expect((await call("sign-in/email", ada)).status).toBe(200);
+  const left = (await db.select({ id: session.id }).from(session)).map(({ id }) => id);
+  expect([left.includes("over"), left.includes("open"), left.length]).toEqual([false, true, 3]);
+  expect(await signedIn(cookie)).toBe(true);
 });
 
 test("a new password makes every older link worthless, whichever way it was changed", async () => {

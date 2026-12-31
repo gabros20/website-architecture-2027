@@ -26,7 +26,7 @@ export const session = pgTable(
     createdAt: created,
     updatedAt: updated,
   },
-  (t) => [index().on(t.userId)],
+  (t) => [index().on(t.userId), index().on(t.expiresAt)],
 );
 
 export const account = pgTable(
