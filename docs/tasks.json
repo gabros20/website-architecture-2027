@@ -60,7 +60,9 @@
               "sure": "read",
               "size": "M",
               "decision": "D-2",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "app.test.ts and incident.test.ts, also by way of a helper. Migration 0007 tried on an old database"
             },
             {
               "id": "1.5",
@@ -72,7 +74,9 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "http.test.ts, seen failing first. Both frameworks"
             },
             {
               "id": "1.6",
@@ -85,7 +89,9 @@
               "sure": "read",
               "size": "M",
               "decision": "D-1",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "selling.test.ts, both frameworks. Also the card of a guest in the next checkout"
             }
           ]
         },
@@ -426,7 +432,9 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "http.test.ts: two services, one id. No new column, the name is in front of the id"
             },
             {
               "id": "1.34",

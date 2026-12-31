@@ -5,6 +5,7 @@ import { env } from "../../server/env.server.ts";
 import { sessionOf, type Line } from "../../server/line.server.ts";
 import { user } from "../account/tables.server.ts";
 import type { Agent } from "../agents/read.server.ts";
+import { mayAsk, type Caller } from "../callers/store.server.ts";
 import { callers } from "../callers/tables.server.ts";
 import { runs, threads } from "../chat/tables.server.ts";
 import { readTask } from "../tasks/store.server.ts";
@@ -61,7 +62,7 @@ export async function takeCall(
   db: Db,
   line: Line,
   agents: Map<string, Agent>,
-  who: { name: string; owner: string },
+  who: Pick<Caller, "name" | "owner" | "agents">,
   { id, sdp, agent: wanted }: Wanted,
 ) {
   const { owner, name: caller } = who;
@@ -74,6 +75,7 @@ export async function takeCall(
   if (task && wanted && wanted !== task.agent) throw new Expected("other", `This task belongs to ${task.agent}`);
   const agent = agents.get(task?.agent ?? wanted ?? "");
   if (!agent) throw new Expected("noAgent");
+  mayAsk(who, agent.name);
   if (agent.flow) throw new Expected("wrong", "A flow follows its steps and takes no calls");
   await db.insert(user).values({ id: owner, caller }).onConflictDoNothing();
   // One call for a task. Whoever calls again has lost the first one.

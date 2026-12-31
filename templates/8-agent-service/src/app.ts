@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { Agent } from "./features/agents/read.server.ts";
-import { whoAsks, type Caller } from "./features/callers/store.server.ts";
+import { mayAsk, whoAsks, type Caller } from "./features/callers/store.server.ts";
 import type { Right } from "./features/callers/tables.server.ts";
 import { endCall, takeCall } from "./features/calls/call.server.ts";
 import { handsOn, pictureOf } from "./features/computer/computer.server.ts";
@@ -119,6 +119,7 @@ export const routes: [method: string, path: string, right: Right, answer: (asked
     "/v1/tasks/:id/messages",
     "work",
     async (asked) => {
+      await mayGoOn(asked);
       await tell(asked.open, asked.who.owner, asked.id, await body(Tell, asked.request));
       asked.poke();
       return task(asked, 202);
@@ -129,6 +130,7 @@ export const routes: [method: string, path: string, right: Right, answer: (asked
     "/v1/tasks/:id/answers",
     "answer",
     async (asked) => {
+      await mayGoOn(asked);
       await answer(asked.open, asked.who.owner, asked.id, await body(Answer, asked.request));
       asked.poke();
       return task(asked);
@@ -153,8 +155,14 @@ export const routes: [method: string, path: string, right: Right, answer: (asked
   ],
 ];
 
-function listAgents({ agents, line }: Asked) {
-  const list = [...agents.values()].map(({ name: called, about, version, dollars: most, steps, has, flow }) => ({
+/** Whether the caller may still give work to the agent of this task. */
+async function mayGoOn({ open, who, id }: Asked) {
+  if (who.agents) mayAsk(who, (await readTask(open, who.owner, id)).agent);
+}
+
+function listAgents({ agents, line, who }: Asked) {
+  const own = [...agents.values()].filter((agent) => !who.agents || who.agents.includes(agent.name));
+  const list = own.map(({ name: called, about, version, dollars: most, steps, has, flow }) => ({
     name: called,
     about,
     version,
@@ -171,6 +179,7 @@ async function beginTask(asked: Asked) {
   const wanted = await body(Begin, asked.request);
   const agent = asked.agents.get(wanted.agent);
   if (!agent) throw new Expected("noAgent");
+  mayAsk(asked.who, agent.name);
   const its = agent.flow && inputOf(agent.flow, wanted.text);
   if (its && "wrong" in its) throw new Expected("wrong", its.wrong);
   await begin(asked.open, asked.who, wanted, agent, agent.model ?? models()[0]!.id);
@@ -188,8 +197,10 @@ async function picture({ open, who, id, url }: Asked) {
   return pictureOf(open, id, after);
 }
 
-async function useComputer({ open, who, id, request }: Asked) {
+async function useComputer(asked: Asked) {
+  const { open, who, id, request } = asked;
   const hands = await body(Hands, request);
+  await mayGoOn(asked);
   await readTask(open, who.owner, id);
   if (!(await handsOn(open, id, hands))) throw new Expected("missing", "This task has used no computer");
   return json({});

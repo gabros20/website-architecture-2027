@@ -1,3 +1,4 @@
+import type { App } from "../apps/app.server.ts";
 import type { Read } from "../../lib/answer.ts";
 import { whatIsWrong } from "../../lib/wrong.ts";
 import { z } from "../../lib/zod.ts";
@@ -44,8 +45,9 @@ export interface Flow<Input extends z.ZodMiniType = z.ZodMiniType, Team extends 
   dollars?: number;
   /** What it needs, as JSON. Without this it gets the words as they are. */
   input?: Input;
-  /** Its result, for whoever asked: words, or anything that fits into JSON. */
-  run: (it: Steps<Team> & { input: z.output<Input> }) => unknown;
+  /** `app` is one of your other apps, when the key of whoever asked is meant for it.
+   * Its result, for whoever asked: words, or anything that fits into JSON. */
+  run: (it: Steps<Team> & { input: z.output<Input>; app: (host: string) => App }) => unknown;
 }
 
 /** An agent whose next step is decided by code. Without `input`, `it.input` is a text. */

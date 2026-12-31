@@ -1,8 +1,10 @@
 import { afterAll, beforeEach, expect, test } from "bun:test";
 import incident from "../../../agents/incident/flow.ts";
-import { ask, begin, parts, until } from "../../app.fake.ts";
+import { ask, begin, db, parts, until } from "../../app.fake.ts";
 import { readAgents } from "../agents/read.server.ts";
+import { changeKey } from "../callers/store.server.ts";
 import { env } from "../../server/env.server.ts";
+import { flow } from "../flows/flow.ts";
 import { appOf } from "./app.server.ts";
 
 const KEY = "k".repeat(32);
@@ -32,7 +34,8 @@ let more: object = {};
 /** What the detective says each time it is asked, and what it was told. */
 let [says, heard]: [string[], string[]] = [[], []];
 
-beforeEach(() => {
+beforeEach(async () => {
+  for (const name of ["web", "bot"]) await changeKey(db, name, { apps: [host] });
   Object.assign(env(), { OPS_KEYS: [{ origin: server.url.origin, key: KEY }], INSIDE_HOSTS: host });
   app = { ok: false, helps: true, error: "The mail service answered 503", repaired: 0, status: 200 };
   [says, heard, more] = [[], [], {}];
@@ -134,7 +137,7 @@ test("when it was over before anybody looked, no model is asked", async () => {
 });
 
 test("an app that nobody knows gets no key, and an alarm ends when the app is away", async () => {
-  expect(() => appOf("evil.example")).toThrow("no app evil.example");
+  expect(() => appOf("evil.example", null)).toThrow("no app evil.example");
   app.status = 502;
   const { id } = await begin(JSON.stringify({ app: host, alarm: "Late" }), { agent: "incident" });
   const { state, why } = await until(id, "interrupted");
@@ -155,4 +158,26 @@ test("both agents can be read from their folders", async () => {
   const agents = await readAgents("agents", ["scripted"]);
   expect(agents.get("incident")).toMatchObject({ team: ["detective"], dollars: 0.3 });
   expect(agents.get("detective")!.tools).toEqual([]);
+});
+
+test("one app can't start a repair in another one, not even by way of an agent that may", async () => {
+  await changeKey(db, "bot", { apps: ["other.example"] });
+  const as = { as: "bot" };
+  const text = JSON.stringify({ app: host, alarm: "Late" });
+  const direct = await begin(text, { agent: "incident" }, as);
+  const { why, result } = await until(direct.id, "refused", as);
+  expect([why, result]).toEqual(["app", `This key is not for the app ${host}`]);
+
+  // Another flow has it in its team. It works for the same caller, so it gets no further.
+  const steps = parts.agents.get("incident")!;
+  const detour = flow({
+    about: "Asks another",
+    team: ["incident"],
+    run: (it) => it.ask("go", "incident", it.input),
+  });
+  parts.agents.set("detour", { ...steps, name: "detour", flow: detour, members: [steps] });
+  const { id } = await begin(text, { agent: "detour" }, as);
+  expect((await until(id, "refused", as)).result).toContain(host);
+  parts.agents.delete("detour");
+  expect([app.repaired, heard]).toEqual([0, []]);
 });

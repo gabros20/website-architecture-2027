@@ -62,14 +62,14 @@ TanStack Start, `src/routes/api/payments.ts`:
 
 ```ts
 export const Route = createFileRoute("/api/payments")({
-  server: { handlers: { POST: async ({ request }) => answerWebhook(request, { db: await getDb(), secret, work }) } },
+  server: { handlers: { POST: async ({ request }) => answerWebhook(request, { db: await getDb(), from: "shop", secret, work }) } },
 });
 ```
 
 Next.js, `src/app/api/payments/route.ts`:
 
 ```ts
-export const POST = async (request: Request) => answerWebhook(request, { db: await getDb(), secret, work });
+export const POST = async (request: Request) => answerWebhook(request, { db: await getDb(), from: "shop", secret, work });
 ```
 
 Who may call it is your question to answer, in the function itself:

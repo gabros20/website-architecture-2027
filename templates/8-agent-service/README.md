@@ -123,8 +123,10 @@ The full-stack templates bring the other half with `bun run add ops`. Here you n
 
 ```bash
 OPS_KEYS=https://shop.example=<OPS_KEY of the shop>     # .env, with commas between several apps
-bun run key add shop --may work --dollars 1             # AGENT_KEY for the shop, shown once
+bun run key add shop --may work --dollars 1 --agents incident --apps shop.example   # AGENT_KEY for the shop, shown once
 ```
+
+A key reaches only the apps in `--apps`, also by way of other agents, so one shop can't start a repair in another. `bun run key change shop --apps shop.example` gives an older key its app, and the key stays.
 
 Any other program can do the same with two answers at `/api/ops`: `src/features/apps/app.server.ts` says which.
 
@@ -338,7 +340,7 @@ With `OTEL_EXPORTER_OTLP_ENDPOINT` every answer goes to Langfuse, Grafana or you
 - **It asks first.** A tool that changes something outside waits for a yes to this exact call. The key of an agent can't give one.
 - **Long tasks stay sharp.** When two thirds of the window are full, the agent writes notes and goes on. The task itself, exact numbers and the last results stay word for word, and it can look up everything else.
 - **Limits that hold.** Dollars per task with its helpers, per group of tasks, per caller and per day, put aside before each call. Six tasks that start together can't get past the budget of their group: they wait for each other instead.
-- **A key for each caller,** with its own rights. One caller never sees the tasks of another, and an app can ask for each of its people separately.
+- **A key for each caller,** with its own rights, its own agents (`--agents`) and its own apps (`--apps`). One caller never sees the tasks of another, and an app can ask for each of its people separately.
 - **Small.** Ready after 60 ms, 51 MB at rest, 161 MB while it works on a hundred tasks at once (M3 Pro, a script as the model, its own Postgres).
 - **Any number of servers.** They share the work through Postgres. Nothing else is needed, no queue and no Redis.
 

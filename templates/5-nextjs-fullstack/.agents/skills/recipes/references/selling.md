@@ -31,7 +31,7 @@ What the code takes care of:
 - **A wrong discount code is said on your own page,** before the payment. Whoever has a checkout open and comes back with a code gets a new one. With 100 % off nothing is paid, and it works all the same.
 - **Money that comes days later** gives nothing until it's here: a bank debit, or a voucher that somebody pays at a cash machine. Until it's paid or has run out, the same person can't buy the same thing again. Stripe has these ways to pay switched off at first.
 - **A failed card isn't a paid month.** At Stripe the period goes on before the money is there. Here access ends three days after the last month that was paid, and comes back with the money.
-- **Without an account it works too.** Who paid gets a link by mail, and whoever opens it has it. A gift is the same: the link is for passing on.
+- **Without an account it works too.** Who paid gets a link by mail, and whoever opens it has it. The card, the invoices and cancelling open only for an account with the confirmed address that paid. A gift is the same: the link is for passing on.
 - **Money back ends what it paid for,** and nothing else that somebody has. When a buyer asks their bank for the money you get an alarm. Something paid once ends by itself then, and comes back when you win. A subscription goes on until you cancel it at Stripe, because one month in dispute says nothing about the next.
 - **Whoever deletes their account doesn't pay on.** The clock cancels subscriptions whose account is gone. They can't get the rest of the month back, so say it on the page.
 - **A year is paid at once, its credits come every month.**
@@ -59,6 +59,7 @@ What the code takes care of:
 
 - One thing for each purchase, and one seller. No cart, no stock, no shipping, no places for the partners of a marketplace.
 - Payment runs through Stripe, and names, prices, discounts and invoices stay there when you leave it. What people may use is yours, in `access`.
+- When a guest passes on the link to a plan, the payer has no page of their own for it. They withdraw at `/withdraw` or write to you.
 - A plan can't be a gift, and nobody buys ten places for a team in one go.
 - There are no prices for what was used, such as cents for each picture. Sell credits for that.
 - The app gives money back in full. A part of it you give back at Stripe, and the access stays.
@@ -210,6 +211,8 @@ export const purchases = pgTable(
     number: text().primaryKey(),
     /** user:…, or code:… until somebody opens the link. Null until a guest has paid. */
     owner: text(),
+    /** The owner opened a link, and somebody else may have paid. Their card and invoices stay theirs. */
+    byLink: boolean("by_link").default(false).notNull(),
     gift: boolean().default(false).notNull(),
     product: text().notNull(),
     /** Its lookup key, when they bought it. */
@@ -443,6 +446,12 @@ export async function ask(row: Purchase): Promise<Facts | null> {
   return { ...known, state: "paid", until: null, ends: null };
 }
 
+/** The address that somebody gave Stripe when they paid. */
+export async function payerOf(session: string) {
+  const said = await stripe("GET", `checkout/sessions/${session}`);
+  return z.pick(Session, { customer_details: true }).parse(said).customer_details?.email;
+}
+
 const seen = new Map<string, { at: number; offers: (Offer & { id: string })[] }>();
 
 /** What a product costs. Stripe is asked every five minutes. */
@@ -504,8 +513,9 @@ import { type Locale, localize } from "../../words/locales.ts";
 import { sellingMails } from "../../words/selling-mails.ts";
 import { end, give, newCode, ownerOf, pass } from "../access/store.server.ts";
 import { credits } from "../access/tables.server.ts";
+import { user } from "../account/tables.server.ts";
 import { later } from "../jobs/store.server.ts";
-import { ask, codeOf, type Facts, offersOf, paymentsOf, TAKEN } from "./ask.server.ts";
+import { ask, codeOf, type Facts, offersOf, payerOf, paymentsOf, TAKEN } from "./ask.server.ts";
 import { checkout, DAYS_TO_WITHDRAW, isProduct, type ProductName, productOf } from "./products.ts";
 import { type Act, numberFrom } from "./selling.ts";
 import { stripe, StripeError, unless } from "./stripe.server.ts";
@@ -547,7 +557,13 @@ async function start(
   const [known] = await db
     .select({ customer: purchases.customer })
     .from(purchases)
-    .where(and(eq(purchases.owner, buyer ? `user:${buyer.id}` : ""), isNotNull(purchases.customer)))
+    .where(
+      and(
+        eq(purchases.owner, buyer ? `user:${buyer.id}` : ""),
+        isNotNull(purchases.customer),
+        eq(purchases.byLink, false),
+      ),
+    )
     .orderBy(desc(purchases.createdAt))
     .limit(1);
   const asked = stripe(
@@ -725,13 +741,25 @@ export const open = (db: Db, userId: string, code: string) =>
     if (row && isProduct(row.product) && (await hasIt(tx, to, row.product))) throw new Expected("bought");
     if (!(await pass(tx, from, to))) throw new Expected("opened");
     // A gift stays with whoever paid it: only they can give it back.
-    if (row && !row.gift) await tx.update(purchases).set({ owner: to }).where(eq(purchases.number, row.number));
+    if (row && !row.gift) await tx.update(purchases).set({ owner: to, byLink: true }).where(eq(purchases.number, row.number));
   });
+
+/** The link gives what was bought, and it can be passed on. The card behind it belongs to the address that paid. */
+async function onlyPayer(db: Db, userId: string, { number, session }: Purchase) {
+  const [person] = await db
+    .select({ email: user.email })
+    .from(user)
+    .where(and(eq(user.id, userId), user.emailVerified));
+  const payer = session && (await payerOf(session));
+  if (!person || !payer || person.email.toLowerCase() !== payer.toLowerCase()) throw new Expected("notPayer");
+  await db.update(purchases).set({ byLink: false }).where(eq(purchases.number, number));
+}
 
 /** The address of the customer portal: cancelling, another card, invoices, another plan. */
 export async function manage(db: Db, userId: string, number: string, locale: Locale) {
   const row = await one(db, number);
   if (row?.owner !== `user:${userId}` || !row.customer) throw new Expected("failed");
+  if (row.byLink) await onlyPayer(db, userId, row);
   const back = { customer: row.customer, return_url: link("/purchases", locale), locale };
   return ((await stripe("POST", "billing_portal/sessions", back)) as { url: string }).url;
 }
@@ -825,6 +853,7 @@ import { user } from "../account/tables.server.ts";
 import type { Round } from "../jobs/http.server.ts";
 import { later } from "../jobs/store.server.ts";
 import { allow } from "../limits/store.server.ts";
+import { saidBy } from "../webhooks/http.server.ts";
 import { once } from "../webhooks/store.server.ts";
 import { webhooks } from "../webhooks/tables.server.ts";
 import { fromStripe, stripe } from "./stripe.server.ts";
@@ -885,7 +914,8 @@ const hear = (db: Db, { id, type, data }: Event) =>
 
 /** The address for events. When something fails it answers 500, and Stripe tries again for three days. */
 export async function answerStripe(request: Request, { db, wake }: { db: Db; wake: () => void }) {
-  const said = await request.text();
+  const said = await saidBy(request);
+  if (said === undefined) return new Response(null, { status: 413 });
   if (!fromStripe(request.headers.get("stripe-signature"), said, env().STRIPE_WEBHOOK_SECRET))
     return new Response(null, { status: 401 });
   await hear(db, Event.parse(JSON.parse(said)));
@@ -2159,6 +2189,7 @@ export const sellingProblems = {
   notForSale: "This isn't for sale any more.",
   badCode: "This code doesn't work for this, or not any more. Check it, or leave the field empty.",
   opened: "Somebody has used this link already, or it isn't complete.",
+  notPayer: "The card and the invoices belong to whoever paid. Sign in with the email address from the payment, or write to us.",
   number: "The number has twelve letters and digits, like K7QX-M2PD-9FRT.",
 };
 ```
@@ -2229,6 +2260,7 @@ export const sellingProblems = {
   notForSale: "Ez már nem kapható.",
   badCode: "Ez a kód erre nem érvényes, vagy már lejárt. Nézd meg újra, vagy hagyd üresen a mezőt.",
   opened: "Ezt a linket már felhasználta valaki, vagy hiányos.",
+  notPayer: "A kártyát és a számlákat csak az kezelheti, aki fizetett. Lépj be azzal az e-mail-címmel, amellyel a fizetés történt, vagy írj nekünk.",
   number: "Az azonosító tizenkét betűből és számjegyből áll, például K7QX-M2PD-9FRT.",
 };
 ```
@@ -2416,7 +2448,7 @@ import * as work from "./jobs.server.ts";
 import { readProduct } from "./page.server.ts";
 import { checkout } from "./products.ts";
 import { Act, monthOf, Number12, priceOf } from "./selling.ts";
-import { buy, look, open, purchaseOf, purchasesOf, stop, withdraw } from "./store.server.ts";
+import { buy, look, manage, open, purchaseOf, purchasesOf, stop, withdraw } from "./store.server.ts";
 import { purchases } from "./tables.server.ts";
 import { accessWithoutMoney, paidWithoutAccess } from "./watches.server.ts";
 
@@ -2763,6 +2795,29 @@ test("a guest gets a link that works once, for one account", async () => {
   expect(await purchasesOf(db, "ada")).toMatchObject([{ number, canManage: true }]);
   const dump = JSON.stringify([await db.select().from(purchases), await db.select().from(access)]);
   expect(dump).not.toContain(code);
+});
+
+test("whoever opened a link may use it, and the card of the guest stays out of reach", async () => {
+  await db.insert(user).values({ id: "ben", name: "Ben", email: "buyer@example.com" });
+  const opened = async (by: string) => {
+    const { number, session } = await bought("pro", "pro_monthly", { buyer: null });
+    const code = /\/open\/([\w-]+)/.exec((await mails()).find(({ text }) => text.includes(number))!.text)![1]!;
+    await open(db, by, code);
+    return { number, customer: session.customer! };
+  };
+  const mine = await opened("ada");
+  expect(await may("plan:pro")).toBe(true);
+  await expect(manage(db, "ada", mine.number, "en")).rejects.toThrow("notPayer");
+  // The next thing that Ada buys isn't paid with that card either.
+  expect(sessionAt(await buy(db, ada, wants("course", "course"))).fields.customer).toBeUndefined();
+
+  // The address from the payment is what counts, once it's confirmed.
+  const theirs = await opened("ben");
+  await expect(manage(db, "ben", theirs.number, "en")).rejects.toThrow("notPayer");
+  await db.update(user).set({ emailVerified: true }).where(eq(user.id, "ben"));
+  expect(await manage(db, "ben", theirs.number, "en")).toContain("/portal");
+  const again = sessionAt(await buy(db, { id: "ben", email: "buyer@example.com" }, wants("course", "course")));
+  expect(again.fields.customer).toBe(theirs.customer);
 });
 
 test("a gift goes to whoever opens it, stays with the buyer, and money back ends it", async () => {

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { routes } from "./app.ts";
-import { setKey, takeKey } from "./features/callers/store.server.ts";
+import { changeKey, setKey, takeKey } from "./features/callers/store.server.ts";
 import { runs } from "./features/chat/tables.server.ts";
 
 import type { Task } from "./features/tasks/task.ts";
@@ -160,4 +160,25 @@ test("a task keeps the tools it began with, and one that is gone gives an answer
   expect((await until(id, "done")).result).toContain("There is no such tool");
   parts.agents.set("clerk", clerk);
   expect(noted).toEqual([]);
+});
+
+test("a key that is meant for some agents sees and starts only these, also in an old task", async () => {
+  await setKey(db, "bot", keyOf("bot"), all, 5);
+  const { id } = await begin("Hello", { agent: "clerk" }, { as: "bot" });
+  await until(id, "done", { as: "bot" });
+  await changeKey(db, "bot", { agents: ["plain"] });
+  const { agents } = (await (await ask("GET", "/v1/agents", { as: "bot" })).json()) as { agents: { name: string }[] };
+  expect(agents.map(({ name }) => name)).toEqual(["plain"]);
+  const body = { id: crypto.randomUUID(), text: "Hello" };
+  const task = `/v1/tasks/${id}`;
+  for (const [path, more] of [
+    ["/v1/tasks", { ...body, agent: "clerk" }],
+    [`${task}/messages`, body],
+    [`${task}/answers`, { call: "x", yes: true }],
+  ] as const)
+    expect(await code(ask("POST", path, { as: "bot", body: more }))).toEqual([403, "notAllowed"]);
+  // It may still read, stop and delete what it has.
+  expect((await ask("POST", `${task}/stop`, { as: "bot" })).status).toBe(200);
+  expect((await ask("DELETE", task, { as: "bot" })).status).toBe(200);
+  await begin("Hello", {}, { as: "bot" });
 });

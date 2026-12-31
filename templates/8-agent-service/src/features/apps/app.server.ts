@@ -40,8 +40,14 @@ export type State = z.output<typeof State>;
 /** The apps of OPS_KEYS, by the host of their address. */
 export const apps = () => new Map(env().OPS_KEYS.map(({ origin, key }) => [new URL(origin).host, { origin, key }]));
 
-/** One of these apps. Whoever calls only says its name, so nobody can send a key to an address of their choice. */
-export function appOf(host: string) {
+export type App = ReturnType<typeof appOf>;
+
+export class NotYours extends Refused {}
+
+/** One of these apps. Whoever calls only says its name, so nobody can send a key to an address of their choice. And it
+ * has to be one that the caller's key is meant for: `mine` comes from `callers`, null is every one. */
+export function appOf(host: string, mine: string[] | null) {
+  if (mine && !mine.includes(host)) throw new NotYours(`This key is not for the app ${host}`);
   const app = apps().get(host);
   if (!app) throw new Refused(`There is no app ${host} in OPS_KEYS`);
   const call = async (signal: AbortSignal, body?: object) => {

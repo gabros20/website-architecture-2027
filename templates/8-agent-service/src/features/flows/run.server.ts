@@ -6,6 +6,8 @@ import type { z } from "../../lib/zod.ts";
 import { stepId } from "../../client.ts";
 import type { Db } from "../../server/db.server.ts";
 import type { Agent } from "../agents/read.server.ts";
+import { appOf, NotYours } from "../apps/app.server.ts";
+import { appsOf } from "../callers/store.server.ts";
 import { aboutOf, type Part, type Status } from "../chat/part.ts";
 import { append, readEntries } from "../chat/store.server.ts";
 import { runs } from "../chat/tables.server.ts";
@@ -306,7 +308,9 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
     const [question] = await readEntries(db, threadId, run.seq);
     const its = inputOf(flow, textOf(question!.message));
     if ("wrong" in its) return await finished("refused", its.wrong, "input");
-    const program = (async () => ({ result: await flow.run({ ...steps, input: its.input }) }))();
+    const reach = await appsOf(db, userId);
+    const app = (host: string) => appOf(host, reach);
+    const program = (async () => ({ result: await flow.run({ ...steps, input: its.input, app }) }))();
     // It may fail after this has ended.
     program.catch(() => {});
     const now = await Promise.race([program, over.promise]);
@@ -326,6 +330,7 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
       const status = ENDS.find((one) => one === error.state) ?? "interrupted";
       return await finished(status, `${error.message}${error.said && `\n\n${error.said}`}`, `step ${error.step}`);
     }
+    if (error instanceof NotYours) return await finished("refused", error.message, "app");
     console.error(`Flow ${agent.name}, ${threadId}:`, error);
     return await finished("interrupted", "", "error");
   } finally {

@@ -11,6 +11,10 @@ export const callers = pgTable("callers", {
   /** Empty when its key was taken away. Its tasks stay. */
   hash: text().unique(),
   may: json().$type<Right[]>().notNull(),
+  /** The agents it may start. Null: every one. */
+  agents: json().$type<string[]>(),
+  /** The apps in OPS_KEYS that its flows may reach, as hosts. None unless somebody said so. Null: every one. */
+  apps: json().$type<string[]>().default([]),
   /** For models, on one day. */
   dollars: doublePrecision().notNull(),
   createdAt: created,

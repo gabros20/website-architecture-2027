@@ -28,7 +28,7 @@ export async function openFor({ url, agent, dollars, secret }: Site, parts: Part
   const found = parts.agents.get(agent);
   if (!found) throw new Error(`SITE_AGENT: there is no agent "${agent}"`);
   const key = createHmac("sha256", secret).update(NAME).digest("hex");
-  await setKey(await parts.db(), NAME, key, ["read", "work", "for"], dollars);
+  await setKey(await parts.db(), NAME, key, ["read", "work", "for"], dollars, { agents: [agent] });
   return front({
     service: (request) => (new URL(request.url).pathname === "/chat.js" ? chatFile() : handle(parts, request)),
     key,

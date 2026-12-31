@@ -28,7 +28,7 @@ This project began as a copy of a template. What is here is tested and works tog
 | `src/features/web/site.server.ts` | `read_site`: the pages of `SITE_URL` and of nobody else |
 | `src/features/tasks/` | What a caller sees: tasks, events, messages, answers. `task.ts` has every type that leaves the server |
 | `src/features/flows/` | `flow.ts` has the four steps that a flow knows, `run.server.ts` runs it. It has no tables: a flow is a task, and a step is a row in `operations` whose id begins with `step:` |
-| `agents/incident/`, `src/features/apps/` | Alarms of your other apps. The flow does only what the app has on its list of repairs, and `app.server.ts` opens only the apps in `OPS_KEYS`. Whether a repair helped is measured, never believed |
+| `agents/incident/`, `src/features/apps/` | Alarms of your other apps. The flow does only what the app has on its list of repairs, and `app.server.ts` opens only the apps in `OPS_KEYS`, and of these only the ones the caller's key is meant for: a flow gets them as `app(host)`. Whether a repair helped is measured, never believed |
 | `src/features/team/` | `ask_agent`: helpers are tasks with a `parent`. `comeBack` brings their results, whoever finished them |
 | `watch/` | A page with every task. `serve.ts` runs on your own machine and adds the key, `page.ts` is a client like the terminal, `screen.ts` shows the computer of an agent, `talk.ts` is a call in a browser. Its colours come from `DESIGN.md` |
 | `teams/` | Programs that use many agents. `team.ts` has the budget, the places and the second try. `factory.ts` goes from a sentence to a branch, `together.ts` from many sentences to one, `research.ts` from a question to an answer with sources |
@@ -37,7 +37,7 @@ This project began as a copy of a template. What is here is tested and works tog
 | `src/features/computer/` | A computer with a screen, in the same sandbox. `step.ts` has what a hand can do, `computer.server.ts` the tools `computer` and `press`, and the way for a person to look and to take over. What moves the mouse in there is `deploy/sandbox/desk.ts` |
 | `src/features/calls/` | Talking with an agent. `call.server.ts` begins a call, `listen.server.ts` hears what the voice wants and says what is new. `src/server/line.server.ts` has the provider, its prices, and what the voice is told. `line.fake.ts` is a provider for tests, without sound |
 | `src/features/voice/` | Sound to words and back, with its price. The same files as in the chat template |
-| `src/features/callers/` | Keys and rights |
+| `src/features/callers/` | Keys, their rights, and which agents and apps they are for |
 | `src/features/agents/` | Reads the folders. `tools.server.ts` has the tools any agent may name |
 | `src/features/runs/` | The work: `start.server.ts` takes tasks, `work.server.ts` goes from step to step, `operate.server.ts` runs tools, `policy.ts` decides which ones ask first |
 | `src/features/chat/` | The conversation as the model gets it |
@@ -61,7 +61,7 @@ This project began as a copy of a template. What is here is tested and works tog
 | `bun run watch` | A page that shows all tasks and takes your yes or no |
 | `bun run tokens` | Writes `watch/tokens.css` after a change in `DESIGN.md` |
 | `bun run agents` | Reads all agent folders and names the first mistake |
-| `bun run key add <name> --may read,work --dollars 5` | A key for a caller, shown once |
+| `bun run key add <name> --may read,work --dollars 5 --agents a,b --apps shop.example` | A key for a caller, shown once. Without `--agents` it is for every agent, without `--apps` for no other app. `key change` changes what is named and keeps the key |
 | `bun run costs --by agent,model` | What was spent, from the books |
 | `bun run faults --times 3` | Asks the real model about made-up faults, for about 18 cents. Run it after a change in `agents/detective` or of its model |
 | `bun run together <folder> tasks.txt --check "…"` | Builds many changes side by side and joins them |

@@ -1,4 +1,4 @@
-import { appOf, as, flow, NotYet, StepFailed, z } from "#flow";
+import { as, flow, NotYet, StepFailed, z } from "#flow";
 
 const Found = z.object({
   cause: z.string().check(z.minLength(1), z.maxLength(500)),
@@ -21,7 +21,7 @@ export default flow({
   dollars: 0.3,
   input: z.object({ app: z.string(), alarm: z.string().check(z.minLength(1), z.maxLength(2_000)) }),
 
-  async run({ input: { app: host, alarm }, ask, once, sleep }) {
+  async run({ input: { app: host, alarm }, app: appOf, ask, once, sleep }) {
     const app = appOf(host);
     const before = await once("look", ({ signal }) => app.look(signal), { repeatable: true });
     if (before.ok) return report(true, "It was over before anybody looked. Nothing was done.");

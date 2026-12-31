@@ -83,6 +83,8 @@ You find sources. Give each claim the address and the exact words it rests on.
 
 A phone or a shell script needs no stream: the state of a task has everything.
 
+**A key says what it is for.** Beside its rights it has its agents (`--agents`, every one unless you say so) and your other apps that its flows may reach (`--apps`, none unless you say so). A flow gets an app as `app(host)` and has no other door to it, so asking by way of another agent leads no further.
+
 ## 4. Who is calling
 
 A **key** for each caller, stored as a hash, with a name, what it may do and what it may spend a day.

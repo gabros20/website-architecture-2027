@@ -41,13 +41,13 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (111) | Doing (0) | Waiting for a person (1) | Built, not on main (4) | Done (0 of 130) |
+| Next (108) | Doing (0) | Waiting for a person (1) | Built, not on main (8) | Done (0 of 130) |
 | --- | --- | --- | --- | --- |
-| **1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.8** `spend` can't be overlooked<br><br>**1.9** One id is spent once, whichever pool it comes from<br><br>and 106 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice |   |
+| **1.8** `spend` can't be overlooked<br><br>**1.9** One id is spent once, whichever pool it comes from<br><br>**1.10** A partial give-back counts once<br><br>**1.11** A seat can be given back after a year<br><br>**1.12** Credits start when their grant starts<br><br>and 103 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.33** The id of an event belongs to its provider |   |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
-| 1 | Mend what is wrong | 0 of 59 | 4 |
+| 1 | Mend what is wrong | 0 of 59 | 8 |
 | 2 | Prove what we promise | 0 of 11 |   |
 | 3 | A copy that stays healthy | 0 of 12 |   |
 | 4 | The parts that every product needs | 0 of 14 |   |
@@ -64,9 +64,9 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 - ◐ **1.1 The clock on Vercel stops when there is nothing to do.** `7-ai-agents`, `runs/start.server.ts`: `answerClock` always calls `moveOn`, and that calls the clock again. Call the next function only when runs or commands wait that this one can't take. *Proof:* an empty clock calls nobody, and with more work than one function can do the next one is called once. (#1, seen, S) *Built, 2026-12-31:* clock.test.ts in 7-ai-agents: seen failing, passes now
 - ◐ **1.2 Suspended means everywhere.** `personOf` in `public-api` asks whether the account is suspended, and so does everything else that works in somebody's name without a session: jobs, tools, `agents`. `public-api` must work without `staff` too. *Proof:* the key stops with the suspension and works again after `restore`. (#14, seen, M) *Built, 2026-12-31:* staff, public-api and the apps and schedules of 7-ai-agents ask mayAct. Tests in all three. What had begun before is finished
 - ◐ **1.3 A team is never left without an owner.** `bun run add teams` connects `onlyOwnedBy` with the deleting of an account by itself, and the last owner is decided under a lock. *Proof:* deleting is refused with a sentence, also when two owners leave at the same moment. (#15, seen, M) *Built, 2026-12-31:* leaveTeams with a lock, on Postgres 20 rounds of two owners at once; without the lock the test fails
-- ☐ **1.4 A caller of the agent service may only do what is meant for it.** A key gets the names of its agents, and the app it may repair. Without the list it keeps all agents except those that reach other apps. *Proof:* two apps with `ops`, and neither can start a repair of the other. (#17, read, M, decision D-2)
-- ☐ **1.5 A webhook without a secret is refused.** `signed` takes an empty secret today, and then anybody can sign. Stop the start when it is missing, and limit how much is read. *Proof:* an event that is signed with nothing gets 401. (#39, read, S)
-- ☐ **1.6 The portal of a guest's subscription asks who pays.** Whoever has the link gets what was bought, but the customer portal opens only for the address that paid. *Proof:* another account opens the link, may use it, and can't open the portal. (#12, read, M, decision D-1)
+- ◐ **1.4 A caller of the agent service may only do what is meant for it.** A key gets the names of its agents, and the app it may repair. Without the list it keeps all agents except those that reach other apps. *Proof:* two apps with `ops`, and neither can start a repair of the other. (#17, read, M, decision D-2) *Built, 2026-12-31:* app.test.ts and incident.test.ts, also by way of a helper. Migration 0007 tried on an old database
+- ◐ **1.5 A webhook without a secret is refused.** `signed` takes an empty secret today, and then anybody can sign. Stop the start when it is missing, and limit how much is read. *Proof:* an event that is signed with nothing gets 401. (#39, read, S) *Built, 2026-12-31:* http.test.ts, seen failing first. Both frameworks
+- ◐ **1.6 The portal of a guest's subscription asks who pays.** Whoever has the link gets what was bought, but the customer portal opens only for the address that paid. *Proof:* another account opens the link, may use it, and can't open the portal. (#12, read, M, decision D-1) *Built, 2026-12-31:* selling.test.ts, both frameworks. Also the card of a guest in the next checkout
 
 ### 1b. Credits and rights
 
@@ -105,7 +105,7 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 - ☐ **1.31 "Try again" leaves alone what is running.** `runAt` says when to try again and also who works on it. Give the work a time of its own. *Proof:* a repair during a job starts nothing. (#16, seen, M)
 - ☐ **1.32 A repair is only for jobs that may happen twice.** Each kind says so. Money isn't tried again by an agent. (#16, S, after 1.31)
-- ☐ **1.33 The id of an event belongs to its provider.** `(provider, id)` is the key, and every provider keeps its own as long as it needs. (#31, #39, read, S)
+- ◐ **1.33 The id of an event belongs to its provider.** `(provider, id)` is the key, and every provider keeps its own as long as it needs. (#31, #39, read, S) *Built, 2026-12-31:* http.test.ts: two services, one id. No new column, the name is in front of the id
 - ☐ **1.34 One watch can't stop the others,.** A new one is asked at once, and a slow old answer doesn't replace a newer one. (#40, #41, read, S)
 - ☐ **1.35 `runJobs` counts only what it finished itself.** (#42, read, S)
 - ☐ **1.36 The words about mail are true.** It can arrive twice when an answer gets lost and more than 24 hours pass. Take "never sends twice" out of the code. (#43, read, S)

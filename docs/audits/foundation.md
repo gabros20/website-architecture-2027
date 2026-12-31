@@ -2,7 +2,7 @@
 
 What we found when we held the templates against [the standard](../foundation-audit.md). It is kept up to date with the work: a row changes when somebody has looked again, and its date with it. `bun run audit` counts, `bun run check` refuses a row without evidence or without a next step.
 
-**In short:** the foundation holds where one block works alone. What is open lies between blocks, in repeated requests, and in copies that get older. Two rows are P0 until somebody has tried them: a webhook without a secret, and the rights of a caller of the agent service.
+**In short:** the foundation holds where one block works alone. What is open lies between blocks, in repeated requests, and in copies that get older. The two rows that were P0, a webhook without a secret and the rights of a caller of the agent service, were real and are mended.
 
 | Word | Meaning |
 | --- | --- |
@@ -65,7 +65,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | AUTH-09 | teams, reservations | PASS |   | E3 | The only owner of a team with others stays, one feature's no undoes what the others did, two owners at once leave one |   | 2026-12-31 |
 | AUTH-09 | selling, booking, files, runs | UNVERIFIED | P1 | E1 | The clock ends a subscription afterwards. Nothing tests the deleting with all of them | 4.1 | 2026-12-31 |
 | AUTH-11 | staff with public-api, apps and schedules of 7 | PASS |   | E3 | Each asks `mayAct`: the key gets 401, the app 403, the schedule asks nothing, and all go on after `restore` |   | 2026-12-31 |
-| AUTH-11 | tasks in an agent service | UNVERIFIED | P1 | E1 | The site stops asking, but what the service has begun goes on to its end | 1.4, 2.5 | 2026-12-31 |
+| AUTH-11 | tasks in an agent service | UNVERIFIED | P1 | E1 | The site stops asking, but what the service has begun goes on to its end | 2.5 | 2026-12-31 |
 | TEN-04 | teams | FAIL | P2 | E2 | Two invitations for one address are open together. Joining doesn't ask whether the address is confirmed | 1.38, 1.40 | 2026-12-31 |
 | TEN-05 | teams | PARTIAL | P1 | E3 | Deleting the account is covered. Leaving, removing and handing over don't exist | 4.2 | 2026-12-31 |
 | TEN-08 | public-api | PARTIAL | P1 | E2 | Shown once, only its hash is kept, deleting works at once. A key has all rights of its person and no end | 4.7 | 2026-12-31 |
@@ -74,7 +74,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| SEC-12 | webhooks | UNVERIFIED | P0 | E1 | By the code an empty secret is accepted, and then anybody can sign | 1.5 | 2026-12-31 |
+| SEC-12 | webhooks, selling | PASS |   | E2 | `webhooks/http.test.ts`: missing, empty and short secrets get 401, also with a signature made of nothing. More than 1 MB gets 413 and isn't read on. Before, an empty secret let anybody in |   | 2026-12-31 |
 | SEC-14 | all blocks | FAIL | P1 | E1 | Release notes say in words what was wrong. No copy can ask whether it is affected | 3.7 | 2026-12-31 |
 
 ## Recipe contracts
@@ -82,7 +82,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | JOB-02 | jobs, ops | FAIL | P1 | E2 | "Try again" starts a job a second time while it runs | 1.31, 1.32 | 2026-12-31 |
-| JOB-05 | webhooks | UNVERIFIED | P1 | E1 | The id alone is the key, so two providers can be in each other's way | 1.33 | 2026-12-31 |
+| JOB-05 | webhooks | PASS |   | E2 | Two services with one id both count. The name of the service is part of the key |   | 2026-12-31 |
 | JOB-09 | 7 on Vercel | PASS |   | E3 | `runs/clock.test.ts`: a clock without work calls nobody, with more than it can take it calls once. Before, it called itself for ever. Seen here and not on Vercel |   | 2026-12-31 |
 | JOB-09 | all others | UNVERIFIED | P2 | E0 | Nobody has counted what a resting system does | 2.11 | 2026-12-31 |
 | ATOM-02 | access | FAIL | P1 | E2 | Credits of a grant that starts tomorrow can be spent today | 1.12 | 2026-12-31 |
@@ -101,7 +101,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | PAY-02 | selling | UNVERIFIED | P1 | E1 | Two open checkouts for one thing can both be paid, by the code. Not tried yet | 1.22 | 2026-12-31 |
-| PAY-03 | selling | UNVERIFIED | P1 | E1 | Whoever has a guest's link gets into the customer portal | 1.6 | 2026-12-31 |
+| PAY-03 | selling | PASS |   | E2 | Whoever opens a guest's link may use it. The portal asks Stripe who paid and wants that address, confirmed. Found on the way: their next purchase used the customer, and so the card, of the guest. It doesn't any more |   | 2026-12-31 |
 | PAY-10 | selling | UNVERIFIED | P1 | E1 | After an outage of more than three days events are missed, and lists end after ten rows | 1.24, 1.25 | 2026-12-31 |
 | BILL-01 | selling | UNVERIFIED | P1 | E1 | A yearly plan has no credits for an hour or more at the turn of a month | 1.23 | 2026-12-31 |
 | BILL-05 | selling | PARTIAL | P2 | E4 | Card, subscription, codes and refund ran in a Stripe sandbox. Debit and a restricted key did not | 9.1 | 2026-12-29 |
@@ -120,7 +120,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | RUN-05 | 8 | UNVERIFIED | P1 | E1 | A step of a flow that threw is done again, though it may have happened | 1.46 | 2026-12-31 |
 | TOOL-02 | 7, 8 | UNVERIFIED | P1 | E1 | What may be done is asked when the call is written down, and not again when a yes comes days later | 1.45 | 2026-12-31 |
 | SVC-06 | 8 | UNVERIFIED | P1 | E1 | The day of a person is the day on which the conversation began | 1.48 | 2026-12-31 |
-| SVC-10 | 8 | UNVERIFIED | P0 | E1 | Any key with the right `work` can start a repair in every app of `OPS_KEYS` | 1.4 | 2026-12-31 |
+| SVC-10 | 8 | PASS |   | E2 | `app.test.ts` and `incident.test.ts`: a key starts only its agents, and its flows reach only its apps, also by way of a helper. Without the check the test fails. An older key reaches no app until `key change` |   | 2026-12-31 |
 
 ## Release and operations
 
