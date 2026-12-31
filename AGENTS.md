@@ -14,6 +14,7 @@ This repository is a collection of web templates, one per stepping stone from a 
 | Write or change words on a page, in English or Hungarian | [docs/voice.md](docs/voice.md) |
 | Know how blocks fit together, change one or make a new one | [docs/blocks.md](docs/blocks.md), then `bun scripts/blocks.ts` and `bun run sync` |
 | Change a template | its own `templates/<id>/AGENTS.md`. Read it before touching its code |
+| Know what to do next | [docs/tasks.md](docs/tasks.md): the board. `bun run tasks` shows what can start, `bun run tasks move <number> <column>` moves a card |
 | Know why something is this way, or record research | [wiki/README.md](wiki/README.md) |
 | Pick a stack or migrate an existing project | [skills/web-templates/SKILL.md](skills/web-templates/SKILL.md) |
 | Know why the ladder and `2-astro-vanilla` are built this way | [docs/architecture-final.md](docs/architecture-final.md) |

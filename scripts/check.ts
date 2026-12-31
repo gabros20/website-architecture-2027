@@ -2,6 +2,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { look } from './blocks.ts';
+import { look as lookAtTasks } from './tasks.ts';
 import { named, root, templates } from './lib.ts';
 
 const errors: string[] = [];
@@ -34,7 +35,14 @@ for (const { id } of templates) {
   for (const [path] of old) errors.push(`${path.slice(root.length + 1)} is older than the code of the blocks: bun scripts/blocks.ts`);
 }
 
-const docs = ['README.md', 'AGENTS.md', 'site/README.md', 'site/AGENTS.md', 'docs/demos.md', 'docs/blocks.md', 'docs/building-blocks.md', ...new Bun.Glob('{wiki,skills}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];
+// The board: its cards make sense, and the page says the same.
+{
+  const { errors: wrong, fresh } = lookAtTasks();
+  errors.push(...wrong);
+  if (fresh) errors.push('docs/tasks.md is older than docs/tasks.json: bun run tasks');
+}
+
+const docs = ['README.md', 'AGENTS.md', 'site/README.md', 'site/AGENTS.md', 'docs/demos.md', 'docs/blocks.md', 'docs/building-blocks.md', 'docs/tasks.md', ...new Bun.Glob('{wiki,skills}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];
 for (const doc of docs) {
   if (!existsSync(join(root, doc))) continue;
   const text = (await Bun.file(join(root, doc)).text()).replace(/```[\s\S]*?```/g, '');

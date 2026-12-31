@@ -1,6 +1,6 @@
 # Review by Astra 6.3, and what we found when we checked it
 
-31 December 2026, commit `f07de93`. Astra (`gpt-6.3-astra`, effort max) read our documents, all ten templates, the 23 blocks and 18 reference projects. It could only read. **Status: nothing of this is fixed yet.** Its whole answer stands below, unchanged. `F/…` are copies of the reference projects that we have deleted again.
+31 December 2026, commit `f07de93`. Astra (`gpt-6.3-astra`, effort max) read our documents, all ten templates, the 23 blocks and 18 reference projects. It could only read. **What is fixed stands in [the task list](../tasks.md).** Its whole answer stands below, unchanged. `F/…` are copies of the reference projects that we have deleted again.
 
 ## What we checked ourselves
 

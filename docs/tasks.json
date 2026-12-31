@@ -1,0 +1,1349 @@
+{
+  "milestones": [
+    {
+      "id": "1",
+      "title": "Mend what is wrong",
+      "groups": [
+        {
+          "title": "1a. First, because it costs money or lets somebody in",
+          "tasks": [
+            {
+              "id": "1.1",
+              "title": "The clock on Vercel stops when there is nothing to do",
+              "text": "`7-ai-agents`, `runs/start.server.ts`: `answerClock` always calls `moveOn`, and that calls the clock again. Call the next function only when runs or commands wait that this one can't take.",
+              "proof": "an empty clock calls nobody, and with more work than one function can do the next one is called once.",
+              "faults": [
+                1
+              ],
+              "sure": "seen",
+              "size": "S",
+              "state": "todo",
+              "changed": "2026-12-31"
+            },
+            {
+              "id": "1.2",
+              "title": "Suspended means everywhere",
+              "text": "`personOf` in `public-api` asks whether the account is suspended, and so does everything else that works in somebody's name without a session: jobs, tools, `agents`. `public-api` must work without `staff` too.",
+              "proof": "the key stops with the suspension and works again after `restore`.",
+              "faults": [
+                14
+              ],
+              "sure": "seen",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "1.3",
+              "title": "A team is never left without an owner",
+              "text": "`bun run add teams` connects `onlyOwnedBy` with the deleting of an account by itself, and the last owner is decided under a lock.",
+              "proof": "deleting is refused with a sentence, also when two owners leave at the same moment.",
+              "faults": [
+                15
+              ],
+              "sure": "seen",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "1.4",
+              "title": "A caller of the agent service may only do what is meant for it",
+              "text": "A key gets the names of its agents, and the app it may repair. Without the list it keeps all agents except those that reach other apps.",
+              "proof": "two apps with `ops`, and neither can start a repair of the other.",
+              "faults": [
+                17
+              ],
+              "sure": "read",
+              "size": "M",
+              "decision": "D-2",
+              "state": "todo"
+            },
+            {
+              "id": "1.5",
+              "title": "A webhook without a secret is refused",
+              "text": "`signed` takes an empty secret today, and then anybody can sign. Stop the start when it is missing, and limit how much is read.",
+              "proof": "an event that is signed with nothing gets 401.",
+              "faults": [
+                39
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.6",
+              "title": "The portal of a guest's subscription asks who pays",
+              "text": "Whoever has the link gets what was bought, but the customer portal opens only for the address that paid.",
+              "proof": "another account opens the link, may use it, and can't open the portal.",
+              "faults": [
+                12
+              ],
+              "sure": "read",
+              "size": "M",
+              "decision": "D-1",
+              "state": "todo"
+            }
+          ]
+        },
+        {
+          "title": "1b. Credits and rights",
+          "tasks": [
+            {
+              "id": "1.7",
+              "title": "The example in `docs/blocks.md` is right when it is sent twice",
+              "text": "`if (!(await spend(…))) return;`. It becomes a test, see 2.6.",
+              "faults": [
+                2
+              ],
+              "sure": "seen",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.8",
+              "title": "`spend` can't be overlooked",
+              "text": "A call that ignores the answer should not pass the type check or the lint. Look at how `give` and `giveBack` are called in all blocks for the same mistake.",
+              "faults": [
+                2
+              ],
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.9",
+              "title": "One id is spent once, whichever pool it comes from",
+              "text": "A row for the id itself, unique, below it where the credits came from.",
+              "proof": "on Postgres, two pools at once.",
+              "faults": [
+                3
+              ],
+              "sure": "seen",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "1.10",
+              "title": "A partial give-back counts once",
+              "text": "Say how many were used in the end, and not how many come back.",
+              "proof": "sent twice, the same result.",
+              "faults": [
+                21
+              ],
+              "sure": "seen",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.11",
+              "title": "A seat can be given back after a year",
+              "text": "`oldSpent` deletes only what can't come back any more.",
+              "proof": "91 days later.",
+              "faults": [
+                5
+              ],
+              "sure": "seen",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.12",
+              "title": "Credits start when their grant starts",
+              "proof": "tomorrow's credits can't be spent today.",
+              "faults": [
+                22
+              ],
+              "sure": "seen",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.13",
+              "title": "Ending a source and giving something out of it wait for each other",
+              "proof": "on Postgres, a refund during a `spend` with `then`.",
+              "faults": [
+                4
+              ],
+              "sure": "not checked",
+              "size": "M",
+              "state": "todo"
+            }
+          ]
+        },
+        {
+          "title": "1c. Booking and holds",
+          "tasks": [
+            {
+              "id": "1.14",
+              "title": "The same id with something else in it is refused",
+              "text": "`book` compares what was sent with what is stored.",
+              "proof": "another time under the same id gives an error and not \"booked\".",
+              "faults": [
+                6
+              ],
+              "sure": "seen",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.15",
+              "title": "A request without an answer ends at its deadline, also when no job runs",
+              "text": "`take` gives `until` to `hold`, `accept` claims again and refuses what is over. This is what `docs/booking.md` promises.",
+              "proof": "the clock moves, no job runs, the time is free and accepting is refused.",
+              "faults": [
+                8
+              ],
+              "sure": "seen",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "1.16",
+              "title": "Staff answer to what they saw",
+              "text": "The version of the booking goes along with every decision.",
+              "proof": "a guest moves it, and the old page can't accept.",
+              "faults": [
+                24
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.17",
+              "title": "Another day means no time is chosen",
+              "text": "The page clears the time when the day changes.",
+              "proof": "a browser test: Monday, Tuesday, press the button.",
+              "faults": [
+                25
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.18",
+              "title": "Booking only touches its own claims",
+              "text": "What staff close is a table or a kind of its own, and an id from the page never names a holder.",
+              "proof": "a loan of the same thing survives \"open again\".",
+              "faults": [
+                7
+              ],
+              "sure": "seen",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "1.19",
+              "title": "A holder is locked before it changes",
+              "proof": "on Postgres, two requests for two things, and it ends with one of them.",
+              "faults": [
+                9
+              ],
+              "sure": "seen",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.20",
+              "title": "Numbers in a `Need` are checked, and one place says how many there are",
+              "text": "Zero throws.",
+              "proof": "zero, minus one, and two offers that disagree.",
+              "faults": [
+                23
+              ],
+              "sure": "seen",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.21",
+              "title": "What looks like spam doesn't take the times of guests",
+              "text": "A small number of such requests at once and a short deadline.",
+              "faults": [
+                26
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            }
+          ]
+        },
+        {
+          "title": "1d. Selling",
+          "tasks": [
+            {
+              "id": "1.22",
+              "title": "Nobody can have two open checkouts for the same thing that both can be paid",
+              "text": "The unique rule also covers waiting, paid and late, and the old checkout is closed at Stripe before the new one exists.",
+              "proof": "with the stand-in, one is paid while the other begins, and closing fails once.",
+              "faults": [
+                10,
+                11
+              ],
+              "sure": "not checked",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "1.23",
+              "title": "The new month begins when the old one ends",
+              "text": "Give the next month a little early with its own start, or ask at the boundary.",
+              "proof": "a yearly plan has credits in every minute around the turn.",
+              "faults": [
+                27
+              ],
+              "sure": "read",
+              "size": "M",
+              "after": [
+                "1.12"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "1.24",
+              "title": "\"Everything\" reads every page",
+              "text": "Invoices and their payments go on after the first ten.",
+              "proof": "eleven invoices.",
+              "faults": [
+                28
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.25",
+              "title": "A long outage is caught up",
+              "text": "Remember up to which event we know everything, and ask from there, up to 30 days back. A single purchase is looked at again too.",
+              "proof": "four days without an event, then a refund ends the access.",
+              "faults": [
+                30
+              ],
+              "sure": "read",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "1.26",
+              "title": "The watches ask the right question",
+              "text": "Does it give now what it promised, also in credits.",
+              "proof": "a paid purchase with credits that are over is reported.",
+              "faults": [
+                32
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.27",
+              "title": "A withdrawal is written down",
+              "text": "A row with name, address and state, so it isn't lost without `SELLING_TO`. Nothing that a stranger typed goes into a mail to somebody else.",
+              "faults": [
+                13,
+                33
+              ],
+              "sure": "read",
+              "size": "M",
+              "decision": "D-1",
+              "state": "todo"
+            },
+            {
+              "id": "1.28",
+              "title": "Old events of Stripe are deleted, and only those",
+              "faults": [
+                31
+              ],
+              "sure": "read",
+              "size": "S",
+              "after": [
+                "1.33"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "1.29",
+              "title": "Say which ways of paying a subscription are supported",
+              "text": "\"Active\" and \"paid\" aren't the same with an invoice that is due later.",
+              "faults": [
+                29
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.30",
+              "title": "The shop sells only what the app gives",
+              "text": "In the AI templates `answers` can be bought and the chat doesn't use it. Leave it out there.",
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            }
+          ]
+        },
+        {
+          "title": "1e. Jobs, watches, webhooks, and the small ones",
+          "tasks": [
+            {
+              "id": "1.31",
+              "title": "\"Try again\" leaves alone what is running",
+              "text": "`runAt` says when to try again and also who works on it. Give the work a time of its own.",
+              "proof": "a repair during a job starts nothing.",
+              "faults": [
+                16
+              ],
+              "sure": "seen",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "1.32",
+              "title": "A repair is only for jobs that may happen twice",
+              "text": "Each kind says so. Money isn't tried again by an agent.",
+              "faults": [
+                16
+              ],
+              "size": "S",
+              "after": [
+                "1.31"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "1.33",
+              "title": "The id of an event belongs to its provider",
+              "text": "`(provider, id)` is the key, and every provider keeps its own as long as it needs.",
+              "faults": [
+                31,
+                39
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.34",
+              "title": "One watch can't stop the others,",
+              "text": "A new one is asked at once, and a slow old answer doesn't replace a newer one.",
+              "faults": [
+                40,
+                41
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.35",
+              "title": "`runJobs` counts only what it finished itself",
+              "faults": [
+                42
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.36",
+              "title": "The words about mail are true",
+              "text": "It can arrive twice when an answer gets lost and more than 24 hours pass. Take \"never sends twice\" out of the code.",
+              "faults": [
+                43
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.37",
+              "title": "An error that is told says less",
+              "text": "Only the kind and the place go to a channel or a model, the whole text stays in the log.",
+              "proof": "a name without quotes doesn't get out.",
+              "faults": [
+                44
+              ],
+              "sure": "read",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "1.38",
+              "title": "Teams: one open invitation per address,",
+              "text": "The old one stops, and those that are over are deleted.",
+              "faults": [
+                34
+              ],
+              "sure": "seen",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.39",
+              "title": "Teams: the right is asked in the same statement that writes",
+              "text": "`createProject` and `invite`, like `renameProject` does it.",
+              "faults": [
+                35
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.40",
+              "title": "Teams: joining needs a confirmed address",
+              "text": "Say what happens without mail.",
+              "faults": [
+                36
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.41",
+              "title": "A broken cursor means the first page",
+              "faults": [
+                37
+              ],
+              "sure": "seen",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.42",
+              "title": "`ai`: the credit comes back also when the model fails at once",
+              "text": "`ask(…)` is called before the `try`.",
+              "faults": [
+                38
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.43",
+              "title": "`uploads` checks what it signs",
+              "text": "The size and the type inside of `uploadAddress`.",
+              "faults": [
+                50
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.44",
+              "title": "Only errors that we know reach the visitor",
+              "text": "`forVisitors` lets everything through that isn't an `Error`.",
+              "sure": "not checked",
+              "size": "S",
+              "state": "todo"
+            }
+          ]
+        },
+        {
+          "title": "1f. Agents",
+          "tasks": [
+            {
+              "id": "1.45",
+              "title": "What may be done is asked again right before it happens",
+              "text": "A yes from yesterday doesn't count for a tool that is switched off or different today.",
+              "proof": "change the tool between the yes and the run.",
+              "faults": [
+                18
+              ],
+              "sure": "read",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "1.46",
+              "title": "A step of a flow that may have happened is \"unknown\"",
+              "text": "After an error or when the time is up, unless the flow says that it is safe to repeat. A person decides.",
+              "proof": "a service does it and then throws, and the same words again don't do it twice.",
+              "faults": [
+                19
+              ],
+              "sure": "read",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "1.47",
+              "title": "The caller gets a code and no text of an error",
+              "text": "The comment promises that already.",
+              "faults": [
+                20
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.48",
+              "title": "A day is a day",
+              "text": "The money of a person counts by the day of the call, not by the day on which the conversation began.",
+              "proof": "yesterday's conversation, today's limit used up.",
+              "faults": [
+                45
+              ],
+              "sure": "read",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "1.49",
+              "title": "Keys of limits can't be the same by accident",
+              "text": "A caller with the name `everybody`, and names with a colon.",
+              "faults": [
+                46
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.50",
+              "title": "Say what a key without `read` may see,",
+              "text": "And answer less there.",
+              "faults": [
+                47
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.51",
+              "title": "Clearing up looks again before it deletes",
+              "proof": "on Postgres, a new message while old tasks are deleted.",
+              "faults": [
+                48
+              ],
+              "sure": "not checked",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.52",
+              "title": "A call that broke off isn't free",
+              "text": "The books say \"estimated\" until we know, and never zero when somebody may have been paid.",
+              "proof": "a provider that charges and then throws, and one that says no numbers.",
+              "faults": [
+                49
+              ],
+              "sure": "read",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "1.53",
+              "title": "Try out what Astra only suspects",
+              "text": "More helpers than allowed at once, the network of a box after a crash, and money that arrives after its group was deleted.",
+              "sure": "not checked",
+              "size": "M",
+              "state": "todo"
+            }
+          ]
+        },
+        {
+          "title": "1g. Documents that say more than is true",
+          "tasks": [
+            {
+              "id": "1.54",
+              "title": "Say what is pinned and what isn't",
+              "text": "`docs/agent-architecture.md` and `docs/ai-architecture.md`: \"versions are pinned\". Names and instructions are, the code of the tools isn't. Say so until 6.1 is done.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.55",
+              "title": "Say which blocks fit into which templates",
+              "text": "`docs/building-blocks.md` and `docs/blocks.md`: which blocks fit into which templates. \"Nothing is written\" is only true for files that are in the way.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.56",
+              "title": "Correct the comparison with Vercel Workflow",
+              "text": "`docs/ai-architecture.md`: Vercel Workflow no longer waits four hours for a killed step in every case. Look it up and correct the comparison.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.57",
+              "title": "Correct two sentences about selling",
+              "text": "`docs/selling.md`: the page after the payment asks by itself and starts no job. \"Without a gap\" is only true after 1.23.",
+              "size": "S",
+              "after": [
+                "1.23"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "1.58",
+              "title": "Correct how long a mail is tried again",
+              "text": "`docs/forms-and-media.md`: jobs try for three days now, not eight times.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "1.59",
+              "title": "One order of questions in the README and the skill",
+              "text": "`README.md` and the skill ask in a different order, the chat before the agents or after them. One order, and both name the alternatives, see 5.12.",
+              "size": "S",
+              "state": "todo"
+            }
+          ]
+        }
+      ],
+      "release": "all four templates with blocks, `7-ai-agents`, `8-agent-service`. The notes name every fault with the block and the versions it was in, so that owners of a copy can look."
+    },
+    {
+      "id": "2",
+      "title": "Prove what we promise",
+      "groups": [
+        {
+          "tasks": [
+            {
+              "id": "2.1",
+              "title": "Race tests of blocks run before every push that touches them",
+              "text": "On a real Postgres, in the project into which the gate has put all blocks. Fails when Docker is missing or a race test was skipped.",
+              "faults": [
+                57
+              ],
+              "sure": "read",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "2.2",
+              "title": "Each block says for which templates it is,",
+              "text": "And the gate puts it into every one of them. The table in `docs/blocks.md` is written from that.",
+              "faults": [
+                56
+              ],
+              "sure": "read",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "2.3",
+              "title": "`uploads` fits into the AI templates",
+              "text": "A folder of its own instead of `features/files`.",
+              "faults": [
+                55
+              ],
+              "sure": "seen",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "2.4",
+              "title": "Blocks together",
+              "text": "Three small projects of tests: teams, staff and API. Access, selling and jobs. Agents and ops. Each asks what one block does to the others: suspended, deleted, refunded.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "2.5",
+              "title": "A test for \"whose is it\" that every block uses",
+              "text": "Two people, two teams, two keys, one of staff, and every way in: page, API, job, tool.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "2.6",
+              "title": "Every example in the documents runs",
+              "text": "It comes out of a test, or it is marked as a sketch.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "2.7",
+              "title": "An old copy can be updated",
+              "text": "A database of the release before with people, purchases, jobs and bookings gets the new migrations, and jobs that were planned by the old version still run.",
+              "size": "L",
+              "state": "todo"
+            },
+            {
+              "id": "2.8",
+              "title": "The gate tests what `scripts/new.ts` and other shared scripts change",
+              "text": "Today a change there tests no template.",
+              "faults": [
+                60
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "2.9",
+              "title": "The gate finds what we break on purpose",
+              "text": "Take out a `where` for the owner, the rule `one_at_a_time`, an anchor, and see that it fails. Like the fixtures of `2-astro-vanilla`.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "2.10",
+              "title": "A table of hosts that says what was really tried",
+              "text": "Builds, tested, ran in production, with a date. Also how late a clock can be there.",
+              "size": "S",
+              "decision": "D-4",
+              "state": "todo"
+            },
+            {
+              "id": "2.11",
+              "title": "Measure the database",
+              "text": "Queries for each important action, queries of an idle server in an hour, rows that one clearing deletes. Only measure, mend what is bad.",
+              "size": "M",
+              "state": "todo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "title": "A copy that stays healthy",
+      "groups": [
+        {
+          "tasks": [
+            {
+              "id": "3.1",
+              "title": "`bun run add` knows everything before it writes",
+              "text": "Anchors that are missing, versions that don't fit, files in the way, the migration. `--dry-run` shows all of it.",
+              "faults": [
+                51,
+                54,
+                59
+              ],
+              "sure": "read",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "3.2",
+              "title": "An install that broke off can go on",
+              "text": "A small note of what is still to do. Until then a second try finds \"everything there\".",
+              "faults": [
+                53
+              ],
+              "sure": "read",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "3.3",
+              "title": "A migration is known by what is in it",
+              "text": "And a check asks the database whether `one_at_a_time` is really there. The test of `holds` finds it today, the installer doesn't.",
+              "faults": [
+                52
+              ],
+              "sure": "seen",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "3.4",
+              "title": "`template.json` says exactly what was put in",
+              "text": "Block, its version, the whole commit, the variant, and a hash for each file. Each block gets a version of its own.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "3.5",
+              "title": "`bun run blocks status`",
+              "text": "What is in here, how old, what was changed since, and which corrections apply.",
+              "size": "M",
+              "after": [
+                "3.4"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "3.6",
+              "title": "`bun run blocks diff <block>`",
+              "text": "What we improved, what you changed, and where both did. It shows and changes nothing.",
+              "size": "M",
+              "after": [
+                "3.4"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "3.7",
+              "title": "Corrections as data",
+              "text": "For each fault: block, versions, what happens, a test that shows it, the smallest change. `status` reads it, and the release notes are made from it. Starts with milestone 1.",
+              "size": "M",
+              "decision": "D-3",
+              "state": "todo"
+            },
+            {
+              "id": "3.8",
+              "title": "Migrations wait a short time for a lock and then give up,",
+              "text": "And one that locks a big table says so.",
+              "faults": [
+                58
+              ],
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "3.9",
+              "title": "`bun run blocks remove <block> --plan`",
+              "text": "Who needs it, what still runs, which data stays. It deletes nothing.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "3.10",
+              "title": "A list of names that can be there only once",
+              "text": "Tables, settings, routes, keys. Two blocks that want the same one fail the check. `agents` and `ops` both use `AGENT_URL` and `AGENT_KEY` with different rights.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "3.11",
+              "title": "`blocks show` and `blocks impact`",
+              "text": "For agents, also as JSON: what it promises, which test proves it, who calls it.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "3.12",
+              "title": "Tell an agent in every project how to extend a block,",
+              "text": "In eight steps: who owns the data, what is promised, who calls it, a failing test, the smallest change, the tests of its neighbours, the migration, a note. Goes into `shared/yours.md`.",
+              "size": "S",
+              "state": "todo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "title": "The parts that every product needs",
+      "groups": [
+        {
+          "tasks": [
+            {
+              "id": "4.1",
+              "title": "Deleting an account is one list,",
+              "text": "Like jobs and watches: what may refuse it, what happens before, what is cleared up outside afterwards. Teams, purchases, files, bookings and agents add their line.",
+              "size": "M",
+              "after": [
+                "1.3"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "4.2",
+              "title": "Teams, complete",
+              "text": "Leave, remove, hand over, take back an invitation, delete the team.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "4.3",
+              "title": "Files with an owner",
+              "text": "`begin`, `confirm`, `address`, `remove`, and clearing up what was never finished. The name in the store can't be replaced afterwards. Then images and video as [planned](forms-and-media.md).",
+              "size": "L",
+              "state": "todo"
+            },
+            {
+              "id": "4.4",
+              "title": "What we keep about people, and how long",
+              "text": "Each block says it in one place, the page about it is written from that, and the clearing up tells when it hasn't run.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "4.5",
+              "title": "The data of a job has a type and a version",
+              "text": "`later` and the job share one schema, and old jobs are still understood after a release.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "4.6",
+              "title": "Two people change the same thing",
+              "text": "A version in the row, one small function, and a sentence that says what to do. As a pattern in `AGENTS.md`, not as a block.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "4.7",
+              "title": "API keys",
+              "text": "Rights, an end, last used, exchange. When two rights are really different.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "4.8",
+              "title": "Look at jobs and mend them",
+              "text": "Failed, unknown, try again, give up. For staff.",
+              "size": "M",
+              "after": [
+                "1.31"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "4.9",
+              "title": "Why do I have this?",
+              "text": "Where a right or a credit came from and where it went, for the person and for support.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "4.10",
+              "title": "Which messages somebody wants, and addresses that bounce",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "4.11",
+              "title": "An action outside that must not happen twice",
+              "text": "Begun, sure, unknown, and how to find out. First inside of selling and flows. A block only when a third one needs it.",
+              "size": "M",
+              "after": [
+                "1.46"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "4.12",
+              "title": "Bringing data in and out",
+              "text": "Look, check, take over, with the rows that failed.",
+              "size": "L",
+              "state": "todo"
+            },
+            {
+              "id": "4.13",
+              "title": "A backup is only one when it came back",
+              "text": "Copy to another place, put it into an empty database, check people and purchases, and nothing outside happens again. A script that does it.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "4.14",
+              "title": "The app doesn't own its database",
+              "text": "One user for migrations, one with fewer rights for the app.",
+              "size": "S",
+              "state": "todo"
+            }
+          ]
+        }
+      ],
+      "about": "In this order. The first two finish something that exists."
+    },
+    {
+      "id": "5",
+      "title": "As easy on the screen as on the server",
+      "groups": [
+        {
+          "tasks": [
+            {
+              "id": "5.1",
+              "title": "The parts that every form repeats",
+              "text": "A button that waits, the list of what is wrong, \"are you sure\", empty, state, copy once, older and newer. Taken out of what two blocks do already. No new library.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "5.2",
+              "title": "Money, date and time",
+              "text": "With currency, zone and language, one way for all blocks.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "5.3",
+              "title": "Pages for `teams`",
+              "text": "Switch, members, invitations, handing over. Also: expired, wrong account, already in.",
+              "size": "M",
+              "after": [
+                "4.2"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "5.4",
+              "title": "Pages for `profile`,",
+              "text": "And the wiring that is left to the reader today.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "5.5",
+              "title": "Pages for `staff`",
+              "text": "Find, suspend, restore, history.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "5.6",
+              "title": "Pages for API keys, notices with a bell, and credits",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "5.7",
+              "title": "Files",
+              "text": "Choose, progress, stop, again.",
+              "size": "M",
+              "after": [
+                "4.3"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "5.8",
+              "title": "`bun run add <block>` asks whether you want the pages,",
+              "text": "And takes them by default.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "5.9",
+              "title": "A page that shows every state of every block,",
+              "text": "Without an account anywhere, in both languages, light and dark. The browser tests use the same data.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "5.10",
+              "title": "New values in `DESIGN.md`, only where 5.1 needs them",
+              "text": "Surfaces for the four kinds of message, focus, disabled, density.",
+              "size": "S",
+              "after": [
+                "5.1"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "5.11",
+              "title": "Each block says what happens when the world changes while a page is open",
+              "text": "The time is gone, the right was taken, the answer got lost.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "5.12",
+              "title": "The ladder shows its branches",
+              "text": "A chat isn't above a shop, it is beside it. README, skill and index page, in both languages.",
+              "size": "M",
+              "state": "todo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "title": "Agents",
+      "groups": [
+        {
+          "tasks": [
+            {
+              "id": "6.1",
+              "title": "Work that began with other code doesn't go on in silence",
+              "text": "A tool and a flow have a version. When it differs, the task stops and says why.",
+              "size": "M",
+              "after": [
+                "1.45"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "6.2",
+              "title": "A step of a flow is known by more than its name,",
+              "text": "So an old answer isn't used for a new question.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "6.3",
+              "title": "Three numbers for money",
+              "text": "Sure, estimated, still allowed. On every page that shows costs.",
+              "size": "M",
+              "after": [
+                "1.52"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "6.4",
+              "title": "\"Always allow\" has an end,",
+              "text": "Or counts only for this version of the tool.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "6.5",
+              "title": "The sandbox refuses an ordinary container in production,",
+              "text": "Unless somebody says that they know. And its network closes by itself after a time.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "6.6",
+              "title": "Selling for the AI templates",
+              "text": "A plan raises the limit, that is there. One credit for one answer, with a ceiling for its cost, is new.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "6.7",
+              "title": "Split what is on by default in `7-ai-agents`",
+              "text": "Factory, computer, memory, schedules and teams are switches.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "6.8",
+              "title": "Try our engine against DBOS or Workflow with one real flow,",
+              "text": "When 6.1 and 6.2 cost more than a week. Not before.",
+              "size": "L",
+              "state": "todo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "title": "Large files, when we are in them anyway",
+      "groups": [
+        {
+          "tasks": [
+            {
+              "id": "7.1",
+              "title": "Split the largest blocks into smaller files",
+              "text": "`selling`, `booking` and `access` into smaller files inside of their folder. One install, as now.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "7.2",
+              "title": "Lists belong to teams",
+              "text": "`lists` belongs to `teams` as its example. Only the cursor and the export stay.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "7.3",
+              "title": "API keys apart from the example",
+              "text": "`public-api`: the keys apart from the example.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "7.4",
+              "title": "Better names when a function changes anyway",
+              "text": "Better names when a function changes anyway: `spend` with an object, `end` without a boolean, `look`, `open`. Never only for the name.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "7.5",
+              "title": "One way to say no",
+              "text": "One way to say no: nothing found, a code, or an error that turns back the transaction. Written into `docs/blocks.md`, then block by block.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "7.6",
+              "title": "A type for \"this needs a transaction\"",
+              "text": "A type for \"this needs a transaction\", where a normal connection would be a mistake: `later`, `note`.",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "7.7",
+              "title": "The code of large blocks as real files",
+              "text": "Keep the code of the largest blocks as real files and write the Markdown from them. When the next large change hurts.",
+              "size": "M",
+              "state": "todo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "title": "Versions to look at",
+      "groups": [
+        {
+          "tasks": [
+            {
+              "id": "8.1",
+              "title": "Update Vite, Astro and Better Auth",
+              "text": "Vite 8.4.6, Astro 7.5.5, Better Auth 1.7.32. Read what changed, then the normal gate.",
+              "size": "S",
+              "after": [
+                "1"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "8.2",
+              "title": "A stable Nitro",
+              "text": "Nitro is a release candidate. Look for a stable one, and try it on every host.",
+              "size": "M",
+              "state": "todo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "title": "Open from before",
+      "groups": [
+        {
+          "tasks": [
+            {
+              "id": "9.1",
+              "title": "Try what is not proven",
+              "text": "Try what is not proven, each needs a yes: gVisor, Vercel Sandbox, a real GitHub App, real Telegram and Slack, the agent service on Vercel, uploads against a real store, a debit at Stripe and its restricted key.",
+              "size": "L",
+              "state": "waiting",
+              "note": "Each of these needs a yes, an account or a device"
+            },
+            {
+              "id": "9.2",
+              "title": "Booking: calendars, nights, answers by mail",
+              "text": "Booking: connections to calendars, Outlook, nights, reading \"No\".",
+              "size": "L",
+              "state": "todo"
+            },
+            {
+              "id": "9.3",
+              "title": "Payment that holds a thing until it is paid",
+              "text": "Payment that holds a thing until it is paid.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "9.4",
+              "title": "Cloudflare for the TanStack template",
+              "text": "Cloudflare for `5-tanstack-start-fullstack`: the connection to the database.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "9.5",
+              "title": "Blocks on the index page",
+              "text": "Blocks on the index page, in both languages.",
+              "size": "M",
+              "state": "todo"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

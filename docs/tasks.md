@@ -1,0 +1,259 @@
+# Tasks
+
+What has to change, in the order in which we do it. Written 31 December 2026 from [the review by Astra and our check of it](research/review-by-astra-2026-12-31.md), and from what was still open before.
+
+**The goal of all of it:** a block keeps its promise also together with others, when something is sent twice, when a server dies in the middle, and in a copy that is a year old. Until milestone 3 is done we build no new block.
+
+## How to work with this list
+
+The cards are in [`tasks.json`](tasks.json). The board and the list below are written from it, so change them there.
+
+```sh
+bun run tasks                     # the board: what is being done, what can start
+bun run tasks show 1.9            # one card
+bun run tasks move 1.9 doing      # another column
+bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
+```
+
+| Column | A card is here when |
+| --- | --- |
+| Next | nothing stands in its way. Take the first one |
+| Doing | somebody works on it. Three at most |
+| Waiting | a person has to decide or allow something, and the card says what |
+| Built | the test passes and it is committed, but it isn't on `main` yet |
+| Done | it is on `main`, the documents are true again, and the release notes tell owners of a copy what to do |
+| Dropped | the finding was wrong or we decided against it, and the card says why |
+
+- **Test first.** Write the test of the task, see it fail, then mend. The tests for everything marked "seen" stand at the end of the review. When the test of a card marked "not checked" passes at once, the finding was wrong: drop it and say so.
+- **One milestone is one or two pushes.** A push tests everything it touches and can deploy ten projects.
+- **A new card** is written into the JSON, at the place where it belongs in the order. Then `bun run tasks`.
+- Change a block in `shared/`, then `bun scripts/blocks.ts` and `bun run sync`.
+
+| Sign | Meaning |
+| --- | --- |
+| seen | We ran it, and it goes wrong |
+| read | The code says so, nobody has run it |
+| not checked | Only Astra says so |
+| S, M, L | Up to a few files · one block or template · several of them |
+| #12 | The number in Astra's list of faults |
+
+<!-- tasks:start, written by scripts/tasks.ts -->
+
+## The board
+
+| Next (114) | Doing (0) | Waiting for a person (1) | Built, not on main (0) | Done (0 of 130) |
+| --- | --- | --- | --- | --- |
+| **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>and 109 more |   | **9.1** Try what is not proven |   |   |
+
+| | Milestone | Done | Built |
+| --- | --- | --- | --- |
+| 1 | Mend what is wrong | 0 of 59 |   |
+| 2 | Prove what we promise | 0 of 11 |   |
+| 3 | A copy that stays healthy | 0 of 12 |   |
+| 4 | The parts that every product needs | 0 of 14 |   |
+| 5 | As easy on the screen as on the server | 0 of 12 |   |
+| 6 | Agents | 0 of 8 |   |
+| 7 | Large files, when we are in them anyway | 0 of 7 |   |
+| 8 | Versions to look at | 0 of 2 |   |
+| 9 | Open from before | 0 of 5 |   |
+
+## 1. Mend what is wrong
+
+### 1a. First, because it costs money or lets somebody in
+
+- ☐ **1.1 The clock on Vercel stops when there is nothing to do.** `7-ai-agents`, `runs/start.server.ts`: `answerClock` always calls `moveOn`, and that calls the clock again. Call the next function only when runs or commands wait that this one can't take. *Proof:* an empty clock calls nobody, and with more work than one function can do the next one is called once. (#1, seen, S)
+- ☐ **1.2 Suspended means everywhere.** `personOf` in `public-api` asks whether the account is suspended, and so does everything else that works in somebody's name without a session: jobs, tools, `agents`. `public-api` must work without `staff` too. *Proof:* the key stops with the suspension and works again after `restore`. (#14, seen, M)
+- ☐ **1.3 A team is never left without an owner.** `bun run add teams` connects `onlyOwnedBy` with the deleting of an account by itself, and the last owner is decided under a lock. *Proof:* deleting is refused with a sentence, also when two owners leave at the same moment. (#15, seen, M)
+- ☐ **1.4 A caller of the agent service may only do what is meant for it.** A key gets the names of its agents, and the app it may repair. Without the list it keeps all agents except those that reach other apps. *Proof:* two apps with `ops`, and neither can start a repair of the other. (#17, read, M, decision D-2)
+- ☐ **1.5 A webhook without a secret is refused.** `signed` takes an empty secret today, and then anybody can sign. Stop the start when it is missing, and limit how much is read. *Proof:* an event that is signed with nothing gets 401. (#39, read, S)
+- ☐ **1.6 The portal of a guest's subscription asks who pays.** Whoever has the link gets what was bought, but the customer portal opens only for the address that paid. *Proof:* another account opens the link, may use it, and can't open the portal. (#12, read, M, decision D-1)
+
+### 1b. Credits and rights
+
+- ☐ **1.7 The example in `docs/blocks.md` is right when it is sent twice.** `if (!(await spend(…))) return;`. It becomes a test, see 2.6. (#2, seen, S)
+- ☐ **1.8 `spend` can't be overlooked.** A call that ignores the answer should not pass the type check or the lint. Look at how `give` and `giveBack` are called in all blocks for the same mistake. (#2, S)
+- ☐ **1.9 One id is spent once, whichever pool it comes from.** A row for the id itself, unique, below it where the credits came from. *Proof:* on Postgres, two pools at once. (#3, seen, M)
+- ☐ **1.10 A partial give-back counts once.** Say how many were used in the end, and not how many come back. *Proof:* sent twice, the same result. (#21, seen, S)
+- ☐ **1.11 A seat can be given back after a year.** `oldSpent` deletes only what can't come back any more. *Proof:* 91 days later. (#5, seen, S)
+- ☐ **1.12 Credits start when their grant starts.** *Proof:* tomorrow's credits can't be spent today. (#22, seen, S)
+- ☐ **1.13 Ending a source and giving something out of it wait for each other.** *Proof:* on Postgres, a refund during a `spend` with `then`. (#4, not checked, M)
+
+### 1c. Booking and holds
+
+- ☐ **1.14 The same id with something else in it is refused.** `book` compares what was sent with what is stored. *Proof:* another time under the same id gives an error and not "booked". (#6, seen, S)
+- ☐ **1.15 A request without an answer ends at its deadline, also when no job runs.** `take` gives `until` to `hold`, `accept` claims again and refuses what is over. This is what `docs/booking.md` promises. *Proof:* the clock moves, no job runs, the time is free and accepting is refused. (#8, seen, M)
+- ☐ **1.16 Staff answer to what they saw.** The version of the booking goes along with every decision. *Proof:* a guest moves it, and the old page can't accept. (#24, read, S)
+- ☐ **1.17 Another day means no time is chosen.** The page clears the time when the day changes. *Proof:* a browser test: Monday, Tuesday, press the button. (#25, read, S)
+- ☐ **1.18 Booking only touches its own claims.** What staff close is a table or a kind of its own, and an id from the page never names a holder. *Proof:* a loan of the same thing survives "open again". (#7, seen, M)
+- ☐ **1.19 A holder is locked before it changes.** *Proof:* on Postgres, two requests for two things, and it ends with one of them. (#9, seen, S)
+- ☐ **1.20 Numbers in a `Need` are checked, and one place says how many there are.** Zero throws. *Proof:* zero, minus one, and two offers that disagree. (#23, seen, S)
+- ☐ **1.21 What looks like spam doesn't take the times of guests.** A small number of such requests at once and a short deadline. (#26, read, S)
+
+### 1d. Selling
+
+- ☐ **1.22 Nobody can have two open checkouts for the same thing that both can be paid.** The unique rule also covers waiting, paid and late, and the old checkout is closed at Stripe before the new one exists. *Proof:* with the stand-in, one is paid while the other begins, and closing fails once. (#10, #11, not checked, M)
+- ☐ **1.23 The new month begins when the old one ends.** Give the next month a little early with its own start, or ask at the boundary. *Proof:* a yearly plan has credits in every minute around the turn. (#27, read, M, after 1.12)
+- ☐ **1.24 "Everything" reads every page.** Invoices and their payments go on after the first ten. *Proof:* eleven invoices. (#28, read, S)
+- ☐ **1.25 A long outage is caught up.** Remember up to which event we know everything, and ask from there, up to 30 days back. A single purchase is looked at again too. *Proof:* four days without an event, then a refund ends the access. (#30, read, M)
+- ☐ **1.26 The watches ask the right question.** Does it give now what it promised, also in credits. *Proof:* a paid purchase with credits that are over is reported. (#32, read, S)
+- ☐ **1.27 A withdrawal is written down.** A row with name, address and state, so it isn't lost without `SELLING_TO`. Nothing that a stranger typed goes into a mail to somebody else. (#13, #33, read, M, decision D-1)
+- ☐ **1.28 Old events of Stripe are deleted, and only those.** (#31, read, S, after 1.33)
+- ☐ **1.29 Say which ways of paying a subscription are supported.** "Active" and "paid" aren't the same with an invoice that is due later. (#29, read, S)
+- ☐ **1.30 The shop sells only what the app gives.** In the AI templates `answers` can be bought and the chat doesn't use it. Leave it out there. (read, S)
+
+### 1e. Jobs, watches, webhooks, and the small ones
+
+- ☐ **1.31 "Try again" leaves alone what is running.** `runAt` says when to try again and also who works on it. Give the work a time of its own. *Proof:* a repair during a job starts nothing. (#16, seen, M)
+- ☐ **1.32 A repair is only for jobs that may happen twice.** Each kind says so. Money isn't tried again by an agent. (#16, S, after 1.31)
+- ☐ **1.33 The id of an event belongs to its provider.** `(provider, id)` is the key, and every provider keeps its own as long as it needs. (#31, #39, read, S)
+- ☐ **1.34 One watch can't stop the others,.** A new one is asked at once, and a slow old answer doesn't replace a newer one. (#40, #41, read, S)
+- ☐ **1.35 `runJobs` counts only what it finished itself.** (#42, read, S)
+- ☐ **1.36 The words about mail are true.** It can arrive twice when an answer gets lost and more than 24 hours pass. Take "never sends twice" out of the code. (#43, read, S)
+- ☐ **1.37 An error that is told says less.** Only the kind and the place go to a channel or a model, the whole text stays in the log. *Proof:* a name without quotes doesn't get out. (#44, read, M)
+- ☐ **1.38 Teams: one open invitation per address,.** The old one stops, and those that are over are deleted. (#34, seen, S)
+- ☐ **1.39 Teams: the right is asked in the same statement that writes.** `createProject` and `invite`, like `renameProject` does it. (#35, read, S)
+- ☐ **1.40 Teams: joining needs a confirmed address.** Say what happens without mail. (#36, read, S)
+- ☐ **1.41 A broken cursor means the first page.** (#37, seen, S)
+- ☐ **1.42 `ai`: the credit comes back also when the model fails at once.** `ask(…)` is called before the `try`. (#38, read, S)
+- ☐ **1.43 `uploads` checks what it signs.** The size and the type inside of `uploadAddress`. (#50, read, S)
+- ☐ **1.44 Only errors that we know reach the visitor.** `forVisitors` lets everything through that isn't an `Error`. (not checked, S)
+
+### 1f. Agents
+
+- ☐ **1.45 What may be done is asked again right before it happens.** A yes from yesterday doesn't count for a tool that is switched off or different today. *Proof:* change the tool between the yes and the run. (#18, read, M)
+- ☐ **1.46 A step of a flow that may have happened is "unknown".** After an error or when the time is up, unless the flow says that it is safe to repeat. A person decides. *Proof:* a service does it and then throws, and the same words again don't do it twice. (#19, read, M)
+- ☐ **1.47 The caller gets a code and no text of an error.** The comment promises that already. (#20, read, S)
+- ☐ **1.48 A day is a day.** The money of a person counts by the day of the call, not by the day on which the conversation began. *Proof:* yesterday's conversation, today's limit used up. (#45, read, M)
+- ☐ **1.49 Keys of limits can't be the same by accident.** A caller with the name `everybody`, and names with a colon. (#46, read, S)
+- ☐ **1.50 Say what a key without `read` may see,.** And answer less there. (#47, read, S)
+- ☐ **1.51 Clearing up looks again before it deletes.** *Proof:* on Postgres, a new message while old tasks are deleted. (#48, not checked, S)
+- ☐ **1.52 A call that broke off isn't free.** The books say "estimated" until we know, and never zero when somebody may have been paid. *Proof:* a provider that charges and then throws, and one that says no numbers. (#49, read, M)
+- ☐ **1.53 Try out what Astra only suspects.** More helpers than allowed at once, the network of a box after a crash, and money that arrives after its group was deleted. (not checked, M)
+
+### 1g. Documents that say more than is true
+
+- ☐ **1.54 Say what is pinned and what isn't.** `docs/agent-architecture.md` and `docs/ai-architecture.md`: "versions are pinned". Names and instructions are, the code of the tools isn't. Say so until 6.1 is done. (S)
+- ☐ **1.55 Say which blocks fit into which templates.** `docs/building-blocks.md` and `docs/blocks.md`: which blocks fit into which templates. "Nothing is written" is only true for files that are in the way. (S)
+- ☐ **1.56 Correct the comparison with Vercel Workflow.** `docs/ai-architecture.md`: Vercel Workflow no longer waits four hours for a killed step in every case. Look it up and correct the comparison. (S)
+- ☐ **1.57 Correct two sentences about selling.** `docs/selling.md`: the page after the payment asks by itself and starts no job. "Without a gap" is only true after 1.23. (S, after 1.23)
+- ☐ **1.58 Correct how long a mail is tried again.** `docs/forms-and-media.md`: jobs try for three days now, not eight times. (S)
+- ☐ **1.59 One order of questions in the README and the skill.** `README.md` and the skill ask in a different order, the chat before the agents or after them. One order, and both name the alternatives, see 5.12. (S)
+
+**Release:** all four templates with blocks, `7-ai-agents`, `8-agent-service`. The notes name every fault with the block and the versions it was in, so that owners of a copy can look.
+
+## 2. Prove what we promise
+
+- ☐ **2.1 Race tests of blocks run before every push that touches them.** On a real Postgres, in the project into which the gate has put all blocks. Fails when Docker is missing or a race test was skipped. (#57, read, M)
+- ☐ **2.2 Each block says for which templates it is,.** And the gate puts it into every one of them. The table in `docs/blocks.md` is written from that. (#56, read, M)
+- ☐ **2.3 `uploads` fits into the AI templates.** A folder of its own instead of `features/files`. (#55, seen, S)
+- ☐ **2.4 Blocks together.** Three small projects of tests: teams, staff and API. Access, selling and jobs. Agents and ops. Each asks what one block does to the others: suspended, deleted, refunded. (M)
+- ☐ **2.5 A test for "whose is it" that every block uses.** Two people, two teams, two keys, one of staff, and every way in: page, API, job, tool. (M)
+- ☐ **2.6 Every example in the documents runs.** It comes out of a test, or it is marked as a sketch. (S)
+- ☐ **2.7 An old copy can be updated.** A database of the release before with people, purchases, jobs and bookings gets the new migrations, and jobs that were planned by the old version still run. (L)
+- ☐ **2.8 The gate tests what `scripts/new.ts` and other shared scripts change.** Today a change there tests no template. (#60, read, S)
+- ☐ **2.9 The gate finds what we break on purpose.** Take out a `where` for the owner, the rule `one_at_a_time`, an anchor, and see that it fails. Like the fixtures of `2-astro-vanilla`. (M)
+- ☐ **2.10 A table of hosts that says what was really tried.** Builds, tested, ran in production, with a date. Also how late a clock can be there. (S, decision D-4)
+- ☐ **2.11 Measure the database.** Queries for each important action, queries of an idle server in an hour, rows that one clearing deletes. Only measure, mend what is bad. (M)
+
+## 3. A copy that stays healthy
+
+- ☐ **3.1 `bun run add` knows everything before it writes.** Anchors that are missing, versions that don't fit, files in the way, the migration. `--dry-run` shows all of it. (#51, #54, #59, read, M)
+- ☐ **3.2 An install that broke off can go on.** A small note of what is still to do. Until then a second try finds "everything there". (#53, read, M)
+- ☐ **3.3 A migration is known by what is in it.** And a check asks the database whether `one_at_a_time` is really there. The test of `holds` finds it today, the installer doesn't. (#52, seen, S)
+- ☐ **3.4 `template.json` says exactly what was put in.** Block, its version, the whole commit, the variant, and a hash for each file. Each block gets a version of its own. (M)
+- ☐ **3.5 `bun run blocks status`.** What is in here, how old, what was changed since, and which corrections apply. (M, after 3.4)
+- ☐ **3.6 `bun run blocks diff <block>`.** What we improved, what you changed, and where both did. It shows and changes nothing. (M, after 3.4)
+- ☐ **3.7 Corrections as data.** For each fault: block, versions, what happens, a test that shows it, the smallest change. `status` reads it, and the release notes are made from it. Starts with milestone 1. (M, decision D-3)
+- ☐ **3.8 Migrations wait a short time for a lock and then give up,.** And one that locks a big table says so. (#58, read, S)
+- ☐ **3.9 `bun run blocks remove <block> --plan`.** Who needs it, what still runs, which data stays. It deletes nothing. (S)
+- ☐ **3.10 A list of names that can be there only once.** Tables, settings, routes, keys. Two blocks that want the same one fail the check. `agents` and `ops` both use `AGENT_URL` and `AGENT_KEY` with different rights. (S)
+- ☐ **3.11 `blocks show` and `blocks impact`.** For agents, also as JSON: what it promises, which test proves it, who calls it. (M)
+- ☐ **3.12 Tell an agent in every project how to extend a block,.** In eight steps: who owns the data, what is promised, who calls it, a failing test, the smallest change, the tests of its neighbours, the migration, a note. Goes into `shared/yours.md`. (S)
+
+## 4. The parts that every product needs
+
+In this order. The first two finish something that exists.
+
+- ☐ **4.1 Deleting an account is one list,.** Like jobs and watches: what may refuse it, what happens before, what is cleared up outside afterwards. Teams, purchases, files, bookings and agents add their line. (M, after 1.3)
+- ☐ **4.2 Teams, complete.** Leave, remove, hand over, take back an invitation, delete the team. (M)
+- ☐ **4.3 Files with an owner.** `begin`, `confirm`, `address`, `remove`, and clearing up what was never finished. The name in the store can't be replaced afterwards. Then images and video as [planned](forms-and-media.md). (L)
+- ☐ **4.4 What we keep about people, and how long.** Each block says it in one place, the page about it is written from that, and the clearing up tells when it hasn't run. (M)
+- ☐ **4.5 The data of a job has a type and a version.** `later` and the job share one schema, and old jobs are still understood after a release. (M)
+- ☐ **4.6 Two people change the same thing.** A version in the row, one small function, and a sentence that says what to do. As a pattern in `AGENTS.md`, not as a block. (S)
+- ☐ **4.7 API keys.** Rights, an end, last used, exchange. When two rights are really different. (M)
+- ☐ **4.8 Look at jobs and mend them.** Failed, unknown, try again, give up. For staff. (M, after 1.31)
+- ☐ **4.9 Why do I have this?.** Where a right or a credit came from and where it went, for the person and for support. (M)
+- ☐ **4.10 Which messages somebody wants, and addresses that bounce.** (M)
+- ☐ **4.11 An action outside that must not happen twice.** Begun, sure, unknown, and how to find out. First inside of selling and flows. A block only when a third one needs it. (M, after 1.46)
+- ☐ **4.12 Bringing data in and out.** Look, check, take over, with the rows that failed. (L)
+- ☐ **4.13 A backup is only one when it came back.** Copy to another place, put it into an empty database, check people and purchases, and nothing outside happens again. A script that does it. (M)
+- ☐ **4.14 The app doesn't own its database.** One user for migrations, one with fewer rights for the app. (S)
+
+## 5. As easy on the screen as on the server
+
+- ☐ **5.1 The parts that every form repeats.** A button that waits, the list of what is wrong, "are you sure", empty, state, copy once, older and newer. Taken out of what two blocks do already. No new library. (M)
+- ☐ **5.2 Money, date and time.** With currency, zone and language, one way for all blocks. (S)
+- ☐ **5.3 Pages for `teams`.** Switch, members, invitations, handing over. Also: expired, wrong account, already in. (M, after 4.2)
+- ☐ **5.4 Pages for `profile`,.** And the wiring that is left to the reader today. (M)
+- ☐ **5.5 Pages for `staff`.** Find, suspend, restore, history. (M)
+- ☐ **5.6 Pages for API keys, notices with a bell, and credits.** (M)
+- ☐ **5.7 Files.** Choose, progress, stop, again. (M, after 4.3)
+- ☐ **5.8 `bun run add <block>` asks whether you want the pages,.** And takes them by default. (S)
+- ☐ **5.9 A page that shows every state of every block,.** Without an account anywhere, in both languages, light and dark. The browser tests use the same data. (M)
+- ☐ **5.10 New values in `DESIGN.md`, only where 5.1 needs them.** Surfaces for the four kinds of message, focus, disabled, density. (S, after 5.1)
+- ☐ **5.11 Each block says what happens when the world changes while a page is open.** The time is gone, the right was taken, the answer got lost. (S)
+- ☐ **5.12 The ladder shows its branches.** A chat isn't above a shop, it is beside it. README, skill and index page, in both languages. (M)
+
+## 6. Agents
+
+- ☐ **6.1 Work that began with other code doesn't go on in silence.** A tool and a flow have a version. When it differs, the task stops and says why. (M, after 1.45)
+- ☐ **6.2 A step of a flow is known by more than its name,.** So an old answer isn't used for a new question. (M)
+- ☐ **6.3 Three numbers for money.** Sure, estimated, still allowed. On every page that shows costs. (M, after 1.52)
+- ☐ **6.4 "Always allow" has an end,.** Or counts only for this version of the tool. (S)
+- ☐ **6.5 The sandbox refuses an ordinary container in production,.** Unless somebody says that they know. And its network closes by itself after a time. (M)
+- ☐ **6.6 Selling for the AI templates.** A plan raises the limit, that is there. One credit for one answer, with a ceiling for its cost, is new. (M)
+- ☐ **6.7 Split what is on by default in `7-ai-agents`.** Factory, computer, memory, schedules and teams are switches. (M)
+- ☐ **6.8 Try our engine against DBOS or Workflow with one real flow,.** When 6.1 and 6.2 cost more than a week. Not before. (L)
+
+## 7. Large files, when we are in them anyway
+
+- ☐ **7.1 Split the largest blocks into smaller files.** `selling`, `booking` and `access` into smaller files inside of their folder. One install, as now. (M)
+- ☐ **7.2 Lists belong to teams.** `lists` belongs to `teams` as its example. Only the cursor and the export stay. (S)
+- ☐ **7.3 API keys apart from the example.** `public-api`: the keys apart from the example. (S)
+- ☐ **7.4 Better names when a function changes anyway.** Better names when a function changes anyway: `spend` with an object, `end` without a boolean, `look`, `open`. Never only for the name. (S)
+- ☐ **7.5 One way to say no.** One way to say no: nothing found, a code, or an error that turns back the transaction. Written into `docs/blocks.md`, then block by block. (M)
+- ☐ **7.6 A type for "this needs a transaction".** A type for "this needs a transaction", where a normal connection would be a mistake: `later`, `note`. (S)
+- ☐ **7.7 The code of large blocks as real files.** Keep the code of the largest blocks as real files and write the Markdown from them. When the next large change hurts. (M)
+
+## 8. Versions to look at
+
+- ☐ **8.1 Update Vite, Astro and Better Auth.** Vite 8.4.6, Astro 7.5.5, Better Auth 1.7.32. Read what changed, then the normal gate. (S, after 1)
+- ☐ **8.2 A stable Nitro.** Nitro is a release candidate. Look for a stable one, and try it on every host. (M)
+
+## 9. Open from before
+
+- ⏸ **9.1 Try what is not proven.** Try what is not proven, each needs a yes: gVisor, Vercel Sandbox, a real GitHub App, real Telegram and Slack, the agent service on Vercel, uploads against a real store, a debit at Stripe and its restricted key. (L) *Waiting:* Each of these needs a yes, an account or a device
+- ☐ **9.2 Booking: calendars, nights, answers by mail.** Booking: connections to calendars, Outlook, nights, reading "No". (L)
+- ☐ **9.3 Payment that holds a thing until it is paid.** Payment that holds a thing until it is paid. (M)
+- ☐ **9.4 Cloudflare for the TanStack template.** Cloudflare for `5-tanstack-start-fullstack`: the connection to the database. (M)
+- ☐ **9.5 Blocks on the index page.** Blocks on the index page, in both languages. (M)
+
+<!-- tasks:end -->
+
+## Decisions for the owner
+
+What we would do stands first. Without an answer we do that.
+
+| | Question | Our suggestion |
+| --- | --- | --- |
+| D-1 | May whoever has the link of a guest also manage the subscription and withdraw? | Use it: yes. The portal: only the address that paid. Withdrawing: yes, the money goes back to the payer anyway, and it is written down |
+| D-2 | Can customers who don't know each other share one agent service? | No, one service for each. Then 1.4 protects your own apps from each other |
+| D-3 | Do we tell owners of old copies about faults? | Yes, as data that `blocks status` reads. We don't change their code |
+| D-4 | Which hosts do we promise? | Your own server with Compose, and Vercel. The others are "builds" until somebody uses them |
+| D-5 | No new blocks until milestone 3? | Yes. Finishing `teams` and `uploads` in milestone 4 isn't new |
+
+## What we don't build
+
+A system of plugins while the app runs. A bus for events. A layer for every payment provider. A language for rights. Our own ORM or migrations. A wallet. A workflow product. Mail marketing. A shop, a hotel or a course platform. Another library of buttons. A third full-stack framework. An updater that writes over changed code. One place that controls all copies.
+
+And from the review, not now: one table that remembers every command (1.9 and 1.14 are enough), and new names for a dozen functions at once.

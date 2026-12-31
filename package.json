@@ -10,6 +10,7 @@
     "push": "git push origin $(git rev-parse HEAD):refs/heads/main",
     "gate": "bun scripts/gate.ts",
     "sync": "bun scripts/sync.ts",
+    "tasks": "bun scripts/tasks.ts",
     "new": "bun scripts/new.ts",
     "prepare": "git config core.hooksPath .githooks || true"
   },
