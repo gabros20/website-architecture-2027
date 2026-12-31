@@ -44,6 +44,7 @@ What wakes it up when nobody visits:
 - **Something to look after all the time** is a round: an export in `rounds.server.ts` and its line in `server/rounds.ts`. On a server of your own it comes every five seconds, so it is one cheap query when there is nothing to do.
 - **Something to delete after a while** is `{ column, days }` in `keep.server.ts` and its line in `server/keep.ts`. Each server looks once an hour.
 - **The alarm somewhere else:** `server/alarm.server.ts` is the only place that knows where it goes.
+- **After a backup came back,** what was due since then may be done already. So nobody tries it any more, and the alarm names it. On another host than `deploy/database.yml` run the line at the end of this page yourself. To start one anyway, set its `run_at` to `now()`.
 - **Keep:** a job may run twice, so give `job.id` to whatever it calls. A job that was planned before a release runs after it, so it has to understand the old `data` for some days: what you add gets a `?`, and what you rename gets a new kind.
 
 ## In your files
@@ -82,4 +83,9 @@ ALARM_URL=
 ALARM_TO=
 # For whoever wakes up the jobs at /api/jobs: Vercel, or a service that watches the site. Create one with: openssl rand -hex 32
 CRON_SECRET=
+```
+
+```yml into="deploy/database.yml" after="      -- After a restore:"
+      -- What was due since the backup may be done already, and a mail or a refund must not go out twice.
+      update jobs set run_at = null, busy_until = null, error = 'From a backup: look whether it is done' where due <= now();
 ```

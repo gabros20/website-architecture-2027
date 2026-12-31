@@ -1,0 +1,118 @@
+# Postgres with two users, and a backup that has to come back every day before it counts. compose.yml includes this.
+# POSTGRES_PASSWORD is for the app, OWNER_PASSWORD for who may change tables. The app never sees the second one.
+x-locked: &locked
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: local } # keeps the last 100 MB
+
+services:
+  # The administrator has no password, so it can only be reached from inside this container:
+  #   docker compose -f deploy/compose.yml exec db psql -U postgres app
+  db:
+    <<: *locked
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?Set OWNER_PASSWORD}
+    configs: [{ source: roles, target: /docker-entrypoint-initdb.d/roles.sql }]
+    volumes: ["data:/var/lib/postgresql/data"]
+    networks: [back]
+    # Asked over the network: during its very first start Postgres answers only inside the container.
+    healthcheck: { test: [CMD, pg_isready, -h, 127.0.0.1, -U, app], interval: 5s, retries: 12 }
+
+  # One backup a day, named after the weekday, so a week is kept. Each is put into an empty database first, and only one
+  # that came back takes the place of the old one. `docker compose ps` says "unhealthy" when there was none for 25 hours.
+  # Copy them off the server, from another machine:
+  #   docker compose -f deploy/compose.yml cp backup:/backups deploy/
+  # Try one, for example after you copied it back. It touches nothing:
+  #   docker compose -f deploy/compose.yml exec backup backup try /backups/Mon.dump
+  # Put one in the place of what is there. All of it happens or nothing. Read deploy/VPS.md first:
+  #   docker compose -f deploy/compose.yml stop app
+  #   docker compose -f deploy/compose.yml exec backup backup restore /backups/Mon.dump
+  backup:
+    <<: *locked
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { PGHOST: db, PGUSER: owner, PGPASSWORD: "${OWNER_PASSWORD}" }
+    configs: [{ source: backup, target: /usr/local/bin/backup, mode: 0555 }]
+    volumes: ["backups:/backups"]
+    cap_drop: [ALL]
+    networks: [back]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    command: [backup, daily]
+    healthcheck:
+      test: [CMD-SHELL, "find /backups -name '*.dump' -mmin -1500 | grep -q ."]
+      interval: 10m
+      start_period: 10m
+
+networks:
+  back: { internal: true } # The database has no way out, and no way in from the internet.
+volumes:
+  data:
+  backups:
+configs:
+  backup:
+    content: |
+      #!/bin/sh
+      set -eu
+      umask 077
+      # Puts a backup into a database: everything or nothing.
+      put() {
+        # Reads all of it first: a damaged one stops here, before anything is gone.
+        pg_restore -f /dev/null "$$1"
+        {
+          # A newer version may have added tables that the backup doesn't know. What belongs to the administrator stays,
+          # like the extensions.
+          echo "set client_min_messages = warning; drop owned by owner cascade;"
+          pg_restore --no-comments -f - "$$1"
+          if [ "$$2" = app ]; then again; fi
+        } | psql -d "$$2" -q -1 -v ON_ERROR_STOP=1 > /dev/null
+      }
+      # What was waiting in the backup and has probably happened since. SQL that keeps it from happening twice.
+      again() {
+        cat << 'SQL'
+      set search_path to public;
+      -- After a restore:
+      SQL
+      }
+      try() {
+        put "$$1" tryout
+        tables=$$(psql -d tryout -Atc "select count(*) from pg_tables where tableowner = 'owner'")
+        psql -d tryout -qc "set client_min_messages = warning; drop owned by owner cascade" > /dev/null
+        [ "$$tables" -gt 0 ] || { echo "$$1 is empty" >&2; return 1; }
+        echo "$$1 came back: $$tables tables, $$(du -h "$$1" | cut -f1)"
+      }
+      now() {
+        pg_dump -Fc app > /backups/new
+        try /backups/new
+        mv /backups/new "/backups/$$(date +%a).dump"
+      }
+      case "$${1:-}" in
+        daily) while :; do
+            # A process of its own, because in here an error wouldn't stop it.
+            until backup now; do echo "The backup failed. The next try is in ten minutes." >&2; sleep 600; done
+            sleep 86400
+          done ;;
+        now) now ;;
+        try) try "$${2:?Which one?}" ;;
+        restore) put "$${2:?Which one?}" app; echo "Restored $$2" ;;
+        *) echo "backup now | try <file> | restore <file>" >&2; exit 2 ;;
+      esac
+  # Runs once, on an empty database. The owner makes and changes tables. The app reads and writes rows and can do nothing
+  # else, so a hole in it can't drop a table, leave a trigger behind, reach another database or run a program.
+  roles:
+    content: |
+      \getenv app POSTGRES_PASSWORD
+      \getenv owner OWNER_PASSWORD
+      create role owner login password :'owner';
+      create role app login password :'app';
+      create database tryout owner owner;
+      alter database app owner to owner;
+      revoke all on database app, tryout from public;
+      grant connect on database app to app;
+      set role owner;
+      alter default privileges grant select, insert, update, delete on tables to app;
+      alter default privileges grant usage on sequences to app;
+      reset role;
+      alter role postgres password null;

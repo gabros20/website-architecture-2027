@@ -59,7 +59,7 @@ export const builds = pgTable(
     sum: text(),
     diff: text(),
     /** The call whose check counts. One that began before it and ends later says nothing any more. */
-    checkedBy: text("checked_by"),
+    checkedBy: text("checked_by").unique(),
     checked: text().$type<"running" | "green" | "red">(),
     review: jsonb().$type<Review>(),
     /** How often the review sent it back. */

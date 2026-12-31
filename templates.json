@@ -465,6 +465,7 @@
       ".agents/skills/climb/SKILL.md": ".agents/skills/climb/SKILL.md"
     },
     "accounts": {
+      "deploy/database.yml": "deploy/database.yml",
       "fullstack/src/features/account/acting.server.ts": "src/features/account/acting.server.ts",
       "fullstack/src/server/stops.ts": "src/server/stops.ts",
       "fullstack/drizzle.config.ts": "drizzle.config.ts",
@@ -515,6 +516,7 @@
       "ai/src/features/demo/quote.ts": "src/features/demo/quote.ts"
     },
     "ai": {
+      "deploy/vector.yml": "deploy/vector.yml",
       "ai/src/server/leaving.ts": "src/server/leaving.ts",
       "ai/src/server/db.server.ts": "src/server/db.server.ts",
       "ai/tests/e2e/delete.spec.ts": "tests/e2e/delete.spec.ts",
@@ -695,6 +697,7 @@
       "kit.css": "watch/kit.css"
     },
     "service": {
+      "deploy/database.yml": "deploy/database.yml",
       "ai/src/features/chat/bill.server.ts": "src/features/chat/bill.server.ts",
       "ai/src/features/chat/once.server.ts": "src/features/chat/once.server.ts",
       "ai/src/features/chat/sent.server.ts": "src/features/chat/sent.server.ts",

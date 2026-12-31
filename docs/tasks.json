@@ -1192,14 +1192,18 @@
               "title": "A backup is only one when it came back",
               "text": "Copy to another place, put it into an empty database, check people and purchases, and nothing outside happens again. A script that does it.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "every backup has to come back into an empty database before it counts, scripts/restores.ts in the gate, what is different after a restore in deploy/VPS.md. Fetched from another machine, nothing sends it"
             },
             {
               "id": "4.14",
               "title": "The app doesn't own its database",
               "text": "One user for migrations, one with fewer rights for the app.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "deploy/database.yml: owner for migrations and backups, app for rows only"
             }
           ]
         }

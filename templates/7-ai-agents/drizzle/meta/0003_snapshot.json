@@ -1,5 +1,5 @@
 {
-  "id": "4cec3e2a-bd22-4416-9291-ccf1c5d62ff8",
+  "id": "b9cdbe8f-6088-469a-9e4a-5d7bad922042",
   "prevId": "bfb55c6d-5aec-467a-a09e-e7bcdced0de6",
   "version": "7",
   "dialect": "postgresql",
@@ -2625,6 +2625,13 @@
           "nullsNotDistinct": false,
           "columns": [
             "call"
+          ]
+        },
+        "builds_checked_by_unique": {
+          "name": "builds_checked_by_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "checked_by"
           ]
         }
       },

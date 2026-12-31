@@ -34,7 +34,29 @@ Docker builds on the server and Caddy gets the certificate. The same command upd
 ## 3. Afterwards
 
 - `docker compose -f deploy/compose.yml logs -f` shows what is happening.
-- Turn on the provider's snapshots. A template with a database makes a dump every day. `deploy/compose.yml` has the commands that copy it off the server and put it back. Try both once before you need them.
+- Turn on the provider's snapshots.
 - Point an uptime check at the domain.
+
+## 4. When there is a database
+
+`deploy/database.yml` brings Postgres, and `deploy/compose.yml` includes it. It has two users. The **owner** makes and changes tables, and only `migrate` and the backup know its password. The **app** reads and writes rows. A hole in the app can still read and delete what is in the tables, but it can't drop one, leave a trigger behind or run a program.
+
+A managed database has one user for everything at first. Make the second one there with the same lines, under `roles:` in that file, and run `bun run db:migrate` with the address of the owner.
+
+**A backup every day**, and each is put into an empty database before it counts. When none came back for 25 hours, `docker compose ps` says `unhealthy`. They lie on the same server, so fetch them from another machine, once a day:
+
+```bash
+docker compose -f deploy/compose.yml cp backup:/backups deploy/
+```
+
+Fetching is better than sending: whoever takes over the server can't delete what lies elsewhere. The top of `deploy/database.yml` says how to try one and how to put it back.
+
+**After you put one back,** the app is as it was that day, and the world outside isn't:
+
+- Deploy the version that is right for it, or the newest: that brings old tables up to date.
+- Whoever deleted their account since then is back. Delete them again. Whoever was suspended since then is in again.
+- Everybody's password and sessions are the ones of that day. When you restore because somebody broke in, delete all rows of `session`.
+- Jobs that were waiting may have been done since. They don't run by themselves, and `/api/jobs` names them. Look before you start one.
+- What was paid since then is missing here and not at Stripe. The block `selling` asks for the events of the last days, older ones you look up yourself.
 
 Prefer a dashboard? Coolify and Dokploy take a `compose.yml` too. We haven't tried this one there: they bring a proxy of their own, so its ports may be in the way.

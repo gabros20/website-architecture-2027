@@ -41,16 +41,16 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (37) | Doing (0) | Waiting for a person (1) | Built, not on main (90) | Done (1 of 130) |
+| Next (35) | Doing (0) | Waiting for a person (1) | Built, not on main (92) | Done (1 of 130) |
 | --- | --- | --- | --- | --- |
-| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.4** What we keep about people, and how long<br><br>**4.6** Two people change the same thing<br><br>**4.7** API keys<br><br>and 32 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 82 more | **7.1** Split the largest blocks into smaller files |
+| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.4** What we keep about people, and how long<br><br>**4.6** Two people change the same thing<br><br>**4.7** API keys<br><br>and 30 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 84 more | **7.1** Split the largest blocks into smaller files |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
 | 1 | Mend what is wrong | 0 of 59 | 59 |
 | 2 | Prove what we promise | 0 of 11 | 10 |
 | 3 | A copy that stays healthy | 0 of 12 | 11 |
-| 4 | The parts that every product needs | 0 of 14 | 4 |
+| 4 | The parts that every product needs | 0 of 14 | 6 |
 | 5 | As easy on the screen as on the server | 0 of 12 |   |
 | 6 | Agents | 0 of 8 |   |
 | 7 | Large files, when we are in them anyway | 1 of 7 | 6 |
@@ -186,8 +186,8 @@ In this order. The first two finish something that exists.
 - ☐ **4.10 Which messages somebody wants, and addresses that bounce.** (M)
 - ☐ **4.11 An action outside that must not happen twice.** Begun, sure, unknown, and how to find out. First inside of selling and flows. A block only when a third one needs it. (M, after 1.46)
 - ☐ **4.12 Bringing data in and out.** Look, check, take over, with the rows that failed. (L)
-- ☐ **4.13 A backup is only one when it came back.** Copy to another place, put it into an empty database, check people and purchases, and nothing outside happens again. A script that does it. (M)
-- ☐ **4.14 The app doesn't own its database.** One user for migrations, one with fewer rights for the app. (S)
+- ◐ **4.13 A backup is only one when it came back.** Copy to another place, put it into an empty database, check people and purchases, and nothing outside happens again. A script that does it. (M) *Built, 2026-12-31:* every backup has to come back into an empty database before it counts, scripts/restores.ts in the gate, what is different after a restore in deploy/VPS.md. Fetched from another machine, nothing sends it
+- ◐ **4.14 The app doesn't own its database.** One user for migrations, one with fewer rights for the app. (S) *Built, 2026-12-31:* deploy/database.yml: owner for migrations and backups, app for rows only
 
 ## 5. As easy on the screen as on the server
 

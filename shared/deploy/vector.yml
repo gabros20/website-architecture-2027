@@ -1,0 +1,12 @@
+# What changes in database.yml for the search by meaning. The administrator adds the extension, because the owner of the
+# tables may not, and also in the empty database in which every backup is tried.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    configs: [{ source: vector, target: /docker-entrypoint-initdb.d/vector.sql }]
+configs:
+  vector:
+    content: |
+      create extension vector;
+      \connect tryout
+      create extension vector;
