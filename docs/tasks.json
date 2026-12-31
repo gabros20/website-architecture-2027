@@ -1140,7 +1140,9 @@
               "title": "Two people change the same thing",
               "text": "A version in the row, one small function, and a sentence that says what to do. As a pattern in `AGENTS.md`, not as a block.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2027-01-01",
+              "note": "renameProject is the example: the page sends the version it showed, whoever comes second gets changed. A rule in AGENTS.md, the sentence in the words of every template, a race with ten at once"
             },
             {
               "id": "4.7",
@@ -1168,7 +1170,9 @@
               "title": "Why do I have this?",
               "text": "Where a right or a credit came from and where it went, for the person and for support.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2027-01-01",
+              "note": "rightsOf, creditsOf and spentOf in access: source, end, reason and what credits went on. What was over keeps its end and reason"
             },
             {
               "id": "4.10",

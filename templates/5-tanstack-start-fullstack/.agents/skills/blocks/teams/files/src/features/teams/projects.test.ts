@@ -3,7 +3,7 @@ import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { user } from "../account/tables.server.ts";
 import { csvAnswer } from "../lists/csv.ts";
-import { createProject, exportProjects, projectsOf } from "./projects.server.ts";
+import { createProject, exportProjects, projectsOf, renameProject } from "./projects.server.ts";
 import { createTeam } from "./store.server.ts";
 
 let db: Db;
@@ -46,4 +46,16 @@ test("somebody outside the team sees nothing and exports nothing", async () => {
   const lines = async (who: string) =>
     (await csvAnswer("projects", exportProjects(db, who, print)).text()).trimEnd().split("\r\n").length;
   expect([await lines("ada"), await lines("eve")]).toEqual([4, 1]);
+});
+
+test("whoever changes what somebody else has just changed is told, and writes over nothing", async () => {
+  const { id, version } = (await createProject(db, "ada", foto, "Wedding"))!;
+  const seen = { teamId: foto, id, version };
+  expect(await renameProject(db, "ada", seen, "Wedding of Ada")).toBe(true);
+  await expect(renameProject(db, "ada", seen, "Wedding, June")).rejects.toThrow("changed");
+  const now = (await projectsOf(db, "ada", foto)).rows.find((row) => row.id === id)!;
+  expect(now).toMatchObject({ name: "Wedding of Ada", version: version + 1 });
+  expect(await renameProject(db, "ada", { ...seen, version: now.version }, "Wedding, June")).toBe(true);
+  // Somebody outside doesn't even hear that it exists.
+  expect(await renameProject(db, "eve", seen, "Mine now")).toBe(false);
 });

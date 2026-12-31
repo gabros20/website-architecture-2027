@@ -55,7 +55,6 @@ export const booking = {
 };
 
 export const bookingProblems = {
-  changed: "This has changed since you opened the page. Load it again and look once more.",
   sentBefore: "You've sent this form already. Look at your mail, or load the page again to book another time.",
   over: "This booking can't be changed any more.",
   order: "The end has to be after the beginning.",

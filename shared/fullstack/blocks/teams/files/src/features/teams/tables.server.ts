@@ -1,4 +1,4 @@
-import { index, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { created, updated } from "../../server/columns.ts";
 import { user } from "../account/tables.server.ts";
 
@@ -45,6 +45,8 @@ export const teamProjects = pgTable(
     id: uuid().primaryKey().defaultRandom(),
     teamId: ofTeam(),
     name: text().notNull(),
+    /** One more with each change, so that nobody writes over what they have not seen. */
+    version: integer().default(0).notNull(),
     createdAt: created,
     updatedAt: updated,
   },

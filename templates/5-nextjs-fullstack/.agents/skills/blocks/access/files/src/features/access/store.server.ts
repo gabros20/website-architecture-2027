@@ -37,6 +37,8 @@ const alone = (tx: Tx, source: string) => tx.execute(sql`select pg_advisory_xact
 export const known = async (db: Db, source: string) =>
   (await db.$count(access, eq(access.source, source))) + (await db.$count(credits, eq(credits.source, source))) > 0;
 
+const stillOpen = or(isNull(credits.ends), gt(credits.ends, now));
+
 /** Sets what a source gives from now on. `owner` counts the first time: whoever was handed it since then keeps it. */
 export const give = (db: Db, source: string, owner: string, gives: Gives) =>
   db.transaction(async (tx) => {
@@ -54,13 +56,13 @@ export const give = (db: Db, source: string, owner: string, gives: Gives) =>
     const open = and(eq(access.source, source), or(isNull(access.ends), gt(access.ends, now)));
     await tx
       .update(credits)
-      .set({ amount: sql`least(${credits.amount}, ${credits.used})`, ends: now })
-      .where(and(eq(credits.source, source), notInArray(credits.kind, Object.keys(kinds))));
+      .set({ amount: sql`least(${credits.amount}, ${credits.used})`, ends: now, why: "No longer part of it" })
+      .where(and(eq(credits.source, source), stillOpen, notInArray(credits.kind, Object.keys(kinds))));
     for (const [kind, amount] of Object.entries(kinds))
       await tx
         .insert(credits)
         .values({ source, owner: mine, kind, amount, ends, ...(starts && { starts }) })
-        .onConflictDoUpdate({ target: [credits.source, credits.kind], set: { amount, ends } });
+        .onConflictDoUpdate({ target: [credits.source, credits.kind], set: { amount, ends, why: null } });
     await tx
       .update(access)
       .set({ ends: now, why: "No longer part of it" })
@@ -91,8 +93,8 @@ export const end = (db: Db, source: string, why: string, { undo = false } = {}) 
     // First the credits. Whoever is spending them now has them locked, and what comes out of them is there afterwards.
     await tx
       .update(credits)
-      .set({ amount: sql`least(${credits.amount}, ${credits.used})`, ends: now })
-      .where(under(credits.source, source));
+      .set({ amount: sql`least(${credits.amount}, ${credits.used})`, ends: now, why })
+      .where(and(under(credits.source, source), stillOpen));
     await tx
       .update(access)
       .set({ ends: undo ? access.starts : sql`greatest(${access.starts}, now())`, why })
@@ -129,12 +131,7 @@ export const since = async (db: Db, owners: string[], what: string) =>
   )[0]!.at;
 
 const mineNow = (owner: string, kind: string) =>
-  and(
-    eq(credits.owner, owner),
-    eq(credits.kind, kind),
-    lte(credits.starts, now),
-    or(isNull(credits.ends), gt(credits.ends, now)),
-  );
+  and(eq(credits.owner, owner), eq(credits.kind, kind), lte(credits.starts, now), stillOpen);
 
 export async function left(db: Db, owner: string, kind: string) {
   const [sum] = await db

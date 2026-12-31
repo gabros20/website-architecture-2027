@@ -58,7 +58,6 @@ export const booking: typeof en = {
 };
 
 export const bookingProblems = {
-  changed: "Ez megváltozott, mióta megnyitottad az oldalt. Töltsd be újra, és nézd meg még egyszer.",
   sentBefore:
     "Ezt az űrlapot már elküldted. Nézd meg a leveleidet, vagy töltsd be újra az oldalt, ha másik időpontot is foglalnál.",
   over: "Ezen a foglaláson már nem lehet változtatni.",

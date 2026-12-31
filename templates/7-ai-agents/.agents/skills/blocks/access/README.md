@@ -13,7 +13,7 @@ Two kinds of rights are enough for everything we tried ([forty formats of sellin
 - **Credits that end first are used first.** Credits for each month are a source for each month: `stripe:sub_123/2027-01`.
 - **A credit can become access.** "A film for 48 hours, within 30 days" is one credit, and `spend` gives the 48 hours. Their source begins with the one of the credit, so a refund ends them too.
 - **More may be used than there is,** when a team of five changes to three seats. Nobody is thrown out, and nobody new gets in.
-- Rows end and are never deleted, so "why did my access stop on Tuesday" has an answer. An account that is deleted leaves its id here, and no name.
+- Rows end and are never deleted, so "why did my access stop on Tuesday" has an answer: `rightsOf`, `creditsOf` and `spentOf` say where each right and credit came from, why it ended, and what the credits went on. An account that is deleted leaves its id here, and no name.
 
 ```ts
 // A page with a lesson. No row: send them to the offer.
@@ -47,11 +47,12 @@ A typed code can be guessed, so count the tries of each visitor.
 | Tables | `access`, `credits`, `spent`, `taken` |
 | To call from your code | `end`, `give`, `giveBack`, `has`, `idOf`, `known`, `left`, `may`, `me`, `newCode`, `ownerOf`, `pass`, `since`, `spend`, `under` |
 | Adds itself to | `server/keep.ts` |
-| Tests | `src/features/access/access.test.ts`, `src/features/access/race.test.ts`, `src/features/usage/plan.test.ts` |
+| Tests | `src/features/access/access.test.ts`, `src/features/access/race.test.ts`, `src/features/access/rights.test.ts`, `src/features/usage/plan.test.ts` |
 
 ## Where it stops
 
 - The rows about credits that never end stay as long as the credits, one for each click. For millions of small steps count in larger pieces, such as a minute instead of a word.
+- `spentOf` gives the `id` of each `spend`. What it was for stands in your table.
 - It has no page and no price. `selling` brings both, or you call `give` yourself, for a trial or a sorry.
 - Every right is for a time or counted. "The tenth is free" and other rules of a shop belong to whoever takes the money.
 - A right that ends is noticed at the next question. A page that is open stays open, and a signed address of a file works until it runs out.
@@ -61,6 +62,7 @@ A typed code can be guessed, so count the tries of each visitor.
 
 - **Another right** is a name, such as `course:second`. Nothing has to be registered: `give` it, and ask with `may` in the `where` of the content.
 - **Another way to get one,** such as an invoice, an import or a contract, calls `give` with a source of its own. The other sources don't notice.
+- **"Why do I have this?"** on the account page: `rightsOf(db, me(user.id))`. The source is a word for you, so make a sentence of what stands before the colon: `bought`, `trial`, `staff`. For support ask `isStaff` first, and then with the names of the customer.
 - **Something else to count** is a word: `spend(db, { id, owner, kind: "picture" }, (tx) => later(tx, "draw", …))`.
 - **Keep:** all writing goes through `give`, `end`, `spend`, `giveBack` and `pass`, and each writes to the tables in the order that `store.server.ts` names. After a change in them run `race.test.ts`.
 

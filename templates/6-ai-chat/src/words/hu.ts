@@ -38,6 +38,7 @@ export const hu: Words = {
     internal: "Nálunk romlott el valami. Próbáld újra egy kicsit később.",
     offline: "Nincs kapcsolat. Nézd meg a hálózatot, és próbáld újra.",
     tooMany: "Túl sokszor próbálkoztál. Várj egy percet, aztán próbáld újra.",
+    changed: "Ez megváltozott, mióta megnyitottad az oldalt. Töltsd be újra, és nézd meg még egyszer.",
     signInFirst: "Előbb lépj be.",
     question: "Előbb írj be egy kérdést. Legfeljebb 50 000 karakter lehet.",
     noConversation: "Ez a beszélgetés már nem létezik.",

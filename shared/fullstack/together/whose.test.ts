@@ -157,7 +157,7 @@ const tries: Record<string, Try> = {
   "teams/createProject": ["ada", (tx, who) => projects.createProject(tx, who, its.team, "Mine")],
   "teams/renameProject": [
     "ada",
-    (tx, who) => projects.renameProject(tx, who, { teamId: its.team, id: its.project }, "Mine"),
+    (tx, who) => projects.renameProject(tx, who, { teamId: its.team, id: its.project, version: 0 }, "Mine"),
   ],
   "teams/projectsOf": ["ada", (tx, who) => projects.projectsOf(tx, who, its.team)],
   "teams/exportProjects": ["ada", (tx, who) => Array.fromAsync(projects.exportProjects(tx, who, its.team))],

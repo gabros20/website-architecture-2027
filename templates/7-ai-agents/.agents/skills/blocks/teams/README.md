@@ -30,7 +30,7 @@ Several people share data: companies, workspaces, clubs, families. The team owns
 
 ## Build on it
 
-- **Something of yours that a team owns:** copy `projects.server.ts` and the table `team_projects`: `team_id`, an index that begins with it, and `inTeam` in every `where`. For something new ask `heldRole` in the same transaction.
+- **Something of yours that a team owns:** copy `projects.server.ts` and the table `team_projects`: `team_id`, an index that begins with it, `inTeam` in every `where`, and a `version`. Your form sends the version that it showed, and `renameProject` says `changed` to whoever comes second. For something new ask `heldRole` in the same transaction.
 - **Handing over** is `setRole` for the other person, and then for yourself. Both in one transaction, when it is one button.
 - **Another change of who is in it** belongs into `members.server.ts`: lock the team, ask for the role, change, and see that an owner is left. Lock it with `no key update`. A plain `update` lets whoever leaves and whoever adds something wait for each other.
 - **What only owners may do** asks for the role in the same transaction, as `invite` does. For a change it goes into the `where`, as in `renameTeam`.

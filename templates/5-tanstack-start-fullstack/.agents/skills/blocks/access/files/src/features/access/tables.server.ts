@@ -50,6 +50,8 @@ export const credits = pgTable(
     used: integer().default(0).notNull(),
     starts: time("starts").defaultNow().notNull(),
     ends: time("ends"),
+    /** Why they ended before their time. */
+    why: text(),
   },
   (t) => [
     primaryKey({ columns: [t.source, t.kind] }),
@@ -72,5 +74,9 @@ export const taken = pgTable(
     source: text().notNull(),
     amount: integer().notNull(),
   },
-  (t) => [primaryKey({ columns: [t.id, t.source] }), check("taken_something", sql`${t.amount} > 0`)],
+  (t) => [
+    primaryKey({ columns: [t.id, t.source] }),
+    index().on(t.source),
+    check("taken_something", sql`${t.amount} > 0`),
+  ],
 );

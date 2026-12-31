@@ -9,7 +9,7 @@ import * as schema from "../../server/schema.ts";
 import { user } from "../account/tables.server.ts";
 import { leaveTeams } from "./leaving.server.ts";
 import { membersOf, setRole } from "./members.server.ts";
-import { createProject } from "./projects.server.ts";
+import { createProject, renameProject } from "./projects.server.ts";
 import { createTeam, invite } from "./store.server.ts";
 import { invitations, teamMembers, teamProjects, teams } from "./tables.server.ts";
 
@@ -75,5 +75,15 @@ test.skipIf(!url)("of two owners who leave together one stays, and the team keep
     const said = await Promise.allSettled(all);
     expect(said.filter(({ status }) => status === "rejected")).toEqual([]);
   }
+
+  // Ten save the same page at the same moment. One gets through, and the others hear that it has changed.
+  const owner = `o-${crypto.randomUUID()}`;
+  await db.insert(user).values({ id: owner, name: owner, email: `${owner}@example.com` });
+  const { id: own } = await createTeam(db, owner, "Same");
+  const { id, version } = (await createProject(db, owner, own, "Poster"))!;
+  const saves = Array.from({ length: 10 }, (_, n) => renameProject(db, owner, { teamId: own, id, version }, `${n}`));
+  const ends = await Promise.allSettled(saves);
+  expect(ends.filter((end) => end.status === "fulfilled" && end.value)).toHaveLength(1);
+  expect(ends.filter((end) => end.status === "rejected" && String(end.reason).includes("changed"))).toHaveLength(9);
   await client.end();
 });

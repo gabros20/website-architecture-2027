@@ -27,6 +27,7 @@ export const en = {
     internal: "Something went wrong on our side. Try again in a moment.",
     offline: "There's no connection. Check your network and try again.",
     tooMany: "Too many tries. Wait a minute, then try again.",
+    changed: "This has changed since you opened the page. Load it again and look once more.",
     signInFirst: "Sign in first.",
     email: "This address looks incomplete. It should look like ada@example.com",
     password: "Use at least 10 characters.",

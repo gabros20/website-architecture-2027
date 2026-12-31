@@ -23,11 +23,11 @@ beforeAll(async () => {
 test("somebody outside a team neither adds nor changes anything", async () => {
   const project = (await createProject(db, ada.id, team, "Poster"))!;
   expect(await createProject(db, eve.id, team, "Mine now")).toBeNull();
-  expect(await renameProject(db, eve.id, { teamId: team, id: project.id }, "Mine now")).toBe(false);
+  expect(await renameProject(db, eve.id, { teamId: team, id: project.id, version: 0 }, "Mine now")).toBe(false);
   // Naming a team of her own does not help either.
   const hers = await createTeam(db, eve.id, "Eve");
-  expect(await renameProject(db, eve.id, { teamId: hers.id, id: project.id }, "Mine now")).toBe(false);
-  expect(await renameProject(db, ada.id, { teamId: team, id: project.id }, "Big poster")).toBe(true);
+  expect(await renameProject(db, eve.id, { teamId: hers.id, id: project.id, version: 0 }, "Mine now")).toBe(false);
+  expect(await renameProject(db, ada.id, { teamId: team, id: project.id, version: 0 }, "Big poster")).toBe(true);
 });
 
 test("an invitation works once, for its own address", async () => {
