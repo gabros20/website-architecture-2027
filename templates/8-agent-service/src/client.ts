@@ -55,9 +55,15 @@ export interface Options {
   signal?: AbortSignal;
 }
 
-interface Start {
-  /** The same id again is the same task. Without one, every call is a new task. */
+interface Words {
+  /** The same id again is the same task, or the same message. Without one, every call is a new one. */
   id?: string;
+  /** Who wrote the text, when it wasn't the person: "stranger" for a letter, a comment or a page that you pass on,
+   * "model" for what an agent wrote. An agent believes the words of its person more than any others. */
+  by?: "model" | "stranger";
+}
+
+interface Start extends Words {
   dollars?: number;
   group?: { name: string; dollars: number; hours?: number };
 }
@@ -105,8 +111,8 @@ export function connect(address: string, key: string, { person, patience = 60, s
     task: (id: string) => call<Task>("GET", at(id)),
     tasks: async (which: { state?: Status; group?: string; parent?: string; before?: string } = {}) =>
       (await call<{ tasks: Task[] }>("GET", `/v1/tasks?${new URLSearchParams(which)}`)).tasks,
-    tell: (id: string, text: string, message = crypto.randomUUID() as string) =>
-      call<Task>("POST", at(id, "/messages"), { id: message, text }),
+    tell: (task: string, text: string, { id = crypto.randomUUID(), by }: Words = {}) =>
+      call<Task>("POST", at(task, "/messages"), { id, text, by }),
     answer: (id: string, question: string, yes: boolean) =>
       call<Task>("POST", at(id, "/answers"), { call: question, yes }),
     stop: (id: string) => call<Task>("POST", at(id, "/stop")),

@@ -37,7 +37,7 @@ export async function startHelper({ db, userId, threadId, key }: Asker, agent: A
       .where(eq(tasks.id, threadId));
     const { name, version, tools, steps, instructions, dollars } = agent;
     const model = agent.model ?? above!.model;
-    const got = await ask(tx, userId, { id, threadId: id, text, model, instructions, zone: "UTC" });
+    const got = await ask(tx, userId, { id, threadId: id, text, model, instructions, zone: "UTC", by: "model" });
     if (typeof got === "string") throw new Error(`The task ${id} of a helper belongs to something else`);
     if (got.again) return;
     // Its task can carry what the one above has read. So it starts with what that one has seen.

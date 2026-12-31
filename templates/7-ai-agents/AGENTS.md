@@ -120,7 +120,7 @@ A task for a helper is a conversation of its own with one run, so a helper can c
 1. **`advance()` is the only thing that moves a plan.** It locks the plan, reads how each helper stands and does what is next. Whoever ends a helper calls it, and so does the clock. Calling it once more does no harm, so nothing has to arrive: a helper whose server died counts as ended when its run does.
 2. **An answer that waits for helpers has the state `away`.** It costs nothing and belongs to no server. A tool gets there by returning `Later`. `answerCall()` brings the result back, and the answer goes on.
 3. **A helper has no more rights than who sent it.** Without a name from the team it only gets tools that read. A member gets what the person ticked. Nobody gets the tools with `own: true`, which belong to the person's own conversation: memory, skills, schedules and helpers. So helpers can't send helpers.
-4. **What one has read counts for the next.** `strangers` and `private` go along with a task and come back with its result. The task itself is text from a model, so an address in it is not one that the person wrote.
+4. **What one has read counts for the next.** `strangers` and `private` go along with a task and come back with its result. The task itself is text from a model (`by: "model"`), so an address in it is not one that the person wrote.
 5. **One dollar for all helpers of a plan,** on top of the person's own limits, and 20 minutes for each one. The time stands still while it waits for the person. `limitOf` and `MINUTES` in `plans.server.ts`.
 6. **Helpers don't talk to each other.** What one found is handed to the tasks that name it in `after`, with its sources.
 7. Deleting a conversation deletes its helpers and its plans. Deleting a memory doesn't reach a task or a plan that repeats it in other words.
@@ -176,10 +176,11 @@ Test it with `scripted()` from `server/scripted.server.ts`: a model that says wh
 | `safe_write` | Can be undone here |
 | `draft_only` | Prepares something, a person sends it |
 | `confirm` | Asks first. **Also every tool that says nothing** |
+| `confirm_each` | Asks every time, and the person can't switch that off. For money, and for what can't be undone |
 | `deny` | Never runs |
 
 1. **A tool takes the person from `asker`, never from its input.** The model can be talked into writing any id. Its errors go to the log, and the model only hears that it failed. For a reason that helps it, `throw new Refused("…")`.
-2. **Say what comes back:** `gives: ["strangers"]` for text that somebody else could have written, `["private"]` for what only this person may see. **Say `sends: true`** when something leaves for the outside, and an address on the internet counts. Once a conversation has read both kinds, everything that sends asks first, also when the person said "don't ask again". This is what protects against instructions hidden in a page. Do not weaken it for convenience.
+2. **Say what comes back:** `gives: ["strangers"]` for text that somebody else could have written, `["private"]` for what only this person may see. `[]` for neither. A tool that reads and says nothing is a type error. **Say `sends: true`** when something leaves for the outside, and an address on the internet counts. Once a conversation has read both kinds, everything that sends asks first, also when the person said "don't ask again". This is what protects against instructions hidden in a page. Do not weaken it for convenience.
 3. **Give `asker.key` to the other service as its idempotency key.** Only then may the tool be `repeatable`.
 4. **An address from a person or a model is opened with `outside()`, never with `fetch`.** It refuses your own network and the secrets of a cloud, checks every redirect, and connects to the address it checked. Hand it to libraries that fetch by themselves, or switch that off.
 5. **A yes belongs to one exact call.** The person sees every field as our code wrote it down. Never show the model's own summary there.
@@ -202,7 +203,7 @@ People connect services that speak MCP by their address, with the login of the s
 
 1. **Every tool starts switched off.** The person chooses for each one: off, ask first, or "it only reads". What the service claims about its tools is shown and decides nothing.
 2. **The model sees the description that the person saw.** It is saved, and only "Look for changes" loads a new one. A tool that changed goes off, and "don't ask me again" is forgotten.
-3. **The result of a connected tool counts as private and as a stranger's text.** So after one of them, everything that sends asks first.
+3. **The result of a connected tool counts as private and as a stranger's text.** So after one of them, everything that sends asks first. That includes a tool that "only reads", as soon as it is to open an address that neither the person wrote nor belongs to the service.
 4. **Only services with a web address.** One that starts a program would run a stranger's command on your server.
 5. **Keys and logins are sealed with `BETTER_AUTH_SECRET`** and never go to the browser, the model or the log. With a new secret everybody has to sign in to their services again.
 

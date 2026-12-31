@@ -60,11 +60,11 @@ You find sources. Give each claim the address and the exact words it rests on.
 | --- | --- | --- |
 | `GET /health` | public | It is alive, and the database answers |
 | `GET /v1/agents` | read | The agents here: what each is for, its tools and what they may do, its version |
-| `POST /v1/tasks` | work | `{ id, agent, text, dollars?, group? }`. The caller makes the `id`. The same one again is the same task. A `group` is `{ name, dollars, hours? }`: all tasks of a group share the budget. A later task can raise it, never lower it. With `hours` it is full again when they are over, so a group `day` with 24 is what a person may use in a day. The first task says how many |
+| `POST /v1/tasks` | work | `{ id, agent, text, by?, dollars?, group? }`. The caller makes the `id`. The same one again is the same task. With `by: "stranger"` the text is a letter, a comment or a page that the caller passes on, with `"model"` an agent wrote it: neither counts as the word of the person. A `group` is `{ name, dollars, hours? }`: all tasks of a group share the budget. A later task can raise it, never lower it. With `hours` it is full again when they are over, so a group `day` with 24 is what a person may use in a day. The first task says how many |
 | `GET /v1/tasks` | read | The newest first. `?state=waiting` is everything that needs somebody, `?group=` is one team, `?parent=` the helpers of one task |
 | `GET /v1/tasks/:id` | read | State, result, what it cost with its helpers, and open questions, also those of its helpers. Each says which task to answer |
 | `GET /v1/tasks/:id/events` | read | Everything that happened, then what happens. `?after=` goes on behind the last one seen |
-| `POST /v1/tasks/:id/messages` | work | More words. While it works they join before the next step, afterwards they are a new turn |
+| `POST /v1/tasks/:id/messages` | work | `{ id, text, by? }`: more words. While it works they join before the next step, afterwards they are a new turn |
 | `POST /v1/tasks/:id/answers` | answer | The yes or no to one exact call |
 | `GET /v1/tasks/:id/screen` | read | A picture of its computer. `?after=` waits up to 20 seconds for a newer one. 204 while there is none |
 | `POST /v1/tasks/:id/call` | work | `{ sdp, agent? }`: the offer of a browser, answered. What is said in the call goes to this task, there already or not |

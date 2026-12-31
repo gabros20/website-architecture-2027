@@ -164,7 +164,7 @@ function build() {
     show(id, text);
     work(true);
     try {
-      const sent = now.id === id ? client.start("", text, { id }) : client.tell(now.id, text, id);
+      const sent = now.id === id ? client.start("", text, { id }) : client.tell(now.id, text, { id });
       begun = sent.catch(() => {});
       await sent;
     } catch (error) {

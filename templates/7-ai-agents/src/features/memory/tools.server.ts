@@ -41,7 +41,8 @@ export const memoryTools: Record<string, Tool> = {
   }),
   forget: tool({
     own: true,
-    risk: "confirm",
+    // What is forgotten can't be brought back.
+    risk: "confirm_each",
     repeatable: true,
     about: "Deletes a memory when the person asks for it. `text`: what it says, exactly, so the person sees what goes.",
     input: z.object({ text: sentence, memory: z.uuid() }),

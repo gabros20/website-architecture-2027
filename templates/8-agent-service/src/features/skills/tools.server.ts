@@ -6,6 +6,7 @@ import type { Skill } from "./skill.ts";
 export const skillTool = (skills: Skill[]) =>
   tool({
     risk: "read",
+    gives: [],
     about: `Gives the steps for a kind of task. Read them before you begin one that they are for, and follow them.\n\n${skills
       .map(({ name, description }) => `${name}: ${description}`)
       .join("\n")}`,

@@ -53,10 +53,12 @@ export function Approval({ run, part, goOn }: ApprovalProps) {
         <p className="small muted">{t.asks.decided}</p>
       ) : (
         <>
-          <label className="cluster small">
-            <input type="checkbox" checked={always} onChange={(event) => setAlways(event.target.checked)} />
-            {t.asks.always}
-          </label>
+          {!part.each && (
+            <label className="cluster small">
+              <input type="checkbox" checked={always} onChange={(event) => setAlways(event.target.checked)} />
+              {t.asks.always}
+            </label>
+          )}
           <div className="cluster">
             <button className="button main" disabled={state === "sending"} onClick={() => void decide(true)}>
               {t.asks.yes}

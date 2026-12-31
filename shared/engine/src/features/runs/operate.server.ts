@@ -8,7 +8,7 @@ import type { Part } from "../chat/part.ts";
 import { wordsOf } from "../chat/store.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import { check, use, type Tool } from "../chat/tool.server.ts";
-import { askPart, resultPart } from "../chat/view.ts";
+import { askPart, EACH, resultPart } from "../chat/view.ts";
 import { mayRepeat, policy, seenAfter } from "./policy.ts";
 import {
   expiry,
@@ -130,6 +130,7 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
 /** What a person says yes to besides the input: what the tool says that it does, and what it may. New code under the
  * same words is not seen. */
 const shapeOf = ({ about, risk, sends, gives, input, schema }: Tool) =>
+  (risk === "confirm_each" ? EACH : "") +
   createHash("sha256")
     .update(JSON.stringify([about, risk, typeof sends === "function" || sends, gives, schema ?? z.toJSONSchema(input)]))
     .digest("hex")

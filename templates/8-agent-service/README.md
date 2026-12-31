@@ -75,6 +75,7 @@ export default flow({
   team: ["researcher", "editor"],
   dollars: 2,
   async run({ input, ask, approve, once, sleep }) {
+    // A letter is not the word of whoever sends it here: start this with `by: "stranger"`.
     const kind = await ask("kind", "editor", `What is this letter?\n\n${input}`, { as: z.object({ isOrder: z.boolean() }) });
     if (!kind.isOrder) return "Nothing to do";
     const [stock, price] = await Promise.all([
@@ -96,7 +97,7 @@ export default flow({
 | --- | --- |
 | `ask` | Gives an agent a task. With `as` the answer has to fit a schema, with `read` your code checks it. What isn't good enough goes back with the reason, twice at most |
 | `approve` | A person sees exactly these fields and says yes or no |
-| `once` | Code that changes something. When the server dies in the middle, or the code throws, nobody knows whether it happened: a person decides, or it runs again when you say `repeatable: true` |
+| `once` | Code that changes something. When the server dies in the middle, or the code throws, nobody knows whether it happened: a person decides, or it runs again when you say `repeatable: true`. `gives` says whether it brings words of strangers or private things |
 | `sleep` | A minute or a month |
 
 - **Every step is written down under its name.** After a crash the code runs again from the top, and each finished step gives at once what it gave before. So everything outside of a step only calculates: no clock, no chance, no address.

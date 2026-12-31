@@ -45,6 +45,7 @@ const tools: Record<string, Tool> = {
   read_file: tool({
     about: "Reads",
     risk: "read",
+    gives: [],
     input: z.object({ what: z.string() }),
     run: async ({ what }) => {
       await Bun.sleep(30);

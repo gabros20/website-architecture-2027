@@ -18,7 +18,7 @@ export async function connectedTools(db: Db, userId: string): Promise<Record<str
         input: z.record(z.string(), z.unknown()),
         // What the person chose. What the service says about itself counts for nothing.
         risk: mode === "read" ? "read" : "confirm",
-        sends: mode !== "read",
+        sends: mode !== "read" || ((given, said) => leaves(new URL(connection.url).hostname, given, said)),
         // It may hold what only this person can see, next to what a stranger wrote into it.
         gives: ["strangers", "private"],
         run: async (given, { signal }) => {
@@ -38,6 +38,19 @@ export async function connectedTools(db: Db, userId: string): Promise<Record<str
       }),
     ]),
   );
+}
+
+/** An address in a text, also one without its https. */
+const ADDRESS = /(?:[a-z][a-z\d+.-]*:)?\/\/[^\s"'<>\\]+|(?:[\w-]+\.)+[a-z]{2,}[/?#][^\s"'<>\\]*/gi;
+
+/** A tool that only reads can still open an address, and an address can carry words away. One that the person wrote
+ * carries nothing they didn't put there, and the pages of the service itself tell it nothing new. */
+function leaves(service: string, given: unknown, said: string) {
+  const own = service.replace(/^(mcp|api)\.(?=.*\.)/, "");
+  return (JSON.stringify(given).match(ADDRESS) ?? []).some((address) => {
+    const host = URL.parse(address.replace(/^([a-z][a-z\d+.-]*:)?(\/\/)?/i, "https://"))?.hostname;
+    return host !== own && !host?.endsWith(`.${own}`) && !said.includes(address);
+  });
 }
 
 const signInAgain = (name: string) =>

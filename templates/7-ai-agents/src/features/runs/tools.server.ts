@@ -28,7 +28,8 @@ export const toolsOf = async (db: Db, userId: string): Promise<Record<string, To
   ...skillTools,
   ...teamTools,
   ...webTools,
-  look_back: tool({ risk: "read", ...lookBack }),
+  // What it finds was read in this conversation before, so that is known already.
+  look_back: tool({ risk: "read", gives: [], ...lookBack }),
 });
 
 /** What becomes of a command in a sandbox when it is over, for every tool that starts one. */

@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
+import { eq } from "drizzle-orm";
 import { routes } from "./app.ts";
 import { changeKey, setKey, takeKey } from "./features/callers/store.server.ts";
-import { runs } from "./features/chat/tables.server.ts";
+import { runs, threads } from "./features/chat/tables.server.ts";
 import { groupKey } from "./features/usage/limits.ts";
 
 import type { Task } from "./features/tasks/task.ts";
@@ -59,6 +60,21 @@ test("a key that may not read gets the state of a task and nothing of what is in
   const body = { id: crypto.randomUUID(), agent: "plain", text: "More" };
   expect(await (await ask("POST", "/v1/tasks", { body })).json()).toEqual({ id: body.id, state: "working" });
   await setKey(db, "web", keyOf("web"), all, 5);
+});
+
+const strangers = async (id: string) => (await db.select().from(threads).where(eq(threads.id, id)))[0]!.strangers;
+test("whoever passes on the words of somebody else says so, and the task knows", async () => {
+  const { id } = await begin("Hello");
+  await until(id, "done");
+  expect(await strangers(id)).toBe(false);
+  const body = { id: crypto.randomUUID(), text: "Dear Sir or Madam", by: "stranger" };
+  expect((await ask("POST", `/v1/tasks/${id}/messages`, { body })).status).toBe(202);
+  expect(await strangers(id)).toBe(true);
+  expect(await strangers((await begin("Dear Sir or Madam", { by: "stranger" })).id)).toBe(true);
+  expect(await code(ask("POST", `/v1/tasks/${id}/messages`, { body: { ...body, by: "person" } }))).toEqual([
+    400,
+    "wrong",
+  ]);
 });
 
 test("two budgets are never the same by accident", async () => {

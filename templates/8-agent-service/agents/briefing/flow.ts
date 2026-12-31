@@ -55,7 +55,7 @@ export default flow({
         return name;
       },
       // The same file with the same words.
-      { repeatable: true },
+      { repeatable: true, gives: [] },
     );
     return `${page}\n\nKept in ${file}`;
   },

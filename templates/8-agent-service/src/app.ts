@@ -51,14 +51,17 @@ const STATES = [
 ] as const;
 
 // Strict everywhere: a misspelled field would otherwise be ignored in silence.
+/** Who wrote the text, when it wasn't the person: see `Start` in client.ts. */
+const by = z.optional(z.enum(["model", "stranger"]));
 const Begin = z.strictObject({
   id: z.uuid(),
   agent: z.string(),
   text,
+  by,
   dollars: z.optional(dollars),
   group: z.optional(z.strictObject({ name, dollars, hours: z.optional(z.int().check(z.gte(1), z.lte(24 * 366))) })),
 });
-const Tell = z.strictObject({ id: z.uuid(), text });
+const Tell = z.strictObject({ id: z.uuid(), text, by });
 const Answer = z.strictObject({ call: z.string().check(z.maxLength(200)), yes: z.boolean() });
 const Offer = z.strictObject({ agent: z.optional(z.string()), sdp: z.string().check(z.maxLength(100_000)) });
 const Which = z.strictObject({

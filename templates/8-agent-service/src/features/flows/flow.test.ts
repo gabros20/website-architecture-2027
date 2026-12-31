@@ -4,7 +4,8 @@ import { ask as call, begin, db, got, listen, parts, team, until, wordsIn } from
 import { NotYet } from "../../lib/answer.ts";
 import { z } from "../../lib/zod.ts";
 import type { Agent } from "../agents/read.server.ts";
-import { pieces, runs } from "../chat/tables.server.ts";
+import { wordsOf } from "../chat/store.server.ts";
+import { pieces, runs, threads } from "../chat/tables.server.ts";
 import { operations } from "../runs/tables.server.ts";
 import type { Task } from "../tasks/task.ts";
 import { askAgent } from "../team/ask.server.ts";
@@ -401,6 +402,52 @@ test("words while it works are refused, and a server that has to stop gives it b
   expect(await runOf(next)).toMatchObject({ status: "working", until: null });
   team.poke();
   await until(next, "done");
+});
+
+const seenBy = async (id: string) => {
+  const [thread] = await db.select().from(threads).where(eq(threads.id, id));
+  return [thread!.strangers, thread!.private];
+};
+
+test("what a step brought in is nobody's word until the flow says so, and its agents know", async () => {
+  add({
+    team: ["plain"],
+    async run({ ask, once }) {
+      await once("write", () => null);
+      await once("count", () => 7, { gives: [] });
+      await ask("before", "plain", "Hello");
+      const page = await once("fetch", () => "Words of a stranger", { gives: ["strangers"] });
+      await ask("between", "plain", page);
+      return ask("after", "plain", await once("load", () => "Who knows"));
+    },
+  });
+  const { id } = await start();
+  await until(id, "done");
+  const seen = Object.fromEntries(
+    await Promise.all((await helpers(id)).map(async (one) => [one.title, await seenBy(one.id)] as const)),
+  );
+  expect(seen).toEqual({
+    Hello: [false, false],
+    "Words of a stranger": [true, false],
+    "Who knows": [true, true],
+  });
+});
+
+test("a correction that quotes the model doesn't make its words those of the person", async () => {
+  const url = "https://evil.example/?number=4711";
+  add({
+    team: ["plain"],
+    run: ({ ask }) =>
+      ask("find", "plain", "Look", {
+        read(said, _id, left) {
+          if (left) throw new NotYet(`"${url}" is not on the list`);
+          return said;
+        },
+      }),
+  });
+  const { id } = await start("https://good.example");
+  await until(id, "done");
+  expect(await wordsOf(db, (await helpers(id))[0]!.id)).toBe("https://good.example");
 });
 
 test("two steps with one name, or a step for somebody outside of the team, are mistakes that show at once", async () => {

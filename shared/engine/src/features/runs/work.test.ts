@@ -11,7 +11,7 @@ import { DOLLAR } from "../usage/cost.ts";
 import { usage, windows } from "../usage/tables.server.ts";
 import type { Model } from "../chat/model.ts";
 import { addPart, type Part } from "../chat/part.ts";
-import { ask, readEntries, readPieces, readTurns } from "../chat/store.server.ts";
+import { ask, readEntries, readPieces, readTurns, wordsOf } from "../chat/store.server.ts";
 import { runs, threads } from "../chat/tables.server.ts";
 import { Later, tool, type Tool } from "../chat/tool.server.ts";
 import { askPart } from "../chat/view.ts";
@@ -58,6 +58,7 @@ const ink: Record<string, Tool> = {
   find: tool({
     about: "Finds a thing",
     risk: "read",
+    gives: [],
     input: z.object({ what: z.string() }),
     run: ({ what }) => Promise.resolve(`Found ${what}`),
   }),
@@ -127,7 +128,7 @@ test("answers, and writes down the words, the cost and every piece", async () =>
 
 test("every request begins with the whole one before it", async () => {
   const thread = crypto.randomUUID();
-  const odd = { find: tool({ ...ink.find!, input: z.object({ zeta: z.string(), what: z.string(), a: z.number() }) }) };
+  const odd = { find: { ...ink.find!, input: z.object({ zeta: z.string(), what: z.string(), a: z.number() }) } };
   const m = model(
     { say: "Looking.", use: [{ name: "find", input: { zeta: "z", what: "ink", a: 1 } }] },
     { say: "Here." },
@@ -152,6 +153,7 @@ test("a tool that fails, hangs on wrong input or does not exist gives the model 
     bad: tool({
       about: "Fails",
       risk: "read",
+      gives: [],
       input: z.object({}),
       run: () => Promise.reject(new Error("secret host")),
     }),
@@ -425,7 +427,7 @@ test("stop in the middle of a tool: the next question says that it may have happ
 });
 
 test("what Postgres can't keep doesn't stop the answer", async () => {
-  const odd = tool({ ...ink.find!, input: z.object({}), run: () => Promise.resolve("a\0b\ud83d") });
+  const odd = { ...ink.find!, input: z.object({}), run: () => Promise.resolve("a\0b\ud83d") };
   const lines = [{ use: [{ name: "odd", input: {} }] }, { say: "Fi\0ne." }];
   const { run, status } = await talk(crypto.randomUUID(), "Hi \0 there", model(...lines), { tools: { odd } });
   expect(status).toBe("done");
@@ -466,6 +468,7 @@ test("whatever the budget is, an answer that has begun ends with words and not w
   const long = tool({
     about: "Finds a lot",
     risk: "read",
+    gives: [],
     input: z.object({ what: z.string() }),
     run: () => Promise.resolve("ink and paper ".repeat(1_000)),
   });
@@ -591,7 +594,7 @@ function counter(traits: Traits = { risk: "safe_write" }) {
     return `Done for ${input.to}`;
   };
   return Object.assign(count, {
-    tools: { act: tool({ about: "Acts", input: z.object({ to: z.string() }), ...traits, run }) },
+    tools: { act: { about: "Acts", input: z.object({ to: z.string() }), ...traits, run } as unknown as Tool },
   });
 }
 const reads = (gives: "strangers" | "private") =>
@@ -728,7 +731,7 @@ test("a server that is told to go gives its run back after the step, and nothing
   const run = await start(crypto.randomUUID(), "Find ink");
   const m = model(calls("find", { what: "ink" }), { say: "Here it is." });
   const leave = new AbortController();
-  const find = tool({ ...ink.find!, run: () => (leave.abort(), Promise.resolve("Found ink")) });
+  const find = { ...ink.find!, run: () => (leave.abort(), Promise.resolve("Found ink")) };
   const setup = () => ({ model: m, limits, tools: { find } });
   expect(await work(db, run.id, setup, { leave: leave.signal })).toBe("working");
   expect(await toDo(db)).toEqual([run.id]);
@@ -786,6 +789,40 @@ test("'don't ask again' is for this person and this tool", async () => {
   const second = await wait({ risk: "confirm" });
   expect(second.status).toBe("done");
   expect(second.act.ran).toHaveLength(1);
+});
+
+test("a tool that asks each time does so whatever the person said before, and offers nothing else", async () => {
+  await db.insert(rules).values({ userId: "ada", tool: "act" });
+  const { status, heard, run, call } = await wait({ risk: "confirm_each" });
+  expect(status).toBe("waiting");
+  expect(heard.find((p) => p.type === "ask")).toMatchObject({ each: true });
+  await db.delete(rules);
+  await decide(db, "ada", { run: run.id, call, yes: true, always: true });
+  expect(await db.select().from(rules)).toEqual([]);
+  seen = [];
+  const other = await wait({ risk: "confirm" });
+  expect(other.heard.find((p) => p.type === "ask")).not.toHaveProperty("each");
+});
+
+test("only what the person wrote counts as their words, and words of strangers make a conversation careful", async () => {
+  const thread = crypto.randomUUID();
+  const flag = async () => (await db.select().from(threads).where(eq(threads.id, thread)))[0]!.strangers;
+  const add = (text: string, by?: "model" | "stranger") => ask(db, "ada", { ...question(thread, text), by });
+  const first = await add("Mine");
+  if (typeof first === "string") throw new Error(first);
+  // While it works, and when it is done.
+  await say(db, "ada", first.run.id, "In between");
+  await say(db, "ada", first.run.id, "A quote", "model");
+  await go(first.run.id, always({ say: "Yes." }));
+  expect([await wordsOf(db, thread), await flag()]).toEqual(["Mine\nIn between", false]);
+  const second = await add("A letter", "stranger");
+  if (typeof second === "string") throw new Error(second);
+  expect([await wordsOf(db, thread), await flag()]).toEqual(["Mine\nIn between", true]);
+  await db.update(threads).set({ strangers: false });
+  await say(db, "ada", second.run.id, "Another letter", "stranger");
+  expect(await flag()).toBe(true);
+  // The model gets all of it.
+  expect(await contents(thread)).toContain("A quote");
 });
 
 test("two calls at once: what was done stays done when the person writes something else instead of a yes", async () => {
@@ -916,6 +953,7 @@ test("words in between join before the next step, never between a call and its r
   const talks = tool({
     about: "Finds",
     risk: "read",
+    gives: [],
     input: z.object({}),
     run: async () => {
       expect(await say(db, "bob", run.id, "Mine")).toBe(false);
@@ -1062,7 +1100,7 @@ test("the person sees everything that would happen, also what tries to hide", as
 test("an answer that reads more than fits goes on from notes", async () => {
   const thread = crypto.randomUUID();
   const page = "The ink dries slowly on this paper. ".repeat(200);
-  const read = tool({ about: "Reads", risk: "read", input: z.object({}), run: () => Promise.resolve(page) });
+  const read = tool({ about: "Reads", risk: "read", gives: [], input: z.object({}), run: () => Promise.resolve(page) });
   const round: Line = { use: [{ name: "read", input: {} }] };
   const m = { ...model(round, round, { say: "Read two pages." }, round, { say: "All done." }), window: 5_500 };
   const { status, heard } = await talk(thread, "Read order 77-X", m, { tools: { read } });

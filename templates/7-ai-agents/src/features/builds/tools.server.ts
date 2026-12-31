@@ -98,7 +98,7 @@ export function builderTools(build: Build, doing: Doing = {}): Record<string, To
 
   return {
     ...toolsFor(nameOf, doing),
-    look_back: tool({ risk: "read", ...lookBack }),
+    look_back: tool({ risk: "read", gives: [], ...lookBack }),
     install_packages: tool({
       risk: "safe_write",
       repeatable: true,

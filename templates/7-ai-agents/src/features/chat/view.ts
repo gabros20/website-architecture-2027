@@ -14,7 +14,15 @@ export interface Turn {
   status: Status;
 }
 
-type Operation = { runId: string; callId: string; tool: string; input: unknown; status: string; result: string | null };
+type Operation = {
+  runId: string;
+  callId: string;
+  tool: string;
+  input: unknown;
+  status: string;
+  result: string | null;
+  shape?: string | null;
+};
 
 /** Shows nothing, or as good as nothing: control and format signs, blanks that aren't the usual ones. */
 const HIDDEN = /(?!\n|\t| |\u00a0|\u202f|\ufe0f)[\p{Cc}\p{Cf}\p{Z}\p{Default_Ignorable_Code_Point}\u2800]/gu;
@@ -26,11 +34,15 @@ const show = (value: unknown) =>
     .replace(/\n(?:[ \t]*\n){4,}/g, (gap) => `\n[${gap.split("\n").length - 2} empty lines]\n`)
     .replace(/[ \t\u00a0\u202f]{40,}/g, (gap) => `[${gap.length} spaces]`);
 
+/** The shape of a tool that asks each time begins with this. */
+export const EACH = "each:";
+export const asksEach = (shape?: string | null) => !!shape?.startsWith(EACH);
+
 /** What the person is asked: every part of the input, in full. The model has no say in how it looks. A character that
  * can't be seen, or turns the text around, shows as its number. */
-export function askPart({ callId, tool, input }: Operation): Part {
+export function askPart({ callId, tool, input, shape }: Operation): Part {
   const fields = Object.entries(input ?? {}).map(([name, value]): [string, string] => [show(name), show(value)]);
-  return { type: "ask", id: callId, name: tool, fields };
+  return { type: "ask", id: callId, name: tool, fields, ...(asksEach(shape) && { each: true }) };
 }
 
 /** What a tool did, without what it found: that stays here, except for the sources. */

@@ -15,6 +15,13 @@
       "when": 1798753626912,
       "tag": "0001_pointers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798760118229,
+      "tag": "0002_words",
+      "breakpoints": true
     }
   ]
 }

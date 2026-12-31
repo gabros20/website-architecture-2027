@@ -1,5 +1,6 @@
-/** What can go wrong when a tool runs. A tool that says nothing counts as "confirm". */
-export type Risk = "read" | "safe_write" | "draft_only" | "confirm" | "deny";
+/** What can go wrong when a tool runs. A tool that says nothing counts as "confirm". With "confirm_each" the person can't
+ * say "don't ask again": for money, and for what can't be undone. */
+export type Risk = "read" | "safe_write" | "draft_only" | "confirm" | "confirm_each" | "deny";
 
 export interface Traits {
   risk?: Risk;
@@ -29,6 +30,7 @@ export const mayRepeat = ({ risk, repeatable }: Pick<Traits, "risk" | "repeatabl
 export function policy(tool: Traits, seen: Seen, always = false): "run" | "ask" | "refuse" {
   const { risk = "confirm", sends } = tool;
   if (risk === "deny") return "refuse";
+  if (risk === "confirm_each") return "ask";
   if (sends && seen.strangers && seen.private) return "ask";
   return risk === "confirm" && !always ? "ask" : "run";
 }

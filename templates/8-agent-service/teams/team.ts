@@ -55,7 +55,7 @@ export function team(client: Pick<Client, "run" | "tell">, { name, dollars, atOn
     /** The number of the round is the name of the message. So a program that was started again finds out here what it has
      * sent before: the service takes no second one with other words. */
     const tell = async (why: string, round: number) =>
-      client.tell(id, why, await stepId(id, "again", String(round))).catch((error: unknown) => {
+      client.tell(id, why, { id: await stepId(id, "again", String(round)), by: "model" }).catch((error: unknown) => {
         if (!(error instanceof Refusal && error.code === "other")) throw error;
       });
     let rested = false;
@@ -67,10 +67,11 @@ export function team(client: Pick<Client, "run" | "tell">, { name, dollars, atOn
       const before = Date.parse(task.updatedAt ?? "") < began;
       return RETRY.includes(task.state) || (before && task.state === "limit");
     };
+    // What a program puts together can hold what other agents have read, so it is nobody's word.
     // It has its place only while an agent works. What `read` does may ask other agents, and they need one too.
     let over: Ended | undefined;
     const answer = (): Promise<string> =>
-      place(() => client.run(agent, text, { id, group })).catch(async (error: unknown) => {
+      place(() => client.run(agent, text, { id, group, by: "stranger" })).catch(async (error: unknown) => {
         const task: Partial<Task> = error instanceof Ended ? error.task : {};
         if (!goesOn(task)) {
           if (!lastWords || task.state !== "limit" || !task.result) throw error;
@@ -79,7 +80,7 @@ export function team(client: Pick<Client, "run" | "tell">, { name, dollars, atOn
         }
         rested = true;
         // The time makes it a new message after each end, and still the same one when two programs send it.
-        await client.tell(id, GO_ON, await stepId(id, GO_ON, task.updatedAt ?? ""));
+        await client.tell(id, GO_ON, { id: await stepId(id, GO_ON, task.updatedAt ?? ""), by: "model" });
         return answer();
       });
     await ready?.(id);

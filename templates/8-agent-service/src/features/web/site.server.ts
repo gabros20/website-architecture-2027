@@ -80,6 +80,7 @@ export const siteTool = tool({
   about:
     "Reads the website that you speak for. Without `page` it lists the pages, with it you get the text of one. Long texts come in parts: `next` is the place where to read on.",
   risk: "read",
+  gives: [],
   input: z.object({
     page: z.optional(z.string().check(z.maxLength(2000))),
     from: z.optional(z.int().check(z.gte(0))),

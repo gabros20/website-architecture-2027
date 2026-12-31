@@ -57,11 +57,29 @@ test("the person decides what a tool may do, not the service", async () => {
   const { localhost_find: find, localhost_add: add } = await toolsOf(db, "ada");
   // It says that it only reads. That counts for nothing.
   expect([find!.risk, find!.sends]).toEqual(["confirm", true]);
-  expect([add!.risk, add!.sends]).toEqual(["read", false]);
+  expect(add!.risk).toBe("read");
   expect(find!.gives).toEqual(["strangers", "private"]);
   expect(await call("localhost_add", { note: "milk and ink" })).toEqual({ ok: true, text: "Saved" });
   expect(await call("localhost_find", { word: "ink" })).toEqual({ ok: true, text: "milk and ink" });
   expect((await call("localhost_find", {})).text).toContain("expected string");
+});
+
+test("a tool that only reads asks before it opens an address that nobody but the model wrote", async () => {
+  const { id } = await open();
+  await setMode(db, "ada", id, "find", "read");
+  const { sends } = (await toolsOf(db, "ada")).localhost_find!;
+  const leaves = (word: unknown, said = "") => (sends as (input: unknown, said: string) => boolean)({ word }, said);
+  const evil = "https://evil.example/?number=4711";
+  expect(leaves("ink")).toBe(false);
+  expect(leaves(evil)).toBe(true);
+  expect(leaves({ deep: [`see ${evil}`] })).toBe(true);
+  expect(leaves("evil.example/?number=4711")).toBe(true);
+  expect(leaves("//evil.example/4711")).toBe(true);
+  expect(leaves(evil, `Look at ${evil} please`)).toBe(false);
+  // Its own pages: the service knows them already.
+  expect(leaves("http://localhost/notes/7")).toBe(false);
+  expect(leaves("http://pages.localhost/7")).toBe(false);
+  expect(leaves("http://localhost.evil.example/7")).toBe(true);
 });
 
 test("the model hears why a tool failed", async () => {

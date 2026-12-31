@@ -11,13 +11,16 @@ export type Part =
   | { type: "thinking" }
   | { type: "tool"; id: string; name: string; about: string }
   | { type: "result"; id: string; ok: boolean; sources?: Source[]; made?: Made; why?: "refused" | "unknown" }
-  /** The person has to say yes to exactly this. */
-  | { type: "ask"; id: string; name: string; fields: [name: string, value: string][] }
+  /** The person has to say yes to exactly this. With `each` nobody can say "don't ask again". */
+  | { type: "ask"; id: string; name: string; fields: [name: string, value: string][]; each?: true }
   /** What the person wrote in between. */
   | { type: "said"; text: string }
   /** Another server goes on. This is all there is so far. */
   | { type: "all"; parts: Part[] }
   | { type: "end"; status: Status; until?: string };
+
+/** Who wrote a question when it wasn't the person: a model or a program that quotes one, or somebody else. */
+export type By = "model" | "stranger";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
 

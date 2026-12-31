@@ -2,7 +2,7 @@ import type { Db } from "../../server/db.server.ts";
 import { Refused } from "../../server/outside.server.ts";
 import { z } from "../../lib/zod.ts";
 import { storable } from "../../lib/storable.ts";
-import { mayRepeat, type Traits } from "../runs/policy.ts";
+import { mayRepeat, type Risk, type Traits } from "../runs/policy.ts";
 import type { Purse } from "../usage/pay.server.ts";
 
 /** Who asks, from the session. A tool never takes this from the model. */
@@ -43,8 +43,11 @@ export class Later {
   ) {}
 }
 
+/** Whoever forgets what a reading tool brings would make every word of a stranger look harmless. */
+type Says = { risk: "read"; gives: NonNullable<Traits["gives"]> } | { risk?: Exclude<Risk, "read"> };
+
 /** Only checks the types: const search = tool({ about, input: z.object({ query: z.string() }), run }) */
-export const tool = <Input extends z.ZodMiniType>(t: Tool<Input>) => t as unknown as Tool;
+export const tool = <Input extends z.ZodMiniType>(t: Tool<Input> & Says) => t as unknown as Tool;
 
 /** Longer results are cut before the model sees them for the first time. Cutting them later would change the past. */
 const LONGEST = 20_000;

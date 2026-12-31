@@ -108,7 +108,8 @@ test("what looks like spam waits on the shelf, and one mail a day says so", asyn
   await post({ ...hello, [TRAP]: "https://pills.example" });
   await post({ ...hello, message: 'Buy <a href="https://pills.example">pills</a>' });
   await post({ ...hello, name: "www.pills.example" });
-  expect((await inbox(db, "ada")).map((one) => one.shelf)).toEqual(["links", "links", "trap"]);
+  // Two of them can be from the same millisecond.
+  expect((await inbox(db, "ada")).map((one) => one.shelf).toSorted()).toEqual(["links", "links", "trap"]);
   await runJobs(db, work);
   expect(send).not.toHaveBeenCalled();
   await db.update(jobs).set({ runAt: sql`now()` });

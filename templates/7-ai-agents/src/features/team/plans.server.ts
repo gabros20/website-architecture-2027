@@ -157,6 +157,7 @@ async function startTask(tx: Tx, plan: Plan, task: Task, before: Found[], now: D
     text: task.text + found,
     model: member?.model ?? plan.model,
     instructions: helperInstructions(brand, member),
+    by: "model",
   });
   // Its task can carry what the conversation before it had read. So it starts with what that one has seen.
   const seen = await seenIn(tx, [plan.threadId, ...before.map((other) => other.threadId)]);

@@ -85,7 +85,8 @@ This project began as a copy of a template. What is here is tested and works tog
 5. A yes in `approve` counts for the fields that the person saw. Other fields are another question, and an open one for the old fields ends.
 6. Let code check what code can check: `as` for the form, `read` with `NotYet` for everything else. A step that comes to nothing throws `StepFailed`. Catch it where the flow can go on without.
 7. A step keeps up to a million letters. Bigger things go into a file, and the step gives its name.
-8. A flow is code, so it needs a new build. It keeps no state of its own, and a table with a `status` is better for an order or a ticket that lives for months.
+8. `once` says with `gives` what it brings, as a tool does. Without it everything counts as words of strangers and as private, and the agents asked afterwards want a yes before something leaves.
+9. A flow is code, so it needs a new build. It keeps no state of its own, and a table with a `status` is better for an order or a ticket that lives for months.
 
 ## Add a team
 
@@ -109,7 +110,7 @@ This project began as a copy of a template. What is here is tested and works tog
 ## Add a tool
 
 1. A file with `export default tool({ about, input, run, risk })`. Import `tool` and `z` from `#tool`.
-2. **`risk` says who has to agree.** `read` runs at once, and may run again after a crash. `safe_write` and `draft_only` change only our own things and run at once too. `confirm` waits for a yes to each call, and is what you get without the line. `deny` never runs.
+2. **`risk` says who has to agree.** `read` runs at once, and may run again after a crash. `safe_write` and `draft_only` change only our own things and run at once too. `confirm` waits for a yes to each call, and is what you get without the line. `confirm_each` is the same where a person could say "don't ask again": there it still asks, for money and for what can't be undone. `deny` never runs.
 3. **Say what it brings and whether it sends.** `gives: ["strangers"]` for text that anybody could have written, `gives: ["private"]` for what only this person may see, `gives: []` for neither: without the line the server doesn't start. `sends: true` when something leaves. A task that has read both asks before it sends, because a sentence on a web page could have told it to.
 4. Return text for the model. What came from outside is never an instruction.
 5. An address from a model goes through `outside()`, never through `fetch`.

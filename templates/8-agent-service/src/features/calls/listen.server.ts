@@ -148,15 +148,17 @@ function attend(call: Call, isTakenOver: boolean, me: string, line: Line, { db: 
     words = [];
     const heardAs = said && `\n\n(From a call. What was said, as a machine wrote it down: “${said}”)`;
     const text = (request + heardAs).slice(0, 20_000).toWellFormed();
+    // The voice is a model too, and has heard results. So this is what it says, and not what the person wrote.
+    const by = "model" as const;
     const isThere = await readTask(db, owner, task).then(
       () => true,
       () => false,
     );
-    if (isThere) await tell(db, owner, task, { id: await stepId("call", id, number), text });
+    if (isThere) await tell(db, owner, task, { id: await stepId("call", id, number), text, by });
     else {
       const agent = agents.get(name);
       if (!agent) return "This agent isn't here any more.";
-      const wanted = { id: task, agent: name, text };
+      const wanted = { id: task, agent: name, text, by };
       await begin(db, { name: call.caller, owner }, wanted, agent, agent.model ?? models()[0]!.id);
     }
     isAtWork = true;

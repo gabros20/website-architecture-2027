@@ -1,6 +1,7 @@
 import { bigserial, index, integer, json, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
 import { user } from "../account/tables.server.ts";
+import type { By } from "../chat/part.ts";
 import { runs } from "../chat/tables.server.ts";
 
 const run = uuid("run_id")
@@ -57,6 +58,12 @@ export const rules = pgTable(
 /** What the person writes while a run is working. It joins before the next step. */
 export const inbox = pgTable(
   "inbox",
-  { id: bigserial({ mode: "number" }).primaryKey(), runId: run, text: text().notNull(), createdAt: created },
+  {
+    id: bigserial({ mode: "number" }).primaryKey(),
+    runId: run,
+    text: text().notNull(),
+    by: text().$type<By>(),
+    createdAt: created,
+  },
   (t) => [index().on(t.runId)],
 );

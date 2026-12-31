@@ -20,7 +20,7 @@ import type { Db } from "../../server/db.server.ts";
 import { user } from "../account/tables.server.ts";
 import type { Agent } from "../agents/read.server.ts";
 import { callers } from "../callers/tables.server.ts";
-import type { Part, Status } from "../chat/part.ts";
+import type { By, Part, Status } from "../chat/part.ts";
 import { ask, deleteThread, readEntries } from "../chat/store.server.ts";
 import { pieces, runs, threads } from "../chat/tables.server.ts";
 import { askPart, lastWords } from "../chat/view.ts";
@@ -36,6 +36,7 @@ export interface Wanted {
   id: string;
   agent: string;
   text: string;
+  by?: By | undefined;
   dollars?: number | undefined;
   group?: { name: string; dollars: number; hours?: number | undefined } | undefined;
 }
@@ -45,7 +46,7 @@ const money = (dollars: number) => Math.round(dollars * DOLLAR);
 
 /** Writes a task down. The same one again is the same task, also when both arrive at once. */
 export async function begin(db: Db, who: { name: string; owner: string }, wanted: Wanted, agent: Agent, model: string) {
-  const { id, text, group } = wanted;
+  const { id, text, by, group } = wanted;
   const { owner } = who;
   // A caller can lower what the agent may spend, never raise it.
   const most = money(Math.min(wanted.dollars ?? agent.dollars, agent.dollars));
@@ -61,7 +62,7 @@ export async function begin(db: Db, who: { name: string; owner: string }, wanted
           target: [groups.owner, groups.name],
           set: { most: sql`greatest(${groups.most}, excluded.most)` },
         });
-    const question = { id, threadId: id, text, model, instructions: agent.instructions, zone: "UTC" };
+    const question = { id, threadId: id, text, by, model, instructions: agent.instructions, zone: "UTC" };
     const got = await ask(tx, owner, question);
     // Somebody else has this id, or this task went on with another message since.
     if (got === "missing" || got === "busy") throw new Expected("other");
@@ -204,7 +205,12 @@ async function tokensOf(db: Db, id: string) {
 }
 
 /** More words for a task. While it works they join before the next step, afterwards they are a new turn. */
-export async function tell(db: Db, owner: string, id: string, message: { id: string; text: string }) {
+export async function tell(
+  db: Db,
+  owner: string,
+  id: string,
+  message: { id: string; text: string; by?: By | undefined },
+) {
   await db.transaction(async (tx) => {
     const { run, task } = await find(tx, owner, id);
     const asked = hash([id, message.text]);
@@ -220,7 +226,7 @@ export async function tell(db: Db, owner: string, id: string, message: { id: str
     }
     if (isFlow(task) && ["working", "away"].includes(run.status))
       throw new Expected("busy", "A flow takes no words while it is at work. Stop it, or wait for its end");
-    if (await say(tx, owner, run.id, message.text)) return;
+    if (await say(tx, owner, run.id, message.text, message.by)) return;
     // Instructions and model stay those of the task: `ask` only takes them for a new conversation.
     const more = { ...message, threadId: id, model: "", instructions: "", zone: "UTC" };
     if (typeof (await ask(tx, owner, more)) === "string") throw new Expected("busy");

@@ -5,8 +5,9 @@ import type { Db, Tx } from "../../server/db.server.ts";
 import { resultOf } from "../chat/calls.ts";
 import type { Seen } from "./policy.ts";
 import { portable } from "../chat/ids.ts";
-import { addPart, type Part, type Status } from "../chat/part.ts";
+import { addPart, type By, type Part, type Status } from "../chat/part.ts";
 import { append } from "../chat/store.server.ts";
+import { asksEach } from "../chat/view.ts";
 import { storable } from "../../lib/storable.ts";
 import { pieces, runs, threads } from "../chat/tables.server.ts";
 import { inbox, operations, rules } from "./tables.server.ts";
@@ -171,13 +172,10 @@ export const hasWords = async (db: Db, run: Run) =>
 /** Puts what the person wrote in between into the conversation. */
 export async function takeWords(tx: Tx, run: { id: string; threadId: string }) {
   const words = await tx.delete(inbox).where(eq(inbox.runId, run.id)).returning();
-  const said = words.toSorted((a, b) => a.id - b.id).map((w) => w.text);
-  await append(
-    tx,
-    run.threadId,
-    said.map((text) => ({ role: "user", content: [{ type: "text", text }] })),
-  );
-  return said;
+  const said = words.toSorted((a, b) => a.id - b.id);
+  for (const { text, by } of said)
+    await append(tx, run.threadId, [{ role: "user", content: [{ type: "text", text }] }], by ?? undefined);
+  return said.map(({ text }) => text);
 }
 
 /** The number of the last piece, which says how a run stands that nobody works on. */
@@ -411,7 +409,9 @@ export const decide = (db: Db, userId: string, { run, call, yes, always }: Decis
       .where(and(eq(operations.runId, run), eq(operations.callId, call), eq(operations.status, "asked")))
       .returning();
     if (!op) throw new Expected("decided");
-    if (always && op.status === "ready") await tx.insert(rules).values({ userId, tool: op.tool }).onConflictDoNothing();
+    // "Don't ask again" means nothing for a tool that asks each time, also when it becomes another one later.
+    if (always && op.status === "ready" && !asksEach(op.shape))
+      await tx.insert(rules).values({ userId, tool: op.tool }).onConflictDoNothing();
     return resume(tx, row);
   });
 
@@ -432,15 +432,16 @@ export async function expire(db: Db) {
 }
 
 /** Words for a run that is working, or whose helpers are. False when it is over: then they are a new question. */
-export const say = (db: Db, userId: string, run: string, text: string) =>
+export const say = (db: Db, userId: string, run: string, text: string, by?: By) =>
   db.transaction(async (tx) => {
     const [row] = await tx
-      .select({ id: runs.id })
+      .select({ threadId: runs.threadId })
       .from(runs)
       // One that is about to stop reads nothing any more.
       .where(and(eq(runs.id, run), eq(runs.userId, userId), inArray(runs.status, ["working", "away"]), not(runs.stop)))
       .for("update");
-    if (row) await tx.insert(inbox).values({ runId: run, text: storable(text) });
+    if (row) await tx.insert(inbox).values({ runId: run, text: storable(text), by });
+    if (row && by === "stranger") await tx.update(threads).set({ strangers: true }).where(eq(threads.id, row.threadId));
     return !!row;
   });
 

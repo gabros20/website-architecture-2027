@@ -5,7 +5,7 @@ import type { Db, Tx } from "../../server/db.server.ts";
 import { models } from "../../server/models.server.ts";
 import { user } from "../account/tables.server.ts";
 import type { Agent } from "../agents/read.server.ts";
-import { runs, threads } from "../chat/tables.server.ts";
+import { runs } from "../chat/tables.server.ts";
 import { answer, begin, readTask, stop, tell } from "../tasks/store.server.ts";
 import { isLast, tasks } from "../tasks/tables.server.ts";
 import { channelHeard, channelPosts, channelTasks } from "./tables.server.ts";
@@ -164,22 +164,18 @@ interface Words {
 /** Words of a person go to the task they talk with, or begin one. */
 async function take(tx: Tx, { agent, channel }: Desk, owner: string, words: Words) {
   const { id, place, text, whole, isForeign, isSpoken: spoken } = words;
+  const by = isForeign ? "stranger" : undefined;
   const [task] = await last(tx, owner, place);
   // A task keeps the words that its agent had at the beginning. After a change in there, a new one begins.
   const goesOn = task?.agent === agent.name && task.version === agent.version;
   if (goesOn) {
     await tx.update(channelTasks).set({ listening: true, spoken }).where(eq(channelTasks.task, task.id));
-    await tell(tx, owner, task.id, { id, text });
+    await tell(tx, owner, task.id, { id, text, by });
   } else {
     const model = agent.model ?? models()[0]!.id;
-    await begin(tx, { name: channel, owner }, { id, agent: agent.name, text: whole }, agent, model);
+    await begin(tx, { name: channel, owner }, { id, agent: agent.name, text: whole, by }, agent, model);
     await tx.insert(channelTasks).values({ task: id, owner, place, spoken });
   }
-  if (isForeign)
-    await tx
-      .update(threads)
-      .set({ strangers: true })
-      .where(eq(threads.id, goesOn ? task.id : id));
 }
 
 /** The same for a yes that is written: a message that comes again doesn't decide again. Nothing when it was here before. */

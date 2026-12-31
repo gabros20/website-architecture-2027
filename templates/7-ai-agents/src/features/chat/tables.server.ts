@@ -15,7 +15,7 @@ import {
 import type { ModelMessage } from "ai";
 import { created, updated } from "../../server/columns.ts";
 import { user } from "../account/tables.server.ts";
-import type { Part, Status } from "./part.ts";
+import type { By, Part, Status } from "./part.ts";
 import type { Shown } from "./sent.server.ts";
 
 const owner = text("user_id")
@@ -41,7 +41,7 @@ export const threads = pgTable(
     tools: json().$type<Shown[]>(),
     /** Empty for a conversation with the person. A helper has the name of its member, or "" without one. */
     helper: text(),
-    /** The conversation that gave this one its task. Then its first question comes from a model, not from the person. */
+    /** The conversation that gave this one its task. */
     from: uuid().references((): AnyPgColumn => threads.id, { onDelete: "cascade" }),
     /** Its beginning is in the notes, up to this entry. */
     notes: integer(),
@@ -59,7 +59,14 @@ export const threads = pgTable(
  * would put the keys of an object into another order, and then the beginning of the conversation is no longer the same. */
 export const entries = pgTable(
   "entries",
-  { threadId: thread, seq: integer().notNull(), message: json().$type<ModelMessage>().notNull(), createdAt: created },
+  {
+    threadId: thread,
+    seq: integer().notNull(),
+    message: json().$type<ModelMessage>().notNull(),
+    /** Who wrote it in place of the person. Empty for their own words, and for everything that isn't a question. */
+    by: text().$type<By>(),
+    createdAt: created,
+  },
   (t) => [primaryKey({ columns: [t.threadId, t.seq] })],
 );
 

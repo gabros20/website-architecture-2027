@@ -22,6 +22,7 @@ test("a step stays light: few queries, and the conversation is read once", async
   const price = tool({
     about: "Looks up the price",
     risk: "read",
+    gives: [],
     input: z.object({ sheets: z.number() }),
     run: () => Promise.resolve("36 euros"),
   });

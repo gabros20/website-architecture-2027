@@ -17,7 +17,8 @@ import { claim, expire, fold, toDo, type Run } from "./store.server.ts";
 import { sendTraces } from "./trace.server.ts";
 import { work } from "./work.server.ts";
 
-const always: Record<string, Tool> = { look_back: tool({ risk: "read", ...lookBack }) };
+/** What it finds was read in this task before, so that is known already. */
+const always: Record<string, Tool> = { look_back: tool({ risk: "read", gives: [], ...lookBack }) };
 
 /** What works on tasks in this process. The database hands them out, so any number of processes can share the work. */
 export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {

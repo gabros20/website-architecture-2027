@@ -62,7 +62,7 @@ function stage(moment: Moment) {
 async function ours(moment: Moment) {
   const { events, model, dies, price, order } = stage(moment);
   const tools = {
-    price: tool({ about: "Looks up the price of paper", risk: "read", input: sheets, run: price }),
+    price: tool({ about: "Looks up the price of paper", risk: "read", gives: [], input: sheets, run: price }),
     order: tool({ about: "Orders paper", risk: "confirm", input: sheets, run: order }),
   };
   const cost = { input: 0, cached: 0, written: 0, output: 0 };

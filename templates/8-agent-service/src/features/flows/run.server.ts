@@ -10,7 +10,7 @@ import { appOf, NotYours } from "../apps/app.server.ts";
 import { appsOf } from "../callers/store.server.ts";
 import { aboutOf, type Part, type Status } from "../chat/part.ts";
 import { append, readEntries } from "../chat/store.server.ts";
-import { runs } from "../chat/tables.server.ts";
+import { runs, threads } from "../chat/tables.server.ts";
 import { askPart, textOf } from "../chat/view.ts";
 import {
   answerCall,
@@ -29,7 +29,9 @@ import {
   stillOn,
   type Operation,
   type Run,
+  seenBy,
 } from "../runs/store.server.ts";
+import { seenAfter, type Traits } from "../runs/policy.ts";
 import { operations } from "../runs/tables.server.ts";
 import { tell as tellTask } from "../tasks/store.server.ts";
 import { tasks } from "../tasks/tables.server.ts";
@@ -159,18 +161,23 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
       return op!;
     });
   /** What came out of a step. From now on it is over for good, and the flow has moved. */
-  async function keep<T>(callId: string, value: T) {
+  async function keep<T>(callId: string, value: T, gives: Traits["gives"] = []) {
     const result = JSON.stringify(value ?? null);
     if (result.length > LONGEST)
       throw new Error(`${callId}: ${result.length} letters are too many to keep. Put them into a file`);
-    await end(callId, { status: "done", result: storable(result) });
+    await end(callId, { status: "done", result: storable(result) }, gives);
     // What a flow gets now is what it gets the next time: a date is a text by then.
     return { value: JSON.parse(result) as T };
   }
-  async function end(callId: string, change: Partial<Operation>) {
+  async function end(callId: string, change: Partial<Operation>, gives: Traits["gives"] = []) {
     await mine(db, run, async (tx) => {
       await mark(tx, run, callId, { endedAt: new Date(), ...change });
       await tx.update(runs).set({ crashes: 0 }).where(eq(runs.id, run.id));
+      if (gives.length)
+        await tx
+          .update(threads)
+          .set(seenAfter(await seenBy(tx, threadId), [{ gives }]))
+          .where(eq(threads.id, threadId));
     });
     await say(resultOf({ callId, status: change.status! }));
   }
@@ -211,7 +218,11 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
           const input = { ...asked, ...change, round: asked.round + 1 };
           await mine(db, run, async (tx) => {
             await mark(tx, run, callId, { status: "away", result: null, input });
-            await tellTask(tx, userId, task, { id: await stepId(task, "again", String(input.round)), text: more });
+            await tellTask(tx, userId, task, {
+              id: await stepId(task, "again", String(input.round)),
+              text: more,
+              by: "model",
+            });
           });
           return undefined;
         };
@@ -248,7 +259,7 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
       return step("approve", name, work, `:${seen}`);
     },
 
-    once: (name, work, { repeatable = false, seconds = LIMIT } = {}) =>
+    once: (name, work, { repeatable = false, seconds = LIMIT, gives } = {}) =>
       step("once", name, async (callId, op) => {
         if (op?.status === "asked") return undefined;
         // Its server died in the middle, or somebody stopped it there.
@@ -266,7 +277,8 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
         else return ended(name, op);
         try {
           const signal = AbortSignal.any([gone.signal, AbortSignal.timeout(seconds * 1000)]);
-          return await keep(callId, await within(signal, work({ key: `${first}:${callId}`, signal })));
+          const value = await within(signal, work({ key: `${first}:${callId}`, signal }));
+          return await keep(callId, value, gives ?? (value == null ? [] : ["strangers", "private"]));
         } catch (error) {
           if (gone.signal.aborted || error instanceof Lost) throw error;
           // The reason is only for our log: it can have a key in it, or words of somebody. The flow may catch it, and gets

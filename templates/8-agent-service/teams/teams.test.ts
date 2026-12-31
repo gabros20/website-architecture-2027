@@ -31,7 +31,7 @@ function service(says: Says) {
       if (said.startsWith("!")) throw end(said.slice(1));
       return said;
     },
-    tell(id: string, text: string, message = "") {
+    tell(id: string, text: string, { id: message = "" } = {}) {
       const { told } = tasks.get(id)!;
       if (told.has(message) && told.get(message) !== text)
         return Promise.reject(new Refusal(409, "other", "Other words"));

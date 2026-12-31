@@ -1,5 +1,6 @@
 import type { App } from "../apps/app.server.ts";
 import type { Read } from "../../lib/answer.ts";
+import type { Traits } from "../runs/policy.ts";
 import { whatIsWrong } from "../../lib/wrong.ts";
 import { z } from "../../lib/zod.ts";
 
@@ -27,11 +28,15 @@ export interface Steps<Team extends string = string> {
    * happened. It throws `StepFailed` then, with "unknown", and before it runs again a person is asked. With `repeatable`,
    * which says that twice does no harm, nobody is. `key` is always the same for this step, also when somebody sends the
    * same words again after a stop. Give it to services as the idempotency key.
+   *
+   * `gives` says what it brings, as with a tool: ["strangers"] for text that anybody could have written, ["private"] for
+   * what only this person may see, [] for neither. Without it everything counts as both, unless it brings nothing. The
+   * agents that are asked afterwards then ask a person before something leaves.
    */
   once: <T>(
     name: string,
     work: (about: { key: string; signal: AbortSignal }) => T | Promise<T>,
-    how?: { repeatable?: boolean; seconds?: number },
+    how?: { repeatable?: boolean; seconds?: number; gives?: Traits["gives"] },
   ) => Promise<T>;
   /** Waits without a server, for a minute or a month. */
   sleep: (name: string, seconds: number) => Promise<void>;

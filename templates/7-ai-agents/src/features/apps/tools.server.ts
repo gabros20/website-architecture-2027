@@ -45,6 +45,7 @@ export const toolsForApps = (start: Start): Record<string, Tool> => ({
   }),
   read_answer: tool({
     risk: "read",
+    gives: ["private", "strangers"],
     seconds: WAIT + 10,
     about: "Gives the answer to a question that was still open, by its id. Waits a moment for it.",
     input: z.object({ id: z.uuid() }),

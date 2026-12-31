@@ -4,13 +4,13 @@ import { storable } from "../../lib/storable.ts";
 import type { Db, Tx } from "../../server/db.server.ts";
 import { asked, type Added } from "./added.ts";
 import { closeCalls } from "./calls.ts";
-import type { Part } from "./part.ts";
+import type { By, Part } from "./part.ts";
 import { giveUp, readOperations, takeWords } from "../runs/store.server.ts";
 import { textOf, toTurns } from "./view.ts";
 import { entries, pieces, runs, threads } from "./tables.server.ts";
 
 /** Adds messages to the end of a conversation. The only way to write into it. */
-export async function append(tx: Tx, threadId: string, messages: ModelMessage[]) {
+export async function append(tx: Tx, threadId: string, messages: ModelMessage[], by?: By) {
   if (!messages.length) return;
   const [thread] = await tx
     .update(threads)
@@ -18,7 +18,7 @@ export async function append(tx: Tx, threadId: string, messages: ModelMessage[])
     .where(eq(threads.id, threadId))
     .returning({ length: threads.length });
   const first = thread!.length - messages.length;
-  await tx.insert(entries).values(messages.map((message, i) => ({ threadId, seq: first + i, message })));
+  await tx.insert(entries).values(messages.map((message, i) => ({ threadId, seq: first + i, message, by })));
 }
 
 export const readEntries = (db: Db, threadId: string, from = 0) =>
@@ -28,15 +28,18 @@ export const readEntries = (db: Db, threadId: string, from = 0) =>
     .where(and(eq(entries.threadId, threadId), gte(entries.seq, from)))
     .orderBy(asc(entries.seq));
 
-/** What the person wrote in a conversation. Not the files that came with it, and not the task that a helper got from a
- * model: a poisoned page could put an address in there. What the person wrote where the task comes from does count. */
+/** What the person wrote in a conversation. Not the files that came with it, and nothing that a model or somebody else
+ * wrote: a poisoned page could put an address in there. What the person wrote where a task comes from does count. */
 export async function wordsOf(db: Db, threadId: string): Promise<string> {
   const [thread] = await db.select({ from: threads.from }).from(threads).where(eq(threads.id, threadId));
-  const own = (await readEntries(db, threadId)).flatMap(({ message }) =>
-    message.role === "user" ? [textOf(message)] : [],
-  );
+  const all = await db
+    .select({ message: entries.message })
+    .from(entries)
+    .where(and(eq(entries.threadId, threadId), isNull(entries.by)))
+    .orderBy(asc(entries.seq));
+  const own = all.flatMap(({ message }) => (message.role === "user" ? [textOf(message)] : []));
   const { from } = thread!;
-  return (from ? [await wordsOf(db, from), ...own.slice(1)] : own).join("\n");
+  return (from ? [await wordsOf(db, from), ...own] : own).join("\n");
 }
 
 export const listThreads = (db: Db, userId: string) =>
@@ -95,13 +98,15 @@ export interface Question {
   instructions: string;
   /** The time zone of the person. With it the question says when it was asked. */
   zone?: string | undefined;
+  /** Who wrote the text, when it wasn't the person. After words of strangers the conversation is careful. */
+  by?: By | undefined;
   /** Another app asks for the person. What it writes could come from anywhere, and the answer goes back to it. */
   fromApp?: boolean;
 }
 
 /** Writes the question down and opens a run for its answer. Says "busy" while another answer is being made. */
 export async function ask(db: Db, userId: string, question: Question) {
-  const { id, threadId, files, zone, model, instructions, fromApp } = question;
+  const { id, threadId, files, zone, model, instructions, fromApp, by = fromApp ? "stranger" : undefined } = question;
   const text = storable(question.text);
   return db.transaction(async (tx) => {
     const title = storable(text.trim().replace(/\s+/g, " ").slice(0, 80));
@@ -121,7 +126,7 @@ export async function ask(db: Db, userId: string, question: Question) {
     if (known) return { run: known, thread, again: true };
     // An app can't say no for the person either.
     if (fromApp && (await waits(tx, threadId))) return "busy" as const;
-    if (fromApp) await tx.update(threads).set({ strangers: true }).where(eq(threads.id, threadId));
+    if (by === "stranger") await tx.update(threads).set({ strangers: true }).where(eq(threads.id, threadId));
     // Whoever writes something else instead of a yes or no has decided too. Helpers go on.
     await giveUp(tx, threadId, ["waiting"]);
     const [run] = await tx
@@ -142,7 +147,7 @@ export async function ask(db: Db, userId: string, question: Question) {
     const words = last ? await takeWords(tx, { id: last.id, threadId }) : [];
     const seq = run.seq + closed.length + words.length;
     if (seq > run.seq) await tx.update(runs).set({ seq }).where(eq(runs.id, id));
-    await append(tx, threadId, [asked(text, files, zone)]);
+    await append(tx, threadId, [asked(text, files, zone)], by);
     return { run: { ...run, seq }, thread, again: false };
   });
 }
