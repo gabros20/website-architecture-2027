@@ -119,7 +119,9 @@
                 2
               ],
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "The work stands inside spend and runs once, so nobody has to look at the answer. The type asks for it, null says that there is none"
             },
             {
               "id": "1.9",
@@ -131,7 +133,9 @@
               ],
               "sure": "seen",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "access/race.test.ts on Postgres 17: one id at once for two kinds and two owners, 20 rounds"
             },
             {
               "id": "1.10",
@@ -143,7 +147,9 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "giveBack(id, { used }) twice, the same result"
             },
             {
               "id": "1.11",
@@ -155,7 +161,9 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "access.test.ts: after 365 days, and what can't come back is deleted"
             },
             {
               "id": "1.12",
@@ -166,7 +174,9 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "access.test.ts: tomorrow's credits, today and in two days"
             },
             {
               "id": "1.13",
@@ -177,7 +187,9 @@
               ],
               "sure": "not checked",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "race.test.ts, 20 rounds. With the other order of locks it fails"
             }
           ]
         },

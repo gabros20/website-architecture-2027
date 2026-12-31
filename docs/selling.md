@@ -138,15 +138,15 @@ since(owners, what)                  // for lessons that open one after the othe
 pass(from, to)                       // a code is opened. Works once
 
 // credits
-spend(id, owner, "picture", 25, then?)   // `then` in the same step: exchange it for access
-giveBack(id, amount?)
+spend(id, owner, "picture", 25, work)    // `work` in the same step: a job, or exchange it for access
+giveBack(id, { used? })                  // how many it was in the end
 left(owner, "picture")
 ```
 
 - **`give` sets, it doesn't add.** The same call twice changes nothing, also ten times at the same moment.
 - **Rows are ended and never deleted.** "Why did my access stop on Tuesday" has an answer.
 - **A subscription is given to the end of its period, and three days more.** When our server hears nothing from Stripe, it ends late and never runs for free forever.
-- **`spend` takes an id.** A second click on the same picture costs nothing, and `spend` says that it was the second. What ends first is used first.
+- **`spend` takes an id.** A second click on the same picture costs nothing and starts nothing: the work stands inside `spend`. What ends first is used first.
 - **The check is in the query of the content,** and not only in the page. A film or a file gets a signed address that ends after some minutes.
 - **Credits aren't money.** They can't be paid out or used elsewhere. A wallet with real money falls under the law for payment services (opinion, ask before building one).
 

@@ -22,15 +22,16 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | GEN-04 | 1 to 7 | PASS |   | E2 | push gate at `f07de93`: blank projects of all, English ones of all but 2, with checks, build and browser tests |   | 2026-12-30 |
 | GEN-06 | collection | PASS |   | E2 | `bun run sync` twice, the second copies 0 files. A changed copy fails `bun run check` |   | 2026-12-31 |
 | GEN-12 | 5, 6, 7 | FAIL | P1 | E2 | `template.json` knows a version and no commit, file or change. A copy can't see which fixes it lacks | 3.4, 3.5, 3.6, 3.7 | 2026-12-31 |
-| GEN-13 | docs/blocks.md | PARTIAL | P1 | E2 | The example drew twice for one credit when it was sent twice. It is mended, and still no test runs it | 2.6 | 2026-12-31 |
+| GEN-13 | docs/blocks.md | PARTIAL | P2 | E2 | The example drew twice for one credit when it was sent twice. Its work stands inside `spend` now, so it can't. No test runs the example itself | 2.6 | 2026-12-31 |
 | BLK-02 | 6, 7 | FAIL | P1 | E2 | `uploads` stops in 6 and 7: a file with its name is there already. The others were never tried alone in all four templates | 2.2, 2.3 | 2026-12-31 |
 | BLK-03 | 5 | UNVERIFIED | P2 | E1 | Read only: files are planned before writing, migration and build are not shown | 3.1 | 2026-12-31 |
 | BLK-04 | 5 | FAIL | P1 | E2 | An empty migration counts as installed. After an install that broke off a second one finds everything there | 3.1, 3.2, 3.3 | 2026-12-31 |
 | BLK-10 | teams | PASS |   | E3 | `teams/race.test.ts` on Postgres 17: two owners leave at once, one stays, 20 rounds. Without the lock it fails |   | 2026-12-31 |
-| BLK-10 | access, holds | FAIL | P1 | E3 | On Postgres 17 one id was spent from two pools, and one holder got two things | 1.9, 1.19 | 2026-12-31 |
+| BLK-10 | holds | FAIL | P1 | E3 | On Postgres 17 one holder got two things | 1.19 | 2026-12-31 |
+| BLK-10 | access | PASS |   | E3 | `access/race.test.ts` on Postgres 17: one id at once for two pools and two owners, one wins, 20 rounds |   | 2026-12-31 |
 | BLK-11 | all blocks in one blank project of each 5 | PASS |   | E2 | Every list has each line once, types and lint pass, 229 tests pass in TanStack Start. Next.js had one failure, see REL-20 |   | 2026-12-31 |
 | BLK-12 | suggested combinations | UNVERIFIED | P1 | E1 | All blocks run beside each other, but only few tests ask what one does to another | 2.4 | 2026-12-31 |
-| BLK-16 | access | FAIL | P1 | E2 | `spend` answers `false` for a repeated id. Our own example overlooked it, and nothing complained | 1.8 | 2026-12-31 |
+| BLK-16 | access | PASS |   | E2 | `spend` does the work itself, once for each id. Its type asks for the work, so leaving it out is something to write down |   | 2026-12-31 |
 
 ## Browser and layout
 
@@ -55,7 +56,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | DATA-07 | 5 to 8 | UNVERIFIED | P2 | E0 | Queries of an idle server and of the main actions were never counted | 2.11 | 2026-12-31 |
 | DATA-08 | 5 to 8 | UNVERIFIED | P1 | E0 | New migrations run on an empty database. No old one with data was ever updated in a test | 2.7, 3.8 | 2026-12-31 |
 | DATA-10 | deploy | UNVERIFIED | P1 | E1 | There is a daily backup. Nobody has put one back in a test | 4.13 | 2026-12-31 |
-| DATA-14 | access | FAIL | P1 | E2 | A seat can't be given back after 90 days, because the note about it is deleted | 1.11 | 2026-12-31 |
+| DATA-14 | access | PASS |   | E2 | A seat is given back after a year. What was taken from credits that ended 90 days ago is deleted |   | 2026-12-31 |
 
 ## Identity and ownership
 
@@ -85,8 +86,8 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | JOB-05 | webhooks | PASS |   | E2 | Two services with one id both count. The name of the service is part of the key |   | 2026-12-31 |
 | JOB-09 | 7 on Vercel | PASS |   | E3 | `runs/clock.test.ts`: a clock without work calls nobody, with more than it can take it calls once. Before, it called itself for ever. Seen here and not on Vercel |   | 2026-12-31 |
 | JOB-09 | all others | UNVERIFIED | P2 | E0 | Nobody has counted what a resting system does | 2.11 | 2026-12-31 |
-| ATOM-02 | access | FAIL | P1 | E2 | Credits of a grant that starts tomorrow can be spent today | 1.12 | 2026-12-31 |
-| ATOM-03 | access | FAIL | P1 | E3 | A partial give-back sent twice gives back twice, and see BLK-10 | 1.9, 1.10 | 2026-12-31 |
+| ATOM-02 | access | PASS |   | E2 | Credits have a start. Tomorrow's can't be spent today |   | 2026-12-31 |
+| ATOM-03 | access | PASS |   | E3 | `giveBack` says how many were used, so twice is once. A refund during a `spend` ends what came out of it, 20 rounds on Postgres. With the other order of locks it fails |   | 2026-12-31 |
 | ATOM-04 | holds | FAIL | P1 | E3 | Two things for one holder at once, and asking for zero holds nothing in silence | 1.19, 1.20 | 2026-12-31 |
 | ATOM-07 | staff | PASS |   | E2 | Nobody else can suspend or restore, staff can't be suspended, sessions end, `restore` opens again |   | 2026-12-31 |
 | ATOM-09 | lists | FAIL | P2 | E2 | A broken cursor ends in an error of the database | 1.41 | 2026-12-31 |

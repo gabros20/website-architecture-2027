@@ -70,7 +70,7 @@ export async function answerQuestion(
   if (!(await allow(db, `ask:${userId}`, { most: 20, seconds: 60 }))) return no(429, "tooMany");
   const id = crypto.randomUUID();
   try {
-    await spend(db, id, `user:${userId}`, "answer", 1);
+    await spend(db, id, `user:${userId}`, "answer", 1, null);
   } catch (error) {
     if (error instanceof Expected) return no(402, error.code);
     throw error;

@@ -41,13 +41,13 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (108) | Doing (0) | Waiting for a person (1) | Built, not on main (8) | Done (0 of 130) |
+| Next (103) | Doing (0) | Waiting for a person (1) | Built, not on main (14) | Done (0 of 130) |
 | --- | --- | --- | --- | --- |
-| **1.8** `spend` can't be overlooked<br><br>**1.9** One id is spent once, whichever pool it comes from<br><br>**1.10** A partial give-back counts once<br><br>**1.11** A seat can be given back after a year<br><br>**1.12** Credits start when their grant starts<br><br>and 103 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.33** The id of an event belongs to its provider |   |
+| **1.14** The same id with something else in it is refused<br><br>**1.15** A request without an answer ends at its deadline, also when no job runs<br><br>**1.16** Staff answer to what they saw<br><br>**1.17** Another day means no time is chosen<br><br>**1.18** Booking only touches its own claims<br><br>and 98 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 6 more |   |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
-| 1 | Mend what is wrong | 0 of 59 | 8 |
+| 1 | Mend what is wrong | 0 of 59 | 14 |
 | 2 | Prove what we promise | 0 of 11 |   |
 | 3 | A copy that stays healthy | 0 of 12 |   |
 | 4 | The parts that every product needs | 0 of 14 |   |
@@ -71,12 +71,12 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 ### 1b. Credits and rights
 
 - ◐ **1.7 The example in `docs/blocks.md` is right when it is sent twice.** `if (!(await spend(…))) return;`. It becomes a test, see 2.6. (#2, seen, S) *Built, 2026-12-31:* docs/blocks.md. A test that runs the example comes with 2.6
-- ☐ **1.8 `spend` can't be overlooked.** A call that ignores the answer should not pass the type check or the lint. Look at how `give` and `giveBack` are called in all blocks for the same mistake. (#2, S)
-- ☐ **1.9 One id is spent once, whichever pool it comes from.** A row for the id itself, unique, below it where the credits came from. *Proof:* on Postgres, two pools at once. (#3, seen, M)
-- ☐ **1.10 A partial give-back counts once.** Say how many were used in the end, and not how many come back. *Proof:* sent twice, the same result. (#21, seen, S)
-- ☐ **1.11 A seat can be given back after a year.** `oldSpent` deletes only what can't come back any more. *Proof:* 91 days later. (#5, seen, S)
-- ☐ **1.12 Credits start when their grant starts.** *Proof:* tomorrow's credits can't be spent today. (#22, seen, S)
-- ☐ **1.13 Ending a source and giving something out of it wait for each other.** *Proof:* on Postgres, a refund during a `spend` with `then`. (#4, not checked, M)
+- ◐ **1.8 `spend` can't be overlooked.** A call that ignores the answer should not pass the type check or the lint. Look at how `give` and `giveBack` are called in all blocks for the same mistake. (#2, S) *Built, 2026-12-31:* The work stands inside spend and runs once, so nobody has to look at the answer. The type asks for it, null says that there is none
+- ◐ **1.9 One id is spent once, whichever pool it comes from.** A row for the id itself, unique, below it where the credits came from. *Proof:* on Postgres, two pools at once. (#3, seen, M) *Built, 2026-12-31:* access/race.test.ts on Postgres 17: one id at once for two kinds and two owners, 20 rounds
+- ◐ **1.10 A partial give-back counts once.** Say how many were used in the end, and not how many come back. *Proof:* sent twice, the same result. (#21, seen, S) *Built, 2026-12-31:* giveBack(id, { used }) twice, the same result
+- ◐ **1.11 A seat can be given back after a year.** `oldSpent` deletes only what can't come back any more. *Proof:* 91 days later. (#5, seen, S) *Built, 2026-12-31:* access.test.ts: after 365 days, and what can't come back is deleted
+- ◐ **1.12 Credits start when their grant starts.** *Proof:* tomorrow's credits can't be spent today. (#22, seen, S) *Built, 2026-12-31:* access.test.ts: tomorrow's credits, today and in two days
+- ◐ **1.13 Ending a source and giving something out of it wait for each other.** *Proof:* on Postgres, a refund during a `spend` with `then`. (#4, not checked, M) *Built, 2026-12-31:* race.test.ts, 20 rounds. With the other order of locks it fails
 
 ### 1c. Booking and holds
 

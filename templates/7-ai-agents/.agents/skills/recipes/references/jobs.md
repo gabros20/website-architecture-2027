@@ -203,12 +203,13 @@ export const oldJobs = { column: jobs.until, days: 30 };
 
 ```ts title="src/features/jobs/http.server.ts"
 import { createHash, timingSafeEqual } from "node:crypto";
-import { lt, sql } from "drizzle-orm";
+import { and, lt, type SQL, sql } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 import type { Db } from "../../server/db.server.ts";
 import { lateJobs, runJobs, type Work } from "./store.server.ts";
 
-type Keep = Record<string, { column: PgColumn; days: number }>;
+/** `only`: what else has to be true. */
+type Keep = Record<string, { column: PgColumn; days: number; only?: SQL }>;
 /** With `tx`, an agent may look first, when there is one. Without, a person hears it at once. */
 export type Tell = (text: string, tx?: Db) => Promise<void>;
 /** Something the clock looks after each time, see server/rounds.ts. It comes every five seconds, on several servers at
@@ -217,8 +218,8 @@ export type Round = (db: Db, tell: Tell) => Promise<unknown>;
 
 /** Deletes what is too old, see server/keep.ts. */
 export async function forget(db: Db, keep: Keep) {
-  for (const { column, days } of Object.values(keep))
-    await db.delete(column.table).where(lt(column, sql`now() - interval '1 day' * ${days}`));
+  for (const { column, days, only } of Object.values(keep))
+    await db.delete(column.table).where(and(lt(column, sql`now() - interval '1 day' * ${days}`), only));
 }
 
 const hash = (text: string) => createHash("sha256").update(text).digest();

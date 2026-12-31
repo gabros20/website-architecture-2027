@@ -2637,7 +2637,7 @@ test("a failed card gives no new month, and nobody gets a second plan because of
 
 test("a new month brings new credits, what was left is gone, and asking again adds nothing", async () => {
   const { number, subscription } = await bought("pro", "pro_monthly");
-  await spend(db, crypto.randomUUID(), "user:ada", "answer", 100);
+  await spend(db, crypto.randomUUID(), "user:ada", "answer", 100, null);
   await look(db, number);
   expect(await answersOf()).toBe(400);
   const [period] = subscription.items.data;
@@ -2889,7 +2889,7 @@ test("whoever withdraws can't use it any more, also when Stripe doesn't answer f
   // The job hasn't run yet, and other news of this purchase arrives.
   await look(db, number);
   expect([subscription.status, await may("plan:pro"), await answersOf()]).toEqual(["active", false, 0]);
-  await expect(spend(db, crypto.randomUUID(), "user:ada", "answer", 1)).rejects.toThrow("credits");
+  await expect(spend(db, crypto.randomUUID(), "user:ada", "answer", 1, null)).rejects.toThrow("credits");
   expect(await paidWithoutAccess.ask(db)).toBe(0);
 });
 
@@ -2903,7 +2903,7 @@ test("nobody can fill the mailbox of a stranger", async () => {
 
 test("a person decides when it is too late, when something was used, or when nobody knows the number", async () => {
   const pack = await bought("answers", "answers");
-  await spend(db, crypto.randomUUID(), "user:ada", "answer", 1);
+  await spend(db, crypto.randomUUID(), "user:ada", "answer", 1, null);
   const course = await bought("course", "course");
   await db
     .update(purchases)

@@ -44,15 +44,14 @@ Every block keeps these rules, and your own features should too. Then they fit a
 This is what the second rule is good for. One picture costs one credit, it is drawn later, and support can see it:
 
 ```ts
-await db.transaction(async (tx) => {
-  if (!(await spend(tx, id, `user:${user.id}`, "picture", 1))) return; // access: this click was here before
+await spend(db, id, `user:${user.id}`, "picture", 1, async (tx) => { // access
   await later(tx, "draw", { id }); // jobs
   await note(tx, { who: `user:${user.id}`, did: "draw", about: `picture:${id}` }); // history
 });
 wake();
 ```
 
-When one line fails, none of them happened. The same `id` again changes nothing: `spend` says `false`, and the rest is left out.
+When one line fails, none of them happened. The same `id` again does nothing at all, because the work stands inside `spend`.
 
 ## From a block to your feature
 
@@ -87,7 +86,7 @@ Commit after step 3. The difference between that commit and today is what makes 
 
 | Block | What it is | Brings along | Pages | Tables |
 | --- | --- | --- | --- | --- |
-| [`access`](../shared/fullstack/recipes/references/access.md) | Who may use what, until when, and how much of it |   |   | `access`, `credits`, `spent` |
+| [`access`](../shared/fullstack/recipes/references/access.md) | Who may use what, until when, and how much of it |   |   | `access`, `credits`, `spent`, `taken` |
 | [`agents`](../shared/fullstack/recipes/references/agents.md) | Agents behind your app |   |   |   |
 | [`agreed`](../shared/fullstack/recipes/references/agreed.md) | Who agreed to what, and when |   |   | `agreed` |
 | [`ai`](../shared/fullstack/recipes/references/ai.md) | Answers from a model | [access](../shared/fullstack/recipes/references/access.md), [limits](../shared/fullstack/recipes/references/limits.md) |   |   |

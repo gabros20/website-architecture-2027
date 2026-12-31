@@ -9,7 +9,7 @@ Two kinds of rights are enough for everything we tried ([forty formats of sellin
 - **The owner is a name:** `user:…`, `team:4`, `advert:77`, `everyone`. Ask with `me(user.id)`, or with `me(user.id, "team:4")` for somebody in a team.
 - **A code is an owner whose name is a secret.** A gift, a voucher, a purchase without an account, twenty places for a company: give it to `ownerOf(code)`, send the link, and `pass` it on to whoever opens it. It works once, and money that goes back later still finds it.
 - **Ask in the query of the content,** and not only on the page: `may(…)` goes into the `where`. A file or a film gets a signed address that ends after some minutes ([uploads.md](uploads.md)).
-- **Take credits before the work,** with an id, in the same transaction as the job that does it. A second click on the same thing gives `false` and starts nothing. Give them back when the work fails, or the part that a long answer didn't need.
+- **Take credits before the work, and put the work into `spend`:** a job, a row, a right. It runs once for each id, in the same transaction, so a second click on the same thing does nothing. When the work fails later, `giveBack(db, id)` returns them. When a long answer needed fewer, `giveBack(db, id, { used: 3 })` says how many it was, as often as you like.
 - **Credits that end first are used first.** Credits for each month are a source for each month: `stripe:sub_123/2027-01`.
 - **A credit can become access.** "A film for 48 hours, within 30 days" is one credit, and `spend` gives the 48 hours. Their source begins with the one of the credit, so a refund ends them too.
 - **More may be used than there is,** when a team of five changes to three seats. Nobody is thrown out, and nobody new gets in.
@@ -19,11 +19,8 @@ Two kinds of rights are enough for everything we tried ([forty formats of sellin
 // A page with a lesson. No row: send them to the offer.
 const [lesson] = await db.select().from(lessons).where(and(eq(lessons.id, id), may(db, me(user.id), "course:astro")));
 
-// A picture for five credits.
-await db.transaction(async (tx) => {
-  if (!(await spend(tx, id, `user:${user.id}`, "picture", 5))) return;
-  await later(tx, "picture", { id, prompt });
-});
+// A picture for five credits. `id` comes from the form, so a second click has the same one.
+await spend(db, id, `user:${user.id}`, "picture", 5, (tx) => later(tx, "picture", { id, prompt }));
 
 // Two weeks for free, once for each person: the source has their name, and it stays.
 const trial = `trial:${user.id}`;
@@ -48,13 +45,14 @@ A typed code can be guessed, so count the tries of each visitor.
 | --- | --- |
 | Used by | [ai](ai.md), [selling](selling.md) |
 | Pages | none |
-| Tables | `access`, `credits`, `spent` |
+| Tables | `access`, `credits`, `spent`, `taken` |
 | To call from your code | `end`, `give`, `giveBack`, `has`, `idOf`, `known`, `left`, `may`, `me`, `newCode`, `ownerOf`, `pass`, `since`, `spend` |
 | Adds itself to | `server/keep.ts` |
 | Tests | `src/features/access/access.test.ts`, `src/features/access/race.test.ts`, `src/features/usage/plan.test.ts` |
 
 ## Where it stops
 
+- The rows about credits that never end stay as long as the credits, one for each click. For millions of small steps count in larger pieces, such as a minute instead of a word.
 - It has no page and no price. `selling` brings both, or you call `give` yourself, for a trial or a sorry.
 - Every right is for a time or counted. "The tenth is free" and other rules of a shop belong to whoever takes the money.
 - A right that ends is noticed at the next question. A page that is open stays open, and a signed address of a file works until it runs out.
@@ -65,7 +63,7 @@ A typed code can be guessed, so count the tries of each visitor.
 - **Another right** is a name, such as `course:second`. Nothing has to be registered: `give` it, and ask with `may` in the `where` of the content.
 - **Another way to get one,** such as an invoice, an import or a contract, calls `give` with a source of its own. The other sources don't notice.
 - **Something else to count** is a word: `spend(db, id, owner, "picture", 1, (tx) => later(tx, "draw", …))`.
-- **Keep:** all writing goes through `give`, `end`, `spend`, `giveBack` and `pass`. After a change in them run `race.test.ts`.
+- **Keep:** all writing goes through `give`, `end`, `spend`, `giveBack` and `pass`, and each writes to the tables in the order that `store.server.ts` names. After a change in them run `race.test.ts`.
 
 ## The code
 
@@ -103,6 +101,7 @@ export const credits = pgTable(
     kind: text().notNull(),
     amount: integer().notNull(),
     used: integer().default(0).notNull(),
+    starts: time("starts").defaultNow().notNull(),
     ends: time("ends"),
   },
   (t) => [
@@ -112,17 +111,20 @@ export const credits = pgTable(
   ],
 );
 
-/** What was taken for what, so that a second click takes nothing and it can go back to where it came from. */
-export const spent = pgTable(
-  "spent",
+/** Everything that credits were taken for, once each. So a second click takes nothing, whatever it names. */
+export const spent = pgTable("spent", { id: uuid().primaryKey(), kind: text().notNull(), createdAt: created });
+
+/** Where they were taken from, so that they can go back there. */
+export const taken = pgTable(
+  "taken",
   {
-    id: uuid().notNull(),
+    id: uuid()
+      .notNull()
+      .references(() => spent.id, { onDelete: "cascade" }),
     source: text().notNull(),
-    kind: text().notNull(),
     amount: integer().notNull(),
-    createdAt: created,
   },
-  (t) => [primaryKey({ columns: [t.id, t.source, t.kind] }), check("spent_something", sql`${t.amount} > 0`)],
+  (t) => [primaryKey({ columns: [t.id, t.source] }), check("taken_something", sql`${t.amount} > 0`)],
 );
 ```
 
@@ -131,7 +133,10 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, inArray, isNull, lte, min, notInArray, or, type SQL, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
-import { access, credits, spent } from "./tables.server.ts";
+import { access, credits, spent, taken } from "./tables.server.ts";
+
+// Whoever writes to several of these tables goes in this order, or two could wait for each other: the source, `spent`,
+// `credits`, `access`.
 
 export interface Gives {
   access?: readonly string[];
@@ -179,13 +184,18 @@ export const give = (db: Db, source: string, owner: string, gives: Gives) =>
     const mine = had?.owner ?? owner;
     const open = and(eq(access.source, source), or(isNull(access.ends), gt(access.ends, now)));
     await tx
-      .update(access)
-      .set({ ends: now, why: "No longer part of it" })
-      .where(and(open, notInArray(access.what, whats)));
-    await tx
       .update(credits)
       .set({ amount: sql`least(${credits.amount}, ${credits.used})`, ends: now })
       .where(and(eq(credits.source, source), notInArray(credits.kind, Object.keys(kinds))));
+    for (const [kind, amount] of Object.entries(kinds))
+      await tx
+        .insert(credits)
+        .values({ source, owner: mine, kind, amount, ends, ...(starts && { starts }) })
+        .onConflictDoUpdate({ target: [credits.source, credits.kind], set: { amount, ends } });
+    await tx
+      .update(access)
+      .set({ ends: now, why: "No longer part of it" })
+      .where(and(open, notInArray(access.what, whats)));
     for (const what of whats) {
       const kept = await tx
         .update(access)
@@ -198,11 +208,6 @@ export const give = (db: Db, source: string, owner: string, gives: Gives) =>
           .values({ source, owner: mine, what, ends, ...(starts && { starts }) })
           .onConflictDoUpdate({ target: [access.source, access.what, access.starts], set: { ends, why: null } });
     }
-    for (const [kind, amount] of Object.entries(kinds))
-      await tx
-        .insert(credits)
-        .values({ source, owner: mine, kind, amount, ends })
-        .onConflictDoUpdate({ target: [credits.source, credits.kind], set: { amount, ends } });
   });
 
 /** From now on a source gives nothing, and neither does what came out of it. With `undo` it is as if it had never been:
@@ -212,14 +217,15 @@ export const end = (db: Db, source: string, why: string, { undo = false } = {}) 
     await alone(tx, source);
     const under = (column: typeof access.source | typeof credits.source) =>
       or(eq(column, source), sql`starts_with(${column}, ${`${source}/`})`);
-    await tx
-      .update(access)
-      .set({ ends: undo ? access.starts : sql`greatest(${access.starts}, now())`, why })
-      .where(and(under(access.source), undo ? undefined : or(isNull(access.ends), gt(access.ends, now))));
+    // First the credits. Whoever is spending them now has them locked, and what comes out of them is there afterwards.
     await tx
       .update(credits)
       .set({ amount: sql`least(${credits.amount}, ${credits.used})`, ends: now })
       .where(under(credits.source));
+    await tx
+      .update(access)
+      .set({ ends: undo ? access.starts : sql`greatest(${access.starts}, now())`, why })
+      .where(and(under(access.source), undo ? undefined : or(isNull(access.ends), gt(access.ends, now))));
   });
 
 const whose = (owners: string[], what: string | SQL, at?: Date) =>
@@ -252,7 +258,12 @@ export const since = async (db: Db, owners: string[], what: string) =>
   )[0]!.at;
 
 const mineNow = (owner: string, kind: string) =>
-  and(eq(credits.owner, owner), eq(credits.kind, kind), or(isNull(credits.ends), gt(credits.ends, now)));
+  and(
+    eq(credits.owner, owner),
+    eq(credits.kind, kind),
+    lte(credits.starts, now),
+    or(isNull(credits.ends), gt(credits.ends, now)),
+  );
 
 export async function left(db: Db, owner: string, kind: string) {
   const [sum] = await db
@@ -262,25 +273,27 @@ export async function left(db: Db, owner: string, kind: string) {
   return sum!.left;
 }
 
-/** Takes credits. True: do the work now. False: this id was taken before, so somebody does it already. When there are
- * too few it throws, and nothing has changed. `then` belongs to the same step, and gets the source they came from. */
+/** Takes credits, and does the work that they are for in the same step: a job, a row, a right. `work` gets the source
+ * they came from. It runs once for each id, so a second click does nothing. When there are too few credits it throws,
+ * and nothing has changed. Null: the work isn't in this database. The answer says whether this was the first time. */
 export const spend = (
   db: Db,
   id: string,
   owner: string,
   kind: string,
   amount: number,
-  then?: (tx: Db, source: string) => Promise<unknown>,
+  work: ((tx: Db, source: string) => Promise<unknown>) | null,
 ) =>
   db.transaction(async (tx) => {
     if (!Number.isSafeInteger(amount) || amount < 1) throw new Error(`Not a number of credits: ${amount}`);
+    // The same id at the same moment waits here, even when it asks for something else.
+    if (!(await tx.insert(spent).values({ id, kind }).onConflictDoNothing().returning()).length) return false;
     const rows = await tx
       .select()
       .from(credits)
       .where(mineNow(owner, kind))
       .orderBy(sql`${credits.ends} nulls last`, credits.source)
       .for("update");
-    if (await tx.$count(spent, eq(spent.id, id))) return false;
     // A source with less than nothing counts too, or a team with too many people could add one more.
     if (rows.reduce((sum, row) => sum + row.amount - row.used, 0) < amount) throw new Expected("credits");
     let open = amount;
@@ -292,40 +305,44 @@ export const spend = (
         .update(credits)
         .set({ used: used + some })
         .where(and(eq(credits.source, source), eq(credits.kind, kind)));
-      await tx.insert(spent).values({ id, source, kind, amount: some });
+      await tx.insert(taken).values({ id, source, amount: some });
       from ??= source;
       open -= some;
     }
-    await then?.(tx, from!);
+    await work?.(tx, from!);
     return true;
   });
 
-/** Gives credits back to where they came from: all of them, or as many as weren't needed. Twice is harmless for all. */
-export const giveBack = (db: Db, id: string, amount = Infinity) =>
+/** Gives credits back to where they came from. `used` is how many were needed in the end, so saying it twice changes
+ * nothing. Without it, all of them: then it is as if nobody had clicked, and the same id may try again. */
+export const giveBack = (db: Db, id: string, { used = 0 } = {}) =>
   db.transaction(async (tx) => {
-    let open = amount;
+    if (!Number.isSafeInteger(used) || used < 0) throw new Error(`Not a number of credits: ${used}`);
+    const [one] = await tx.select().from(spent).where(eq(spent.id, id)).for("update");
+    if (!one) return;
     const rows = await tx
       .select()
-      .from(spent)
-      .where(eq(spent.id, id))
-      .orderBy(sql`${spent.source} desc`)
-      .for("update");
-    for (const { source, kind, amount: taken } of rows) {
-      const some = Math.min(open, taken);
-      if (!(some > 0)) break;
-      const one = and(eq(spent.id, id), eq(spent.source, source), eq(spent.kind, kind));
+      .from(taken)
+      .where(eq(taken.id, id))
+      .orderBy(sql`${taken.source} desc`);
+    let open = rows.reduce((sum, { amount }) => sum + amount, 0) - used;
+    for (const { source, amount } of rows) {
+      const some = Math.min(open, amount);
+      if (some <= 0) break;
       await tx
         .update(credits)
         .set({ used: sql`${credits.used} - ${some}` })
-        .where(and(eq(credits.source, source), eq(credits.kind, kind)));
-      if (some === taken) await tx.delete(spent).where(one);
+        .where(and(eq(credits.source, source), eq(credits.kind, one.kind)));
+      const mine = and(eq(taken.id, id), eq(taken.source, source));
+      if (some === amount) await tx.delete(taken).where(mine);
       else
         await tx
-          .update(spent)
-          .set({ amount: taken - some })
-          .where(one);
+          .update(taken)
+          .set({ amount: amount - some })
+          .where(mine);
       open -= some;
     }
+    if (!used) await tx.delete(spent).where(eq(spent.id, id));
   });
 
 /** Hands everything that one name owns to another, for whoever opens a link: pass(tx, ownerOf(code), `user:${id}`).
@@ -340,24 +357,31 @@ export const pass = (db: Db, from: string, to: string) =>
     // `give` waits for these, or it could write the old name once more.
     for (const { source } of sources.toSorted((a, b) => (a.source < b.source ? -1 : 1))) await alone(tx, source);
     const some = await tx
-      .update(access)
-      .set({ owner: to })
-      .where(eq(access.owner, from))
-      .returning({ to: access.owner });
-    const more = await tx
       .update(credits)
       .set({ owner: to })
       .where(eq(credits.owner, from))
       .returning({ to: credits.owner });
+    const more = await tx
+      .update(access)
+      .set({ owner: to })
+      .where(eq(access.owner, from))
+      .returning({ to: access.owner });
     return some.length + more.length > 0;
   });
 ```
 
 ```ts title="src/features/access/keep.server.ts"
-import { spent } from "./tables.server.ts";
+import { sql } from "drizzle-orm";
+import { credits, spent, taken } from "./tables.server.ts";
 
-/** Only which click took how many. The credits themselves know what is used. */
-export const oldSpent = { column: spent.createdAt, days: 90 };
+/** Which click took how many. It stays while its credits can still go back, such as a seat in a team after a year. */
+export const oldSpent = {
+  column: spent.createdAt,
+  days: 90,
+  only: sql`not exists (select 1 from ${taken} join ${credits} on ${credits.source} = ${taken.source}
+    where ${taken.id} = ${spent.id} and ${credits.kind} = ${spent.kind}
+    and (${credits.ends} is null or ${credits.ends} > now() - interval '90 days'))`,
+};
 ```
 
 ```ts into="src/words/en.ts" after="  problems: {"
@@ -370,9 +394,10 @@ export const oldSpent = { column: spent.createdAt, days: 90 };
 
 ```ts title="src/features/access/access.test.ts"
 import { beforeAll, beforeEach, expect, test } from "bun:test";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
+import { oldSpent } from "./keep.server.ts";
 import {
   end,
   give,
@@ -405,7 +430,8 @@ const days = (n: number) => new Date(Date.now() + n * 86_400_000);
 async function go(n: number) {
   const back = sql`interval '1 day' * ${n}`;
   await db.update(access).set({ starts: sql`${access.starts} - ${back}`, ends: sql`${access.ends} - ${back}` });
-  await db.update(credits).set({ ends: sql`${credits.ends} - ${back}` });
+  await db.update(credits).set({ starts: sql`${credits.starts} - ${back}`, ends: sql`${credits.ends} - ${back}` });
+  await db.update(spent).set({ createdAt: sql`${spent.createdAt} - ${back}` });
 }
 const can = (who: string, what: string, at?: Date) => has(db, [who], what, at);
 
@@ -470,7 +496,7 @@ test("after a change to the small plan, the large one is over", async () => {
     ends: days(33),
   });
   const picture = id();
-  await spend(db, picture, ada, "picture", 5);
+  await spend(db, picture, ada, "picture", 5, null);
   await give(db, "stripe:sub_1", ada, { access: ["plan:member"], ends: days(63) });
   expect([await can(ada, "plan:pro"), await can(ada, "plan:member")]).toEqual([false, true]);
   await giveBack(db, picture);
@@ -501,29 +527,77 @@ test("credits that end first go first, a second click takes nothing, and a faile
   await give(db, "stripe:cs_1", ada, { credits: { picture: 100 } });
   await give(db, "stripe:sub_1/2027-01", ada, { credits: { picture: 20 }, ends: days(30) });
   const one = id();
-  expect(await spend(db, one, ada, "picture", 25)).toBe(true);
-  expect(await spend(db, one, ada, "picture", 25)).toBe(false);
+  expect(await spend(db, one, ada, "picture", 25, null)).toBe(true);
+  expect(await spend(db, one, ada, "picture", 25, null)).toBe(false);
   expect(await left(db, ada, "picture")).toBe(95);
   for (let n = 0; n < 2; n++) await giveBack(db, one);
   expect(await left(db, ada, "picture")).toBe(120);
-  await spend(db, id(), ada, "picture", 15);
+  await spend(db, id(), ada, "picture", 15, null);
   await go(31);
   expect(await left(db, ada, "picture")).toBe(100);
-  await expect(spend(db, id(), ada, "picture", 101)).rejects.toThrow("credits");
+  await expect(spend(db, id(), ada, "picture", 101, null)).rejects.toThrow("credits");
   expect(await left(db, ada, "picture")).toBe(100);
 });
 
 test("a long answer gives back what it didn't need, and nobody makes credits out of nothing", async () => {
   await give(db, "stripe:cs_1", ada, { credits: { minute: 10 } });
   const call = id();
-  await spend(db, call, ada, "minute", 8);
-  await giveBack(db, call, 5);
+  await spend(db, call, ada, "minute", 8, null);
+  // Three were needed. The news of it can come twice.
+  for (let n = 0; n < 2; n++) await giveBack(db, call, { used: 3 });
+  expect(await left(db, ada, "minute")).toBe(7);
+  // More than there were isn't taken afterwards.
+  await giveBack(db, call, { used: 9 });
   expect(await left(db, ada, "minute")).toBe(7);
   for (const amount of [-5, 0, 0.5, NaN, Infinity])
-    await expect(spend(db, id(), ada, "minute", amount)).rejects.toThrow("Not a number");
-  for (const amount of [-5, 0, NaN]) await giveBack(db, call, amount);
-  await giveBack(db, call, 100);
+    await expect(spend(db, id(), ada, "minute", amount, null)).rejects.toThrow("Not a number");
+  for (const used of [-5, 0.5, NaN, Infinity]) await expect(giveBack(db, call, { used })).rejects.toThrow("Not a number");
+  // It was all for nothing, and may be tried again.
+  await giveBack(db, call);
   expect(await left(db, ada, "minute")).toBe(10);
+  expect(await spend(db, call, ada, "minute", 1, null)).toBe(true);
+});
+
+test("one id is one click, whatever else it names, and its work happens once", async () => {
+  await give(db, "stripe:cs_1", ada, { credits: { picture: 5, film: 5 } });
+  await give(db, "stripe:cs_2", ben, { credits: { picture: 5 } });
+  const [one, done] = [id(), [] as string[]];
+  const work = (_: Db, source: string) => Promise.resolve(done.push(source));
+  expect(await spend(db, one, ada, "picture", 2, work)).toBe(true);
+  expect([await spend(db, one, ada, "film", 1, work), await spend(db, one, ben, "picture", 1, work)]).toEqual([
+    false,
+    false,
+  ]);
+  expect([done, await left(db, ada, "film"), await left(db, ben, "picture")]).toEqual([["stripe:cs_1"], 5, 5]);
+});
+
+test("credits for tomorrow can't be spent today", async () => {
+  await give(db, "stripe:sub_1/2", ada, { credits: { picture: 5 }, starts: days(1), ends: days(31) });
+  expect(await left(db, ada, "picture")).toBe(0);
+  await expect(spend(db, id(), ada, "picture", 1, null)).rejects.toThrow("credits");
+  await go(2);
+  expect(await left(db, ada, "picture")).toBe(5);
+});
+
+test("a seat can be given back after a year, and what can't come back is forgotten", async () => {
+  const [seat, picture] = [id(), id()];
+  await give(db, "stripe:sub_1", "team:4", { credits: { seat: 1 }, ends: days(30) });
+  await give(db, "stripe:sub_1/2027-01", "team:4", { credits: { picture: 1 }, ends: days(30) });
+  await spend(db, seat, "team:4", "seat", 1, null);
+  await spend(db, picture, "team:4", "picture", 1, null);
+  const rows = async () => {
+    const old = lt(oldSpent.column, sql`now() - interval '1 day' * ${oldSpent.days}`);
+    await db.delete(spent).where(and(old, oldSpent.only));
+    return (await db.select({ id: spent.id }).from(spent)).map((row) => row.id).toSorted();
+  };
+  await go(100);
+  expect(await rows()).toHaveLength(2);
+  await give(db, "stripe:sub_1", "team:4", { credits: { seat: 1 }, ends: days(30) });
+  await go(265);
+  await give(db, "stripe:sub_1", "team:4", { credits: { seat: 1 }, ends: days(30) });
+  expect(await rows()).toEqual([seat]);
+  await giveBack(db, seat);
+  expect(await left(db, "team:4", "seat")).toBe(1);
 });
 
 test("a film to rent: 48 hours from the first look, and what the shop says every day doesn't end it", async () => {
@@ -589,14 +663,14 @@ test("seats of a team: with fewer seats than people nobody is thrown out, and no
     give(db, "stripe:sub_1", "team:4", { access: ["plan:team"], credits: { seat }, ends: days(33) });
   await plan(5);
   const seats = Array.from({ length: 5 }, id);
-  for (const seat of seats) await spend(db, seat, "team:4", "seat", 1);
+  for (const seat of seats) await spend(db, seat, "team:4", "seat", 1, null);
   expect(await has(db, me("ada", "team:4"), "plan:team")).toBe(true);
   await plan(3);
   await give(db, "staff:anna/extra", "team:4", { credits: { seat: 1 } });
   expect(await left(db, "team:4", "seat")).toBe(-1);
-  await expect(spend(db, id(), "team:4", "seat", 1)).rejects.toThrow("credits");
+  await expect(spend(db, id(), "team:4", "seat", 1, null)).rejects.toThrow("credits");
   for (const seat of seats.slice(0, 2)) await giveBack(db, seat);
-  await spend(db, id(), "team:4", "seat", 1);
+  await spend(db, id(), "team:4", "seat", 1, null);
   expect(await left(db, "team:4", "seat")).toBe(0);
 });
 
@@ -619,7 +693,7 @@ test("an advert for 30 days, a weekend that is open for everyone, and a trial th
 test("when the work fails in the same step, the credits are still there", async () => {
   await give(db, "stripe:cs_1", ada, { credits: { picture: 5 } });
   const work = db.transaction(async (tx) => {
-    await spend(tx, id(), ada, "picture", 5);
+    await spend(tx, id(), ada, "picture", 5, null);
     throw new Error("no");
   });
   await expect(work).rejects.toThrow("no");
@@ -677,7 +751,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import * as schema from "../../server/schema.ts";
-import { end, give, giveBack, left, ownerOf, pass, spend } from "./store.server.ts";
+import { end, give, giveBack, has, left, ownerOf, pass, spend } from "./store.server.ts";
 import { access } from "./tables.server.ts";
 
 const url = process.env.RACE_URL;
@@ -698,15 +772,39 @@ test.skipIf(!url)(
     expect(await db.$count(access, sql`${access.source} = ${`${run}:a`}`)).toBe(1);
     // 30 clicks for three credits each, on 57.
     await give(db, `${run}:b`, `user:${run}`, { credits: { picture: 7 }, ends: later(1) });
-    const clicks = Array.from({ length: 30 }, () => spend(db, crypto.randomUUID(), `user:${run}`, "picture", 3));
+    const clicks = Array.from({ length: 30 }, () => spend(db, crypto.randomUUID(), `user:${run}`, "picture", 3, null));
     const said = await Promise.allSettled(clicks);
     expect(said.filter((one) => one.status === "fulfilled")).toHaveLength(19);
     expect(await left(db, `user:${run}`, "picture")).toBe(0);
     // Ten clicks with the same id.
     await give(db, `${run}:c`, `user:${run}`, { credits: { film: 9 } });
     const same = crypto.randomUUID();
-    const again = await Promise.all(Array.from({ length: 10 }, () => spend(db, same, `user:${run}`, "film", 2)));
+    const again = await Promise.all(Array.from({ length: 10 }, () => spend(db, same, `user:${run}`, "film", 2, null)));
     expect(again.filter(Boolean)).toHaveLength(1);
+    // The same id at once for two things, from two owners. Each time one of them wins.
+    await give(db, `${run}:e`, `user:${run}`, { credits: { a: 50, b: 50 } });
+    await give(db, `${run}:f`, `user:${run}x`, { credits: { a: 50 } });
+    for (let n = 0; n < 20; n++) {
+      const one = crypto.randomUUID();
+      const both = [
+        spend(db, one, `user:${run}`, "a", 1, null),
+        spend(db, one, `user:${run}`, "b", 1, null),
+        spend(db, one, `user:${run}x`, "a", 1, null),
+      ];
+      expect((await Promise.all(both)).filter(Boolean)).toHaveLength(1);
+    }
+    // Money goes back while somebody takes something out of what it paid for. Either there was nothing left to take, or
+    // it ends as well.
+    for (let n = 0; n < 20; n++) {
+      const source = `${run}:g${n}`;
+      await give(db, source, `user:${source}`, { credits: { rent: 1 } });
+      const rent = spend(db, crypto.randomUUID(), `user:${source}`, "rent", 1, async (tx, from) => {
+        await tx.execute(sql`select pg_sleep(0.02)`);
+        await give(tx, `${from}/film`, `user:${source}`, { access: ["film"], ends: later(2) });
+      });
+      await Promise.allSettled([rent, Bun.sleep(5 * (n % 5)).then(() => end(db, source, "Refunded", { undo: true }))]);
+      expect(await has(db, [`user:${source}`], "film")).toBe(false);
+    }
     // Ten people open the same gift.
     await give(db, `${run}:d`, ownerOf(run), first);
     const opened = await Promise.all(Array.from({ length: 10 }, (_, n) => pass(db, ownerOf(run), `user:${run}${n}`)));
@@ -730,9 +828,9 @@ test.skipIf(!url)(
                 ends: some([null, later(1), later(30)]),
               })
             : dice < 0.7
-              ? spend(db, some(ids), name, some(["picture", "film"]), some([1, 3, 8]))
+              ? spend(db, some(ids), name, some(["picture", "film"]), some([1, 3, 8]), null)
               : dice < 0.85
-                ? giveBack(db, some(ids), some([1, Infinity]))
+                ? giveBack(db, some(ids), { used: some([0, 1, 2]) })
                 : dice < 0.95
                   ? pass(db, name, some(names))
                   : end(db, source, "no", { undo: Math.random() < 0.5 });
@@ -749,7 +847,7 @@ test.skipIf(!url)(
     group by source, what having count(*) > 1`);
     expect(twice).toHaveLength(0);
     const wrong = await db.execute(sql`select 1 from credits c where used <>
-    (select coalesce(sum(amount), 0) from spent s where s.source = c.source and s.kind = c.kind)`);
+    (select coalesce(sum(t.amount), 0) from taken t join spent s using (id) where t.source = c.source and s.kind = c.kind)`);
     expect(wrong).toHaveLength(0);
     await client.end();
   },
