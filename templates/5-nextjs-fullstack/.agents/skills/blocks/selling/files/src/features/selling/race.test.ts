@@ -9,7 +9,7 @@ import { stripeStandIn } from "../../../scripts/stripe.ts";
 import * as schema from "../../server/schema.ts";
 import { has, me } from "../access/store.server.ts";
 import { jobs } from "../jobs/tables.server.ts";
-import { buy, look, open, purchaseOf, stop, withdraw } from "./store.server.ts";
+import { buy, refresh, openCode, purchaseOf, stop, withdraw } from "./store.server.ts";
 import { purchases } from "./tables.server.ts";
 import { accessWithoutMoney, paidWithoutAccess } from "./watches.server.ts";
 
@@ -43,7 +43,7 @@ test.skipIf(!url)(
         await Bun.sleep(Math.random() * 12);
         if (first.status !== "open") return;
         await bank.pay(first);
-        await look(db, first.client_reference_id);
+        await refresh(db, first.client_reference_id);
       };
       const begins = [1, 2, 3].map(() => buy(db, who, { ...pro, price: "pro_yearly" }));
       await Promise.allSettled([paying(), ...begins]);
@@ -69,7 +69,7 @@ test.skipIf(!url)(
       Array.from({ length: 40 }, async (_, at) => {
         const session = sessionOf(await buy(db, buyer(at + 1), pro));
         await bank.pay(session);
-        await look(db, session.client_reference_id);
+        await refresh(db, session.client_reference_id);
         return { number: session.client_reference_id, subscription: bank.subscriptions.get(session.subscription!)! };
       }),
     );
@@ -79,7 +79,7 @@ test.skipIf(!url)(
       const looks = [];
       for (let n = 0; n < 12; n++) {
         subscription.status = ["active", "past_due", "canceled", "active"][Math.floor(Math.random() * 4)]!;
-        looks.push(look(db, number).catch((error: unknown) => odd.push(String(error))));
+        looks.push(refresh(db, number).catch((error: unknown) => odd.push(String(error))));
         await Bun.sleep(Math.random() * 4);
       }
       await Promise.all(looks);
@@ -96,7 +96,7 @@ test.skipIf(!url)(
     // Ten people open one link, while Stripe is asked again and again.
     const guest = sessionOf(await buy(db, null, pro));
     await bank.pay(guest);
-    await look(db, guest.client_reference_id);
+    await refresh(db, guest.client_reference_id);
     const [{ text }] = (await db
       .select({ text: sql<string>`${jobs.data} ->> 'text'` })
       .from(jobs)
@@ -105,8 +105,8 @@ test.skipIf(!url)(
       .limit(1)) as [{ text: string }];
     const code = /\/open\/([\w-]+)/.exec(text)![1]!;
     const [opened] = await Promise.all([
-      times(10, (at) => open(db, `${run}-guest-${at}`, code)),
-      times(10, () => look(db, guest.client_reference_id)),
+      times(10, (at) => openCode(db, `${run}-guest-${at}`, code)),
+      times(10, () => refresh(db, guest.client_reference_id)),
     ]);
     expect(fine(opened)).toBe(1);
     const owners = await Promise.all(

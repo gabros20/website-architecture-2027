@@ -117,7 +117,7 @@ The rows of `usage` say for each call of a model when it began, when its first w
 5. **`throw new Expected("code")` for problems a visitor can fix**, and add the sentence for that code to `problems` in every words file. Any other error is logged, and the visitor sees a general sentence. Zod messages are codes too.
 6. **A route loads its data in `loader`.** After a change call `router.invalidate()`. Add TanStack Query when something has to refresh by itself.
 7. **Write the test first and see it fail.** Logic gets a unit test, queries a test on the in-memory Postgres, behaviour a browser test.
-8. A migration must work with the version that is still running: add first, remove one release later. Never edit one that was released.
+8. A migration must work with the version that is still running: add first, remove one release later. Never edit one that was released. `db:migrate` never lets the site wait behind it for a busy table: it tries for a minute and a half, then stops with nothing changed.
 9. A button that needs React stays off until React is there: `disabled={!useReady()}`. An early click is lost otherwise. While its answer is on the way, the button is off and the line at the top shows: `useChange()` does both, and `<Progress />` is for everything else. A change of page shows it by itself. Every form also has `method="post"`, so its fields can never get into the address.
 10. Use the classes in `kit.css` and the tokens. A raw colour or pixel size belongs in `DESIGN.md`.
 11. Never edit generated files: `routeTree.gen.ts`, `tokens.css`.

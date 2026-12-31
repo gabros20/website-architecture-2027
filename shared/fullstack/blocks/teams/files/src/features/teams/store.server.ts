@@ -1,6 +1,6 @@
 import { and, asc, eq, exists, gt, lte, ne, notExists, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { user } from "../account/tables.server.ts";
 import { invitations, teamMembers, teams } from "./tables.server.ts";
 
@@ -40,7 +40,7 @@ export async function roleIn(db: Db, userId: string, teamId: string) {
 
 /** The role, and it stays like that until the end of the transaction: whoever takes them out has to wait. For something
  * new, because an `insert` has no `where` to put `inTeam` into. */
-export async function heldRole(tx: Db, userId: string, teamId: string) {
+export async function heldRole(tx: Tx, userId: string, teamId: string) {
   const [row] = await tx
     .select({ role: teamMembers.role })
     .from(teamMembers)

@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, gte, isNull, lt, sql } from "drizzle-orm";
 import type { ModelMessage } from "ai";
 import { storable } from "../../lib/storable.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { asked, type Added } from "./added.ts";
 import { closeCalls } from "./calls.ts";
 import type { Part } from "./part.ts";
@@ -10,7 +10,7 @@ import { textOf, toTurns } from "./view.ts";
 import { entries, pieces, runs, threads } from "./tables.server.ts";
 
 /** Adds messages to the end of a conversation. The only way to write into it. */
-export async function append(tx: Db, threadId: string, messages: ModelMessage[]) {
+export async function append(tx: Tx, threadId: string, messages: ModelMessage[]) {
   if (!messages.length) return;
   const [thread] = await tx
     .update(threads)
@@ -147,7 +147,7 @@ export async function ask(db: Db, userId: string, question: Question) {
   });
 }
 
-const waits = async (tx: Db, threadId: string) =>
+const waits = async (tx: Tx, threadId: string) =>
   (
     await tx
       .select({ id: runs.id })
@@ -155,7 +155,7 @@ const waits = async (tx: Db, threadId: string) =>
       .where(and(eq(runs.threadId, threadId), eq(runs.status, "waiting")))
   ).length > 0;
 
-async function lastRun(tx: Db, threadId: string, before: number) {
+async function lastRun(tx: Tx, threadId: string, before: number) {
   const [run] = await tx
     .select({ id: runs.id, seq: runs.seq })
     .from(runs)

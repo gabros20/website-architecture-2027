@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { once } from "./store.server.ts";
 
 const FIVE_MINUTES = 300;
@@ -45,7 +45,7 @@ interface Options {
   /** From the settings. Without one, every event is refused. */
   secret: string | undefined;
   /** Does its writing with `tx`, so it is all or nothing. */
-  work: (tx: Db, event: unknown) => Promise<void>;
+  work: (tx: Tx, event: unknown) => Promise<void>;
 }
 
 /** Runs `work` once for every event. An error answers 500, and the service sends the event again later. */

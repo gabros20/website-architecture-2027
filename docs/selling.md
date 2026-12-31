@@ -138,7 +138,7 @@ since(owners, what)                  // for lessons that open one after the othe
 pass(from, to)                       // a code is opened. Works once
 
 // credits
-spend(id, owner, "picture", 25, work)    // `work` in the same step: a job, or exchange it for access
+spend(db, { id, owner, kind: "picture", amount: 25 }, work)    // `work` in the same step: a job, or exchange it for access
 giveBack(id, { used? })                  // how many it was in the end
 left(owner, "picture")
 ```

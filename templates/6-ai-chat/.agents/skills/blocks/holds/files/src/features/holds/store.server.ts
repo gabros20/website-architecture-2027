@@ -1,6 +1,6 @@
 import { and, eq, inArray, lte, type SQL, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { claims, things } from "./tables.server.ts";
 
 export interface Need {
@@ -27,7 +27,7 @@ function counted({ key, units = 1, count = 1 }: Need) {
   return { key, units, count };
 }
 /** One change of a holder at a time: two at once would leave it with both. */
-const alone = (tx: Db, holder: string) => tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${holder}, 1))`);
+const alone = (tx: Tx, holder: string) => tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${holder}, 1))`);
 const byKey = (a: string, b: string) => (a < b ? -1 : 1);
 
 /**

@@ -1,4 +1,4 @@
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { costOf, longestFor, mostOf, tokensIn } from "../usage/cost.ts";
 import { holdInLine, record, settle, type Limit } from "../usage/store.server.ts";
 import type { Labels } from "../usage/tables.server.ts";
@@ -56,7 +56,7 @@ export async function holdFor(
 
 /** Writes down what a call cost, and ends its hold. A call that broke off is paid for too, also before its first word when
  * the provider may have been at work. One that it refused is free, and its row says that it failed. */
-export async function bill(tx: Db, hold: string, call: Called, { userId, about, labels, model, size }: For) {
+export async function bill(tx: Tx, hold: string, call: Called, { userId, about, labels, model, size }: For) {
   const guess = { fresh: size, cached: 0, written: 0, output: tokensIn(call.heard) };
   const isPaid = call.reached || call.doubt;
   const tokens = isPaid ? (call.tokens ?? guess) : { fresh: 0, cached: 0, written: 0, output: 0 };

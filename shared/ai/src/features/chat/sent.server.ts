@@ -1,7 +1,7 @@
 import { asSchema, jsonSchema, tool, type ModelMessage, type ToolSet } from "ai";
 import { and, desc, eq, lte } from "drizzle-orm";
 import type { z } from "../../lib/zod.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { tokensIn } from "../usage/cost.ts";
 import { portable } from "./ids.ts";
 import { readEntries } from "./store.server.ts";
@@ -35,7 +35,7 @@ export const toolSet = (list: Shown[]): ToolSet =>
  * answer. Some models refuse a request when anything before their own thinking has changed. So thinking from before a
  * change stays out.
  */
-export async function renew(tx: Db, run: { threadId: string; seq: number }, model: string, tools: Shown[]) {
+export async function renew(tx: Tx, run: { threadId: string; seq: number }, model: string, tools: Shown[]) {
   const [thread] = await tx.select().from(threads).where(eq(threads.id, run.threadId));
   const [newest] = await tx
     .select({ seq: notes.seq })

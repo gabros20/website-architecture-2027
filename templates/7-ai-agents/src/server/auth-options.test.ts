@@ -152,6 +152,26 @@ test("changing the password needs the old one and ends the other sessions", asyn
   expect(await signedIn(right.cookie)).toBe(true);
 });
 
+test("a new password makes every older link worthless, whichever way it was changed", async () => {
+  const { call, token, join } = start();
+  const cookie = await join();
+  const ask = async () => {
+    await call("request-password-reset", { email: ada.email });
+    return decodeURIComponent(token());
+  };
+  const reset = async (link: string, newPassword: string) =>
+    (await call("reset-password", { token: link, newPassword })).status;
+  const [one, two] = [await ask(), await ask()];
+  expect(await reset(two, "another long password")).toBe(200);
+  expect(await reset(one, "somebody else's words")).toBe(400);
+  const { cookie: again } = await call("sign-in/email", { ...ada, password: "another long password" });
+  const three = await ask();
+  const change = { newPassword: "a third long password", currentPassword: "another long password" };
+  expect((await call("change-password", change, { cookie: again })).status).toBe(200);
+  expect(await reset(three, "somebody else's words")).toBe(400);
+  expect(cookie).not.toBe(again);
+});
+
 test("an account is deleted with its password, and without it only right after signing in", async () => {
   const { call, join, signedIn } = start();
   const cookie = await join();

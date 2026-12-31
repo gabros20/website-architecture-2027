@@ -18,7 +18,7 @@ import { oldEvents } from "./keep.server.ts";
 import { readProduct } from "./page.server.ts";
 import { checkout, products } from "./products.ts";
 import { Act, monthOf, Number12, priceOf } from "./selling.ts";
-import { buy, look, manage, open, purchaseOf, purchasesOf, stop, withdraw } from "./store.server.ts";
+import { buy, refresh, manage, openCode, purchaseOf, purchasesOf, stop, withdraw } from "./store.server.ts";
 import { caughtUp, purchases, withdrawals } from "./tables.server.ts";
 import { accessWithoutMoney, paidWithoutAccess, unanswered } from "./watches.server.ts";
 
@@ -98,7 +98,7 @@ test("something paid once gives its right and one mail, however often the event 
   expect(await may("course:first")).toBe(true);
   for (let i = 0; i < 3; i++) await bank.send("checkout.session.completed", session);
   await run();
-  await look(db, number);
+  await refresh(db, number);
   expect(await mails()).toMatchObject([{ to: ada.email, subject: "Thank you: The course" }]);
   expect(await purchasesOf(db, "ada")).toMatchObject([
     { number, state: "paid", until: null, canManage: false, canWithdraw: true },
@@ -111,7 +111,7 @@ test.each([
   ["a voucher that they pay at a cash machine", "requires_action"],
 ])("nothing is given before the money is there, and that can take days: %s", async (_, status) => {
   const session = sessionAt(await buy(db, ada, wants("course", "course")));
-  await look(db, session.client_reference_id);
+  await refresh(db, session.client_reference_id);
   expect([await may("course:first"), (await mails()).length]).toEqual([false, 0]);
   await bank.pay(session);
   session.payment_status = "unpaid";
@@ -226,7 +226,7 @@ test("a plan goes on while it is paid, and three days more", async () => {
   expect(await purchaseOf(db, number)).toMatchObject({ state: "paid", renews: false });
   // The same, said in the older way.
   Object.assign(subscription, { cancel_at: null, cancel_at_period_end: true });
-  await look(db, number);
+  await refresh(db, number);
   expect(await purchaseOf(db, number)).toMatchObject({ state: "paid", renews: false });
   subscription.status = "canceled";
   await bank.send("customer.subscription.deleted", subscription);
@@ -250,20 +250,20 @@ test("a failed card gives no new month, and nobody gets a second plan because of
   move(32);
   subscription.status = "past_due";
   await db.update(purchases).set({ until: new Date(period!.current_period_start * 1000) });
-  await look(db, number);
+  await refresh(db, number);
   expect([await may("plan:pro"), (await purchaseOf(db, number))!.state]).toEqual([true, "late"]);
   expect(await db.$count(credits)).toBe(1);
   await expect(buy(db, ada, wants("pro", "pro_yearly"))).rejects.toThrow("bought");
   // Four days: over. And another month that begins without money gives no days either.
   move(2);
   await db.update(purchases).set({ until: new Date(period!.current_period_start * 1000) });
-  await look(db, number);
+  await refresh(db, number);
   expect(await may("plan:pro")).toBe(false);
   move(-30);
-  await look(db, number);
+  await refresh(db, number);
   expect(await may("plan:pro")).toBe(false);
   subscription.status = "active";
-  await look(db, number);
+  await refresh(db, number);
   expect([await may("plan:pro"), await answersOf()]).toEqual([true, 500]);
 });
 
@@ -274,17 +274,17 @@ test("Stripe calls a new month active for an hour before it tries the card, and 
     current_period_start: period!.current_period_start - 31 * DAY,
     current_period_end: period!.current_period_end - 31 * DAY,
   });
-  await look(db, number);
+  await refresh(db, number);
   bank.renew(subscription);
-  await look(db, number);
+  await refresh(db, number);
   expect(await answersOf()).toBe(500);
-  await spend(db, crypto.randomUUID(), "user:ada", "answer", 100, null);
+  await spend(db, { id: crypto.randomUUID(), owner: "user:ada", kind: "answer", amount: 100 }, null);
   subscription.status = "past_due";
-  await look(db, number);
+  await refresh(db, number);
   expect([await may("plan:pro"), await answersOf()]).toEqual([true, 0]);
   // The second try works, and what was used stays used.
   subscription.status = "active";
-  await look(db, number);
+  await refresh(db, number);
   expect(await answersOf()).toBe(400);
 });
 
@@ -302,13 +302,13 @@ test("a yearly plan has the credits of one month in every minute, also when the 
 
 test("a new month brings new credits, what was left is gone, and asking again adds nothing", async () => {
   const { number, subscription } = await bought("pro", "pro_monthly");
-  await spend(db, crypto.randomUUID(), "user:ada", "answer", 100, null);
-  await look(db, number);
+  await spend(db, { id: crypto.randomUUID(), owner: "user:ada", kind: "answer", amount: 100 }, null);
+  await refresh(db, number);
   expect(await answersOf()).toBe(400);
   const [period] = subscription.items.data;
   period!.current_period_start -= 2 * DAY;
   period!.current_period_end += 28 * DAY;
-  await look(db, number);
+  await refresh(db, number);
   expect(await answersOf()).toBe(500);
 });
 
@@ -340,10 +340,10 @@ test("a late answer to an old question changes nothing", async () => {
     await slow.promise;
     return new Response(answer);
   }) as typeof fetch);
-  const old = look(db, number); // hears "active"
+  const old = refresh(db, number); // hears "active"
   await Bun.sleep(50);
   subscription.status = "canceled";
-  await look(db, number);
+  await refresh(db, number);
   slow.resolve();
   await old;
   fetches.mockRestore();
@@ -377,7 +377,7 @@ test("when a bank takes money back access ends and somebody hears of it, and win
   const [row] = await db.select().from(access);
   expect(Number(row!.ends)).toBeGreaterThan(Number(row!.starts));
   bank.disputes[0]!.status = "won";
-  await look(db, number);
+  await refresh(db, number);
   expect(await may("course:first")).toBe(true);
 });
 
@@ -458,9 +458,9 @@ test("a guest gets a link that works once, for one account", async () => {
   const [mail] = await mails();
   expect(mail).toMatchObject({ to: "buyer@example.com" });
   const code = /\/open\/([\w-]+)/.exec(mail!.text)![1]!;
-  await open(db, "ada", code);
-  await expect(open(db, "ben", code)).rejects.toThrow("opened");
-  await look(db, number);
+  await openCode(db, "ada", code);
+  await expect(openCode(db, "ben", code)).rejects.toThrow("opened");
+  await refresh(db, number);
   expect([await may("plan:pro"), await answersOf(), await may("plan:pro", "ben")]).toEqual([true, 500, false]);
   expect(await purchasesOf(db, "ada")).toMatchObject([{ number, canManage: true }]);
   const dump = JSON.stringify([await db.select().from(purchases), await db.select().from(access)]);
@@ -472,7 +472,7 @@ test("whoever opened a link may use it, and the card of the guest stays out of r
   const opened = async (by: string) => {
     const { number, session } = await bought("pro", "pro_monthly", { buyer: null });
     const code = /\/open\/([\w-]+)/.exec((await mails()).find(({ text }) => text.includes(number))!.text)![1]!;
-    await open(db, by, code);
+    await openCode(db, by, code);
     return { number, customer: session.customer! };
   };
   const mine = await opened("ada");
@@ -497,8 +497,8 @@ test("a gift goes to whoever opens it, stays with the buyer, and money back ends
   const code = /\/open\/([\w-]+)/.exec((await mails())[0]!.text)![1]!;
   // Buying it for somebody else doesn't stop anybody from buying it for themselves.
   await bought("course", "course");
-  await expect(open(db, "ada", code)).rejects.toThrow("bought");
-  await open(db, "ben", code);
+  await expect(openCode(db, "ada", code)).rejects.toThrow("bought");
+  await openCode(db, "ben", code);
   expect([await may("course:first", "ben"), (await purchasesOf(db, "ben")).length]).toEqual([true, 0]);
   await bank.refund(payment);
   await run();
@@ -582,7 +582,7 @@ test("a withdrawal is written down, also when nobody gets a mail", async () => {
 
 test("somebody hears when a withdrawal has no answer for a week", async () => {
   const { number } = await bought("answers", "answers");
-  await spend(db, crypto.randomUUID(), "user:ada", "answer", 1, null);
+  await spend(db, { id: crypto.randomUUID(), owner: "user:ada", kind: "answer" }, null);
   for (const one of [number, "AAAA-BBBB-CCCC"]) await withdraw(db, wish(one));
   expect(await unanswered.ask(db)).toBe(0);
   await db.update(withdrawals).set({ createdAt: sql`now() - interval '8 days'` });
@@ -606,9 +606,11 @@ test("whoever withdraws can't use it any more, also when Stripe doesn't answer f
   expect(await withdraw(db, wish(number))).toBe(true);
   expect([await may("plan:pro"), await answersOf()]).toEqual([false, 0]);
   // The job hasn't run yet, and other news of this purchase arrives.
-  await look(db, number);
+  await refresh(db, number);
   expect([subscription.status, await may("plan:pro"), await answersOf()]).toEqual(["active", false, 0]);
-  await expect(spend(db, crypto.randomUUID(), "user:ada", "answer", 1, null)).rejects.toThrow("credits");
+  await expect(spend(db, { id: crypto.randomUUID(), owner: "user:ada", kind: "answer" }, null)).rejects.toThrow(
+    "credits",
+  );
   expect(await paidWithoutAccess.ask(db)).toBe(0);
 });
 
@@ -622,7 +624,7 @@ test("nobody can fill the mailbox of a stranger", async () => {
 
 test("a person decides when it is too late, when something was used, or when nobody knows the number", async () => {
   const pack = await bought("answers", "answers");
-  await spend(db, crypto.randomUUID(), "user:ada", "answer", 1, null);
+  await spend(db, { id: crypto.randomUUID(), owner: "user:ada", kind: "answer" }, null);
   const course = await bought("course", "course");
   await db
     .update(purchases)

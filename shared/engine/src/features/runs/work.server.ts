@@ -1,6 +1,6 @@
 import type { ToolCallPart } from "ai";
 import { eq } from "drizzle-orm";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { bill, holdFor } from "../chat/bill.server.ts";
 import { openCalls } from "../chat/calls.ts";
 import { callModel } from "../chat/call.server.ts";
@@ -60,7 +60,7 @@ export interface Setup {
   labels?: Labels;
   steps?: number;
   /** What the model should know before it starts. */
-  begin?: (tx: Db, run: Run) => Promise<Given[]>;
+  begin?: (tx: Tx, run: Run) => Promise<Given[]>;
 }
 
 export interface Options {

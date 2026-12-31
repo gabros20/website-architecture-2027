@@ -1,7 +1,7 @@
 import type { BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
-import { eq } from "drizzle-orm";
+import { and, eq, like } from "drizzle-orm";
 import { SignUp } from "../features/account/account.ts";
 import { leave } from "../features/account/acting.server.ts";
 import { Expected } from "../lib/expected.ts";
@@ -43,6 +43,16 @@ export function authOptions(db: Db, { send, google }: Connected = {}) {
     await send?.({ to, ...mails[locale][kind](env().SITE_URL + localize(path, locale)) });
   };
 
+  /** After a new address or a new password. A link that somebody asked for before may lie in a mailbox that others read,
+   * and the login service would still take it for an hour. */
+  const dropLinks = async (userId?: string) => {
+    if (!userId) return;
+    const { verification } = schema;
+    await db
+      .delete(verification)
+      .where(and(eq(verification.value, userId), like(verification.identifier, "reset-password:%")));
+  };
+
   return {
     database: drizzleAdapter(db, { provider: "pg", schema, transaction: true }),
     baseURL: env().SITE_URL,
@@ -60,6 +70,7 @@ export function authOptions(db: Db, { send, google }: Connected = {}) {
         // Whoever opened the link reads the mail of this address.
         onPasswordReset: async ({ user }) => {
           await db.update(schema.user).set({ emailVerified: true }).where(eq(schema.user.id, user.id));
+          await dropLinks(user.id);
         },
       }),
     },
@@ -82,7 +93,11 @@ export function authOptions(db: Db, { send, google }: Connected = {}) {
           : Promise.reject(new APIError("BAD_REQUEST", { code: "failed", message: "failed" }));
       }),
     },
-    databaseHooks: { user: { create: { before: cutName } } },
+    databaseHooks: {
+      user: { create: { before: cutName }, update: { after: ({ id }) => dropLinks(id) } },
+      // After a reset the service says only how many it changed, not whose. `onPasswordReset` does it then.
+      account: { update: { after: ({ userId }: { userId?: string }) => dropLinks(userId) } },
+    },
     ...(google && {
       // Asks which account, because somebody at a shared computer is often still signed in at Google.
       socialProviders: { google: { ...google, prompt: "select_account" } },

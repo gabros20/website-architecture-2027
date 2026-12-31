@@ -11,8 +11,10 @@ A newsletter, the terms of a tool, "I want it now and give up my 14 days". Soone
 - It stays when an account is deleted, with the id and no name. How long you need the proof is a question for your lawyer. Then give it a line in `keep.server.ts`.
 
 ```ts
+import { user } from "../account/tables.server.ts";
+
 const words = t.newsletter.agree; // "Send me the newsletter. I can stop it in every mail."
-await agree(tx, `user:${user.id}`, "newsletter", words);
+await agree(tx, `user:${userId}`, "newsletter", words);
 
 const readers = await db.select({ email: user.email }).from(user)
   .where(and(eq(user.emailVerified, true), agrees(db, sql`'user:' || ${user.id}`, "newsletter")));

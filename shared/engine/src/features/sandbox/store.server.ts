@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { and, eq, inArray, notInArray, or, sql } from "drizzle-orm";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { boxOf, type Box, type Look } from "../../server/sandbox.server.ts";
 import type { Model } from "../chat/model.ts";
 import { runs } from "../chat/tables.server.ts";
@@ -19,7 +19,7 @@ const [ROOM, END] = [15_000, 12_000];
 
 type Command = typeof commands.$inferSelect;
 /** Makes the result for the model. It runs once for each command, in the transaction that forgets it. */
-export type Ending = (tx: Db, command: Command, look: Required<Look>) => Promise<unknown>;
+export type Ending = (tx: Tx, command: Command, look: Required<Look>) => Promise<unknown>;
 export type Endings = Record<string, Ending>;
 export interface How {
   boxes?: (name: string) => Box;
@@ -73,7 +73,7 @@ export async function runFor(
 }
 
 /** The result, when the command has ended. The row is locked, so two servers never make two results. */
-async function finish(tx: Db, key: string, endings: Endings, boxes: (name: string) => Box, now = new Date()) {
+async function finish(tx: Tx, key: string, endings: Endings, boxes: (name: string) => Box, now = new Date()) {
   const [row] = await tx.select().from(commands).where(eq(commands.key, key)).for("update", { skipLocked: true });
   if (!row) return undefined;
   const late = row.until < now;

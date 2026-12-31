@@ -27,14 +27,18 @@ test.skipIf(!url)(
     expect(await db.$count(access, sql`${access.source} = ${`${run}:a`}`)).toBe(1);
     // 30 clicks for three credits each, on 57.
     await give(db, `${run}:b`, `user:${run}`, { credits: { picture: 7 }, ends: later(1) });
-    const clicks = Array.from({ length: 30 }, () => spend(db, crypto.randomUUID(), `user:${run}`, "picture", 3, null));
+    const clicks = Array.from({ length: 30 }, () =>
+      spend(db, { id: crypto.randomUUID(), owner: `user:${run}`, kind: "picture", amount: 3 }, null),
+    );
     const said = await Promise.allSettled(clicks);
     expect(said.filter((one) => one.status === "fulfilled")).toHaveLength(19);
     expect(await left(db, `user:${run}`, "picture")).toBe(0);
     // Ten clicks with the same id.
     await give(db, `${run}:c`, `user:${run}`, { credits: { film: 9 } });
     const same = crypto.randomUUID();
-    const again = await Promise.all(Array.from({ length: 10 }, () => spend(db, same, `user:${run}`, "film", 2, null)));
+    const again = await Promise.all(
+      Array.from({ length: 10 }, () => spend(db, { id: same, owner: `user:${run}`, kind: "film", amount: 2 }, null)),
+    );
     expect(again.filter(Boolean)).toHaveLength(1);
     // The same id at once for two things, from two owners. Each time one of them wins.
     await give(db, `${run}:e`, `user:${run}`, { credits: { a: 50, b: 50 } });
@@ -42,9 +46,9 @@ test.skipIf(!url)(
     for (let n = 0; n < 20; n++) {
       const one = crypto.randomUUID();
       const both = [
-        spend(db, one, `user:${run}`, "a", 1, null),
-        spend(db, one, `user:${run}`, "b", 1, null),
-        spend(db, one, `user:${run}x`, "a", 1, null),
+        spend(db, { id: one, owner: `user:${run}`, kind: "a" }, null),
+        spend(db, { id: one, owner: `user:${run}`, kind: "b" }, null),
+        spend(db, { id: one, owner: `user:${run}x`, kind: "a" }, null),
       ];
       expect((await Promise.all(both)).filter(Boolean)).toHaveLength(1);
     }
@@ -53,7 +57,7 @@ test.skipIf(!url)(
     for (let n = 0; n < 20; n++) {
       const source = `${run}:g${n}`;
       await give(db, source, `user:${source}`, { credits: { rent: 1 } });
-      const rent = spend(db, crypto.randomUUID(), `user:${source}`, "rent", 1, async (tx, from) => {
+      const rent = spend(db, { id: crypto.randomUUID(), owner: `user:${source}`, kind: "rent" }, async (tx, from) => {
         await tx.execute(sql`select pg_sleep(0.02)`);
         await give(tx, `${from}/film`, `user:${source}`, { access: ["film"], ends: later(2) });
       });
@@ -83,7 +87,11 @@ test.skipIf(!url)(
                 ends: some([null, later(1), later(30)]),
               })
             : dice < 0.7
-              ? spend(db, some(ids), name, some(["picture", "film"]), some([1, 3, 8]), null)
+              ? spend(
+                  db,
+                  { id: some(ids), owner: name, kind: some(["picture", "film"]), amount: some([1, 3, 8]) },
+                  null,
+                )
               : dice < 0.85
                 ? giveBack(db, some(ids), { used: some([0, 1, 2]) })
                 : dice < 0.95

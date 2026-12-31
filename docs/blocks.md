@@ -40,11 +40,22 @@ Every block keeps these rules, and your own features should too. Then they fit a
 6. **Nothing outside is needed to try it.** Mail, payment and models have a stand-in, so a copy runs and is tested without an account or a key.
 7. **A provider has one place.** Changing it touches that file. There is no layer in between.
 8. **Words are in the words files,** in every language, and a mistake that a visitor can mend is a code with a sentence there.
+9. **What only works in a transaction says so in its type.** `tx: Tx` refuses a plain connection, on which a lock would be gone at once. `db: Db` takes both.
+
+### Three ways to say no
+
+| It says | When | So the caller |
+| --- | --- | --- |
+| `null`, `false` or an empty list | There is no such thing for this person. Whether it exists for somebody else is not said | Shows "not found", or nothing |
+| `throw new Expected("taken")` | The person can do something about it. The code has a sentence in every words file | Shows that sentence. The transaction is undone |
+| Any other error | We made a mistake, or something is down | Shows "that didn't work", and the log has the rest. The transaction is undone |
+
+`false` also answers "did this happen now?", when the same thing twice is no mistake: `spend` and `once` say it for the second time.
 
 This is what the second rule is good for. One picture costs one credit, it is drawn later, and support can see it:
 
 ```ts
-await spend(db, id, `user:${user.id}`, "picture", 1, async (tx) => { // access
+await spend(db, { id, owner: `user:${user.id}`, kind: "picture" }, async (tx) => { // access
   await later(tx, "draw", { id }); // jobs
   await note(tx, { who: `user:${user.id}`, did: "draw", about: `picture:${id}` }); // history
 });

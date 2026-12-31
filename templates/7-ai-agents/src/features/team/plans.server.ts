@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import { brand } from "../../lib/brand.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { Refused } from "../../server/outside.server.ts";
 import type { Status } from "../chat/part.ts";
 import type { Source } from "../chat/sources.ts";
@@ -140,14 +140,14 @@ export async function advanceFor(db: Db, runId: string) {
   for (const id of new Set(all.map((plan) => plan.id))) await advance(db, id);
 }
 
-async function isWaitedFor(tx: Db, runId: string) {
+async function isWaitedFor(tx: Tx, runId: string) {
   const [run] = await tx.select({ status: runs.status }).from(runs).where(eq(runs.id, runId));
   return active(run!.status);
 }
 
 type Found = Awaited<ReturnType<typeof readTasks>>[number];
 
-async function startTask(tx: Db, plan: Plan, task: Task, before: Found[], now: Date) {
+async function startTask(tx: Tx, plan: Plan, task: Task, before: Found[], now: Date) {
   const member = task.member ? await findMember(tx, plan.userId, task.member) : undefined;
   const [id, threadId] = [crypto.randomUUID(), crypto.randomUUID()];
   const found = before.length ? `\n\nWhat others found before you:\n\n${(await resultsOf(tx, before)).text}` : "";
@@ -170,13 +170,13 @@ async function startTask(tx: Db, plan: Plan, task: Task, before: Found[], now: D
     .where(eq(tasks.id, task.id));
 }
 
-async function seenIn(tx: Db, threadIds: (string | null)[]) {
+async function seenIn(tx: Tx, threadIds: (string | null)[]) {
   const all = await Promise.all(threadIds.flatMap((id) => (id ? [seenBy(tx, id)] : [])));
   return { strangers: all.some((s) => s.strangers), private: all.some((s) => s.private) };
 }
 
 /** What helpers found, for the model that reads on. Their sources come along, so it can quote them. */
-async function resultsOf(tx: Db, all: Found[]) {
+async function resultsOf(tx: Tx, all: Found[]) {
   const known = new Map<number, Source>();
   const results = [];
   for (const { task, status, threadId, seq } of all) {
@@ -201,7 +201,7 @@ async function resultsOf(tx: Db, all: Found[]) {
 }
 
 /** What has not begun never will, and what works stops within a second. */
-async function stopTasks(tx: Db, { id }: Plan) {
+async function stopTasks(tx: Tx, { id }: Plan) {
   await tx
     .update(tasks)
     .set({ left: true })
@@ -215,7 +215,7 @@ async function stopTasks(tx: Db, { id }: Plan) {
 
 const mine = (userId: string, id: string) => and(eq(plans.userId, userId), eq(plans.id, id));
 
-const change = (db: Db, userId: string, id: string, work: (tx: Db, plan: Plan) => Promise<unknown>) =>
+const change = (db: Db, userId: string, id: string, work: (tx: Tx, plan: Plan) => Promise<unknown>) =>
   db.transaction(async (tx) => {
     const [plan] = await tx.select().from(plans).where(mine(userId, id)).for("update");
     if (!plan) throw new Expected("planGone");
@@ -223,7 +223,7 @@ const change = (db: Db, userId: string, id: string, work: (tx: Db, plan: Plan) =
   });
 
 /** The conversations of helpers, and with them their runs. */
-async function deleteThreads(tx: Db, all: Found[]) {
+async function deleteThreads(tx: Tx, all: Found[]) {
   const ids = all.flatMap(({ threadId }) => threadId ?? []);
   if (ids.length) await tx.delete(threads).where(inArray(threads.id, ids));
 }

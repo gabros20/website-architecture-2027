@@ -4,7 +4,7 @@ import { AGAIN, as, GO_ON, NotYet, RETRY, type Read } from "../../lib/answer.ts"
 import { storable } from "../../lib/storable.ts";
 import type { z } from "../../lib/zod.ts";
 import { stepId } from "../../client.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import type { Agent } from "../agents/read.server.ts";
 import { appOf, NotYours } from "../apps/app.server.ts";
 import { appsOf } from "../callers/store.server.ts";
@@ -414,7 +414,7 @@ const before = (db: Db, run: Run) =>
   });
 
 /** Takes back a question that the flow no longer asks like this. */
-const withdraw = (tx: Db, run: Run, name: string) => {
+const withdraw = (tx: Tx, run: Run, name: string) => {
   const its = `${STEP}approve:${name}`;
   return tx
     .update(operations)

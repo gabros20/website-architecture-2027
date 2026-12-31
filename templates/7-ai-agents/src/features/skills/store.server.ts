@@ -1,6 +1,6 @@
 import { and, count, desc, eq, ne } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { Refused } from "../../server/outside.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import { user } from "../account/tables.server.ts";
@@ -28,9 +28,9 @@ export const listSkills = (db: Db, userId: string) =>
     .orderBy(desc(skills.createdAt), skills.id);
 
 /** One change at a time for each person, so two of them can't both find a free place. */
-const lock = (tx: Db, userId: string) => tx.select().from(user).where(eq(user.id, userId)).for("update");
+const lock = (tx: Tx, userId: string) => tx.select().from(user).where(eq(user.id, userId)).for("update");
 
-const isFull = async (tx: Db, userId: string) =>
+const isFull = async (tx: Tx, userId: string) =>
   (await tx.select({ n: count() }).from(skills).where(eq(skills.userId, userId)))[0]!.n >= MOST;
 
 /** The person writes one, or changes the one with this name or this id. */
@@ -82,7 +82,7 @@ export const offered = (db: Db, userId: string) =>
 const ROOM = 10_000;
 
 /** The skills that a conversation has not heard of yet. See runs/begin.server.ts. */
-export async function offer(tx: Db, userId: string, heard: string) {
+export async function offer(tx: Tx, userId: string, heard: string) {
   let room = ROOM;
   const fresh = (await offered(tx, userId))
     .filter(({ when }) => (room -= when.length + 100) >= 0)

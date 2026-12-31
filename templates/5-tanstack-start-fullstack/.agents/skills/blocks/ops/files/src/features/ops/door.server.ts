@@ -15,7 +15,7 @@ const started = new Date();
 const MOST = 6;
 
 /** How things are. No names, no addresses and no text of a visitor: this is read by a model somewhere else. */
-export async function look(db: Db, repairs: Record<string, Repair>, watches: Record<string, Watch>) {
+export async function stateOf(db: Db, repairs: Record<string, Repair>, watches: Record<string, Watch>) {
   const failing = await db
     .select({ kind: jobs.kind, error: jobs.error, count: count(), tries: max(jobs.tries), since: min(jobs.due) })
     .from(jobs)
@@ -48,7 +48,7 @@ interface Options {
  * of the list in server/repairs.ts. Its key opens nothing else. */
 export async function answerOps(request: Request, { db, key, repairs, watches, wake }: Options) {
   if (!hasSecret(request, key)) return new Response(null, { status: 401 });
-  if (request.method === "GET") return Response.json(await look(db, repairs, watches));
+  if (request.method === "GET") return Response.json(await stateOf(db, repairs, watches));
   const { repair: name } = (await request.json().catch(() => ({}))) as { repair?: unknown };
   const repair = typeof name === "string" && Object.hasOwn(repairs, name) ? repairs[name] : undefined;
   if (!repair) return Response.json({ said: "There is no such repair" }, { status: 404 });

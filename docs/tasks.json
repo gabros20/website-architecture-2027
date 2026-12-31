@@ -875,14 +875,18 @@
               "title": "A test for \"whose is it\" that every block uses",
               "text": "Two people, two teams, two keys, one of staff, and every way in: page, API, job, tool.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "together/whose.test.ts: a stranger tries 26 functions with the ids of somebody else, then the right person does. A new function that takes a person and isn't in it stops the test. API keys, agents and jobs: together.test.ts"
             },
             {
               "id": "2.6",
               "title": "Every example in the documents runs",
               "text": "It comes out of a test, or it is marked as a sketch.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "scripts/examples.ts: 8 examples are compiled in every project with all blocks, the other 70 are lines that the installer puts in. Two were wrong: agreed and holds"
             },
             {
               "id": "2.7",
@@ -909,7 +913,9 @@
               "title": "The gate finds what we break on purpose",
               "text": "Take out a `where` for the owner, the rule `one_at_a_time`, an anchor, and see that it fails. Like the fixtures of `2-astro-vanilla`.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "scripts/broken.ts takes out 27 guards one by one and whose.test.ts misses each. The gate runs it. The rule one_at_a_time: the test of holds. A place that is gone: add.test.ts"
             },
             {
               "id": "2.10",
@@ -917,7 +923,9 @@
               "text": "Builds, tested, ran in production, with a date. Also how late a clock can be there.",
               "size": "S",
               "decision": "D-4",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "docs/hosts.md: runs, builds or never tried, with a date, and how late a clock can be. The guide said that Coolify and Dokploy run it as it is, and nobody had tried"
             },
             {
               "id": "2.11",
@@ -1025,7 +1033,9 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "bringUp in scripts/migrate.ts. src/server/race.test.ts on Postgres 17: readers wait 0.3 s at most, and without the limit they hang"
             },
             {
               "id": "3.9",
@@ -1055,7 +1065,9 @@
               "title": "Tell an agent in every project how to extend a block,",
               "text": "In eight steps: who owns the data, what is promised, who calls it, a failing test, the smallest change, the tests of its neighbours, the migration, a note. Goes into `shared/yours.md`.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "SKILL.md of the blocks: When a block has to do more. There and not in yours.md, because only these projects have blocks"
             }
           ]
         }
@@ -1390,21 +1402,27 @@
               "title": "Better names when a function changes anyway",
               "text": "Better names when a function changes anyway: `spend` with an object, `end` without a boolean, `look`, `open`. Never only for the name.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "spend takes names, refresh and openCode in selling, stateOf in ops, contains in lists. end had options already"
             },
             {
               "id": "7.5",
               "title": "One way to say no",
               "text": "One way to say no: nothing found, a code, or an error that turns back the transaction. Written into `docs/blocks.md`, then block by block.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "docs/blocks.md: Three ways to say no. deleteKey was the only delete that didn't say whether it did"
             },
             {
               "id": "7.6",
               "title": "A type for \"this needs a transaction\"",
               "text": "A type for \"this needs a transaction\", where a normal connection would be a mistake: `later`, `note`.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "type Tx in db.server.ts of all five. 65 files, and the two callers without one needed none"
             },
             {
               "id": "7.7",

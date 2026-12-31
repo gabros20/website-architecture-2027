@@ -140,7 +140,7 @@ test("after an account is deleted its name and address are nowhere, and nobody p
   await note(db, { who: "user:sam", did: "look", about: "user:ada" });
   await notify(db, ["ada"], { kind: "invited", team: "Print" });
   await give(db, "gift", "user:ada", { access: ["course:first"] });
-  await spend(db, crypto.randomUUID(), "user:ada", "answer", 1, null);
+  await spend(db, { id: crypto.randomUUID(), owner: "user:ada", kind: "answer" }, null);
   const before = await left(db, "user:ada", "answer");
   expect(before).toBe(499);
 

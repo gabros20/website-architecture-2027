@@ -20,7 +20,7 @@ Two kinds of rights are enough for everything we tried ([forty formats of sellin
 const [lesson] = await db.select().from(lessons).where(and(eq(lessons.id, id), may(db, me(user.id), "course:astro")));
 
 // A picture for five credits. `id` comes from the form, so a second click has the same one.
-await spend(db, id, `user:${user.id}`, "picture", 5, (tx) => later(tx, "picture", { id, prompt }));
+await spend(db, { id, owner: `user:${user.id}`, kind: "picture", amount: 5 }, (tx) => later(tx, "picture", { id, prompt }));
 
 // Two weeks for free, once for each person: the source has their name, and it stays.
 const trial = `trial:${user.id}`;
@@ -28,9 +28,8 @@ if (!(await known(db, trial))) await give(db, trial, `user:${user.id}`, { access
 
 // A code of a campaign, a free month for the first 100. `idOf` makes the same id for the same person each time.
 await give(db, "campaign:launch", ownerOf("LAUNCH"), { credits: { month: 100 }, ends });
-await spend(db, idOf(`launch/${user.id}`), ownerOf(typed), "month", 1, (tx, source) =>
-  give(tx, `${source}/${user.id}`, `user:${user.id}`, { access: ["plan:pro"], ends: inAMonth }),
-);
+await spend(db, { id: idOf(`launch/${user.id}`), owner: ownerOf(typed), kind: "month" }, (tx, source) =>
+  give(tx, `${source}/${user.id}`, `user:${user.id}`, { access: ["plan:pro"], ends: inAMonth }));
 ```
 
 A typed code can be guessed, so count the tries of each visitor.
@@ -62,7 +61,7 @@ A typed code can be guessed, so count the tries of each visitor.
 
 - **Another right** is a name, such as `course:second`. Nothing has to be registered: `give` it, and ask with `may` in the `where` of the content.
 - **Another way to get one,** such as an invoice, an import or a contract, calls `give` with a source of its own. The other sources don't notice.
-- **Something else to count** is a word: `spend(db, id, owner, "picture", 1, (tx) => later(tx, "draw", …))`.
+- **Something else to count** is a word: `spend(db, { id, owner, kind: "picture" }, (tx) => later(tx, "draw", …))`.
 - **Keep:** all writing goes through `give`, `end`, `spend`, `giveBack` and `pass`, and each writes to the tables in the order that `store.server.ts` names. After a change in them run `race.test.ts`.
 
 ## In your files

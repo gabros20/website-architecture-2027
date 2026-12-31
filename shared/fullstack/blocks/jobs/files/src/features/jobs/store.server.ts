@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import { forLog } from "../../lib/log.server.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import type * as all from "../../server/jobs.ts";
 import { jobs } from "./tables.server.ts";
 
@@ -17,13 +17,13 @@ export type Work = Record<string, ((job: Job, db: Db) => Promise<void>) & { agai
 
 /** Call it with the transaction of the change that needs it. Without `at` it is due now, by the clock of the database. */
 export function later(
-  tx: Db,
+  db: Db,
   kind: keyof typeof all,
   data: unknown,
   { at, days = 3 }: { at?: Date; days?: number } = {},
 ) {
   const due = at ? sql`${at.toISOString()}::timestamptz` : sql`now()`;
-  return tx.insert(jobs).values({ kind, data, due, runAt: due, until: sql`${due} + interval '1 day' * ${days}` });
+  return db.insert(jobs).values({ kind, data, due, runAt: due, until: sql`${due} + interval '1 day' * ${days}` });
 }
 
 /** Takes the next job that is due. Several servers can ask at once, each gets another one. It only takes what this
@@ -101,7 +101,7 @@ export const lateJobs = (db: Db) => db.$count(jobs, LATE);
 
 /** Says once for each job that it is late, and once more when nobody tries it again. When this can't be said, the next
  * call says it. */
-export const tellLate = (db: Db, tell: (text: string, tx: Db) => Promise<void>) =>
+export const tellLate = (db: Db, tell: (text: string, tx: Tx) => Promise<void>) =>
   db.transaction(async (tx) => {
     const late = await tx
       .update(jobs)

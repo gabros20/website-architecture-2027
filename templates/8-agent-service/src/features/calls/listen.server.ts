@@ -1,7 +1,7 @@
 import { and, eq, lte, sql } from "drizzle-orm";
 import { stepId } from "../../client.ts";
 import { Expected } from "../../lib/expected.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { WRITER, type Line, type Used } from "../../server/line.server.ts";
 import { models } from "../../server/models.server.ts";
 import type { Agent } from "../agents/read.server.ts";
@@ -120,7 +120,7 @@ function attend(call: Call, isTakenOver: boolean, me: string, line: Line, { db: 
   }
   const labels = { agent: name, caller: call.caller, conversation: task };
   const row = { userId: owner, task: "call" as const, labels, reported: false, cached: 0, written: 0 };
-  const recordWords = async (tx: Db, cost: number) => {
+  const recordWords = async (tx: Tx, cost: number) => {
     if (cost) await record(tx, { ...row, model: WRITER, cost, fresh: 0, output: 0 });
   };
   async function pay({ usage }: NonNullable<Told["response"]>) {

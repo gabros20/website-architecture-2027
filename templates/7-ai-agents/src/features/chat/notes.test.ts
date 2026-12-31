@@ -61,7 +61,8 @@ async function question(id: string, text: string, tools = { find }, name = "scri
   await add(id, ask(text));
   const seq = (await lengthOf(id)) - 1;
   await db.insert(runs).values({ id: crypto.randomUUID(), threadId: id, userId: "ada", seq, status: "done" });
-  await renew(db, { threadId: id, seq }, name, await shown(tools));
+  const now = await shown(tools);
+  await db.transaction((tx) => renew(tx, { threadId: id, seq }, name, now));
 }
 const ask = (text: string): ModelMessage => ({ role: "user", content: text });
 const say = (text: string): ModelMessage => ({

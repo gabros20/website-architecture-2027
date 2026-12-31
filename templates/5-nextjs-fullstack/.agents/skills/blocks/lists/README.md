@@ -4,7 +4,7 @@ A list that can grow needs pages from the first day. Page by "older than this on
 
 ```ts
 pageOf(await db.select({ id: notes.id, createdAt: notes.createdAt, text: notes.text }).from(notes)
-  .where(and(eq(notes.userId, userId), older(notes.createdAt, notes.id, after), has(notes.text, q)))
+  .where(and(eq(notes.userId, userId), older(notes.createdAt, notes.id, after), contains(notes.text, q)))
   .orderBy(...newest(notes.createdAt, notes.id)).limit(size + 1), size); // index on (user_id, created_at, id)
 ```
 
@@ -22,7 +22,7 @@ pageOf(await db.select({ id: notes.id, createdAt: notes.createdAt, text: notes.t
 | Used by | [public-api](../public-api/README.md), [teams](../teams/README.md) |
 | Pages | none |
 | Tables | `listed` |
-| To call from your code | `csvAnswer`, `csvLine`, `csvOf`, `has`, `newest`, `older`, `pageOf` |
+| To call from your code | `contains`, `csvAnswer`, `csvLine`, `csvOf`, `newest`, `older`, `pageOf` |
 | Tests | `src/features/lists/lists.test.ts` |
 
 ## Where it stops

@@ -1,6 +1,6 @@
 import { and, asc, count, eq, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { user } from "../account/tables.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import type { Tool } from "../chat/tool.server.ts";
@@ -44,7 +44,7 @@ export const saveMember = (db: Db, userId: string, { model, ...member }: Member,
 export const deleteMember = (db: Db, userId: string, id: string) => db.delete(members).where(mine(userId, id));
 
 /** The members a conversation has not heard of yet. See runs/begin.server.ts. */
-export async function introduce(tx: Db, userId: string, heard: string) {
+export async function introduce(tx: Tx, userId: string, heard: string) {
   const all = await listMembers(tx, userId);
   const fresh = all.filter(({ id }) => !heard.includes(id));
   return fresh.length ? { tool: "see_team", result: JSON.stringify({ team: fresh.map(shown) }) } : undefined;

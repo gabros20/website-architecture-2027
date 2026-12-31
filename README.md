@@ -60,6 +60,7 @@ Blocks share one database transaction, one kind of owner and one place for jobs,
 | [`docs/blocks.md`](docs/blocks.md) | What this project is for, the rules that make the pieces fit, every block, and when a new one is finished |
 | [`wiki/`](wiki/README.md) | Research, decisions, sources and release notes, with dates and numbers |
 | [`skills/web-templates`](skills/web-templates/SKILL.md) | The skill that picks a template, starts a project, and migrates an old one |
+| [`docs/hosts.md`](docs/hosts.md) | Where each template has really run, and how late a clock can be there |
 | [`docs/architecture-final.md`](docs/architecture-final.md) | The spec behind `2-astro-vanilla` and the ladder |
 | [`docs/ai-architecture.md`](docs/ai-architecture.md) | Why the AI chat and agent templates are built this way, and what is not proven yet |
 | [`docs/`](docs/), `bench/`, `context/` | Earlier drafts, research and benchmarks |

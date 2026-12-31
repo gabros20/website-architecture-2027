@@ -1,11 +1,11 @@
 import { beforeAll, expect, test } from "bun:test";
-import { and, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { csvAnswer, csvLine, csvOf } from "./csv.ts";
-import { has, ListSearch, newest, older, pageOf } from "./page.server.ts";
+import { contains, ListSearch, newest, older, pageOf } from "./page.server.ts";
 
 // A table of this test alone. The block has none.
 const rows = pgTable("listed", { id: uuid().primaryKey().defaultRandom(), name: text().notNull(), createdAt: created });
@@ -27,7 +27,7 @@ const page = async ({ after, q }: ListSearch, size = 50) =>
     await db
       .select()
       .from(rows)
-      .where(and(older(rows.createdAt, rows.id, after), has(rows.name, q)))
+      .where(and(older(rows.createdAt, rows.id, after), contains(rows.name, q)))
       .orderBy(...newest(rows.createdAt, rows.id))
       .limit(size + 1),
     size,
@@ -43,6 +43,19 @@ test("the pages together show every row once", async () => {
   } while (after);
   expect(seen).toHaveLength(130);
   expect(new Set(seen).size).toBe(130);
+});
+
+test("somebody writes and deletes while another one reads on, and nothing comes twice or is left out", async () => {
+  const first = await page({}, 60);
+  const [added] = await db.insert(rows).values({ name: "Late" }).returning();
+  // The row that the position names. The next page starts after its place, whether it is still there or not.
+  const last = first.rows.at(-1)!;
+  await db.delete(rows).where(eq(rows.id, last.id));
+  const second = await page({ after: first.next! }, 100);
+  await db.insert(rows).values(last);
+  await db.delete(rows).where(eq(rows.id, added!.id));
+  const seen = [...first.rows, ...second.rows].map((row) => row.id);
+  expect([seen.length, new Set(seen).size, seen.includes(added!.id)]).toEqual([130, 130, false]);
 });
 
 test("a last page that is exactly full has no other one after it", async () => {

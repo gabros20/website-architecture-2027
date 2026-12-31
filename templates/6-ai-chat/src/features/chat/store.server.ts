@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, gte, lt, max, sql } from "drizzle-orm";
 import type { ModelMessage } from "ai";
 import { storable } from "../../lib/storable.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { asked, type Added } from "./added.ts";
 import { closeCalls } from "./calls.ts";
 import type { Part, Status } from "./part.ts";
@@ -13,7 +13,7 @@ const SILENT = 30;
 
 /** Adds messages for an answer that is being made. False when it is over: this server was silent for so long that the
  * conversation went on without it. */
-export async function appendTo(tx: Db, run: { id: string; threadId: string }, messages: ModelMessage[]) {
+export async function appendTo(tx: Tx, run: { id: string; threadId: string }, messages: ModelMessage[]) {
   const [mine] = await tx
     .select({ id: runs.id })
     .from(runs)
@@ -24,7 +24,7 @@ export async function appendTo(tx: Db, run: { id: string; threadId: string }, me
 }
 
 /** Adds messages to the end of a conversation. The only way to write into it. */
-async function append(tx: Db, threadId: string, messages: ModelMessage[]) {
+async function append(tx: Tx, threadId: string, messages: ModelMessage[]) {
   if (!messages.length) return;
   const [thread] = await tx
     .update(threads)
@@ -144,7 +144,7 @@ export async function ask(db: Db, userId: string, question: Question) {
   });
 }
 
-async function lastQuestion(tx: Db, threadId: string, before: number) {
+async function lastQuestion(tx: Tx, threadId: string, before: number) {
   const where = and(eq(runs.threadId, threadId), lt(runs.seq, before));
   const [row] = await tx
     .select({ seq: max(runs.seq) })

@@ -1,7 +1,7 @@
 import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { stepId } from "../../client.ts";
 import { Expected } from "../../lib/expected.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { models } from "../../server/models.server.ts";
 import { user } from "../account/tables.server.ts";
 import type { Agent } from "../agents/read.server.ts";
@@ -125,7 +125,7 @@ async function once<T>(
   channel: string,
   owner: string,
   id: string,
-  what: (tx: Db) => Promise<T>,
+  what: (tx: Tx) => Promise<T>,
 ): Promise<T | "again" | "busy"> {
   const all = () =>
     db.transaction(async (tx) => {
@@ -162,7 +162,7 @@ interface Words {
 }
 
 /** Words of a person go to the task they talk with, or begin one. */
-async function take(tx: Db, { agent, channel }: Desk, owner: string, words: Words) {
+async function take(tx: Tx, { agent, channel }: Desk, owner: string, words: Words) {
   const { id, place, text, whole, isForeign, isSpoken: spoken } = words;
   const [task] = await last(tx, owner, place);
   // A task keeps the words that its agent had at the beginning. After a change in there, a new one begins.

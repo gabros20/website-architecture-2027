@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNotNull, isNull, notInArray, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import { z } from "../../lib/zod.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { type Locale, localize } from "../../words/locales.ts";
 import { sellingMails } from "../../words/selling-mails.ts";
@@ -144,7 +144,7 @@ export async function buy(db: Db, buyer: Buyer | null, wanted: Omit<Buy, "act">)
       if (status === "open" && isSame) return url!;
       // First at Stripe and then here, or there could be two that can be paid.
       if (status !== "open" || !(await close(old.session))) {
-        await look(db, old.number);
+        await refresh(db, old.number);
         continue;
       }
     }
@@ -161,7 +161,7 @@ export async function buy(db: Db, buyer: Buyer | null, wanted: Omit<Buy, "act">)
 
 /** The credits of a subscription, month by month. Another plan can begin a new month in the middle of an old one, and
  * only one of them counts. */
-async function giveMonths(tx: Db, source: string, row: Purchase, months: NonNullable<Facts["months"]>) {
+async function giveMonths(tx: Tx, source: string, row: Purchase, months: NonNullable<Facts["months"]>) {
   const all = months.map((month) => ({ ...month, mine: `${source}/${month.from.toISOString().slice(0, 10)}` }));
   const isOther = and(
     sql`starts_with(${credits.source}, ${`${source}/`})`,
@@ -182,7 +182,7 @@ async function giveMonths(tx: Db, source: string, row: Purchase, months: NonNull
 }
 
 /** Gives what is paid, and ends what isn't. */
-async function settle(tx: Db, row: Purchase, { state, ends = null, months, why }: Facts) {
+async function settle(tx: Tx, row: Purchase, { state, ends = null, months, why }: Facts) {
   const source = sourceOf(row.number);
   // `stop`: Stripe doesn't know it yet, but it's over.
   if (state === "over" || row.stop) {
@@ -207,7 +207,7 @@ function nextLook({ state, until, months }: Facts) {
 }
 
 /** Asks Stripe how one purchase is now, and sets what it gives. As often as you like, and several at once. */
-export async function look(db: Db, number: string) {
+export async function refresh(db: Db, number: string) {
   const [row] = await db
     .update(purchases)
     .set({ asked: sql`${purchases.asked} + 1` })
@@ -257,10 +257,10 @@ export async function look(db: Db, number: string) {
 }
 
 /** Whoever has the link of a guest or a gift, and an account, gets what it stands for. */
-export const open = (db: Db, userId: string, code: string) =>
+export const openCode = (db: Db, userId: string, code: string) =>
   db.transaction(async (tx) => {
     const [from, to] = [ownerOf(code), `user:${userId}`];
-    // This row first, like `look` does it, or the two could wait for each other.
+    // This row first, like `refresh` does it, or the two could wait for each other.
     const [row] = await tx.select().from(purchases).where(eq(purchases.owner, from)).for("update");
     if (row && isProduct(row.product) && (await hasIt(tx, to, row.product))) throw new Expected("bought");
     if (!(await pass(tx, from, to))) throw new Expected("opened");
@@ -340,7 +340,7 @@ export async function stop(db: Db, { number, refund }: { number: string; refund:
         stripe("POST", "refunds", { payment_intent: payment, reason: "requested_by_customer" }, `refund:${payment}`),
         "charge_already_refunded",
       );
-  await look(db, number);
+  await refresh(db, number);
 }
 
 const shown = (row: Purchase) => ({

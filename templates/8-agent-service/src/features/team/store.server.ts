@@ -1,7 +1,7 @@
 import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { createHash } from "node:crypto";
 import { stepId } from "../../client.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import type { Agent } from "../agents/read.server.ts";
 import type { Status } from "../chat/part.ts";
 import type { Seen } from "../runs/policy.ts";
@@ -109,7 +109,7 @@ export interface Back {
 }
 
 /** The end of a helper for whoever waits for it: words for a model, everything there is for a program. */
-export async function bring(tx: Db, call: string, { status, why, said, seen }: Back) {
+export async function bring(tx: Tx, call: string, { status, why, said, seen }: Back) {
   const run = call.slice(0, 36);
   if (call.startsWith(STEP, 37))
     return answerCall(tx, run, call, { text: JSON.stringify({ status, why, said }), seen, status: "ready" });

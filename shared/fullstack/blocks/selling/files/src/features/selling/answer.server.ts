@@ -3,7 +3,7 @@ import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
 import { allow, visitorOf } from "../limits/store.server.ts";
 import { Act } from "./selling.ts";
-import { buy, manage, open, withdraw } from "./store.server.ts";
+import { buy, manage, openCode, withdraw } from "./store.server.ts";
 
 interface Options {
   db: Db;
@@ -28,7 +28,7 @@ async function run(act: Act, { db, user, wake }: Options): Promise<Answer> {
   }
   if (!user) return { problem: "signInFirst" };
   if (act.act === "manage") return { url: await manage(db, user.id, act.number, act.locale) };
-  await open(db, user.id, act.code);
+  await openCode(db, user.id, act.code);
   return { done: "opened" };
 }
 

@@ -37,4 +37,4 @@ Docker builds on the server and Caddy gets the certificate. The same command upd
 - Turn on the provider's snapshots. A template with a database makes a dump every day. `deploy/compose.yml` has the commands that copy it off the server and put it back. Try both once before you need them.
 - Point an uptime check at the domain.
 
-Prefer a dashboard? Coolify and Dokploy both run this `compose.yml` as it is.
+Prefer a dashboard? Coolify and Dokploy take a `compose.yml` too. We haven't tried this one there: they bring a proxy of their own, so its ports may be in the way.

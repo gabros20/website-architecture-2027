@@ -17,11 +17,12 @@ import { sql } from "drizzle-orm";
 import { hold, isFree, letGo } from "../holds/store.server.ts";
 
 const drill = { key: `tool:${tool.id}`, units: tool.units };
-await db.transaction(async (tx) => {
+const id = await db.transaction(async (tx) => {
   const [loan] = await tx.insert(loans).values({ toolId: tool.id, userId, starts, ends }).returning();
   await hold(tx, loan!.id, [drill], { starts, ends });
+  return loan!.id;
 });
-await letGo(db, loan.id); // It's back.
+await db.transaction((tx) => letGo(tx, id)); // It's back.
 const free = isFree([drill], sql`${from}::timestamptz`, sql`${to}::timestamptz`);
 ```
 

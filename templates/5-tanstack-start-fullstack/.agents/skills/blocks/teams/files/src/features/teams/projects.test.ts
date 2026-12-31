@@ -17,7 +17,11 @@ beforeAll(async () => {
   ]);
   print = (await createTeam(db, "ada", "Print")).id;
   foto = (await createTeam(db, "ada", "Photo")).id;
-  for (const name of ["Poster", "Card", "100% wool"]) await createProject(db, "ada", print, name);
+  for (const name of ["Poster", "Card", "100% wool"]) {
+    await createProject(db, "ada", print, name);
+    // Two of the same millisecond have no order of their own.
+    await Bun.sleep(2);
+  }
   await createProject(db, "ada", foto, "Portrait");
 });
 

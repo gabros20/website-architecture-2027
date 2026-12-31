@@ -1,7 +1,7 @@
 import type { ModelMessage } from "ai";
 import { and, count, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { Refused } from "../../server/outside.server.ts";
 import { deleteThread, readEntries, wordsOf } from "../chat/store.server.ts";
 import { entries, notes, threads } from "../chat/tables.server.ts";
@@ -28,7 +28,7 @@ export const listMemories = (db: Db, userId: string) =>
     .where(eq(memories.userId, userId))
     .orderBy(desc(memories.createdAt), memories.id);
 
-const isFull = async (tx: Db, userId: string) =>
+const isFull = async (tx: Tx, userId: string) =>
   (await tx.select({ n: count() }).from(memories).where(eq(memories.userId, userId)))[0]!.n >= MOST;
 
 /** Something the person writes down, or corrects: then the old one is forgotten. */
@@ -119,7 +119,7 @@ export async function latest(db: Db, userId: string) {
 }
 
 /** What a conversation has not heard yet. See runs/begin.server.ts. */
-export async function remind(tx: Db, userId: string, heard: string) {
+export async function remind(tx: Tx, userId: string, heard: string) {
   const known = await latest(tx, userId);
   const fresh = known.memories.filter(({ memory }) => !heard.includes(memory));
   return fresh.length ? { tool: "recall", result: JSON.stringify({ ...known, memories: fresh }) } : undefined;
@@ -130,7 +130,7 @@ export async function remind(tx: Db, userId: string, heard: string) {
  * conversation holds, so thinking from before stays out of it from now on. Notes on a long conversation lose the lines
  * that repeat it. What the person and the assistant wrote in their own words stays where it is.
  */
-async function erase(tx: Db, userId: string, id: string) {
+async function erase(tx: Tx, userId: string, id: string) {
   const [gone] = await tx.delete(memories).where(mine(userId, id)).returning();
   if (!gone) return;
   const having = await tx

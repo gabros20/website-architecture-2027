@@ -21,8 +21,14 @@ export const keysOf = (db: Db, userId: string) =>
     .from(apiKeys)
     .where(eq(apiKeys.userId, userId));
 
-export const deleteKey = (db: Db, userId: string, id: string) =>
-  db.delete(apiKeys).where(and(eq(apiKeys.id, id), eq(apiKeys.userId, userId)));
+/** False when this person has no such key. */
+export async function deleteKey(db: Db, userId: string, id: string) {
+  const gone = await db
+    .delete(apiKeys)
+    .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, userId)))
+    .returning({ id: apiKeys.id });
+  return gone.length === 1;
+}
 
 /** Whose key came with this request, or null. Null also when that person may not act right now. */
 export async function personOf(db: Db, request: Request) {

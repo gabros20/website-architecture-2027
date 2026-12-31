@@ -43,9 +43,9 @@ test("a key stops when its person has to, and works again with them", async () =
 
 test("only its person sees and deletes it, and then it opens nothing", async () => {
   const [mine] = await keysOf(db, "ada");
-  await deleteKey(db, "eve", mine!.id);
+  expect(await deleteKey(db, "eve", mine!.id)).toBe(false);
   expect(await who(`Bearer ${ada}`)).toBe("ada");
-  await deleteKey(db, "ada", mine!.id);
+  expect(await deleteKey(db, "ada", mine!.id)).toBe(true);
   expect(await who(`Bearer ${ada}`)).toBeNull();
   expect(await keysOf(db, "ada")).toEqual([]);
 });

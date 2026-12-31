@@ -10,6 +10,9 @@ import * as schema from "./schema.ts";
 cleanLogs();
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
+/** Only a transaction. For what locks a row or changes several tables: with a plain connection the lock would be gone at
+ * once, and half of the change could stay. */
+export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 async function connect(url: string): Promise<Db> {
   if (url.startsWith("pglite:")) {

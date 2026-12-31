@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { and, asc, eq, gt, ne, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import type { Locale } from "../../words/locales.ts";
 import { hold, letGo } from "../holds/store.server.ts";
@@ -31,11 +31,11 @@ function idOf(key: string) {
 }
 
 /** Keeps the time for this booking, or throws "taken". With `until` only so long, also when no job runs. */
-const keep = (tx: Db, { needs, minutes, gap = 0 }: Offer, id: string, starts: Date, until: Date | null) =>
+const keep = (tx: Tx, { needs, minutes, gap = 0 }: Offer, id: string, starts: Date, until: Date | null) =>
   hold(tx, id, needs, { starts, ends: plus(starts, minutes + gap), ...(until && { until }) });
 
 /** The same for a time that a request names. It has to be one that we offer: a request can say anything. */
-async function take(tx: Db, offer: Offer, id: string, starts: Date, until: Date | null) {
+async function take(tx: Tx, offer: Offer, id: string, starts: Date, until: Date | null) {
   if (!(await isOffered(tx, offer, starts, id))) throw new Expected("taken");
   await keep(tx, offer, id, starts, until);
 }
@@ -48,7 +48,7 @@ const hash = (text: string) => createHash("sha256").update(text).digest("base64u
  * Plans every mail about a change, in the transaction of the change. Each job names the version it is about. When the
  * booking changes again before it runs, it does nothing.
  */
-async function tell(tx: Db, { id, version, state, starts, until }: Booking, was: Booking["state"] | null) {
+async function tell(tx: Tx, { id, version, state, starts, until }: Booking, was: Booking["state"] | null) {
   for (const to of ["guest", "owner"]) await later(tx, "bookingMail", { id, version, to, was });
   const dayBefore = new Date(starts.getTime() - 24 * HOUR);
   if (state === "booked" && dayBefore.getTime() > Date.now() + HOUR)
@@ -103,7 +103,7 @@ export const book = (db: Db, name: OfferName, guest: NewBooking, more: { locale:
 
 /** Changes a booking that is still ahead of us, one change after the other. `seen` is the version that somebody had in
  * front of them: they don't decide about anything else. */
-const change = (db: Db, id: string, work: (tx: Db, was: Booking) => Promise<Partial<Booking>>, seen?: number) =>
+const change = (db: Db, id: string, work: (tx: Tx, was: Booking) => Promise<Partial<Booking>>, seen?: number) =>
   db.transaction(async (tx) => {
     const [was] = await tx.select().from(bookings).where(eq(bookings.id, id)).for("update");
     if (!was || was.state === "cancelled" || was.starts.getTime() < Date.now()) throw new Expected("over");

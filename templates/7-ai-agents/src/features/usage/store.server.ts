@@ -1,5 +1,5 @@
 import { and, asc, count, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { holds, usage, windows, type Noted } from "./tables.server.ts";
 
 /** One limit: { key: `5h:${userId}`, most: 2 * DOLLAR, hours: 5 }. Without hours it never starts again. */
@@ -12,7 +12,7 @@ export interface Limit {
 }
 
 /** Locks windows, always in the same order. Two calls that lock in different orders wait for each other forever. */
-const lock = (tx: Db, keys: string[]) =>
+const lock = (tx: Tx, keys: string[]) =>
   tx.select().from(windows).where(inArray(windows.key, keys)).orderBy(asc(windows.key)).for("update");
 
 interface Asked {
@@ -164,8 +164,8 @@ const never = ({ userId, call }: typeof holds.$inferSelect, cost: number) => ({
   failed: true,
 });
 
-/** Puts the real cost in the place of the hold. Calling it twice does nothing the second time. Needs a transaction. */
-export async function settle(tx: Db, id: string, cost: number) {
+/** Puts the real cost in the place of the hold. Calling it twice does nothing the second time. */
+export async function settle(tx: Tx, id: string, cost: number) {
   const [put] = await tx.delete(holds).where(eq(holds.id, id)).returning();
   if (!put) return;
   // It came back after all, and its real cost gets a row of its own.

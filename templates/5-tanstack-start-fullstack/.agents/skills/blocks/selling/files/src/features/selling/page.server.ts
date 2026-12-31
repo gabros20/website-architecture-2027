@@ -4,7 +4,7 @@ import { allow } from "../limits/store.server.ts";
 import { offersOf } from "./ask.server.ts";
 import { isProduct } from "./products.ts";
 import { Number12, type Offer } from "./selling.ts";
-import { look, purchaseOf } from "./store.server.ts";
+import { refresh, purchaseOf } from "./store.server.ts";
 
 /** What a product costs. Null: there is no such product. Without a key for Stripe nothing is for sale. */
 export async function readProduct(name: string) {
@@ -23,6 +23,6 @@ export async function readBought(db: Db, typed: string) {
   const found = await purchaseOf(db, number.data);
   if (!found || !["open", "left", "waiting"].includes(found.state)) return found;
   if (await allow(db, `look:${number.data}`, { most: 5, seconds: 60 }))
-    await look(db, number.data).catch((error: unknown) => console.error(error));
+    await refresh(db, number.data).catch((error: unknown) => console.error(error));
   return purchaseOf(db, number.data);
 }

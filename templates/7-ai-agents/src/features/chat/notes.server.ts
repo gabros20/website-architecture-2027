@@ -157,8 +157,8 @@ async function questionBefore(db: Db, threadId: string, seq: number) {
 const block = (title: string, lines: string[]) => lines.length && `${title}\n${lines.map((l) => `- ${l}`).join("\n")}`;
 
 /** From here on the model sees the notes instead of what they are about. In the middle of an answer, when it has to be. */
-export const startFromNotes = (tx: Db, threadId: string, cut: number) =>
-  tx
+export const startFromNotes = (db: Db, threadId: string, cut: number) =>
+  db
     .update(threads)
     .set({ notes: cut, clean: sql`${threads.length}` })
     .where(eq(threads.id, threadId));

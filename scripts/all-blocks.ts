@@ -4,6 +4,7 @@
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { forProject, LISTS, planFor, projectAt, readBlocks } from '../shared/fullstack/scripts/blocks.ts';
+import { compile } from './examples.ts';
 import { root, run } from './lib.ts';
 
 const project = resolve(process.argv[2] ?? '');
@@ -27,8 +28,9 @@ if (!process.argv.includes('--write')) {
     console.error(`${[...files.keys(), ...sql.map(({ name }) => name), ...problems].join('\n')}\n✖ after a stop the next run would do these again`);
     process.exit(1);
   }
+  if (!(await compile(project))) process.exit(1);
   // What the blocks do to each other can only be tested where all of them are.
-  await Bun.write(join(project, 'src/together.test.ts'), Bun.file(join(root, 'shared/fullstack/together/together.test.ts')));
+  for (const name of ['together', 'whose']) await Bun.write(join(project, `src/${name}.test.ts`), Bun.file(join(root, `shared/fullstack/together/${name}.test.ts`)));
 }
 
 const folder = join(root, 'shared/fullstack/blocks');

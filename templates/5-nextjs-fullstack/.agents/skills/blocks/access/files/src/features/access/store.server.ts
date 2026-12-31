@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, inArray, isNull, lte, min, notInArray, or, type SQL, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { access, credits, spent, taken } from "./tables.server.ts";
 
 // Whoever writes to several of these tables goes in this order, or two could wait for each other: the source, `spent`,
@@ -31,7 +31,7 @@ export const idOf = (text: string) =>
     .replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, "$1-$2-$3-$4-$5");
 
 /** One change of a source at a time, also when it is new and there is no row to lock yet. */
-const alone = (tx: Db, source: string) => tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${source}, 0))`);
+const alone = (tx: Tx, source: string) => tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${source}, 0))`);
 
 /** Whether this source has ever given something. */
 export const known = async (db: Db, source: string) =>
@@ -147,11 +147,8 @@ export async function left(db: Db, owner: string, kind: string) {
  * and nothing has changed. Null: the work isn't in this database. The answer says whether this was the first time. */
 export const spend = (
   db: Db,
-  id: string,
-  owner: string,
-  kind: string,
-  amount: number,
-  work: ((tx: Db, source: string) => Promise<unknown>) | null,
+  { id, owner, kind, amount = 1 }: { id: string; owner: string; kind: string; amount?: number },
+  work: ((tx: Tx, source: string) => Promise<unknown>) | null,
 ) =>
   db.transaction(async (tx) => {
     if (!Number.isSafeInteger(amount) || amount < 1) throw new Error(`Not a number of credits: ${amount}`);

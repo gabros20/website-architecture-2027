@@ -13,7 +13,7 @@ import { limits } from "../limits/tables.server.ts";
 import { watches } from "../watch/tables.server.ts";
 import { saveFault } from "../faults/store.server.ts";
 import { askWatches } from "../watch/store.server.ts";
-import { answerOps, look } from "./door.server.ts";
+import { answerOps, stateOf } from "./door.server.ts";
 
 let db: Db;
 /** What the people heard, and what the agent was asked. */
@@ -148,7 +148,7 @@ test("the door says what is wrong, without a word of what is in a job", async ()
     mail: () => Promise.reject(new Error("The mail service answered 401 for Ada Kern, ada@example.com")),
   });
   const said = await (await ops("GET")).text();
-  const { ok, jobs: failing, repairs: known } = JSON.parse(said) as Awaited<ReturnType<typeof look>>;
+  const { ok, jobs: failing, repairs: known } = JSON.parse(said) as Awaited<ReturnType<typeof stateOf>>;
   expect(ok).toBe(false);
   expect(failing).toMatchObject([{ kind: "mail", error: "Error 401", count: 1, tries: 1 }]);
   expect(known.map(({ name }) => name).toSorted()).toEqual(["forgetFaults", "retryJobs"]);
@@ -160,7 +160,7 @@ test("it also says which errors the app has, and what is wrong without one", asy
   await saveFault(db, { key: "a", what: "TypeError: Ada Kern has no order", place: "GET /pay" }, 3);
   missing = 2;
   await askWatches(db, { unsent }, () => Promise.resolve());
-  const said = (await (await ops("GET")).json()) as Awaited<ReturnType<typeof look>>;
+  const said = (await (await ops("GET")).json()) as Awaited<ReturnType<typeof stateOf>>;
   expect(said).toMatchObject({
     ok: false,
     faults: [{ what: "TypeError", place: "GET /pay", count: 3 }],

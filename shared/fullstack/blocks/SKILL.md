@@ -46,6 +46,19 @@ Each block is a folder: a `README.md` with the reasons, **What is in it**, **Whe
 
 To take a block out again before it is released, go back to the commit before it. After that its tables hold data, so it is a change like any other: first the code, and the tables a release later.
 
+## When a block has to do more
+
+In this order, and most of it is reading:
+
+1. **Whose data is it?** Which block has the table, and who may see a row. A second place for the same fact is the start of two truths.
+2. **What does it promise?** "What is in it", "Where it stops" and the names of its tests. What you need may be there already, under another name.
+3. **Who calls it?** Search the project for the function you want to change. Every one of them gets the new behaviour.
+4. **Write the test that fails.** One for what you want, and one with a stranger who tries the same with somebody else's id.
+5. **The smallest change.** Another field in the object, another function beside it. A switch that turns the block into something else is a new block.
+6. **The tests of the neighbours,** with `bun run check`. When people can do it at the same moment, its `race.test.ts` too.
+7. **The migration.** Add first, take away a release later. The version that still runs has to live with it.
+8. **A line for the next one:** what it does now and where it stops, in `AGENTS.md`.
+
 ## Several of them together
 
 - **One transaction.** Every function that reads or writes takes the database first. Give it `tx`, and the credit, the job and the line in the history happen together or not at all. Call `wake()` afterwards.
@@ -77,5 +90,5 @@ Who may call it is your question to answer, in the function itself:
 
 - **A page of yours**, with the cookie: ask who it is (`currentUser()` in TanStack Start, `getUser()` in Next.js). Other sites are refused already, before your function runs.
 - **A program**, with a key in `Authorization`: `personOf` in [keys](keys/README.md).
-- **A service**, with a signature over the text: `signed` in webhooks.md.
+- **A service**, with a signature over the text: `signed` in [webhooks](webhooks/README.md).
 - **Nobody in particular**: then it only reads, or it has a limit.

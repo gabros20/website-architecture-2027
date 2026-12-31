@@ -65,6 +65,26 @@ test("an address changes after the old one agreed and the new one answered", asy
   expect((await call("sign-in/email", { ...ada, email: "ada@new.example" })).status).toBe(200);
 });
 
+test("with another address the open sessions go on, and links to the old one are worth nothing", async () => {
+  const { box, call, press, cookie } = await start();
+  const phone = (await call("sign-in/email", ada)).cookie;
+  const seen = async (one: string) => /"email":"([^"]+)"/.exec((await call("get-session", undefined, one)).body)?.[1];
+  await call("request-password-reset", { email: ada.email });
+  const old = /token=(\S+)/.exec(box.at(-1)!.text)![1]!;
+  await call("change-email", { newEmail: "ada@new.example" }, cookie);
+  const agreed = box.at(-1)!;
+  await press();
+  const answered = box.at(-1)!;
+  await press();
+  expect([await seen(cookie), await seen(phone)]).toEqual(["ada@new.example", "ada@new.example"]);
+  // Whoever reads the old mailbox later finds three links there and in the new one. None of them may do anything.
+  const before = await people();
+  for (const { text } of [agreed, answered]) await call(`verify-email?token=${/token=(\S+)/.exec(text)![1]!}`);
+  expect(await people()).toEqual(before);
+  await call("reset-password", { token: decodeURIComponent(old), newPassword: "somebody else's words" });
+  expect((await call("sign-in/email", { ...ada, email: "ada@new.example" })).status).toBe(200);
+});
+
 test("nobody learns whether an address has an account, and nobody without a session changes one", async () => {
   const { box, call, cookie } = await start();
   await call("sign-up/email", { ...ada, email: "ben@example.com" });

@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, getTableColumns, lte } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { Refused } from "../../server/outside.server.ts";
 import type { Locale } from "../../words/locales.ts";
 import { mayAct } from "../account/acting.server.ts";
@@ -30,7 +30,7 @@ export async function listSchedules(db: Db, userId: string) {
 }
 
 /** One change at a time for each person, so two of them can't both find the last free place. */
-async function isFull(tx: Db, userId: string) {
+async function isFull(tx: Tx, userId: string) {
   await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("update");
   const [row] = await tx.select({ n: count() }).from(schedules).where(eq(schedules.userId, userId));
   return row!.n >= MOST;
@@ -102,7 +102,7 @@ export async function startDue(db: Db, now = new Date()) {
 
 /** Several servers may do this at the same time: the schedule is locked while its conversation is made, and both are
  * saved together. So each time happens once, also when a server dies in the middle. */
-async function startOne(tx: Db, now: Date): Promise<{ found?: Schedule; failing?: true }> {
+async function startOne(tx: Tx, now: Date): Promise<{ found?: Schedule; failing?: true }> {
   const [found] = await tx
     .select()
     .from(schedules)

@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { brand } from "../../lib/brand.ts";
 import { Expected } from "../../lib/expected.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { installUrl, projectsOf, signInUrl, type Found } from "../../server/github.server.ts";
 import { Refused } from "../../server/outside.server.ts";
 import { seal, unseal } from "../../server/seal.server.ts";
@@ -121,7 +121,7 @@ async function lastRunIn(db: Db, threadId: string) {
 }
 
 /** Locks a build of this person, so two clicks at once start one. */
-const change = <T>(db: Db, userId: string, id: string, work: (tx: Db, build: Build) => Promise<T>) =>
+const change = <T>(db: Db, userId: string, id: string, work: (tx: Tx, build: Build) => Promise<T>) =>
   db.transaction(async (tx) => {
     const [row] = await one(tx, and(eq(builds.userId, userId), eq(builds.id, id))).for("update", { of: builds });
     if (!row) throw new Expected("noBuild");

@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { csvOf } from "../lists/csv.ts";
-import { has, type ListSearch, newest, older, pageOf } from "../lists/page.server.ts";
+import { contains, type ListSearch, newest, older, pageOf } from "../lists/page.server.ts";
 import { heldRole, inTeam } from "./store.server.ts";
 import { teamProjects } from "./tables.server.ts";
 
@@ -36,7 +36,9 @@ export async function projectsOf(db: Db, userId: string, teamId: string, { after
   const rows = await db
     .select({ id, name, createdAt })
     .from(teamProjects)
-    .where(and(eq(teamProjects.teamId, teamId), inTeam(db, userId, teamId), older(createdAt, id, after), has(name, q)))
+    .where(
+      and(eq(teamProjects.teamId, teamId), inTeam(db, userId, teamId), older(createdAt, id, after), contains(name, q)),
+    )
     .orderBy(...newest(createdAt, id))
     .limit(size + 1);
   return pageOf(rows, size);

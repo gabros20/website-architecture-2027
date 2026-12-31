@@ -22,7 +22,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | GEN-04 | 1 to 7 | PASS |   | E2 | push gate at `f07de93`: blank projects of all, English ones of all but 2, with checks, build and browser tests |   | 2026-12-30 |
 | GEN-06 | collection | PASS |   | E2 | `bun run sync` twice, the second copies 0 files. A changed copy fails `bun run check` |   | 2026-12-31 |
 | GEN-12 | 5, 6, 7 | PARTIAL | P2 | E2 | `bun run blocks` says which blocks are in a copy, from which version, which files were changed, and whether the folder beside it has another version. No way yet to see both changes side by side. Nobody has a copy outside, so it can wait | 3.6 | 2026-12-31 |
-| GEN-13 | docs/blocks.md | PARTIAL | P2 | E2 | The example drew twice for one credit when it was sent twice. Its work stands inside `spend` now, so it can't. No test runs the example itself | 2.6 | 2026-12-31 |
+| GEN-13 | all guides of blocks | PASS |   | E3 | `scripts/examples.ts` compiles the 8 that people copy, in every project with all blocks. The other 70 are what the installer puts in. It found two that couldn't work. That the one in `docs/blocks.md` can't draw twice is a test of `spend` |   | 2026-12-31 |
 | BLK-02 | all four with blocks | PASS | P1 | E3 | All 24 blocks together in a fresh project of each of the four: the whole check, and in 6 and 7 every page in Chrome (99 and 125 tests). Each block alone in 5-nextjs and 7: types, lint, its tests. `teams` and the stand-in for Stripe broke 7 before. `add.test.ts`: a table or an export with the same name stops the installer |   | 2026-12-31 |
 | BLK-03 | 5, 6, 7 | PASS | P2 | E2 | `add.test.ts`: `--dry-run` for each block alone and for all, in blank, English and whole projects. It names files, tables, migrations, places that are gone and other versions of a package. What the generator will write into the SQL is only seen afterwards |   | 2026-12-31 |
 | BLK-04 | 5, 6, 7 | PASS | P1 | E3 | Stopped at the migration by taking its settings away: the next run finished tables, SQL, types and tests. `all-blocks.ts` plans all 24 again as if stopped at the end and finds nothing to do. That found a line that would have been put in twice because the formatter had wrapped it. A place that is gone stops everything before it writes |   | 2026-12-31 |
@@ -44,6 +44,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| API-03 | all blocks | PASS |   | E3 | 26 functions that take a person, tried with the ids of somebody else against every row of the database, then by the right person. A new one that isn't in the list stops the test |   | 2026-12-31 |
 | API-04 | server functions, flows | PASS | P1 | E3 | `expected.test.ts`: texts, objects with a query, null and numbers become "internal", redirects and "not found" pass. `flow.test.ts`: an error with a password in it reaches the caller as "failed" |   | 2026-12-31 |
 | API-07 | booking | PASS |   | E2 | A hash of what was sent is kept with the booking. The same id with another time gets 409, also after a move |   | 2026-12-31 |
 | API-14 | booking | PASS |   | E2 | Staff send the version that they saw, and an older one is refused. Another day clears the chosen time, seen in Chrome |   | 2026-12-31 |
@@ -53,8 +54,10 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | DATA-02 | deploy | UNVERIFIED | P1 | E1 | App and migrations share one user of the database | 4.14 | 2026-12-31 |
+| DATA-04 | all blocks | PASS |   | E3 | `whose.test.ts`: lists, counts and exports of somebody else are empty, and nothing in any table changes. Files and search of 6 and 7 weren't in it |   | 2026-12-31 |
+| DATA-06 | lists | PASS |   | E3 | `lists.test.ts`: rows of the same millisecond, a new row and a deleted one between two pages. Nothing comes twice or is left out |   | 2026-12-31 |
 | DATA-07 | 5 to 8 | UNVERIFIED | P2 | E0 | Queries of an idle server and of the main actions were never counted | 2.11 | 2026-12-31 |
-| DATA-08 | 5 to 8 | PARTIAL | P1 | E3 | The released chain on Postgres 17, then today's on top: the same tables as an empty database gets, in 5, 6 and 7. Without rows in it, and without an old server beside it | 2.7, 3.8 | 2026-12-31 |
+| DATA-08 | 5 to 8 | PARTIAL | P1 | E3 | The released chain on Postgres 17, then today's on top: the same tables as an empty database gets. A busy table is waited for in short turns, so nobody stands behind the migration: `server/race.test.ts`, and without the limit it hangs. Without rows in it, and without an old server beside it | 2.7 | 2026-12-31 |
 | DATA-10 | deploy | UNVERIFIED | P1 | E1 | There is a daily backup. Nobody has put one back in a test | 4.13 | 2026-12-31 |
 | DATA-14 | access | PASS |   | E2 | A seat is given back after a year. What was taken from credits that ended 90 days ago is deleted |   | 2026-12-31 |
 
@@ -62,13 +65,16 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AUTH-06 | staff | PARTIAL | P1 | E2 | Suspending ends the sessions and stops the next login. Address change and a second open session weren't tried | 2.5 | 2026-12-31 |
+| AUTH-05 | accounts | PASS |   | E3 | A reset link works once, and every change of the password or address makes the older ones worthless. A confirmation used again changes nothing. Two at once with the same link is by the code of Better Auth only |   | 2026-12-31 |
+| AUTH-06 | staff | PASS |   | E3 | Suspending ends the sessions of that person and of nobody else, and stops the next login: `together/whose.test.ts` |   | 2026-12-31 |
+| AUTH-06 | accounts, profile | PASS |   | E3 | A new password ends the other sessions. With a new address they go on. **Found and mended:** a reset link sent before opened the account for an hour more, also from the old mailbox after the address had changed. `auth-options.test.ts` and `profile.test.ts` saw it fail first |   | 2026-12-31 |
 | AUTH-09 | teams, reservations | PASS |   | E3 | The only owner of a team with others stays, one feature's no undoes what the others did, two owners at once leave one |   | 2026-12-31 |
 | AUTH-09 | selling, booking, files, runs | UNVERIFIED | P1 | E1 | The clock ends a subscription afterwards. Nothing tests the deleting with all of them | 4.1 | 2026-12-31 |
 | AUTH-11 | staff with public-api, apps and schedules of 7 | PASS |   | E3 | Each asks `mayAct`: the key gets 401, the app 403, the schedule asks nothing, and all go on after `restore` |   | 2026-12-31 |
-| AUTH-11 | tasks in an agent service | UNVERIFIED | P1 | E1 | The site stops asking, but what the service has begun goes on to its end | 2.5 | 2026-12-31 |
+| AUTH-11 | tasks in an agent service | DEFERRED | P2 | E1 | The site stops asking, and what the service has begun goes on to its end. It has a budget and nobody gets its answer. Stopping it needs a line to call when somebody is suspended | 4.1 | 2026-12-31 |
 | TEN-04 | teams | PASS |   | E3 | One invitation for each address, unique in the database. A wrong account, an old one, a used one and an address that isn't confirmed don't get in. Taking somebody out while they invite: `teams/race.test.ts` on Postgres 17. Two at once with the same link is by the code only: it is one `delete … returning` |   | 2026-12-31 |
 | TEN-05 | teams | PARTIAL | P1 | E3 | Deleting the account is covered. Leaving, removing and handing over don't exist | 4.2 | 2026-12-31 |
+| TEN-07 | forms, booking, staff | PASS |   | E3 | `whose.test.ts`: somebody who isn't staff gets nothing and changes nothing with the id of a message, a booking or a person. Each of the guards was taken out once, and the test missed it |   | 2026-12-31 |
 | TEN-08 | public-api | PARTIAL | P1 | E2 | Shown once, only its hash is kept, deleting works at once. A key has all rights of its person and no end | 4.7 | 2026-12-31 |
 
 ## Security and privacy
@@ -130,7 +136,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | REL-02 | collection | PASS | P1 | E3 | `lib.test.ts`: a change in `scripts/new.ts`, `gate.ts`, the manifest or what puts blocks in tests new projects, and a new version alone tests none |   | 2026-12-31 |
-| REL-04 | collection | UNVERIFIED | P2 | E1 | Only template 2 has fixtures that have to fail | 2.9 | 2026-12-31 |
+| REL-04 | collection | PARTIAL | P2 | E3 | `scripts/broken.ts` takes 27 guards out one by one in every run of the gate, and each has to be missed. Template 2 has fixtures of its own. A broken build or page has none | 8.1 | 2026-12-31 |
 | REL-11 | blocks | PASS | P1 | E3 | `scripts/races.ts` runs every race test on Postgres 17, in the gate after the blocks are in and with `bun run images`. Without Docker, or when a test was skipped, it fails: `races.test.ts` |   | 2026-12-31 |
 | REL-19 | collection | PASS |   | E2 | No workflow file anywhere, no `gate-*` folder left, own containers stopped |   | 2026-12-31 |
 | REL-20 | smtp | PASS |   | E3 | The test of the calendar mail failed 3 times in 6 runs: its stand-in server waited for the end of a mail in one piece. Mended, 0 in 60 |   | 2026-12-31 |

@@ -23,7 +23,7 @@ export function older(at: PgColumn, id: PgColumn, after?: string): SQL | undefin
 export const newest = (at: PgColumn, id: PgColumn) => [desc(at), desc(id)] as const;
 
 /** For the `where`: rows with this text in them. A % that somebody types is a sign like any other. */
-export const has = (column: PgColumn, text?: string) =>
+export const contains = (column: PgColumn, text?: string) =>
   text === undefined ? undefined : ilike(column, `%${text.replace(/[\\%_]/g, "\\$&")}%`);
 
 /** Ask for `size + 1` rows: one more says that there is another page. `next` starts it, and is null on the last. */

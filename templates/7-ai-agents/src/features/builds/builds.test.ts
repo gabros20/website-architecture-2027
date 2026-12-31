@@ -296,7 +296,9 @@ test("a check that a newer one replaced says nothing any more", async () => {
   await go();
   await db.update(builds).set({ checked: "running", checkedBy: "newer" }).where(eq(builds.id, id));
   const old = { key: "older", box: `check-${id}` } as Parameters<NonNullable<(typeof checkEnding)["check"]>>[1];
-  expect(await checkEnding.check!(db, old, { code: 0, out: "" })).toMatchObject({ passed: false });
+  expect(await db.transaction((tx) => checkEnding.check!(tx, old, { code: 0, out: "" }))).toMatchObject({
+    passed: false,
+  });
   expect((await rowOf(id))!.checked).toBe("running");
 });
 

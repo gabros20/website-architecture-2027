@@ -1,7 +1,7 @@
 import type { ModelMessage, ToolCallPart } from "ai";
 import { and, asc, eq, getTableColumns, gt, inArray, isNull, lt, not, or, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import { resultOf } from "../chat/calls.ts";
 import type { Seen } from "./policy.ts";
 import { portable } from "../chat/ids.ts";
@@ -70,14 +70,14 @@ export const toDo = async (db: Db, most = 5) =>
   ).map((run) => run.id);
 
 /** Every change of a run goes through here: it is locked, and still ours. The number of the lease says so. */
-export const mine = <T>(db: Db, run: Run, work: (tx: Db) => Promise<T>) =>
+export const mine = <T>(db: Db, run: Run, work: (tx: Tx) => Promise<T>) =>
   db.transaction(async (tx) => {
     if (!(await isMine(tx, run))) throw new Lost();
     return work(tx);
   });
 
 /** Locks a run and says whether it is still ours. */
-export async function isMine(tx: Db, run: Run) {
+export async function isMine(tx: Tx, run: Run) {
   const [row] = await tx.select({ id: runs.id }).from(runs).where(ours(run)).for("update");
   return !!row;
 }
@@ -109,7 +109,7 @@ export async function stillOn(db: Db, run: Run) {
 }
 
 /** Writes down a call of the model. The run has come one step further. */
-export async function stepped(tx: Db, run: Run, messages: ModelMessage[]) {
+export async function stepped(tx: Tx, run: Run, messages: ModelMessage[]) {
   await append(tx, run.threadId, messages);
   await tx
     .update(runs)
@@ -119,7 +119,7 @@ export async function stepped(tx: Db, run: Run, messages: ModelMessage[]) {
 
 /** A call of the model went wrong, and there will be another. The next server has to know how many there were, or it
  * begins to count anew and pays for ever. */
-export const stumbled = (tx: Db, run: Run, tries: number) => tx.update(runs).set({ tries }).where(eq(runs.id, run.id));
+export const stumbled = (tx: Tx, run: Run, tries: number) => tx.update(runs).set({ tries }).where(eq(runs.id, run.id));
 
 /** The ids of all calls of a conversation. */
 export const callsOf = async (db: Db, threadId: string) => {
@@ -139,7 +139,7 @@ export interface Given {
 
 /** What the model should know before it answers, as if it had looked it up: calls of tools with their results, and both
  * are ours. They count as private. */
-export async function give(tx: Db, run: Run, given: Given[]) {
+export async function give(tx: Tx, run: Run, given: Given[]) {
   if (!given.length) return [];
   const calls = given.map(({ tool }) => ({
     type: "tool-call" as const,
@@ -169,7 +169,7 @@ export const hasWords = async (db: Db, run: Run) =>
   (await db.select({ id: inbox.id }).from(inbox).where(eq(inbox.runId, run.id)).limit(1)).length > 0;
 
 /** Puts what the person wrote in between into the conversation. */
-export async function takeWords(tx: Db, run: { id: string; threadId: string }) {
+export async function takeWords(tx: Tx, run: { id: string; threadId: string }) {
   const words = await tx.delete(inbox).where(eq(inbox.runId, run.id)).returning();
   const said = words.toSorted((a, b) => a.id - b.id).map((w) => w.text);
   await append(
@@ -184,7 +184,7 @@ export async function takeWords(tx: Db, run: { id: string; threadId: string }) {
 const lastSeq = (run: { lease: number }) => (run.lease + 1) * PIECES - 1;
 
 /** It stands otherwise now, so whoever starts to listen has to hear that instead. */
-const correctEnd = (tx: Db, run: { id: string; lease: number }, status: Status) =>
+const correctEnd = (tx: Tx, run: { id: string; lease: number }, status: Status) =>
   tx
     .update(pieces)
     .set({ parts: [{ type: "end", status }] })
@@ -197,7 +197,7 @@ interface Ending {
 }
 
 /** Nobody works on the run any more: it is over, or waits. Who listens hears it as the last piece of this turn. */
-export async function close(tx: Db, run: Run, status: Status, { until, why }: Ending = {}) {
+export async function close(tx: Tx, run: Run, status: Status, { until, why }: Ending = {}) {
   const end: Part = { type: "end", status, ...(until && { until }) };
   await tx.insert(pieces).values({ runId: run.id, seq: lastSeq(run), parts: [end] });
   const endedAt = status === "waiting" || status === "away" ? null : new Date();
@@ -227,8 +227,8 @@ export async function rulesOf(db: Db, userId: string) {
   return new Set(rows.map((r) => r.tool));
 }
 
-export const seenBy = async (tx: Db, threadId: string) => {
-  const [thread] = await tx
+export const seenBy = async (db: Db, threadId: string) => {
+  const [thread] = await db
     .select({ strangers: threads.strangers, private: threads.private })
     .from(threads)
     .where(eq(threads.id, threadId));
@@ -300,7 +300,7 @@ export const openIn = (all: Operation[]) =>
 export const STEP = "step:";
 
 /** Something it waited for has come. When that was the last thing, the run can go on. Says whether it can. */
-async function resume(tx: Db, run: Run) {
+async function resume(tx: Tx, run: Run) {
   if (run.status !== "waiting" && run.status !== "away") return false;
   const all = await readOperations(tx, [run.id]);
   const status = all.some((op) => op.callId.startsWith(STEP)) ? "working" : openIn(all);
@@ -313,7 +313,7 @@ async function resume(tx: Db, run: Run) {
 /** The result of a call that was open: see `Later` in tool.server.ts. `seen` is what the one who worked on it has read,
  * and from now on this conversation counts as having read it too. */
 export async function answerCall(
-  tx: Db,
+  tx: Tx,
   runId: string,
   key: string,
   { text, seen, status = "done" }: { text: string; seen: Seen; status?: "done" | "ready" },
@@ -446,7 +446,7 @@ export const say = (db: Db, userId: string, run: string, text: string) =>
 
 /** Ends a run that waits, because the person said something else instead, or stopped it. Its helpers stop too: see
  * `advance` in team/plans.server.ts. */
-export async function giveUp(tx: Db, threadId: string, waits: Status[] = ["waiting", "away"]) {
+export async function giveUp(tx: Tx, threadId: string, waits: Status[] = ["waiting", "away"]) {
   const ended = await tx
     .update(runs)
     .set({ status: "stopped", until: null, endedAt: new Date() })
@@ -458,7 +458,7 @@ export async function giveUp(tx: Db, threadId: string, waits: Status[] = ["waiti
   }
 }
 
-async function refuseOpen(tx: Db, runId: string) {
+async function refuseOpen(tx: Tx, runId: string) {
   const all = (...status: Operation["status"][]) =>
     and(eq(operations.runId, runId), inArray(operations.status, status));
   await tx

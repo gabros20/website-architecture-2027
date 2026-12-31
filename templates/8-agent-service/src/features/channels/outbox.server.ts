@@ -1,6 +1,6 @@
 import { and, asc, eq, gt, inArray, like, lte, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import type { Db } from "../../server/db.server.ts";
+import type { Db, Tx } from "../../server/db.server.ts";
 import type { Status } from "../chat/part.ts";
 import { readEntries } from "../chat/store.server.ts";
 import { runs } from "../chat/tables.server.ts";
@@ -77,7 +77,7 @@ export async function collect(db: Db, channel: string, fits = CHAT): Promise<str
   return working;
 }
 
-async function collectFrom(tx: Db, id: string, fits: Fits): Promise<string | undefined> {
+async function collectFrom(tx: Tx, id: string, fits: Fits): Promise<string | undefined> {
   // A message that comes in now waits until this is done, and is heard with the next look.
   const [task] = await tx
     .select()

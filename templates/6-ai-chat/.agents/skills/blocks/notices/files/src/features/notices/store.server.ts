@@ -3,8 +3,8 @@ import type { Db } from "../../server/db.server.ts";
 import { type Notice, notices } from "./tables.server.ts";
 
 /** Call it with the transaction of the change. Leave out whoever made the change: people know what they did. */
-export async function notify(tx: Db, userIds: string[], what: Notice) {
-  if (userIds.length > 0) await tx.insert(notices).values(userIds.map((userId) => ({ userId, what })));
+export async function notify(db: Db, userIds: string[], what: Notice) {
+  if (userIds.length > 0) await db.insert(notices).values(userIds.map((userId) => ({ userId, what })));
 }
 
 /** The number on the bell. It stops counting at 100, so it stays fast for somebody who never looks. */
