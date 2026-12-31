@@ -97,7 +97,7 @@ test("a loan can be cancelled until the day before, and not while the machine is
 /** Somebody with an account of their own, who presses "Delete my account". */
 async function leaver(name: string) {
   const { api } = betterAuth({
-    ...authOptions(db, { beforeLeaving: (id) => letGo(db, id) }),
+    ...authOptions(db),
     logger: { disabled: true },
   });
   const person = { name, email: `${name}@example.org`, password: "correct horse battery" };

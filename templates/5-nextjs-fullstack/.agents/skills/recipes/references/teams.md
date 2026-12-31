@@ -15,12 +15,13 @@ Several people share data: companies, workspaces, clubs, families. The team owns
 | Pages | none |
 | Tables | `invitations`, `members`, `projects`, `teams` |
 | To call from your code | `createProject`, `createTeam`, `inTeam`, `invite`, `join`, `onlyOwnedBy`, `renameProject`, `roleIn`, `teamsOf` |
-| Tests | `src/features/teams/store.test.ts` |
+| Adds itself to | `server/leaving.ts` |
+| Tests | `src/features/teams/race.test.ts`, `src/features/teams/store.test.ts` |
 
 ## Where it stops
 
 - There are no pages. Here are the tables, the queries and the invitation.
-- Nobody can leave a team, be removed or become an owner yet. `onlyOwnedBy` says which teams would be left alone.
+- Nobody can leave a team, be removed or become an owner yet. An account can be deleted: a team that only this person is in goes too, and the only owner of a team with others has to stay. `onlyOwnedBy` says which teams those are, for a sentence on the account page.
 - There are two roles. More than two, or permissions that customers define themselves? Look at the `organization` plugin of Better Auth. Call it on the server and keep its addresses out of `authCalls`. Company logins (SAML, OIDC) are its `sso` plugin.
 - Paying for places isn't here. Count the members against a right from [access.md](access.md), with the owner `team:<id>`.
 
@@ -85,7 +86,7 @@ export const projects = pgTable(
 ```
 
 ```ts title="src/features/teams/store.server.ts"
-import { and, asc, eq, exists, gt, ne, notExists, sql } from "drizzle-orm";
+import { and, asc, eq, exists, gt, ne, notExists, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../../server/db.server.ts";
 import { invitations, members, projects, teams } from "./tables.server.ts";
@@ -176,9 +177,14 @@ export const join = (db: Db, person: { id: string; email: string }, invitationId
     return used.teamId;
   });
 
-/** The teams that nobody else owns. Ask this in `beforeLeaving` (auth.server.ts), or they are left without an owner. */
+/** The teams with others in them that nobody else owns. They would be left without an owner. */
 export function onlyOwnedBy(db: Db, userId: string) {
   const others = alias(members, "others");
+  const inIt = (more?: SQL) =>
+    db
+      .select({ one: sql`1` })
+      .from(others)
+      .where(and(eq(others.teamId, teams.id), ne(others.userId, userId), more));
   return db
     .select({ id: teams.id, name: teams.name })
     .from(members)
@@ -187,22 +193,58 @@ export function onlyOwnedBy(db: Db, userId: string) {
       and(
         eq(members.userId, userId),
         eq(members.role, "owner"),
-        notExists(
-          db
-            .select({ one: sql`1` })
-            .from(others)
-            .where(and(eq(others.teamId, teams.id), eq(others.role, "owner"), ne(others.userId, userId))),
-        ),
+        exists(inIt()),
+        notExists(inIt(eq(others.role, "owner"))),
       ),
     );
 }
 ```
 
+```ts title="src/features/teams/leaving.server.ts"
+import { and, asc, eq, inArray, notExists, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { Expected } from "../../lib/expected.ts";
+import type { Db } from "../../server/db.server.ts";
+import { onlyOwnedBy } from "./store.server.ts";
+import { members, teams } from "./tables.server.ts";
+
+/** Before an account is deleted. A team with others in it needs another owner first. One with nobody else goes too. */
+export const leaveTeams = (db: Db, userId: string) =>
+  db.transaction(async (tx) => {
+    const owned = tx
+      .select({ id: members.teamId })
+      .from(members)
+      .where(and(eq(members.userId, userId), eq(members.role, "owner")));
+    // Two owners can leave at the same moment. The second one waits here, and then finds nobody else.
+    await tx.select({ id: teams.id }).from(teams).where(inArray(teams.id, owned)).orderBy(asc(teams.id)).for("update");
+    if ((await onlyOwnedBy(tx, userId)).length > 0) throw new Expected("lastOwner");
+    const left = await tx.delete(members).where(eq(members.userId, userId)).returning({ id: members.teamId });
+    const others = alias(members, "others");
+    const somebody = tx
+      .select({ one: sql`1` })
+      .from(others)
+      .where(eq(others.teamId, teams.id));
+    const ids = left.map(({ id }) => id);
+    if (ids.length) await tx.delete(teams).where(and(inArray(teams.id, ids), notExists(somebody)));
+  });
+```
+
+```ts into="src/words/en.ts" after="  problems: {"
+    lastOwner: "You're the only owner of a team that others are in. Make somebody else an owner first.",
+```
+
+```ts into="src/words/hu.ts" after="  problems: {"
+    lastOwner: "Egy csapatnak te vagy az egyetlen tulajdonosa, és mások is tagjai. Előbb tegyél meg valaki mást tulajdonosnak.",
+```
+
 ```ts title="src/features/teams/store.test.ts"
 import { beforeAll, expect, test } from "bun:test";
+import { eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
+import { leave } from "../account/acting.server.ts";
 import { user } from "../account/tables.server.ts";
+import { members, teams } from "./tables.server.ts";
 import {
   createProject,
   createTeam,
@@ -246,8 +288,55 @@ test("an invitation works once, for its own address", async () => {
   expect((await teamsOf(db, ben.id)).map((one) => one.name)).toEqual(["Print"]);
 });
 
-test("a team that would lose its last owner is known", async () => {
+test("the last owner can't leave the others behind, and a team without others goes too", async () => {
   expect((await onlyOwnedBy(db, ada.id)).map((one) => one.id)).toEqual([team]);
   expect(await onlyOwnedBy(db, ben.id)).toEqual([]);
+  // The same way as when the account is deleted.
+  const own = await createTeam(db, ada.id, "Only hers");
+  const said = await leave(db, ada.id).catch((error: unknown) => (error as Error).message);
+  expect(said).toBe("lastOwner");
+  expect(await roleIn(db, ada.id, own.id)).toBe("owner");
+
+  await db.update(members).set({ role: "owner" }).where(eq(members.userId, ben.id));
+  await leave(db, ada.id);
+  expect((await teamsOf(db, ben.id)).map((one) => one.name)).toEqual(["Print"]);
+  expect(await db.$count(teams, eq(teams.id, own.id))).toBe(0);
+  expect(await leave(db, ben.id)).toBeUndefined();
+  expect(await db.$count(teams, eq(teams.id, team))).toBe(0);
+});
+```
+
+```ts title="src/features/teams/race.test.ts"
+// Two owners leave at the same moment. The Postgres inside the tests has one connection, so this needs a real, empty one:
+// RACE_URL=postgres://… bun test teams/race. Run it after a change in leaving.server.ts.
+import { expect, test } from "bun:test";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import postgres from "postgres";
+import * as schema from "../../server/schema.ts";
+import { user } from "../account/tables.server.ts";
+import { leaveTeams } from "./leaving.server.ts";
+import { createTeam } from "./store.server.ts";
+import { members, teams } from "./tables.server.ts";
+
+const url = process.env.RACE_URL;
+
+test.skipIf(!url)("of two owners who leave together one stays, and the team keeps an owner", async () => {
+  const client = postgres(url!, { max: 20, onnotice: () => {} });
+  const db = drizzle({ client, schema });
+  await migrate(db, { migrationsFolder: "drizzle" });
+  for (let round = 0; round < 20; round++) {
+    const [a, b, c] = ["a", "b", "c"].map((name) => `${name}-${crypto.randomUUID()}`) as [string, string, string];
+    await db.insert(user).values([a, b, c].map((id) => ({ id, name: id, email: `${id}@example.com` })));
+    const team = await createTeam(db, a, "Print");
+    await db.insert(members).values([
+      { teamId: team.id, userId: b, role: "owner" },
+      { teamId: team.id, userId: c, role: "member" },
+    ]);
+    const said = await Promise.allSettled([leaveTeams(db, a), leaveTeams(db, b)]);
+    expect(said.map(({ status }) => status).toSorted()).toEqual(["fulfilled", "rejected"]);
+  }
+  expect(await db.$count(teams)).toBe(20);
+  await client.end();
 });
 ```

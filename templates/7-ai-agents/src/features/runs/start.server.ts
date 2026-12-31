@@ -69,10 +69,11 @@ async function one(db: Db, id: string, onPart?: (part: Part) => void) {
   }
 }
 
-/** Takes what waits for a server. On Vercel the time of this function is nearly over, so another one does it. */
+/** Takes what waits for a server. On Vercel the time of this function is nearly over, so another one does it, and only
+ * when something waits: a function that always calls the next one never ends, and each of them costs money. */
 export async function moveOn(db: Db): Promise<void> {
-  if (process.env.VERCEL && env().CRON_SECRET) await next();
-  else await Promise.all(await pickUp(db));
+  if (!process.env.VERCEL || !env().CRON_SECRET) await Promise.all(await pickUp(db));
+  else if ((await toDo(db, busy.size + 1)).some((id) => !busy.has(id))) await next();
 }
 
 /** Waits for the commands of one run in their sandbox. When the time of this function is over, another one goes on. */

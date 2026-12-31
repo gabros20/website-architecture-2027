@@ -54,7 +54,7 @@ async function guard(
     async (_, { sub, azp }) =>
       sub && typeof azp === "string" && (await mayAsk(db, sub, azp, ACCESS))
         ? work(db, sub, azp)
-        : Response.json({ error: "The person has disconnected this app" }, { status: 403 }),
+        : Response.json({ error: "This app may not ask for this person" }, { status: 403 }),
     { resource, requiredScopes: [ACCESS] },
   );
   return guarded(request);

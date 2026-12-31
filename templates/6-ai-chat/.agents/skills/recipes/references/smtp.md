@@ -104,6 +104,8 @@ let refuses = false;
 /** As much of a mail server as one mail needs. */
 function talk(socket: Socket) {
   let inText = false;
+  // A mail can come in several pieces, also in the middle of its end.
+  let mail = "";
   const say = (line: string) => void socket.write(`${line}\r\n`);
   say("220 test");
   socket.on("error", () => {});
@@ -111,8 +113,10 @@ function talk(socket: Socket) {
     const said = data.toString();
     heard.push(said);
     if (inText) {
-      if (!said.endsWith("\r\n.\r\n")) return;
+      mail += said;
+      if (!mail.endsWith("\r\n.\r\n")) return;
       inText = false;
+      mail = "";
       say("250 taken");
     } else if (/^EHLO/i.test(said)) say("250-test\r\n250 AUTH PLAIN");
     else if (/^AUTH/i.test(said)) say("235 in");

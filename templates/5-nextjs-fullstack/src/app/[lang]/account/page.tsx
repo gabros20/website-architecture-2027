@@ -27,7 +27,7 @@ export default async function Account() {
       {hasPassword ? <ChangePassword t={t.change} /> : <NoPassword mail={mailWorks()} t={t.google} />}
       <DeleteAccount
         hasPassword={hasPassword}
-        // `also` says what goes with the account, `notYet` why it has to stay: see `beforeLeaving` in auth.server.ts.
+        // `also` says what goes with the account, `notYet` why it has to stay: see server/leaving.ts.
         notYet={until && words.leaving.notYet(day.format(new Date(until)))} // example
         also={ahead ? words.leaving.also(ahead) : undefined} // example
         t={t.leave}

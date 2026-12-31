@@ -1,5 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
+import { mayAct } from "../account/acting.server.ts";
 import { oauthAccessToken, oauthClient, oauthConsent, oauthRefreshToken } from "./tables.server.ts";
 
 const hostOf = (address: string) => (URL.canParse(address) ? new URL(address).host : "");
@@ -31,6 +32,7 @@ export async function listApps(db: Db, userId: string) {
 
 /** Asked with each call: the login of an app is good for an hour, and "disconnect" has to work at once. */
 export async function mayAsk(db: Db, userId: string, app: string, scope: string) {
+  if (!(await mayAct(db, userId))) return false;
   const [row] = await db
     .select({ scopes: oauthConsent.scopes })
     .from(oauthConsent)

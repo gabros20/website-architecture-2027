@@ -33,7 +33,7 @@ Needs [teams.md](teams.md), [lists.md](lists.md) and [limits.md](limits.md) for 
 - **A key that only reads** is a column in `api_keys` that `personOf` gives back with the person, and a question in each address that writes.
 - **A key that ends** is a date in the same table and in the `where` of `personOf`.
 - **Telling others** is a job for each receiver, signed as in [webhooks.md](webhooks.md), so a receiver that is down gets it later.
-- **Keep:** what is under `/v1/` only grows.
+- **Keep:** what is under `/v1/` only grows, and every address asks `personOf`: it also knows who is suspended.
 
 ## The code
 
@@ -61,6 +61,7 @@ export const apiKeys = pgTable(
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
+import { mayAct } from "../account/acting.server.ts";
 import { apiKeys } from "./tables.server.ts";
 
 // A fast hash is right here: the key is random and long, so there is nothing to guess.
@@ -83,7 +84,7 @@ export const keysOf = (db: Db, userId: string) =>
 export const deleteKey = (db: Db, userId: string, id: string) =>
   db.delete(apiKeys).where(and(eq(apiKeys.id, id), eq(apiKeys.userId, userId)));
 
-/** Whose key came with this request, or null. */
+/** Whose key came with this request, or null. Null also when that person may not act right now. */
 export async function personOf(db: Db, request: Request) {
   const key = /^Bearer (site_[\w-]{43})$/.exec(request.headers.get("authorization") ?? "")?.[1];
   if (!key) return null;
@@ -91,7 +92,7 @@ export async function personOf(db: Db, request: Request) {
     .select({ userId: apiKeys.userId })
     .from(apiKeys)
     .where(eq(apiKeys.hash, hash(key)));
-  return row?.userId ?? null;
+  return row && (await mayAct(db, row.userId)) ? row.userId : null;
 }
 ```
 
@@ -130,9 +131,10 @@ export async function answerProjects(request: Request, db: Db) {
 ```
 
 ```ts title="src/features/api/projects.test.ts"
-import { beforeAll, expect, test } from "bun:test";
+import { beforeAll, expect, spyOn, test } from "bun:test";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
+import * as acting from "../account/acting.server.ts";
 import { user } from "../account/tables.server.ts";
 import { createTeam } from "../teams/store.server.ts";
 import { answerProjects } from "./projects.server.ts";
@@ -171,6 +173,14 @@ test("a key does what its person may do, and nothing more", async () => {
   const list = (await (await call(ada)).json()) as { rows: { name: string }[] };
   expect(list.rows.map((row) => row.name)).toEqual(["Poster"]);
   expect(await (await call(eve)).json()).toEqual({ rows: [], next: null });
+});
+
+test("a key stops when its person has to, and works again with them", async () => {
+  const may = spyOn(acting, "mayAct").mockResolvedValue(false);
+  expect((await call(ada)).status).toBe(401);
+  expect(may).toHaveBeenCalledWith(db, "ada");
+  may.mockRestore();
+  expect((await call(ada)).status).toBe(200);
 });
 
 test("a wrong body is answered, not logged as our error", async () => {

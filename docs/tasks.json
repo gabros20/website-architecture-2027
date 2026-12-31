@@ -17,8 +17,9 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "todo",
-              "changed": "2026-12-31"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "clock.test.ts in 7-ai-agents: seen failing, passes now"
             },
             {
               "id": "1.2",
@@ -30,7 +31,9 @@
               ],
               "sure": "seen",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "staff, public-api and the apps and schedules of 7-ai-agents ask mayAct. Tests in all three. What had begun before is finished"
             },
             {
               "id": "1.3",
@@ -42,7 +45,9 @@
               ],
               "sure": "seen",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "leaveTeams with a lock, on Postgres 20 rounds of two owners at once; without the lock the test fails"
             },
             {
               "id": "1.4",
@@ -931,7 +936,7 @@
             {
               "id": "4.1",
               "title": "Deleting an account is one list,",
-              "text": "Like jobs and watches: what may refuse it, what happens before, what is cleared up outside afterwards. Teams, purchases, files, bookings and agents add their line.",
+              "text": "The list is there since 1.3 (`server/leaving.ts`, all or nothing). Still missing: what is cleared up at other services afterwards, and the lines of purchases, files, bookings and agents.",
               "size": "M",
               "after": [
                 "1.3"

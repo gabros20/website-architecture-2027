@@ -2,6 +2,7 @@ import { afterEach, beforeAll, beforeEach, expect, spyOn, test } from "bun:test"
 import { eq } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
+import * as acting from "../account/acting.server.ts";
 import { user } from "../account/tables.server.ts";
 import type { Status } from "../chat/part.ts";
 import { ask, readTurns } from "../chat/store.server.ts";
@@ -63,6 +64,17 @@ test("asks its question in a new conversation each time", async () => {
   await end("done");
   await store.startDue(db, later(3));
   expect(await db.select().from(threads)).toHaveLength(2);
+});
+
+test("asks nothing for somebody who may not act, and goes on when they may again", async () => {
+  await save();
+  const may = spyOn(acting, "mayAct").mockResolvedValue(false);
+  await store.startDue(db, later(3));
+  may.mockRestore();
+  expect(await db.select().from(runs)).toEqual([]);
+  expect(await only()).toMatchObject({ state: "on", failures: 0 });
+  await store.startDue(db, later(5));
+  expect(await db.select().from(runs)).toHaveLength(1);
 });
 
 test("days that were missed don't come back all at once", async () => {

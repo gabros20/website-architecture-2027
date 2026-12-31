@@ -3,6 +3,7 @@ import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
 import { Refused } from "../../server/outside.server.ts";
 import type { Locale } from "../../words/locales.ts";
+import { mayAct } from "../account/acting.server.ts";
 import { user } from "../account/tables.server.ts";
 import { instructions } from "../chat/instructions.ts";
 import type { Status } from "../chat/part.ts";
@@ -113,6 +114,10 @@ async function startOne(tx: Db, now: Date): Promise<{ found?: Schedule; failing?
   const { id, userId, title, question, model, zone, runId } = found;
   const set = (values: Partial<Schedule>) => tx.update(schedules).set(values).where(eq(schedules.id, id));
   const next = nextTime(found, now);
+  if (!(await mayAct(tx, userId))) {
+    await set({ next, state: next ? "on" : "over" });
+    return { found };
+  }
   const [last] = runId ? await tx.select().from(runs).where(eq(runs.id, runId)) : [];
   if (last && !over(last.status)) {
     // It still works, or waits for the person. A second one beside it would only ask the same.

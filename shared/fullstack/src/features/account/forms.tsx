@@ -215,7 +215,7 @@ interface DeleteAccountProps {
   hasPassword: boolean;
   /** What else goes with the account. */
   also?: string | undefined;
-  /** Why it can't go yet. The server refuses too, see `beforeLeaving` in auth-options.server.ts. */
+  /** Why it can't go yet. The server refuses too, see server/leaving.ts. */
   notYet?: string | undefined;
   t: Words["account"]["leave"];
 }

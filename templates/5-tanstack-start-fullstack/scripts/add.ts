@@ -17,6 +17,8 @@ const LISTS = {
   "src/server/rounds.ts": "rounds",
   "src/server/watches.ts": "watches",
   "src/server/repairs.ts": "repairs",
+  "src/server/stops.ts": "stops",
+  "src/server/leaving.ts": "leaving",
 };
 
 export interface Block {

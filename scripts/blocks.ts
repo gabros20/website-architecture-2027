@@ -8,7 +8,7 @@ import { root } from './lib.ts';
 const folder = join(root, 'shared/fullstack/recipes/references');
 const overview = join(root, 'docs/blocks.md');
 const SECTIONS = ['## What is in it', '## Where it stops', '## Build on it', '## The code'];
-const LISTS = ['jobs', 'keep', 'rounds', 'watches', 'repairs'];
+const LISTS = ['jobs', 'keep', 'rounds', 'watches', 'repairs', 'stops', 'leaving'];
 const [START, END] = ['<!-- blocks:start, written by scripts/blocks.ts -->', '<!-- blocks:end -->'];
 
 export interface Facts {

@@ -12,6 +12,7 @@ import { authOptions } from "../../server/auth-options.server.ts";
 import type { Db } from "../../server/db.server.ts";
 import type { outside } from "../../server/outside.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
+import * as acting from "../account/acting.server.ts";
 import { user } from "../account/tables.server.ts";
 import { pieces, runs, threads } from "../chat/tables.server.ts";
 import { goOn } from "../runs/start.server.ts";
@@ -255,6 +256,16 @@ test("disconnecting works at once, although the login of the app is still good",
   const still = await call("/api/mcp", { body: {}, headers: { authorization: `Bearer ${access}` } });
   expect(still.status).toBe(403);
   await disconnectApps(db, people.bob!.id);
+});
+
+test("an app stops when its person may not act, and needs no new yes afterwards", async () => {
+  const { access_token: access } = await letIn("ada");
+  const ask = () => call("/api/mcp", { body: {}, headers: { authorization: `Bearer ${access}` } });
+  const may = spyOn(acting, "mayAct").mockResolvedValue(false);
+  expect((await ask()).status).toBe(403);
+  may.mockRestore();
+  expect((await use(access, "list_files", {})).failed).toBe(false);
+  await disconnectApps(db, people.ada!.id);
 });
 
 test("a login for something else, or without the right to the assistant, opens nothing", async () => {

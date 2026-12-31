@@ -5,7 +5,7 @@ The people who run the product: they look up an account, suspend one, answer a c
 - Being staff is a row in a table of its own, not a field of the account. No form and no call to the login service can reach it.
 - No page makes somebody staff. Do it in the database: `insert into staff (id) select id from "user" where email = '…' and email_verified`.
 - Every query asks whether the person is staff, in the query itself. For everybody else the pages answer 404, so nobody learns they exist.
-- Suspending somebody ends their sessions and stops the next login, also through Google. Nothing is asked on the other requests, so it costs nothing.
+- Suspending somebody ends their sessions and stops the next login, also through Google. What works in their name without a login stops too: API keys, connected apps and schedules ask `mayAct` in `features/account/acting.server.ts`. The pages ask nothing, so it costs them nothing.
 - What staff do is written down in the same transaction, with [history.md](history.md): `historyOf(db, "user:<id>")`.
 
 ## What is in it
@@ -17,6 +17,7 @@ The people who run the product: they look up an account, suspend one, answer a c
 | Pages | none |
 | Tables | `staff`, `suspensions` |
 | To call from your code | `asStaff`, `isStaff`, `people`, `restore`, `suspend` |
+| Adds itself to | `server/stops.ts` |
 | Tests | `src/features/staff/store.test.ts` |
 
 ## Where it stops
@@ -24,6 +25,7 @@ The people who run the product: they look up an account, suspend one, answer a c
 - There are no pages. Here are the queries for finding, suspending and letting somebody in again.
 - Everybody on the staff may do the same.
 - The search gives 50 people.
+- An answer or a job that had begun before the suspension is finished.
 - Signing in as somebody else to see their screen is a big right, and it isn't here. If support needs it, use the `admin` plugin of Better Auth, which ends such a session by itself, and write it into the history.
 
 ## Build on it
@@ -113,6 +115,16 @@ export const restore = (db: Db, staffId: string, userId: string) =>
   });
 ```
 
+```ts title="src/features/staff/stops.server.ts"
+import { eq } from "drizzle-orm";
+import type { Db } from "../../server/db.server.ts";
+import { suspensions } from "./tables.server.ts";
+
+/** For what works in somebody's name without a login: their API keys, apps and schedules stop too. */
+export const isSuspended = async (db: Db, userId: string) =>
+  (await db.$count(suspensions, eq(suspensions.id, userId))) > 0;
+```
+
 ```ts title="src/features/staff/no-suspended.server.ts"
 import { type BetterAuthPlugin, getCurrentAdapter } from "better-auth";
 import { APIError } from "better-auth/api";
@@ -150,6 +162,7 @@ import { eq } from "drizzle-orm";
 import { authOptions } from "../../server/auth-options.server.ts";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
+import { mayAct } from "../account/acting.server.ts";
 import { session, user } from "../account/tables.server.ts";
 import { historyOf } from "../history/store.server.ts";
 import { noSuspended } from "./no-suspended.server.ts";
@@ -185,8 +198,11 @@ test("a suspended person is out at once and can't come back, until somebody rest
   expect(await db.$count(session, eq(session.userId, ids.ben))).toBe(0);
   await expect(signIn("ben")).rejects.toMatchObject({ body: { code: "suspended" } });
   expect((await signIn("eve")).user.id).toBe(ids.eve);
+  // What works in their name without a login asks this.
+  expect([await mayAct(db, ids.ben), await mayAct(db, ids.eve)]).toEqual([false, true]);
   expect(await restore(db, ids.ada, ids.ben)).toBe(true);
   expect((await signIn("ben")).user.id).toBe(ids.ben);
+  expect(await mayAct(db, ids.ben)).toBe(true);
 });
 
 test("nobody else can suspend or restore, and staff can't be suspended", async () => {

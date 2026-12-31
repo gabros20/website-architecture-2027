@@ -465,6 +465,8 @@
       ".agents/skills/climb/SKILL.md": ".agents/skills/climb/SKILL.md"
     },
     "accounts": {
+      "fullstack/src/features/account/acting.server.ts": "src/features/account/acting.server.ts",
+      "fullstack/src/server/stops.ts": "src/server/stops.ts",
       "fullstack/drizzle.config.ts": "drizzle.config.ts",
       "fullstack/public/theme.js": "public/theme.js",
       "fullstack/src/server/answer-auth.server.ts": "src/server/answer-auth.server.ts",
@@ -533,6 +535,7 @@
       "ai/src/features/demo/quote.ts": "src/features/demo/quote.ts"
     },
     "ai": {
+      "ai/src/server/leaving.ts": "src/server/leaving.ts",
       "ai/src/server/db.server.ts": "src/server/db.server.ts",
       "ai/tests/e2e/delete.spec.ts": "tests/e2e/delete.spec.ts",
       "ai/src/lib/useChange.tsx": "src/lib/useChange.tsx",
@@ -638,6 +641,8 @@
       "ai/src/routes/api/files/look.ts": "src/routes/api/files/look.ts"
     },
     "fullstack": {
+      "fullstack/src/features/reservations/leaving.server.ts": "src/features/reservations/leaving.server.ts",
+      "fullstack/src/server/leaving.ts": "src/server/leaving.ts",
       "fullstack/deploy/Caddyfile": "deploy/Caddyfile",
       "fullstack/drizzle/0000_red_butterfly.sql": "drizzle/0000_red_butterfly.sql",
       "fullstack/drizzle/0001_milliseconds.sql": "drizzle/0001_milliseconds.sql",
