@@ -85,6 +85,10 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| SEC-03 | 5 to 7 | PASS |   | E3 | 24 kinds of requests against each built server of both frameworks: pages, redirects, errors, files, broken addresses, foreign hosts. No open redirect, no stack trace, no CORS. Files of the TanStack apps had no nosniff and no HSTS, now they do, with a test in the browser suite. Next.js answers a broken address with 500 before our code runs, without a log line or a body |   | 2027-01-01 |
+| SEC-04 | 5 to 7 | PASS |   | E3 | A write from another site gets 403 at addresses and pages of the built server, a preflight gets no right. Server functions have the check of the framework on top |   | 2027-01-01 |
+| SEC-06 | 5 to 8 | PASS |   | E3 | No source map, no name of a secret and no server code in what the browser gets. Each built server was started without any setting, also without NODE_ENV: it stops and names what is missing. Now a test in all five. Seen failing with a development build |   | 2027-01-01 |
+| SEC-07 | all templates | PARTIAL | P2 | E2 | `bun run advisories` asks for every template, in the gate before a push. 5 holes mended in 7 and 8, 14 have their reason. Licenses and base images weren't looked at | 8.1 | 2027-01-01 |
 | SEC-09 | 5 to 7, all blocks | PARTIAL | P2 | E2 | `bun run blocks data` lists every table with its words and its end. Sessions that were over stayed for ever with address and browser, now the next login deletes them. Who else gets data, such as the mail service and Stripe, stands in the blocks and not in this list | 4.10 | 2026-12-31 |
 | SEC-11 | uploads | PARTIAL | P2 | E2 | See ATOM-10. The address of an upload fixes size and type and works for five minutes, the one of a download for one | 9.1 | 2026-12-31 |
 | SEC-12 | webhooks, selling | PASS |   | E2 | `webhooks/http.test.ts`: missing, empty and short secrets get 401, also with a signature made of nothing. More than 1 MB gets 413 and isn't read on. Before, an empty secret let anybody in |   | 2026-12-31 |

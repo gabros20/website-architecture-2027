@@ -136,9 +136,10 @@ test("a copy can leave the work to others and only answer", async () => {
   expect((await client.task(id)).state).toBe("done");
 });
 
+/** Without NODE_ENV: the build itself is for production, so a forgotten setting never opens it with the key of development. */
 const tries = async (more: Record<string, string>) => {
   const run = Bun.spawn([process.execPath, "--no-env-file", ".output/main.js"], {
-    env: { PATH: env.PATH, NODE_ENV: "production", PORT: "5410", ...more },
+    env: { PATH: env.PATH, PORT: "5410", ...more },
     stdout: "ignore",
     stderr: "pipe",
   });

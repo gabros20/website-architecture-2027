@@ -1178,7 +1178,9 @@
               "id": "4.10",
               "title": "Which messages somebody wants, and addresses that bounce",
               "size": "M",
-              "state": "todo"
+              "state": "todo",
+              "changed": "2027-01-01",
+              "note": "not yet. Every mail that the blocks send answers something its reader did, so there is nothing to choose. It begins with the first mail that nobody asked for, such as notices by mail. Bounces need a webhook of the mail service: an account of the owner, and a test with it"
             },
             {
               "id": "4.11",

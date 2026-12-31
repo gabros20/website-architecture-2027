@@ -1,3 +1,6 @@
+import { exec } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { promisify } from "node:util";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 import { alert, linkFor, open, register, signIn, signUp, test } from "./person.ts";
@@ -158,12 +161,30 @@ test("guessing a password stops after five tries", async ({ page, person }) => {
   await expect(alert(page)).toContainText("Too many tries");
 });
 
+test("without its settings the built server stops, and names what is missing", async ({ baseURL }) => {
+  // As on a server where somebody forgot them, and NODE_ENV too. The secret of development is public.
+  const { scripts } = JSON.parse(await readFile("package.json", "utf8")) as { scripts: { start: string } };
+  const port = String(Number(new URL(baseURL!).port) + 20 + test.info().parallelIndex);
+  const env = { PATH: process.env.PATH, PORT: port } as unknown as NodeJS.ProcessEnv;
+  const said = await promisify(exec)(scripts.start, { env, timeout: 15_000 }).then(
+    () => "it ran",
+    (error: { killed: boolean; stderr: string }) => (error.killed ? "it went on" : error.stderr),
+  );
+  expect(said).toContain("BETTER_AUTH_SECRET");
+});
+
 test("the server protects itself", async ({ request }) => {
   const home = await request.get("/");
   const policy = home.headers()["content-security-policy"];
   expect(policy).toMatch(/script-src 'self' 'nonce-[^']+'/);
   expect(policy).not.toBe((await request.get("/")).headers()["content-security-policy"]);
   expect(home.headers()["x-content-type-options"]).toBe("nosniff");
+  // Files are answered before our code runs, so they get theirs in another place.
+  for (const file of ["/icon.svg", /(?:src|href)="(\/[^"]+\.js)"/.exec(await home.text())![1]!]) {
+    const headers = (await request.get(file)).headers();
+    expect([file, headers["x-content-type-options"]]).toEqual([file, "nosniff"]);
+    expect(headers["strict-transport-security"]).toContain("max-age=");
+  }
   // Every page can carry a name in its header, so no cache may keep one.
   expect(home.headers()["cache-control"]).toContain("private");
   expect(home.headers()["cache-control"]).toContain("no-store");

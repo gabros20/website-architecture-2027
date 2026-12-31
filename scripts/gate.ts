@@ -1,6 +1,6 @@
 // bun run gate [base] [--all] [--commit=<sha>]: what must pass before a push reaches main.
 // With --commit it tests a clean copy of that commit in the temp folder, so work can go on while a push runs.
-// 1. The repo check. 2. The CI of every template the push touches: light ones a few at a time, then the ones that
+// 1. The repo check, and whether a package has a known hole. 2. The CI of every template the push touches: light ones a few at a time, then the ones that
 // need the whole machine, each alone. A push that changes how projects are
 // made tests new ones. One that touches neither runs only the repo check.
 import { cpSync, existsSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
@@ -33,6 +33,7 @@ if (copy) {
 }
 
 if (!(await run('repo check', 'bun scripts/check.ts && bun test scripts', at))) process.exit(1);
+if (!(await run('known holes in packages', 'bun scripts/advisories.ts', at))) process.exit(1);
 console.log(todo.length ? `templates to test: ${todo.map((t) => t.id).join(', ')}` : 'no template changed');
 if (made.length) console.log(`new projects to test: ${made.map((t) => t.id).join(', ')}`);
 

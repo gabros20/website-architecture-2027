@@ -7,6 +7,7 @@
     "check": "bun scripts/check.ts",
     "measure": "bun scripts/measure.ts",
     "images": "bun scripts/images.ts",
+    "advisories": "bun scripts/advisories.ts",
     "push": "git push origin $(git rev-parse HEAD):refs/heads/main",
     "gate": "bun scripts/gate.ts",
     "sync": "bun scripts/sync.ts",

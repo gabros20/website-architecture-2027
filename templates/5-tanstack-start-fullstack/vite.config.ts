@@ -13,6 +13,15 @@ export default defineConfig({
       preset: process.env.NITRO_PRESET ?? (process.env.VERCEL ? "vercel" : "bun"),
       plugins: ["./src/server/boot.ts"],
       compressPublicAssets: { brotli: true, gzip: true },
+      // Files never reach src/start.ts, where every page gets its headers. A host that serves them itself learns these too.
+      routeRules: {
+        "/**": {
+          headers: {
+            "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+            "X-Content-Type-Options": "nosniff",
+          },
+        },
+      },
       // The development database stays out of the server. Only tests and the dev server load it.
       rolldownConfig: { external: ["@electric-sql/pglite"] },
     }),
