@@ -2,7 +2,7 @@
 // need. It plans first. When a file is in the way that says something else, nothing is written at all.
 // A block of a recipe is a whole file (title="…"), or a piece for a file that exists: into="…" with after="…" or
 // before="…". Pieces for .json files are merged, and one for .env.example also reaches env.server.ts and compose.yml.
-// when="…" names a file that only some templates have, and the block is for those.
+// when="…" names a file that only some templates have, and the block is for those. when="!…" is for all others.
 // migration="…" is SQL that Drizzle can't write from the tables. It becomes a migration of its own, after theirs.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -28,7 +28,7 @@ export interface Block {
   after?: string;
   before?: string;
   only?: string;
-  /** A file that only some templates have. Without it the block stays out. */
+  /** A file that only some templates have. Without it the block stays out. With "!" in front it's the other way round. */
   when?: string;
   body: string;
 }
@@ -108,9 +108,10 @@ async function main(args: string[]) {
   const is = { nextjs: has("src/app"), hungarian: has("src/words/hu.ts") };
   const mine = (text: string) =>
     is.hungarian ? text : text.replace(/^.*\/\/ hungarian:start\n[^]*?\/\/ hungarian:end\n|^.*\/\/ hungarian\n/gm, "");
+  const fits = (when = "") => !when || (when.startsWith("!") ? !has(when.slice(1)) : has(when));
   const partsOf = (name: string) =>
     blocks(recipes.get(name)!)
-      .filter((block) => belongs(block, is) && (!block.when || has(block.when)))
+      .filter((block) => belongs(block, is) && fits(block.when))
       .map((block) => ({ ...block, body: mine(block.body) }));
 
   // What a recipe needs is what its code imports, so there is no second list that could be wrong.

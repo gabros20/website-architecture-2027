@@ -101,10 +101,10 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| PAY-02 | selling | UNVERIFIED | P1 | E1 | Two open checkouts for one thing can both be paid, by the code. Not tried yet | 1.22 | 2026-12-31 |
+| PAY-02 | selling | PASS |   | E3 | The old checkout is closed at Stripe first, and "do they have it" is asked with the new row in place. `selling/race.test.ts` on Postgres 17: 20 people pay in one tab and begin three times in another. With either order broken a test fails. What stays: a link of somebody else, opened while an own checkout is open, leaves that one payable |   | 2026-12-31 |
 | PAY-03 | selling | PASS |   | E2 | Whoever opens a guest's link may use it. The portal asks Stripe who paid and wants that address, confirmed. Found on the way: their next purchase used the customer, and so the card, of the guest. It doesn't any more |   | 2026-12-31 |
-| PAY-10 | selling | UNVERIFIED | P1 | E1 | After an outage of more than three days events are missed, and lists end after ten rows | 1.24, 1.25 | 2026-12-31 |
-| BILL-01 | selling | UNVERIFIED | P1 | E1 | A yearly plan has no credits for an hour or more at the turn of a month | 1.23 | 2026-12-31 |
+| PAY-10 | selling | PASS |   | E2 | It notes until when every event is known: four days, more than 30 days and Stripe down in between, all in `selling.test.ts`. Lists are read to the last page. A clock job that comes to nothing asked never again, found on the way, and now asks the next day |   | 2026-12-31 |
+| BILL-01 | selling | PASS |   | E2 | 500 credits in each of the 181 minutes around the turn. A month that Stripe calls active and whose card then fails takes its credits back, found on the way |   | 2026-12-31 |
 | BILL-05 | selling | PARTIAL | P2 | E4 | Card, subscription, codes and refund ran in a Stripe sandbox. Debit and a restricted key did not | 9.1 | 2026-12-29 |
 
 ## Models and chat

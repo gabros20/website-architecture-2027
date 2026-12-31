@@ -21,7 +21,7 @@ Another service tells you that something happened: a payment, a sent mail, a new
 
 - It receives. Sending events to others is a job of yours, see [public-api.md](public-api.md).
 - It knows one kind of signature, Standard Webhooks.
-- The ids of events stay. With [jobs.md](jobs.md) add `{ column: webhooks.createdAt, days: 40 }` in a `keep.server.ts` of this folder. [selling.md](selling.md) brings that along.
+- The ids of events stay. With [jobs.md](jobs.md) add `{ column: webhooks.createdAt, days: 40 }` in a `keep.server.ts` of this folder. [selling.md](selling.md) does it for those of Stripe, and leaves yours alone.
 
 ## Build on it
 

@@ -18,7 +18,7 @@ stripe promotion_codes create -d "promotion[type]=coupon" -d "promotion[coupon]=
 - **Somebody from another country** can pay in their own currency: Stripe offers that by itself, and 2 to 4 % for the exchange are in the price that they see. The page here says €9 and Stripe's page 3,403 forints. You get the euros. Whoever doesn't want that switches off "Adaptive Pricing" at Stripe.
 - **Discount codes** are made and counted at Stripe, because the invoice, the taxes, a refund and the next months have to know them. A link brings one along: `/buy/pro?code=SPRING`. A field for them on Stripe's page is one line in `products.ts`. A code that gives something **without a price**, like a free month for the first 100, isn't a discount and needs no Stripe: see campaigns in [access.md](access.md).
 - **`STRIPE_KEY`** is a restricted key (`rk_…`): Checkout Sessions, Subscriptions, Customer portal and Refunds with *write*, Prices, Promotion Codes, Payment Intents, Charges, Invoices, Disputes and Events with *read*.
-- **The address for events** is `/api/stripe`, with the kinds of `EVENTS` in `events.server.ts`. On your computer: `stripe listen --all-snapshot --forward-to localhost:<port>/api/stripe`. Without it everything still works, but up to an hour late: the clock asks which events there were.
+- **The address for events** is `/api/stripe`, with the kinds of `EVENTS` in `events.server.ts`. On your computer: `stripe listen --all-snapshot --forward-to localhost:<port>/api/stripe`. Without it everything still works, but up to an hour late: the clock asks which events there were. After an outage it goes on where it stopped, up to 30 days back, which is as far as Stripe can look. After a longer one it asks how each purchase is.
 - **Cancelling, another card, invoices, a larger plan** are in the customer portal of Stripe. Switch on there what people may do. When all your plans are in it, somebody can change between them.
 - **Under Billing, Subscriptions and emails** say what happens after the last failed try. "Cancel the subscription" is the simplest.
 - `bun run preview` and the tests have a stand-in for Stripe (`scripts/stripe.ts`), so neither needs an account. It was compared with a test account of Stripe on 30 December 2026.
@@ -27,16 +27,17 @@ stripe promotion_codes create -d "promotion[type]=coupon" -d "promotion[coupon]=
 What the code takes care of:
 
 - **An event says only where to look.** Events come late, twice and in any order. So each one becomes a job that asks Stripe how things are now. Every question has a number, and the answer to an older question is thrown away, or two answers could overtake each other.
-- **Nobody pays twice for the same thing.** One open checkout for each person and thing, also in two tabs. Whoever has a plan is sent to it, also when their card has just failed.
+- **Nobody pays twice for the same thing.** One open checkout for each person and thing, also in two tabs: the old one is closed at Stripe before a new one can be paid. Whoever has a plan is sent to it, also when their card has just failed.
 - **A wrong discount code is said on your own page,** before the payment. Whoever has a checkout open and comes back with a code gets a new one. With 100 % off nothing is paid, and it works all the same.
 - **Money that comes days later** gives nothing until it's here: a bank debit, or a voucher that somebody pays at a cash machine. Until it's paid or has run out, the same person can't buy the same thing again. Stripe has these ways to pay switched off at first.
-- **A failed card isn't a paid month.** At Stripe the period goes on before the money is there. Here access ends three days after the last month that was paid, and comes back with the money.
+- **A failed card isn't a paid month.** At Stripe the period goes on before the money is there. Here access ends three days after the last month that was paid, and comes back with the money. Stripe calls a new month active for about an hour before it tries the card. Its credits are here at once, and gone again when the card fails.
 - **Without an account it works too.** Who paid gets a link by mail, and whoever opens it has it. The card, the invoices and cancelling open only for an account with the confirmed address that paid. A gift is the same: the link is for passing on.
 - **Money back ends what it paid for,** and nothing else that somebody has. When a buyer asks their bank for the money you get an alarm. Something paid once ends by itself then, and comes back when you win. A subscription goes on until you cancel it at Stripe, because one month in dispute says nothing about the next.
 - **Whoever deletes their account doesn't pay on.** The clock cancels subscriptions whose account is gone. They can't get the rest of the month back, so say it on the page.
-- **A year is paid at once, its credits come every month.**
+- **A year is paid at once, its credits come every month,** each a month ahead with a first day of its own. So nobody is without any while the month turns.
+- **The clock compares what was paid with what was given,** rights and credits, in both directions. You hear when it differs.
 
-**Withdrawing within 14 days** is a right of private buyers in the EU, and since June 2026 it needs a button that is easy to find. `/withdraw` is in the footer and works without an account. When nothing of the credits was used, the money goes back by itself. Everything else goes to `SELLING_TO`, and a person decides. A film or a file can lose this right when the buyer agrees before it starts ([agreed.md](agreed.md)); for a subscription that is doubtful. Ask a lawyer before your first sale, also about your terms and who writes the invoice.
+**Withdrawing within 14 days** is a right of private buyers in the EU, and since June 2026 it needs a button that is easy to find. `/withdraw` is in the footer and works without an account. When nothing of the credits was used, the money goes back by itself. Everything else goes to `SELLING_TO`, and a person decides. Each one is also a row in `withdrawals`, so none is lost when a mail is. When you have answered one and the purchase goes on, set its `state` to `done`, or you hear about it after a week. The row has a name and an address in it and stays for three years: your privacy notice has to say so. A film or a file can lose this right when the buyer agrees before it starts ([agreed.md](agreed.md)); for a subscription that is doubtful. Ask a lawyer before your first sale, also about your terms and who writes the invoice.
 
 **Who is the seller?** You are, and taxes are yours. Or Stripe is ("Managed Payments", about 3.5 % more), for digital things only. That is one line in `products.ts`.
 
@@ -49,7 +50,7 @@ What the code takes care of:
 | Brings along | [access](access.md), [jobs](jobs.md), [limits](limits.md), [watch](watch.md), [webhooks](webhooks.md) |
 | Pages | `/bought/<number>`, `/buy/<product>`, `/open/<code>` (signed in), `/purchases` (signed in), `/withdraw` |
 | Addresses | `/api/selling`, `/api/stripe` |
-| Tables | `purchases` |
+| Tables | `caught_up`, `purchases`, `withdrawals` |
 | Settings | `SELLING_TO`, `STRIPE_KEY`, `STRIPE_URL`, `STRIPE_WEBHOOK_SECRET` |
 | To call from your code | `buy`, `look`, `manage`, `open`, `purchaseOf`, `purchasesOf`, `stop`, `withdraw` |
 | Adds itself to | `server/jobs.ts`, `server/keep.ts`, `server/rounds.ts`, `server/watches.ts` |
@@ -63,11 +64,14 @@ What the code takes care of:
 - A plan can't be a gift, and nobody buys ten places for a team in one go.
 - There are no prices for what was used, such as cents for each picture. Sell credits for that.
 - The app gives money back in full. A part of it you give back at Stripe, and the access stays.
+- A subscription is for cards and wallets, which say at once whether it worked. With a bank debit Stripe calls it active while the bank still works on it, so access begins some days before the money, and ends when it doesn't come. One that is paid by invoice (`collection_method=send_invoice`) is active until the invoice is due. Leave both off for subscriptions, or accept that.
 - Not tried at the real Stripe yet: a debit from a bank account, and the restricted key.
 
 ## Build on it
 
 - **Something new to sell** is a line in `products.ts`, its price at Stripe with a lookup key, and its words. Many of the [forty formats we looked at](https://github.com/gabros20/website-architecture-2027/blob/main/docs/selling.md) need nothing else.
+- **A right that you add to something you have sold already** isn't there for the old buyers yet, and the watch says how many. `update purchases set ask_at = now() where product = 'pro' and state = 'paid'` gives it to them within a minute.
+- **Something you don't sell any more** stays in `products.ts` with `prices: []`, for those who have it.
 - **Something has to happen after a purchase,** such as a mail from a teacher or a parcel: plan a job with `later` in `settle`, where the rights are given. That code runs again with every question to Stripe, so note that it was done.
 - **A date that belongs to it,** such as a webinar or an hour with you: sell the right, and let [booking.md](booking.md) ask for it with `may`.
 - **Another provider** means new versions of `stripe.server.ts`, `ask.server.ts` and `events.server.ts`, and of the calls to Stripe in `store.server.ts`. `Facts` is the shape to give back. Table, rights and pages stay.
@@ -90,8 +94,11 @@ export interface Product {
 
 export const products = {
   course: { prices: ["course"], gives: ["course:first"] },
-  pro: { prices: ["pro_monthly", "pro_yearly"], gives: ["plan:pro"], credits: { answer: 500 }, only: "plan" },
-  answers: { prices: ["answers"], credits: { answer: 500 } },
+  pro: {
+    prices: ["pro_monthly", "pro_yearly"],
+    gives: ["plan:pro"],
+    only: "plan",
+  },
 } as const satisfies Record<string, Product>;
 
 export type ProductName = keyof typeof products;
@@ -194,11 +201,17 @@ export function monthOf(from: Date, to: Date, now: Date) {
   while (month < months - 1 && after(month + 1) <= now) month++;
   return { from: after(month), to: after(month + 1) };
 }
+
+/** This month, and the next one when it is paid already. So nobody is without credits while the month turns. */
+export function monthsOf(from: Date, to: Date, now: Date) {
+  const month = monthOf(from, to, now);
+  return month.to < to ? [month, monthOf(from, to, month.to)] : [month];
+}
 ```
 
 ```ts title="src/features/selling/tables.server.ts"
 import { sql } from "drizzle-orm";
-import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
@@ -253,6 +266,23 @@ export const purchases = pgTable(
       .where(sql`${t.state} = 'open'`),
   ],
 );
+
+/** Every withdrawal, as it was sent. So none is lost when no mail arrives, and you can show when it came. */
+export const withdrawals = pgTable("withdrawals", {
+  id: uuid().primaryKey().defaultRandom(),
+  /** What they typed. Maybe there is no such purchase. */
+  number: text().notNull(),
+  name: text().notNull(),
+  email: text().notNull(),
+  /** done: the purchase is over, or a person has answered. */
+  state: text({ enum: ["asked", "done"] })
+    .default("asked")
+    .notNull(),
+  createdAt: created,
+});
+
+/** Until when we know every event of Stripe. */
+export const caughtUp = pgTable("caught_up", { who: text().primaryKey(), until: time("until").notNull() });
 ```
 
 ```ts title="src/features/selling/stripe.server.ts"
@@ -301,6 +331,18 @@ export async function stripe(
   throw new StripeError(answer.status, words.find((word) => /^[a-z_]{1,60}$/.test(word)) ?? "unknown");
 }
 
+/** Everything in a list, page after page. */
+export async function pages(path: string, fields: Record<string, string | number>) {
+  const all: { id: string }[] = [];
+  for (let page: Record<string, string> = {}; ; ) {
+    const said = await stripe("GET", path, { ...fields, limit: 100, ...page });
+    const { data, has_more } = said as { data: { id: string }[]; has_more: boolean };
+    all.push(...data);
+    if (!has_more || !data.length) return all;
+    page = { starting_after: data.at(-1)!.id };
+  }
+}
+
 /** Does it, and is fine with one of these answers too. */
 export const unless = (work: Promise<unknown>, ...codes: string[]) =>
   work.catch((error: unknown) => {
@@ -324,8 +366,8 @@ export function fromStripe(header: string | null, text: string, secret: string |
 ```ts title="src/features/selling/ask.server.ts"
 import { z } from "../../lib/zod.ts";
 import { isProduct, type Product, type ProductName, productOf } from "./products.ts";
-import { monthOf, type Offer } from "./selling.ts";
-import { stripe } from "./stripe.server.ts";
+import { monthsOf, type Offer } from "./selling.ts";
+import { pages, stripe } from "./stripe.server.ts";
 import type { purchases } from "./tables.server.ts";
 
 type Purchase = typeof purchases.$inferSelect;
@@ -387,8 +429,8 @@ export interface Facts {
   payment?: string | null;
   /** Where the rights end. Null: never. */
   ends?: Date | null;
-  /** The month that credits are for, when it is paid. */
-  month?: { from: Date; to: Date };
+  /** The months that credits are for. Those of every other month end. */
+  months?: { from: Date; to: Date }[];
   email?: string | null;
 }
 
@@ -400,12 +442,13 @@ function ofSubscription(row: Purchase, { id, status, customer, ...all }: z.infer
   if (["active", "trialing"].includes(status)) {
     const stops = all.cancel_at ?? (all.cancel_at_period_end ? to : null);
     const ends = stops ?? new Date(to.getTime() + GRACE);
-    return { ...known, state: "paid", until: stops ?? to, renews: !stops, ends, month: monthOf(from, to, new Date()) };
+    return { ...known, state: "paid", until: stops ?? to, renews: !stops, ends, months: monthsOf(from, to, new Date()) };
   }
   // The period that has begun isn't paid, and maybe not the one before either.
   if (["past_due", "unpaid", "paused"].includes(status)) {
     const until = row.until && row.until < from ? row.until : from;
-    return { ...known, state: "late", until, renews: false, ends: new Date(until.getTime() + GRACE) };
+    // Stripe calls a new month active for an hour before it tries the card, so its credits may be here already.
+    return { ...known, state: "late", until, renews: false, ends: new Date(until.getTime() + GRACE), months: [] };
   }
   return { ...known, state: "over", why: "cancelled", renews: false };
 }
@@ -415,9 +458,8 @@ export const TAKEN = "taken back by the bank";
 
 /** A bank asks for the money back, or has it already. */
 async function isTaken(charge: string) {
-  const said = await stripe("GET", "disputes", { charge, limit: 10 });
-  const { data } = listOf(z.object({ status: z.string() })).parse(said);
-  return data.some(({ status }) => status === "lost" || /^(appeal_)?(needs_response|under_review)$/.test(status));
+  const all = z.array(z.object({ status: z.string() })).parse(await pages("disputes", { charge }));
+  return all.some(({ status }) => status === "lost" || /^(appeal_)?(needs_response|under_review)$/.test(status));
 }
 
 /** Asks Stripe. Null: nobody has paid, and nobody can any more. */
@@ -473,28 +515,26 @@ export async function offersOf(name: ProductName) {
   return offers;
 }
 
-const Code = listOf(z.object({ id: z.string(), customer: z.nullable(z.string()) }));
+const Codes = z.array(z.object({ id: z.string(), customer: z.nullable(z.string()) }));
 
 /** What a discount code is called at Stripe. Null: there is none, or not any more. A code for one customer only works in
  * the field on Stripe's page, because only Stripe knows who that is. */
 export const codeOf = async (code: string) =>
-  Code.parse(await stripe("GET", "promotion_codes", { code, active: "true", limit: 10 })).data.find(
-    ({ customer }) => !customer,
-  )?.id ?? null;
+  Codes.parse(await pages("promotion_codes", { code, active: "true" })).find(({ customer }) => !customer)?.id ?? null;
 
-const Paid = listOf(z.object({ id: z.string(), amount_paid: z.number() }));
-const Payments = listOf(z.object({ payment: z.object({ payment_intent: z.optional(z.string()) }) }));
+const Paid = z.array(z.object({ id: z.string(), amount_paid: z.number() }));
+const Payments = z.array(z.object({ payment: z.object({ payment_intent: z.optional(z.string()) }) }));
 
 /** Every payment of a purchase, to give it back. Money that isn't found is an error: the job tries again and then tells
  * somebody, and nobody waits for a refund that never comes. */
 export async function paymentsOf({ subscription, payment }: Purchase) {
   if (!subscription) return payment ? [payment] : [];
-  const said = await stripe("GET", "invoices", { subscription, status: "paid", limit: 10 });
+  const said = await pages("invoices", { subscription, status: "paid" });
   const paid = [];
-  for (const { id, amount_paid } of Paid.parse(said).data) {
+  for (const { id, amount_paid } of Paid.parse(said)) {
     if (!amount_paid) continue;
-    const { data } = Payments.parse(await stripe("GET", "invoice_payments", { invoice: id, status: "paid" }));
-    const found = data.flatMap((one) => one.payment.payment_intent ?? []);
+    const all = Payments.parse(await pages("invoice_payments", { invoice: id, status: "paid" }));
+    const found = all.flatMap((one) => one.payment.payment_intent ?? []);
     if (!found.length) throw new Error(`Stripe lists no payment for the paid invoice ${id}`);
     paid.push(...found);
   }
@@ -504,7 +544,7 @@ export async function paymentsOf({ subscription, payment }: Purchase) {
 
 ```ts title="src/features/selling/store.server.ts"
 import { randomBytes } from "node:crypto";
-import { and, desc, eq, gt, inArray, isNotNull, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNotNull, isNull, notInArray, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
@@ -519,7 +559,7 @@ import { ask, codeOf, type Facts, offersOf, payerOf, paymentsOf, TAKEN } from ".
 import { checkout, DAYS_TO_WITHDRAW, isProduct, type ProductName, productOf } from "./products.ts";
 import { type Act, numberFrom } from "./selling.ts";
 import { stripe, StripeError, unless } from "./stripe.server.ts";
-import { purchases } from "./tables.server.ts";
+import { purchases, withdrawals } from "./tables.server.ts";
 
 type Purchase = typeof purchases.$inferSelect;
 type Buy = Extract<Act, { act: "buy" }>;
@@ -527,7 +567,8 @@ interface Buyer {
   id: string;
   email: string;
 }
-const HOUR = 3_600_000;
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 const Open = z.object({
   status: z.string(),
   url: z.nullable(z.string()),
@@ -602,6 +643,16 @@ async function start(
   throw new Expected("failed");
 }
 
+/** Closes a checkout. False: it is over, or somebody has just paid there. */
+const close = (session: string) =>
+  stripe("POST", `checkout/sessions/${session}/expire`).then(
+    () => true,
+    (error: unknown) => {
+      if (error instanceof StripeError && error.status === 400) return false;
+      throw error;
+    },
+  );
+
 /** The address of the checkout for something. Somebody with an account can't buy the same twice. */
 export async function buy(db: Db, buyer: Buyer | null, wanted: Omit<Buy, "act">): Promise<string> {
   const { product: name, price, locale } = wanted;
@@ -615,54 +666,68 @@ export async function buy(db: Db, buyer: Buyer | null, wanted: Omit<Buy, "act">)
   const slot = productOf(name).only ?? name;
   const row = { owner, gift, slot, product: name, price, locale, askAt: new Date(Date.now() + 25 * HOUR) };
   for (let tries = 0; tries < 3; tries++) {
-    if (owner && (await hasIt(db, owner, name))) throw new Expected("bought");
     const number = numberFrom(randomBytes(12));
     const [mine] = await db
       .insert(purchases)
       .values({ ...row, number })
       .onConflictDoNothing()
       .returning();
+    // Only now, with ours in its place. Before that, the one that was open could be paid between question and answer.
+    if (owner && (await hasIt(db, owner, name))) {
+      if (mine) await db.delete(purchases).where(eq(purchases.number, number));
+      throw new Expected("bought");
+    }
     if (mine) return start(db, mine, buyer, { offer, code });
     const [old] = await db
       .select()
       .from(purchases)
       .where(and(eq(purchases.owner, owner!), eq(purchases.slot, slot), eq(purchases.state, "open")));
     if (!old) continue;
-    let isOpen = true;
     if (old.session) {
       const { status, url, discounts } = Open.parse(await stripe("GET", `checkout/sessions/${old.session}`));
-      isOpen = status === "open";
       const isSame = old.price === price && old.locale === locale && (!code || discounts?.[0]?.promotion_code === code);
-      if (isOpen && isSame) return url!;
-      if (!isOpen) await look(db, old.number);
+      if (status === "open" && isSame) return url!;
+      // First at Stripe and then here, or there could be two that can be paid.
+      if (status !== "open" || !(await close(old.session))) {
+        await look(db, old.number);
+        continue;
+      }
     }
-    // It stays: when somebody pays there after all, we still know who.
-    const [left] = await db
+    // It stays: when somebody has paid there after all, we still know who. If another click has got its checkout since
+    // we looked, the next round sees it.
+    const isStill = old.session ? eq(purchases.session, old.session) : isNull(purchases.session);
+    await db
       .update(purchases)
       .set({ state: "left" })
-      .where(and(eq(purchases.number, old.number), eq(purchases.state, "open")))
-      .returning({ session: purchases.session });
-    // As it is now: another click can have got its checkout since we looked.
-    if (isOpen && left?.session) await stripe("POST", `checkout/sessions/${left.session}/expire`);
+      .where(and(eq(purchases.number, old.number), eq(purchases.state, "open"), isStill));
   }
   throw new Expected("failed");
 }
 
-/** The credits of a month of a subscription. Another plan can begin a new month in the middle of an old one, and only
- * one of them counts. */
-async function giveMonth(tx: Db, source: string, row: Purchase, { from, to }: NonNullable<Facts["month"]>) {
-  const mine = `${source}/${from.toISOString().slice(0, 10)}`;
-  const isOther = and(sql`starts_with(${credits.source}, ${`${source}/`})`, ne(credits.source, mine));
+/** The credits of a subscription, month by month. Another plan can begin a new month in the middle of an old one, and
+ * only one of them counts. */
+async function giveMonths(tx: Db, source: string, row: Purchase, months: NonNullable<Facts["months"]>) {
+  const all = months.map((month) => ({ ...month, mine: `${source}/${month.from.toISOString().slice(0, 10)}` }));
+  const isOther = and(
+    sql`starts_with(${credits.source}, ${`${source}/`})`,
+    notInArray(
+      credits.source,
+      all.map(({ mine }) => mine),
+    ),
+  );
   const old = await tx
     .selectDistinct({ source: credits.source })
     .from(credits)
     .where(and(isOther, gt(credits.ends, sql`now()`)));
-  for (const { source: before } of old) await end(tx, before, "A new month");
-  await give(tx, mine, row.owner!, { credits: productOf(row.product as ProductName).credits ?? {}, ends: to });
+  for (const { source: before } of old) await end(tx, before, "Another month");
+  const { credits: counted = {} } = productOf(row.product as ProductName);
+  // This month counts from now on, the next one from its first day.
+  for (const [at, { mine, from, to }] of all.entries())
+    await give(tx, mine, row.owner!, { credits: counted, ends: to, ...(at > 0 && { starts: from }) });
 }
 
 /** Gives what is paid, and ends what isn't. */
-async function settle(tx: Db, row: Purchase, { state, ends = null, month, why }: Facts) {
+async function settle(tx: Db, row: Purchase, { state, ends = null, months, why }: Facts) {
   const source = sourceOf(row.number);
   // `stop`: Stripe doesn't know it yet, but it's over.
   if (state === "over" || row.stop) {
@@ -673,15 +738,17 @@ async function settle(tx: Db, row: Purchase, { state, ends = null, month, why }:
     // Those of a subscription come month by month.
     const once = row.subscription ? {} : { credits: counted ?? {} };
     await give(tx, source, row.owner!, { access: gives ?? [], ends, ...once });
-    if (month) await giveMonth(tx, source, row, month);
+    if (months) await giveMonths(tx, source, row, months);
   }
 }
 
 /** When nobody tells us anything, we ask by ourselves: at the next month, and every day while something is open. */
-function nextLook({ state, until, month }: Facts) {
+function nextLook({ state, until, months }: Facts) {
   if (state === "waiting" || state === "late") return new Date(Date.now() + 24 * HOUR);
-  const next = [until, month?.to].filter((time) => !!time).toSorted((a, b) => Number(a) - Number(b))[0];
-  return state === "paid" && next ? new Date(Math.max(next.getTime(), Date.now()) + HOUR) : null;
+  const next = [until, months?.[0]?.to].filter((time) => !!time).toSorted((a, b) => Number(a) - Number(b))[0];
+  if (state !== "paid" || !next) return null;
+  // At once when it turns. And when Stripe is a bit slower than the calendar, every hour.
+  return new Date(next.getTime() > Date.now() ? next.getTime() + MINUTE : Date.now() + HOUR);
 }
 
 /** Asks Stripe how one purchase is now, and sets what it gives. As often as you like, and several at once. */
@@ -701,7 +768,7 @@ export async function look(db: Db, number: string) {
       if (!was.paidAt) await tx.delete(purchases).where(eq(purchases.number, number));
       return;
     }
-    const { email, ends: _, month: __, ...known } = facts;
+    const { email, ends: _, months: __, ...known } = facts;
     const isNew = facts.state === "paid" && !was.paidAt;
     const code = isNew && !was.owner ? newCode() : null;
     const [now] = await tx
@@ -718,6 +785,8 @@ export async function look(db: Db, number: string) {
       .where(eq(purchases.number, number))
       .returning();
     await settle(tx, now!, facts);
+    if (facts.state === "over")
+      await tx.update(withdrawals).set({ state: "done" }).where(eq(withdrawals.number, number));
     if (!isNew || !email) return;
     const mails = sellingMails[now!.locale as Locale] ?? sellingMails.en;
     const mail = mails.bought({
@@ -764,6 +833,9 @@ export async function manage(db: Db, userId: string, number: string, locale: Loc
   return ((await stripe("POST", "billing_portal/sessions", back)) as { url: string }).url;
 }
 
+/** A mail program makes a link out of this. No name needs it, and the mail can go to a stranger. */
+const isLink = (name: string) => /[/:@<>]|\.[a-z]{2}/i.test(name);
+
 const isFresh = ({ paidAt }: Purchase) =>
   // The last day counts to its end, wherever they are.
   !!paidAt && Date.now() - paidAt.getTime() < (DAYS_TO_WITHDRAW + 1) * 24 * HOUR;
@@ -773,6 +845,7 @@ const isFresh = ({ paidAt }: Purchase) =>
 export const withdraw = (db: Db, { number, name, email, locale }: Extract<Act, { act: "withdraw" }>) =>
   db.transaction(async (tx) => {
     const [row] = await tx.select().from(purchases).where(eq(purchases.number, number)).for("update");
+    await tx.insert(withdrawals).values({ number, name, email });
     const isPaid = row?.state === "paid" || row?.state === "late";
     const counted = sql`${credits.source} = ${sourceOf(number)} or starts_with(${credits.source}, ${`${sourceOf(number)}/`})`;
     // Locked: nobody spends one between this look and the end below.
@@ -786,7 +859,7 @@ export const withdraw = (db: Db, { number, name, email, locale }: Extract<Act, {
     const mails = sellingMails[locale];
     const time = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "long", timeZone: "UTC" }).format();
     // Anybody can type any address and any name, so a mail to a stranger says neither.
-    const facts = { number, time, byItself, title: row && mails.titles[row.product], name };
+    const facts = { number, time, byItself, title: row && mails.titles[row.product], name: isLink(name) ? "" : name };
     await later(tx, "mail", { to: email, ...mails.withdrawn(facts) });
     const { SELLING_TO } = env();
     const staff = `${number}\n${name}\n${email}\n${time}\n\n`;
@@ -795,7 +868,7 @@ export const withdraw = (db: Db, { number, name, email, locale }: Extract<Act, {
       await later(tx, "mail", { to: SELLING_TO, replyTo: email, subject: `Withdrawal: ${number}`, text: staff + todo });
     else if (!byItself)
       await later(tx, "tell", {
-        text: `Somebody withdraws from ${number}. SELLING_TO is empty, so look into the table "purchases".`,
+        text: `Somebody withdraws from ${number}. SELLING_TO is empty, so look into the table "withdrawals".`,
       });
     return byItself;
   });
@@ -850,14 +923,17 @@ import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { user } from "../account/tables.server.ts";
-import type { Round } from "../jobs/http.server.ts";
+import type { Round, Tell } from "../jobs/http.server.ts";
 import { later } from "../jobs/store.server.ts";
 import { allow } from "../limits/store.server.ts";
 import { saidBy } from "../webhooks/http.server.ts";
 import { once } from "../webhooks/store.server.ts";
 import { webhooks } from "../webhooks/tables.server.ts";
 import { fromStripe, stripe } from "./stripe.server.ts";
-import { purchases } from "./tables.server.ts";
+import { caughtUp, purchases } from "./tables.server.ts";
+
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
 
 /** What Stripe should tell us, for the address of events and for the question what we missed. */
 export const EVENTS = [
@@ -926,9 +1002,9 @@ export async function answerStripe(request: Request, { db, wake }: { db: Db; wak
 const Page = z.object({ data: z.array(Event), has_more: z.boolean() });
 
 /** Asks Stripe which events there were, and handles those that never came. */
-export async function missed(db: Db, hours: number) {
+export async function missed(db: Db, from: Date) {
   const kinds = Object.fromEntries(EVENTS.map((type, at) => [`types[${at}]`, type]));
-  const since = Math.floor(Date.now() / 1000) - hours * 3600;
+  const since = Math.floor(from.getTime() / 1000);
   let after: string | undefined;
   let late = 0;
   do {
@@ -946,6 +1022,30 @@ export async function missed(db: Db, hours: number) {
     after = has_more ? data.at(-1)!.id : undefined;
   } while (after);
   return late;
+}
+
+/** From where we knew everything the last time up to now, however long that was. */
+async function catchUp(db: Db, tell: Tell) {
+  const until = new Date();
+  const [known] = await db.select().from(caughtUp).where(eq(caughtUp.who, "stripe"));
+  // An hour more, because an event can turn up in the list after a later one.
+  const since = known ? known.until.getTime() - HOUR : Date.now() - 3 * DAY;
+  // Stripe can't show older ones. Then only the question how each purchase is now helps.
+  const oldest = Date.now() - 30 * DAY;
+  if (since < oldest)
+    await db
+      .update(purchases)
+      .set({ askAt: sql`now()` })
+      .where(inArray(purchases.state, ["waiting", "paid", "late"]));
+  const late = await missed(db, new Date(Math.max(since, oldest)));
+  await db
+    .insert(caughtUp)
+    .values({ who: "stripe", until })
+    .onConflictDoUpdate({ target: caughtUp.who, set: { until: sql`greatest(${caughtUp.until}, excluded.until)` } });
+  if (late)
+    await tell(
+      `Events of Stripe that never came here: ${late}. They are handled now. Look at the address for events at Stripe, and at STRIPE_WEBHOOK_SECRET.`,
+    );
 }
 
 /** Whoever deleted their account doesn't pay on. This finds them whichever way the account went. */
@@ -974,23 +1074,18 @@ const orphans = (db: Db) =>
 /** What the clock looks after. */
 export const selling: Round = async (db, tell) => {
   if (!env().STRIPE_KEY) return;
+  const now = (what: string, seconds: number) => allow(db, `selling:${what}`, { most: 1, seconds });
+  if (await now("hour", 3600)) await catchUp(db, tell);
   await db.transaction(async (tx) => {
     const due = await tx
       .update(purchases)
-      .set({ askAt: null })
+      // Tomorrow again, in case the job comes to nothing. Its answer puts the right day here.
+      .set({ askAt: sql`now() + interval '1 day'` })
       .where(lte(purchases.askAt, sql`now()`))
       .returning({ number: purchases.number });
     for (const { number } of due) await later(tx, "askStripe", { number });
   });
-  const now = (what: string, seconds: number) => allow(db, `selling:${what}`, { most: 1, seconds });
   if (await now("orphans", 300)) await orphans(db);
-  const isNewDay = await now("day", 86_400);
-  if (!(await now("hour", 3600)) && !isNewDay) return;
-  const late = await missed(db, isNewDay ? 72 : 2);
-  if (late)
-    await tell(
-      `Events of Stripe that never came here: ${late}. They are handled now. Look at the address for events at Stripe, and at STRIPE_WEBHOOK_SECRET.`,
-    );
 };
 ```
 
@@ -1011,44 +1106,87 @@ export { selling } from "./events.server.ts";
 ```
 
 ```ts title="src/features/selling/keep.server.ts"
+import { sql } from "drizzle-orm";
 import { webhooks } from "../webhooks/tables.server.ts";
+import { withdrawals } from "./tables.server.ts";
 
-/** Stripe can show its events for 30 days. After that none of them comes again. */
-export const oldEvents = { column: webhooks.createdAt, days: 40 };
+/** Stripe can show its events for 30 days. After that none of them comes again. What others sent isn't ours. */
+export const oldEvents = { column: webhooks.createdAt, days: 40, only: sql`starts_with(${webhooks.id}, 'stripe:')` };
+/** Three years, to show who withdrew and when. There is a name and an address in it, so your privacy notice has to say
+ * the same. */
+export const oldWithdrawals = { column: withdrawals.createdAt, days: 3 * 365 };
 ```
 
 ```ts title="src/features/selling/watches.server.ts"
-import { and, eq, gt, isNull, notExists, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lt, notExists, or, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { access, credits } from "../access/tables.server.ts";
 import type { Watch } from "../watch/store.server.ts";
-import { purchases } from "./tables.server.ts";
+import { type Product, products } from "./products.ts";
+import { purchases, withdrawals } from "./tables.server.ts";
 
 const source = sql`'bought:' || ${purchases.number}`;
 const now = sql`now()`;
-const rights = (db: Db) =>
+const rights = (db: Db, what?: string) =>
   db
     .select({ one: sql`1` })
     .from(access)
-    .where(and(eq(access.source, source), or(isNull(access.ends), gt(access.ends, now))));
-const counted = (db: Db) =>
+    .where(
+      and(eq(access.source, source), what ? eq(access.what, what) : undefined, or(isNull(access.ends), gt(access.ends, now))),
+    );
+/** `late`: so long they may be over already. */
+const counted = (db: Db, { kind, late = "0" }: { kind?: string; late?: string } = {}) =>
   db
     .select({ one: sql`1` })
     .from(credits)
-    .where(or(eq(credits.source, source), sql`starts_with(${credits.source}, ${source} || '/')`));
+    .where(
+      and(
+        or(eq(credits.source, source), sql`starts_with(${credits.source}, ${source} || '/')`),
+        kind ? eq(credits.kind, kind) : undefined,
+        or(isNull(credits.ends), gt(credits.ends, sql`now() - ${late}::interval`)),
+      ),
+    );
 
+/** Used up isn't missing: the row is still there. And a new month may take Stripe an hour. */
+const lacks = (db: Db) =>
+  Object.entries<Product>(products).flatMap(([name, { gives = [], credits: some = {} }]) => {
+    const missing = [
+      ...gives.map((what) => notExists(rights(db, what))),
+      ...Object.keys(some).map((kind) => notExists(counted(db, { kind, late: "2 hours" }))),
+    ];
+    return missing.length ? [and(eq(purchases.product, name), or(...missing))] : [];
+  });
+
+/** A right that you add to a product later is missing for everybody who has it already. See "Build on it". */
 export const paidWithoutAccess: Watch = {
-  about: "Purchases that are paid and give nothing",
+  about: "Purchases that are paid and don't give what products.ts promises",
   ask: (db) =>
-    db.$count(
-      purchases,
-      and(eq(purchases.state, "paid"), isNull(purchases.stop), notExists(rights(db)), notExists(counted(db))),
-    ),
+    db.$count(purchases, and(eq(purchases.state, "paid"), isNull(purchases.stop), or(sql`false`, ...lacks(db)))),
 };
 
 export const accessWithoutMoney: Watch = {
   about: "Purchases that are over and still give something",
-  ask: (db) => db.$count(purchases, and(eq(purchases.state, "over"), sql`exists ${rights(db)}`)),
+  ask: (db) =>
+    db.$count(purchases, and(eq(purchases.state, "over"), sql`(exists ${rights(db)} or exists ${counted(db)})`)),
+};
+
+export const unanswered: Watch = {
+  about: "Withdrawals that nobody has answered for a week. The money has to be back within 14 days",
+  ask: (db) =>
+    db.$count(
+      withdrawals,
+      and(
+        eq(withdrawals.state, "asked"),
+        lt(withdrawals.createdAt, sql`now() - interval '7 days'`),
+        inArray(
+          withdrawals.number,
+          db
+            .select({ number: purchases.number })
+            .from(purchases)
+            .where(inArray(purchases.state, ["paid", "late"])),
+        ),
+      ),
+    ),
 };
 ```
 
@@ -1214,20 +1352,27 @@ const page = (title: string, body: string) =>
   new Response(`<!doctype html><html lang="en"><title>${title}</title><h1>${title}</h1>${body}`, {
     headers: { "content-type": "text/html; charset=utf-8" },
   });
-const list = (data: unknown[]) => ({ object: "list", data, has_more: false });
+/** Three on a page, so that whoever reads only the first page is found out. */
+function list<T extends { id: string }>(data: T[], { starting_after = "", limit = "10" }: Fields = {}) {
+  const from = data.findIndex((one) => one.id === starting_after) + 1;
+  const size = Math.min(Number(limit), 3);
+  return { object: "list", data: data.slice(from, from + size), has_more: data.length > from + size };
+}
 
 export function stripeStandIn({ port = 0, site, secret }: { port?: number; site: string; secret: string }) {
   const sessions = new Map<string, Session>();
   const subscriptions = new Map<string, Subscription>();
   const payments = new Map<string, Payment>();
   const invoices: { id: string; subscription: string; amount_paid: number; payment?: string }[] = [];
-  const disputes: { charge: string; status: string }[] = [];
+  const disputes: { id: string; charge: string; status: string }[] = [];
   const events: { id: string; type: string; created: number; data: { object: unknown } }[] = [];
   const answers = new Map<string, unknown>();
   /** Codes that exist and that Stripe doesn't take from this buyer. */
   const refused = new Set<string>();
   /** Every call, like "POST refunds". */
   const calls: string[] = [];
+  /** `before` runs before each answer. When it returns a number, that is the answer: hooks.before = () => 500. */
+  const hooks: { before: (call: string) => unknown } = { before: () => undefined };
 
   /** Writes an event down, and sends it to the app. */
   async function send(type: string, object: unknown) {
@@ -1261,6 +1406,17 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
     await send("checkout.session.completed", session);
   }
 
+  /** The next month begins and is paid. */
+  function renew(subscription: Subscription) {
+    const [period] = subscription.items.data;
+    const long = period!.current_period_end - period!.current_period_start;
+    period!.current_period_start += long;
+    period!.current_period_end += long;
+    const payment = newPayment();
+    payments.set(payment.id, payment);
+    invoices.push({ id: id("in"), subscription: subscription.id, amount_paid: 900, payment: payment.id });
+  }
+
   function refund(payment: Payment) {
     payment.latest_charge!.refunded = true;
     return send("charge.refunded", {
@@ -1272,7 +1428,7 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
 
   async function dispute(payment: Payment, status = "needs_response") {
     payment.latest_charge!.disputed = true;
-    disputes.push({ charge: payment.latest_charge!.id, status });
+    disputes.push({ id: id("dp"), charge: payment.latest_charge!.id, status });
     await send("charge.dispute.created", { id: id("du"), payment_intent: payment.id, metadata: {} });
   }
 
@@ -1298,9 +1454,7 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
     }
     if (kind === "events") {
       const all = events.filter(({ created }) => created >= Number(fields["created[gte]"]));
-      const from = all.findIndex((event) => event.id === fields.starting_after) + 1;
-      const size = Math.min(Number(fields.limit), 3);
-      return { data: all.slice(from, from + size), has_more: all.length > from + size };
+      return list(all, fields);
     }
     if (kind === "promotion_codes") {
       const code = fields.code!.toUpperCase();
@@ -1348,13 +1502,17 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
       }
       return subscription;
     }
-    if (kind === "disputes") return list(disputes.filter(({ charge }) => charge === fields.charge));
-    if (kind === "invoices") return list(invoices.filter(({ subscription }) => subscription === fields.subscription));
+    if (kind === "disputes") return list(disputes.filter(({ charge }) => charge === fields.charge), fields);
+    if (kind === "invoices")
+      return list(invoices.filter(({ subscription }) => subscription === fields.subscription), fields);
     if (kind === "invoice_payments")
       return list(
         invoices
           .filter((invoice) => invoice.id === fields.invoice)
-          .map(({ payment }) => ({ payment: { type: "payment_intent", payment_intent: payment } })),
+          .map(({ id: name, payment }) => ({
+            id: `inpay_${name}`,
+            payment: { type: "payment_intent", payment_intent: payment },
+          })),
       );
     if (kind === "refunds") {
       const payment = found(payments.get(fields.payment_intent!));
@@ -1386,13 +1544,16 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
       const path = pathname.replace("/v1/", "");
       const sent = request.method === "POST" ? new URLSearchParams(await request.text()) : searchParams;
       const fields: Fields = Object.fromEntries(sent);
-      calls.push(`${request.method} ${path}`);
+      const call = `${request.method} ${path}`;
+      calls.push(call);
+      const said = await hooks.before(call);
+      if (typeof said === "number") return Response.json({ error: { type: "api_error" } }, { status: said });
       const key = request.headers.get("idempotency-key");
       if (key && answers.has(key)) return Response.json(answers.get(key));
       try {
-        const said = answer(request.method, path, fields);
-        if (key) answers.set(key, said);
-        return Response.json(said);
+        const done = answer(request.method, path, fields);
+        if (key) answers.set(key, done);
+        return Response.json(done);
       } catch (error) {
         if (!(error instanceof No)) throw error;
         return Response.json(
@@ -1413,8 +1574,10 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
     refused,
     events,
     calls,
+    hooks,
     send,
     pay,
+    renew,
     refund,
     dispute,
     newSubscription,
@@ -2130,8 +2293,6 @@ export const selling = {
   /** One for each product in features/selling/products.ts. The mails and the pages use them, not the checkout. */
   products: {
     course: { title: "The course", description: "All lessons, for good. Start whenever you like." },
-    pro: { title: "Pro", description: "Everything, and 500 answers every month." },
-    answers: { title: "500 answers", description: "For the months when you need more. They don't run out." },
   },
   buy: {
     which: "How do you want to pay?",
@@ -2201,8 +2362,6 @@ import type { selling as en } from "./selling.en.ts";
 export const selling: typeof en = {
   products: {
     course: { title: "A tanfolyam", description: "Az összes lecke, örökre a tiéd. Akkor kezded, amikor jólesik." },
-    pro: { title: "Pro", description: "Minden funkció, és havonta 500 válasz." },
-    answers: { title: "500 válasz", description: "Azokra a hónapokra, amikor több kell. Nem jár le." },
   },
   buy: {
     which: "Hogyan szeretnél fizetni?",
@@ -2307,7 +2466,7 @@ const english = {
     subject: `Your withdrawal: ${number}`,
     text: lines(
       `This confirms that we received a withdrawal from the contract with the number ${number} on ${time}.`,
-      title && `${title}\n${name}`,
+      title && `${title}\n${name}`.trim(),
       byItself
         ? "The money goes back the way you paid. Most banks need five to ten days."
         : "We'll look at it and write to you.",
@@ -2334,7 +2493,7 @@ export const sellingMails = {
       subject: `Elállás: ${number}`,
       text: lines(
         `Visszaigazoljuk, hogy megkaptuk az elállásodat a ${number} azonosítójú szerződéstől. Időpont: ${time}.`,
-        title && `${title}\n${name}`,
+        title && `${title}\n${name}`.trim(),
         byItself
           ? "A pénzt ugyanoda küldjük vissza, ahonnan fizettél. A legtöbb banknál ez öt–tíz nap."
           : "Megnézzük, és írunk neked.",
@@ -2343,6 +2502,34 @@ export const sellingMails = {
   } satisfies typeof english,
   // hungarian:end
 };
+```
+
+In the chat and the agents a plan raises the limits in `src/features/usage/limits.ts`, and nothing there reads credits of the kind `answer`. So these are only for the other templates:
+
+```ts into="src/features/selling/products.ts" after='    gives: ["plan:pro"],' when="!src/features/usage/limits.ts"
+    credits: { answer: 500 },
+```
+
+```ts into="src/features/selling/products.ts" before="} as const satisfies Record<string, Product>;" when="!src/features/usage/limits.ts"
+  answers: { prices: ["answers"], credits: { answer: 500 } },
+```
+
+```ts into="src/words/selling.en.ts" after='    course: { title: "The course", description: "All lessons, for good. Start whenever you like." },' when="!src/features/usage/limits.ts"
+    pro: { title: "Pro", description: "Everything, and 500 answers every month." },
+    answers: { title: "500 answers", description: "For the months when you need more. They don't run out." },
+```
+
+```ts into="src/words/selling.en.ts" after='    course: { title: "The course", description: "All lessons, for good. Start whenever you like." },' when="src/features/usage/limits.ts"
+    pro: { title: "Pro", description: "Five times as much as without a plan." },
+```
+
+```ts into="src/words/selling.hu.ts" after='    course: { title: "A tanfolyam", description: "Az összes lecke, örökre a tiéd. Akkor kezded, amikor jólesik." },' when="!src/features/usage/limits.ts"
+    pro: { title: "Pro", description: "Minden funkció, és havonta 500 válasz." },
+    answers: { title: "500 válasz", description: "Azokra a hónapokra, amikor több kell. Nem jár le." },
+```
+
+```ts into="src/words/selling.hu.ts" after='    course: { title: "A tanfolyam", description: "Az összes lecke, örökre a tiéd. Akkor kezded, amikor jólesik." },' when="src/features/usage/limits.ts"
+    pro: { title: "Pro", description: "Ötször annyi, mint előfizetés nélkül." },
 ```
 
 ```ts into="src/words/en.ts" after='import { account, links, signIn } from "./account.en.ts";'
@@ -2438,6 +2625,7 @@ import { openPglite } from "../../server/pglite.server.ts";
 import { give, has, left, me, spend } from "../access/store.server.ts";
 import { access, credits } from "../access/tables.server.ts";
 import { user } from "../account/tables.server.ts";
+import { forget } from "../jobs/http.server.ts";
 import { runJobs } from "../jobs/store.server.ts";
 import { jobs } from "../jobs/tables.server.ts";
 import { limits } from "../limits/tables.server.ts";
@@ -2445,12 +2633,13 @@ import { webhooks } from "../webhooks/tables.server.ts";
 import { answerSelling } from "./answer.server.ts";
 import { answerStripe, missed, selling } from "./events.server.ts";
 import * as work from "./jobs.server.ts";
+import { oldEvents } from "./keep.server.ts";
 import { readProduct } from "./page.server.ts";
-import { checkout } from "./products.ts";
+import { checkout, products } from "./products.ts";
 import { Act, monthOf, Number12, priceOf } from "./selling.ts";
 import { buy, look, manage, open, purchaseOf, purchasesOf, stop, withdraw } from "./store.server.ts";
-import { purchases } from "./tables.server.ts";
-import { accessWithoutMoney, paidWithoutAccess } from "./watches.server.ts";
+import { caughtUp, purchases, withdrawals } from "./tables.server.ts";
+import { accessWithoutMoney, paidWithoutAccess, unanswered } from "./watches.server.ts";
 
 const DAY = 86_400;
 const secret = "whsec_test";
@@ -2464,16 +2653,30 @@ Object.assign(process.env, {
   SELLING_TO: "staff@example.com",
 });
 
+// Products of its own, so that these tests still say something when you sell other things.
+const yours = { ...products };
+const swap = (some: object) => {
+  for (const name of Object.keys(products)) Reflect.deleteProperty(products, name);
+  Object.assign(products, some);
+};
 beforeAll(async () => {
+  swap({
+    course: { prices: ["course"], gives: ["course:first"] },
+    pro: { prices: ["pro_monthly", "pro_yearly"], gives: ["plan:pro"], credits: { answer: 500 }, only: "plan" },
+    answers: { prices: ["answers"], credits: { answer: 500 } },
+  });
   db = await openPglite("memory");
 });
 afterAll(async () => {
+  swap(yours);
   await bank.stop();
   await app.stop(true);
 });
 const ada = { id: "ada", email: "ada@example.com" };
 beforeEach(async () => {
-  for (const table of [purchases, access, credits, jobs, webhooks, limits, user]) await db.delete(table);
+  for (const table of [purchases, withdrawals, caughtUp, access, credits, jobs, webhooks, limits, user])
+    await db.delete(table);
+  bank.hooks.before = () => undefined;
   await db.insert(user).values({ ...ada, name: "Ada" });
   bank.events.length = 0;
   bank.calls.length = 0;
@@ -2570,6 +2773,54 @@ test("somebody has one checkout for the same thing, also in two tabs", async () 
   expect(isOpen.length).toBeLessThanOrEqual(3);
 });
 
+/** Once, when the old checkout is about to be closed. */
+const whenClosing = (does: () => unknown) => {
+  bank.hooks.before = (call) => {
+    if (!call.endsWith("/expire")) return undefined;
+    bank.hooks.before = () => undefined;
+    return does();
+  };
+};
+const openFor = (key: string) =>
+  [...bank.sessions.values()].filter((one) => one.status === "open" && one.fields["line_items[0][price]"] === key);
+
+test("whoever pays in one tab while the other one begins has paid once", async () => {
+  const session = sessionAt(await buy(db, ada, wants("pro", "pro_monthly")));
+  whenClosing(() => bank.pay(session));
+  const before = openFor("price_pro_yearly").length;
+  await expect(buy(db, ada, wants("pro", "pro_yearly"))).rejects.toThrow("bought");
+  expect(openFor("price_pro_yearly")).toHaveLength(before);
+  expect(await may("plan:pro")).toBe(true);
+  expect(await db.$count(purchases)).toBe(1);
+});
+
+test("a payment that arrives between the question and the new checkout counts", async () => {
+  await buy(db, ada, wants("pro", "pro_monthly"));
+  // The last moment before the new row: the other tab has paid.
+  let isPaid = false;
+  const racing = new Proxy(db, {
+    get(target, key) {
+      if (key === "insert" && !isPaid) {
+        isPaid = true;
+        void target.update(purchases).set({ state: "paid" }).execute();
+      }
+      const value: unknown = Reflect.get(target, key);
+      return typeof value === "function" ? (value.bind(target) as unknown) : value;
+    },
+  });
+  await expect(buy(racing, ada, wants("pro", "pro_yearly"))).rejects.toThrow("bought");
+  expect((await db.select().from(purchases)).map(({ state }) => state)).toEqual(["paid"]);
+});
+
+test("a checkout that can't be closed stays the only one", async () => {
+  const first = await buy(db, ada, wants("pro", "pro_monthly"));
+  whenClosing(() => 500);
+  await expect(buy(db, ada, wants("pro", "pro_yearly"))).rejects.toThrow("500");
+  expect(await buy(db, ada, wants("pro", "pro_monthly"))).toBe(first);
+  const second = await buy(db, ada, wants("pro", "pro_yearly"));
+  expect([sessionAt(first).status, sessionAt(second).status]).toEqual(["expired", "open"]);
+});
+
 test("whoever pays at the checkout they left still gets it", async () => {
   const session = sessionAt(await buy(db, ada, wants("course", "course")));
   await db.update(purchases).set({ state: "left", session: null });
@@ -2635,14 +2886,47 @@ test("a failed card gives no new month, and nobody gets a second plan because of
   expect([await may("plan:pro"), await answersOf()]).toEqual([true, 500]);
 });
 
+test("Stripe calls a new month active for an hour before it tries the card, and a failed card takes its credits back", async () => {
+  const { number, subscription } = await bought("pro", "pro_monthly");
+  const [period] = subscription.items.data;
+  Object.assign(period!, {
+    current_period_start: period!.current_period_start - 31 * DAY,
+    current_period_end: period!.current_period_end - 31 * DAY,
+  });
+  await look(db, number);
+  bank.renew(subscription);
+  await look(db, number);
+  expect(await answersOf()).toBe(500);
+  await spend(db, crypto.randomUUID(), "user:ada", "answer", 100, null);
+  subscription.status = "past_due";
+  await look(db, number);
+  expect([await may("plan:pro"), await answersOf()]).toEqual([true, 0]);
+  // The second try works, and what was used stays used.
+  subscription.status = "active";
+  await look(db, number);
+  expect(await answersOf()).toBe(400);
+});
+
+test("a yearly plan has the credits of one month in every minute, also when the month turns", async () => {
+  await bought("pro", "pro_yearly");
+  const rows = await db.select().from(credits);
+  const turn = Math.min(...rows.map(({ ends }) => Number(ends)));
+  for (let minute = -90; minute <= 90; minute++) {
+    const at = turn + minute * 60_000;
+    const valid = rows.filter(({ starts, ends }) => Number(starts) <= at && at < Number(ends));
+    expect([minute, valid.reduce((sum, { amount }) => sum + amount, 0)]).toEqual([minute, 500]);
+  }
+  expect(await answersOf()).toBe(500);
+});
+
 test("a new month brings new credits, what was left is gone, and asking again adds nothing", async () => {
   const { number, subscription } = await bought("pro", "pro_monthly");
   await spend(db, crypto.randomUUID(), "user:ada", "answer", 100, null);
   await look(db, number);
   expect(await answersOf()).toBe(400);
   const [period] = subscription.items.data;
-  period!.current_period_start += DAY;
-  period!.current_period_end += 31 * DAY;
+  period!.current_period_start -= 2 * DAY;
+  period!.current_period_end += 28 * DAY;
   await look(db, number);
   expect(await answersOf()).toBe(500);
 });
@@ -2658,6 +2942,11 @@ test("the clock asks by itself when a month is over, without any event", async (
   await run();
   expect(bank.calls.some((call) => call.startsWith("GET subscriptions/"))).toBe(true);
   expect((await row()).askAt).not.toBeNull();
+  // Also when the job comes to nothing: tomorrow the clock asks again.
+  await db.update(purchases).set({ askAt: sql`now() - interval '1 minute'` });
+  await selling(db, async () => {});
+  await db.delete(jobs);
+  expect(Number((await row()).askAt)).toBeGreaterThan(Date.now());
 });
 
 test("a late answer to an old question changes nothing", async () => {
@@ -2882,6 +3171,55 @@ test("money that can't be found to give it back is an error, never silence", asy
   await stop(db, { number, refund: true });
 });
 
+test("after a year all twelve payments go back, and not only the first page of them", async () => {
+  const { number, subscription } = await bought("pro", "pro_monthly");
+  for (let month = 0; month < 11; month++) bank.renew(subscription);
+  await stop(db, { number, refund: true });
+  const paid = bank.invoices.filter((one) => one.subscription === subscription.id);
+  expect(paid.map(({ payment }) => bank.payments.get(payment!)!.latest_charge!.refunded)).toEqual(
+    Array.from({ length: 12 }, () => true),
+  );
+});
+
+test("a withdrawal is written down, also when nobody gets a mail", async () => {
+  delete process.env.SELLING_TO;
+  try {
+    const { number } = await bought("course", "course");
+    await withdraw(db, wish("AAAA-BBBB-CCCC"));
+    await withdraw(db, wish(number));
+    const rows = () => db.select().from(withdrawals).orderBy(withdrawals.createdAt);
+    expect(await rows()).toMatchObject([
+      { number: "AAAA-BBBB-CCCC", name: "Ada Kern", email: ada.email, state: "asked" },
+      { number, state: "asked" },
+    ]);
+    await run();
+    expect((await rows()).map(({ state }) => state)).toEqual(["asked", "done"]);
+  } finally {
+    process.env.SELLING_TO = "staff@example.com";
+  }
+});
+
+test("somebody hears when a withdrawal has no answer for a week", async () => {
+  const { number } = await bought("answers", "answers");
+  await spend(db, crypto.randomUUID(), "user:ada", "answer", 1, null);
+  for (const one of [number, "AAAA-BBBB-CCCC"]) await withdraw(db, wish(one));
+  expect(await unanswered.ask(db)).toBe(0);
+  await db.update(withdrawals).set({ createdAt: sql`now() - interval '8 days'` });
+  // Whoever typed a number that isn't there can't raise an alarm.
+  expect(await unanswered.ask(db)).toBe(1);
+  await stop(db, { number, refund: true });
+  expect(await unanswered.ask(db)).toBe(0);
+});
+
+test("nobody can send a link to a stranger in the name of the shop", async () => {
+  const { number } = await bought("course", "course");
+  for (const name of ["Win at evil.example", "https://evil", "EVIL.COM"])
+    await withdraw(db, { ...wish(number), name, email: "stranger@example.com" });
+  const sent = (await mails()).filter(({ to }) => to === "stranger@example.com");
+  expect(sent).toHaveLength(3);
+  for (const { text } of sent) expect(text).not.toMatch(/evil/i);
+});
+
 test("whoever withdraws can't use it any more, also when Stripe doesn't answer for a while", async () => {
   const { number, subscription } = await bought("pro", "pro_monthly");
   expect(await withdraw(db, wish(number))).toBe(true);
@@ -2952,7 +3290,47 @@ test("events that never came are found, and somebody hears of it", async () => {
   await run();
   expect(await may("course:first")).toBe(true);
   expect(told.join()).toContain("never came here: 8.");
-  expect(await missed(db, 72)).toBe(0);
+  expect(await missed(db, new Date(Date.now() - 3 * DAY * 1000))).toBe(0);
+});
+
+const daysAgo = (days: number) => new Date(Date.now() - days * DAY * 1000);
+
+test("after four days without a clock and without events everything is caught up", async () => {
+  const { number, payment } = await bought("course", "course");
+  await bank.refund(payment);
+  await db.delete(jobs);
+  await db.delete(webhooks);
+  for (const event of bank.events) event.created -= 3.9 * DAY;
+  await db.insert(caughtUp).values({ who: "stripe", until: daysAgo(4) });
+  expect(await may("course:first")).toBe(true);
+  await selling(db, async () => {});
+  await run();
+  expect([await may("course:first"), (await purchaseOf(db, number))!.state]).toEqual([false, "over"]);
+  const [known] = await db.select().from(caughtUp);
+  expect(Date.now() - Number(known!.until)).toBeLessThan(60_000);
+});
+
+test("while Stripe doesn't answer, nobody says that everything is known", async () => {
+  await db.insert(caughtUp).values({ who: "stripe", until: daysAgo(4) });
+  bank.hooks.before = () => 500;
+  await expect(selling(db, async () => {})).rejects.toThrow("500");
+  expect(Date.now() - Number((await db.select().from(caughtUp))[0]!.until)).toBeGreaterThan(3 * DAY * 1000);
+});
+
+test("after more than 30 days Stripe has no events any more, so every purchase is asked for", async () => {
+  const { payment } = await bought("course", "course");
+  payment.latest_charge!.refunded = true;
+  await db.insert(caughtUp).values({ who: "stripe", until: daysAgo(40) });
+  await selling(db, async () => {});
+  await run();
+  expect(await may("course:first")).toBe(false);
+});
+
+test("old events of Stripe go, and what others have sent stays", async () => {
+  const createdAt = daysAgo(50);
+  await db.insert(webhooks).values(["stripe:evt_1", "shop:1"].map((id) => ({ id, createdAt })));
+  await forget(db, { oldEvents });
+  expect((await db.select().from(webhooks)).map(({ id }) => id)).toEqual(["shop:1"]);
 });
 
 test("what the same account sells elsewhere touches nothing here", async () => {
@@ -2995,6 +3373,24 @@ test("the watches see a purchase without rights, and rights without a purchase",
   await db.update(purchases).set({ state: "paid" }).where(eq(purchases.number, number));
   await db.delete(access).where(and(eq(access.source, `bought:${number}`)));
   expect(await ask()).toEqual([1, 0]);
+});
+
+test("the watches ask for everything that was promised, credits too", async () => {
+  const lacking = async (change: () => Promise<unknown>) => {
+    await db.delete(purchases);
+    await bought("pro", "pro_monthly");
+    await bought("answers", "answers");
+    expect(await paidWithoutAccess.ask(db)).toBe(0);
+    await change();
+    return paidWithoutAccess.ask(db);
+  };
+  // The credits are there and the right isn't. The right is there and the credits are over. And used up isn't over.
+  expect(await lacking(() => db.delete(access))).toBe(1);
+  const past = sql`now() - interval '3 hours'`;
+  expect(await lacking(() => db.update(credits).set({ starts: past, ends: past }))).toBe(2);
+  expect(await lacking(() => db.update(credits).set({ used: 500 }))).toBe(0);
+  await db.update(purchases).set({ state: "over" }).where(eq(purchases.product, "answers"));
+  expect(await accessWithoutMoney.ask(db)).toBe(1);
 });
 
 const act = async (body: object, buyer: typeof ada | null = ada) => {
@@ -3121,6 +3517,30 @@ test.skipIf(!url)(
     // Ten clicks of one person. Whatever they get to see, only one checkout can be paid.
     await times(10, () => buy(db, buyer(0), pro));
     expect([...bank.sessions.values()].filter(({ status }) => status === "open").length).toBeLessThanOrEqual(1);
+
+    // Twenty people pay in one tab while they begin something else in another one. Nobody can pay twice.
+    const payers = await times(20, async (at) => {
+      const who = buyer(100 + at);
+      const first = sessionOf(await buy(db, who, pro));
+      const paying = async () => {
+        await Bun.sleep(Math.random() * 12);
+        if (first.status !== "open") return;
+        await bank.pay(first);
+        await look(db, first.client_reference_id);
+      };
+      const begins = [1, 2, 3].map(() => buy(db, who, { ...pro, price: "pro_yearly" }));
+      await Promise.allSettled([paying(), ...begins]);
+      const isPaid = first.status === "complete";
+      const numbers = new Set(
+        (await db.select().from(purchases).where(eq(purchases.owner, `user:${who.id}`))).map(({ number }) => number),
+      );
+      const still = [...bank.sessions.values()].filter(
+        (one) => one.status === "open" && numbers.has(one.client_reference_id),
+      );
+      if (still.length > (isPaid ? 0 : 1)) throw new Error(`${who.id} can pay twice`);
+    });
+    expect(payers.filter(({ status }) => status === "rejected")).toEqual([]);
+    for (const table of [purchases, jobs]) await db.delete(table);
 
     // Forty people, whose card fails, works again and who cancel, while everything asks at the same time.
     const all = await Promise.all(
@@ -3276,7 +3696,7 @@ test("without an account the link in the mail opens it", async ({ page, person }
 });
 
 test("somebody who comes back without paying finds the page as it was", async ({ page }) => {
-  await open(page, "/buy/answers");
+  await open(page, "/buy/course");
   await page.getByLabel("It's a gift.").check();
   await page.getByRole("button", { name: "Continue to payment" }).click();
   await expect(page.getByRole("heading", { name: "Pay" })).toBeVisible();

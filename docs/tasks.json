@@ -322,7 +322,9 @@
               ],
               "sure": "not checked",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "selling.test.ts: paid in one tab while the other begins, closing fails once, and a payment in the very last moment. Race on Postgres with 20 people. Not by a wider unique rule: that would refuse money that has arrived. With either order broken a test fails"
             },
             {
               "id": "1.23",
@@ -337,7 +339,9 @@
               "after": [
                 "1.12"
               ],
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "selling.test.ts: 500 credits in each of the 181 minutes around the turn of a yearly plan"
             },
             {
               "id": "1.24",
@@ -349,7 +353,9 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "selling.test.ts: twelve payments over four pages all go back"
             },
             {
               "id": "1.25",
@@ -361,7 +367,9 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "selling.test.ts: four days without clock and events, more than 30 days, and Stripe down in between"
             },
             {
               "id": "1.26",
@@ -373,7 +381,9 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "selling.test.ts: a missing right, credits that are over, and used up isn't over"
             },
             {
               "id": "1.27",
@@ -386,7 +396,9 @@
               "sure": "read",
               "size": "M",
               "decision": "D-1",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "selling.test.ts: the row is there without SELLING_TO, a week without an answer is told, no link of a stranger goes into a mail"
             },
             {
               "id": "1.28",
@@ -399,7 +411,9 @@
               "after": [
                 "1.33"
               ],
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "selling.test.ts: stripe:… goes, shop:… stays"
             },
             {
               "id": "1.29",
@@ -410,7 +424,9 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "selling.md, Where it stops. And a new month whose card fails takes its credits back, in selling.test.ts"
             },
             {
               "id": "1.30",
@@ -418,7 +434,9 @@
               "text": "In the AI templates `answers` can be bought and the chat doesn't use it. Leave it out there.",
               "sure": "read",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "A fresh 6-ai-chat with selling: whole check green, no answers for sale. The tests have products of their own"
             }
           ]
         },

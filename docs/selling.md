@@ -182,7 +182,7 @@ The path of a purchase:
 4. **The job asks Stripe how things are** and sets `access` and `credits` from that. What the event itself said doesn't count, because events come in any order.
 5. **Whoever has no account gets a link by mail.** The purchase belongs to a code until they open it. A gift is the same: the buyer gets the link and passes it on. Only things paid once can be a gift, because nobody could cancel a subscription that belongs to somebody else.
 6. **The page after the payment starts the same job.** So nobody waits for the event, and it is no second way.
-7. **Every hour the app asks Stripe which events there were,** and handles those that never came. Once a day it goes back three days. When a month is over it asks without any event. So the address for events makes things faster, and nothing depends on it. Two watches compare what was paid with what was given.
+7. **Every hour the app asks Stripe which events there were,** and handles those that never came. It notes until when it knows everything, so after an outage it goes on from there, up to 30 days back. After a longer one it asks for every purchase. When a month is over it asks without any event. So the address for events makes things faster, and nothing depends on it. Two watches compare what was paid with what was given, and a third one finds withdrawals without an answer.
 
 **Cancelling, changing the card, invoices:** the portal of Stripe. We build no pages for it.
 
@@ -201,7 +201,10 @@ The path of a purchase:
 | An event about something else that the same account at Stripe sells | It has no number of ours. **Our first version compared with nothing, and that matched any purchase** (tried) | Without a number and without a payment it is left alone |
 | Ten clicks on "buy" at the same moment | Two checkouts stayed open in 5 of 15 runs, so somebody could have paid twice (tried) | A checkout is closed by what the row says now, not by what it said a moment ago. 0 of 15 (tried) |
 | Somebody withdraws and uses up the credits before the refund goes out | 500 answers for nothing, and as long as Stripe doesn't answer | Rights end in the transaction of the withdrawal, the money follows |
-| The form for withdrawing sends a confirmation to any address | A mailbox can be flooded from many computers | Five a day for each address, and no typed name in a mail about an unknown number |
+| The form for withdrawing sends a confirmation to any address | A mailbox can be flooded from many computers | Five a day for each address, no typed name in a mail about an unknown number, and none that a mail program would make a link of |
+| Somebody pays in one tab while another one begins a new checkout | Both can be paid | The old one is closed at Stripe first, and "do they have it" is asked with the new row in place |
+| A new month is active for an hour, and then the card fails | 500 credits that nobody paid | They end with the news that it failed |
+| The clock asks Stripe about a purchase, and the job comes to nothing | Nobody ever asks again | The next day is noted before the job, not after it |
 | A year is paid at once | 500 credits for a year, or 6,000 on the first day | Each month is a source of its own, without a gap, also from the 31st |
 
 **Why not the plugin of Better Auth?** It is MIT and does subscriptions, but no single purchases by itself and no credits, and the two open reports above are exactly the hard part. **Why not Autumn, Lago or OpenMeter?** They count usage and bill by it. Each is a service of its own beside the app. We take one when a customer needs contracts, or a price for every token.

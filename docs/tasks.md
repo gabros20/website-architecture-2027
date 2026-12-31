@@ -41,13 +41,13 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (95) | Doing (0) | Waiting for a person (1) | Built, not on main (22) | Done (0 of 130) |
+| Next (87) | Doing (0) | Waiting for a person (1) | Built, not on main (31) | Done (0 of 130) |
 | --- | --- | --- | --- | --- |
-| **1.22** Nobody can have two open checkouts for the same thing that both can be paid<br><br>**1.23** The new month begins when the old one ends<br><br>**1.24** "Everything" reads every page<br><br>**1.25** A long outage is caught up<br><br>**1.26** The watches ask the right question<br><br>and 90 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 14 more |   |
+| **1.31** "Try again" leaves alone what is running<br><br>**1.34** One watch can't stop the others,<br><br>**1.35** `runJobs` counts only what it finished itself<br><br>**1.36** The words about mail are true<br><br>**1.37** An error that is told says less<br><br>and 82 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 23 more |   |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
-| 1 | Mend what is wrong | 0 of 59 | 22 |
+| 1 | Mend what is wrong | 0 of 59 | 31 |
 | 2 | Prove what we promise | 0 of 11 |   |
 | 3 | A copy that stays healthy | 0 of 12 |   |
 | 4 | The parts that every product needs | 0 of 14 |   |
@@ -91,15 +91,15 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ### 1d. Selling
 
-- ☐ **1.22 Nobody can have two open checkouts for the same thing that both can be paid.** The unique rule also covers waiting, paid and late, and the old checkout is closed at Stripe before the new one exists. *Proof:* with the stand-in, one is paid while the other begins, and closing fails once. (#10, #11, not checked, M)
-- ☐ **1.23 The new month begins when the old one ends.** Give the next month a little early with its own start, or ask at the boundary. *Proof:* a yearly plan has credits in every minute around the turn. (#27, read, M, after 1.12)
-- ☐ **1.24 "Everything" reads every page.** Invoices and their payments go on after the first ten. *Proof:* eleven invoices. (#28, read, S)
-- ☐ **1.25 A long outage is caught up.** Remember up to which event we know everything, and ask from there, up to 30 days back. A single purchase is looked at again too. *Proof:* four days without an event, then a refund ends the access. (#30, read, M)
-- ☐ **1.26 The watches ask the right question.** Does it give now what it promised, also in credits. *Proof:* a paid purchase with credits that are over is reported. (#32, read, S)
-- ☐ **1.27 A withdrawal is written down.** A row with name, address and state, so it isn't lost without `SELLING_TO`. Nothing that a stranger typed goes into a mail to somebody else. (#13, #33, read, M, decision D-1)
-- ☐ **1.28 Old events of Stripe are deleted, and only those.** (#31, read, S, after 1.33)
-- ☐ **1.29 Say which ways of paying a subscription are supported.** "Active" and "paid" aren't the same with an invoice that is due later. (#29, read, S)
-- ☐ **1.30 The shop sells only what the app gives.** In the AI templates `answers` can be bought and the chat doesn't use it. Leave it out there. (read, S)
+- ◐ **1.22 Nobody can have two open checkouts for the same thing that both can be paid.** The unique rule also covers waiting, paid and late, and the old checkout is closed at Stripe before the new one exists. *Proof:* with the stand-in, one is paid while the other begins, and closing fails once. (#10, #11, not checked, M) *Built, 2026-12-31:* selling.test.ts: paid in one tab while the other begins, closing fails once, and a payment in the very last moment. Race on Postgres with 20 people. Not by a wider unique rule: that would refuse money that has arrived. With either order broken a test fails
+- ◐ **1.23 The new month begins when the old one ends.** Give the next month a little early with its own start, or ask at the boundary. *Proof:* a yearly plan has credits in every minute around the turn. (#27, read, M, after 1.12) *Built, 2026-12-31:* selling.test.ts: 500 credits in each of the 181 minutes around the turn of a yearly plan
+- ◐ **1.24 "Everything" reads every page.** Invoices and their payments go on after the first ten. *Proof:* eleven invoices. (#28, read, S) *Built, 2026-12-31:* selling.test.ts: twelve payments over four pages all go back
+- ◐ **1.25 A long outage is caught up.** Remember up to which event we know everything, and ask from there, up to 30 days back. A single purchase is looked at again too. *Proof:* four days without an event, then a refund ends the access. (#30, read, M) *Built, 2026-12-31:* selling.test.ts: four days without clock and events, more than 30 days, and Stripe down in between
+- ◐ **1.26 The watches ask the right question.** Does it give now what it promised, also in credits. *Proof:* a paid purchase with credits that are over is reported. (#32, read, S) *Built, 2026-12-31:* selling.test.ts: a missing right, credits that are over, and used up isn't over
+- ◐ **1.27 A withdrawal is written down.** A row with name, address and state, so it isn't lost without `SELLING_TO`. Nothing that a stranger typed goes into a mail to somebody else. (#13, #33, read, M, decision D-1) *Built, 2026-12-31:* selling.test.ts: the row is there without SELLING_TO, a week without an answer is told, no link of a stranger goes into a mail
+- ◐ **1.28 Old events of Stripe are deleted, and only those.** (#31, read, S, after 1.33) *Built, 2026-12-31:* selling.test.ts: stripe:… goes, shop:… stays
+- ◐ **1.29 Say which ways of paying a subscription are supported.** "Active" and "paid" aren't the same with an invoice that is due later. (#29, read, S) *Built, 2026-12-31:* selling.md, Where it stops. And a new month whose card fails takes its credits back, in selling.test.ts
+- ◐ **1.30 The shop sells only what the app gives.** In the AI templates `answers` can be bought and the chat doesn't use it. Leave it out there. (read, S) *Built, 2026-12-31:* A fresh 6-ai-chat with selling: whole check green, no answers for sale. The tests have products of their own
 
 ### 1e. Jobs, watches, webhooks, and the small ones
 
