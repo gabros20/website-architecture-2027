@@ -101,7 +101,9 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "docs/blocks.md. A test that runs the example comes with 2.6"
             },
             {
               "id": "1.8",

@@ -1,0 +1,133 @@
+# Foundation audit: the results
+
+What we found when we held the templates against [the standard](../foundation-audit.md). It is kept up to date with the work: a row changes when somebody has looked again, and its date with it. `bun run audit` counts, `bun run check` refuses a row without evidence or without a next step.
+
+**In short:** the foundation holds where one block works alone. What is open lies between blocks, in repeated requests, and in copies that get older. Two rows are P0 until somebody has tried them: a webhook without a secret, and the rights of a caller of the agent service.
+
+| Word | Meaning |
+| --- | --- |
+| E0 to E4 | Only said · read in the code · run · run with a failure, a race or a crash · seen at the real provider or host |
+| P0, P1, P2 | Stops a release · has to be mended or excused · can wait |
+| UNVERIFIED | Nobody has run it. When the code looks wrong, the row says what we expect to see |
+
+A check that isn't here hasn't been looked at. The columns: what was looked at, the result, how bad, how sure, what we saw, the card on [the board](../tasks.md) that comes next, and when.
+
+## Architecture and copies
+
+| Check | Scope | Result | | | What we saw | Next | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ARCH-08 | all blocks | PASS |   | E2 | `bun run check` finds blocks that need each other in a circle, and every recipe says what it needs |   | 2026-12-31 |
+| ARCH-10 | collection | PARTIAL | P2 | E1 | The root package said seven templates and is mended. README and skill still order 6 and 7 differently | 1.59 | 2026-12-31 |
+| GEN-01 | collection | PARTIAL | P2 | E1 | Manifest, folders and commands agree and are checked. The chooser doesn't, see ARCH-10 | 1.59 | 2026-12-31 |
+| GEN-04 | 1 to 7 | PASS |   | E2 | push gate at `f07de93`: blank projects of all, English ones of all but 2, with checks, build and browser tests |   | 2026-12-30 |
+| GEN-06 | collection | PASS |   | E2 | `bun run sync` twice, the second copies 0 files. A changed copy fails `bun run check` |   | 2026-12-31 |
+| GEN-12 | 5, 6, 7 | FAIL | P1 | E2 | `template.json` knows a version and no commit, file or change. A copy can't see which fixes it lacks | 3.4, 3.5, 3.6, 3.7 | 2026-12-31 |
+| GEN-13 | docs/blocks.md | PARTIAL | P1 | E2 | The example drew twice for one credit when it was sent twice. It is mended, and still no test runs it | 2.6 | 2026-12-31 |
+| BLK-02 | 6, 7 | FAIL | P1 | E2 | `uploads` stops in 6 and 7: a file with its name is there already. The others were never tried alone in all four templates | 2.2, 2.3 | 2026-12-31 |
+| BLK-03 | 5 | UNVERIFIED | P2 | E1 | Read only: files are planned before writing, migration and build are not shown | 3.1 | 2026-12-31 |
+| BLK-04 | 5 | FAIL | P1 | E2 | An empty migration counts as installed. After an install that broke off a second one finds everything there | 3.1, 3.2, 3.3 | 2026-12-31 |
+| BLK-10 | teams | PASS |   | E3 | `teams/race.test.ts` on Postgres 17: two owners leave at once, one stays, 20 rounds. Without the lock it fails |   | 2026-12-31 |
+| BLK-10 | access, holds | FAIL | P1 | E3 | On Postgres 17 one id was spent from two pools, and one holder got two things | 1.9, 1.19 | 2026-12-31 |
+| BLK-11 | all blocks in one blank project of each 5 | PASS |   | E2 | Every list has each line once, types and lint pass, 229 tests pass in TanStack Start. Next.js had one failure, see REL-20 |   | 2026-12-31 |
+| BLK-12 | suggested combinations | UNVERIFIED | P1 | E1 | All blocks run beside each other, but only few tests ask what one does to another | 2.4 | 2026-12-31 |
+| BLK-16 | access | FAIL | P1 | E2 | `spend` answers `false` for a repeated id. Our own example overlooked it, and nothing complained | 1.8 | 2026-12-31 |
+
+## Browser and layout
+
+| Check | Scope | Result | | | What we saw | Next | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| UI-05 | 4 to 7, booking and forms | PASS |   | E2 | push gate at `f07de93`: pages without JavaScript in the browser tests |   | 2026-12-30 |
+| UI-16 | all with a budget | PASS |   | E2 | push gate at `f07de93`: weight of each page against its budget. Real visitors were never measured |   | 2026-12-30 |
+
+## API and business logic
+
+| Check | Scope | Result | | | What we saw | Next | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| API-04 | server functions, flows | UNVERIFIED | P1 | E1 | By the code everything that isn't an `Error` reaches the visitor, and a flow gives the text of an error to its caller | 1.44, 1.47 | 2026-12-31 |
+| API-07 | booking | FAIL | P1 | E2 | The same id with another time is answered with "booked", and nothing was booked | 1.14 | 2026-12-31 |
+| API-14 | booking | UNVERIFIED | P1 | E1 | Staff decide without the version that they saw. A day that is hidden keeps its chosen time | 1.16, 1.17 | 2026-12-31 |
+
+## Data and recovery
+
+| Check | Scope | Result | | | What we saw | Next | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DATA-02 | deploy | UNVERIFIED | P1 | E1 | App and migrations share one user of the database | 4.14 | 2026-12-31 |
+| DATA-07 | 5 to 8 | UNVERIFIED | P2 | E0 | Queries of an idle server and of the main actions were never counted | 2.11 | 2026-12-31 |
+| DATA-08 | 5 to 8 | UNVERIFIED | P1 | E0 | New migrations run on an empty database. No old one with data was ever updated in a test | 2.7, 3.8 | 2026-12-31 |
+| DATA-10 | deploy | UNVERIFIED | P1 | E1 | There is a daily backup. Nobody has put one back in a test | 4.13 | 2026-12-31 |
+| DATA-14 | access | FAIL | P1 | E2 | A seat can't be given back after 90 days, because the note about it is deleted | 1.11 | 2026-12-31 |
+
+## Identity and ownership
+
+| Check | Scope | Result | | | What we saw | Next | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AUTH-06 | staff | PARTIAL | P1 | E2 | Suspending ends the sessions and stops the next login. Address change and a second open session weren't tried | 2.5 | 2026-12-31 |
+| AUTH-09 | teams, reservations | PASS |   | E3 | The only owner of a team with others stays, one feature's no undoes what the others did, two owners at once leave one |   | 2026-12-31 |
+| AUTH-09 | selling, booking, files, runs | UNVERIFIED | P1 | E1 | The clock ends a subscription afterwards. Nothing tests the deleting with all of them | 4.1 | 2026-12-31 |
+| AUTH-11 | staff with public-api, apps and schedules of 7 | PASS |   | E3 | Each asks `mayAct`: the key gets 401, the app 403, the schedule asks nothing, and all go on after `restore` |   | 2026-12-31 |
+| AUTH-11 | tasks in an agent service | UNVERIFIED | P1 | E1 | The site stops asking, but what the service has begun goes on to its end | 1.4, 2.5 | 2026-12-31 |
+| TEN-04 | teams | FAIL | P2 | E2 | Two invitations for one address are open together. Joining doesn't ask whether the address is confirmed | 1.38, 1.40 | 2026-12-31 |
+| TEN-05 | teams | PARTIAL | P1 | E3 | Deleting the account is covered. Leaving, removing and handing over don't exist | 4.2 | 2026-12-31 |
+| TEN-08 | public-api | PARTIAL | P1 | E2 | Shown once, only its hash is kept, deleting works at once. A key has all rights of its person and no end | 4.7 | 2026-12-31 |
+
+## Security and privacy
+
+| Check | Scope | Result | | | What we saw | Next | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SEC-12 | webhooks | UNVERIFIED | P0 | E1 | By the code an empty secret is accepted, and then anybody can sign | 1.5 | 2026-12-31 |
+| SEC-14 | all blocks | FAIL | P1 | E1 | Release notes say in words what was wrong. No copy can ask whether it is affected | 3.7 | 2026-12-31 |
+
+## Recipe contracts
+
+| Check | Scope | Result | | | What we saw | Next | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| JOB-02 | jobs, ops | FAIL | P1 | E2 | "Try again" starts a job a second time while it runs | 1.31, 1.32 | 2026-12-31 |
+| JOB-05 | webhooks | UNVERIFIED | P1 | E1 | The id alone is the key, so two providers can be in each other's way | 1.33 | 2026-12-31 |
+| JOB-09 | 7 on Vercel | PASS |   | E3 | `runs/clock.test.ts`: a clock without work calls nobody, with more than it can take it calls once. Before, it called itself for ever. Seen here and not on Vercel |   | 2026-12-31 |
+| JOB-09 | all others | UNVERIFIED | P2 | E0 | Nobody has counted what a resting system does | 2.11 | 2026-12-31 |
+| ATOM-02 | access | FAIL | P1 | E2 | Credits of a grant that starts tomorrow can be spent today | 1.12 | 2026-12-31 |
+| ATOM-03 | access | FAIL | P1 | E3 | A partial give-back sent twice gives back twice, and see BLK-10 | 1.9, 1.10 | 2026-12-31 |
+| ATOM-04 | holds | FAIL | P1 | E3 | Two things for one holder at once, and asking for zero holds nothing in silence | 1.19, 1.20 | 2026-12-31 |
+| ATOM-07 | staff | PASS |   | E2 | Nobody else can suspend or restore, staff can't be suspended, sessions end, `restore` opens again |   | 2026-12-31 |
+| ATOM-09 | lists | FAIL | P2 | E2 | A broken cursor ends in an error of the database | 1.41 | 2026-12-31 |
+| ATOM-10 | uploads | UNVERIFIED | P1 | E1 | Size and type aren't checked where the address is signed. Never tried with a real store | 1.43, 4.3, 9.1 | 2026-12-31 |
+| BOOK-03 | booking | FAIL | P1 | E2 | A request can be accepted after its deadline when the job hasn't run | 1.15 | 2026-12-31 |
+| OP-01 | faults | UNVERIFIED | P1 | E1 | A name without quotes in an error would reach the channel | 1.37 | 2026-12-31 |
+| OP-02 | watch | UNVERIFIED | P2 | E1 | One watch can stop the others, and a slow old answer replaces a newer one | 1.34 | 2026-12-31 |
+| OP-03 | ops | PARTIAL | P1 | E2 | Only named repairs, but one of them repeats jobs that may not happen twice | 1.32 | 2026-12-31 |
+
+## Commerce
+
+| Check | Scope | Result | | | What we saw | Next | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| PAY-02 | selling | UNVERIFIED | P1 | E1 | Two open checkouts for one thing can both be paid, by the code. Not tried yet | 1.22 | 2026-12-31 |
+| PAY-03 | selling | UNVERIFIED | P1 | E1 | Whoever has a guest's link gets into the customer portal | 1.6 | 2026-12-31 |
+| PAY-10 | selling | UNVERIFIED | P1 | E1 | After an outage of more than three days events are missed, and lists end after ten rows | 1.24, 1.25 | 2026-12-31 |
+| BILL-01 | selling | UNVERIFIED | P1 | E1 | A yearly plan has no credits for an hour or more at the turn of a month | 1.23 | 2026-12-31 |
+| BILL-05 | selling | PARTIAL | P2 | E4 | Card, subscription, codes and refund ran in a Stripe sandbox. Debit and a restricted key did not | 9.1 | 2026-12-29 |
+
+## Models and chat
+
+| Check | Scope | Result | | | What we saw | Next | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AI-04 | 6, 7, 8 | UNVERIFIED | P1 | E1 | A call that broke off is written down as free, and may have cost something | 1.52 | 2026-12-31 |
+
+## Agents and services
+
+| Check | Scope | Result | | | What we saw | Next | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| RUN-02 | 7, 8 | UNVERIFIED | P1 | E1 | Model and instructions are kept for a run. The code of a tool isn't, and our documents say it is | 1.54, 6.1 | 2026-12-31 |
+| RUN-05 | 8 | UNVERIFIED | P1 | E1 | A step of a flow that threw is done again, though it may have happened | 1.46 | 2026-12-31 |
+| TOOL-02 | 7, 8 | UNVERIFIED | P1 | E1 | What may be done is asked when the call is written down, and not again when a yes comes days later | 1.45 | 2026-12-31 |
+| SVC-06 | 8 | UNVERIFIED | P1 | E1 | The day of a person is the day on which the conversation began | 1.48 | 2026-12-31 |
+| SVC-10 | 8 | UNVERIFIED | P0 | E1 | Any key with the right `work` can start a repair in every app of `OPS_KEYS` | 1.4 | 2026-12-31 |
+
+## Release and operations
+
+| Check | Scope | Result | | | What we saw | Next | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| REL-02 | collection | UNVERIFIED | P1 | E1 | A change in `scripts/new.ts` tests no template | 2.8 | 2026-12-31 |
+| REL-04 | collection | UNVERIFIED | P2 | E1 | Only template 2 has fixtures that have to fail | 2.9 | 2026-12-31 |
+| REL-11 | blocks | FAIL | P1 | E1 | Race tests of blocks run neither before a push nor with `bun run images`, only by hand | 2.1 | 2026-12-31 |
+| REL-19 | collection | PASS |   | E2 | No workflow file anywhere, no `gate-*` folder left, own containers stopped |   | 2026-12-31 |
+| REL-20 | smtp | PASS |   | E3 | The test of the calendar mail failed 3 times in 6 runs: its stand-in server waited for the end of a mail in one piece. Mended, 0 in 60 |   | 2026-12-31 |

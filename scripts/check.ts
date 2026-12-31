@@ -2,6 +2,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { look } from './blocks.ts';
+import { look as lookAtAudit } from './audit.ts';
 import { look as lookAtTasks } from './tasks.ts';
 import { named, root, templates } from './lib.ts';
 
@@ -42,7 +43,10 @@ for (const { id } of templates) {
   if (fresh) errors.push('docs/tasks.md is older than docs/tasks.json: bun run tasks');
 }
 
-const docs = ['README.md', 'AGENTS.md', 'site/README.md', 'site/AGENTS.md', 'docs/demos.md', 'docs/blocks.md', 'docs/building-blocks.md', 'docs/tasks.md', ...new Bun.Glob('{wiki,skills}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];
+// The audit: every result belongs to a check, has its evidence, and what is open has a next step.
+errors.push(...lookAtAudit().errors);
+
+const docs = ['README.md', 'AGENTS.md', 'site/README.md', 'site/AGENTS.md', 'docs/demos.md', 'docs/blocks.md', 'docs/building-blocks.md', 'docs/tasks.md', 'docs/foundation-audit.md', 'docs/audits/foundation.md', ...new Bun.Glob('{wiki,skills}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];
 for (const doc of docs) {
   if (!existsSync(join(root, doc))) continue;
   const text = (await Bun.file(join(root, doc)).text()).replace(/```[\s\S]*?```/g, '');

@@ -112,6 +112,10 @@ if (import.meta.main) {
   const { errors, old, count } = await look();
   for (const error of errors) console.error(`✖ ${error}`);
   if (errors.length) process.exit(1);
+  if (process.argv.includes('--check')) {
+    for (const [path] of old) console.error(`✖ ${path} is older than the code of the blocks`);
+    process.exit(old.length ? 1 : 0);
+  }
   for (const [path, text] of old) await Bun.write(path, text);
   console.log(`✔ blocks: ${count}, ${old.length} files written`);
 }

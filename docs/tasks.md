@@ -41,13 +41,13 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (112) | Doing (0) | Waiting for a person (1) | Built, not on main (3) | Done (0 of 130) |
+| Next (111) | Doing (0) | Waiting for a person (1) | Built, not on main (4) | Done (0 of 130) |
 | --- | --- | --- | --- | --- |
-| **1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 107 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner |   |
+| **1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.8** `spend` can't be overlooked<br><br>**1.9** One id is spent once, whichever pool it comes from<br><br>and 106 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice |   |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
-| 1 | Mend what is wrong | 0 of 59 | 3 |
+| 1 | Mend what is wrong | 0 of 59 | 4 |
 | 2 | Prove what we promise | 0 of 11 |   |
 | 3 | A copy that stays healthy | 0 of 12 |   |
 | 4 | The parts that every product needs | 0 of 14 |   |
@@ -70,7 +70,7 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ### 1b. Credits and rights
 
-- ☐ **1.7 The example in `docs/blocks.md` is right when it is sent twice.** `if (!(await spend(…))) return;`. It becomes a test, see 2.6. (#2, seen, S)
+- ◐ **1.7 The example in `docs/blocks.md` is right when it is sent twice.** `if (!(await spend(…))) return;`. It becomes a test, see 2.6. (#2, seen, S) *Built, 2026-12-31:* docs/blocks.md. A test that runs the example comes with 2.6
 - ☐ **1.8 `spend` can't be overlooked.** A call that ignores the answer should not pass the type check or the lint. Look at how `give` and `giveBack` are called in all blocks for the same mistake. (#2, S)
 - ☐ **1.9 One id is spent once, whichever pool it comes from.** A row for the id itself, unique, below it where the credits came from. *Proof:* on Postgres, two pools at once. (#3, seen, M)
 - ☐ **1.10 A partial give-back counts once.** Say how many were used in the end, and not how many come back. *Proof:* sent twice, the same result. (#21, seen, S)

@@ -15,6 +15,7 @@ This repository is a collection of web templates, one per stepping stone from a 
 | Know how blocks fit together, change one or make a new one | [docs/blocks.md](docs/blocks.md), then `bun scripts/blocks.ts` and `bun run sync` |
 | Change a template | its own `templates/<id>/AGENTS.md`. Read it before touching its code |
 | Know what to do next | [docs/tasks.md](docs/tasks.md): the board. `bun run tasks` shows what can start, `bun run tasks move <number> <column>` moves a card |
+| Know whether something is good enough | [docs/foundation-audit.md](docs/foundation-audit.md): the standard, with a number for each check. `bun run audit` shows results and gaps from [docs/audits/foundation.md](docs/audits/foundation.md) |
 | Know why something is this way, or record research | [wiki/README.md](wiki/README.md) |
 | Pick a stack or migrate an existing project | [skills/web-templates/SKILL.md](skills/web-templates/SKILL.md) |
 | Know why the ladder and `2-astro-vanilla` are built this way | [docs/architecture-final.md](docs/architecture-final.md) |
@@ -33,6 +34,7 @@ This repository is a collection of web templates, one per stepping stone from a 
 3. **Start on the lowest stone that covers the job.** Climb when a named need forces it, never because "we might need it".
 4. **Checks, not promises.** A rule that matters is a check that fails. Run a template's `check` after every edit.
    This holds for documents too: every template and every block says where it stops, how to build on it and what to keep, and `bun run check` fails without it.
+   **Every task goes past the standard:** find its checks with `bun run audit <card or area>`, test what the change does to its neighbours, and write the result into the report with its evidence. Code that exists is no proof.
 5. **`main` gets only what was tested.** The pre-push hook runs `scripts/gate.ts`: the CI of each template the push touches. Never skip it with `--no-verify`. No tests run on GitHub, here or in a project made from a template: no workflow files. It has no Docker: after a change in `shared/deploy`, a Dockerfile or a lockfile, and before a release, run `bun run images`. Push with `bun run push`: it sends the exact commit that was tested, so you can keep committing meanwhile.
 6. **Commit per milestone, tag per release** (`<template>@<version>`), so any step can be undone. A release raises the version in `templates.json` and gets an entry in [wiki/releases.md](wiki/releases.md) with numbers from `bun run measure`.
 7. Repo scripts run on the pinned Bun (`npx bun@1.5.0 install`, then `node_modules/.bin/bun`; Bun 1.3 can't read the lockfile). `2-astro-vanilla` uses Node 24 and pnpm 10.
