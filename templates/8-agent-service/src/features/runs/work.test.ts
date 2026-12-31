@@ -6,6 +6,7 @@ import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { scripted, type Line } from "../../server/scripted.server.ts";
 import { onlyPeople } from "../account/people.ts";
+import { user } from "../account/tables.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
 import { usage, windows } from "../usage/tables.server.ts";
 import type { Model } from "../chat/model.ts";
@@ -656,6 +657,23 @@ test("a server dies before a tool, or right after it: it runs once", async () =>
     expect(JSON.stringify(seen[1]!.prompt)).toContain(when === "done" ? "Done before" : "Done for bob");
     await db.delete(threads);
   }
+});
+
+test("whoever deletes their account ends the answer, and what it cost stays in the books", async () => {
+  const [run, other] = [await start(crypto.randomUUID(), "Hello"), await start(crypto.randomUUID(), "Hi", "bob")];
+  const inside = Promise.withResolvers<void>();
+  const slow = model({ say: "Nobody hears this ".repeat(300), slow: 5 });
+  const going = work(db, run.id, () => ({ model: slow, limits }), { onPart: () => inside.resolve() });
+  await inside.promise;
+  await db.delete(user).where(eq(user.id, "ada"));
+  const began = Date.now();
+  expect(await going).toBeUndefined();
+  expect(Date.now() - began).toBeLessThan(4000);
+  const [cost] = await db.select().from(usage);
+  expect(cost).toMatchObject({ userId: null });
+  expect(cost!.cost).toBeGreaterThan(0);
+  expect(await db.select().from(threads)).toHaveLength(1);
+  expect(await statusOf(other.id)).toBe("working");
 });
 
 test("a server that comes back late can't write any more, and what it paid for is counted", async () => {

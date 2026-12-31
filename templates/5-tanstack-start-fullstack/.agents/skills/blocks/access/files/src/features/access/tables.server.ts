@@ -1,6 +1,19 @@
-import { sql } from "drizzle-orm";
-import { check, index, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { type SQL, sql } from "drizzle-orm";
+import {
+  type AnyPgColumn,
+  check,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
+
+/** What comes out of a source has its name before a slash. The two indexes below find all of it by this. */
+export const root = (source: AnyPgColumn | SQL | string) => sql<string>`split_part(${source}, '/', 1)`;
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -19,7 +32,11 @@ export const access = pgTable(
     /** Why it ended before its time. */
     why: text(),
   },
-  (t) => [primaryKey({ columns: [t.source, t.what, t.starts] }), index().on(t.owner, t.what)],
+  (t) => [
+    primaryKey({ columns: [t.source, t.what, t.starts] }),
+    index().on(t.owner, t.what),
+    index("access_root").on(root(t.source)),
+  ],
 );
 
 /** Rights that are counted. `used` can be more than `amount`, after somebody changed to a smaller plan. */
@@ -37,6 +54,7 @@ export const credits = pgTable(
   (t) => [
     primaryKey({ columns: [t.source, t.kind] }),
     index().on(t.owner, t.kind),
+    index("credits_root").on(root(t.source)),
     check("credits_count", sql`${t.amount} >= 0 and ${t.used} >= 0`),
   ],
 );

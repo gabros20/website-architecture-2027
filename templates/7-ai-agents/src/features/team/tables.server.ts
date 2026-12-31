@@ -61,6 +61,7 @@ export const plans = pgTable(
   (t) => [
     index().on(t.userId, t.createdAt),
     index().on(t.threadId),
+    index().on(t.runId),
     index("plans_to_do")
       .on(t.id)
       .where(sql`${t.state} = 'on'`),

@@ -32,7 +32,7 @@ Each block is a folder: a `README.md` with the reasons, **What is in it**, **Whe
 | Mail through a server or provider of your choice | [smtp](smtp/README.md) |
 | Programs or a phone app that use your data | [public-api](public-api/README.md) |
 | A program that works for a person | [keys](keys/README.md) |
-| Files from visitors | [uploads](uploads/README.md) |
+| Files from people | [uploads](uploads/README.md) |
 | Text from an AI model | [ai](ai/README.md) |
 | A chat, or agents that work beside the app | [agents](agents/README.md) |
 
@@ -44,7 +44,9 @@ Each block is a folder: a `README.md` with the reasons, **What is in it**, **Whe
 4. From then on the code is yours. "Build on it" says where to go on and what to keep. Write the test for your own case first. `bun run blocks` shows which blocks are here and which of their files you changed.
 5. Pages call the functions of a `store.server.ts` like every other feature does, see "Add a feature" in `AGENTS.md`.
 
-To take a block out again before it is released, go back to the commit before it. After that its tables hold data, so it is a change like any other: first the code, and the tables a release later.
+To take a block out again before it is released, go back to the commit before it. After that its tables hold data, so it is a change like any other: first the code, and the tables a release later. `bun run blocks uses <block>` says who still calls it, and which files, lines, tables, jobs and settings go with it.
+
+**The block got better, and you have the old one.** Put the newer folder into `.agents/skills/blocks/`, then `bun run blocks diff <block>`. Per file it says whether you changed it, the block did, or both, and shows the lines. What you take over is your choice, and `bun run check` says whether it still works.
 
 ## When a block has to do more
 
@@ -52,7 +54,7 @@ In this order, and most of it is reading:
 
 1. **Whose data is it?** Which block has the table, and who may see a row. A second place for the same fact is the start of two truths.
 2. **What does it promise?** "What is in it", "Where it stops" and the names of its tests. What you need may be there already, under another name.
-3. **Who calls it?** Search the project for the function you want to change. Every one of them gets the new behaviour.
+3. **Who calls it?** `bun run blocks uses <block>` lists every file with the names that it takes. Every one of them gets the new behaviour.
 4. **Write the test that fails.** One for what you want, and one with a stranger who tries the same with somebody else's id.
 5. **The smallest change.** Another field in the object, another function beside it. A switch that turns the block into something else is a new block.
 6. **The tests of the neighbours,** with `bun run check`. When people can do it at the same moment, its `race.test.ts` too.

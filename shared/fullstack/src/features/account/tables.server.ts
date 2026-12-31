@@ -1,4 +1,4 @@
-import { bigint, boolean, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { bigint, boolean, index, integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { created, updated } from "../../server/columns.ts";
 
 // Accounts. Better Auth reads and writes these: keep the names.
@@ -48,7 +48,8 @@ export const account = pgTable(
     createdAt: created,
     updatedAt: updated,
   },
-  (t) => [index().on(t.userId)],
+  // One Google account opens one account here. With two of them the login service would refuse both for ever.
+  (t) => [index().on(t.userId), uniqueIndex().on(t.providerId, t.accountId)],
 );
 
 export const verification = pgTable(

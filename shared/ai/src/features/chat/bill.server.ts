@@ -1,6 +1,6 @@
 import type { Db, Tx } from "../../server/db.server.ts";
 import { costOf, longestFor, mostOf, tokensIn } from "../usage/cost.ts";
-import { holdInLine, record, settle, type Limit } from "../usage/store.server.ts";
+import { holdInLine, settle, type Limit } from "../usage/store.server.ts";
 import type { Labels } from "../usage/tables.server.ts";
 import type { Called } from "./call.server.ts";
 import type { Model } from "./model.ts";
@@ -61,21 +61,20 @@ export async function bill(tx: Tx, hold: string, call: Called, { userId, about, 
   const isPaid = call.reached || call.doubt;
   const tokens = isPaid ? (call.tokens ?? guess) : { fresh: 0, cached: 0, written: 0, output: 0 };
   const cost = isPaid ? (call.cost ?? costOf(tokens, model.price)) : 0;
-  await settle(tx, hold, cost);
   const { startedAt, first, failed } = call;
   const reported = call.cost !== undefined;
-  // Somebody pressed stop before the request was on its way: nothing happened.
-  if (isPaid || failed)
-    await record(tx, {
-      userId,
-      about,
-      labels,
-      model: model.id,
-      ...tokens,
-      cost,
-      reported,
-      startedAt,
-      first,
-      failed,
-    });
+  const row = {
+    userId,
+    about,
+    labels,
+    model: model.id,
+    ...tokens,
+    cost,
+    reported,
+    startedAt,
+    first,
+    failed,
+  };
+  // Neither of the two: somebody pressed stop before the request was on its way, and nothing happened.
+  await settle(tx, hold, cost, isPaid || failed ? [row] : []);
 }

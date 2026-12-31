@@ -18,7 +18,7 @@ export const reservations = pgTable(
     days: integer().notNull(),
     createdAt: created,
   },
-  (t) => [index().on(t.userId)],
+  (t) => [index().on(t.userId), index().on(t.toolId)],
 );
 
 /** One row per tool and day. The primary key makes a double booking impossible, however many people click at once. */

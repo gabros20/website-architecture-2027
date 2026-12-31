@@ -21,7 +21,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | GEN-01 | collection | PASS | P2 | E3 | Manifest, folders and commands agree, and so does the order of the questions. All of it is checked on each commit |   | 2026-12-31 |
 | GEN-04 | 1 to 7 | PASS |   | E2 | push gate at `f07de93`: blank projects of all, English ones of all but 2, with checks, build and browser tests |   | 2026-12-30 |
 | GEN-06 | collection | PASS |   | E2 | `bun run sync` twice, the second copies 0 files. A changed copy fails `bun run check` |   | 2026-12-31 |
-| GEN-12 | 5, 6, 7 | PARTIAL | P2 | E2 | `bun run blocks` says which blocks are in a copy, from which version, which files were changed, and whether the folder beside it has another version. No way yet to see both changes side by side. Nobody has a copy outside, so it can wait | 3.6 | 2026-12-31 |
+| GEN-12 | 5, 6, 7 | PASS |   | E2 | `bun run blocks` says what is here and what changed, `blocks diff` whose change it was, per file and with the lines, `blocks uses` who calls a block and what goes with it. Tried on a project with all 24 |   | 2026-12-31 |
 | GEN-13 | all guides of blocks | PASS |   | E3 | `scripts/examples.ts` compiles the 8 that people copy, in every project with all blocks. The other 70 are what the installer puts in. It found two that couldn't work. That the one in `docs/blocks.md` can't draw twice is a test of `spend` |   | 2026-12-31 |
 | BLK-02 | all four with blocks | PASS | P1 | E3 | All 24 blocks together in a fresh project of each of the four: the whole check, and in 6 and 7 every page in Chrome (99 and 125 tests). Each block alone in 5-nextjs and 7: types, lint, its tests. `teams` and the stand-in for Stripe broke 7 before. `add.test.ts`: a table or an export with the same name stops the installer |   | 2026-12-31 |
 | BLK-03 | 5, 6, 7 | PASS | P2 | E2 | `add.test.ts`: `--dry-run` for each block alone and for all, in blank, English and whole projects. It names files, tables, migrations, places that are gone and other versions of a package. What the generator will write into the SQL is only seen afterwards |   | 2026-12-31 |
@@ -53,11 +53,14 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| DATA-01 | accounts | PASS |   | E2 | Two rows for one Google account would lock it out for ever, and only the code stood against that. Now the database does |   | 2026-12-31 |
 | DATA-02 | deploy | UNVERIFIED | P1 | E1 | App and migrations share one user of the database | 4.14 | 2026-12-31 |
+| DATA-03 | teams, usage | PASS |   | E3 | Leaving a team while adding to it, and deleting an account while its calls are paid for, both ended in a deadlock on Postgres 17. Now everybody takes the locks in one order, and a race test for each fails with the old code |   | 2026-12-31 |
 | DATA-04 | all blocks | PASS |   | E3 | `whose.test.ts`: lists, counts and exports of somebody else are empty, and nothing in any table changes. Files and search of 6 and 7 weren't in it |   | 2026-12-31 |
 | DATA-06 | lists | PASS |   | E3 | `lists.test.ts`: rows of the same millisecond, a new row and a deleted one between two pages. Nothing comes twice or is left out |   | 2026-12-31 |
-| DATA-07 | 5 to 8 | UNVERIFIED | P2 | E0 | Queries of an idle server and of the main actions were never counted | 2.11 | 2026-12-31 |
+| DATA-07 | 5 to 8, all blocks | PASS |   | E3 | `scripts/plans.ts` has Postgres explain every query of every unit test (12,000 in 5, 54,000 in 7, 47,000 in 8) and stops at one that has to read a whole table without a reason. Found and mended: 13 columns that point to another table had no index, a watch read all credits for each purchase, every booking read all claims, every login with Google all accounts |   | 2026-12-31 |
 | DATA-08 | 5 to 8 | PARTIAL | P1 | E3 | The released chain on Postgres 17, then today's on top: the same tables as an empty database gets. A busy table is waited for in short turns, so nobody stands behind the migration: `server/race.test.ts`, and without the limit it hangs. Without rows in it, and without an old server beside it | 2.7 | 2026-12-31 |
+| DATA-09 | 5 to 7, all blocks | PARTIAL | P2 | E2 | Everything that a person owns in this database goes or stays by one list, all or nothing. Files, subscriptions and conversations in other places are ended by jobs that try again. What a restored backup brings back isn't settled | 4.13 | 2026-12-31 |
 | DATA-10 | deploy | UNVERIFIED | P1 | E1 | There is a daily backup. Nobody has put one back in a test | 4.13 | 2026-12-31 |
 | DATA-14 | access | PASS |   | E2 | A seat is given back after a year. What was taken from credits that ended 90 days ago is deleted |   | 2026-12-31 |
 
@@ -69,11 +72,11 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | AUTH-06 | staff | PASS |   | E3 | Suspending ends the sessions of that person and of nobody else, and stops the next login: `together/whose.test.ts` |   | 2026-12-31 |
 | AUTH-06 | accounts, profile | PASS |   | E3 | A new password ends the other sessions. With a new address they go on. **Found and mended:** a reset link sent before opened the account for an hour more, also from the old mailbox after the address had changed. `auth-options.test.ts` and `profile.test.ts` saw it fail first |   | 2026-12-31 |
 | AUTH-09 | teams, reservations | PASS |   | E3 | The only owner of a team with others stays, one feature's no undoes what the others did, two owners at once leave one |   | 2026-12-31 |
-| AUTH-09 | selling, booking, files, runs | UNVERIFIED | P1 | E1 | The clock ends a subscription afterwards. Nothing tests the deleting with all of them | 4.1 | 2026-12-31 |
+| AUTH-09 | selling, files, agent service, answers in 6 and 7 | PASS |   | E3 | With all blocks: the plan ends, conversations and files elsewhere are deleted, also after the service was away, and the name is in no table. An answer that runs at that moment ends within seconds. Two faults found and fixed: its cost was missing from the books, and deleting and booking could wait for each other until Postgres broke one off |   | 2026-12-31 |
 | AUTH-11 | staff with public-api, apps and schedules of 7 | PASS |   | E3 | Each asks `mayAct`: the key gets 401, the app 403, the schedule asks nothing, and all go on after `restore` |   | 2026-12-31 |
-| AUTH-11 | tasks in an agent service | DEFERRED | P2 | E1 | The site stops asking, and what the service has begun goes on to its end. It has a budget and nobody gets its answer. Stopping it needs a line to call when somebody is suspended | 4.1 | 2026-12-31 |
+| AUTH-11 | tasks in an agent service | DEFERRED | P2 | E1 | The site stops asking, and what the service has begun goes on to its end. It has a budget and nobody gets its answer. Stopping it needs a line to call when somebody is suspended | 6.4 | 2026-12-31 |
 | TEN-04 | teams | PASS |   | E3 | One invitation for each address, unique in the database. A wrong account, an old one, a used one and an address that isn't confirmed don't get in. Taking somebody out while they invite: `teams/race.test.ts` on Postgres 17. Two at once with the same link is by the code only: it is one `delete … returning` |   | 2026-12-31 |
-| TEN-05 | teams | PARTIAL | P1 | E3 | Deleting the account is covered. Leaving, removing and handing over don't exist | 4.2 | 2026-12-31 |
+| TEN-05 | teams | PASS |   | E3 | Leaving, taking out, roles, handing over, taking back an invitation and deleting the team, each tried by a member, an owner of another team and at the same moment on a real Postgres. A team never stands without an owner. Leaving and adding something at once ended in a deadlock before, now neither waits |   | 2026-12-31 |
 | TEN-07 | forms, booking, staff | PASS |   | E3 | `whose.test.ts`: somebody who isn't staff gets nothing and changes nothing with the id of a message, a booking or a person. Each of the guards was taken out once, and the test missed it |   | 2026-12-31 |
 | TEN-08 | public-api | PARTIAL | P1 | E2 | Shown once, only its hash is kept, deleting works at once. A key has all rights of its person and no end | 4.7 | 2026-12-31 |
 
@@ -81,6 +84,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| SEC-11 | uploads | PARTIAL | P2 | E2 | See ATOM-10. The address of an upload fixes size and type and works for five minutes, the one of a download for one | 9.1 | 2026-12-31 |
 | SEC-12 | webhooks, selling | PASS |   | E2 | `webhooks/http.test.ts`: missing, empty and short secrets get 401, also with a signature made of nothing. More than 1 MB gets 413 and isn't read on. Before, an empty secret let anybody in |   | 2026-12-31 |
 | SEC-14 | all blocks | PARTIAL | P2 | E1 | A copy knows what it has, see GEN-12. Corrections as data aren't there. To do before the first copy leaves this house | 3.7 | 2026-12-31 |
 
@@ -91,13 +95,14 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | JOB-02 | jobs, ops | PASS |   | E2 | Work has a time of its own, `busy_until`. "Try again" while it runs starts nothing, and without the hold the test fails |   | 2026-12-31 |
 | JOB-05 | webhooks | PASS |   | E2 | Two services with one id both count. The name of the service is part of the key |   | 2026-12-31 |
 | JOB-09 | 7 on Vercel | PASS |   | E3 | `runs/clock.test.ts`: a clock without work calls nobody, with more than it can take it calls once. Before, it called itself for ever. Seen here and not on Vercel |   | 2026-12-31 |
-| JOB-09 | all others | UNVERIFIED | P2 | E0 | Nobody has counted what a resting system does | 2.11 | 2026-12-31 |
+| JOB-09 | all others | PASS |   | E3 | One idle server with every block sends 300 to 408 queries a minute, the agent service 204, and Postgres works 4 to 5 ms for them. Clearing up runs once an hour. A database that sleeps when idle never gets to, and the README says so |   | 2026-12-31 |
+| JOB-09 | 5 to 8, all blocks | PASS |   | E3 | Three built servers left alone for a minute, counted by Postgres itself: 300, 408 and 204 queries, together 4 to 5 ms of work, no call outside. 120 of them deleted old rows every five seconds. Now each server does that once an hour |   | 2026-12-31 |
 | ATOM-02 | access | PASS |   | E2 | Credits have a start. Tomorrow's can't be spent today |   | 2026-12-31 |
 | ATOM-03 | access | PASS |   | E3 | `giveBack` says how many were used, so twice is once. A refund during a `spend` ends what came out of it, 20 rounds on Postgres. With the other order of locks it fails |   | 2026-12-31 |
 | ATOM-04 | holds | PASS |   | E3 | `holds/race.test.ts` on Postgres 17: a holder with two wishes at once ends with one, 20 rounds. Zero, less and halves throw. Two offers that disagree on a number stop the start |   | 2026-12-31 |
 | ATOM-07 | staff | PASS |   | E2 | Nobody else can suspend or restore, staff can't be suspended, sessions end, `restore` opens again |   | 2026-12-31 |
 | ATOM-09 | lists | PASS |   | E2 | Four broken cursors mean the first page, among them a year and an id that Postgres can't read. A full last page has no next one, and an export that nobody takes stops reading. It needs no other block since teams use it and not the other way round |   | 2026-12-31 |
-| ATOM-10 | uploads | PARTIAL | P1 | E2 | Size and type are checked where the address is signed. Never tried with a real store, and nothing deletes files that nobody claimed | 4.3, 9.1 | 2026-12-31 |
+| ATOM-10 | uploads | PARTIAL | P2 | E2 | The store is asked for size and type before a file counts, and a confirmed file can't be swapped. Each has an owner, strangers get nothing, and what nobody finished, what was removed and what belonged to a deleted account is deleted, also after the store was away. Raced on Postgres. A stand-in answers like S3, no real store was asked, and nobody looks inside a file | 9.1 | 2026-12-31 |
 | ATOM-11 | public-api | PASS | P2 | E2 | The address was missing: `answerProjects` was there and no route asked it. Now each framework gets its route, and a browser test asks it without a key. Members only, limits hold. New since the split from `keys` |   | 2026-12-31 |
 | ATOM-14 | keys | PASS | P1 | E2 | `keys/store.test.ts`: a key is its person, the table holds only hashes, six wrong forms open nothing, a suspension closes it and `restore` opens it, only its person deletes it. No expiry and no narrower rights, and the README says so |   | 2026-12-31 |
 | BOOK-03 | booking | PASS |   | E2 | The time itself carries the deadline, so no job is needed. Accepting afterwards is refused |   | 2026-12-31 |

@@ -50,7 +50,7 @@ The print studio is the example. Its files are `features/catalogue`, `features/r
 1. **Every Server Action is a public address.** Anyone can call it with anything. Make it with `change(schema, work)` from `features/account/change.server.ts`: it checks the person and the input first. An action without an account needs both checks written by hand.
 2. **A read or a change for one person finds out by itself who asks** (`signedIn()`), and filters by that id in the query. `proxy.ts`, a layout and a `redirect` in a page only decide what to show.
 3. **Files that touch the database or a secret end in `.server.ts` and import `server-only`.** The build stops when the browser would load one. Give a client component only the fields it shows: every prop is in the page's source.
-4. **Let the database keep the promise.** A rule that must hold when two people click at once is a key or a constraint, not an `if`.
+4. **Let the database keep the promise.** A rule that must hold when two people click at once is a key or a constraint, not an `if`. Where a count decides, like "ten at most", lock the row that they belong to with `for("no key update")`. The plain `for("update")` also holds up everybody who only points to that row, and two of them can end up waiting for each other.
 5. **`throw new Expected("code")` for problems a visitor can fix**, and add the sentence for that code to `problems` in every words file. Any other error is logged, and the visitor sees a general sentence. Zod messages are codes too.
 6. **Nothing is cached until you say so.** Every page is made for its request, see Caching. `change` refreshes all pages, also those the browser has loaded before.
 7. **Read data before the first `<Suspense>` or `loading.tsx` when it decides the status.** Once a page has started to stream, `notFound()` answers 200 and `redirect()` runs in the browser.
@@ -82,6 +82,8 @@ English has no prefix, every other language is under its code, such as `/de/abou
 | `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
 | `bun run add <block>` | A tested feature with its tables, settings, pages and tests |
 | `bun run blocks` | Which blocks are here, and which of their files you changed |
+| `bun run blocks diff <block>` | What you changed in it, what the block in `.agents` has new, and where both did |
+| `bun run blocks uses <block>` | Who calls it, and what would have to go with it. Look here before you change what it exports |
 | `bun run db:generate` | After changing a table. Read the SQL it writes |
 | `bun run db:migrate` | Updates the database in `DATABASE_URL`. Every deployment runs it |
 | `bun run db:seed` | Puts the sample machines into it. Once, by hand, if you want them | <!-- example -->

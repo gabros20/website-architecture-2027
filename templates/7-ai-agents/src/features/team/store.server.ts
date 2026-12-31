@@ -26,7 +26,7 @@ export async function findMember(db: Db, userId: string, name: string) {
 export const saveMember = (db: Db, userId: string, { model, ...member }: Member, id?: string) =>
   db.transaction(async (tx) => {
     // One change at a time for each person, so two of them can't both find a free place.
-    await tx.select().from(user).where(eq(user.id, userId)).for("update");
+    await tx.select().from(user).where(eq(user.id, userId)).for("no key update");
     const same = await findMember(tx, userId, member.name);
     if (same && same.id !== id) throw new Expected("memberTaken");
     const values = { ...member, model: model || null };

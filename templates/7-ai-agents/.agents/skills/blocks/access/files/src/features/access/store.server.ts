@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, inArray, isNull, lte, min, notInArray, or, type SQL, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import type { Db, Tx } from "../../server/db.server.ts";
-import { access, credits, spent, taken } from "./tables.server.ts";
+import { access, credits, root, spent, taken } from "./tables.server.ts";
 
 // Whoever writes to several of these tables goes in this order, or two could wait for each other: the source, `spent`,
 // `credits`, `access`.
@@ -79,22 +79,24 @@ export const give = (db: Db, source: string, owner: string, gives: Gives) =>
     }
   });
 
+/** For the `where` of a query: this source, or something that came out of it. The first line is for the index. */
+export const under = (column: typeof access.source | typeof credits.source, source: string | SQL) =>
+  and(eq(root(column), root(source)), or(eq(column, source), sql`starts_with(${column}, (${source})::text || '/')`));
+
 /** From now on a source gives nothing, and neither does what came out of it. With `undo` it is as if it had never been:
  * for money that went back. */
 export const end = (db: Db, source: string, why: string, { undo = false } = {}) =>
   db.transaction(async (tx) => {
     await alone(tx, source);
-    const under = (column: typeof access.source | typeof credits.source) =>
-      or(eq(column, source), sql`starts_with(${column}, ${`${source}/`})`);
     // First the credits. Whoever is spending them now has them locked, and what comes out of them is there afterwards.
     await tx
       .update(credits)
       .set({ amount: sql`least(${credits.amount}, ${credits.used})`, ends: now })
-      .where(under(credits.source));
+      .where(under(credits.source, source));
     await tx
       .update(access)
       .set({ ends: undo ? access.starts : sql`greatest(${access.starts}, now())`, why })
-      .where(and(under(access.source), undo ? undefined : or(isNull(access.ends), gt(access.ends, now))));
+      .where(and(under(access.source, source), undo ? undefined : or(isNull(access.ends), gt(access.ends, now))));
   });
 
 const whose = (owners: string[], what: string | SQL, at?: Date) =>

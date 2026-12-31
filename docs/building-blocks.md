@@ -42,7 +42,7 @@ Nobody but the block uses a file store, and no template needs video streaming.
 | `once` | What arrives twice counts once | Blocks `webhooks` and `forms`, and the inbox of 8 | One line in a table each time, so it stays without a file of its own |
 | `later` | It happens, also after a crash, or somebody is told | Block `jobs`, and the outbox of 8 | Done: three days of tries, an alarm after 15 minutes, a clock for every host |
 | `send` | One message goes to one address | `sendMail` in 5 to 7, chats in 8 | Mail over HTTP or SMTP, and an alarm for a chat. Telegram and Slack when an app needs them |
-| `file` | A file is what it says, has an owner, and goes when its owner goes | Block `uploads`, half of it | Look at it, make sizes, clean up |
+| `file` | A file is what it says, has an owner, and goes when its owner goes | Block `uploads`: owner, room, confirming, clearing up, and it goes with its account | Look inside, make sizes |
 | `forget` | What is too old is deleted | Block `jobs`: a number of days for each table in `keep.ts` | |
 | `hold` | While it is yours, nobody else gets it | Block `holds`: hours or nights, several of a kind, things together. The demo has its own for whole days | A page for nights. See [booking](booking.md) |
 | `access` | Whoever has a right gets in, whatever it came from, and nobody spends more credits than there are | Block `access`, [why](selling.md) | A mirror for rooms and lists elsewhere, when a project has one |

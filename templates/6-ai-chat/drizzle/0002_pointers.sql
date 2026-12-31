@@ -1,0 +1,1 @@
+CREATE INDEX "usage_windows_user_id_index" ON "usage_windows" USING btree ("user_id");

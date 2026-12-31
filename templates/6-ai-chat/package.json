@@ -9,7 +9,7 @@
     "start": "bun .output/server/index.mjs",
     "preview": "bun scripts/preview.ts",
     "add": "bun scripts/add.ts",
-    "blocks": "bun scripts/add.ts --status",
+    "blocks": "bun scripts/status.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun scripts/migrate.ts",
     "cases": "bun scripts/cases.ts",

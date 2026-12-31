@@ -22,6 +22,8 @@ import { staff } from "./features/staff/tables.server.ts";
 import { createProject } from "./features/teams/projects.server.ts";
 import { createTeam, invite, join } from "./features/teams/store.server.ts";
 import { teamMembers } from "./features/teams/tables.server.ts";
+import { begin, clearUploads } from "./features/uploads/store.server.ts";
+import { uploads } from "./features/uploads/tables.server.ts";
 import type { Db } from "./server/db.server.ts";
 import * as work from "./server/jobs.ts";
 import { openPglite } from "./server/pglite.server.ts";
@@ -47,7 +49,19 @@ const service = Bun.serve({
     return Response.json({ removed: id });
   },
 });
+/** The file store: it only hears what is deleted. */
+let erased: string[] = [];
+const shelf = Bun.serve({
+  port: 0,
+  fetch({ method, url }) {
+    if (method === "DELETE") erased.push(new URL(url).pathname);
+    return new Response(null, { status: method === "DELETE" ? 204 : 404 });
+  },
+});
 Object.assign(process.env, {
+  FILES_ADDRESS: `${shelf.url.origin}/files`,
+  FILES_KEY_ID: "id",
+  FILES_KEY: "secret",
   STRIPE_KEY: "rk_test",
   STRIPE_URL: bank.url,
   STRIPE_WEBHOOK_SECRET: "whsec_test",
@@ -58,7 +72,7 @@ Object.assign(process.env, {
 // A plan of its own, so that this still says something when you sell other things.
 for (const name of Object.keys(products)) Reflect.deleteProperty(products, name);
 Object.assign(products, { pro: { prices: ["pro_monthly"], gives: ["plan:pro"], credits: { answer: 500 } } });
-afterAll(() => Promise.all([bank.stop(), app.stop(true), service.stop(true)]));
+afterAll(() => Promise.all([bank.stop(), app.stop(true), service.stop(true), shelf.stop(true)]));
 
 const ada = { id: "ada", name: "Adaline Quill", email: "adaline@quill.example", emailVerified: true };
 const ben = { id: "ben", name: "Ben", email: "ben@example.com", emailVerified: true };
@@ -75,6 +89,7 @@ beforeEach(async () => {
   for (const id of ["1", "2", "3"]) talks.set(id, "ada");
   talks.set("4", "ben");
   isAway = false;
+  erased = [];
 });
 
 /** Does what the clock does. Mails go nowhere. */
@@ -141,6 +156,8 @@ test("after an account is deleted its name and address are nowhere, and nobody p
   await notify(db, ["ada"], { kind: "invited", team: "Print" });
   await give(db, "gift", "user:ada", { access: ["course:first"] });
   await spend(db, { id: crypto.randomUUID(), owner: "user:ada", kind: "answer" }, null);
+  const file = await begin(db, "user:ada", { name: "quill.pdf", type: "application/pdf", size: 9 });
+  await begin(db, "user:ben", { name: "ben.pdf", type: "application/pdf", size: 9 });
   const before = await left(db, "user:ada", "answer");
   expect(before).toBe(499);
 
@@ -158,6 +175,13 @@ test("after an account is deleted its name and address are nowhere, and nobody p
     await run();
   }
   expect([...talks.values()]).toEqual(["ben"]);
+  await db
+    .update(uploads)
+    .set({ due: sql`now()` })
+    .where(eq(uploads.owner, "user:ada"));
+  await clearUploads(db);
+  expect(erased.toSorted()).toEqual([`/files/kept/${file.id}`, `/files/new/${file.id}`]);
+  expect((await db.select().from(uploads)).map(({ owner }) => owner)).toEqual(["user:ben"]);
   expect(plan.status).toBe("canceled");
   expect(await viaKey()).toBe(401);
   // News about a purchase that nobody owns any more.

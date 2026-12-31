@@ -69,5 +69,5 @@ export const builds = pgTable(
     url: text(),
     createdAt: created,
   },
-  (t) => [index().on(t.userId, t.createdAt), index().on(t.threadId)],
+  (t) => [index().on(t.userId, t.createdAt), index().on(t.projectId), index().on(t.from), index().on(t.threadId)],
 );

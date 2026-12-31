@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { index, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -19,5 +19,6 @@ export const agreed = pgTable(
     uniqueIndex("agreed_once")
       .on(t.owner, t.what)
       .where(sql`${t.takenBack} is null`),
+    index().on(t.owner),
   ],
 );

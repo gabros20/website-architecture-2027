@@ -17,7 +17,7 @@ const files = (to: string) => new Bun.Glob('**/*').scanSync({ cwd: to, dot: true
 const finished = templates.filter((t) => t.status === 'ready' && !t.alone && t.stone > 0);
 // Words of the demos. Another subject needs words of its own here.
 const marks = String.raw`example -->|(//|/\*) example|(?<!LM )studio|nyomda|\breserv`;
-const PRINT = new RegExp(String.raw`${marks}|machine|tools\b|booked|toolshed|foglal|\bgép|race\.spec|\bloans?\b|\blend|kölcsön|booklet|\bfold\b|füzet|hajtogat|planner|features/plan|tervez`, 'i');
+const PRINT = new RegExp(String.raw`${marks}|machine|tools\b|booked|toolshed|foglal|\bgép|race\.(?:spec|server)|\bloans?\b|\blend|kölcsön|booklet|\bfold\b|füzet|hajtogat|planner|features/plan|tervez`, 'i');
 // Tools, machines and recordings are everyday words where agents work.
 const AI = new RegExp(String.raw`${marks}|planner|csúszka|\bplug\b|konnektor|recording\.json`, 'i');
 const wordsOf = (id: string) => (/-ai-|-agent-/.test(id) ? AI : PRINT);

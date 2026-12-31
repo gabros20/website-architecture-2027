@@ -20,6 +20,11 @@ for (const t of templates) {
 for (const path of ['shared/kit.css', 'templates/2-astro-vanilla/styles/overrides.css'])
   if (/transition-duration: 0\.\d+ms/.test(await Bun.file(join(root, path)).text())) errors.push(`${path}: with reduced motion write "transition: none"`);
 
+// Everything that points to a person or a team waits for a plain "for update" on their row, and two can wait for each
+// other. Suspending somebody needs that: a login that is being written has to end first.
+for (const path of new Bun.Glob('{shared,templates}/**/src/**/*.server.ts').scanSync({ cwd: root }))
+  if (!/node_modules|staff\/store\.server\.ts$/.test(path) && /\.from\((?:user|teams)\)[^;]*\.for\("update"\)/.test(await Bun.file(join(root, path)).text())) errors.push(`${path}: lock a person or a team with for("no key update")`);
+
 // Whoever copies a template has to know where it stops, how to go on, and that it is theirs now.
 const yours = await Bun.file(join(root, 'shared/yours.md')).text();
 for (const { id } of templates) {

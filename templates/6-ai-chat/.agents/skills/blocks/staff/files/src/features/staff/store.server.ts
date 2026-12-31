@@ -38,6 +38,7 @@ export const people = (db: Db, staffId: string, q = "") =>
 export const suspend = (db: Db, staffId: string, userId: string, reason: string) =>
   db.transaction(async (tx) => {
     if (!(await isStaff(tx, staffId)) || (await isStaff(tx, userId))) return false;
+    // The strong lock: a login that is just being written has to end first, so its session is there to be deleted.
     const found = await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("update");
     if (found.length === 0) return false;
     const now = await tx.insert(suspensions).values({ id: userId, reason }).onConflictDoNothing().returning();

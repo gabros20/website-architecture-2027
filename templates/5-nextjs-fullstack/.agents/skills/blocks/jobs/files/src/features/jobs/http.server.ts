@@ -18,6 +18,15 @@ export async function forget(db: Db, keep: Keep) {
     await db.delete(column.table).where(and(lt(column, sql`now() - interval '1 day' * ${days}`), only));
 }
 
+/** The clock comes every five seconds, and what is kept for days needs no look that often. Each server counts for
+ * itself: two that delete the same thing do no harm. */
+let nextForget = 0;
+async function forgetHourly(db: Db, keep: Keep) {
+  if (Date.now() < nextForget) return;
+  await forget(db, keep);
+  nextForget = Date.now() + 3_600_000;
+}
+
 const hash = (text: string) => createHash("sha256").update(text).digest();
 /** Whether a request carries "Authorization: Bearer <secret>". Without a secret nobody has it. */
 export const hasSecret = (request: Request, secret: string | undefined) =>
@@ -37,8 +46,8 @@ interface Options {
 export async function answerClock(request: Request, { db, secret, work, keep, rounds, tell }: Options) {
   if (!hasSecret(request, secret)) return new Response(null, { status: 401 });
   const done = await runJobs(db, work);
-  await forget(db, keep);
   // One that fails doesn't stop the others.
+  await forgetHourly(db, keep).catch((error: unknown) => console.error(error));
   for (const round of Object.values(rounds)) await round(db, tell).catch((error: unknown) => console.error(error));
   const late = await lateJobs(db);
   return Response.json({ done, late }, { status: late ? 503 : 200 });

@@ -82,6 +82,7 @@ export const channelPosts = pgTable(
   },
   (t) => [
     unique().on(t.run, t.task, t.call, t.part),
+    index().on(t.owner),
     index("channel_posts_to_do")
       .on(t.owner, t.n)
       .where(sql`${t.state} = 'todo'`),

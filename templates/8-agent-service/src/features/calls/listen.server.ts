@@ -1,12 +1,12 @@
 import { and, eq, lte, sql } from "drizzle-orm";
 import { stepId } from "../../client.ts";
 import { Expected } from "../../lib/expected.ts";
-import type { Db, Tx } from "../../server/db.server.ts";
+import type { Db } from "../../server/db.server.ts";
 import { WRITER, type Line, type Used } from "../../server/line.server.ts";
 import { models } from "../../server/models.server.ts";
 import type { Agent } from "../agents/read.server.ts";
 import { begin, readTask, stop as stopTask, tell } from "../tasks/store.server.ts";
-import { record, settle } from "../usage/store.server.ts";
+import { settle } from "../usage/store.server.ts";
 import { holdFor, LONGEST, newsOf, type Call } from "./call.server.ts";
 import { calls } from "./tables.server.ts";
 
@@ -120,9 +120,7 @@ function attend(call: Call, isTakenOver: boolean, me: string, line: Line, { db: 
   }
   const labels = { agent: name, caller: call.caller, conversation: task };
   const row = { userId: owner, task: "call" as const, labels, reported: false, cached: 0, written: 0 };
-  const recordWords = async (tx: Tx, cost: number) => {
-    if (cost) await record(tx, { ...row, model: WRITER, cost, fresh: 0, output: 0 });
-  };
+  const listening = (cost: number) => (cost ? [{ ...row, model: WRITER, cost, fresh: 0, output: 0 }] : []);
   async function pay({ usage }: NonNullable<Told["response"]>) {
     const db = await getDb();
     const [cost, forWords, paid] = [line.costOf(usage ?? {}), owed, held];
@@ -130,10 +128,9 @@ function attend(call: Call, isTakenOver: boolean, me: string, line: Line, { db: 
     const cached = usage?.input_token_details?.cached_tokens ?? 0;
     const fresh = (usage?.input_tokens ?? 0) - cached;
     await db.transaction(async (tx) => {
-      if (paid) await settle(tx, paid, cost + forWords);
+      const said = { ...row, model: line.model, cost, fresh, cached, output: usage?.output_tokens ?? 0 };
+      await settle(tx, paid, cost + forWords, [said, ...listening(forWords)]);
       await tx.update(calls).set({ held: null }).where(eq(calls.id, id));
-      await record(tx, { ...row, model: line.model, cost, fresh, cached, output: usage?.output_tokens ?? 0 });
-      await recordWords(tx, forWords);
     });
     if (!is.ended) await putAside();
   }
@@ -264,10 +261,7 @@ function attend(call: Call, isTakenOver: boolean, me: string, line: Line, { db: 
     // Whatever it was saying is paid. The money that was put aside for it counts when nobody claims it.
     const [paid, forWords] = [held, owed];
     [held, owed] = [null, 0];
-    await db.transaction(async (tx) => {
-      if (paid && !now.answers) await settle(tx, paid, forWords);
-      await recordWords(tx, forWords);
-    });
+    await db.transaction((tx) => settle(tx, now.answers ? null : paid, forWords, listening(forWords)));
     void close();
   }
 

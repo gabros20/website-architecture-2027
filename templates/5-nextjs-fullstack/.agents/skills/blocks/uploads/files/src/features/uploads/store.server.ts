@@ -1,65 +1,154 @@
-import { AwsV4Signer } from "aws4fetch";
+import { and, desc, eq, inArray, lte, ne, sql, sum } from "drizzle-orm";
+import { Expected } from "../../lib/expected.ts";
 import { z } from "../../lib/zod.ts";
+import type { Db } from "../../server/db.server.ts";
+import { env } from "../../server/env.server.ts";
+import {
+  copy,
+  downloadAddress,
+  erase,
+  type FileStore,
+  lookAt,
+  NewFile,
+  UPLOAD_SECONDS,
+  uploadAddress,
+} from "./sign.server.ts";
+import { uploads } from "./tables.server.ts";
 
-/** From the settings of the store. `address` includes the bucket: https://<account>.r2.cloudflarestorage.com/<bucket> */
-export interface FileStore {
-  address: string;
-  region: string;
-  accessKeyId: string;
-  secretAccessKey: string;
+// Files with an owner. `owner` is a name like in the other blocks: `user:${user.id}`, or `team:${team}` after you have
+// asked whether this person is in that team.
+
+/** How much one owner may have in the store, in bytes. */
+export const MOST = 1_000_000_000;
+
+export const Upload = z.extend(NewFile, { name: z.string().check(z.trim(), z.minLength(1), z.maxLength(200)) });
+
+function fileStore(): FileStore {
+  const { FILES_ADDRESS: address, FILES_REGION: region, FILES_KEY_ID: id, FILES_KEY: key } = env();
+  if (!address || !id || !key) throw new Error("Missing settings: FILES_ADDRESS, FILES_KEY_ID, FILES_KEY");
+  return { address, region: region ?? "auto", accessKeyId: id, secretAccessKey: key };
 }
 
-export const NewFile = z.object({
-  type: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]),
-  size: z.int().check(z.gte(1), z.lte(20_000_000)),
-});
+const its = (owner: string, id: string) => and(eq(uploads.id, id), eq(uploads.owner, owner));
+/** So long the address of the upload can be used, and a slow one may need longer to arrive. */
+const OPEN = sql`2 * ${UPLOAD_SECONDS} * interval '1 second'`;
 
-interface Wanted {
-  method: "GET" | "PUT";
-  headers?: Record<string, string>;
-  seconds: number;
-  query?: Record<string, string>;
-  now?: Date;
-}
-
-/** An address that allows exactly this, for a short time. */
-export async function sign(
-  store: FileStore,
-  key: string,
-  { method, headers = {}, seconds, query, now = new Date() }: Wanted,
-) {
-  const url = new URL(`${store.address}/${key}`);
-  for (const [name, value] of Object.entries({ ...query, "X-Amz-Expires": String(seconds) }))
-    url.searchParams.set(name, value);
-  const signer = new AwsV4Signer({
-    accessKeyId: store.accessKeyId,
-    secretAccessKey: store.secretAccessKey,
-    region: store.region,
-    service: "s3",
-    url: url.href,
-    method,
-    headers,
-    signQuery: true,
-    // Without this the size and the type would not be part of the signature.
-    allHeaders: true,
-    datetime: now.toISOString().replace(/[:-]|\.\d{3}/g, ""),
+/** Before the browser sends it. Then send the file to `url`, and call `confirm` with the id. */
+export async function begin(db: Db, owner: string, file: z.infer<typeof Upload>) {
+  const { name, type, size } = Upload.parse(file);
+  const store = fileStore();
+  const id = await db.transaction(async (tx) => {
+    // One after the other for each owner, or ten at once all find the last free place.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${`uploads:${owner}`}, 0))`);
+    const [now] = await tx
+      .select({ size: sum(uploads.size).mapWith(Number) })
+      .from(uploads)
+      .where(eq(uploads.owner, owner));
+    if ((now?.size ?? 0) + size > MOST) throw new Expected("uploadsFull");
+    const [made] = await tx.insert(uploads).values({ owner, name, type, size }).returning({ id: uploads.id });
+    return made!.id;
   });
-  return (await signer.sign()).url.href;
+  return { id, url: await uploadAddress(store, `new/${id}`, { type, size }) };
 }
 
-/** The browser sends the file with fetch(url, { method: "PUT", headers: { "content-type": type }, body: file }). */
-export async function uploadAddress(store: FileStore, userId: string, file: z.infer<typeof NewFile>) {
-  // Here too. What is signed is allowed, whoever forgot to ask before.
-  const { type, size } = NewFile.parse(file);
-  const key = `new/${userId}/${crypto.randomUUID()}`;
-  const headers = { "content-type": type, "content-length": String(size) };
-  return { key, url: await sign(store, key, { method: "PUT", headers, seconds: 300 }) };
+/** Whether the file has arrived and is what was announced. From then on nobody can change it: it gets another name, and
+ * the address of the upload doesn't open that one. */
+export async function confirm(db: Db, owner: string, id: string) {
+  const [row] = await db
+    .select()
+    .from(uploads)
+    .where(and(its(owner, id), ne(uploads.state, "gone")));
+  if (!row) return false;
+  if (row.state === "kept") return true;
+  const store = fileStore();
+  const found = await lookAt(store, `new/${id}`);
+  if (!found || found.size !== row.size || found.type !== row.type) return false;
+  if (!(await copy(store, `new/${id}`, `kept/${id}`, found.mark))) return false;
+  const done = await db
+    .update(uploads)
+    .set({ state: "kept", due: sql`greatest(now(), ${uploads.createdAt} + ${OPEN})` })
+    .where(and(its(owner, id), eq(uploads.state, "new")))
+    .returning({ id: uploads.id });
+  return done.length === 1;
 }
 
-/** Check first that this person may have the file. The address works for everybody who has it. */
-export const downloadAddress = (store: FileStore, key: string, name: string) =>
-  sign(store, key, {
-    method: "GET",
-    seconds: 60,
-    query: { "response-content-disposition": `attachment; filename*=UTF-8''${encodeURIComponent(name)}` },
-  });
+const theirs = (owner: string) => and(eq(uploads.owner, owner), eq(uploads.state, "kept"));
+
+export const uploadsOf = (db: Db, owner: string) =>
+  db
+    .select({
+      id: uploads.id,
+      name: uploads.name,
+      type: uploads.type,
+      size: uploads.size,
+      createdAt: uploads.createdAt,
+    })
+    .from(uploads)
+    .where(theirs(owner))
+    .orderBy(desc(uploads.createdAt), desc(uploads.id));
+
+/** For one minute, and for everybody who has it. Null when it isn't theirs. */
+export async function addressOf(db: Db, owner: string, id: string) {
+  const [row] = await db
+    .select({ name: uploads.name })
+    .from(uploads)
+    .where(and(eq(uploads.id, id), theirs(owner)));
+  return row ? downloadAddress(fileStore(), `kept/${id}`, row.name) : null;
+}
+
+/** Not at once: the address of the upload may still work, and somebody may be confirming it at this moment. */
+const gone = {
+  state: "gone" as const,
+  due: sql`greatest(now() + interval '2 minutes', ${uploads.createdAt} + ${OPEN})`,
+};
+
+/** Nobody gets it any more from here on. The clock deletes it in the store. */
+export async function remove(db: Db, owner: string, id: string) {
+  const done = await db
+    .update(uploads)
+    .set(gone)
+    .where(and(its(owner, id), ne(uploads.state, "gone")))
+    .returning({ id: uploads.id });
+  return done.length === 1;
+}
+
+/** When a person or a team goes. Call it in the same transaction. */
+export async function removeAllOf(db: Db, owner: string) {
+  await db
+    .update(uploads)
+    .set(gone)
+    .where(and(eq(uploads.owner, owner), ne(uploads.state, "gone")));
+}
+
+/** Deletes in the store what is due: uploads that nobody finished, what came after the confirming, and what was removed.
+ * First the file and then its row, so a store that is away makes it late and never forgotten. */
+export async function clearUploads(db: Db) {
+  const isDue = lte(uploads.due, sql`now()`);
+  await db
+    .update(uploads)
+    .set(gone)
+    .where(and(eq(uploads.state, "new"), isDue));
+  const next = db.select({ id: uploads.id }).from(uploads).where(isDue).orderBy(uploads.due).limit(20);
+  const due = await db
+    .update(uploads)
+    // They are ours for ten minutes. What fails is due again after that.
+    .set({ due: sql`now() + interval '10 minutes'` })
+    .where(inArray(uploads.id, next.for("update", { skipLocked: true })))
+    .returning({ id: uploads.id, state: uploads.state });
+  if (!due.length) return;
+  const store = fileStore();
+  const said = await Promise.allSettled(
+    due.map(async ({ id, state }) => {
+      await erase(store, `new/${id}`);
+      if (state === "gone") {
+        await erase(store, `kept/${id}`);
+        await db.delete(uploads).where(eq(uploads.id, id));
+      } else
+        await db
+          .update(uploads)
+          .set({ due: null })
+          .where(and(eq(uploads.id, id), eq(uploads.state, "kept")));
+    }),
+  );
+  for (const one of said) if (one.status === "rejected") throw one.reason;
+}

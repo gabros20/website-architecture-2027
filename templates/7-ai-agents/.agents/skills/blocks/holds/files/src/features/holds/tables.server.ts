@@ -30,5 +30,5 @@ export const claims = pgTable(
     /** So long it is kept while somebody pays or answers. Null: for good. */
     until: timestamp(moment),
   },
-  (t) => [index().on(t.holder), index().on(t.ends)],
+  (t) => [index().on(t.holder), index().on(t.ends), index().on(t.thingId, t.until)],
 );

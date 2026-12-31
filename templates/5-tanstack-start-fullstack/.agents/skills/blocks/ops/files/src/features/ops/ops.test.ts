@@ -123,7 +123,12 @@ test("while an agent is at one alarm, a person hears the next one at once. Witho
 });
 
 test("a late job starts the agent inside the change that says so", async () => {
-  await later(db, "mail", {}, { at: new Date(Date.now() - 20 * 60_000) });
+  await later(
+    db,
+    "mail",
+    { to: "ada@example.com", subject: "Hello", text: "Hello" },
+    { at: new Date(Date.now() - 20 * 60_000) },
+  );
   await tellLate(db, alarm);
   expect(await db.select().from(jobs).where(eq(jobs.kind, "incident"))).toHaveLength(1);
   expect(heard).toEqual([]);
@@ -143,7 +148,12 @@ const ops = (method: string, { key = "s3cret", body }: { key?: string; body?: ob
   );
 
 test("the door says what is wrong, without a word of what is in a job", async () => {
-  await later(db, "mail", { to: "ada@example.com" }, { at: new Date(Date.now() - 20 * 60_000) });
+  await later(
+    db,
+    "mail",
+    { to: "ada@example.com", subject: "Hello", text: "Hello" },
+    { at: new Date(Date.now() - 20 * 60_000) },
+  );
   await runJobs(db, {
     mail: () => Promise.reject(new Error("The mail service answered 401 for Ada Kern, ada@example.com")),
   });

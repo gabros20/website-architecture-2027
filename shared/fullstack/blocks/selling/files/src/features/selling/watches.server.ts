@@ -1,5 +1,6 @@
 import { and, eq, gt, inArray, isNull, lt, notExists, or, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
+import { under } from "../access/store.server.ts";
 import { access, credits } from "../access/tables.server.ts";
 import type { Watch } from "../watch/store.server.ts";
 import { type Product, products } from "./products.ts";
@@ -25,7 +26,7 @@ const counted = (db: Db, { kind, late = "0" }: { kind?: string; late?: string } 
     .from(credits)
     .where(
       and(
-        or(eq(credits.source, source), sql`starts_with(${credits.source}, ${source} || '/')`),
+        under(credits.source, source),
         kind ? eq(credits.kind, kind) : undefined,
         or(isNull(credits.ends), gt(credits.ends, sql`now() - ${late}::interval`)),
       ),

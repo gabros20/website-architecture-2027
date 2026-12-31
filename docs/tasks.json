@@ -932,7 +932,9 @@
               "title": "Measure the database",
               "text": "Queries for each important action, queries of an idle server in an hour, rows that one clearing deletes. Only measure, mend what is bad.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "scripts/plans.ts in the gate: every query of every unit test explained, 19 missing indexes added. Idle servers measured, clearing up once an hour"
             }
           ]
         }
@@ -1014,7 +1016,9 @@
               "after": [
                 "3.4"
               ],
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "bun run blocks diff: yours, the block's, or both, with the lines"
             },
             {
               "id": "3.7",
@@ -1042,7 +1046,9 @@
               "title": "`bun run blocks remove <block> --plan`",
               "text": "Who needs it, what still runs, which data stays. It deletes nothing.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "bun run blocks uses: who calls it, and the files, lines, tables, jobs and settings that go with it"
             },
             {
               "id": "3.10",
@@ -1058,7 +1064,9 @@
               "title": "`blocks show` and `blocks impact`",
               "text": "For agents, also as JSON: what it promises, which test proves it, who calls it.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "the same command. What a block promises stands in its README"
             },
             {
               "id": "3.12",
@@ -1087,21 +1095,27 @@
               "after": [
                 "1.3"
               ],
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "server/leaving.ts, with files, teams, agents and reservations. Subscriptions end by the clock"
             },
             {
               "id": "4.2",
               "title": "Teams, complete",
               "text": "Leave, remove, hand over, take back an invitation, delete the team.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "members.server.ts: leave, take out, roles, hand over, invitations, rename, delete. Raced on Postgres"
             },
             {
               "id": "4.3",
               "title": "Files with an owner",
               "text": "`begin`, `confirm`, `address`, `remove`, and clearing up what was never finished. The name in the store can't be replaced afterwards. Then images and video as [planned](forms-and-media.md).",
               "size": "L",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "uploads with a table, an owner, confirming by copy, and a clock that deletes. Not asked yet: a real store. Pictures and video stay as planned in forms-and-media"
             },
             {
               "id": "4.4",
@@ -1115,7 +1129,9 @@
               "title": "The data of a job has a type and a version",
               "text": "`later` and the job share one schema, and old jobs are still understood after a release.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "Job<Data>: later takes only what the job says, wrong words are type errors"
             },
             {
               "id": "4.6",

@@ -5,7 +5,13 @@ import { env } from "../../server/env.server.ts";
 import { later } from "../jobs/store.server.ts";
 import { jobs } from "../jobs/tables.server.ts";
 
-export const Incident = z.object({ task: z.uuid(), text: z.string(), since: z.number() });
+export interface Incident {
+  /** The id of the task at the agent service. */
+  task: string;
+  text: string;
+  /** Milliseconds, like Date.now(). */
+  since: number;
+}
 const Report = z.object({ solved: z.boolean(), words: z.string() });
 
 /** Gives an alarm to an agent. False when a person has to hear it at once: there is no agent, it is busy with another
@@ -16,9 +22,7 @@ export async function handOver(db: Db, text: string) {
   try {
     return await db.transaction(async (tx) => {
       if (await tx.$count(jobs, eq(jobs.kind, "incident"))) return false;
-      await later(tx, "incident", { task: crypto.randomUUID(), text, since: Date.now() } satisfies z.infer<
-        typeof Incident
-      >);
+      await later(tx, "incident", { task: crypto.randomUUID(), text, since: Date.now() });
       return true;
     });
   } catch (error) {
@@ -28,7 +32,7 @@ export async function handOver(db: Db, text: string) {
 }
 
 /** Starts the agent, or asks how far it is: the same id is the same task. Null while it works. */
-export async function askAgent({ task: id, text: alarm }: z.infer<typeof Incident>, signal: AbortSignal) {
+export async function askAgent({ task: id, text: alarm }: Incident, signal: AbortSignal) {
   const { OPS_AGENT_URL, OPS_AGENT_KEY, SITE_URL } = env();
   const answer = await fetch(new URL("/v1/tasks", OPS_AGENT_URL), {
     method: "POST",

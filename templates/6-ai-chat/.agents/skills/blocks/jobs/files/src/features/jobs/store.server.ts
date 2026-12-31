@@ -4,22 +4,27 @@ import type { Db, Tx } from "../../server/db.server.ts";
 import type * as all from "../../server/jobs.ts";
 import { jobs } from "./tables.server.ts";
 
-export interface Job {
+/** `Data` is what `later` has to give. A job that was planned before a release is done after it, so what you add there
+ * later has a `?`. */
+export interface Job<Data = unknown> {
   id: string;
-  data: unknown;
+  data: Data;
   /** Gives up after 50 seconds. Hand it to `fetch`. */
   signal: AbortSignal;
 }
 /** What each kind does. After a minute another server may take the job over, so work has less than that.
  * `again`: an agent may start it again without asking anybody, see ops.md. Say so only where it harms nobody when it
  * happens twice, or days later: sendReport.again = true. */
-export type Work = Record<string, ((job: Job, db: Db) => Promise<void>) & { again?: boolean }>;
+export type Work = Record<string, ((job: Job<never>, db: Db) => Promise<void>) & { again?: boolean }>;
+type DataOf<Does> = Does extends (job: Job<infer Data>, ...rest: never[]) => unknown ? Kept<Data> : never;
+/** It is kept as JSON, and a Date would come back as text. */
+type Kept<T> = T extends Date ? never : T extends object ? { [Key in keyof T]: Kept<T[Key]> } : T;
 
 /** Call it with the transaction of the change that needs it. Without `at` it is due now, by the clock of the database. */
-export function later(
+export function later<Kind extends keyof typeof all>(
   db: Db,
-  kind: keyof typeof all,
-  data: unknown,
+  kind: Kind,
+  data: DataOf<(typeof all)[Kind]>,
   { at, days = 3 }: { at?: Date; days?: number } = {},
 ) {
   const due = at ? sql`${at.toISOString()}::timestamptz` : sql`now()`;
@@ -78,7 +83,7 @@ export async function runJobs(db: Db, work: Work, seconds = 40) {
     try {
       if (job.over && job.tries > 1) throw new Error("It never came to an end");
       await Promise.race([
-        work[job.kind]!({ ...job, signal }, db),
+        work[job.kind]!({ ...job, data: job.data as never, signal }, db),
         new Promise((_, no) => signal.addEventListener("abort", () => no(new Error("It took too long")))),
       ]);
       // Somebody else may have it by now. Then it is theirs.

@@ -17,28 +17,31 @@ Several people share data: companies, workspaces, clubs, families. The team owns
 | Tables | `invitations`, `team_members`, `team_projects`, `teams` |
 | To call from your code | `createProject`, `createTeam`, `exportProjects`, `heldRole`, `inTeam`, `invite`, `join`, `onlyOwnedBy`, `projectsOf`, `renameProject`, `roleIn`, `teamsOf` |
 | Adds itself to | `server/leaving.ts` |
-| Tests | `src/features/teams/projects.test.ts`, `src/features/teams/race.test.ts`, `src/features/teams/store.test.ts` |
+| Tests | `src/features/teams/members.test.ts`, `src/features/teams/projects.test.ts`, `src/features/teams/race.test.ts`, `src/features/teams/store.test.ts` |
 
 ## Where it stops
 
-- There are no pages. Here are the tables, the queries, the invitation, and projects as the example of what a team owns.
-- Nobody can leave a team, be removed or become an owner yet. An account can be deleted: a team that only this person is in goes too, and the only owner of a team with others has to stay. `onlyOwnedBy` says which teams those are, for a sentence on the account page.
+- There are no pages. Here are the tables, the queries, invitations, members with their roles, and projects as the example of what a team owns.
+- A team always has an owner: whoever would leave it without one gets `lastOwner`, also when they delete their account. `onlyOwnedBy` says which teams those are, for a sentence on the account page. A team that only this person is in goes with the account.
+- `deleteTeam` deletes what points to the team in this database. A right or a subscription with the owner `team:<id>` is only a name, so end those in the same transaction first. [selling](../selling/README.md) sells to people and not to teams.
+- `membersOf` gives everybody at once. For companies with a thousand people read it page by page, like `projectsOf`.
 - There are two roles. More than two, or permissions that customers define themselves? Look at the `organization` plugin of Better Auth. Call it on the server and keep its addresses out of `authCalls`. Company logins (SAML, OIDC) are its `sso` plugin.
 - Paying for places isn't here. Count the members against a right from [access](../access/README.md), with the owner `team:<id>`.
 
 ## Build on it
 
 - **Something of yours that a team owns:** copy `projects.server.ts` and the table `team_projects`: `team_id`, an index that begins with it, and `inTeam` in every `where`. For something new ask `heldRole` in the same transaction.
-- **Leaving and removing** are a `delete` in `team_members` that never takes the last owner. Lock the row of the team first, or two owners leave at the same moment.
-- **What only owners may do** asks for the role in the same transaction, as `invite` does. For a change it goes into the `where`, as in `renameProject`.
+- **Handing over** is `setRole` for the other person, and then for yourself. Both in one transaction, when it is one button.
+- **Another change of who is in it** belongs into `members.server.ts`: lock the team, ask for the role, change, and see that an owner is left. Lock it with `no key update`. A plain `update` lets whoever leaves and whoever adds something wait for each other.
+- **What only owners may do** asks for the role in the same transaction, as `invite` does. For a change it goes into the `where`, as in `renameTeam`.
 - **Keep:** the person is in every query. A test with somebody from another team comes first.
 
 ## In your files
 
 ```ts into="src/words/en.ts" after="  problems: {"
-    lastOwner: "You're the only owner of a team that others are in. Make somebody else an owner first.",
+    lastOwner: "A team needs an owner. Make somebody else an owner first, or delete the team.",
 ```
 
 ```ts into="src/words/hu.ts" after="  problems: {"
-    lastOwner: "Egy csapatnak te vagy az egyetlen tulajdonosa, és mások is tagjai. Előbb tegyél meg valaki mást tulajdonosnak.",
+    lastOwner: "Egy csapat nem maradhat tulajdonos nélkül. Előbb tegyél meg valaki mást tulajdonosnak, vagy töröld a csapatot.",
 ```

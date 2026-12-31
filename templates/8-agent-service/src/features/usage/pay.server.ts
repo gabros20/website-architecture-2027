@@ -1,7 +1,7 @@
 import type { Db } from "../../server/db.server.ts";
 import type { Tokens } from "./cost.ts";
 import { limitsOf } from "./limits.ts";
-import { holdInLine, record, settle, type Limit } from "./store.server.ts";
+import { holdInLine, settle, type Limit } from "./store.server.ts";
 import type { Labels, Task } from "./tables.server.ts";
 
 interface Paid<T> {
@@ -63,8 +63,7 @@ export async function pay<T>(
   if (!paid) {
     const nothing = { fresh: 0, cached: 0, written: 0, output: 0, cost, reported: false };
     await db.transaction(async (tx) => {
-      await settle(tx, held.id, cost);
-      await record(tx, { userId, ...noted, startedAt, failed: true, ...nothing });
+      await settle(tx, held.id, cost, [{ userId, ...noted, startedAt, failed: true, ...nothing }]);
     });
     return { ok: false as const, why: "modelDown" as const };
   }
@@ -72,8 +71,7 @@ export async function pay<T>(
   ({ cost } = paid);
   const spent = typeof tokens === "number" ? { fresh: tokens, cached: 0, written: 0, output: 0 } : tokens;
   await db.transaction(async (tx) => {
-    await settle(tx, held.id, cost);
-    await record(tx, { userId, ...noted, ...spent, cost, reported, startedAt, first, failed });
+    await settle(tx, held.id, cost, [{ userId, ...noted, ...spent, cost, reported, startedAt, first, failed }]);
   });
   return { ok: true as const, got };
 }

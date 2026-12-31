@@ -113,7 +113,7 @@ The rows of `usage` say for each call of a model when it began, when its first w
 1. **Every server function is a public address.** Anyone can call it with anything. Give it `.validator(schema)`, and `.middleware([signedIn])` when it needs an account.
 2. **A query for one person filters by that person's id**, in the query itself. A guard in `beforeLoad` only decides what to show. Pages are never cached; a page that is the same for everyone sets its own `Cache-Control`.
 3. **Files that touch the database or a secret end in `.server.ts`.** The build stops when the browser would load one.
-4. **Let the database keep the promise.** A rule that must hold when two people click at once is a key or a constraint, not an `if`.
+4. **Let the database keep the promise.** A rule that must hold when two people click at once is a key or a constraint, not an `if`. Where a count decides, like "ten at most", lock the row that they belong to with `for("no key update")`. The plain `for("update")` also holds up everybody who only points to that row, and two of them can end up waiting for each other.
 5. **`throw new Expected("code")` for problems a visitor can fix**, and add the sentence for that code to `problems` in every words file. Any other error is logged, and the visitor sees a general sentence. Zod messages are codes too.
 6. **A route loads its data in `loader`.** After a change call `router.invalidate()`. Add TanStack Query when something has to refresh by itself.
 7. **Write the test first and see it fail.** Logic gets a unit test, queries a test on the in-memory Postgres, behaviour a browser test.
@@ -142,6 +142,8 @@ English has no prefix, every other language is under its code, such as `/de/abou
 | `BROWSERS=all bun run e2e` | Safari and Firefox too, before a release |
 | `bun run add <block>` | A tested feature with its tables, settings, pages and tests |
 | `bun run blocks` | Which blocks are here, and which of their files you changed |
+| `bun run blocks diff <block>` | What you changed in it, what the block in `.agents` has new, and where both did |
+| `bun run blocks uses <block>` | Who calls it, and what would have to go with it. Look here before you change what it exports |
 | `bun run db:generate` | After changing a table. Read the SQL it writes |
 | `bun run cases` | The answers that people corrected. With `--try` it asks them again, which costs three calls each. Stop `bun dev` before, when both use the database on your machine |
 | `bun run db:migrate` | Updates the database in `DATABASE_URL`. Every deployment runs it |

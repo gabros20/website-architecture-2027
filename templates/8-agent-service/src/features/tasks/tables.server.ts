@@ -59,12 +59,16 @@ export const tasks = pgTable(
 );
 
 /** The numbers of messages that arrived, so sending one twice says it once. */
-export const messages = pgTable("task_messages", {
-  id: uuid().primaryKey(),
-  task: task(),
-  asked: text().notNull(),
-  createdAt: created,
-});
+export const messages = pgTable(
+  "task_messages",
+  {
+    id: uuid().primaryKey(),
+    task: task(),
+    asked: text().notNull(),
+    createdAt: created,
+  },
+  (t) => [index().on(t.task)],
+);
 
 export const isFlow = ({ steps }: { steps: number }) => steps === 0;
 

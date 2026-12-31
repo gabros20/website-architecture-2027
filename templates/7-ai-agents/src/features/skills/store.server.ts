@@ -28,7 +28,7 @@ export const listSkills = (db: Db, userId: string) =>
     .orderBy(desc(skills.createdAt), skills.id);
 
 /** One change at a time for each person, so two of them can't both find a free place. */
-const lock = (tx: Tx, userId: string) => tx.select().from(user).where(eq(user.id, userId)).for("update");
+const lock = (tx: Tx, userId: string) => tx.select().from(user).where(eq(user.id, userId)).for("no key update");
 
 const isFull = async (tx: Tx, userId: string) =>
   (await tx.select({ n: count() }).from(skills).where(eq(skills.userId, userId)))[0]!.n >= MOST;

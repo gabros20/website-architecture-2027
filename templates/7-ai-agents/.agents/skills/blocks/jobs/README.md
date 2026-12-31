@@ -22,7 +22,7 @@ What wakes it up when nobody visits:
 
 | | |
 | --- | --- |
-| Used by | [agents](../agents/README.md), [booking](../booking/README.md), [faults](../faults/README.md), [forms](../forms/README.md), [ops](../ops/README.md), [selling](../selling/README.md), [watch](../watch/README.md) |
+| Used by | [agents](../agents/README.md), [booking](../booking/README.md), [faults](../faults/README.md), [forms](../forms/README.md), [ops](../ops/README.md), [selling](../selling/README.md), [uploads](../uploads/README.md), [watch](../watch/README.md) |
 | Pages | none |
 | Addresses | `/api/jobs` |
 | Tables | `jobs` |
@@ -35,15 +35,16 @@ What wakes it up when nobody visits:
 
 - Jobs that need an order, a limit for each customer, a priority or a page that shows them: [pg-boss](https://github.com/timgit/pg-boss) does that in the same database and can join your transaction. Keep `later` and change what is inside.
 - One job with several steps that must not repeat, that waits for a person, or takes hours: durable workflows, for example the Workflow SDK, DBOS or Inngest. `later` stays, its job starts the workflow.
+- **A database that sleeps when nobody asks stays awake** beside a server of your own, because the clock asks it every five seconds. With all blocks an idle server sends about 180 short queries a minute, together 5 ms of work. Where you pay for the hours a database is awake, let a schedule call `/api/jobs` in its place.
 - On the free plan of Vercel the second try can come an hour later. On a server of your own it takes seconds.
 
 ## Build on it
 
-- **Another job** is an exported function in `features/<name>/jobs.server.ts`. Its name is the kind: `later(tx, "sendReport", { id })`. `bun run add` writes the line in `server/jobs.ts`, for your own feature you do. With `sendReport.again = true` below it, the agent of [ops](../ops/README.md) may start it again. Leave that out where it could harm somebody: money, or a mail that is wrong tomorrow.
-- **Every five minutes** is a round: an export in `rounds.server.ts` and its line in `server/rounds.ts`.
-- **Something to delete after a while** is `{ column, days }` in `keep.server.ts` and its line in `server/keep.ts`.
+- **Another job** is an exported function in `features/<name>/jobs.server.ts`. Its name is the kind: `later(tx, "sendReport", { id })`. `({ data }: Job<{ id: string }>, db)` says what it needs, and `later` takes nothing else. No Date in it: that becomes text. `bun run add` writes the line in `server/jobs.ts`, for your own feature you do. With `sendReport.again = true` below it, the agent of [ops](../ops/README.md) may start it again. Leave that out where it could harm somebody: money, or a mail that is wrong tomorrow.
+- **Something to look after all the time** is a round: an export in `rounds.server.ts` and its line in `server/rounds.ts`. On a server of your own it comes every five seconds, so it is one cheap query when there is nothing to do.
+- **Something to delete after a while** is `{ column, days }` in `keep.server.ts` and its line in `server/keep.ts`. Each server looks once an hour.
 - **The alarm somewhere else:** `server/alarm.server.ts` is the only place that knows where it goes.
-- **Keep:** a job may run twice, so give `job.id` to whatever it calls. A job that was planned before a release runs after it, so it has to understand the old `data` for some days.
+- **Keep:** a job may run twice, so give `job.id` to whatever it calls. A job that was planned before a release runs after it, so it has to understand the old `data` for some days: what you add gets a `?`, and what you rename gets a new kind.
 
 ## In your files
 

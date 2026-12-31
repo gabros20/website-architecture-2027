@@ -130,7 +130,7 @@ So an agent reads one page to decide, and opens the code only for what it change
 | [`smtp`](../shared/fullstack/blocks/smtp/README.md) | Mail through any server |   |   |   |
 | [`staff`](../shared/fullstack/blocks/staff/README.md) | Staff | [history](../shared/fullstack/blocks/history/README.md) |   | `staff`, `suspensions` |
 | [`teams`](../shared/fullstack/blocks/teams/README.md) | Teams | [lists](../shared/fullstack/blocks/lists/README.md) |   | `invitations`, `team_members`, `team_projects`, `teams` |
-| [`uploads`](../shared/fullstack/blocks/uploads/README.md) | Files from visitors |   |   |   |
+| [`uploads`](../shared/fullstack/blocks/uploads/README.md) | Files from people | [jobs](../shared/fullstack/blocks/jobs/README.md) |   | `uploads` |
 | [`watch`](../shared/fullstack/blocks/watch/README.md) | When something is wrong and nothing failed | [jobs](../shared/fullstack/blocks/jobs/README.md) |   | `watches` |
 | [`webhooks`](../shared/fullstack/blocks/webhooks/README.md) | Webhooks |   |   | `webhooks` |
 

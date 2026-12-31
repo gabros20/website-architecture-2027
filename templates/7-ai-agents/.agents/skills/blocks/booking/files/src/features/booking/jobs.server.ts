@@ -16,6 +16,10 @@ interface About {
   id: string;
   version: number;
 }
+interface Change extends About {
+  to: "guest" | "owner";
+  was: Booking["state"] | null;
+}
 
 /** The booking, if it is still ahead of us and has not changed since the mail was planned. */
 async function current(db: Db, { id, version }: About) {
@@ -48,8 +52,7 @@ function facts(booking: Booking, locale: Locale) {
 }
 
 /** The mail about a change, to the guest or to you. In the calendar it adds, moves or removes the entry. */
-export async function bookingMail({ id: key, data }: Job, db: Db) {
-  const about = data as About & { to: "guest" | "owner"; was: Booking["state"] | null };
+export async function bookingMail({ id: key, data: about }: Job<Change>, db: Db) {
   const booking = await current(db, about);
   if (!booking) return;
   const { id, state, version, starts, ends, name, email, note } = booking;
@@ -88,8 +91,8 @@ export async function bookingMail({ id: key, data }: Job, db: Db) {
 bookingMail.again = true;
 
 /** A day before. When the servers were down so long that it would come late, it doesn't come at all. */
-export async function bookingReminder({ id: key, data }: Job, db: Db) {
-  const booking = await current(db, data as About);
+export async function bookingReminder({ id: key, data }: Job<About>, db: Db) {
+  const booking = await current(db, data);
   if (!booking || booking.state !== "booked" || booking.starts.getTime() < Date.now() + 2 * 3_600_000) return;
   const { words, title, time } = facts(booking, booking.locale);
   const link = address(`/booking/${keyOf(booking.id)}`, booking.locale);
@@ -97,8 +100,7 @@ export async function bookingReminder({ id: key, data }: Job, db: Db) {
 }
 bookingReminder.again = true;
 
-export async function bookingExpires({ data }: Job, db: Db) {
-  const { id, version } = data as About;
+export async function bookingExpires({ data: { id, version } }: Job<About>, db: Db) {
   await expire(db, id, version);
 }
 bookingExpires.again = true;

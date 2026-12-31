@@ -6,7 +6,7 @@ import type { Db, Tx } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { type Locale, localize } from "../../words/locales.ts";
 import { sellingMails } from "../../words/selling-mails.ts";
-import { end, give, newCode, ownerOf, pass } from "../access/store.server.ts";
+import { end, give, newCode, ownerOf, pass, under } from "../access/store.server.ts";
 import { credits } from "../access/tables.server.ts";
 import { user } from "../account/tables.server.ts";
 import { later } from "../jobs/store.server.ts";
@@ -163,13 +163,8 @@ export async function buy(db: Db, buyer: Buyer | null, wanted: Omit<Buy, "act">)
  * only one of them counts. */
 async function giveMonths(tx: Tx, source: string, row: Purchase, months: NonNullable<Facts["months"]>) {
   const all = months.map((month) => ({ ...month, mine: `${source}/${month.from.toISOString().slice(0, 10)}` }));
-  const isOther = and(
-    sql`starts_with(${credits.source}, ${`${source}/`})`,
-    notInArray(
-      credits.source,
-      all.map(({ mine }) => mine),
-    ),
-  );
+  const kept = [source, ...all.map(({ mine }) => mine)];
+  const isOther = and(under(credits.source, source), notInArray(credits.source, kept));
   const old = await tx
     .selectDistinct({ source: credits.source })
     .from(credits)
@@ -303,9 +298,14 @@ export const withdraw = (db: Db, { number, name, email, locale }: Extract<Act, {
     const [row] = await tx.select().from(purchases).where(eq(purchases.number, number)).for("update");
     await tx.insert(withdrawals).values({ number, name, email });
     const isPaid = row?.state === "paid" || row?.state === "late";
-    const counted = sql`${credits.source} = ${sourceOf(number)} or starts_with(${credits.source}, ${`${sourceOf(number)}/`})`;
     // Locked: nobody spends one between this look and the end below.
-    const isUsed = (await tx.select().from(credits).where(counted).for("update")).some(({ used }) => used > 0);
+    const isUsed = (
+      await tx
+        .select()
+        .from(credits)
+        .where(under(credits.source, sourceOf(number)))
+        .for("update")
+    ).some(({ used }) => used > 0);
     const byItself = !!row && isPaid && !row.stop && isFresh(row) && !isUsed;
     if (byItself) {
       await tx.update(purchases).set({ stop: "withdrawn" }).where(eq(purchases.number, number));

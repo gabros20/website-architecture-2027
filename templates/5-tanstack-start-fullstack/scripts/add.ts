@@ -6,7 +6,7 @@
 // When it is stopped in the middle, the next run goes on: template.json has what isn't finished under "adding".
 import { existsSync, readdirSync, readFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
-import { type About, aboutOf, forProject, hash, LISTS, planFor, projectAt, readBlocks, since } from "./blocks.ts";
+import { type About, aboutOf, forProject, hash, LISTS, planFor, projectAt, readBlocks } from "./blocks.ts";
 
 const root = join(import.meta.dirname, "..");
 const folder = join(root, ".agents/skills/blocks");
@@ -23,24 +23,6 @@ async function write(path: string, text: string) {
   renameSync(join(root, `${path}.new`), join(root, path));
 }
 const note = (about: About) => write("template.json", `${JSON.stringify(about, null, 2)}\n`);
-
-/** Which blocks are here, and what happened to them since. */
-function status() {
-  const blocks = readBlocks(folder);
-  const { blocks: here = {}, adding = [] } = aboutOf(root);
-  if (!Object.keys(here).length) console.info("No block is here yet. bun run add lists them.");
-  for (const [name, one] of Object.entries(here)) {
-    const { files, isNewer } = since(root, one, blocks.get(name));
-    const yours = files.filter(([, change]) => change !== "same");
-    console.info(
-      `${name.padEnd(12)} from ${one.version}, ${files.length} files${yours.length ? `, ${yours.length} changed by you` : ""}${isNewer ? ". .agents/skills/blocks/ has another version of it" : ""}`,
-    );
-    for (const [path, change] of yours) console.info(`  ${change === "gone" ? "-" : "~"} ${path}`);
-  }
-  if (adding.length)
-    console.info(`\n! Not finished: ${adding.join(", ")}. Go on with: bun run add ${adding.join(" ")}`);
-  return adding.length ? 1 : 0;
-}
 
 async function add(args: string[]) {
   const blocks = readBlocks(folder);
@@ -133,10 +115,8 @@ async function add(args: string[]) {
 }
 
 if (import.meta.main) {
-  const args = process.argv.slice(2);
-  const done = args[0] === "--status" ? status() : add(args);
   process.exit(
-    await Promise.resolve(done).catch((error: unknown) => {
+    await add(process.argv.slice(2)).catch((error: unknown) => {
       console.error(`\n✖ ${error instanceof Error ? error.message : String(error)}`);
       return 1;
     }),

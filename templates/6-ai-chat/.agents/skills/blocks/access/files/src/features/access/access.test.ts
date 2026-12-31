@@ -18,6 +18,7 @@ import {
   pass,
   since,
   spend,
+  under,
 } from "./store.server.ts";
 import { access, credits, spent } from "./tables.server.ts";
 
@@ -304,4 +305,17 @@ test("when the work fails in the same step, the credits are still there", async 
   });
   await expect(work).rejects.toThrow("no");
   expect([await left(db, ada, "picture"), await db.$count(spent, eq(spent.kind, "picture"))]).toEqual([5, 0]);
+});
+
+const found = async (source: string) =>
+  (await db.select({ source: access.source }).from(access).where(under(access.source, source)))
+    .map((row) => row.source)
+    .toSorted();
+
+test("under a source is itself and what comes after a slash, and no name that only begins the same", async () => {
+  const names = ["shop:7", "shop:7/a", "shop:7/a/b", "shop:70", "shop:7%", "shop:8/shop:7", "shop:"];
+  for (const source of names) await give(db, source, "user:under", { access: ["course"] });
+  expect(await found("shop:7")).toEqual(["shop:7", "shop:7/a", "shop:7/a/b"]);
+  expect(await found("shop:7/a")).toEqual(["shop:7/a", "shop:7/a/b"]);
+  expect(await found("shop:7%")).toEqual(["shop:7%"]);
 });

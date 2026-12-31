@@ -20,11 +20,8 @@ const wordsIn = (locale: string) => formMails[locale as Locale] ?? formMails.en;
 
 /** The mail about one message. An answer to it goes to the visitor. The visitor gets no copy: anybody could type a
  * stranger's address and write to them through us. */
-export async function formMail({ id: key, data }: Job, db: Db) {
-  const [message] = await db
-    .select()
-    .from(messages)
-    .where(eq(messages.id, (data as { id: string }).id));
+export async function formMail({ id: key, data }: Job<{ id: string }>, db: Db) {
+  const [message] = await db.select().from(messages).where(eq(messages.id, data.id));
   if (!message) return;
   const { form, fields, locale } = message;
   const text = Object.entries(fields).map(([name, value]) => `${name}: ${value}`);
@@ -38,8 +35,8 @@ export async function formMail({ id: key, data }: Job, db: Db) {
 formMail.again = true;
 
 /** Once a day, when something landed on the shelf. */
-export async function shelfMail({ id: key, data }: Job, db: Db) {
-  const { source, locale } = data as { source: string; locale: Locale };
+export async function shelfMail({ id: key, data }: Job<{ source: string; locale: string }>, db: Db) {
+  const { source, locale } = data;
   const { to, inbox } = box();
   const waiting = and(
     or(eq(messages.form, source), like(messages.form, `${source.replaceAll("_", "\\_")}.%`)),
@@ -47,6 +44,6 @@ export async function shelfMail({ id: key, data }: Job, db: Db) {
     gt(messages.createdAt, sql`now() - interval '25 hours'`),
   );
   const count = await db.$count(messages, waiting);
-  if (count > 0) await sendMail({ to, ...wordsIn(locale).shelf(count, nameOf(source), inbox(locale)), key });
+  if (count > 0) await sendMail({ to, ...wordsIn(locale).shelf(count, nameOf(source), inbox(locale as Locale)), key });
 }
 shelfMail.again = true;

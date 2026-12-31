@@ -15,7 +15,7 @@ if (!process.argv[2] || !existsSync(join(project, 'src/server/schema.ts'))) {
 if (!process.argv.includes('--write')) {
   if (!(await run('blocks in place', 'bun scripts/add.ts --all', project))) process.exit(1);
   // The files are formatted when they are written. One that isn't formatted here would count as changed by its owner.
-  const { exitCode, stdout } = Bun.spawnSync(['bun', 'scripts/add.ts', '--status'], { cwd: project });
+  const { exitCode, stdout } = Bun.spawnSync(['bun', 'scripts/status.ts'], { cwd: project });
   const twice = Bun.spawnSync(['bun', 'scripts/add.ts', '--all', '--dry-run'], { cwd: project }).stdout.toString();
   if (exitCode || !twice.includes('Everything is there already')) {
     console.error(`${stdout.toString()}${twice}✖ a second run finds something to do`);

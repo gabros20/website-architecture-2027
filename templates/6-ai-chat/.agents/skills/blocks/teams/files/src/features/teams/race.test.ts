@@ -8,6 +8,7 @@ import postgres from "postgres";
 import * as schema from "../../server/schema.ts";
 import { user } from "../account/tables.server.ts";
 import { leaveTeams } from "./leaving.server.ts";
+import { membersOf, setRole } from "./members.server.ts";
 import { createProject } from "./projects.server.ts";
 import { createTeam, invite } from "./store.server.ts";
 import { invitations, teamMembers, teamProjects, teams } from "./tables.server.ts";
@@ -48,5 +49,31 @@ test.skipIf(!url)("of two owners who leave together one stays, and the team keep
   await out;
   expect(await late).toEqual([null, null]);
   expect([await db.$count(teamProjects), await db.$count(invitations)]).toEqual([0, 0]);
+
+  // Two owners make each other a member. One of them is too late, and there is still an owner.
+  for (let round = 0; round < 20; round++) {
+    const [a, b] = ["a", "b"].map((name) => `${name}-${crypto.randomUUID()}`) as [string, string];
+    await db.insert(user).values([a, b].map((id) => ({ id, name: id, email: `${id}@example.com` })));
+    const { id } = await createTeam(db, a, "Two");
+    await db.insert(teamMembers).values({ teamId: id, userId: b, role: "owner" });
+    const done = await Promise.all([
+      setRole(db, a, { teamId: id, userId: b }, "member"),
+      setRole(db, b, { teamId: id, userId: a }, "member"),
+    ]);
+    expect(done.toSorted()).toEqual([false, true]);
+    expect((await membersOf(db, a, id)).filter(({ role }) => role === "owner")).toHaveLength(1);
+  }
+
+  // Everybody works while somebody leaves. Nobody waits for somebody who waits for them.
+  for (let round = 0; round < 20; round++) {
+    const [a, b] = ["a", "b"].map((name) => `${name}-${crypto.randomUUID()}`) as [string, string];
+    await db.insert(user).values([a, b].map((id) => ({ id, name: id, email: `${id}@example.com` })));
+    const { id } = await createTeam(db, a, "Busy");
+    await db.insert(teamMembers).values({ teamId: id, userId: b, role: "owner" });
+    const work = (who: string) => Array.from({ length: 4 }, (_, n) => createProject(db, who, id, `${n}`));
+    const all = [...work(b), leaveTeams(db, b), ...work(b), ...work(a), invite(db, a, id, "y@example.com")];
+    const said = await Promise.allSettled(all);
+    expect(said.filter(({ status }) => status === "rejected")).toEqual([]);
+  }
   await client.end();
 });

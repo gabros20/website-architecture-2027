@@ -5,8 +5,7 @@ import { user } from "../account/tables.server.ts";
 import type { Job } from "../jobs/store.server.ts";
 
 /** Deletes everything that somebody has at the agent service. What it cost stays in the books there. */
-export async function forgetTasks({ data, signal }: Job, db: Db) {
-  const { userId } = data as { userId: string };
+export async function forgetTasks({ data: { userId }, signal }: Job<{ userId: string }>, db: Db) {
   // This was planned a moment before the account went. When that failed, they still want to read it.
   if (await db.$count(user, eq(user.id, userId))) throw new Error("The account is still there");
   const { AGENT_URL, AGENT_KEY } = env();

@@ -17,6 +17,7 @@ import * as selling from "./features/selling/store.server.ts";
 import { purchases } from "./features/selling/tables.server.ts";
 import * as staffStore from "./features/staff/store.server.ts";
 import { staff, suspensions } from "./features/staff/tables.server.ts";
+import * as members from "./features/teams/members.server.ts";
 import * as projects from "./features/teams/projects.server.ts";
 import * as teams from "./features/teams/store.server.ts";
 import { invitations, teamMembers } from "./features/teams/tables.server.ts";
@@ -127,6 +128,13 @@ const tries: Record<string, Try> = {
   "teams/invite": ["ada", (tx, who) => teams.invite(tx, who, its.team, "eve@example.com")],
   "teams/join": ["ben", (tx, who) => teams.join(tx, who, its.invitation)],
   "teams/onlyOwnedBy": ["ada", (tx, who) => teams.onlyOwnedBy(tx, who)],
+  "teams/membersOf": ["ada", (tx, who) => members.membersOf(tx, who, its.team)],
+  "teams/setRole": ["ada", (tx, who) => members.setRole(tx, who, { teamId: its.team, userId: "zoe" }, "owner")],
+  "teams/takeOut": ["ada", (tx, who) => members.takeOut(tx, who, { teamId: its.team, userId: "zoe" })],
+  "teams/invitationsOf": ["ada", (tx, who) => members.invitationsOf(tx, who, its.team)],
+  "teams/cancelInvitation": ["ada", (tx, who) => members.cancelInvitation(tx, who, its.team, "ben@example.com")],
+  "teams/renameTeam": ["ada", (tx, who) => members.renameTeam(tx, who, its.team, "Mine")],
+  "teams/deleteTeam": ["ada", (tx, who) => members.deleteTeam(tx, who, its.team)],
   "teams/createProject": ["ada", (tx, who) => projects.createProject(tx, who, its.team, "Mine")],
   "teams/renameProject": [
     "ada",
@@ -143,6 +151,7 @@ const OWN = [
   "staff/isSuspended",
   "teams/createTeam",
   "teams/leaveTeams",
+  "uploads/removeUploads",
   // What opens it is the code, and whoever has that may.
   "selling/openCode",
 ];

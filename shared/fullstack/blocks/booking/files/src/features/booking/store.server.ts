@@ -49,7 +49,7 @@ const hash = (text: string) => createHash("sha256").update(text).digest("base64u
  * booking changes again before it runs, it does nothing.
  */
 async function tell(tx: Tx, { id, version, state, starts, until }: Booking, was: Booking["state"] | null) {
-  for (const to of ["guest", "owner"]) await later(tx, "bookingMail", { id, version, to, was });
+  for (const to of ["guest", "owner"] as const) await later(tx, "bookingMail", { id, version, to, was });
   const dayBefore = new Date(starts.getTime() - 24 * HOUR);
   if (state === "booked" && dayBefore.getTime() > Date.now() + HOUR)
     await later(tx, "bookingReminder", { id, version }, { at: dayBefore, days: 0.5 });

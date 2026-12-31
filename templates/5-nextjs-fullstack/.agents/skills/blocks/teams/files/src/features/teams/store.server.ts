@@ -20,13 +20,19 @@ export const teamsOf = (db: Db, userId: string) =>
     .where(eq(teamMembers.userId, userId))
     .orderBy(asc(teams.name));
 
-/** Put this into the `where` of every query for something a team owns. */
-export const inTeam = (db: Db, userId: string, teamId: string) =>
+/** Put this into the `where` of every query for something a team owns. With "owner" only for whoever owns the team. */
+export const inTeam = (db: Db, userId: string, teamId: string, role?: "owner") =>
   exists(
     db
       .select({ one: sql`1` })
       .from(teamMembers)
-      .where(and(eq(teamMembers.userId, userId), eq(teamMembers.teamId, teamId))),
+      .where(
+        and(
+          eq(teamMembers.userId, userId),
+          eq(teamMembers.teamId, teamId),
+          role ? eq(teamMembers.role, role) : undefined,
+        ),
+      ),
   );
 
 /** "owner", "member", or null for somebody outside. */

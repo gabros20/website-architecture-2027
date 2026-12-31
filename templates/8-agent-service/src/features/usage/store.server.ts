@@ -1,5 +1,6 @@
 import { and, asc, count, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
 import type { Db, Tx } from "../../server/db.server.ts";
+import { user } from "../account/tables.server.ts";
 import { holds, usage, windows, type Noted } from "./tables.server.ts";
 
 /** One limit: { key: `5h:${userId}`, most: 2 * DOLLAR, hours: 5 }. Without hours it never starts again. */
@@ -14,6 +15,11 @@ export interface Limit {
 /** Locks windows, always in the same order. Two calls that lock in different orders wait for each other forever. */
 const lock = (tx: Tx, keys: string[]) =>
   tx.select().from(windows).where(inArray(windows.key, keys)).orderBy(asc(windows.key)).for("update");
+
+/** Their id while they are there. Asked for before their limits, because deleting an account takes the locks in this
+ * order too, and otherwise the two could wait for each other. */
+const person = (db: Db, id: string) =>
+  sql`(${db.select({ id: user.id }).from(user).where(eq(user.id, id)).for("key share")})`;
 
 interface Asked {
   /** With less than `amount` left, this much is enough. */
@@ -37,6 +43,18 @@ export function hold(
 ) {
   return db.transaction(async (tx) => {
     const now = new Date();
+    const names = limits.map((l) => l.key).toSorted();
+    await tx
+      .insert(windows)
+      .values(
+        names.map((key) => ({
+          key,
+          userId: find(limits, key)?.shared ? null : person(tx, userId),
+          startedAt: now,
+          endsAt: ends(limits, key, now),
+        })),
+      )
+      .onConflictDoNothing();
     // Calls that never came back, whoever made them: that person may never ask again. Another request may be clearing
     // them right now, then they are not ours.
     const lost = await tx
@@ -45,19 +63,6 @@ export function hold(
       .where(and(eq(holds.spent, false), lte(holds.until, now)))
       .limit(20)
       .for("update", { skipLocked: true });
-
-    const names = limits.map((l) => l.key).toSorted();
-    await tx
-      .insert(windows)
-      .values(
-        names.map((key) => ({
-          key,
-          userId: find(limits, key)?.shared ? null : userId,
-          startedAt: now,
-          endsAt: ends(limits, key, now),
-        })),
-      )
-      .onConflictDoNothing();
     const keys = new Set([...names, ...lost.flatMap((l) => l.lines.map((line) => line.key))]);
     const rows = new Map((await lock(tx, [...keys])).map((row) => [row.key, row]));
 
@@ -164,8 +169,13 @@ const never = ({ userId, call }: typeof holds.$inferSelect, cost: number) => ({
   failed: true,
 });
 
-/** Puts the real cost in the place of the hold. Calling it twice does nothing the second time. */
-export async function settle(tx: Tx, id: string, cost: number) {
+type Row = typeof usage.$inferInsert;
+
+/** Puts the real cost in the place of the hold, and writes the calls into the books. Calling it twice settles once. The
+ * books come first, see `person`. */
+export async function settle(tx: Tx, id: string | null, cost: number, calls: Row[] = []) {
+  for (const call of calls) await record(tx, call);
+  if (!id) return;
   const [put] = await tx.delete(holds).where(eq(holds.id, id)).returning();
   if (!put) return;
   // It came back after all, and its real cost gets a row of its own.
@@ -182,8 +192,9 @@ export async function settle(tx: Tx, id: string, cost: number) {
   await tx.update(windows).set(change).where(inArray(windows.key, same));
 }
 
-/** Writes one call into the ledger. */
-export const record = (db: Db, row: typeof usage.$inferInsert) => db.insert(usage).values(row);
+/** Writes one call into the ledger. When its person is gone by now, it was paid for all the same. */
+export const record = (db: Db, { userId, ...row }: Row) =>
+  db.insert(usage).values({ ...row, userId: userId ? person(db, userId) : null });
 
 /** What is left of each limit, from 1 to 0, and when it starts again. */
 export async function left(db: Db, limits: Limit[], now = new Date()) {

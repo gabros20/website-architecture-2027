@@ -48,10 +48,47 @@ test("a job that nobody can do makes the answer a 503, for whoever watches", asy
   expect(told[0]).toContain("1 (gone)");
 });
 
+test("it deletes at most once an hour, and a delete that fails keeps nobody from hearing the alarm", async () => {
+  const old = { until: sql`now() - interval '40 days'`, runAt: null, told: true };
+  const add = () => db.insert(jobs).values({ kind: "old", data: {}, due: sql`now() - interval '50 days'`, ...old });
+  const at = Date.now();
+  const clock = spyOn(Date, "now").mockReturnValue(at + 2 * 3_600_000);
+  const quiet = spyOn(console, "error").mockImplementation(() => {});
+  let count = 0;
+  const counts = {
+    count: () => {
+      count++;
+      return Promise.resolve();
+    },
+  };
+  try {
+    await db.delete(jobs);
+    await add();
+    // The first try breaks. The next call tries again, and doesn't wait for an hour.
+    const broken = spyOn(db, "delete").mockImplementationOnce(() => {
+      throw new Error("no");
+    });
+    await ask("Bearer s3cret", "s3cret", counts);
+    broken.mockRestore();
+    expect([count, quiet.mock.calls.length, await db.$count(jobs)]).toEqual([1, 1, 1]);
+    await ask("Bearer s3cret");
+    expect(await db.$count(jobs)).toBe(0);
+    await add();
+    await ask("Bearer s3cret");
+    expect(await db.$count(jobs)).toBe(1);
+    clock.mockReturnValue(at + 3.1 * 3_600_000);
+    await ask("Bearer s3cret");
+    expect(await db.$count(jobs)).toBe(0);
+  } finally {
+    clock.mockRestore();
+    quiet.mockRestore();
+  }
+});
+
 test("what is too old is deleted, and nothing else", async () => {
   await db.delete(jobs);
-  await later(db, "mail", {});
-  await later(db, "mail", {}, { at: new Date(Date.now() - 40 * 86_400_000) });
+  await later(db, "tell", { text: "Hello" });
+  await later(db, "tell", { text: "Hello" }, { at: new Date(Date.now() - 40 * 86_400_000) });
   await forget(db, { old: { column: jobs.until, days: 30 } });
   expect(await db.$count(jobs)).toBe(1);
   // Every entry of the list is a real column of a table in this project.

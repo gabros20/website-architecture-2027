@@ -47,17 +47,21 @@ export const usage = pgTable(
 export type Noted = Pick<typeof usage.$inferInsert, "model" | "about" | "task" | "labels">;
 
 /** How much of a limit is gone: five hours, a week, one answer. The limit itself is in the code, so a new one counts at once. */
-export const windows = pgTable("usage_windows", {
-  key: text().primaryKey(),
-  /** Whose it is. Empty for a limit that everybody shares. */
-  userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
-  used: money().default(0),
-  /** Put aside for calls that are still running. */
-  held: money().default(0),
-  startedAt: timestamp("started_at", { withTimezone: true, precision: 3 }).notNull(),
-  /** Empty when it never starts again. */
-  endsAt: timestamp("ends_at", { withTimezone: true, precision: 3 }),
-});
+export const windows = pgTable(
+  "usage_windows",
+  {
+    key: text().primaryKey(),
+    /** Whose it is. Empty for a limit that everybody shares. */
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+    used: money().default(0),
+    /** Put aside for calls that are still running. */
+    held: money().default(0),
+    startedAt: timestamp("started_at", { withTimezone: true, precision: 3 }).notNull(),
+    /** Empty when it never starts again. */
+    endsAt: timestamp("ends_at", { withTimezone: true, precision: 3 }),
+  },
+  (t) => [index().on(t.userId)],
+);
 
 /** Money put aside for one call. The row goes away when the real cost is known. */
 export const holds = pgTable(

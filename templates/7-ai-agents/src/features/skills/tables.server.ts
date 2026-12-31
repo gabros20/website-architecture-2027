@@ -28,6 +28,7 @@ export const skills = pgTable(
   },
   (t) => [
     index().on(t.userId, t.createdAt),
+    index().on(t.threadId),
     uniqueIndex("one_active_skill")
       .on(t.userId, t.name)
       .where(sql`${t.state} = 'active'`),

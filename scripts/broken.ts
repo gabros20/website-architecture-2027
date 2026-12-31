@@ -8,10 +8,10 @@ import { join } from 'node:path';
 export const GUARDS: [RegExp, string][] = [
   [/\beq\(\w+\.(?:userId|owner), (?:userId|ownerId|`user:\$\{userId\}`)\)/g, 'undefined'],
   [/\beq\(invitations\.email, person\.email\.toLowerCase\(\)\)/g, 'undefined'],
-  [/\b(?:asStaff|inTeam)\(\w+, \w+(?:, \w+)?\)(?=[,)\n])/g, 'undefined'],
+  [/\b(?:asStaff|inTeam)\(\w+, \w+(?:, \w+)?(?:, "owner")?\)(?=[,)\n])/g, 'undefined'],
   [/!\(await isStaff\(\w+, staffId\)\)/g, 'false'],
   [/!\(await heldRole\([^)]*\)\)/g, 'false'],
-  [/\(await heldRole\([^)]*\)\) !== "owner"/g, 'false'],
+  [/\(await (?:heldRole|roleIn)\([^)]*\)\) !== "owner"/g, 'false'],
   [/row\?\.owner !== `user:\$\{userId\}`/g, 'false'],
 ];
 /** Without it the answer is the same, and only slower: the next lines ask for others than this person. */
@@ -35,7 +35,7 @@ if (process.env.BREAK) {
   const project = Bun.argv[2]!;
   const { blocks } = await Bun.file(join(project, 'template.json')).json() as { blocks: Record<string, { files: Record<string, string> }> };
   const isNext = readdirSync(project).includes('next.config.ts');
-  const all = Object.values(blocks).flatMap(({ files }) => Object.keys(files)).filter((path) => /^src\/features\/.*\/(store|projects)\.server\.ts$/.test(path))
+  const all = Object.values(blocks).flatMap(({ files }) => Object.keys(files)).filter((path) => /^src\/features\/.*\/(store|projects|members)\.server\.ts$/.test(path))
     .flatMap((path) => breaks(readFileSync(join(project, path), 'utf8')).map((one, i) => ({ path, i, ...one })));
   const green: string[] = [];
   const queue = [...all];

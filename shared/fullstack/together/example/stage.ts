@@ -1,10 +1,10 @@
 // What the examples in the guides take for granted: who is signed in, and what came from the form. Only
 // scripts/examples.ts uses this.
 import type { Db, Tx } from "../../server/db.server.ts";
-import type { Work } from "../jobs/store.server.ts";
+import type { Job } from "../jobs/store.server.ts";
 
-export declare const picture: Work[string];
-export declare const draw: Work[string];
+export declare const picture: (job: Job<{ id: string; prompt: string }>, db: Db) => Promise<void>;
+export declare const draw: (job: Job<{ id: string }>, db: Db) => Promise<void>;
 export declare const db: Db;
 export declare const tx: Tx;
 export declare const request: Request;

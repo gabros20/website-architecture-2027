@@ -45,7 +45,7 @@ A typed code can be guessed, so count the tries of each visitor.
 | Used by | [ai](../ai/README.md), [selling](../selling/README.md) |
 | Pages | none |
 | Tables | `access`, `credits`, `spent`, `taken` |
-| To call from your code | `end`, `give`, `giveBack`, `has`, `idOf`, `known`, `left`, `may`, `me`, `newCode`, `ownerOf`, `pass`, `since`, `spend` |
+| To call from your code | `end`, `give`, `giveBack`, `has`, `idOf`, `known`, `left`, `may`, `me`, `newCode`, `ownerOf`, `pass`, `since`, `spend`, `under` |
 | Adds itself to | `server/keep.ts` |
 | Tests | `src/features/access/access.test.ts`, `src/features/access/race.test.ts`, `src/features/usage/plan.test.ts` |
 

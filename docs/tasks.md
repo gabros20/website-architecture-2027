@@ -41,16 +41,16 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (43) | Doing (0) | Waiting for a person (1) | Built, not on main (82) | Done (1 of 130) |
+| Next (37) | Doing (0) | Waiting for a person (1) | Built, not on main (90) | Done (1 of 130) |
 | --- | --- | --- | --- | --- |
-| **2.7** An old copy can be updated<br><br>**2.11** Measure the database<br><br>**3.6** `bun run blocks diff <block>`<br><br>**3.7** Corrections as data<br><br>**3.9** `bun run blocks remove <block> --plan`<br><br>and 38 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 74 more | **7.1** Split the largest blocks into smaller files |
+| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.4** What we keep about people, and how long<br><br>**4.6** Two people change the same thing<br><br>**4.7** API keys<br><br>and 32 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 82 more | **7.1** Split the largest blocks into smaller files |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
 | 1 | Mend what is wrong | 0 of 59 | 59 |
-| 2 | Prove what we promise | 0 of 11 | 9 |
-| 3 | A copy that stays healthy | 0 of 12 | 8 |
-| 4 | The parts that every product needs | 0 of 14 |   |
+| 2 | Prove what we promise | 0 of 11 | 10 |
+| 3 | A copy that stays healthy | 0 of 12 | 11 |
+| 4 | The parts that every product needs | 0 of 14 | 4 |
 | 5 | As easy on the screen as on the server | 0 of 12 |   |
 | 6 | Agents | 0 of 8 |   |
 | 7 | Large files, when we are in them anyway | 1 of 7 | 6 |
@@ -153,7 +153,7 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 - ◐ **2.8 The gate tests what `scripts/new.ts` and other shared scripts change.** Today a change there tests no template. (#60, read, S) *Built, 2026-12-31:* remade() in scripts/lib.ts, lib.test.ts
 - ◐ **2.9 The gate finds what we break on purpose.** Take out a `where` for the owner, the rule `one_at_a_time`, an anchor, and see that it fails. Like the fixtures of `2-astro-vanilla`. (M) *Built, 2026-12-31:* scripts/broken.ts takes out 27 guards one by one and whose.test.ts misses each. The gate runs it. The rule one_at_a_time: the test of holds. A place that is gone: add.test.ts
 - ◐ **2.10 A table of hosts that says what was really tried.** Builds, tested, ran in production, with a date. Also how late a clock can be there. (S, decision D-4) *Built, 2026-12-31:* docs/hosts.md: runs, builds or never tried, with a date, and how late a clock can be. The guide said that Coolify and Dokploy run it as it is, and nobody had tried
-- ☐ **2.11 Measure the database.** Queries for each important action, queries of an idle server in an hour, rows that one clearing deletes. Only measure, mend what is bad. (M)
+- ◐ **2.11 Measure the database.** Queries for each important action, queries of an idle server in an hour, rows that one clearing deletes. Only measure, mend what is bad. (M) *Built, 2026-12-31:* scripts/plans.ts in the gate: every query of every unit test explained, 19 missing indexes added. Idle servers measured, clearing up once an hour
 
 ## 3. A copy that stays healthy
 
@@ -162,23 +162,23 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 - ◐ **3.3 A migration is known by what is in it.** And a check asks the database whether `one_at_a_time` is really there. The test of `holds` finds it today, the installer doesn't. (#52, seen, S) *Built, 2026-12-31:* known by its SQL. An empty one with the right name doesn't count: add.test.ts. The test of holds asks the database
 - ◐ **3.4 `template.json` says exactly what was put in.** Block, its version, the whole commit, the variant, and a hash for each file. Each block gets a version of its own. (M) *Built, 2026-12-31:* template.json has version, a mark over the whole block and a hash for each file. The mark takes the place of a version for each block
 - ◐ **3.5 `bun run blocks status`.** What is in here, how old, what was changed since, and which corrections apply. (M, after 3.4) *Built, 2026-12-31:* bun run blocks. Corrections wait for 3.7
-- ☐ **3.6 `bun run blocks diff <block>`.** What we improved, what you changed, and where both did. It shows and changes nothing. (M, after 3.4)
+- ◐ **3.6 `bun run blocks diff <block>`.** What we improved, what you changed, and where both did. It shows and changes nothing. (M, after 3.4) *Built, 2026-12-31:* bun run blocks diff: yours, the block's, or both, with the lines
 - ☐ **3.7 Corrections as data.** For each fault: block, versions, what happens, a test that shows it, the smallest change. `status` reads it, and the release notes are made from it. Starts with milestone 1. (M, decision D-3)
 - ◐ **3.8 Migrations wait a short time for a lock and then give up,.** And one that locks a big table says so. (#58, read, S) *Built, 2026-12-31:* bringUp in scripts/migrate.ts. src/server/race.test.ts on Postgres 17: readers wait 0.3 s at most, and without the limit they hang
-- ☐ **3.9 `bun run blocks remove <block> --plan`.** Who needs it, what still runs, which data stays. It deletes nothing. (S)
+- ◐ **3.9 `bun run blocks remove <block> --plan`.** Who needs it, what still runs, which data stays. It deletes nothing. (S) *Built, 2026-12-31:* bun run blocks uses: who calls it, and the files, lines, tables, jobs and settings that go with it
 - ◐ **3.10 A list of names that can be there only once.** Tables, settings, routes, keys. Two blocks that want the same one fail the check. `agents` and `ops` both use `AGENT_URL` and `AGENT_KEY` with different rights. (S) *Built, 2026-12-31:* scripts/blocks.ts: tables, settings and addresses that two blocks have stop the check. ops has OPS_AGENT_URL and OPS_AGENT_KEY
-- ☐ **3.11 `blocks show` and `blocks impact`.** For agents, also as JSON: what it promises, which test proves it, who calls it. (M)
+- ◐ **3.11 `blocks show` and `blocks impact`.** For agents, also as JSON: what it promises, which test proves it, who calls it. (M) *Built, 2026-12-31:* the same command. What a block promises stands in its README
 - ◐ **3.12 Tell an agent in every project how to extend a block,.** In eight steps: who owns the data, what is promised, who calls it, a failing test, the smallest change, the tests of its neighbours, the migration, a note. Goes into `shared/yours.md`. (S) *Built, 2026-12-31:* SKILL.md of the blocks: When a block has to do more. There and not in yours.md, because only these projects have blocks
 
 ## 4. The parts that every product needs
 
 In this order. The first two finish something that exists.
 
-- ☐ **4.1 Deleting an account is one list,.** The list is there since 1.3 (`server/leaving.ts`, all or nothing). Still missing: what is cleared up at other services afterwards, and the lines of purchases, files, bookings and agents. (M, after 1.3)
-- ☐ **4.2 Teams, complete.** Leave, remove, hand over, take back an invitation, delete the team. (M)
-- ☐ **4.3 Files with an owner.** `begin`, `confirm`, `address`, `remove`, and clearing up what was never finished. The name in the store can't be replaced afterwards. Then images and video as [planned](forms-and-media.md). (L)
+- ◐ **4.1 Deleting an account is one list,.** The list is there since 1.3 (`server/leaving.ts`, all or nothing). Still missing: what is cleared up at other services afterwards, and the lines of purchases, files, bookings and agents. (M, after 1.3) *Built, 2026-12-31:* server/leaving.ts, with files, teams, agents and reservations. Subscriptions end by the clock
+- ◐ **4.2 Teams, complete.** Leave, remove, hand over, take back an invitation, delete the team. (M) *Built, 2026-12-31:* members.server.ts: leave, take out, roles, hand over, invitations, rename, delete. Raced on Postgres
+- ◐ **4.3 Files with an owner.** `begin`, `confirm`, `address`, `remove`, and clearing up what was never finished. The name in the store can't be replaced afterwards. Then images and video as [planned](forms-and-media.md). (L) *Built, 2026-12-31:* uploads with a table, an owner, confirming by copy, and a clock that deletes. Not asked yet: a real store. Pictures and video stay as planned in forms-and-media
 - ☐ **4.4 What we keep about people, and how long.** Each block says it in one place, the page about it is written from that, and the clearing up tells when it hasn't run. (M)
-- ☐ **4.5 The data of a job has a type and a version.** `later` and the job share one schema, and old jobs are still understood after a release. (M)
+- ◐ **4.5 The data of a job has a type and a version.** `later` and the job share one schema, and old jobs are still understood after a release. (M) *Built, 2026-12-31:* Job<Data>: later takes only what the job says, wrong words are type errors
 - ☐ **4.6 Two people change the same thing.** A version in the row, one small function, and a sentence that says what to do. As a pattern in `AGENTS.md`, not as a block. (S)
 - ☐ **4.7 API keys.** Rights, an end, last used, exchange. When two rights are really different. (M)
 - ☐ **4.8 Look at jobs and mend them.** Failed, unknown, try again, give up. For staff. (M, after 1.31)

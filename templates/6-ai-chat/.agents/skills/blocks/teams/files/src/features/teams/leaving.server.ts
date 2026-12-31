@@ -13,7 +13,12 @@ export const leaveTeams = (db: Db, userId: string) =>
       .from(teamMembers)
       .where(and(eq(teamMembers.userId, userId), eq(teamMembers.role, "owner")));
     // Two owners can leave at the same moment. The second one waits here, and then finds nobody else.
-    await tx.select({ id: teams.id }).from(teams).where(inArray(teams.id, owned)).orderBy(asc(teams.id)).for("update");
+    await tx
+      .select({ id: teams.id })
+      .from(teams)
+      .where(inArray(teams.id, owned))
+      .orderBy(asc(teams.id))
+      .for("no key update");
     if ((await onlyOwnedBy(tx, userId)).length > 0) throw new Expected("lastOwner");
     const left = await tx
       .delete(teamMembers)

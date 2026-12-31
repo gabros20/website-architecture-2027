@@ -83,9 +83,11 @@ This replaces the sentence "we store no form data" in [the spec](architecture-fi
 - **UploadThing** adds a dashboard and typed routes on top of storage, for $10 to $25 a month. The block already signs uploads with 3 KB of code.
 - **On your own server:** Garage, or Hetzner Object Storage for 6.49 € with 1 TB. MinIO's repository is archived and has open holes (read), so the block should stop naming it.
 
+**Built on 31 December 2026:** the row comes before the upload, the store confirms size and type, a confirmed file gets a name that the browser can't write to, and the clock deletes what nobody finished, what was removed and what belonged to a deleted account.
+
 What the block `uploads` still needs:
 
-1. **A look at the file after it arrived.** The type in the request is only a claim. Read size, format and number of pixels, then write a new picture under a new key.
+1. **A look at the file after it arrived.** The type in the request is only a claim, and the store repeats it. Read size, format and number of pixels, then write a new picture under a new key.
 2. **Fixed sizes made once,** and no address that resizes on demand. `Bun.Image` turned a photo of 45 million pixels into WebP at 2,400, 1,200 and 400 pixels in 184, 60 and 21 ms, dropped the GPS data, and refused a 1 KB file that claims to be 30,000 × 30,000 pixels in 2 ms (measured, on a Mac). It writes no AVIF on Linux, and it accepted a JPEG that was cut off.
 3. **On Vercel** the templates run on Node, where `Bun.Image` doesn't exist. Vercel offers Bun 1.4 as a beta (read). `sharp` works on both, so compare them before choosing.
 4. **A decoder is a target.** imgproxy, imagor and the optimizer of Next.js all had serious holes this autumn (read). Run it apart from the keys of the database when strangers can upload.

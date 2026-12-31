@@ -223,6 +223,20 @@ test("Google opens the account that has the same confirmed address", async () =>
   expect(await db.$count(user)).toBe(1);
 });
 
+test("one Google account belongs to one person, also when two requests come at once", async () => {
+  // With two rows the login doesn't know whose it is, and refuses both for ever.
+  const { google } = start();
+  await google({ email: ada.email });
+  const [{ id: _, ...row }] = (await db.select().from(account)) as [typeof account.$inferSelect];
+  const second = db.insert(account).values({ ...row, id: "second" });
+  expect(
+    await second.then(
+      () => "",
+      (error: Error) => String(error.cause),
+    ),
+  ).toContain("unique");
+});
+
 test("whoever signs up with your address first does not get you when you come with Google", async () => {
   const { google, call, signedIn, token } = start();
   await call("sign-up/email", ada);

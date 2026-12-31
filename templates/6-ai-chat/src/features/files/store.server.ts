@@ -34,7 +34,7 @@ export async function addFile(db: Db, userId: string, { id, name, pages, about }
   const letters = pages.reduce((all, page) => all + page.length, 0);
   await db.transaction(async (tx) => {
     // Locked, so two files at once can't both take the last place.
-    await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("update");
+    await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("no key update");
     const [now] = await tx
       .select({ files: count(), letters: sum(files.letters).mapWith(Number) })
       .from(files)

@@ -31,7 +31,7 @@ export async function listSchedules(db: Db, userId: string) {
 
 /** One change at a time for each person, so two of them can't both find the last free place. */
 async function isFull(tx: Tx, userId: string) {
-  await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("update");
+  await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("no key update");
   const [row] = await tx.select({ n: count() }).from(schedules).where(eq(schedules.userId, userId));
   return row!.n >= MOST;
 }

@@ -61,7 +61,7 @@ test('a block that is there belongs to its owner: a second run leaves it alone, 
   const about = await Bun.file(join(to, 'template.json')).json();
   await Bun.write(join(to, 'template.json'), JSON.stringify({ ...about, blocks: { limits: { version: '1.0.0', mark: 'old', files: { [file]: hash('something else') } } } }));
   const again = run(to, 'scripts/add.ts', 'limits', '--dry-run');
-  expect(run(to, 'scripts/add.ts', '--status').said).toBe(`limits       from 1.0.0, 1 files, 1 changed by you. .agents/skills/blocks/ has another version of it\n  ~ ${file}\n`);
+  expect(run(to, 'scripts/status.ts').said).toBe(`limits       from 1.0.0, 1 files, 1 changed by you. .agents/skills/blocks/ has another version of it\n  ~ ${file}\n`);
   expect([again.exitCode, again.said.includes(file), again.said.includes('+ src/features/limits/tables.server.ts')]).toEqual([0, false, true]);
 });
 
@@ -97,9 +97,63 @@ test('a run that was stopped is said, and the next one goes on with all of it', 
   const about = await Bun.file(join(to, 'template.json')).json();
   await Bun.write(join(to, 'template.json'), JSON.stringify({ ...about, adding: ['limits'] }));
   for (const { path, body } of blocks.get('limits')!.files.slice(0, 1)) await Bun.write(join(to, path), body);
-  expect(run(to, 'scripts/add.ts', '--status')).toMatchObject({ exitCode: 1, said: expect.stringContaining('Not finished: limits') });
+  expect(run(to, 'scripts/status.ts')).toMatchObject({ exitCode: 1, said: expect.stringContaining('Not finished: limits') });
   const { exitCode, said } = run(to, 'scripts/add.ts', 'history', '--dry-run');
   expect([exitCode, said.includes('goes on with limits'), said.includes('Would add limits, history')]).toEqual([0, true, true]);
+});
+
+test('blocks diff says who changed what: you, the block, or both', async () => {
+  const to = start('5-tanstack-start-fullstack', '--blank');
+  const at = (name: string) => `src/features/limits/${name}`;
+  const store = blocks.get('limits')!.files.find(({ path }) => path.endsWith('store.server.ts'))!.body;
+  const table = blocks.get('limits')!.files.find(({ path }) => path.endsWith('tables.server.ts'))!.body;
+  const about = await Bun.file(join(to, 'template.json')).json();
+  /** `had` is what the block brought, `mine` is what stands there now. */
+  const says = async (files: Record<string, { had: string; mine?: string }>) => {
+    for (const [name, { mine }] of Object.entries(files)) {
+      if (mine === undefined) rmSync(join(to, at(name)), { force: true });
+      else await Bun.write(join(to, at(name)), mine);
+    }
+    await Bun.write(join(to, 'template.json'), JSON.stringify({ ...about, blocks: { limits: { version: '1.0.0', mark: 'old', files: Object.fromEntries(Object.entries(files).map(([name, { had }]) => [at(name), hash(had)])) } } }));
+    const { exitCode, said } = run(to, 'scripts/status.ts', 'diff', 'limits');
+    expect(exitCode).toBe(0);
+    return said;
+  };
+  const same = { had: table, mine: table };
+  const yours = await says({ 'tables.server.ts': same, 'store.server.ts': { had: store, mine: `${store}// mine\n` } });
+  expect(yours).toContain(`${at('store.server.ts')}: changed by you`);
+  expect(yours).toContain('+// mine');
+  const theirs = await says({ 'tables.server.ts': same, 'store.server.ts': { had: 'old\n', mine: 'old\n' } });
+  expect(theirs).toContain(`${at('store.server.ts')}: new in the block`);
+  expect(theirs).toMatch(/^-old$/m);
+  expect(await says({ 'tables.server.ts': same, 'store.server.ts': { had: 'old\n', mine: 'mine\n' } })).toContain(`${at('store.server.ts')}: changed by you and in the block`);
+  expect(await says({ 'tables.server.ts': same, 'store.server.ts': { had: store } })).toContain(`${at('store.server.ts')}: you took it out`);
+  expect(await says({ 'tables.server.ts': same })).toContain(`${at('store.server.ts')}: new in the block`);
+  expect(run(to, 'scripts/status.ts', 'diff', 'jobs')).toMatchObject({ exitCode: 1, said: expect.stringContaining('"jobs" is not here') });
+});
+
+test('blocks uses says who calls a block, and what goes with it', async () => {
+  const to = start('5-tanstack-start-fullstack', '--blank');
+  const put = async (name: string) => {
+    const { files } = forProject(blocks.get(name)!, { kinds: new Set(['tanstack']), hungarian: true });
+    for (const { path, body } of files) await Bun.write(join(to, path), body);
+    return [name, { version: '1.0.0', mark: '', files: Object.fromEntries(files.map(({ path, body }) => [path, hash(body)])) }];
+  };
+  const about = await Bun.file(join(to, 'template.json')).json();
+  await Bun.write(join(to, 'template.json'), JSON.stringify({ ...about, blocks: Object.fromEntries([await put('limits'), await put('jobs'), await put('forms')]) }));
+  await Bun.write(join(to, 'src/features/own/ask.server.ts'), 'import { allow } from "../limits/store.server.ts";\nimport { mine } from "./store.server.ts";\n');
+  await Bun.write(join(to, 'src/server/schema.ts'), `${await Bun.file(join(to, 'src/server/schema.ts')).text()}export * from "../features/limits/tables.server.ts";\n`);
+  const { exitCode, said } = run(to, 'scripts/status.ts', 'uses', 'limits');
+  expect(exitCode).toBe(0);
+  expect(said).toMatch(/^ {2}forms +src\/features\/forms\/store.server.ts: allow$/m);
+  // A file of the same name beside it isn't this one.
+  expect(said).not.toContain('allow, mine');
+  expect(said).toMatch(/^ {2}yours +src\/features\/own\/ask.server.ts: allow$/m);
+  expect(said).toContain('src/server/schema.ts');
+  expect(said).toContain('limits');
+  const jobs = run(to, 'scripts/status.ts', 'uses', 'forms').said;
+  expect(jobs).toContain('Nobody else calls it');
+  expect(jobs).toContain('messages');
 });
 
 test('another version of a package that you have already is said, and yours stays', async () => {
