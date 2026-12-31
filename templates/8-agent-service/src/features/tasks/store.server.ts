@@ -37,7 +37,7 @@ export interface Wanted {
   agent: string;
   text: string;
   dollars?: number | undefined;
-  group?: { name: string; dollars: number } | undefined;
+  group?: { name: string; dollars: number; hours?: number | undefined } | undefined;
 }
 
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -55,7 +55,7 @@ export async function begin(db: Db, who: { name: string; owner: string }, wanted
     if (group)
       await tx
         .insert(groups)
-        .values({ owner, name: group.name, most: money(group.dollars) })
+        .values({ owner, name: group.name, most: money(group.dollars), hours: group.hours })
         // Started again with more, a program can go on. With less it doesn't stop what is already at work.
         .onConflictDoUpdate({
           target: [groups.owner, groups.name],
@@ -246,9 +246,16 @@ export async function stop(db: Db, owner: string, id: string) {
   await stopHelpers(db, owner, id);
 }
 
-/** With its helpers, whose ids it gives back. What they cost stays in the books of the day and of the caller. */
-export function remove(db: Db, owner: string, id: string) {
+/** With its helpers, whose ids it gives back. What they cost stays in the books of the day and of the caller. `quietSince`
+ * is for the one who clears up: nothing goes that somebody has written to in the meantime. */
+export function remove(db: Db, owner: string, id: string, quietSince?: SQL) {
   return db.transaction(async (tx) => {
+    // Locked, so a message comes before or after this. One that was before has changed the time.
+    if (quietSince) {
+      const its = and(eq(threads.id, id), lt(threads.updatedAt, quietSince));
+      if (!(await tx.select({ id: threads.id }).from(threads).where(its).for("update")).length)
+        throw new Expected("missing");
+    }
     const [row] = await tx
       .select({ call: tasks.call })
       .from(tasks)
@@ -281,14 +288,25 @@ export async function forgetTasks(db: Db, days: number) {
     .innerJoin(runs, and(eq(runs.threadId, tasks.id), isLast))
     .where(and(isNull(tasks.parent), lt(threads.updatedAt, old), rests))
     .limit(100);
-  for (const { id, owner } of gone) await remove(db, owner, id).catch(isMissing);
+  let count = 0;
+  for (const { id, owner } of gone) if (await remove(db, owner, id, old).catch(isMissing)) count++;
   const used = db
     .select({ id: tasks.id })
     .from(tasks)
     .where(and(eq(tasks.owner, groups.owner), eq(tasks.group, groups.name)));
+  // The day of somebody who comes back every day isn't over because their old tasks are gone.
+  const open = db
+    .select({ key: windows.key })
+    .from(windows)
+    .where(
+      and(
+        eq(windows.key, sql`'group:' || replace(${groups.owner}, ':', '%3A') || ':' || ${groups.name}`),
+        gt(windows.endsAt, sql`now()`),
+      ),
+    );
   const empty = await db
     .delete(groups)
-    .where(and(lt(groups.createdAt, old), notExists(used)))
+    .where(and(lt(groups.createdAt, old), notExists(used), notExists(open)))
     .returning();
   if (empty.length)
     await db.delete(windows).where(
@@ -297,9 +315,9 @@ export async function forgetTasks(db: Db, days: number) {
         empty.map(({ owner, name }) => groupKey(owner, name)),
       ),
     );
-  return gone.length;
+  return count;
 }
-/** Another server was quicker. */
+/** Another server was quicker, or somebody wrote something. */
 const isMissing = (error: unknown) => {
   if (!(error instanceof Expected)) throw error;
 };
@@ -307,7 +325,7 @@ const isMissing = (error: unknown) => {
 /** What a server needs to work on an answer. */
 export async function moneyOf(db: Db, id: string) {
   const [row] = await db
-    .select({ task: tasks, group: groups.most, caller: { name: callers.name, dollars: callers.dollars } })
+    .select({ task: tasks, group: groups, caller: { name: callers.name, dollars: callers.dollars } })
     .from(tasks)
     .innerJoin(user, eq(user.id, tasks.owner))
     .innerJoin(callers, eq(callers.name, user.caller))
@@ -321,7 +339,7 @@ export async function moneyOf(db: Db, id: string) {
     above.push({ id: next!.id, most: next!.most, isFlow: isFlow(next!) });
     up = next!.parent;
   }
-  return { task, above, caller, group: task.group === null ? null : { name: task.group, most: group! } };
+  return { task, above, caller, group };
 }
 
 /** Milliseconds between two looks at a task that has just said something. */

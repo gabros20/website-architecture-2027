@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { routes } from "./app.ts";
 import { changeKey, setKey, takeKey } from "./features/callers/store.server.ts";
 import { runs } from "./features/chat/tables.server.ts";
+import { groupKey } from "./features/usage/limits.ts";
 
 import type { Task } from "./features/tasks/task.ts";
 import { db, parts, noted, keyOf, all, ask, got, code, begin, until, list } from "./app.fake.ts";
@@ -43,6 +44,32 @@ test("a key does what it may and nothing else, at every address", async () => {
     );
     expect(body.error.message).toContain(`"${right}"`);
   }
+});
+
+test("a key that may not read gets the state of a task and nothing of what is in it", async () => {
+  const { id } = await begin("Hello");
+  await until(id, "done");
+  for (const right of ["work", "answer"] as const) {
+    await setKey(db, "web", keyOf("web"), [right], 5);
+    expect(await code(ask("GET", `/v1/tasks/${id}`))).toEqual([403, "notAllowed"]);
+  }
+  await setKey(db, "web", keyOf("web"), ["work"], 5);
+  const told = await got(ask("POST", `/v1/tasks/${id}/stop`));
+  expect(told).toEqual({ status: 200, body: { id, state: "done" } as never });
+  const body = { id: crypto.randomUUID(), agent: "plain", text: "More" };
+  expect(await (await ask("POST", "/v1/tasks", { body })).json()).toEqual({ id: body.id, state: "working" });
+  await setKey(db, "web", keyOf("web"), all, 5);
+});
+
+test("two budgets are never the same by accident", async () => {
+  await expect(setKey(db, "everybody", keyOf("everybody"), all, 5)).rejects.toThrow("everybody");
+  const pairs = [
+    ["client/a:b", "c"],
+    ["client/a", "b:c"],
+    ["client/a", "b"],
+    ["client/a:b:c", "d"],
+  ] as const;
+  expect(new Set(pairs.map(([owner, group]) => groupKey(owner, group))).size).toBe(pairs.length);
 });
 
 test("a yes needs a right of its own, which the key of an agent doesn't have", async () => {

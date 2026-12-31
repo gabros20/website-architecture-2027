@@ -25,6 +25,8 @@ export const operations = pgTable(
     /** Exactly this runs, and exactly this is what the person said yes to. */
     input: json().notNull(),
     status: text().$type<OperationStatus>().notNull(),
+    /** The tool as the person saw it, as a hash. Their yes is for that one. */
+    shape: text(),
     /** What the model hears. */
     result: text(),
     /** A yes is only worth something until then. */

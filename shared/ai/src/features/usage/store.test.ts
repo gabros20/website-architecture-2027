@@ -1,9 +1,10 @@
-import { beforeAll, beforeEach, expect, test } from "bun:test";
+import { beforeAll, beforeEach, expect, spyOn, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { user } from "../account/tables.server.ts";
 import { costOf, DOLLAR, longestFor, mostOf } from "./cost.ts";
+import { pay as payFor } from "./pay.server.ts";
 import { hold, holdInLine, left, record, settle, type Limit } from "./store.server.ts";
 import { holds, usage, windows, type Noted } from "./tables.server.ts";
 
@@ -157,4 +158,33 @@ test("what somebody spent stays in the books when they are gone", async () => {
   await record(db, { ...row, userId: "ada", labels: { agent: "helper", caller: "shop" } });
   await db.delete(user);
   expect(await db.select().from(usage)).toMatchObject([{ ...row, userId: null, labels: { caller: "shop" } }]);
+});
+
+const broken = (code: string) => Object.assign(new Error("no"), { code });
+
+test("a call that broke off after it was sent counts in full, and one that never got there is free", async () => {
+  const log = spyOn(console, "error").mockImplementation(() => {});
+  for (const [error, cost] of [
+    [new DOMException("Too late", "TimeoutError"), 40],
+    [new TypeError("fetch failed", { cause: broken("ECONNRESET") }), 40],
+    [broken("ConnectionRefused"), 0],
+    [new Error("api.example answered 503"), 0],
+  ] as const) {
+    await db.delete(usage);
+    await db.delete(windows);
+    expect(await payFor(db, "ada", "ear", 40, () => Promise.reject(error), { limits: both })).toMatchObject({
+      ok: false,
+    });
+    expect(await db.select().from(usage)).toMatchObject([{ cost, failed: true, reported: false }]);
+    expect(await state(day.key)).toEqual([cost, 0]);
+  }
+  log.mockRestore();
+});
+
+test("money that comes back after its limit was deleted is still in the books, and nothing breaks", async () => {
+  const id = await taken(60);
+  await db.delete(windows);
+  await pay(id, 25);
+  expect(await db.$count(holds)).toBe(0);
+  expect(await state(day.key)).toBeUndefined();
 });

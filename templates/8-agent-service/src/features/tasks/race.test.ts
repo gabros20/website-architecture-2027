@@ -1,7 +1,7 @@
 // Several servers and many callers at the same moment. The database inside the other tests does one thing at a time and
 // can't show this, so it needs a real, empty Postgres: RACE_URL=postgres://… bun test tasks/race.
 import { afterAll, beforeAll, expect, test } from "bun:test";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
@@ -18,7 +18,7 @@ import { worker } from "../runs/start.server.ts";
 import { claim, finish, stepped } from "../runs/store.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
 import { holds, windows } from "../usage/tables.server.ts";
-import { begin, readTask, stop, tell } from "./store.server.ts";
+import { begin, forgetTasks, readTask, stop, tell } from "./store.server.ts";
 import type { Task } from "./task.ts";
 
 const url = process.env.RACE_URL;
@@ -192,4 +192,24 @@ race("a message at the very moment when a stopped answer ends goes through, and 
   poke();
   for (let i = 0; i < 100 && (await readTask(db, owner, id)).state !== "done"; i++) await Bun.sleep(100);
   expect((await readTask(db, owner, id)).result).toContain("And this");
+});
+
+race("a message that arrives while old tasks are deleted keeps its task", async () => {
+  const [id, owner] = [crypto.randomUUID(), "race/old"];
+  const { body } = await ask("POST", "/v1/tasks", { id: crypto.randomUUID(), agent: "plain", text: "Another" });
+  for (let i = 0; i < 100 && (await readTask(db, "race", body.id)).state !== "done"; i++) await Bun.sleep(100);
+  await begin(db, { name: "race", owner }, { id, agent: "plain", text: "Go" }, agents.get("plain")!, "demo");
+  await stop(db, owner, id);
+  const old = sql`now() - interval '31 days'`;
+  await db.update(threads).set({ updatedAt: old }).where(eq(threads.id, id));
+  let gone: Promise<number> | undefined;
+  await db.transaction(async (tx) => {
+    await tell(tx, owner, id, { id: crypto.randomUUID(), text: "Still here" });
+    // The sweep has seen an old task that rests, because this isn't saved yet. Now it waits for us.
+    gone = forgetTasks(db, 30);
+    await Bun.sleep(500);
+  });
+  expect(await gone).toBe(0);
+  expect((await readTask(db, owner, id)).id).toBe(id);
+  await stop(db, owner, id);
 });

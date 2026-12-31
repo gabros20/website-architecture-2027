@@ -18,6 +18,7 @@ Needs a running [agent service](https://github.com/gabros20/website-architecture
 
 ## Where it stops
 
+- **It needs a service that is at least as new.** The service refuses a field that it doesn't know, so update the service first, and then the door.
 - There is no agent in this app. Without the service the button says that the assistant is away.
 - One door leads to one agent.
 - The agent knows nothing of this app until you give it a tool.
@@ -121,8 +122,9 @@ export function front({ service, key, agent, who, site, answers = false, ...most
     if (request.method === "POST" && /\/(tasks|messages)$/.test(path)) {
       const question = await questionOf(request);
       if (!question) return no(400, "wrong", `Send an id and a text of at most ${longest} letters`);
-      // One purse for each person and day. The money of the key is the one above it, for everybody.
-      const purse = { name: `day:${new Date().toISOString().slice(0, 10)}`, dollars: day };
+      // One purse for each person, and it is full again every day. So a conversation from yesterday pays from the money of
+      // today. That of the key is the one above it, for everybody.
+      const purse = { name: "day", dollars: day, hours: 24 };
       body = path === "/v1/tasks" ? { ...question, agent, dollars, group: purse } : question;
     } else if (request.method === "POST") body = await request.json().catch(() => undefined);
 

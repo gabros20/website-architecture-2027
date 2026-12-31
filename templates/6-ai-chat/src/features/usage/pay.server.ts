@@ -17,6 +17,18 @@ interface Paid<T> {
   failed?: boolean;
 }
 
+/** What Node, Bun and the browsers call a line that broke after the request was on its way. */
+const BROKEN = /^(ECONNRESET|EPIPE|ETIMEDOUT|ConnectionClosed|UND_ERR_(SOCKET|HEADERS_TIMEOUT|BODY_TIMEOUT))$/;
+
+/** Whether a call that went wrong may have cost something all the same: it was sent, and nobody said how it ended. An
+ * answer with a number, such as 503, is a no and free. So is a service that couldn't be reached. */
+export function mayHaveCost(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const { code } = error as { code?: unknown };
+  if (error.name === "TimeoutError" || error.name === "AbortError") return true;
+  return (typeof code === "string" && BROKEN.test(code)) || mayHaveCost(error.cause);
+}
+
 /** What it is for and what it counts against. */
 export interface Purse {
   /** What it was for, such as the number of a run. */
@@ -28,6 +40,7 @@ export interface Purse {
 
 /**
  * One call that costs money and answers at once. It puts the most it can cost aside, and writes down the real cost.
+ * When nobody knows what it cost, that most is what it did.
  * An answer in a conversation is more than that and does its own.
  */
 export async function pay<T>(
@@ -42,17 +55,21 @@ export async function pay<T>(
   const held = await holdInLine(db, userId, limits ?? (await limitsOf(db, userId)), most, { call: noted });
   if (!held.ok) return { ok: false as const, why: "limit" as const, until: held.until };
   const startedAt = new Date();
-  const paid = await call().catch((error: unknown) => console.error(error));
-  // It never answered, so it cost nothing.
+  let cost = 0;
+  const paid = await call().catch((error: unknown) => {
+    console.error(error);
+    if (mayHaveCost(error)) cost = held.amount;
+  });
   if (!paid) {
-    const nothing = { fresh: 0, cached: 0, written: 0, output: 0, cost: 0, reported: false };
+    const nothing = { fresh: 0, cached: 0, written: 0, output: 0, cost, reported: false };
     await db.transaction(async (tx) => {
-      await settle(tx, held.id, 0);
+      await settle(tx, held.id, cost);
       await record(tx, { userId, ...noted, startedAt, failed: true, ...nothing });
     });
     return { ok: false as const, why: "modelDown" as const };
   }
-  const { got, cost, tokens = 0, reported = false, first, failed } = paid;
+  const { got, tokens = 0, reported = false, first, failed } = paid;
+  ({ cost } = paid);
   const spent = typeof tokens === "number" ? { fresh: tokens, cached: 0, written: 0, output: 0 } : tokens;
   await db.transaction(async (tx) => {
     await settle(tx, held.id, cost);

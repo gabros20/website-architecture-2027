@@ -200,6 +200,19 @@ test("a change that may be repeated happens again without a question", async () 
   expect(done).toEqual(["before", "pay", "pay"]);
 });
 
+const failsOnce = () => {
+  if (done.push("look") === 1) throw new Error("password=secret");
+  return "Fine";
+};
+
+test("a step that may be repeated and fails says so without a reason, and the same words try it again", async () => {
+  add({ run: ({ once }) => once("look", failsOnce, { repeatable: true }) });
+  const { id } = await start("a");
+  expect(await until(id, "interrupted")).toMatchObject({ why: "step look", result: "look: failed" });
+  await more(id, "a");
+  expect((await until(id, "done")).result).toBe("Fine");
+});
+
 test("a flow sleeps without a server, and wakes up", async () => {
   add({
     async run({ sleep, once }) {
@@ -288,7 +301,7 @@ test("whoever stops a change in the middle and starts again is asked, and its ke
       });
       await once("mail", ({ key }) => {
         keys.push(key);
-        if (keys.length === 3) throw new Error("The other side didn't answer");
+        if (keys.length === 3) throw new Error("The other side didn't answer ada@example.com");
       });
       return "Paid";
     },
@@ -305,8 +318,13 @@ test("whoever stops a change in the middle and starts again is asked, and its ke
   await until(id, "interrupted");
   await more(id, "a");
   await answer(await until(id, "waiting"), true);
-  await until(id, "interrupted");
+  // It threw, and the mail may be on its way all the same. The reason stays in our log.
+  expect(await until(id, "interrupted")).toMatchObject({ why: "step mail", result: "mail: unknown" });
   await more(id, "a");
+  const mail = await until(id, "waiting");
+  expect(mail.questions).toMatchObject([{ tool: "mail" }]);
+  expect(keys).toHaveLength(3);
+  await answer(mail, true);
   await until(id, "done");
   expect(keys).toHaveLength(4);
   expect(keys[1]).toBe(keys[0]);

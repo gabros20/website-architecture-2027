@@ -17,8 +17,8 @@ Ask from the top. The first yes decides.
 | Question | Template | Status |
 | --- | --- | --- |
 | Agents that work on a server of their own, for a website, a terminal, a desktop app or each other? | [`8-agent-service`](templates/8-agent-service/README.md) | ready |
-| A chat with a language model, with saved conversations and limits on its cost? | [`6-ai-chat`](templates/6-ai-chat/README.md) | ready |
 | An assistant that uses tools, asks before it changes anything outside, and goes on after a crash? | [`7-ai-agents`](templates/7-ai-agents/README.md) | ready |
+| A chat with a language model, with saved conversations and limits on its cost? | [`6-ai-chat`](templates/6-ai-chat/README.md) | ready |
 | Public pages plus a logged-in app with its own data? | [`5-tanstack-start-fullstack`](templates/5-tanstack-start-fullstack/README.md) | ready |
 | The same, for a team or a host that works with Next.js? | [`5-nextjs-fullstack`](templates/5-nextjs-fullstack/README.md) | ready |
 | An app behind a login, talking to an API that exists? | [`4-react-spa`](templates/4-react-spa/README.md) | ready |

@@ -213,6 +213,35 @@ test("a provider that is down costs nothing, one that breaks off keeps the words
   expect(await db.select().from(usage)).toHaveLength(6);
 });
 
+test("what may have cost something is never free: silence, a broken line, a stop before the first word", async () => {
+  const guessed = { cost: expect.any(Number) as number, reported: false, output: 0 };
+  const costs = async () => (await db.select().from(usage)).map(({ cost }) => cost > 0);
+  const quick = { ...model({ silent: true }, { say: "Here." }), patience: 0.05 };
+  await quiet(() => talk(crypto.randomUUID(), "Hi", quick));
+  expect(await db.select().from(usage)).toMatchObject([{ ...guessed, failed: true }, { failed: false }]);
+  expect(await costs()).toEqual([true, true]);
+  await db.delete(usage);
+  seen = [];
+  await quiet(() => talk(crypto.randomUUID(), "Hi", model({ breaks: true }, { say: "Here." })));
+  expect(await costs()).toEqual([true, true]);
+  await db.delete(usage);
+  seen = [];
+  const run = await start(crypto.randomUUID(), "Hi");
+  const going = go(run.id, model({ silent: true }));
+  while (!seen.length) await Bun.sleep(10);
+  await stop(db, "ada", run.id);
+  expect((await going).status).toBe("stopped");
+  expect(await costs()).toEqual([true]);
+  expect(await held()).toEqual([0]);
+}, 20_000);
+
+test("a provider that says no numbers isn't free", async () => {
+  await talk(crypto.randomUUID(), "Hi", model({ say: "Some words here.", uncounted: true }));
+  const [row] = await db.select().from(usage);
+  expect(row).toMatchObject({ failed: false, reported: false });
+  expect(Math.min(row!.cost, row!.fresh, row!.output)).toBeGreaterThan(0);
+});
+
 test("a provider that is busy for a moment is asked again, and half an answer disappears", async () => {
   const lines: Line[] = [{ status: 529 }, { say: "Half an", breaks: true }, {}, { status: 429 }, { say: "All of it." }];
   const { run, status, heard } = await quiet(() => talk(crypto.randomUUID(), "Hi", model(...lines)));
@@ -951,6 +980,40 @@ test("a tool that is gone after an update gives the model an answer instead of a
     .from(operations)
     .where(and(eq(operations.runId, run.id), eq(operations.callId, call)));
   expect(op).toMatchObject({ status: "failed", result: "There is no such tool" });
+});
+
+test("a yes is for the tool that the person saw: one that was switched off or changed since does nothing", async () => {
+  const others = [{ risk: "deny" }, { risk: "confirm", sends: true }] as const;
+  for (const traits of others) {
+    seen = [];
+    const { run, call, m } = await wait({ risk: "confirm" });
+    await decide(db, "ada", { run: run.id, call, yes: true });
+    const now = counter(traits);
+    expect((await go(run.id, m, now)).status).toBe("done");
+    expect(now.ran).toEqual([]);
+    expect(await readOperations(db, [run.id])).toMatchObject([{ status: "refused" }]);
+  }
+});
+
+test("a call that had to wait is looked at again before it runs", async () => {
+  const [mail, act] = [counter({ risk: "confirm" }), counter({ risk: "safe_write" })];
+  const both: Line = { use: [...calls("mail", { to: "ada" }).use!, ...calls("act", { to: "bob" }).use!] };
+  const m = model(both, { say: "Fine." });
+  const tools = { mail: mail.tools.act, ...act.tools };
+  const { run, status } = await talk(crypto.randomUUID(), "Both", m, { tools });
+  expect([status, act.ran]).toEqual(["waiting", []]);
+  const yes = async () => {
+    const op = (await readOperations(db, [run.id])).find((one) => one.status === "asked");
+    await decide(db, "ada", { run: run.id, call: op!.callId, yes: true });
+  };
+  await yes();
+  // Meanwhile it became a tool that has to ask, and nobody has said yes to it yet.
+  const strict = counter({ risk: "confirm" });
+  expect((await go(run.id, m, { tools: { ...tools, ...strict.tools } })).status).toBe("waiting");
+  expect([mail.ran, strict.ran]).toEqual([[{ to: "ada" }], []]);
+  await yes();
+  expect((await go(run.id, m, { tools: { ...tools, ...strict.tools } })).status).toBe("done");
+  expect(strict.ran).toEqual([{ to: "bob" }]);
 });
 
 test("the person sees everything that would happen, also what tries to hide", async () => {

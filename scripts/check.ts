@@ -128,6 +128,16 @@ for (const [page, line] of claims) {
   for (const name of names) if (!tests.some((t) => t.includes(name))) errors.push(`templates/${page} names the test "${name}", which does not exist`);
 }
 
+// The README and the skill help to choose, and the first yes decides. So both ask in the same order, about every template.
+{
+  const [readme, skill] = await Promise.all(['README.md', 'skills/web-templates/SKILL.md'].map(async (f) => {
+    const rows = (await Bun.file(join(root, f)).text()).split('\n').filter((line) => /^\|.*\?/.test(line) || line.startsWith('| None of these'));
+    return rows.flatMap((line) => line.match(/`(\d-[a-z-]+)`/)?.[1] ?? []).join(', ');
+  }));
+  if (readme !== skill) errors.push(`README.md and the skill ask in a different order:\n    ${readme}\n    ${skill}`);
+  for (const { id } of templates) if (!readme!.split(', ').includes(id)) errors.push(`README.md doesn't help to choose ${id}`);
+}
+
 // The door for browsers is written once, in the agent service. Full-stack projects get it with a recipe.
 {
   const [ours, recipe] = await Promise.all(['templates/8-agent-service/src/front.ts', 'shared/fullstack/recipes/references/agents.md'].map((f) => Bun.file(join(root, f)).text()));

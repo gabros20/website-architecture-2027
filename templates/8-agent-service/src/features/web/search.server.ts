@@ -4,7 +4,7 @@ import { env } from "../../server/env.server.ts";
 import { Refused } from "../../server/outside.server.ts";
 import { tool } from "../chat/tool.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
-import { pay } from "../usage/pay.server.ts";
+import { mayHaveCost, pay } from "../usage/pay.server.ts";
 
 const MOST = 10;
 /** What Brave takes for one search, on 25 December 2026: 5 dollars for 1,000. Your own SearXNG costs nothing. */
@@ -86,7 +86,7 @@ export const searchTool = tool({
   run: async ({ query }, { db, userId, signal, purse }) => {
     const where = env();
     if (!where.SEARCH_KEY || where.SEARCH_URL) return search(where, query, signal);
-    // One that didn't come back costs nothing, and the model hears why.
+    // One that was refused costs nothing, and the model hears why.
     const once = () =>
       search(where, query, signal).then(
         (hits) => ({ got: () => hits, cost: PRICE }),
@@ -94,7 +94,7 @@ export const searchTool = tool({
           got: () => {
             throw error;
           },
-          cost: 0,
+          cost: mayHaveCost(error) ? PRICE : 0,
           failed: true,
         }),
       );

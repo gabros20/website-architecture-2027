@@ -64,7 +64,6 @@ interface Asked {
 const never = () => new Promise<never>(() => {});
 /** `step:once:write` is "write". No name has a colon. */
 const nameIn = (callId: string) => callId.split(":")[2]!;
-const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 class Stopped extends Error {}
 
@@ -270,10 +269,12 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
           return await keep(callId, await within(signal, work({ key: `${first}:${callId}`, signal })));
         } catch (error) {
           if (gone.signal.aborted || error instanceof Lost) throw error;
-          // The whole reason is only for our log. The flow may catch it, and gets the same one the next time.
+          // The reason is only for our log: it can have a key in it, or words of somebody. The flow may catch it, and gets
+          // the same one the next time. It threw, and what it wanted may have happened before: see `before`.
           console.error(`Flow ${agent.name}, step ${name}:`, error);
-          await end(callId, { status: "failed", result: failure(`failed: ${messageOf(error)}`) });
-          throw new StepFailed(name, `failed: ${messageOf(error)}`);
+          const state = repeatable ? "failed" : "unknown";
+          await end(callId, { status: state, result: failure(state) });
+          throw new StepFailed(name, state);
         }
       }),
 

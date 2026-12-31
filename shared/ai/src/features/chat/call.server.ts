@@ -1,6 +1,7 @@
-import { isStepCount, streamText, wrapLanguageModel, type ModelMessage } from "ai";
+import { APICallError, isStepCount, streamText, wrapLanguageModel, type ModelMessage } from "ai";
 import { ownIds } from "./ids.ts";
-import type { Tokens } from "../usage/cost.ts";
+import { tokensIn, type Tokens } from "../usage/cost.ts";
+import { mayHaveCost } from "../usage/pay.server.ts";
 import type { Model } from "./model.ts";
 import { aboutOf, type Part } from "./part.ts";
 import { Empty, Silent, troubleOf, type Trouble } from "./trouble.ts";
@@ -28,11 +29,14 @@ export interface Called {
   cut: boolean;
   /** Somebody answered, so it costs money. */
   reached: boolean;
+  /** Nobody did, and it may cost something all the same: the line broke, the model went silent, or somebody pressed stop
+   * while it was at work. */
+  doubt?: boolean;
   /** What went wrong, and what that means for the next call. Without `trouble` somebody pressed stop. */
   error?: unknown;
   trouble?: Trouble | undefined;
   failed: boolean;
-  /** Empty when it broke off: then nobody says how many there were. */
+  /** Empty when nobody says how many there were: it broke off, or the provider keeps it to itself. */
   tokens?: Tokens;
   /** What the provider says that it cost. */
   cost?: number | undefined;
@@ -57,12 +61,17 @@ export async function callModel(
   let heard = "";
   let first: number | undefined;
   let error: unknown;
+  /** The request is on its way, and the provider has begun with it. */
+  let [isSent, isTaken] = [false, false];
   const answers = () => (first ??= Date.now() - startedAt.getTime());
   const patience = (model.patience ?? PATIENCE) * 1000;
   const result = streamText({
     ...request,
     instructions: withMark(request.instructions, model.shared),
-    model: withOwnIds(model.model, request.messages, used),
+    model: withOwnIds(model.model, request.messages, used, (now) => {
+      isSent = true;
+      isTaken ||= now === "taken";
+    }),
     maxOutputTokens: model.output,
     providerOptions: model.options?.(threadId),
     toolChoice: last && request.tools && Object.keys(request.tools).length ? "none" : undefined,
@@ -102,12 +111,17 @@ export async function callModel(
   if (error) {
     const trouble = signal.aborted ? undefined : troubleOf(error);
     const reached = first !== undefined;
+    // What a provider refuses comes with a number. Everything else after it began is a line that broke.
+    const isNo = APICallError.isInstance(error) && !!error.statusCode;
+    const isBroken = signal.aborted || error instanceof Silent || mayHaveCost(error);
+    const doubt = !reached && !isNo && (isTaken || (isSent && isBroken));
     return {
       messages: half,
       cut: false,
       text,
       heard,
       reached,
+      doubt,
       error,
       trouble,
       startedAt,
@@ -121,18 +135,19 @@ export async function callModel(
     result.usage,
     result.providerMetadata,
   ]);
-  const { inputTokens = 0, inputTokenDetails: input, outputTokens = 0 } = usage;
+  const { inputTokens = 0, inputTokenDetails: input, outputTokens = tokensIn(heard) } = usage;
   const [cached, written] = [input.cacheReadTokens ?? 0, input.cacheWriteTokens ?? 0];
   const fresh = Math.max(0, inputTokens - cached - written);
   const reasoning = usage.outputTokenDetails.reasoningTokens;
-  const tokens = { fresh, cached, written, output: outputTokens, reasoning };
+  const counted = { fresh, cached, written, output: outputTokens, reasoning };
+  const tokens = usage.inputTokens === undefined ? undefined : counted;
   const cost = reported(metadata);
   // It reached the longest answer that it may give. When that was in a call of a tool, the model hears that the call was
   // no good and can go on. Otherwise this is only half an answer, and nobody should take it for a whole one.
   const messages = (whole as ModelMessage[]).map((message) => (why === "length" ? withReason(message) : message));
   const called = messages.some(({ content }) => asks(content));
   const cut = why === "length" && !called;
-  const made = { text, heard, reached: true, tokens, cost, startedAt, first };
+  const made = { text, heard, reached: true, ...(tokens && { tokens }), cost, startedAt, first };
   // What went wrong is kept without its calls: nobody will do them.
   const wrong = { ...made, messages: half, cut: false, failed: true };
   if (why === "content-filter") return { ...wrong, error: new Error("The model refused"), trouble: "refused" };
@@ -164,13 +179,20 @@ const withReason = (message: ModelMessage): ModelMessage =>
       }
     : message;
 
-const withOwnIds = (model: Model["model"], messages: ModelMessage[], before: string[] = []) =>
+const withOwnIds = (
+  model: Model["model"],
+  messages: ModelMessage[],
+  before: string[] = [],
+  tell: (now: "sent" | "taken") => void,
+) =>
   wrapLanguageModel({
     model,
     middleware: {
       specificationVersion: "v4",
       async wrapStream({ doStream }) {
+        tell("sent");
         const { stream, ...rest } = await doStream();
+        tell("taken");
         const used = [...before];
         for (const { role, content } of messages)
           if (role === "assistant" && typeof content !== "string")

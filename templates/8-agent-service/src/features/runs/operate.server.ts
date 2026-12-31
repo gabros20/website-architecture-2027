@@ -1,5 +1,7 @@
 import type { ToolCallPart } from "ai";
+import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
+import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
 import type { Purse } from "../usage/pay.server.ts";
 import type { Part } from "../chat/part.ts";
@@ -41,7 +43,7 @@ interface Work {
 /** Does what the model asked for. When a person has to decide about something first, or helpers are at it, it says so. */
 export async function operate(work: Work, calls: ToolCallPart[]) {
   const { db, run, tools, tell } = work;
-  const all = await prepare(work, calls);
+  const { all, isNew } = await prepare(work, calls);
   for (const op of all)
     if (op.status === "asked") tell(askPart(op));
     else if (op.status !== "ready") tell(resultPart(op));
@@ -50,7 +52,9 @@ export async function operate(work: Work, calls: ToolCallPart[]) {
   // to each other run side by side, and nobody waits for one. What comes after a question about a change, or after a
   // long command, stays "ready" and has its turn when that is over.
   let side: Promise<unknown>[] = [];
-  for (const op of all) {
+  for (const one of all) {
+    // It had to wait, for a person, for helpers or for another server. Meanwhile other things may be true.
+    const op = one.status === "ready" && !isNew(one) ? await askAgain(work, one) : one;
     const isReady = op.status === "ready";
     if (tools[op.tool]?.risk === "read") {
       if (isReady) side.push(perform(work, op));
@@ -99,9 +103,9 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
             may === "run"
               ? { status: "ready" as const }
               : may === "ask"
-                ? { status: "asked" as const }
+                ? { status: "asked" as const, shape: shapeOf(tool!) }
                 : may === "refuse"
-                  ? { status: "refused" as const, result: "This tool is switched off." }
+                  ? { status: "refused" as const, result: OFF }
                   : { status: "failed" as const, result: problem };
           return {
             runId: run.id,
@@ -117,8 +121,42 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
       );
     }
     const rows = await readOperations(tx, [run.id]);
-    return calls.map((call) => rows.find((op) => isFor(op, call))!);
+    return {
+      all: calls.map((call) => rows.find((op) => isFor(op, call))!),
+      isNew: (op: Operation) => fresh.some((call) => isFor(op, call)),
+    };
   });
+
+/** What a person says yes to besides the input: what the tool says that it does, and what it may. New code under the
+ * same words is not seen. */
+const shapeOf = ({ about, risk, sends, gives, input, schema }: Tool) =>
+  createHash("sha256")
+    .update(JSON.stringify([about, risk, typeof sends === "function" || sends, gives, schema ?? z.toJSONSchema(input)]))
+    .digest("hex")
+    .slice(0, 16);
+
+const OFF = "This tool is switched off.";
+const CHANGED =
+  "This did not happen: the tool has changed since the person said yes. Ask for it again if it is still needed.";
+
+/** Whether a call that was ready may still run, right before it does. */
+async function askAgain({ db, run, tools, tell }: Work, op: Operation) {
+  const { tool, input } = check(tools, op.tool, op.input);
+  // Gone, or it wants another input now: running it says so to the model.
+  if (!tool) return op;
+  const sends = typeof tool.sends === "function" ? tool.sends(input, await wordsOf(db, run.threadId)) : tool.sends;
+  const rules = await rulesOf(db, run.userId);
+  const may = policy({ ...tool, sends }, await seenBy(db, run.threadId), rules.has(op.tool));
+  const no = (result: string) => mark(db, run, op.callId, { status: "refused", result });
+  let now = op;
+  if (may === "refuse") now = await no(OFF);
+  else if (op.decidedAt && op.shape && op.shape !== shapeOf(tool)) now = await no(CHANGED);
+  else if (may === "ask" && !op.decidedAt)
+    now = await mark(db, run, op.callId, { status: "asked", shape: shapeOf(tool), expiresAt: expiry() });
+  if (now.status === "asked") tell(askPart(now));
+  else if (now.status === "refused") tell(resultPart(now));
+  return now;
+}
 
 /** Runs one call: first "it is running", then the tool, then what came out. False when the next one has to wait. */
 async function perform({ db, run, tools, tell, signal, purse }: Work, op: Operation): Promise<boolean> {

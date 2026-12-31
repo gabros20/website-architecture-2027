@@ -13,10 +13,17 @@ const owner = () =>
     .notNull()
     .references(() => user.id, { onDelete: "cascade" });
 
-/** Tasks that share their money. Whoever starts the first one says how much. */
+/** Tasks that share their money. Whoever starts the first one says how much, and for how many hours: then it begins
+ * anew. Without them it is all there ever is. */
 export const groups = pgTable(
   "task_groups",
-  { owner: owner(), name: text().notNull(), most: bigint({ mode: "number" }).notNull(), createdAt: created },
+  {
+    owner: owner(),
+    name: text().notNull(),
+    most: bigint({ mode: "number" }).notNull(),
+    hours: integer(),
+    createdAt: created,
+  },
   (t) => [primaryKey({ columns: [t.owner, t.name] })],
 );
 

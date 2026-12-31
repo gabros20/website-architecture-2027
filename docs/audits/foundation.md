@@ -17,8 +17,8 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | ARCH-08 | all blocks | PASS |   | E2 | `bun run check` finds blocks that need each other in a circle, and every recipe says what it needs |   | 2026-12-31 |
-| ARCH-10 | collection | PARTIAL | P2 | E1 | The root package said seven templates and is mended. README and skill still order 6 and 7 differently | 1.59 | 2026-12-31 |
-| GEN-01 | collection | PARTIAL | P2 | E1 | Manifest, folders and commands agree and are checked. The chooser doesn't, see ARCH-10 | 1.59 | 2026-12-31 |
+| ARCH-10 | collection | PASS | P2 | E3 | The root package said seven templates and is mended. README and skill ask in the same order, and `scripts/check.ts` fails when they don't or when a template is missing |   | 2026-12-31 |
+| GEN-01 | collection | PASS | P2 | E3 | Manifest, folders and commands agree, and so does the order of the questions. All of it is checked on each commit |   | 2026-12-31 |
 | GEN-04 | 1 to 7 | PASS |   | E2 | push gate at `f07de93`: blank projects of all, English ones of all but 2, with checks, build and browser tests |   | 2026-12-30 |
 | GEN-06 | collection | PASS |   | E2 | `bun run sync` twice, the second copies 0 files. A changed copy fails `bun run check` |   | 2026-12-31 |
 | GEN-12 | 5, 6, 7 | FAIL | P1 | E2 | `template.json` knows a version and no commit, file or change. A copy can't see which fixes it lacks | 3.4, 3.5, 3.6, 3.7 | 2026-12-31 |
@@ -44,7 +44,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| API-04 | server functions, flows | PARTIAL | P1 | E2 | `expected.test.ts`: texts, objects with a query, null and numbers become "internal", redirects and "not found" pass. A flow still gives the text of an error to its caller | 1.47 | 2026-12-31 |
+| API-04 | server functions, flows | PASS | P1 | E3 | `expected.test.ts`: texts, objects with a query, null and numbers become "internal", redirects and "not found" pass. `flow.test.ts`: an error with a password in it reaches the caller as "failed" |   | 2026-12-31 |
 | API-07 | booking | PASS |   | E2 | A hash of what was sent is kept with the booking. The same id with another time gets 409, also after a move |   | 2026-12-31 |
 | API-14 | booking | PASS |   | E2 | Staff send the version that they saw, and an older one is refused. Another day clears the chosen time, seen in Chrome |   | 2026-12-31 |
 
@@ -111,16 +111,16 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AI-04 | 6, 7, 8 | UNVERIFIED | P1 | E1 | A call that broke off is written down as free, and may have cost something | 1.52 | 2026-12-31 |
+| AI-04 | 6, 7, 8 | PASS | P1 | E3 | `work.test.ts`: silence, a broken line and a stop before the first word cost the guess, a no with a number costs nothing. `store.test.ts`: four ways of failing in `pay`. Seen failing, and again after the code was broken on purpose. The guess isn't marked as one, see 6.3 |   | 2026-12-31 |
 
 ## Agents and services
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| RUN-02 | 7, 8 | UNVERIFIED | P1 | E1 | Model and instructions are kept for a run. The code of a tool isn't, and our documents say it is | 1.54, 6.1 | 2026-12-31 |
-| RUN-05 | 8 | UNVERIFIED | P1 | E1 | A step of a flow that threw is done again, though it may have happened | 1.46 | 2026-12-31 |
-| TOOL-02 | 7, 8 | UNVERIFIED | P1 | E1 | What may be done is asked when the call is written down, and not again when a yes comes days later | 1.45 | 2026-12-31 |
-| SVC-06 | 8 | UNVERIFIED | P1 | E1 | The day of a person is the day on which the conversation began | 1.48 | 2026-12-31 |
+| RUN-02 | 7, 8 | PARTIAL | P1 | E2 | Model, instructions and names of tools are kept for a run, the code of a tool isn't. The documents say so now, and `work.test.ts` stops a call whose tool says something else since the yes | 6.1 | 2026-12-31 |
+| RUN-05 | 8 | PASS | P1 | E3 | `flow.test.ts`: a step that threw is `unknown`, and the same words ask a person first. One that may be repeated is tried again without a question |   | 2026-12-31 |
+| TOOL-02 | 7, 8 | PASS | P1 | E3 | `work.test.ts`: a tool that was switched off, changed its words or risk, or began to ask since the yes doesn't run. New code under the same words isn't noticed, see 6.1 |   | 2026-12-31 |
+| SVC-06 | 8 | PASS | P1 | E3 | `front.test.ts`: a conversation from yesterday finds the money of today used up. A window lasts 24 hours from its first use |   | 2026-12-31 |
 | SVC-10 | 8 | PASS |   | E2 | `app.test.ts` and `incident.test.ts`: a key starts only its agents, and its flows reach only its apps, also by way of a helper. Without the check the test fails. An older key reaches no app until `key change` |   | 2026-12-31 |
 
 ## Release and operations

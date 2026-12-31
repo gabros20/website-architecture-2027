@@ -56,7 +56,7 @@ const Begin = z.strictObject({
   agent: z.string(),
   text,
   dollars: z.optional(dollars),
-  group: z.optional(z.strictObject({ name, dollars })),
+  group: z.optional(z.strictObject({ name, dollars, hours: z.optional(z.int().check(z.gte(1), z.lte(24 * 366))) })),
 });
 const Tell = z.strictObject({ id: z.uuid(), text });
 const Answer = z.strictObject({ call: z.string().check(z.maxLength(200)), yes: z.boolean() });
@@ -187,8 +187,10 @@ async function beginTask(asked: Asked) {
   return task({ ...asked, id: wanted.id }, 202);
 }
 
+/** The task after something was done with it. Whoever may not read hears how it stands, and nothing of what is in it. */
 async function task({ open, who, id }: Asked, status = 200) {
-  return json(await readTask(open, who.owner, id), status);
+  const its = await readTask(open, who.owner, id);
+  return json(who.may.includes("read") ? its : { id: its.id, state: its.state }, status);
 }
 
 async function picture({ open, who, id, url }: Asked) {

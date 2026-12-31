@@ -78,8 +78,9 @@ export function front({ service, key, agent, who, site, answers = false, ...most
     if (request.method === "POST" && /\/(tasks|messages)$/.test(path)) {
       const question = await questionOf(request);
       if (!question) return no(400, "wrong", `Send an id and a text of at most ${longest} letters`);
-      // One purse for each person and day. The money of the key is the one above it, for everybody.
-      const purse = { name: `day:${new Date().toISOString().slice(0, 10)}`, dollars: day };
+      // One purse for each person, and it is full again every day. So a conversation from yesterday pays from the money of
+      // today. That of the key is the one above it, for everybody.
+      const purse = { name: "day", dollars: day, hours: 24 };
       body = path === "/v1/tasks" ? { ...question, agent, dollars, group: purse } : question;
     } else if (request.method === "POST") body = await request.json().catch(() => undefined);
 

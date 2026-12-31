@@ -72,6 +72,8 @@ Commit after step 3. The difference between that commit and today is what makes 
 
 `bun run add <name>` in a project made from `5-tanstack-start-fullstack`, `5-nextjs-fullstack`, `6-ai-chat` or `7-ai-agents`. This list is written from the code. After a change run `bun scripts/blocks.ts`.
 
+**All of them fit into the two full-stack templates.** Into `6-ai-chat` all but `uploads`, because that template has files of its own. Into `7-ai-agents` neither `uploads` nor `teams`, and so not `lists` and `public-api` either, which bring `teams` along: its agents have tables called `members` and `projects` already (tried on 31 Dec 2026, everything else together with the whole check).
+
 <!-- blocks:start, written by scripts/blocks.ts -->
 
 ### With pages, ready to use

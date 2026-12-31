@@ -59,7 +59,7 @@ interface Start {
   /** The same id again is the same task. Without one, every call is a new task. */
   id?: string;
   dollars?: number;
-  group?: { name: string; dollars: number };
+  group?: { name: string; dollars: number; hours?: number };
 }
 
 const rest = (seconds: number) => new Promise((done) => setTimeout(done, seconds * 1000));

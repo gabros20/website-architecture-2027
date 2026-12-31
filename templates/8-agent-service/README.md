@@ -96,7 +96,7 @@ export default flow({
 | --- | --- |
 | `ask` | Gives an agent a task. With `as` the answer has to fit a schema, with `read` your code checks it. What isn't good enough goes back with the reason, twice at most |
 | `approve` | A person sees exactly these fields and says yes or no |
-| `once` | Code that changes something. When the server dies in the middle, nobody knows whether it happened: a person decides, or it runs again when you say `repeatable: true` |
+| `once` | Code that changes something. When the server dies in the middle, or the code throws, nobody knows whether it happened: a person decides, or it runs again when you say `repeatable: true` |
 | `sleep` | A minute or a month |
 
 - **Every step is written down under its name.** After a crash the code runs again from the top, and each finished step gives at once what it gave before. So everything outside of a step only calculates: no clock, no chance, no address.

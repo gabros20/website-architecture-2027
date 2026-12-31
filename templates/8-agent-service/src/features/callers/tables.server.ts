@@ -1,7 +1,7 @@
 import { doublePrecision, json, pgTable, text } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
 
-/** read: see its tasks. work: start, steer and stop them. answer: say yes. for: ask in the name of others. */
+/** read: see its tasks. work: start, steer and stop them, and hear how they stand. answer: say yes. for: ask in the name of others. */
 export const RIGHTS = ["read", "work", "answer", "for"] as const;
 export type Right = (typeof RIGHTS)[number];
 

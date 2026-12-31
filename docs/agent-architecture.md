@@ -51,7 +51,7 @@ You find sources. Give each claim the address and the exact words it rests on.
 - **`tools` is the whole list.** What isn't named doesn't exist for it.
 - **`team` names the agents it may ask,** with the tool `ask_agent`. A helper is a task like any other: it can crash, ask a person, be read and be stopped, and it spends the money of the task above it. What it has read marks both. A team that leads back to itself stops the start.
 - **A mistake stops the start,** with the file and the reason. An agent with a misspelled tool never runs with fewer.
-- **A task keeps the agent it began with.** Instructions and tools come from the task's own rows, so a new version of the folder changes new tasks only.
+- **A task keeps the agent it began with.** Its instructions, its model and the names of its tools stand in the task's own rows, so a new version of the folder changes these for new tasks only. **The code of a tool isn't kept.** After a release an old task runs the new code under the old name. When a tool says something else about itself since a person said yes, or was switched off, the call doesn't happen and the agent hears why. New code under the same words isn't noticed.
 - **A tool file is code with the rights of the server.** Whoever may write the folder may do everything the server can. In production it is part of the image.
 
 ## 3. The addresses
@@ -60,7 +60,7 @@ You find sources. Give each claim the address and the exact words it rests on.
 | --- | --- | --- |
 | `GET /health` | public | It is alive, and the database answers |
 | `GET /v1/agents` | read | The agents here: what each is for, its tools and what they may do, its version |
-| `POST /v1/tasks` | work | `{ id, agent, text, dollars?, group? }`. The caller makes the `id`. The same one again is the same task. A `group` is `{ name, dollars }`: all tasks of a group share the budget. A later task can raise it, never lower it |
+| `POST /v1/tasks` | work | `{ id, agent, text, dollars?, group? }`. The caller makes the `id`. The same one again is the same task. A `group` is `{ name, dollars, hours? }`: all tasks of a group share the budget. A later task can raise it, never lower it. With `hours` it is full again when they are over, so a group `day` with 24 is what a person may use in a day. The first task says how many |
 | `GET /v1/tasks` | read | The newest first. `?state=waiting` is everything that needs somebody, `?group=` is one team, `?parent=` the helpers of one task |
 | `GET /v1/tasks/:id` | read | State, result, what it cost with its helpers, and open questions, also those of its helpers. Each says which task to answer |
 | `GET /v1/tasks/:id/events` | read | Everything that happened, then what happens. `?after=` goes on behind the last one seen |
@@ -71,6 +71,8 @@ You find sources. Give each claim the address and the exact words it rests on.
 | `DELETE /v1/tasks/:id/call` | work | Hangs up. The task goes on |
 | `POST /v1/tasks/:id/screen` | answer | `{ steps, release? }`: a person takes the computer, clicks and types there, and gives it back |
 | `POST /v1/tasks/:id/stop` | work | Ends it, with its helpers. `DELETE /v1/tasks/:id` removes it |
+
+**A key without `read` hears only `{ id, state }`** from the addresses that start, steer or stop a task. What stands in the task is for those who may read it.
 
 **States:** `working`, `waiting` for a yes, `away` until helpers or a command are done, `done`, and the ways to end early: `stopped`, `limit`, `refused` by the model, `modelDown`, `interrupted`. In the last four the result is what the agent had said until then.
 
@@ -120,7 +122,7 @@ A **key** for each caller, stored as a hash, with a name, what it may do and wha
 | A flow, `agents/<name>/flow.ts` | Your code | You know the steps, or somebody has to be able to say why each one happened |
 | A program in `teams/` | Your code, on your machine | It needs your files, your git, your keys |
 
-**A flow is a task like any other.** It has an owner, a budget, questions, events and a result, so every client can use it and none had to learn anything. Inside, its steps are rows in the same table as the calls of a model: `once` is a call that runs, `approve` one that waits for a yes, `ask` one whose helper is at work, `sleep` one with a time. A yes belongs to the fields that the person saw, and the key that a payment gets stays the same when somebody sends the same words again. We had first planned tables, addresses and a page of their own for it. The first look at our own code showed that all of it was there.
+**A flow is a task like any other.** It has an owner, a budget, questions, events and a result, so every client can use it and none had to learn anything. Inside, its steps are rows in the same table as the calls of a model: `once` is a call that runs, `approve` one that waits for a yes, `ask` one whose helper is at work, `sleep` one with a time. When the code of `once` throws, or takes too long, nobody knows whether it happened: the flow hears `unknown`, and before it runs again a person is asked. A caller hears only `failed` or `unknown`, and the reason stands in the log of the service, because it can have a key in it. A yes belongs to the fields that the person saw, and the key that a payment gets stays the same when somebody sends the same words again. We had first planned tables, addresses and a page of their own for it. The first look at our own code showed that all of it was there.
 
 ```ts
 const answers = await Promise.all(questions.map((q, i) => ask(`question ${i + 1}`, "researcher", q, { as: Found })));

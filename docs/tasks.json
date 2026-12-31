@@ -641,7 +641,9 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "operate.server.ts looks again before a call that waited, column shape, work.test.ts"
             },
             {
               "id": "1.46",
@@ -653,7 +655,9 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "run.server.ts: unknown when it threw, flow.test.ts"
             },
             {
               "id": "1.47",
@@ -664,7 +668,9 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "only failed or unknown leaves the service, flow.test.ts"
             },
             {
               "id": "1.48",
@@ -676,7 +682,9 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "task_groups.hours, front.test.ts"
             },
             {
               "id": "1.49",
@@ -687,7 +695,9 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "everybody is refused and a colon in an owner is written as %3A, app.test.ts"
             },
             {
               "id": "1.50",
@@ -698,7 +708,9 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "a key without read hears id and state, app.test.ts"
             },
             {
               "id": "1.51",
@@ -709,7 +721,9 @@
               ],
               "sure": "not checked",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "the clean-up locks and looks again, tasks/race.test.ts on Postgres 17"
             },
             {
               "id": "1.52",
@@ -721,7 +735,9 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "mayHaveCost and doubt, store.test.ts and work.test.ts"
             },
             {
               "id": "1.53",
@@ -729,7 +745,9 @@
               "text": "More helpers than allowed at once, the network of a box after a crash, and money that arrives after its group was deleted.",
               "sure": "not checked",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "helpers: the comment says a few more than 50 are possible. Network after a crash: ends with the box, rest in 6.5. Money after its limit was deleted: tested"
             }
           ]
         },
@@ -741,21 +759,27 @@
               "title": "Say what is pinned and what isn't",
               "text": "`docs/agent-architecture.md` and `docs/ai-architecture.md`: \"versions are pinned\". Names and instructions are, the code of the tools isn't. Say so until 6.1 is done.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "both documents say what stays and what doesn't"
             },
             {
               "id": "1.55",
               "title": "Say which blocks fit into which templates",
               "text": "`docs/building-blocks.md` and `docs/blocks.md`: which blocks fit into which templates. \"Nothing is written\" is only true for files that are in the way.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "tried in fresh projects of 6 and 7, with the whole check"
             },
             {
               "id": "1.56",
               "title": "Correct the comparison with Vercel Workflow",
               "text": "`docs/ai-architecture.md`: Vercel Workflow no longer waits four hours for a killed step in every case. Look it up and correct the comparison.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "issue 6250 and the docs read on 31 Dec 2026"
             },
             {
               "id": "1.57",
@@ -765,21 +789,27 @@
               "after": [
                 "1.23"
               ],
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "two sentences in docs/selling.md"
             },
             {
               "id": "1.58",
               "title": "Correct how long a mail is tried again",
               "text": "`docs/forms-and-media.md`: jobs try for three days now, not eight times.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "docs/forms-and-media.md"
             },
             {
               "id": "1.59",
               "title": "One order of questions in the README and the skill",
               "text": "`README.md` and the skill ask in a different order, the chat before the agents or after them. One order, and both name the alternatives, see 5.12.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "README has the order of the skill"
             }
           ]
         }

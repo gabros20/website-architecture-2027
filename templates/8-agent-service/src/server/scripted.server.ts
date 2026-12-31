@@ -29,6 +29,8 @@ export type Line = {
   raw?: (Pick<LanguageModelV4ToolCall, "toolCallId" | "toolName" | "input"> & { slow?: number })[];
   /** Milliseconds between two words. */
   slow?: number;
+  /** Doesn't say how many tokens it was. */
+  uncounted?: boolean;
 };
 
 /** What a real provider throws. It asks for the next try at once, so a test doesn't have to wait. */
@@ -54,7 +56,19 @@ export function scripted(script: (request: LanguageModelV4CallOptions) => Line):
     supportedUrls: {},
     doGenerate: () => Promise.reject(new Error("The scripted model only streams")),
     doStream(request) {
-      const { say = "", use = [], raw = [], breaks, cut, down, refuses, silent, slow = 0, ...line } = script(request);
+      const {
+        say = "",
+        use = [],
+        raw = [],
+        breaks,
+        cut,
+        down,
+        refuses,
+        silent,
+        uncounted,
+        slow = 0,
+        ...line
+      } = script(request);
       const { status = down ? 503 : undefined, why = "The model is down" } = line;
       if (status) return Promise.reject(says(status, why));
       const words = say.match(/\S+\s*/g) ?? [];
@@ -94,10 +108,15 @@ export function scripted(script: (request: LanguageModelV4CallOptions) => Line):
             unified: cut ? "length" : refuses ? "content-filter" : use.length || raw.length ? "tool-calls" : "stop",
             raw: undefined,
           },
-          usage: {
-            inputTokens: { total: input, noCache: input, cacheRead: 0, cacheWrite: 0 },
-            outputTokens: { total: words.length, text: words.length, reasoning: 0 },
-          },
+          usage: uncounted
+            ? {
+                inputTokens: { total: undefined, noCache: undefined, cacheRead: undefined, cacheWrite: undefined },
+                outputTokens: { total: undefined, text: undefined, reasoning: undefined },
+              }
+            : {
+                inputTokens: { total: input, noCache: input, cacheRead: 0, cacheWrite: 0 },
+                outputTokens: { total: words.length, text: words.length, reasoning: 0 },
+              },
         };
       }
       const made = parts();

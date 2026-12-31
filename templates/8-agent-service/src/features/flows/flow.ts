@@ -23,9 +23,10 @@ export interface Steps<Team extends string = string> {
    * the time or a random number would be another question on every turn. */
   approve: (name: string, fields: Record<string, unknown>, how?: { days?: number }) => Promise<boolean>;
   /**
-   * Code that changes something, once. When a server dies in the middle, nobody knows whether it happened: then a
-   * person is asked, or it runs again when `repeatable` says that this does no harm. `key` is always the same for this
-   * step, also when somebody sends the same words again after a stop. Give it to services as the idempotency key.
+   * Code that changes something, once. When a server dies in the middle, or the code throws, nobody knows whether it
+   * happened. It throws `StepFailed` then, with "unknown", and before it runs again a person is asked. With `repeatable`,
+   * which says that twice does no harm, nobody is. `key` is always the same for this step, also when somebody sends the
+   * same words again after a stop. Give it to services as the idempotency key.
    */
   once: <T>(
     name: string,
@@ -61,7 +62,8 @@ export function flow<const Team extends string = never, Input extends z.ZodMiniT
 export class StepFailed extends Error {
   constructor(
     readonly step: string,
-    /** "limit", "modelDown" and so on for an agent, "failed" for code, "unknown" when nobody knows. */
+    /** "limit", "modelDown" and so on for an agent. For code "failed", or "unknown" when it may have happened. Why is only
+     * in the log of the service. */
     readonly state: string,
     /** What the agent said last. */
     readonly said = "",

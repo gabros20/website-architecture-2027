@@ -44,17 +44,23 @@ export async function askOnce(db: Db, once: Once) {
       const request = { instructions, tools, messages };
       const ask = () => callModel(model, name, request, { last: true, tell: () => {}, signal });
       let made = await ask();
-      // What nobody answered was free, so the money that is put aside is enough for another try.
-      for (let tries = 0; !made.reached; tries++) {
+      // What a provider refused was free. A try that broke off counts as if the request had been read.
+      let [lost, tries] = [0, 0];
+      for (; !made.reached; tries++) {
+        if (made.doubt) lost += mostOf(size, 0, model.price);
         const wait = made.trouble === "again" ? waitBefore(made.error, tries, TRIES) : undefined;
         shorter = made.trouble === "tooLong";
-        if (wait === undefined) throw made.error;
+        if (wait === undefined) {
+          if (!lost) throw made.error;
+          console.error(made.error);
+          return { got: undefined, cost: lost, failed: true };
+        }
         await rest(wait, () => !signal.aborted);
         made = await ask();
       }
       shorter = made.cut;
       const tokens = made.tokens ?? { fresh: size, cached: 0, written: 0, output: tokensIn(made.heard) };
-      const cost = made.cost ?? costOf(tokens, model.price);
+      const cost = lost + (made.cost ?? costOf(tokens, model.price));
       // Postgres takes no zero in a text.
       const text = made.text.replaceAll("\0", "").trim();
       return {
@@ -62,7 +68,7 @@ export async function askOnce(db: Db, once: Once) {
         got: (made.error && !(made.error instanceof Empty)) || made.cut ? undefined : text,
         cost,
         tokens,
-        reported: made.cost !== undefined,
+        reported: made.cost !== undefined && !lost,
         first: made.first,
         failed: made.failed,
       };

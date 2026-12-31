@@ -14,7 +14,8 @@ import { operations } from "../runs/tables.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
 import { isFlow, isLast, tasks } from "../tasks/tables.server.ts";
 
-/** The most helpers one task may ever have, those of its helpers included. Its money ends most of them earlier. */
+/** The most helpers one task may have, those of its helpers included. Helpers that ask at the same moment can each get the
+ * last place, so it can be a few more. What holds exactly is the money, and that ends most of them earlier. */
 export const HELPERS = 50;
 const active: Status[] = ["working", "waiting", "away"];
 

@@ -57,7 +57,7 @@ An alarm can go to an agent first: [section 8a there](building-blocks.md).
 | The studio sees everything | Recipe `staff` | |
 | A client sees only its own messages | Recipe `teams` | |
 | Search and export | Recipe `lists` | |
-| Mail that is tried again | Recipe `jobs` | It gives up after eight tries, about two hours. A form needs three days, then an alarm |
+| Mail that is tried again | Recipe `jobs` | It tries for three days, or as many as the job says. Then the job stays with its last error, and `/api/jobs` answers 503 to whoever watches the site |
 | Limits | Recipe `limits` | It counts per account. A form counts per visitor and per form |
 | Server, HTTPS, daily backup | `deploy/` | A copy of the backup on another server |
 | The site talks to it without CORS | `config.hosting.api` | `2-astro-vanilla` has no forwarding. The others know one address, so a site can't have forms and the agent service together |

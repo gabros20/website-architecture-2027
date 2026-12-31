@@ -54,7 +54,7 @@ browser ──▶ route ──▶ thread log ──▶ run ──▶ one step at
 
 | Option | Why not as the base (24 Dec 2026) |
 | --- | --- |
-| Vercel Workflow SDK | On Vercel its storage isn't your Postgres. On your own server a killed step stays locked for four hours unless a setting says 30 seconds ([#6250](https://github.com/vercel/workflow/issues/6250), read). Offered as a recipe |
+| Vercel Workflow SDK | On Vercel its storage isn't your Postgres. On your own server most killed steps go on after a restart. One that had a job of its own, such as the fourth of several at once or a second try, stays locked for four hours, unless `WORKFLOW_POSTGRES_JOB_LOCK_STALE_SECONDS` is set, for which its docs say 30 ([#6250](https://github.com/vercel/workflow/issues/6250), open, read on 31 Dec 2026). Offered as a recipe |
 | HarnessAgent 2 of the AI SDK | Experimental, wants a sandbox for every tool, no limits on money, and built on the Workflow SDK (read, 24 December). It doesn't repeat a tool that was cut off, unlike the plain loop of the SDK |
 | DBOS | A good engine, but the team declined PGlite, which our tests and `bun run dev` use, and it does not run on Vercel (read) |
 | Inngest, Trigger.dev, Restate, Temporal | Each needs its own server. Inngest's is SSPL, Restate's is BSL (read) |
@@ -67,11 +67,11 @@ AI SDK 7 gives us the part that is hard to write: the translation to and from ev
 
 ### Rules of the loop
 
-1. **Write the intention first.** Before a tool runs, a row says so. After a crash the row shows that it may have happened. A tool marked safe to repeat runs again, any other becomes `unknown` and a person or a check decides.
+1. **Write the intention first.** Before a tool runs, a row says so. After a crash the row shows that it may have happened. A tool marked safe to repeat runs again, any other becomes `unknown` and a person or a check decides. **A call that had to wait is looked at again right before it runs:** is the tool still on, does it now have to ask, and does it still say what the person said yes to?
 2. **One worker per run.** A run is leased for a short time and the lease has a number. A worker that lost its lease can't write, because its number is old.
 3. **Waiting is a row.** An approval that takes three days costs nothing.
 4. **Closing the tab stops nothing.** Stop is its own request. New words from the person go into an inbox and join before the next step.
-5. **Versions are pinned.** A run keeps the model, the instructions, the tools and the skills it began with.
+5. **What a run began with stays.** That is the model, the instructions, the skills and the names of its tools. The code of the tools isn't kept: after a release an old run calls the new one.
 6. **Every run ends:** steps, money, depth and the number of helpers all have a limit, and so has a model that goes silent or a server that keeps dying.
 7. **One failed call is no failed run.** Busy, broken off, silent or empty: another try, three at most, each through the limits. A wrong key and a refusal get none. "Too long" writes notes and goes on.
 8. **Mistakes of the model go back to the model,** as the result of its call: a tool that isn't there, broken JSON, an answer cut off in the middle of a call. We repair nothing, because half a file would look like a whole one.
@@ -145,7 +145,7 @@ Every tool, ours or from MCP, goes through one function, `policy()`, right befor
 
 - **A ledger** with one row per model call: fresh, cached and written input, output, and the cost in whole billionths of a dollar. The cost comes from the provider when it reports one, otherwise from a price list kept in the repository, so a changed price shows up in a diff.
 - **Two windows,** like Claude and ChatGPT: five hours from the first message, and a week. Both are single rows, so "how much is left, and until when" is one read.
-- **Reserve, then settle.** Before each model call the most it can cost is put aside in one SQL statement. Afterwards the real cost replaces it. A call that finds only money put aside in its way waits for it, and one that finds little left gets a shorter answer. An answer cut off by its length never counts as done.
+- **Reserve, then settle.** Before each model call the most it can cost is put aside in one SQL statement. Afterwards the real cost replaces it. When nobody can say what it was, because the line broke, the model went silent or somebody pressed stop before the first word, what it can have cost by then stays in the books. Only a no from the provider is free. A call that finds only money put aside in its way waits for it, and one that finds little left gets a shorter answer. An answer cut off by its length never counts as done.
 - **One budget per tree.** Helpers draw from the run that started them.
 - **Measured on Postgres 17:** 50 requests at once against a limit of 10 let exactly 10 through, 20 rounds in each of four cases. Settling without a fixed order of locks deadlocked 110 times. With it there were none in 200 reservations, and the sum was exact. PGlite can't show this, because it does one thing at a time, so this one test needs a real Postgres.
 - **Own keys** of a customer are encrypted and only ever go to the address of that provider.

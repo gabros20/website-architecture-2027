@@ -41,13 +41,13 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (76) | Doing (0) | Waiting for a person (1) | Built, not on main (44) | Done (0 of 130) |
+| Next (65) | Doing (0) | Waiting for a person (1) | Built, not on main (59) | Done (0 of 130) |
 | --- | --- | --- | --- | --- |
-| **1.45** What may be done is asked again right before it happens<br><br>**1.46** A step of a flow that may have happened is "unknown"<br><br>**1.47** The caller gets a code and no text of an error<br><br>**1.48** A day is a day<br><br>**1.49** Keys of limits can't be the same by accident<br><br>and 71 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 36 more |   |
+| **2.1** Race tests of blocks run before every push that touches them<br><br>**2.2** Each block says for which templates it is,<br><br>**2.3** `uploads` fits into the AI templates<br><br>**2.4** Blocks together<br><br>**2.5** A test for "whose is it" that every block uses<br><br>and 60 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 51 more |   |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
-| 1 | Mend what is wrong | 0 of 59 | 44 |
+| 1 | Mend what is wrong | 0 of 59 | 59 |
 | 2 | Prove what we promise | 0 of 11 |   |
 | 3 | A copy that stays healthy | 0 of 12 |   |
 | 4 | The parts that every product needs | 0 of 14 |   |
@@ -120,24 +120,24 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ### 1f. Agents
 
-- ☐ **1.45 What may be done is asked again right before it happens.** A yes from yesterday doesn't count for a tool that is switched off or different today. *Proof:* change the tool between the yes and the run. (#18, read, M)
-- ☐ **1.46 A step of a flow that may have happened is "unknown".** After an error or when the time is up, unless the flow says that it is safe to repeat. A person decides. *Proof:* a service does it and then throws, and the same words again don't do it twice. (#19, read, M)
-- ☐ **1.47 The caller gets a code and no text of an error.** The comment promises that already. (#20, read, S)
-- ☐ **1.48 A day is a day.** The money of a person counts by the day of the call, not by the day on which the conversation began. *Proof:* yesterday's conversation, today's limit used up. (#45, read, M)
-- ☐ **1.49 Keys of limits can't be the same by accident.** A caller with the name `everybody`, and names with a colon. (#46, read, S)
-- ☐ **1.50 Say what a key without `read` may see,.** And answer less there. (#47, read, S)
-- ☐ **1.51 Clearing up looks again before it deletes.** *Proof:* on Postgres, a new message while old tasks are deleted. (#48, not checked, S)
-- ☐ **1.52 A call that broke off isn't free.** The books say "estimated" until we know, and never zero when somebody may have been paid. *Proof:* a provider that charges and then throws, and one that says no numbers. (#49, read, M)
-- ☐ **1.53 Try out what Astra only suspects.** More helpers than allowed at once, the network of a box after a crash, and money that arrives after its group was deleted. (not checked, M)
+- ◐ **1.45 What may be done is asked again right before it happens.** A yes from yesterday doesn't count for a tool that is switched off or different today. *Proof:* change the tool between the yes and the run. (#18, read, M) *Built, 2026-12-31:* operate.server.ts looks again before a call that waited, column shape, work.test.ts
+- ◐ **1.46 A step of a flow that may have happened is "unknown".** After an error or when the time is up, unless the flow says that it is safe to repeat. A person decides. *Proof:* a service does it and then throws, and the same words again don't do it twice. (#19, read, M) *Built, 2026-12-31:* run.server.ts: unknown when it threw, flow.test.ts
+- ◐ **1.47 The caller gets a code and no text of an error.** The comment promises that already. (#20, read, S) *Built, 2026-12-31:* only failed or unknown leaves the service, flow.test.ts
+- ◐ **1.48 A day is a day.** The money of a person counts by the day of the call, not by the day on which the conversation began. *Proof:* yesterday's conversation, today's limit used up. (#45, read, M) *Built, 2026-12-31:* task_groups.hours, front.test.ts
+- ◐ **1.49 Keys of limits can't be the same by accident.** A caller with the name `everybody`, and names with a colon. (#46, read, S) *Built, 2026-12-31:* everybody is refused and a colon in an owner is written as %3A, app.test.ts
+- ◐ **1.50 Say what a key without `read` may see,.** And answer less there. (#47, read, S) *Built, 2026-12-31:* a key without read hears id and state, app.test.ts
+- ◐ **1.51 Clearing up looks again before it deletes.** *Proof:* on Postgres, a new message while old tasks are deleted. (#48, not checked, S) *Built, 2026-12-31:* the clean-up locks and looks again, tasks/race.test.ts on Postgres 17
+- ◐ **1.52 A call that broke off isn't free.** The books say "estimated" until we know, and never zero when somebody may have been paid. *Proof:* a provider that charges and then throws, and one that says no numbers. (#49, read, M) *Built, 2026-12-31:* mayHaveCost and doubt, store.test.ts and work.test.ts
+- ◐ **1.53 Try out what Astra only suspects.** More helpers than allowed at once, the network of a box after a crash, and money that arrives after its group was deleted. (not checked, M) *Built, 2026-12-31:* helpers: the comment says a few more than 50 are possible. Network after a crash: ends with the box, rest in 6.5. Money after its limit was deleted: tested
 
 ### 1g. Documents that say more than is true
 
-- ☐ **1.54 Say what is pinned and what isn't.** `docs/agent-architecture.md` and `docs/ai-architecture.md`: "versions are pinned". Names and instructions are, the code of the tools isn't. Say so until 6.1 is done. (S)
-- ☐ **1.55 Say which blocks fit into which templates.** `docs/building-blocks.md` and `docs/blocks.md`: which blocks fit into which templates. "Nothing is written" is only true for files that are in the way. (S)
-- ☐ **1.56 Correct the comparison with Vercel Workflow.** `docs/ai-architecture.md`: Vercel Workflow no longer waits four hours for a killed step in every case. Look it up and correct the comparison. (S)
-- ☐ **1.57 Correct two sentences about selling.** `docs/selling.md`: the page after the payment asks by itself and starts no job. "Without a gap" is only true after 1.23. (S, after 1.23)
-- ☐ **1.58 Correct how long a mail is tried again.** `docs/forms-and-media.md`: jobs try for three days now, not eight times. (S)
-- ☐ **1.59 One order of questions in the README and the skill.** `README.md` and the skill ask in a different order, the chat before the agents or after them. One order, and both name the alternatives, see 5.12. (S)
+- ◐ **1.54 Say what is pinned and what isn't.** `docs/agent-architecture.md` and `docs/ai-architecture.md`: "versions are pinned". Names and instructions are, the code of the tools isn't. Say so until 6.1 is done. (S) *Built, 2026-12-31:* both documents say what stays and what doesn't
+- ◐ **1.55 Say which blocks fit into which templates.** `docs/building-blocks.md` and `docs/blocks.md`: which blocks fit into which templates. "Nothing is written" is only true for files that are in the way. (S) *Built, 2026-12-31:* tried in fresh projects of 6 and 7, with the whole check
+- ◐ **1.56 Correct the comparison with Vercel Workflow.** `docs/ai-architecture.md`: Vercel Workflow no longer waits four hours for a killed step in every case. Look it up and correct the comparison. (S) *Built, 2026-12-31:* issue 6250 and the docs read on 31 Dec 2026
+- ◐ **1.57 Correct two sentences about selling.** `docs/selling.md`: the page after the payment asks by itself and starts no job. "Without a gap" is only true after 1.23. (S, after 1.23) *Built, 2026-12-31:* two sentences in docs/selling.md
+- ◐ **1.58 Correct how long a mail is tried again.** `docs/forms-and-media.md`: jobs try for three days now, not eight times. (S) *Built, 2026-12-31:* docs/forms-and-media.md
+- ◐ **1.59 One order of questions in the README and the skill.** `README.md` and the skill ask in a different order, the chat before the agents or after them. One order, and both name the alternatives, see 5.12. (S) *Built, 2026-12-31:* README has the order of the skill
 
 **Release:** all four templates with blocks, `7-ai-agents`, `8-agent-service`. The notes name every fault with the block and the versions it was in, so that owners of a copy can look.
 

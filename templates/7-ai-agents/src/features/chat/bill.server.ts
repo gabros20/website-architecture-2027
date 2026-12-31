@@ -54,17 +54,18 @@ export async function holdFor(
   return { ok: true as const, id: held.id, model: { ...model, output: longest }, less: longest < output };
 }
 
-/** Writes down what a call cost, and ends its hold. A call that broke off is paid for too. One that nobody answered is
- * free, and its row says that it failed. */
+/** Writes down what a call cost, and ends its hold. A call that broke off is paid for too, also before its first word when
+ * the provider may have been at work. One that it refused is free, and its row says that it failed. */
 export async function bill(tx: Db, hold: string, call: Called, { userId, about, labels, model, size }: For) {
   const guess = { fresh: size, cached: 0, written: 0, output: tokensIn(call.heard) };
-  const tokens = call.reached ? (call.tokens ?? guess) : { fresh: 0, cached: 0, written: 0, output: 0 };
-  const cost = call.reached ? (call.cost ?? costOf(tokens, model.price)) : 0;
+  const isPaid = call.reached || call.doubt;
+  const tokens = isPaid ? (call.tokens ?? guess) : { fresh: 0, cached: 0, written: 0, output: 0 };
+  const cost = isPaid ? (call.cost ?? costOf(tokens, model.price)) : 0;
   await settle(tx, hold, cost);
   const { startedAt, first, failed } = call;
   const reported = call.cost !== undefined;
-  // Somebody pressed stop before the first word: nothing happened.
-  if (call.reached || failed)
+  // Somebody pressed stop before the request was on its way: nothing happened.
+  if (isPaid || failed)
     await record(tx, {
       userId,
       about,

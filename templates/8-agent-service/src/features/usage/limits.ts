@@ -25,7 +25,7 @@ interface Money {
   most: number;
   /** The tasks that this one works for. */
   above: { id: string; most: number; isFlow: boolean }[];
-  group: { name: string; most: number } | null;
+  group: { name: string; most: number; hours: number | null } | null;
   caller: { name: string; dollars: number };
 }
 
@@ -37,8 +37,11 @@ const HELPERS = 0.85;
 export const limitsOfTask = ({ id, owner, most, above, group, caller }: Money): Limit[] => [
   { key: `task:${id}`, most },
   ...above.map((task) => ({ key: `task:${task.id}`, most: task.isFlow ? task.most : Math.round(task.most * HELPERS) })),
-  ...(group ? [{ key: groupKey(owner, group.name), most: group.most }] : []),
+  ...(group
+    ? [{ key: groupKey(owner, group.name), most: group.most, ...(group.hours && { hours: group.hours }) }]
+    : []),
   ...limitsOfCaller(caller),
 ];
 
-export const groupKey = (owner: string, group: string) => `group:${owner}:${group}`;
+/** Both may have a colon in them, and "a:b" with "c" is not "a" with "b:c". No name has a %. */
+export const groupKey = (owner: string, group: string) => `group:${owner.replaceAll(":", "%3A")}:${group}`;

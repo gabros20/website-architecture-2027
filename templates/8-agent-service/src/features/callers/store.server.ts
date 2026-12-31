@@ -67,6 +67,8 @@ export async function setKey(
   { agents = null, apps = [] }: For = {},
 ) {
   if (!/^[a-z0-9-]{1,40}$/.test(name)) throw new Error("A name has small letters, digits and -");
+  // `day:everybody` is the limit of the whole service.
+  if (name === "everybody") throw new Error('No key can be called "everybody"');
   const row = { hash: hash(key), may, dollars, agents, apps };
   const set = { ...row, createdAt: new Date() };
   await db

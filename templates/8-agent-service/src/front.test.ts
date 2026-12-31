@@ -1,8 +1,11 @@
 import { expect, spyOn, test } from "bun:test";
+import { like, sql } from "drizzle-orm";
 import { handle } from "./app.ts";
 import { ask, code, db, keyOf, parts, until } from "./app.fake.ts";
 import { setKey } from "./features/callers/store.server.ts";
 import type { Task } from "./features/tasks/task.ts";
+import { DOLLAR } from "./features/usage/cost.ts";
+import { windows } from "./features/usage/tables.server.ts";
 import { front, type Front } from "./front.ts";
 
 const SITE = "https://site.example";
@@ -76,7 +79,7 @@ test("the browser chooses neither the agent nor the money, and no way leads past
   const answer = await send(door, "POST", "/v1/tasks", { body: question() });
   const task = (await answer.json()) as Task;
   expect(task).toMatchObject({ agent: "plain", dollars: { most: 0.05 } });
-  expect(task.group).toMatch(/^day:\d{4}-\d\d-\d\d$/);
+  expect(task.group).toBe("day");
   const cookie = cookieOf(answer);
   const call = { call: "c", yes: true };
   for (const [method, path, body] of [
@@ -150,6 +153,31 @@ test("the money of a person has a day, and that of all visitors together too", a
   for (let i = 0; i < 100 && (await state()) === "working"; i++) await Bun.sleep(25);
   expect(await state()).toBe("limit");
   expect((await ask("GET", `/v1/tasks/${id}`)).status).toBe(404);
+});
+
+test("a conversation from yesterday counts against today", async () => {
+  // Enough for one short answer.
+  const door = open({ day: 0.06 });
+  const first = await send(door, "POST", "/v1/tasks", { body: question("Yesterday") });
+  const old = (await first.json()) as Task;
+  const cookie = cookieOf(first);
+  const state = async (id: string) => {
+    const now = async () => ((await (await send(door, "GET", `/v1/tasks/${id}`, { cookie })).json()) as Task).state;
+    while ((await now()) === "working") await Bun.sleep(25);
+    return now();
+  };
+  expect(await state(old.id)).toBe("done");
+  const itsDay = like(windows.key, "group:%");
+  const change = (set: object) => db.update(windows).set(set).where(itsDay);
+  const [its] = await db.select().from(windows).where(itsDay);
+  expect(Math.round((its!.endsAt!.getTime() - Date.now()) / 3_600_000)).toBe(24);
+  // A new day, in which another conversation has used up everything.
+  await change({ endsAt: sql`now() - interval '1 second'` });
+  const second = await send(door, "POST", "/v1/tasks", { body: question("Today"), cookie });
+  expect(await state(((await second.json()) as Task).id)).toBe("done");
+  await change({ used: 0.06 * DOLLAR });
+  await send(door, "POST", `/v1/tasks/${old.id}/messages`, { body: question("More"), cookie });
+  expect(await state(old.id)).toBe("limit");
 });
 
 test("the address can't write into the cookie", async () => {

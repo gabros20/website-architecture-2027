@@ -94,10 +94,10 @@ This is the useful half of "one app that does it all": one server to update, one
 
 ## 6. How a block gets into a project
 
-`bun run add forms` in a project made from a full-stack or AI template. It reads the recipes that are in the project already, so it needs no network and no registry.
+`bun run add forms` in a project made from a full-stack or AI template. [Which blocks fit into which](blocks.md#the-blocks) stands with the list. It reads the recipes that are in the project already, so it needs no network and no registry.
 
 1. **What a block needs is what its code imports.** From the contact form it finds jobs, limits and staff by itself. There is no list that could be wrong.
-2. **It plans first.** When a file is in the way that says something else, nothing is written at all. A second run changes nothing.
+2. **It plans first.** When a file is in the way that says something else, nothing is written at all. It sees files and nothing more: two tables with the same name are only found by `bun run check` afterwards, so commit before you add. A second run changes nothing.
 3. **It reaches the places that people forget:** the setting in `env.server.ts`, `.env.example` and `compose.yml`, the schedule for Vercel, the words of both languages, the page in the sitemap and in the tests, the migration, also with SQL that Drizzle has no word for.
 4. **One recipe serves both frameworks.** Server part, screens and tests are the same. Only what the frameworks do differently is there twice.
 5. `template.json` remembers which version a block came from.
