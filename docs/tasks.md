@@ -41,14 +41,14 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (65) | Doing (0) | Waiting for a person (1) | Built, not on main (59) | Done (0 of 130) |
+| Next (62) | Doing (0) | Waiting for a person (1) | Built, not on main (62) | Done (0 of 130) |
 | --- | --- | --- | --- | --- |
-| **2.1** Race tests of blocks run before every push that touches them<br><br>**2.2** Each block says for which templates it is,<br><br>**2.3** `uploads` fits into the AI templates<br><br>**2.4** Blocks together<br><br>**2.5** A test for "whose is it" that every block uses<br><br>and 60 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 51 more |   |
+| **2.4** Blocks together<br><br>**2.5** A test for "whose is it" that every block uses<br><br>**2.6** Every example in the documents runs<br><br>**2.7** An old copy can be updated<br><br>**2.8** The gate tests what `scripts/new.ts` and other shared scripts change<br><br>and 57 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 54 more |   |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
 | 1 | Mend what is wrong | 0 of 59 | 59 |
-| 2 | Prove what we promise | 0 of 11 |   |
+| 2 | Prove what we promise | 0 of 11 | 3 |
 | 3 | A copy that stays healthy | 0 of 12 |   |
 | 4 | The parts that every product needs | 0 of 14 |   |
 | 5 | As easy on the screen as on the server | 0 of 12 |   |
@@ -143,9 +143,9 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## 2. Prove what we promise
 
-- ☐ **2.1 Race tests of blocks run before every push that touches them.** On a real Postgres, in the project into which the gate has put all blocks. Fails when Docker is missing or a race test was skipped. (#57, read, M)
-- ☐ **2.2 Each block says for which templates it is,.** And the gate puts it into every one of them. The table in `docs/blocks.md` is written from that. (#56, read, M)
-- ☐ **2.3 `uploads` fits into the AI templates.** A folder of its own instead of `features/files`. (#55, seen, S)
+- ◐ **2.1 Race tests of blocks run before every push that touches them.** On a real Postgres, in the project into which the gate has put all blocks. Fails when Docker is missing or a race test was skipped. (#57, read, M) *Built, 2026-12-31:* scripts/races.ts, in the gate and in images. 4, 4, 5, 8 and 3 files pass
+- ◐ **2.2 Each block says for which templates it is,.** And the gate puts it into every one of them. The table in `docs/blocks.md` is written from that. (#56, read, M) *Built, 2026-12-31:* every block fits into all four, so there is no list to keep. add.test.ts and the gate hold it
+- ◐ **2.3 `uploads` fits into the AI templates.** A folder of its own instead of `features/files`. (#55, seen, S) *Built, 2026-12-31:* features/uploads, tried in 6 and 7
 - ☐ **2.4 Blocks together.** Three small projects of tests: teams, staff and API. Access, selling and jobs. Agents and ops. Each asks what one block does to the others: suspended, deleted, refunded. (M)
 - ☐ **2.5 A test for "whose is it" that every block uses.** Two people, two teams, two keys, one of staff, and every way in: page, API, job, tool. (M)
 - ☐ **2.6 Every example in the documents runs.** It comes out of a test, or it is marked as a sketch. (S)

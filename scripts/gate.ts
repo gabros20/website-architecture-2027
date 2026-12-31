@@ -5,7 +5,8 @@
 import { cpSync, existsSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { affected, changed, root, run, templates } from './lib.ts';
+import { racesIn } from './races.ts';
+import { affected, changed, root, run, takesBlocks, templates } from './lib.ts';
 
 const all = process.argv.includes('--all');
 const base = process.argv.slice(2).find((a) => !a.startsWith('-'));
@@ -62,8 +63,9 @@ async function blank(t: (typeof todo)[number], flag: '--blank' | '--english' = '
   const port = `PORT=${(config?.port ?? 4400) + (flag === '--blank' ? 1000 : 1200)}`;
   // The heavy template measures speed, which nothing may run beside.
   const test = t.alone ? `${t.check} && pnpm build` : flag === '--blank' ? `${port} ${t.ci}` : `${t.check} && bun run build && ${port} bun run budget && ${port} bun run e2e --project=desktop`;
-  // The recipes promise that they work in a new project, so all of them are put into one, pages and browser tests too.
-  const recipes = flag === '--blank' && t.shared?.includes('fullstack') ? ` && bun ${join(at, 'scripts/recipes.ts')} . && ${port} ${t.ci}` : '';
+  // The recipes promise that they work in a new project, so all of them are put into one, pages, browser tests and races
+  // too. The races of the template itself are in there as well.
+  const recipes = flag === '--blank' && takesBlocks(t) ? ` && bun ${join(at, 'scripts/recipes.ts')} . && ${port} ${t.ci} && bun ${join(at, 'scripts/races.ts')} .` : '';
   try {
     return (await run(`${t.id} ${flag}`, `bun scripts/new.ts ${t.id} ${to} ${flag} && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && ${test}${recipes}`, at)) || keep(name, to);
   } finally {
@@ -71,7 +73,7 @@ async function blank(t: (typeof todo)[number], flag: '--blank' | '--english' = '
   }
 }
 
-const ci = async (t: (typeof todo)[number]) => (await run(`${t.id} ci`, t.ci, join(at, 'templates', t.id))) || keep(t.id, join(at, 'templates', t.id));
+const ci = async (t: (typeof todo)[number]) => (await run(`${t.id} ci`, `${t.ci}${!takesBlocks(t) && racesIn(join(at, 'templates', t.id)).length ? ` && bun ${join(at, 'scripts/races.ts')} .` : ''}`, join(at, 'templates', t.id))) || keep(t.id, join(at, 'templates', t.id));
 
 /** Runs the jobs a few at a time. Each one starts browsers or a build that use several cores, and with all of them at
  * once correct pages miss their time limits. */

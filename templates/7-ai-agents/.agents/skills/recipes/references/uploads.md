@@ -15,7 +15,7 @@ Files go straight from the browser to a file store (S3, R2, Supabase, or Garage 
 | --- | --- |
 | Pages | none |
 | To call from your code | `downloadAddress`, `sign`, `uploadAddress` |
-| Tests | `src/features/files/store.test.ts` |
+| Tests | `src/features/uploads/store.test.ts` |
 
 ## Where it stops
 
@@ -38,7 +38,7 @@ Files go straight from the browser to a file store (S3, R2, Supabase, or Garage 
 { "dependencies": { "aws4fetch": "1.0.20" } }
 ```
 
-```ts title="src/features/files/store.server.ts"
+```ts title="src/features/uploads/store.server.ts"
 import { AwsV4Signer } from "aws4fetch";
 import { z } from "../../lib/zod.ts";
 
@@ -106,7 +106,7 @@ export const downloadAddress = (store: FileStore, key: string, name: string) =>
   });
 ```
 
-```ts title="src/features/files/store.test.ts"
+```ts title="src/features/uploads/store.test.ts"
 import { expect, test } from "bun:test";
 import { downloadAddress, NewFile, sign, uploadAddress } from "./store.server.ts";
 

@@ -1,4 +1,5 @@
 // Shared by the repo scripts: the manifest, and a runner that keeps output quiet unless something fails.
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const root = join(import.meta.dirname, '..');
@@ -52,3 +53,6 @@ export function named(name: string | undefined): Template | undefined {
   const fits = templates.filter((t) => t.id.includes(name));
   return templates.find((t) => t.id === name) ?? (fits.length === 1 ? fits[0] : undefined);
 }
+
+/** Projects of these templates have `bun run add`. Every block has to fit into every one of them. */
+export const takesBlocks = ({ id }: { id: string }) => existsSync(join(root, 'templates', id, 'scripts/add.ts'));

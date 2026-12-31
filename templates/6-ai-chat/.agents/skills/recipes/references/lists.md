@@ -38,7 +38,7 @@ import { and, desc, eq, ilike, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { fallback, z } from "../../lib/zod.ts";
 import { inTeam } from "./store.server.ts";
-import { projects } from "./tables.server.ts";
+import { teamProjects } from "./tables.server.ts";
 
 /** The part of the address that says where a page starts. Anything strange means the first page. */
 export const ListSearch = z.object({
@@ -58,19 +58,19 @@ export async function projectsOf(
 ) {
   const [at, id] = after?.split("_") ?? [];
   const rows = await db
-    .select({ id: projects.id, name: projects.name, createdAt: projects.createdAt })
-    .from(projects)
+    .select({ id: teamProjects.id, name: teamProjects.name, createdAt: teamProjects.createdAt })
+    .from(teamProjects)
     .where(
       and(
-        eq(projects.teamId, teamId),
+        eq(teamProjects.teamId, teamId),
         inTeam(db, userId, teamId),
         id === undefined
           ? undefined
-          : sql`(${projects.createdAt}, ${projects.id}) < (${new Date(Number(at)).toISOString()}::timestamptz, ${id}::uuid)`,
-        q === undefined ? undefined : ilike(projects.name, `%${literal(q)}%`),
+          : sql`(${teamProjects.createdAt}, ${teamProjects.id}) < (${new Date(Number(at)).toISOString()}::timestamptz, ${id}::uuid)`,
+        q === undefined ? undefined : ilike(teamProjects.name, `%${literal(q)}%`),
       ),
     )
-    .orderBy(desc(projects.createdAt), desc(projects.id))
+    .orderBy(desc(teamProjects.createdAt), desc(teamProjects.id))
     .limit(size + 1);
   const last = rows.length > size ? rows[size - 1]! : null;
   return { rows: rows.slice(0, size), next: last && `${last.createdAt.getTime()}_${last.id}` };
@@ -128,7 +128,7 @@ import { streamed } from "../../lib/streamed.ts";
 import { user } from "../account/tables.server.ts";
 import { csvLine, exportProjects, ListSearch, projectsOf } from "./list.server.ts";
 import { createTeam } from "./store.server.ts";
-import { projects } from "./tables.server.ts";
+import { teamProjects } from "./tables.server.ts";
 
 let db: Db;
 let team: string;
@@ -143,8 +143,8 @@ beforeAll(async () => {
   // All at the same moment, with the microseconds of a real server. The Postgres in the tests never makes any.
   const createdAt = sql`'2026-05-04 10:00:00.123456+00'::timestamptz`;
   const many = Array.from({ length: 120 }, (_, i) => ({ teamId: team, name: `Project ${i}`, createdAt }));
-  await db.insert(projects).values(many);
-  for (let i = 0; i < 10; i++) await db.insert(projects).values({ teamId: team, name: `100% wool ${i}` });
+  await db.insert(teamProjects).values(many);
+  for (let i = 0; i < 10; i++) await db.insert(teamProjects).values({ teamId: team, name: `100% wool ${i}` });
 });
 
 test("the pages together show every row once", async () => {

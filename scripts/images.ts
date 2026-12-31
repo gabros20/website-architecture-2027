@@ -1,10 +1,12 @@
 // bun run images [template …]: builds the container image of each template that has one, one after the other.
 // Tests that need many things at the same moment (race.test.ts) run here too, on a real Postgres: the one inside the
-// other tests does one thing at a time. The gate has no Docker, so run this before a release and after a change in shared/deploy, a Dockerfile or a lockfile.
+// other tests does one thing at a time. The gate runs them too, but it builds no images: run this before a release and
+// after a change in shared/deploy, a Dockerfile or a lockfile.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { $ } from "bun";
 import catalog from "../templates.json" with { type: "json" };
+import { races } from "./races.ts";
 
 const wanted = process.argv.slice(2);
 const unknown = wanted.filter((one) => !catalog.templates.some(({ id }) => id === one));
@@ -42,25 +44,7 @@ for (const { id } of catalog.templates) {
 for (const { id } of catalog.templates) {
   const folder = join(root, "templates", id);
   if (wanted.length && !wanted.includes(id)) continue;
-  // Their whole paths: the name alone would also find trace.test.ts.
-  const races = [...new Bun.Glob("src/**/race.test.ts").scanSync(folder)].map((file) => `./${file}`);
-  if (!races.length) continue;
-  // With the search by meaning, which one template needs and the others don't mind.
-  // A name of its own: Docker removes a stopped container a moment later, and until then its name is taken.
-  const name = `web-templates-race-${id}-${process.pid}`;
-  await $`docker run -d --rm --name ${name} -e POSTGRES_PASSWORD=test -p 127.0.0.1::5432 pgvector/pgvector:pg17`.quiet();
-  try {
-    const port = (await $`docker port ${name} 5432`.text()).trim().split(":").at(-1);
-    // Asked over the network: during its very first start Postgres answers only inside the container.
-    for (let i = 0; i < 60 && (await $`docker exec ${name} pg_isready -h 127.0.0.1 -U postgres`.quiet().nothrow()).exitCode; i++) await Bun.sleep(250);
-    const url = `postgres://postgres:test@127.0.0.1:${port}/postgres`;
-    const race = await $`bun test ${races} --timeout 60000`.cwd(folder).env({ ...process.env, RACE_URL: url }).quiet().nothrow();
-    if (race.exitCode === 0) console.log(`✔ ${id} race`);
-    else console.error(`${race.stderr.toString()}✖ ${id} race`);
-    failed ||= race.exitCode !== 0;
-  } finally {
-    await $`docker stop ${name}`.quiet().nothrow();
-  }
+  failed = !(await races(folder)) || failed;
 }
 
 // Sandboxes, with the ordinary runtime of Docker: gVisor can't be installed on every machine that tests. What holds

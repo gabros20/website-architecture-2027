@@ -13,7 +13,7 @@ Several people share data: companies, workspaces, clubs, families. The team owns
 | --- | --- |
 | Used by | [lists](lists.md), [public-api](public-api.md) |
 | Pages | none |
-| Tables | `invitations`, `members`, `projects`, `teams` |
+| Tables | `invitations`, `team_members`, `team_projects`, `teams` |
 | To call from your code | `createProject`, `createTeam`, `inTeam`, `invite`, `join`, `onlyOwnedBy`, `renameProject`, `roleIn`, `teamsOf` |
 | Adds itself to | `server/leaving.ts` |
 | Tests | `src/features/teams/race.test.ts`, `src/features/teams/store.test.ts` |
@@ -27,8 +27,8 @@ Several people share data: companies, workspaces, clubs, families. The team owns
 
 ## Build on it
 
-- **Something of yours that a team owns:** take `projects` as the pattern. `team_id`, an index that begins with it, and `inTeam` in every `where`.
-- **Leaving and removing** are a `delete` in `members` that never takes the last owner. Lock the row of the team first, or two owners leave at the same moment.
+- **Something of yours that a team owns:** take `team_projects` as the pattern. `team_id`, an index that begins with it, and `inTeam` in every `where`.
+- **Leaving and removing** are a `delete` in `team_members` that never takes the last owner. Lock the row of the team first, or two owners leave at the same moment.
 - **What only owners may do** asks for the role in the same transaction, as `invite` does. For a change it goes into the `where`, as in `renameProject`.
 - **Keep:** the person is in every query. A test with somebody from another team comes first.
 
@@ -50,8 +50,8 @@ const ofTeam = () =>
     .notNull()
     .references(() => teams.id, { onDelete: "cascade" });
 
-export const members = pgTable(
-  "members",
+export const teamMembers = pgTable(
+  "team_members",
   {
     teamId: ofTeam(),
     userId: text("user_id")
@@ -76,8 +76,8 @@ export const invitations = pgTable(
 );
 
 /** An example of something a team owns. */
-export const projects = pgTable(
-  "projects",
+export const teamProjects = pgTable(
+  "team_projects",
   {
     id: uuid().primaryKey().defaultRandom(),
     teamId: ofTeam(),
@@ -94,22 +94,22 @@ import { and, asc, eq, exists, gt, lte, ne, notExists, type SQL, sql } from "dri
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../../server/db.server.ts";
 import { user } from "../account/tables.server.ts";
-import { invitations, members, projects, teams } from "./tables.server.ts";
+import { invitations, teamMembers, teamProjects, teams } from "./tables.server.ts";
 
 /** Somebody makes a team and owns it. */
 export const createTeam = (db: Db, userId: string, name: string) =>
   db.transaction(async (tx) => {
     const [team] = await tx.insert(teams).values({ name }).returning();
-    await tx.insert(members).values({ teamId: team!.id, userId, role: "owner" });
+    await tx.insert(teamMembers).values({ teamId: team!.id, userId, role: "owner" });
     return team!;
   });
 
 export const teamsOf = (db: Db, userId: string) =>
   db
-    .select({ id: teams.id, name: teams.name, role: members.role })
-    .from(members)
-    .innerJoin(teams, eq(teams.id, members.teamId))
-    .where(eq(members.userId, userId))
+    .select({ id: teams.id, name: teams.name, role: teamMembers.role })
+    .from(teamMembers)
+    .innerJoin(teams, eq(teams.id, teamMembers.teamId))
+    .where(eq(teamMembers.userId, userId))
     .orderBy(asc(teams.name));
 
 /** Put this into the `where` of every query for something a team owns. */
@@ -117,16 +117,16 @@ export const inTeam = (db: Db, userId: string, teamId: string) =>
   exists(
     db
       .select({ one: sql`1` })
-      .from(members)
-      .where(and(eq(members.userId, userId), eq(members.teamId, teamId))),
+      .from(teamMembers)
+      .where(and(eq(teamMembers.userId, userId), eq(teamMembers.teamId, teamId))),
   );
 
 /** "owner", "member", or null for somebody outside. */
 export async function roleIn(db: Db, userId: string, teamId: string) {
   const [row] = await db
-    .select({ role: members.role })
-    .from(members)
-    .where(and(eq(members.userId, userId), eq(members.teamId, teamId)));
+    .select({ role: teamMembers.role })
+    .from(teamMembers)
+    .where(and(eq(teamMembers.userId, userId), eq(teamMembers.teamId, teamId)));
   return row?.role ?? null;
 }
 
@@ -134,9 +134,9 @@ export async function roleIn(db: Db, userId: string, teamId: string) {
  * new, because an `insert` has no `where` to put `inTeam` into. */
 async function heldRole(tx: Db, userId: string, teamId: string) {
   const [row] = await tx
-    .select({ role: members.role })
-    .from(members)
-    .where(and(eq(members.userId, userId), eq(members.teamId, teamId)))
+    .select({ role: teamMembers.role })
+    .from(teamMembers)
+    .where(and(eq(teamMembers.userId, userId), eq(teamMembers.teamId, teamId)))
     .for("share");
   return row?.role ?? null;
 }
@@ -145,7 +145,7 @@ async function heldRole(tx: Db, userId: string, teamId: string) {
 export const createProject = (db: Db, userId: string, teamId: string, name: string) =>
   db.transaction(async (tx) => {
     if (!(await heldRole(tx, userId, teamId))) return null;
-    const [made] = await tx.insert(projects).values({ teamId, name }).returning();
+    const [made] = await tx.insert(teamProjects).values({ teamId, name }).returning();
     return made!;
   });
 
@@ -157,10 +157,10 @@ export async function renameProject(
   name: string,
 ) {
   const done = await db
-    .update(projects)
+    .update(teamProjects)
     .set({ name })
-    .where(and(eq(projects.id, id), eq(projects.teamId, teamId), inTeam(db, userId, teamId)))
-    .returning({ id: projects.id });
+    .where(and(eq(teamProjects.id, id), eq(teamProjects.teamId, teamId), inTeam(db, userId, teamId)))
+    .returning({ id: teamProjects.id });
   return done.length === 1;
 }
 
@@ -202,13 +202,13 @@ export const join = (db: Db, userId: string, invitationId: string) =>
       )
       .returning();
     if (!used) return null;
-    await tx.insert(members).values({ teamId: used.teamId, userId, role: "member" }).onConflictDoNothing();
+    await tx.insert(teamMembers).values({ teamId: used.teamId, userId, role: "member" }).onConflictDoNothing();
     return used.teamId;
   });
 
 /** The teams with others in them that nobody else owns. They would be left without an owner. */
 export function onlyOwnedBy(db: Db, userId: string) {
-  const others = alias(members, "others");
+  const others = alias(teamMembers, "others");
   const inIt = (more?: SQL) =>
     db
       .select({ one: sql`1` })
@@ -216,12 +216,12 @@ export function onlyOwnedBy(db: Db, userId: string) {
       .where(and(eq(others.teamId, teams.id), ne(others.userId, userId), more));
   return db
     .select({ id: teams.id, name: teams.name })
-    .from(members)
-    .innerJoin(teams, eq(teams.id, members.teamId))
+    .from(teamMembers)
+    .innerJoin(teams, eq(teams.id, teamMembers.teamId))
     .where(
       and(
-        eq(members.userId, userId),
-        eq(members.role, "owner"),
+        eq(teamMembers.userId, userId),
+        eq(teamMembers.role, "owner"),
         exists(inIt()),
         notExists(inIt(eq(others.role, "owner"))),
       ),
@@ -235,20 +235,20 @@ import { alias } from "drizzle-orm/pg-core";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
 import { onlyOwnedBy } from "./store.server.ts";
-import { members, teams } from "./tables.server.ts";
+import { teamMembers, teams } from "./tables.server.ts";
 
 /** Before an account is deleted. A team with others in it needs another owner first. One with nobody else goes too. */
 export const leaveTeams = (db: Db, userId: string) =>
   db.transaction(async (tx) => {
     const owned = tx
-      .select({ id: members.teamId })
-      .from(members)
-      .where(and(eq(members.userId, userId), eq(members.role, "owner")));
+      .select({ id: teamMembers.teamId })
+      .from(teamMembers)
+      .where(and(eq(teamMembers.userId, userId), eq(teamMembers.role, "owner")));
     // Two owners can leave at the same moment. The second one waits here, and then finds nobody else.
     await tx.select({ id: teams.id }).from(teams).where(inArray(teams.id, owned)).orderBy(asc(teams.id)).for("update");
     if ((await onlyOwnedBy(tx, userId)).length > 0) throw new Expected("lastOwner");
-    const left = await tx.delete(members).where(eq(members.userId, userId)).returning({ id: members.teamId });
-    const others = alias(members, "others");
+    const left = await tx.delete(teamMembers).where(eq(teamMembers.userId, userId)).returning({ id: teamMembers.teamId });
+    const others = alias(teamMembers, "others");
     const somebody = tx
       .select({ one: sql`1` })
       .from(others)
@@ -273,7 +273,7 @@ import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { leave } from "../account/acting.server.ts";
 import { user } from "../account/tables.server.ts";
-import { invitations, members, teams } from "./tables.server.ts";
+import { invitations, teamMembers, teams } from "./tables.server.ts";
 import {
   createProject,
   createTeam,
@@ -334,7 +334,7 @@ test("whoever only says that an address is theirs doesn't get in", async () => {
   // It wasn't used up.
   await db.update(user).set({ emailVerified: true }).where(eq(user.id, eve.id));
   expect(await join(db, eve.id, link)).toBe(team);
-  await db.delete(members).where(eq(members.userId, eve.id));
+  await db.delete(teamMembers).where(eq(teamMembers.userId, eve.id));
 });
 
 test("the last owner can't leave the others behind, and a team without others goes too", async () => {
@@ -346,7 +346,7 @@ test("the last owner can't leave the others behind, and a team without others go
   expect(said).toBe("lastOwner");
   expect(await roleIn(db, ada.id, own.id)).toBe("owner");
 
-  await db.update(members).set({ role: "owner" }).where(eq(members.userId, ben.id));
+  await db.update(teamMembers).set({ role: "owner" }).where(eq(teamMembers.userId, ben.id));
   await leave(db, ada.id);
   expect((await teamsOf(db, ben.id)).map((one) => one.name)).toEqual(["Print"]);
   expect(await db.$count(teams, eq(teams.id, own.id))).toBe(0);
@@ -367,7 +367,7 @@ import * as schema from "../../server/schema.ts";
 import { user } from "../account/tables.server.ts";
 import { leaveTeams } from "./leaving.server.ts";
 import { createProject, createTeam, invite } from "./store.server.ts";
-import { invitations, members, projects, teams } from "./tables.server.ts";
+import { invitations, teamMembers, teamProjects, teams } from "./tables.server.ts";
 
 const url = process.env.RACE_URL;
 
@@ -379,7 +379,7 @@ test.skipIf(!url)("of two owners who leave together one stays, and the team keep
     const [a, b, c] = ["a", "b", "c"].map((name) => `${name}-${crypto.randomUUID()}`) as [string, string, string];
     await db.insert(user).values([a, b, c].map((id) => ({ id, name: id, email: `${id}@example.com` })));
     const team = await createTeam(db, a, "Print");
-    await db.insert(members).values([
+    await db.insert(teamMembers).values([
       { teamId: team.id, userId: b, role: "owner" },
       { teamId: team.id, userId: c, role: "member" },
     ]);
@@ -389,12 +389,12 @@ test.skipIf(!url)("of two owners who leave together one stays, and the team keep
   expect(await db.$count(teams)).toBe(20);
 
   // Somebody is being taken out, and that isn't saved yet. What they do now waits, and then it's too late.
-  const [last] = await db.select().from(members).where(eq(members.role, "owner")).limit(1);
+  const [last] = await db.select().from(teamMembers).where(eq(teamMembers.role, "owner")).limit(1);
   const { teamId, userId } = last!;
   const saved = Promise.withResolvers<void>();
   const isOut = Promise.withResolvers<void>();
   const out = db.transaction(async (tx) => {
-    await tx.delete(members).where(eq(members.userId, userId));
+    await tx.delete(teamMembers).where(eq(teamMembers.userId, userId));
     isOut.resolve();
     await saved.promise;
   });
@@ -404,7 +404,7 @@ test.skipIf(!url)("of two owners who leave together one stays, and the team keep
   saved.resolve();
   await out;
   expect(await late).toEqual([null, null]);
-  expect([await db.$count(projects), await db.$count(invitations)]).toEqual([0, 0]);
+  expect([await db.$count(teamProjects), await db.$count(invitations)]).toEqual([0, 0]);
   await client.end();
 });
 ```

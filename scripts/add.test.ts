@@ -4,7 +4,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { belongs, blocks, insert, merge } from '../shared/fullstack/scripts/add.ts';
-import { root, templates } from './lib.ts';
+import { root, takesBlocks, templates } from './lib.ts';
 
 const made = mkdtempSync(join(tmpdir(), 'add-test-'));
 afterAll(() => rmSync(made, { recursive: true, force: true }));
@@ -21,7 +21,7 @@ const start = (id: string, ...flags: string[]) => {
   return to;
 };
 
-for (const { id } of templates.filter((t) => t.shared?.includes('fullstack')))
+for (const { id } of templates.filter(takesBlocks))
   for (const flags of [[], ['--blank'], ['--english']])
     test(`${id} ${flags.join('')}: each recipe finds its place, alone and with all others`, () => {
       const to = start(id, ...flags);
@@ -36,6 +36,18 @@ test('a file that says something else stops everything before anything is writte
   expect([exitCode, said.includes('✖ src/features/jobs/clock.ts')]).toEqual([1, true]);
   expect([...new Bun.Glob('**/*').scanSync({ cwd: to })]).toHaveLength(before);
   expect(run(to, 'scripts/add.ts', 'nothing').said).toContain('There is no recipe "nothing"');
+});
+
+test('a table that has the name already stops everything too, and says where it is', async () => {
+  const to = start('5-tanstack-start-fullstack', '--blank');
+  const table = (name: string, called: string) => `import { pgTable, text } from "drizzle-orm/pg-core";\nexport const ${name} = pgTable(\n  "${called}",\n  { id: text() },\n);\n`;
+  await Bun.write(join(to, 'src/features/post/tables.server.ts'), table('sent', 'jobs'));
+  expect(run(to, 'scripts/add.ts', 'forms', '--dry-run')).toMatchObject({ exitCode: 1, said: expect.stringContaining('✖ The table "jobs" is there already, in src/features/post/tables.server.ts') });
+  await Bun.write(join(to, 'src/features/post/tables.server.ts'), table('jobs', 'sent'));
+  expect(run(to, 'scripts/add.ts', 'forms', '--dry-run')).toMatchObject({ exitCode: 1, said: expect.stringContaining('✖ "jobs" is exported already, in src/features/post/tables.server.ts') });
+  expect(readdirSync(join(to, 'src/features'))).not.toContain('jobs');
+  await Bun.write(join(to, 'src/features/post/tables.server.ts'), table('sent', 'sent'));
+  expect(run(to, 'scripts/add.ts', 'forms', '--dry-run').exitCode).toBe(0);
 });
 
 test('SQL that Drizzle cannot write becomes a migration of its own, once', async () => {

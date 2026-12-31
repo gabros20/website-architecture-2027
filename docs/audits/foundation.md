@@ -23,7 +23,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | GEN-06 | collection | PASS |   | E2 | `bun run sync` twice, the second copies 0 files. A changed copy fails `bun run check` |   | 2026-12-31 |
 | GEN-12 | 5, 6, 7 | FAIL | P1 | E2 | `template.json` knows a version and no commit, file or change. A copy can't see which fixes it lacks | 3.4, 3.5, 3.6, 3.7 | 2026-12-31 |
 | GEN-13 | docs/blocks.md | PARTIAL | P2 | E2 | The example drew twice for one credit when it was sent twice. Its work stands inside `spend` now, so it can't. No test runs the example itself | 2.6 | 2026-12-31 |
-| BLK-02 | 6, 7 | FAIL | P1 | E2 | `uploads` stops in 6 and 7: a file with its name is there already. The others were never tried alone in all four templates | 2.2, 2.3 | 2026-12-31 |
+| BLK-02 | all four with blocks | PASS | P1 | E3 | All 23 blocks together in a fresh project of each of the four: the whole check, and in 6 and 7 every page in Chrome (99 and 125 tests). Each block alone in 5-nextjs and 7: types, lint, its tests. `teams` and the stand-in for Stripe broke 7 before. `add.test.ts`: a table or an export with the same name stops the installer |   | 2026-12-31 |
 | BLK-03 | 5 | UNVERIFIED | P2 | E1 | Read only: files are planned before writing, migration and build are not shown | 3.1 | 2026-12-31 |
 | BLK-04 | 5 | FAIL | P1 | E2 | An empty migration counts as installed. After an install that broke off a second one finds everything there | 3.1, 3.2, 3.3 | 2026-12-31 |
 | BLK-10 | teams | PASS |   | E3 | `teams/race.test.ts` on Postgres 17: two owners leave at once, one stays, 20 rounds. Without the lock it fails |   | 2026-12-31 |
@@ -129,6 +129,6 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | REL-02 | collection | UNVERIFIED | P1 | E1 | A change in `scripts/new.ts` tests no template | 2.8 | 2026-12-31 |
 | REL-04 | collection | UNVERIFIED | P2 | E1 | Only template 2 has fixtures that have to fail | 2.9 | 2026-12-31 |
-| REL-11 | blocks | FAIL | P1 | E1 | Race tests of blocks run neither before a push nor with `bun run images`, only by hand | 2.1 | 2026-12-31 |
+| REL-11 | blocks | PASS | P1 | E3 | `scripts/races.ts` runs every race test on Postgres 17, in the gate after the blocks are in and with `bun run images`. Without Docker, or when a test was skipped, it fails: `races.test.ts` |   | 2026-12-31 |
 | REL-19 | collection | PASS |   | E2 | No workflow file anywhere, no `gate-*` folder left, own containers stopped |   | 2026-12-31 |
 | REL-20 | smtp | PASS |   | E3 | The test of the calendar mail failed 3 times in 6 runs: its stand-in server waited for the end of a mail in one piece. Mended, 0 in 60 |   | 2026-12-31 |

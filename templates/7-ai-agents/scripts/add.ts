@@ -51,6 +51,12 @@ export function belongs({ title = "", into = "", only }: Block, is: { nextjs: bo
   return is.hungarian || !/[./]hu\.ts$/.test(path);
 }
 
+/** What a file with tables brings into the project: the tables, and the names under which code finds them. */
+export const tablesIn = (body: string) => ({
+  tables: [...body.matchAll(/pgTable\(\s*"([^"]+)"/g)].map(([, name]) => name!),
+  names: [...body.matchAll(/^export (?:const|function|type|interface|class) (\w+)/gm)].map(([, name]) => name!),
+});
+
 const count = (text: string, part: string) => text.split(part).length - 1;
 
 /** Puts a piece beside its anchor: lines beside a line, and words into the middle of one. Null: it has no place. */
@@ -83,6 +89,7 @@ export const imports = (path: string, body: string) =>
   [...body.matchAll(/(?:from|import\(|import) ?"(\.[^"]+)"/g)].map(([, to]) => join(dirname(path), to!));
 
 const has = (path: string) => existsSync(join(root, path));
+const at = (feature: string) => `src/features/${feature}/tables.server.ts`;
 
 function run(command: string[]) {
   const { exitCode } = Bun.spawnSync(command, { cwd: root, stdio: ["inherit", "inherit", "inherit"] });
@@ -192,13 +199,26 @@ async function main(args: string[]) {
       .filter((line) => !text.includes(line.trim()));
     if (lines.length) files.set(list, `${text.trimEnd()}\n${lines.join("")}`);
   }
+  // Drizzle takes two tables with one name for the same, and schema.ts can't export a name twice.
+  const taken: string[] = [];
+  const holders = new Map<string, string>();
+  for (const name of [...features].toSorted((a, b) => Number(files.has(at(a))) - Number(files.has(at(b))))) {
+    const { tables, names } = tablesIn(read(at(name)) ?? "");
+    for (const [key, says] of [
+      ...tables.map((one) => [`table ${one}`, `The table "${one}" is there`] as const),
+      ...names.map((one) => [one, `"${one}" is exported`] as const),
+    ])
+      if (holders.has(key)) taken.push(`${says} already, in ${holders.get(key)}. ${at(name)} has it too.`);
+      else holders.set(key, at(name));
+  }
   const migrations = has("drizzle") ? readdirSync(join(root, "drizzle")) : [];
   const isThere = (name: string) => migrations.some((file) => file.endsWith(`_${name}.sql`));
   const ownSql = parts.filter(({ migration }) => migration && !isThere(migration));
 
-  if (inTheWay.size || missing.size) {
+  if (inTheWay.size || missing.size || taken.length) {
     for (const path of inTheWay) console.error(`✖ ${path} is there already and says something else.`);
     for (const path of missing) console.error(`✖ Nothing has ${path}.`);
+    for (const line of taken) console.error(`✖ ${line}`);
     console.error("\nNothing was changed. Compare the files, or take the parts you need out of the recipe by hand.");
     return 1;
   }

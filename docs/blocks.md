@@ -72,7 +72,7 @@ Commit after step 3. The difference between that commit and today is what makes 
 
 `bun run add <name>` in a project made from `5-tanstack-start-fullstack`, `5-nextjs-fullstack`, `6-ai-chat` or `7-ai-agents`. This list is written from the code. After a change run `bun scripts/blocks.ts`.
 
-**All of them fit into the two full-stack templates.** Into `6-ai-chat` all but `uploads`, because that template has files of its own. Into `7-ai-agents` neither `uploads` nor `teams`, and so not `lists` and `public-api` either, which bring `teams` along: its agents have tables called `members` and `projects` already (tried on 31 Dec 2026, everything else together with the whole check).
+**Every block fits into every one of the four.** `bun run add` looks at files, tables and exported names before it writes, and the gate puts all blocks into a new project of each template and runs everything there.
 
 <!-- blocks:start, written by scripts/blocks.ts -->
 
@@ -104,7 +104,7 @@ Commit after step 3. The difference between that commit and today is what makes 
 | [`public-api`](../shared/fullstack/recipes/references/public-api.md) | A public API and API keys | [limits](../shared/fullstack/recipes/references/limits.md), [lists](../shared/fullstack/recipes/references/lists.md), [teams](../shared/fullstack/recipes/references/teams.md) |   | `api_keys` |
 | [`smtp`](../shared/fullstack/recipes/references/smtp.md) | Mail through any server |   |   |   |
 | [`staff`](../shared/fullstack/recipes/references/staff.md) | Staff | [history](../shared/fullstack/recipes/references/history.md) |   | `staff`, `suspensions` |
-| [`teams`](../shared/fullstack/recipes/references/teams.md) | Teams |   |   | `invitations`, `members`, `projects`, `teams` |
+| [`teams`](../shared/fullstack/recipes/references/teams.md) | Teams |   |   | `invitations`, `team_members`, `team_projects`, `teams` |
 | [`uploads`](../shared/fullstack/recipes/references/uploads.md) | Files from visitors |   |   |   |
 | [`watch`](../shared/fullstack/recipes/references/watch.md) | When something is wrong and nothing failed | [jobs](../shared/fullstack/recipes/references/jobs.md) |   | `watches` |
 | [`webhooks`](../shared/fullstack/recipes/references/webhooks.md) | Webhooks |   |   | `webhooks` |

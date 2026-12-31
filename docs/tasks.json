@@ -831,7 +831,9 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "scripts/races.ts, in the gate and in images. 4, 4, 5, 8 and 3 files pass"
             },
             {
               "id": "2.2",
@@ -842,7 +844,9 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "every block fits into all four, so there is no list to keep. add.test.ts and the gate hold it"
             },
             {
               "id": "2.3",
@@ -853,7 +857,9 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "features/uploads, tried in 6 and 7"
             },
             {
               "id": "2.4",
