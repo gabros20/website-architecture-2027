@@ -5,71 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1798061946561,
-      "tag": "0000_accounts",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1798076529590,
-      "tag": "0001_chat",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1798077354977,
-      "tag": "0002_files",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1798083145782,
-      "tag": "0003_notes",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1798085215855,
-      "tag": "0004_feedback",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1798089641181,
-      "tag": "0005_about",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1798104258448,
-      "tag": "0006_traces",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1798205867017,
-      "tag": "0007_deleted_accounts",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1798209354729,
-      "tag": "0008_pace",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "7",
       "when": 1798229189339,
-      "tag": "0009_books",
+      "tag": "0000_start",
       "breakpoints": true
     }
   ]

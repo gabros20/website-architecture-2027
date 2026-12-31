@@ -16,16 +16,16 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ARCH-08 | all blocks | PASS |   | E2 | `bun run check` finds blocks that need each other in a circle, and every recipe says what it needs |   | 2026-12-31 |
+| ARCH-08 | all blocks | PASS |   | E2 | `bun run check` finds blocks that need each other in a circle, and every block says what it needs |   | 2026-12-31 |
 | ARCH-10 | collection | PASS | P2 | E3 | The root package said seven templates and is mended. README and skill ask in the same order, and `scripts/check.ts` fails when they don't or when a template is missing |   | 2026-12-31 |
 | GEN-01 | collection | PASS | P2 | E3 | Manifest, folders and commands agree, and so does the order of the questions. All of it is checked on each commit |   | 2026-12-31 |
 | GEN-04 | 1 to 7 | PASS |   | E2 | push gate at `f07de93`: blank projects of all, English ones of all but 2, with checks, build and browser tests |   | 2026-12-30 |
 | GEN-06 | collection | PASS |   | E2 | `bun run sync` twice, the second copies 0 files. A changed copy fails `bun run check` |   | 2026-12-31 |
 | GEN-12 | 5, 6, 7 | PARTIAL | P2 | E2 | `bun run blocks` says which blocks are in a copy, from which version, which files were changed, and whether the folder beside it has another version. No way yet to see both changes side by side. Nobody has a copy outside, so it can wait | 3.6 | 2026-12-31 |
 | GEN-13 | docs/blocks.md | PARTIAL | P2 | E2 | The example drew twice for one credit when it was sent twice. Its work stands inside `spend` now, so it can't. No test runs the example itself | 2.6 | 2026-12-31 |
-| BLK-02 | all four with blocks | PASS | P1 | E3 | All 23 blocks together in a fresh project of each of the four: the whole check, and in 6 and 7 every page in Chrome (99 and 125 tests). Each block alone in 5-nextjs and 7: types, lint, its tests. `teams` and the stand-in for Stripe broke 7 before. `add.test.ts`: a table or an export with the same name stops the installer |   | 2026-12-31 |
+| BLK-02 | all four with blocks | PASS | P1 | E3 | All 24 blocks together in a fresh project of each of the four: the whole check, and in 6 and 7 every page in Chrome (99 and 125 tests). Each block alone in 5-nextjs and 7: types, lint, its tests. `teams` and the stand-in for Stripe broke 7 before. `add.test.ts`: a table or an export with the same name stops the installer |   | 2026-12-31 |
 | BLK-03 | 5, 6, 7 | PASS | P2 | E2 | `add.test.ts`: `--dry-run` for each block alone and for all, in blank, English and whole projects. It names files, tables, migrations, places that are gone and other versions of a package. What the generator will write into the SQL is only seen afterwards |   | 2026-12-31 |
-| BLK-04 | 5, 6, 7 | PASS | P1 | E3 | Stopped at the migration by taking its settings away: the next run finished tables, SQL, types and tests. `all-blocks.ts` plans all 23 again as if stopped at the end and finds nothing to do. That found a line that would have been put in twice because the formatter had wrapped it. A place that is gone stops everything before it writes |   | 2026-12-31 |
+| BLK-04 | 5, 6, 7 | PASS | P1 | E3 | Stopped at the migration by taking its settings away: the next run finished tables, SQL, types and tests. `all-blocks.ts` plans all 24 again as if stopped at the end and finds nothing to do. That found a line that would have been put in twice because the formatter had wrapped it. A place that is gone stops everything before it writes |   | 2026-12-31 |
 | BLK-10 | teams | PASS |   | E3 | `teams/race.test.ts` on Postgres 17: two owners leave at once, one stays, 20 rounds. Without the lock it fails |   | 2026-12-31 |
 | BLK-10 | holds | PASS |   | E3 | See ATOM-04 |   | 2026-12-31 |
 | BLK-10 | access | PASS |   | E3 | `access/race.test.ts` on Postgres 17: one id at once for two pools and two owners, one wins, 20 rounds |   | 2026-12-31 |
@@ -54,7 +54,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | DATA-02 | deploy | UNVERIFIED | P1 | E1 | App and migrations share one user of the database | 4.14 | 2026-12-31 |
 | DATA-07 | 5 to 8 | UNVERIFIED | P2 | E0 | Queries of an idle server and of the main actions were never counted | 2.11 | 2026-12-31 |
-| DATA-08 | 5 to 8 | UNVERIFIED | P1 | E0 | New migrations run on an empty database. No old one with data was ever updated in a test | 2.7, 3.8 | 2026-12-31 |
+| DATA-08 | 5 to 8 | PARTIAL | P1 | E3 | The released chain on Postgres 17, then today's on top: the same tables as an empty database gets, in 5, 6 and 7. Without rows in it, and without an old server beside it | 2.7, 3.8 | 2026-12-31 |
 | DATA-10 | deploy | UNVERIFIED | P1 | E1 | There is a daily backup. Nobody has put one back in a test | 4.13 | 2026-12-31 |
 | DATA-14 | access | PASS |   | E2 | A seat is given back after a year. What was taken from credits that ended 90 days ago is deleted |   | 2026-12-31 |
 
@@ -78,7 +78,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | SEC-12 | webhooks, selling | PASS |   | E2 | `webhooks/http.test.ts`: missing, empty and short secrets get 401, also with a signature made of nothing. More than 1 MB gets 413 and isn't read on. Before, an empty secret let anybody in |   | 2026-12-31 |
 | SEC-14 | all blocks | PARTIAL | P2 | E1 | A copy knows what it has, see GEN-12. Corrections as data aren't there. To do before the first copy leaves this house | 3.7 | 2026-12-31 |
 
-## Recipe contracts
+## Block contracts
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -90,8 +90,10 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | ATOM-03 | access | PASS |   | E3 | `giveBack` says how many were used, so twice is once. A refund during a `spend` ends what came out of it, 20 rounds on Postgres. With the other order of locks it fails |   | 2026-12-31 |
 | ATOM-04 | holds | PASS |   | E3 | `holds/race.test.ts` on Postgres 17: a holder with two wishes at once ends with one, 20 rounds. Zero, less and halves throw. Two offers that disagree on a number stop the start |   | 2026-12-31 |
 | ATOM-07 | staff | PASS |   | E2 | Nobody else can suspend or restore, staff can't be suspended, sessions end, `restore` opens again |   | 2026-12-31 |
-| ATOM-09 | lists | PASS |   | E2 | Four broken cursors mean the first page, among them a year and an id that Postgres can't read |   | 2026-12-31 |
+| ATOM-09 | lists | PASS |   | E2 | Four broken cursors mean the first page, among them a year and an id that Postgres can't read. A full last page has no next one, and an export that nobody takes stops reading. It needs no other block since teams use it and not the other way round |   | 2026-12-31 |
 | ATOM-10 | uploads | PARTIAL | P1 | E2 | Size and type are checked where the address is signed. Never tried with a real store, and nothing deletes files that nobody claimed | 4.3, 9.1 | 2026-12-31 |
+| ATOM-11 | public-api | PASS | P2 | E2 | The address was missing: `answerProjects` was there and no route asked it. Now each framework gets its route, and a browser test asks it without a key. Members only, limits hold. New since the split from `keys` |   | 2026-12-31 |
+| ATOM-14 | keys | PASS | P1 | E2 | `keys/store.test.ts`: a key is its person, the table holds only hashes, six wrong forms open nothing, a suspension closes it and `restore` opens it, only its person deletes it. No expiry and no narrower rights, and the README says so |   | 2026-12-31 |
 | BOOK-03 | booking | PASS |   | E2 | The time itself carries the deadline, so no job is needed. Accepting afterwards is refused |   | 2026-12-31 |
 | OP-01 | faults | PASS |   | E2 | Only the kind of error, the answer of a service and the place go to a chat or a model. A name without quotes stays in the database and the log |   | 2026-12-31 |
 | OP-02 | watch | PASS |   | E2 | A new one is asked at once, one that can't be told stops nobody, and an old answer changes nothing |   | 2026-12-31 |

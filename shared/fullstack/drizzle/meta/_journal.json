@@ -5,22 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1797953487294,
-      "tag": "0000_red_butterfly",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1798061913529,
-      "tag": "0001_milliseconds",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
       "when": 1798205808120,
-      "tag": "0002_leaving",
+      "tag": "0000_start",
       "breakpoints": true
     }
   ]

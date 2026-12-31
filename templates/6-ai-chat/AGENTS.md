@@ -164,7 +164,7 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 | Postgres host (Neon, Supabase, RDS, your own) | `DATABASE_URL` | All code |
 | Drizzle → Kysely, Prisma, SQL | `store.server.ts` files, `server/schema.ts`, `server/db.server.ts`, `drizzle/`, both `db:` scripts, the adapter in `auth-options.server.ts` | Server functions, routes, components, the tests' cases |
 | Better Auth → Clerk, WorkOS, Supabase Auth | `server/auth*.server.ts`, `routes/api/auth/`, `features/account/` (`user.server.ts` answers who is asking). Move the accounts | `signedIn` and everything that uses it |
-| Server functions → a public API, also for a phone app | Add a file in `routes/api/`. Check the user with `currentUser()`, the input with the same schema, and call the same `store.server.ts`. Keys: `blocks/public-api/README.md` | Both can exist side by side |
+| Server functions → a public API, also for a phone app | Add a file in `routes/api/`. Check the user with `currentUser()`, the input with the same schema, and call the same `store.server.ts`. Blocks: `public-api` with an example, `keys` alone | Both can exist side by side |
 | Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check its scripts and styles against the policy in `start.ts` | Data, routes, logic |
 | Loader → TanStack Query | Only for data that refreshes by itself. One client per router, never one per server | Loaders of the other pages |
 | Logging → Sentry, Axiom | `quiet` in `start.ts` (server, send `forLog(error)`), `lib/pages.tsx` (browser), `connect-src` in the policy | |

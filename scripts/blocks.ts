@@ -33,7 +33,7 @@ export function factsOf(blocks: Map<string, Block>): Facts[] {
       addresses: unique(routes.filter((path) => path.endsWith('.ts')).map(address)),
       tables: found(files, /pgTable\(\s*"(\w+)"/g),
       settings: found(pieces.filter(({ into }) => into === '.env.example'), /^(?:# )?([A-Z][A-Z\d_]+)=/gm),
-      calls: found(files.filter(({ path }) => /\/(store|http)\.server\.ts$|^src\/server\/|wake\.server\.ts$/.test(path) && !/\.test\.ts$/.test(path)), /^export (?:async )?(?:const|function\*?) ([a-z]\w*)/gm),
+      calls: found(files.filter(({ path }) => /\/(store|http|page|projects)\.server\.ts$|\/csv\.ts$|^src\/server\/|wake\.server\.ts$/.test(path) && !/\.test\.ts$/.test(path)), /^export (?:async )?(?:const|function\*?) ([a-z]\w*)/gm),
       lists: LISTS.filter((kind) => paths.some((path) => path.startsWith('src/features/') && path.endsWith(`/${kind}.server.ts`))),
       tests: unique(paths.filter((path) => /\.(test|spec)\.ts$/.test(path))),
     };
@@ -51,6 +51,12 @@ export function circle(all: Pick<Facts, 'name' | 'needs'>[]): string[] | null {
   for (const { name } of all) { const got = walk(name, []); if (got) return got; }
   return null;
 }
+
+/** Two blocks with the same table, setting or address: together one of them would be wrong. */
+export const twice = (all: Facts[]) => (['tables', 'settings', 'pages', 'addresses'] as const).flatMap((kind) => {
+  const by = Map.groupBy(all.flatMap((one) => one[kind].map((what) => ({ what, name: one.name }))), ({ what }) => what);
+  return [...by].flatMap(([what, has]) => (has.length > 1 ? [`${has.map(({ name }) => name).join(' and ')} both have ${what} (${kind})`] : []));
+});
 
 /** What is wrong with the sections of a README: each is there once, in order, and says something. */
 export function gaps(text: string): string[] {
@@ -92,6 +98,7 @@ export async function look() {
   const errors = [...blocks].flatMap(([name, { readme }]) => gaps(readme).map((gap) => `blocks/${name}/README.md ${gap}`));
   const round = circle(all);
   if (round) errors.push(`These blocks need each other: ${round.join(' → ')}`);
+  errors.push(...twice(all));
   const files = new Map<string, string>();
   if (!errors.length)
     for (const one of all) {

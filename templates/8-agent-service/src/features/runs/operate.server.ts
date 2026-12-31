@@ -150,7 +150,7 @@ async function askAgain({ db, run, tools, tell }: Work, op: Operation) {
   const no = (result: string) => mark(db, run, op.callId, { status: "refused", result });
   let now = op;
   if (may === "refuse") now = await no(OFF);
-  else if (op.decidedAt && op.shape && op.shape !== shapeOf(tool)) now = await no(CHANGED);
+  else if (op.decidedAt && op.shape !== shapeOf(tool)) now = await no(CHANGED);
   else if (may === "ask" && !op.decidedAt)
     now = await mark(db, run, op.callId, { status: "asked", shape: shapeOf(tool), expiresAt: expiry() });
   if (now.status === "asked") tell(askPart(now));

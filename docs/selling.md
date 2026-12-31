@@ -68,7 +68,7 @@ Paid by: **once**, **monthly** (or yearly), **free**. The two columns in bracket
 | Course, films to watch | once | for good | | Film service with signed addresses |
 | Bundle | once | several at once | | |
 | Lifetime deal | once | the plan, for good | | |
-| Software with a year of updates | once | one year | | A key, as in `public-api`. A version from that year stays usable |
+| Software with a year of updates | once | one year | | A key of your own, made like the ones in `keys`. A version from that year stays usable |
 | Preorder | once | begins later | | A mail on the day |
 | In instalments | monthly, 3 times | month by month, after the last one for good | | |
 | Numbered print, exclusive licence | once | for good | | `hold` with 100 units, or one |
@@ -96,7 +96,7 @@ Paid by: **once**, **monthly** (or yearly), **free**. The two columns in bracket
 | Pictures, films, music from a model | credits | | first take, then make | `later`, `file`. A failed one gives them back |
 | Voice, phone minutes | credits | | hold the most, give back the rest | |
 | Agent that works for hours | credits | | the same | Budget of a task in `8-agent-service` |
-| API | monthly or credits | `plan:api` | calls | Key and limit, `public-api` |
+| API | monthly or credits | `plan:api` | calls | Key and limit, `keys` and `public-api` |
 | Credits every month, and extra ones | both | | each month a source with an end | What ends first is used first |
 | Filling up by itself | when low | | | Later. Only one open refill for each person |
 | **Ways to begin** | | | | |

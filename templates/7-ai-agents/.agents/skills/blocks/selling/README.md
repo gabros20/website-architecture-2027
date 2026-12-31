@@ -52,7 +52,7 @@ What the code takes care of:
 | Addresses | `/api/selling`, `/api/stripe` |
 | Tables | `caught_up`, `purchases`, `withdrawals` |
 | Settings | `SELLING_TO`, `STRIPE_KEY`, `STRIPE_URL`, `STRIPE_WEBHOOK_SECRET` |
-| To call from your code | `buy`, `look`, `manage`, `open`, `purchaseOf`, `purchasesOf`, `stop`, `withdraw` |
+| To call from your code | `buy`, `look`, `manage`, `open`, `purchaseOf`, `purchasesOf`, `readBought`, `readProduct`, `stop`, `withdraw` |
 | Adds itself to | `server/jobs.ts`, `server/keep.ts`, `server/rounds.ts`, `server/watches.ts` |
 | Tests | `src/features/selling/race.test.ts`, `src/features/selling/selling.test.ts`, `tests/e2e/selling.spec.ts` |
 

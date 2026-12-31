@@ -1039,7 +1039,9 @@
               "title": "A list of names that can be there only once",
               "text": "Tables, settings, routes, keys. Two blocks that want the same one fail the check. `agents` and `ops` both use `AGENT_URL` and `AGENT_KEY` with different rights.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "scripts/blocks.ts: tables, settings and addresses that two blocks have stop the check. ops has OPS_AGENT_URL and OPS_AGENT_KEY"
             },
             {
               "id": "3.11",
@@ -1361,21 +1363,27 @@
               "title": "Split the largest blocks into smaller files",
               "text": "`selling`, `booking` and `access` into smaller files inside of their folder. One install, as now.",
               "size": "M",
-              "state": "todo"
+              "state": "dropped",
+              "changed": "2026-12-31",
+              "note": "Not needed any more: the code left the Markdown, and the largest file has 373 lines"
             },
             {
               "id": "7.2",
               "title": "Lists belong to teams",
               "text": "`lists` belongs to `teams` as its example. Only the cursor and the export stay.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "the other way round: lists needs nothing, teams uses it. teams/projects.server.ts is the example to copy"
             },
             {
               "id": "7.3",
               "title": "API keys apart from the example",
               "text": "`public-api`: the keys apart from the example.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2026-12-31",
+              "note": "block keys. public-api is the example, and now it has its route: before, nothing asked it"
             },
             {
               "id": "7.4",

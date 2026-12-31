@@ -5,148 +5,15 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1798061946561,
-      "tag": "0000_accounts",
+      "when": 1798229190335,
+      "tag": "0000_start",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1798079670555,
-      "tag": "0001_chat",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1798079670855,
-      "tag": "0002_files",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1798079671129,
-      "tag": "0003_runs",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1798081546192,
-      "tag": "0004_connections",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1798082156366,
-      "tag": "0005_artifacts",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1798083146239,
-      "tag": "0006_notes",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1798083757975,
-      "tag": "0007_memory",
-      "breakpoints": true
-    },
-    {
-      "idx": 8,
-      "version": "7",
-      "when": 1798084389096,
-      "tag": "0008_skills",
-      "breakpoints": true
-    },
-    {
-      "idx": 9,
-      "version": "7",
-      "when": 1798084718621,
-      "tag": "0009_schedules",
-      "breakpoints": true
-    },
-    {
-      "idx": 10,
-      "version": "7",
-      "when": 1798085216337,
-      "tag": "0010_feedback",
-      "breakpoints": true
-    },
-    {
-      "idx": 11,
-      "version": "7",
-      "when": 1798085932585,
-      "tag": "0011_team",
-      "breakpoints": true
-    },
-    {
-      "idx": 12,
-      "version": "7",
-      "when": 1798089061629,
-      "tag": "0012_sandbox",
-      "breakpoints": true
-    },
-    {
-      "idx": 13,
-      "version": "7",
-      "when": 1798089061968,
-      "tag": "0013_builds",
-      "breakpoints": true
-    },
-    {
-      "idx": 14,
-      "version": "7",
-      "when": 1798089646236,
-      "tag": "0014_about",
-      "breakpoints": true
-    },
-    {
-      "idx": 15,
-      "version": "7",
-      "when": 1798104261173,
-      "tag": "0015_traces",
-      "breakpoints": true
-    },
-    {
-      "idx": 16,
-      "version": "7",
-      "when": 1798105556309,
-      "tag": "0016_apps",
-      "breakpoints": true
-    },
-    {
-      "idx": 17,
-      "version": "7",
-      "when": 1798205869344,
-      "tag": "0017_deleted_accounts",
-      "breakpoints": true
-    },
-    {
-      "idx": 18,
-      "version": "7",
-      "when": 1798210837603,
-      "tag": "0018_pace",
-      "breakpoints": true
-    },
-    {
-      "idx": 19,
-      "version": "7",
-      "when": 1798229190335,
-      "tag": "0019_books",
-      "breakpoints": true
-    },
-    {
-      "idx": 20,
-      "version": "7",
       "when": 1798743446644,
-      "tag": "0020_shapes",
+      "tag": "0001_shapes",
       "breakpoints": true
     }
   ]

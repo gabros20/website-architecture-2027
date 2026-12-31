@@ -1,6 +1,6 @@
 ---
 title: Decisions
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Decisions
@@ -246,3 +246,9 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 - **The copy belongs to the project.** Improvements don't reach it by themselves. The release notes say what to copy.
 
 **Changes if** projects ask for updates more often than for changes of their own. Then blocks have to become packages, and lose what makes them easy to change.
+
+## D33. One first migration, until somebody has a copy
+
+2026-12-31. The four chains had 43 migrations and nobody outside had run them. Each is one file now, `0000_start.sql`, and only `7-ai-agents` has a second one. It carries the date of the last migration that the demos have, so their databases skip it. On Postgres 17 the old and the new chain gave the same tables, and so did the released chain with the new one on top.
+**Instead of** keeping a history that only we have, with columns that are made and changed again before the first row.
+**Changes if** a copy is in use. From the first release that somebody runs, a released migration is never touched again.

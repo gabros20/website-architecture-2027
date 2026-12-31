@@ -1,6 +1,6 @@
 // bun test scripts: the facts about a block come from its code, and a block without its limits doesn't pass.
 import { expect, test } from 'bun:test';
-import { circle, factsOf, gaps } from './blocks.ts';
+import { circle, factsOf, gaps, twice } from './blocks.ts';
 import { type Block, piecesOf } from '../shared/fullstack/scripts/blocks.ts';
 
 const whole = `# Mugs\n\nWhy.\n\n## What is in it\n\n## Where it stops\n\n- No saucers.\n\n## Build on it\n\n- **A cup** is a mug.\n- **Keep:** the handle.\n\n## In your files\n\n\`\`\`ts into="src/a.ts" after="b"\nexport const a = 1;\n\`\`\`\n`;
@@ -35,4 +35,10 @@ test('two blocks that need each other are found, also around a corner', () => {
   const one = (name: string, ...needs: string[]) => ({ name, needs });
   expect(circle([one('a', 'b'), one('b', 'c'), one('c')])).toBeNull();
   expect(circle([one('x', 'a'), one('a', 'b'), one('b', 'c'), one('c', 'a')])).toEqual(['a', 'b', 'c', 'a']);
+});
+
+test('two blocks with the same table, setting or address are found', () => {
+  const one = (name: string, more: object) => ({ name, title: name, needs: [], pages: [], addresses: [], tables: [], settings: [], calls: [], lists: [], tests: [], ...more });
+  expect(twice([one('a', { tables: ['mugs'], calls: ['fill'] }), one('b', { tables: ['cups'], calls: ['fill'] })])).toEqual([]);
+  expect(twice([one('a', { settings: ['KEY'] }), one('b', { settings: ['KEY'] }), one('c', { addresses: ['/api/x'] }), one('d', { addresses: ['/api/x'] })])).toEqual(['a and b both have KEY (settings)', 'c and d both have /api/x (addresses)']);
 });

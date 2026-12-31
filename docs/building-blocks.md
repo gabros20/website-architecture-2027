@@ -37,7 +37,7 @@ Nobody but the block uses a file store, and no template needs video streaming.
 
 | Atom | Its promise | Today | To do |
 | --- | --- | --- | --- |
-| `who` | We know who asks: an account, a visitor, a program with a key | Accounts built in, visitors and keys in 8, block `public-api` | Stay apart. A person, a stranger and a program have different rights |
+| `who` | We know who asks: an account, a visitor, a program with a key | Accounts built in, visitors and keys in 8, block `keys` | Stay apart. A person, a stranger and a program have different rights |
 | `limit` | Nobody gets more than their share, also with clicks at the same moment | Block `limits`, also for visitors without an account. `usage` in 6 to 8 counts money | Stay apart |
 | `once` | What arrives twice counts once | Blocks `webhooks` and `forms`, and the inbox of 8 | One line in a table each time, so it stays without a file of its own |
 | `later` | It happens, also after a crash, or somebody is told | Block `jobs`, and the outbox of 8 | Done: three days of tries, an alarm after 15 minutes, a clock for every host |

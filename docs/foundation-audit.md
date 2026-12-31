@@ -1,6 +1,6 @@
 # Foundation audit for Web Templates
 
-**Agent checklist · 239 checks · 10 templates · 23 blocks**  
+**Agent checklist · 240 checks · 10 templates · 24 blocks**  
 Reviewed 31 December 2026 against [gabros20/website-architecture-2027 at f07de93](https://github.com/gabros20/website-architecture-2027/commit/f07de93da923ce5bcb54f4b2aed7d0c6a25365a2). Results stand in [the report](audits/foundation.md), what is done about them on [the board](tasks.md).
 
 Use this to decide whether a template can be copied safely, whether a feature works in a particular copy, and whether that product can launch. Give each decision separately. A static site can pass without an account system. A paid agent service needs evidence for money, authority and recovery together.
@@ -169,7 +169,7 @@ The [generator](../scripts/new.ts) can include non-ignored untracked files and p
 Use the [composition rules](blocks.md) and [installer](../shared/fullstack/scripts/add.ts). Keep a before-and-after file list. A block’s own feature files, merged registrations and generated artifacts are separate parts of the result.
 
 - [ ] **BLK-01 B** — Reconcile block files with generated inventory, dependencies, tables, settings, pages, jobs, tests, limits and extension rules. Regenerate only in scratch space.
-- [ ] **BLK-02 B** — Install each supported block into its own fresh blank copy with only declared prerequisites. For the full collection, start with 23 blocks across four installers. Document any exclusions and verify the resulting route or operation.
+- [ ] **BLK-02 B** — Install each supported block into its own fresh blank copy with only declared prerequisites. For the full collection, start with 24 blocks across four installers. Document any exclusions and verify the resulting route or operation.
 - [ ] **BLK-03 B** — Confirm `--dry-run` leaves the tree unchanged and identifies direct edits and manual steps. Separately compare metadata, formatting, lockfile, generated SQL, routes and build output.
 - [ ] **BLK-04 B** — Verify [hard conflicts and missing files](../shared/fullstack/scripts/add.ts) stop before writes. A [missing insertion point](../shared/fullstack/scripts/add.ts) can produce `By hand` and exit 1 after edits. Test recovery, repeated installs, order changes, unknown names and invalid dependencies without losing local edits.
 - [ ] **BLK-05 B** — Review block sources like code. Use disposable fixtures to verify that paths and links keep all file operations inside the intended project.
@@ -329,10 +329,11 @@ The block names below link to their implementation references. Review the depend
 - [ ] **ATOM-06 C** — [`agreed`](../shared/fullstack/blocks/agreed/README.md) — verify the receipt identifies who accepted which words and when. Check withdrawal, display, retention and legal review separately when required.
 - [ ] **ATOM-07 C** — [`staff`](../shared/fullstack/blocks/staff/README.md) — the block has one staff privilege tier. Check controlled assignment, suspension, reactivation and the handling of previously active sessions.
 - [ ] **ATOM-08 C** — [`profile`](../shared/fullstack/blocks/profile/README.md) — validate name changes. For an address change confirm old-address approval, new-address proof and duplicate handling. Check dependent billing and mailing records separately.
-- [ ] **ATOM-09 C** — [`lists`](../shared/fullstack/blocks/lists/README.md) — verify owner scope, forward cursor order, ties and filtering. Check export escaping and spreadsheet safety. Page counts and reverse navigation require separate work.
+- [ ] **ATOM-09 C** — [`lists`](../shared/fullstack/blocks/lists/README.md) — verify forward cursor order, ties and filtering. It knows no owner, so check that every list built on it asks for one. Check export escaping and spreadsheet safety. Page counts and reverse navigation require separate work.
 - [ ] **ATOM-10 C** — [`uploads`](../shared/fullstack/blocks/uploads/README.md) — the block signs URLs. Verify storage enforcement of type and size separately. Test ownership, private retrieval, content validation, abandoned objects, replacement and deletion in the consumer.
-- [ ] **ATOM-11 C** — [`public-api`](../shared/fullstack/blocks/public-api/README.md) — the example has one route, keys acting as their person and no built-in expiry. Verify current membership, limits and revocation. Record whether narrower grants are required.
+- [ ] **ATOM-11 C** — [`public-api`](../shared/fullstack/blocks/public-api/README.md) — the example has one route. Verify that the address answers in a new project, and check current membership and limits.
 - [ ] **ATOM-12 C** — [`teams`](../shared/fullstack/blocks/teams/README.md) — verify owner and member operations through the server functions. Check consumers against TEN. Pages, member removal and transfer need separate product coverage.
+- [ ] **ATOM-14 C** — [`keys`](../shared/fullstack/blocks/keys/README.md) — a key acts as its person and has no built-in expiry. Verify revocation and suspension. Record whether narrower grants are required.
 
 ### Forms and booking
 

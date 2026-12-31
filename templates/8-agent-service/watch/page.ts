@@ -353,19 +353,30 @@ function describe() {
   at("dial").hidden = !!line || !agent?.calls;
 }
 at("agent").addEventListener("change", describe);
+/** Without this list nobody can start a task or call. So it is asked for again as long as it isn't here. */
+async function meet() {
+  await attempt(async () => {
+    const all = await client.agents();
+    if (agents.length) return;
+    agents = all;
+    at("agent").replaceChildren(...agents.map(({ name }) => make("option", "", name)));
+    describe();
+    draw();
+  });
+}
 // The first look goes first: what waits for a yes is more urgent than the list of agents.
 void wait(look);
-await attempt(async () => {
-  agents = await client.agents();
-  at("agent").append(...agents.map(({ name }) => make("option", "", name)));
-  describe();
-});
+await meet();
 choose();
 // Without a task there is nothing to watch, so the first thing to do is open.
 await attempt(async () => {
   (at("new") as HTMLDetailsElement).open = !(await client.tasks()).length;
 });
 // Nobody looks, nobody asks. Whoever comes back sees the newest at once.
-const glance = () => void (document.hidden || look());
+const glance = () => {
+  if (document.hidden) return;
+  void look();
+  if (!agents.length) void meet();
+};
 setInterval(glance, 2_000);
 document.addEventListener("visibilitychange", glance);

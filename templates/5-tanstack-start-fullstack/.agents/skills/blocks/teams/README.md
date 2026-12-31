@@ -11,23 +11,24 @@ Several people share data: companies, workspaces, clubs, families. The team owns
 
 | | |
 | --- | --- |
-| Used by | [lists](../lists/README.md), [public-api](../public-api/README.md) |
+| Brings along | [lists](../lists/README.md) |
+| Used by | [public-api](../public-api/README.md) |
 | Pages | none |
 | Tables | `invitations`, `team_members`, `team_projects`, `teams` |
-| To call from your code | `createProject`, `createTeam`, `inTeam`, `invite`, `join`, `onlyOwnedBy`, `renameProject`, `roleIn`, `teamsOf` |
+| To call from your code | `createProject`, `createTeam`, `exportProjects`, `heldRole`, `inTeam`, `invite`, `join`, `onlyOwnedBy`, `projectsOf`, `renameProject`, `roleIn`, `teamsOf` |
 | Adds itself to | `server/leaving.ts` |
-| Tests | `src/features/teams/race.test.ts`, `src/features/teams/store.test.ts` |
+| Tests | `src/features/teams/projects.test.ts`, `src/features/teams/race.test.ts`, `src/features/teams/store.test.ts` |
 
 ## Where it stops
 
-- There are no pages. Here are the tables, the queries and the invitation.
+- There are no pages. Here are the tables, the queries, the invitation, and projects as the example of what a team owns.
 - Nobody can leave a team, be removed or become an owner yet. An account can be deleted: a team that only this person is in goes too, and the only owner of a team with others has to stay. `onlyOwnedBy` says which teams those are, for a sentence on the account page.
 - There are two roles. More than two, or permissions that customers define themselves? Look at the `organization` plugin of Better Auth. Call it on the server and keep its addresses out of `authCalls`. Company logins (SAML, OIDC) are its `sso` plugin.
 - Paying for places isn't here. Count the members against a right from [access](../access/README.md), with the owner `team:<id>`.
 
 ## Build on it
 
-- **Something of yours that a team owns:** take `team_projects` as the pattern. `team_id`, an index that begins with it, and `inTeam` in every `where`.
+- **Something of yours that a team owns:** copy `projects.server.ts` and the table `team_projects`: `team_id`, an index that begins with it, and `inTeam` in every `where`. For something new ask `heldRole` in the same transaction.
 - **Leaving and removing** are a `delete` in `team_members` that never takes the last owner. Lock the row of the team first, or two owners leave at the same moment.
 - **What only owners may do** asks for the role in the same transaction, as `invite` does. For a change it goes into the `where`, as in `renameProject`.
 - **Keep:** the person is in every query. A test with somebody from another team comes first.

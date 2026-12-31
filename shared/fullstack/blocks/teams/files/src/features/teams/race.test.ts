@@ -8,7 +8,8 @@ import postgres from "postgres";
 import * as schema from "../../server/schema.ts";
 import { user } from "../account/tables.server.ts";
 import { leaveTeams } from "./leaving.server.ts";
-import { createProject, createTeam, invite } from "./store.server.ts";
+import { createProject } from "./projects.server.ts";
+import { createTeam, invite } from "./store.server.ts";
 import { invitations, teamMembers, teamProjects, teams } from "./tables.server.ts";
 
 const url = process.env.RACE_URL;

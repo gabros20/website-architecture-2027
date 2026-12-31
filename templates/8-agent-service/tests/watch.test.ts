@@ -15,6 +15,8 @@ const TASK = {
 let answer = Promise.withResolvers<void>();
 let started = 0;
 let useComputer = false;
+/** How many questions for the agents still fail. */
+let lost = 0;
 let isHeld = false;
 const hungUp: string[] = [];
 /** What arrived at the computer. */
@@ -24,6 +26,7 @@ const service = Bun.serve({
   async fetch(request) {
     const { pathname } = new URL(request.url);
     await answer.promise;
+    if (pathname.endsWith("/agents") && lost > 0) return (lost--, new Response("", { status: 401 }));
     if (pathname.endsWith("/agents"))
       return Response.json({ agents: [{ name: "researcher", about: "Looks it up", calls: true }] });
     if (pathname.endsWith("/call")) {
@@ -79,6 +82,11 @@ async function until(code: string) {
   for (let i = 0; i < 100; i++, await Bun.sleep(50)) if (await js<boolean>(code).catch(() => false)) return;
   throw new Error(`Never: ${code}\n${await js<string>("document.body.innerText")}`);
 }
+/** The page from its beginning. After a look at the same address, or a reload, the old one would still answer for a while. */
+async function open(hash = "") {
+  await view.navigate("about:blank");
+  await view.navigate(`http://localhost:${page.port}/${hash}`);
+}
 /** Whether the line can be seen once it has faded in. The end is asked for, not waited for: on a busy computer this
  * browser, which nobody looks at, draws no pictures and its fades stand still. */
 const LINE = `(() => {
@@ -113,10 +121,16 @@ test("an impatient second click doesn't start the task twice", async () => {
   expect(started).toBe(1);
 });
 
+test("a list of agents that failed once is asked for again, or nobody could start or call one", async () => {
+  lost = 1;
+  await open();
+  await until("document.querySelector('#agent').value === 'researcher'");
+  expect(lost).toBe(0);
+});
+
 test("a person takes the computer, clicks, types, and gives it back", async () => {
   useComputer = true;
-  await view.navigate(`http://localhost:${page.port}/#${TASK.id}`);
-  await view.reload();
+  await open(`#${TASK.id}`);
   await until("!document.querySelector('#computer').hidden");
   await js("document.querySelector('#computer').open = true");
   await until("!document.querySelector('#screen').hidden");
@@ -148,8 +162,7 @@ test("a person takes the computer, clicks, types, and gives it back", async () =
 });
 
 test("a person calls an agent, is heard, mutes and hangs up", async () => {
-  await view.navigate(`http://localhost:${page.port}/#${TASK.id}`);
-  await view.reload();
+  await open(`#${TASK.id}`);
   await until("!document.querySelector('#call').hidden");
   // Never the real microphone: a sound that is made here and can't be heard. The voice is another end in the same page.
   await js(`(() => {

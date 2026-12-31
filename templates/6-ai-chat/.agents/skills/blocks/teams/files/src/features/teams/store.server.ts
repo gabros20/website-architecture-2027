@@ -2,7 +2,7 @@ import { and, asc, eq, exists, gt, lte, ne, notExists, type SQL, sql } from "dri
 import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../../server/db.server.ts";
 import { user } from "../account/tables.server.ts";
-import { invitations, teamMembers, teamProjects, teams } from "./tables.server.ts";
+import { invitations, teamMembers, teams } from "./tables.server.ts";
 
 /** Somebody makes a team and owns it. */
 export const createTeam = (db: Db, userId: string, name: string) =>
@@ -40,36 +40,13 @@ export async function roleIn(db: Db, userId: string, teamId: string) {
 
 /** The role, and it stays like that until the end of the transaction: whoever takes them out has to wait. For something
  * new, because an `insert` has no `where` to put `inTeam` into. */
-async function heldRole(tx: Db, userId: string, teamId: string) {
+export async function heldRole(tx: Db, userId: string, teamId: string) {
   const [row] = await tx
     .select({ role: teamMembers.role })
     .from(teamMembers)
     .where(and(eq(teamMembers.userId, userId), eq(teamMembers.teamId, teamId)))
     .for("share");
   return row?.role ?? null;
-}
-
-/** Null for somebody outside the team. */
-export const createProject = (db: Db, userId: string, teamId: string, name: string) =>
-  db.transaction(async (tx) => {
-    if (!(await heldRole(tx, userId, teamId))) return null;
-    const [made] = await tx.insert(teamProjects).values({ teamId, name }).returning();
-    return made!;
-  });
-
-/** False when there is no such project in a team of this person. */
-export async function renameProject(
-  db: Db,
-  userId: string,
-  { teamId, id }: { teamId: string; id: string },
-  name: string,
-) {
-  const done = await db
-    .update(teamProjects)
-    .set({ name })
-    .where(and(eq(teamProjects.id, id), eq(teamProjects.teamId, teamId), inTeam(db, userId, teamId)))
-    .returning({ id: teamProjects.id });
-  return done.length === 1;
 }
 
 const WEEK = 7 * 24 * 3600_000;

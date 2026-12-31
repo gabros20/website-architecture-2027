@@ -31,6 +31,7 @@ Each block is a folder: a `README.md` with the reasons, **What is in it**, **Whe
 | Who did what to whom, for support | [history](history/README.md) |
 | Mail through a server or provider of your choice | [smtp](smtp/README.md) |
 | Programs or a phone app that use your data | [public-api](public-api/README.md) |
+| A program that works for a person | [keys](keys/README.md) |
 | Files from visitors | [uploads](uploads/README.md) |
 | Text from an AI model | [ai](ai/README.md) |
 | A chat, or agents that work beside the app | [agents](agents/README.md) |
@@ -75,6 +76,6 @@ export const POST = async (request: Request) => answerWebhook(request, { db: awa
 Who may call it is your question to answer, in the function itself:
 
 - **A page of yours**, with the cookie: ask who it is (`currentUser()` in TanStack Start, `getUser()` in Next.js). Other sites are refused already, before your function runs.
-- **A program**, with a key in `Authorization`: `personOf` in public-api.md.
+- **A program**, with a key in `Authorization`: `personOf` in [keys](keys/README.md).
 - **A service**, with a signature over the text: `signed` in webhooks.md.
 - **Nobody in particular**: then it only reads, or it has a limit.

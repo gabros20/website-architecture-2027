@@ -1,9 +1,9 @@
 import type { Db } from "../../server/db.server.ts";
 import { z } from "../../lib/zod.ts";
-import { ListSearch, projectsOf } from "../teams/list.server.ts";
-import { createProject } from "../teams/store.server.ts";
+import { personOf } from "../keys/store.server.ts";
 import { allow } from "../limits/store.server.ts";
-import { personOf } from "./store.server.ts";
+import { ListSearch } from "../lists/page.server.ts";
+import { createProject, projectsOf } from "../teams/projects.server.ts";
 
 const Team = z.uuid();
 const NewProject = z.object({ team: Team, name: z.string().check(z.trim(), z.minLength(1), z.maxLength(200)) });

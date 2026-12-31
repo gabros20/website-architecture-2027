@@ -5,16 +5,8 @@ import { openPglite } from "../../server/pglite.server.ts";
 import { leave } from "../account/acting.server.ts";
 import { user } from "../account/tables.server.ts";
 import { invitations, teamMembers, teams } from "./tables.server.ts";
-import {
-  createProject,
-  createTeam,
-  invite,
-  join,
-  onlyOwnedBy,
-  renameProject,
-  roleIn,
-  teamsOf,
-} from "./store.server.ts";
+import { createProject, renameProject } from "./projects.server.ts";
+import { createTeam, invite, join, onlyOwnedBy, roleIn, teamsOf } from "./store.server.ts";
 
 const ada = { id: "ada", name: "Ada", email: "ada@example.com" };
 const ben = { id: "ben", name: "Ben", email: "ben@example.com", emailVerified: true };

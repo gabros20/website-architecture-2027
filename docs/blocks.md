@@ -109,15 +109,16 @@ So an agent reads one page to decide, and opens the code only for what it change
 | [`history`](../shared/fullstack/blocks/history/README.md) | What happened to this one, and who did it |   |   | `history` |
 | [`holds`](../shared/fullstack/blocks/holds/README.md) | While it is yours, nobody else gets it |   |   | `claims`, `things` |
 | [`jobs`](../shared/fullstack/blocks/jobs/README.md) | Work after the answer |   |   | `jobs` |
+| [`keys`](../shared/fullstack/blocks/keys/README.md) | API keys |   |   | `api_keys` |
 | [`limits`](../shared/fullstack/blocks/limits/README.md) | Limits for visitors and people |   |   | `limits` |
-| [`lists`](../shared/fullstack/blocks/lists/README.md) | Long lists, search and export | [teams](../shared/fullstack/blocks/teams/README.md) |   |   |
+| [`lists`](../shared/fullstack/blocks/lists/README.md) | Long lists, search and export |   |   | `listed` |
 | [`notices`](../shared/fullstack/blocks/notices/README.md) | Notices, and pages that update themselves |   |   | `notices` |
 | [`ops`](../shared/fullstack/blocks/ops/README.md) | Alarms that an agent looks into first | [faults](../shared/fullstack/blocks/faults/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [watch](../shared/fullstack/blocks/watch/README.md) |   |   |
 | [`profile`](../shared/fullstack/blocks/profile/README.md) | A new name, a new email address |   |   |   |
-| [`public-api`](../shared/fullstack/blocks/public-api/README.md) | A public API and API keys | [limits](../shared/fullstack/blocks/limits/README.md), [lists](../shared/fullstack/blocks/lists/README.md), [teams](../shared/fullstack/blocks/teams/README.md) |   | `api_keys` |
+| [`public-api`](../shared/fullstack/blocks/public-api/README.md) | A public API | [keys](../shared/fullstack/blocks/keys/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [lists](../shared/fullstack/blocks/lists/README.md), [teams](../shared/fullstack/blocks/teams/README.md) |   |   |
 | [`smtp`](../shared/fullstack/blocks/smtp/README.md) | Mail through any server |   |   |   |
 | [`staff`](../shared/fullstack/blocks/staff/README.md) | Staff | [history](../shared/fullstack/blocks/history/README.md) |   | `staff`, `suspensions` |
-| [`teams`](../shared/fullstack/blocks/teams/README.md) | Teams |   |   | `invitations`, `team_members`, `team_projects`, `teams` |
+| [`teams`](../shared/fullstack/blocks/teams/README.md) | Teams | [lists](../shared/fullstack/blocks/lists/README.md) |   | `invitations`, `team_members`, `team_projects`, `teams` |
 | [`uploads`](../shared/fullstack/blocks/uploads/README.md) | Files from visitors |   |   |   |
 | [`watch`](../shared/fullstack/blocks/watch/README.md) | When something is wrong and nothing failed | [jobs](../shared/fullstack/blocks/jobs/README.md) |   | `watches` |
 | [`webhooks`](../shared/fullstack/blocks/webhooks/README.md) | Webhooks |   |   | `webhooks` |

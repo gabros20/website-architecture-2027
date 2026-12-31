@@ -112,7 +112,7 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 | Postgres host (Neon, Supabase, RDS, your own) | `DATABASE_URL` | All code |
 | Drizzle → Kysely, Prisma, SQL | `store.server.ts` files, `server/schema.ts`, `server/db.server.ts`, `drizzle/`, both `db:` scripts, the adapter in `auth-options.server.ts` | Actions, pages, components, the tests' cases |
 | Better Auth → Clerk, WorkOS, Supabase Auth | `server/auth*.server.ts`, `app/api/auth/`, `app/api/session/`, `features/account/` (`user.server.ts` answers who is asking). Move the accounts | `signedIn`, `change` and everything that uses them |
-| Actions → a public API, also for a phone app | Add a file in `app/api/`. Check the user with `signedIn()`, the input with the same schema, and call the same `store.server.ts`. Keys: `blocks/public-api/README.md` | Both can exist side by side |
+| Actions → a public API, also for a phone app | Add a file in `app/api/`. Check the user with `signedIn()`, the input with the same schema, and call the same `store.server.ts`. Blocks: `public-api` with an example, `keys` alone | Both can exist side by side |
 | Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check its scripts and styles against the policy in `proxy.ts` | Data, pages, logic |
 | Own words → next-intl | `src/words/`, `lib/Link.tsx`, `proxy.ts`. Worth it with translators or many languages | Pages and features, apart from the words |
 | Plain `<img>` → `next/image` | `images` in `next.config.ts`, and `sharp` out of `outputFileTracingExcludes`. Name the exact hosts, never a wildcard | |

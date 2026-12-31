@@ -995,6 +995,17 @@ test("a yes is for the tool that the person saw: one that was switched off or ch
   }
 });
 
+test("a yes that doesn't say for which tool it was does nothing", async () => {
+  seen = [];
+  const { run, call, m } = await wait({ risk: "confirm" });
+  await decide(db, "ada", { run: run.id, call, yes: true });
+  await db.update(operations).set({ shape: null }).where(eq(operations.runId, run.id));
+  const now = counter({ risk: "confirm" });
+  expect((await go(run.id, m, now)).status).toBe("done");
+  expect(now.ran).toEqual([]);
+  expect(await readOperations(db, [run.id])).toMatchObject([{ status: "refused" }]);
+});
+
 test("a call that had to wait is looked at again before it runs", async () => {
   const [mail, act] = [counter({ risk: "confirm" }), counter({ risk: "safe_write" })];
   const both: Line = { use: [...calls("mail", { to: "ada" }).use!, ...calls("act", { to: "bob" }).use!] };

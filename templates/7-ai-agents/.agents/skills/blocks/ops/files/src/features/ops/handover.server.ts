@@ -11,8 +11,8 @@ const Report = z.object({ solved: z.boolean(), words: z.string() });
 /** Gives an alarm to an agent. False when a person has to hear it at once: there is no agent, it is busy with another
  * alarm, or this couldn't even be written down. */
 export async function handOver(db: Db, text: string) {
-  const { AGENT_URL, AGENT_KEY } = env();
-  if (!AGENT_URL || !AGENT_KEY) return false;
+  const { OPS_AGENT_URL, OPS_AGENT_KEY } = env();
+  if (!OPS_AGENT_URL || !OPS_AGENT_KEY) return false;
   try {
     return await db.transaction(async (tx) => {
       if (await tx.$count(jobs, eq(jobs.kind, "incident"))) return false;
@@ -29,10 +29,10 @@ export async function handOver(db: Db, text: string) {
 
 /** Starts the agent, or asks how far it is: the same id is the same task. Null while it works. */
 export async function askAgent({ task: id, text: alarm }: z.infer<typeof Incident>, signal: AbortSignal) {
-  const { AGENT_URL, AGENT_KEY, SITE_URL } = env();
-  const answer = await fetch(new URL("/v1/tasks", AGENT_URL), {
+  const { OPS_AGENT_URL, OPS_AGENT_KEY, SITE_URL } = env();
+  const answer = await fetch(new URL("/v1/tasks", OPS_AGENT_URL), {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: `Bearer ${AGENT_KEY}` },
+    headers: { "content-type": "application/json", authorization: `Bearer ${OPS_AGENT_KEY}` },
     body: JSON.stringify({ id, agent: "incident", text: JSON.stringify({ app: new URL(SITE_URL).host, alarm }) }),
     signal: AbortSignal.any([signal, AbortSignal.timeout(20_000)]),
   });

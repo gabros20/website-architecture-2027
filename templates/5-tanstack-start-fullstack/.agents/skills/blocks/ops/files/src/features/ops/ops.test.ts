@@ -33,7 +33,7 @@ const server = Bun.serve({
   },
 });
 const quiet = [spyOn(console, "error"), spyOn(console, "info")].map((one) => one.mockImplementation(() => {}));
-const settings = { AGENT_URL: server.url.href, AGENT_KEY: "agent-key", ALARM_URL: `${server.url.href}chat` };
+const settings = { OPS_AGENT_URL: server.url.href, OPS_AGENT_KEY: "agent-key", ALARM_URL: `${server.url.href}chat` };
 beforeAll(async () => {
   db = await openPglite("memory");
 });
@@ -44,7 +44,7 @@ beforeEach(async () => {
   for (const table of [jobs, limits, faults, watches]) await db.delete(table);
 });
 afterAll(async () => {
-  Object.assign(env(), { AGENT_URL: undefined, AGENT_KEY: undefined, ALARM_URL: undefined });
+  Object.assign(env(), { OPS_AGENT_URL: undefined, OPS_AGENT_KEY: undefined, ALARM_URL: undefined });
   quiet.forEach((one) => one.mockRestore());
   await server.stop(true);
 });
@@ -116,7 +116,7 @@ test("while an agent is at one alarm, a person hears the next one at once. Witho
   expect(heard).toHaveLength(1);
   expect(heard[0]).toContain("Two");
   await db.delete(jobs);
-  Object.assign(env(), { AGENT_URL: undefined });
+  Object.assign(env(), { OPS_AGENT_URL: undefined });
   await alarm("Three", db);
   expect(heard).toHaveLength(2);
   expect(await db.$count(jobs)).toBe(0);

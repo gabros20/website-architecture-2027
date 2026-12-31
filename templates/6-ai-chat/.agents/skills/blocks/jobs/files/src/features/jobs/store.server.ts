@@ -46,7 +46,7 @@ async function take(db: Db, kinds: string[]) {
   const free = sql`now() + interval '1 minute' * (${jobs.tries} + 1)`;
   const [job] = await db
     .update(jobs)
-    // Both, for a server that still runs the version before: that one only looks at `runAt`.
+    // `runAt` too, so a job that takes its server down goes behind the others.
     .set({ tries: sql`${jobs.tries} + 1`, runAt: free, busyUntil: free })
     .where(eq(jobs.id, sql`(${next})`))
     .returning({ id: jobs.id, kind: jobs.kind, data: jobs.data, tries: jobs.tries, over: sql<boolean>`until < now()` });
