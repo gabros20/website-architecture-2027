@@ -9,9 +9,16 @@ test("a database error never reaches the browser", () => {
   expect(shown.cause).toBeUndefined();
 });
 
+test("whatever else somebody throws doesn't either", () => {
+  for (const thrown of ["password=secret", { query: "insert into user", isNotFound: "no" }, null, undefined, 503])
+    expect((forVisitors(thrown) as Error).message).toBe("internal");
+});
+
 test("a message written for visitors does, and so does a redirect", () => {
   const taken = new Expected("signInFirst");
   const redirect = new Response(null, { status: 307 });
   expect(forVisitors(taken)).toBe(taken);
   expect(forVisitors(redirect)).toBe(redirect);
+  const missing = { isNotFound: true };
+  expect(forVisitors(missing)).toBe(missing);
 });

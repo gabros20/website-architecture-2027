@@ -5,6 +5,8 @@ A job is late at night, because the mail service was down for an hour. Somebody 
 - **Somebody hears of every alarm, and this app sees to it.** It asks the agent once a minute how far it is. After 30 minutes, or 10 when nobody can reach the agent, the alarm goes to your chat or mailbox as it did before. The agent can't be the one who promises that, because it may be what is broken.
 - **You hear once, at the end:** what it was, what was done, and whether it helped. When it didn't, what is left for you.
 - **It may do what stands in `server/repairs.ts`, by name, and nothing else.** A repair does no harm when it is done twice or for the wrong reason. It takes no input. So an error message that somebody has caused on purpose can talk the agent into one repair too many, and into nothing worse.
+- **`retryJobs` leaves out what only a person may start again,** and names it. A kind of job says `again = true` when it harms nobody twice or days later: mails, questions to Stripe. Giving money back doesn't say it. When you have looked at such a job, start it yourself: `update jobs set run_at = now(), until = now() + interval '3 days' where kind = 'stopSelling' and run_at is null`.
+- **It reads kinds and places, and no text of an error:** `StripeError 503, at pay in checkout.mjs`. What a service answers can have a name in it.
 - **Whether it helped is measured.** The agent service looks at the app again. What a model thinks of its own success doesn't count.
 - **The door shows no person.** Kinds of jobs, errors of the app without the words of a visitor ([faults.md](faults.md)), questions with a wrong answer ([watch.md](watch.md)), names of settings that are empty. No key, no text of a visitor. `OPS_KEY` opens this door only.
 - While an agent is at one alarm, you hear the next one at once. An error in the code and a flood in a form also go straight to you: nobody can mend code from outside, and whether many messages are an attack or a good day is for a person to say.
@@ -60,10 +62,15 @@ On Vercel the schedule is the clock ([jobs.md](jobs.md)), so the minutes above a
 ## The code
 
 ```ts title="src/features/ops/repairs.server.ts"
-import { isNotNull, or, sql } from "drizzle-orm";
+import { and, inArray, isNotNull, isNull, notInArray, or, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
+import * as all from "../../server/jobs.ts";
 import { faults } from "../faults/tables.server.ts";
+import type { Work } from "../jobs/store.server.ts";
 import { jobs } from "../jobs/tables.server.ts";
+
+/** The kinds of jobs that say `again = true`. */
+const harmless = Object.entries(all as Work).flatMap(([kind, { again }]) => (again ? [kind] : []));
 
 /**
  * Something that an agent may do in here without asking anybody. So it does no harm, also when it is done twice or for
@@ -78,14 +85,19 @@ export interface Repair {
 
 export const retryJobs: Repair = {
   about:
-    "Tries every job that failed again now, and those that were given up for three more days. Helps when the reason is gone, such as a service that was down for a while. Doesn't help while a key or a setting is wrong.",
+    "Tries jobs that failed again now, and those that were given up for three more days. Leaves out those that only a person may start again, such as money, and names them. Helps when the reason is gone, such as a service that was down for a while. Doesn't help while a key or a setting is wrong.",
   async run(db) {
     const some = await db
       .update(jobs)
       .set({ runAt: sql`now()`, until: sql`greatest(${jobs.until}, now() + interval '3 days')` })
-      .where(or(isNotNull(jobs.error), sql`${jobs.runAt} is null`))
+      .where(and(or(isNotNull(jobs.error), isNull(jobs.runAt)), inArray(jobs.kind, harmless)))
       .returning({ id: jobs.id });
-    return `${some.length} ${some.length === 1 ? "job is" : "jobs are"} being tried again.`;
+    const others = await db
+      .selectDistinct({ kind: jobs.kind })
+      .from(jobs)
+      .where(and(or(isNotNull(jobs.error), isNull(jobs.runAt)), notInArray(jobs.kind, harmless)));
+    const said = `${some.length} ${some.length === 1 ? "job is" : "jobs are"} being tried again.`;
+    return others.length ? `${said} For a person: ${others.map(({ kind }) => kind).join(", ")}.` : said;
   },
 };
 
@@ -109,6 +121,7 @@ export * from "../features/ops/repairs.server.ts";
 import { count, isNotNull, max, min, or } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
+import { kindOf } from "../faults/read.ts";
 import { openFaults } from "../faults/store.server.ts";
 import { hasSecret } from "../jobs/http.server.ts";
 import { LATE, lateJobs } from "../jobs/store.server.ts";
@@ -120,13 +133,6 @@ import type { Repair } from "./repairs.server.ts";
 const started = new Date();
 /** More than this in an hour, and somebody goes round in circles. */
 const MOST = 6;
-
-/** The first line of an error, without the address of anybody. Services like to repeat what they were given. */
-const short = (error: string | null) =>
-  error
-    ?.split("\n")[0]!
-    .replace(/\S+@\S+/g, "(address)")
-    .slice(0, 200) ?? null;
 
 /** How things are. No names, no addresses and no text of a visitor: this is read by a model somewhere else. */
 export async function look(db: Db, repairs: Record<string, Repair>, watches: Record<string, Watch>) {
@@ -141,8 +147,8 @@ export async function look(db: Db, repairs: Record<string, Repair>, watches: Rec
     ok: (await lateJobs(db)) === 0 && !wrong.length,
     now: new Date(),
     started,
-    jobs: failing.map(({ error, ...more }) => ({ ...more, error: short(error) })),
-    faults: await openFaults(db),
+    jobs: failing.map(({ error, ...more }) => ({ ...more, error: error && kindOf(error) })),
+    faults: (await openFaults(db)).map(({ kind, what: _, ...more }) => ({ what: kind, ...more })),
     wrong,
     // Only names. What a setting says is nobody's business.
     unset: Object.entries(env()).flatMap(([name, value]) => (value === undefined ? [name] : [])),
@@ -456,26 +462,26 @@ const ops = (method: string, { key = "s3cret", body }: { key?: string; body?: ob
 
 test("the door says what is wrong, without a word of what is in a job", async () => {
   await later(db, "mail", { to: "ada@example.com" }, { at: new Date(Date.now() - 20 * 60_000) });
-  await runJobs(db, { mail: () => Promise.reject(new Error("The mail service answered 401 for ada@example.com")) });
+  await runJobs(db, { mail: () => Promise.reject(new Error("The mail service answered 401 for Ada Kern, ada@example.com")) });
   const said = await (await ops("GET")).text();
   const { ok, jobs: failing, repairs: known } = JSON.parse(said) as Awaited<ReturnType<typeof look>>;
   expect(ok).toBe(false);
   expect(failing).toMatchObject([
-    { kind: "mail", error: "Error: The mail service answered 401 for (address)", count: 1, tries: 1 },
+    { kind: "mail", error: "Error 401", count: 1, tries: 1 },
   ]);
   expect(known.map(({ name }) => name).toSorted()).toEqual(["forgetFaults", "retryJobs"]);
-  expect(said).not.toContain("ada@example.com");
+  expect(said).not.toMatch(/ada/i);
   expect(said).not.toContain("agent-key");
 });
 
 test("it also says which errors the app has, and what is wrong without one", async () => {
-  await saveFault(db, { key: "a", what: "TypeError: no", place: "GET /pay" }, 3);
+  await saveFault(db, { key: "a", what: "TypeError: Ada Kern has no order", place: "GET /pay" }, 3);
   missing = 2;
   await askWatches(db, { unsent }, () => Promise.resolve());
   const said = (await (await ops("GET")).json()) as Awaited<ReturnType<typeof look>>;
   expect(said).toMatchObject({
     ok: false,
-    faults: [{ what: "TypeError: no", place: "GET /pay", count: 3 }],
+    faults: [{ what: "TypeError", place: "GET /pay", count: 3 }],
     wrong: [{ name: "unsent", count: 2 }],
   });
   expect(await (await ops("POST", { body: { repair: "forgetFaults" } })).json()).toEqual({
@@ -494,6 +500,16 @@ test("only its key opens it, and only what is on the list can be done", async ()
   for (const repair of ["dropTables", "toString", 7])
     expect((await ops("POST", { body: { repair } })).status).toBe(404);
   expect(wake).not.toHaveBeenCalled();
+});
+
+test("an agent starts only those again that say so, and money isn't one of them", async () => {
+  const given = { data: {}, runAt: null, error: "no", until: sql`now() - interval '1 day'` };
+  // The second one is of a feature that is gone, or that never said so.
+  await db.insert(jobs).values(["mail", "refund"].map((kind) => ({ ...given, kind })));
+  expect(await (await ops("POST", { body: { repair: "retryJobs" } })).json()).toEqual({
+    said: "1 job is being tried again. For a person: refund.",
+  });
+  expect(await db.select().from(jobs).where(eq(jobs.kind, "refund"))).toMatchObject([{ runAt: null }]);
 });
 
 test("jobs that were given up get another chance, and not without end", async () => {

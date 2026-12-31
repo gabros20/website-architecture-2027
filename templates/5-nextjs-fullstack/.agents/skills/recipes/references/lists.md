@@ -42,7 +42,7 @@ import { projects } from "./tables.server.ts";
 
 /** The part of the address that says where a page starts. Anything strange means the first page. */
 export const ListSearch = z.object({
-  after: fallback(z.optional(z.string().check(z.regex(/^\d{1,15}_[0-9a-f-]{36}$/))), undefined),
+  after: fallback(z.optional(z.string().check(z.regex(/^\d{1,13}_[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/))), undefined),
   q: fallback(z.optional(z.string().check(z.maxLength(100))), undefined),
 });
 
@@ -169,7 +169,10 @@ test("a search takes % as a sign", async () => {
 });
 
 test("a strange address opens the first page", () => {
-  expect(ListSearch.parse({ after: "1' or 1=1", q: ["a"] })).toEqual({ after: undefined, q: undefined });
+  const id = "0190c1a2-0000-7000-8000-000000000000";
+  for (const after of ["1' or 1=1", `999999999999999_${id}`, `1_${"-".repeat(36)}`, `1_${"a".repeat(36)}`])
+    expect(ListSearch.parse({ after, q: ["a"] })).toEqual({ after: undefined, q: undefined });
+  expect(ListSearch.parse({ after: `1777888800123_${id}` }).after).toStartWith("1777888800123_");
 });
 
 test("the export has every row, and no formula", async () => {

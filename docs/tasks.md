@@ -41,13 +41,13 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (87) | Doing (0) | Waiting for a person (1) | Built, not on main (31) | Done (0 of 130) |
+| Next (76) | Doing (0) | Waiting for a person (1) | Built, not on main (44) | Done (0 of 130) |
 | --- | --- | --- | --- | --- |
-| **1.31** "Try again" leaves alone what is running<br><br>**1.34** One watch can't stop the others,<br><br>**1.35** `runJobs` counts only what it finished itself<br><br>**1.36** The words about mail are true<br><br>**1.37** An error that is told says less<br><br>and 82 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 23 more |   |
+| **1.45** What may be done is asked again right before it happens<br><br>**1.46** A step of a flow that may have happened is "unknown"<br><br>**1.47** The caller gets a code and no text of an error<br><br>**1.48** A day is a day<br><br>**1.49** Keys of limits can't be the same by accident<br><br>and 71 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 36 more |   |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
-| 1 | Mend what is wrong | 0 of 59 | 31 |
+| 1 | Mend what is wrong | 0 of 59 | 44 |
 | 2 | Prove what we promise | 0 of 11 |   |
 | 3 | A copy that stays healthy | 0 of 12 |   |
 | 4 | The parts that every product needs | 0 of 14 |   |
@@ -103,20 +103,20 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ### 1e. Jobs, watches, webhooks, and the small ones
 
-- ☐ **1.31 "Try again" leaves alone what is running.** `runAt` says when to try again and also who works on it. Give the work a time of its own. *Proof:* a repair during a job starts nothing. (#16, seen, M)
-- ☐ **1.32 A repair is only for jobs that may happen twice.** Each kind says so. Money isn't tried again by an agent. (#16, S, after 1.31)
+- ◐ **1.31 "Try again" leaves alone what is running.** `runAt` says when to try again and also who works on it. Give the work a time of its own. *Proof:* a repair during a job starts nothing. (#16, seen, M) *Built, 2026-12-31:* jobs/store.test.ts: 'try again' while it runs starts nothing. Without the hold the test fails
+- ◐ **1.32 A repair is only for jobs that may happen twice.** Each kind says so. Money isn't tried again by an agent. (#16, S, after 1.31) *Built, 2026-12-31:* ops.test.ts: a refund stays for a person and is named. A kind has to say again = true
 - ◐ **1.33 The id of an event belongs to its provider.** `(provider, id)` is the key, and every provider keeps its own as long as it needs. (#31, #39, read, S) *Built, 2026-12-31:* http.test.ts: two services, one id. No new column, the name is in front of the id
-- ☐ **1.34 One watch can't stop the others,.** A new one is asked at once, and a slow old answer doesn't replace a newer one. (#40, #41, read, S)
-- ☐ **1.35 `runJobs` counts only what it finished itself.** (#42, read, S)
-- ☐ **1.36 The words about mail are true.** It can arrive twice when an answer gets lost and more than 24 hours pass. Take "never sends twice" out of the code. (#43, read, S)
-- ☐ **1.37 An error that is told says less.** Only the kind and the place go to a channel or a model, the whole text stays in the log. *Proof:* a name without quotes doesn't get out. (#44, read, M)
-- ☐ **1.38 Teams: one open invitation per address,.** The old one stops, and those that are over are deleted. (#34, seen, S)
-- ☐ **1.39 Teams: the right is asked in the same statement that writes.** `createProject` and `invite`, like `renameProject` does it. (#35, read, S)
-- ☐ **1.40 Teams: joining needs a confirmed address.** Say what happens without mail. (#36, read, S)
-- ☐ **1.41 A broken cursor means the first page.** (#37, seen, S)
-- ☐ **1.42 `ai`: the credit comes back also when the model fails at once.** `ask(…)` is called before the `try`. (#38, read, S)
-- ☐ **1.43 `uploads` checks what it signs.** The size and the type inside of `uploadAddress`. (#50, read, S)
-- ☐ **1.44 Only errors that we know reach the visitor.** `forVisitors` lets everything through that isn't an `Error`. (not checked, S)
+- ◐ **1.34 One watch can't stop the others,.** A new one is asked at once, and a slow old answer doesn't replace a newer one. (#40, #41, read, S) *Built, 2026-12-31:* watch.test.ts: a new one is asked at once, one that can't be told stops nobody, a slow old answer changes nothing
+- ◐ **1.35 `runJobs` counts only what it finished itself.** (#42, read, S) *Built, 2026-12-31:* jobs/store.test.ts: a job that another server took over isn't counted
+- ◐ **1.36 The words about mail are true.** It can arrive twice when an answer gets lost and more than 24 hours pass. Take "never sends twice" out of the code. (#43, read, S) *Built, 2026-12-31:* jobs.server.ts says when two mails can arrive
+- ◐ **1.37 An error that is told says less.** Only the kind and the place go to a channel or a model, the whole text stays in the log. *Proof:* a name without quotes doesn't get out. (#44, read, M) *Built, 2026-12-31:* faults.test.ts and ops.test.ts: Ada Kern without quotes gets out neither to the chat nor to the door
+- ◐ **1.38 Teams: one open invitation per address,.** The old one stops, and those that are over are deleted. (#34, seen, S) *Built, 2026-12-31:* teams/store.test.ts: the first link stops, old ones are gone. Unique in the database
+- ◐ **1.39 Teams: the right is asked in the same statement that writes.** `createProject` and `invite`, like `renameProject` does it. (#35, read, S) *Built, 2026-12-31:* teams/race.test.ts on Postgres: whoever is being taken out makes nothing any more. Without the lock it fails
+- ◐ **1.40 Teams: joining needs a confirmed address.** Say what happens without mail. (#36, read, S) *Built, 2026-12-31:* teams/store.test.ts: an address that isn't confirmed doesn't get in, and the invitation isn't used up
+- ◐ **1.41 A broken cursor means the first page.** (#37, seen, S) *Built, 2026-12-31:* lists: four strange addresses, among them a year that Postgres can't read
+- ◐ **1.42 `ai`: the credit comes back also when the model fails at once.** `ask(…)` is called before the `try`. (#38, read, S) *Built, 2026-12-31:* ask/http.test.ts: a model that fails before it starts costs nothing
+- ◐ **1.43 `uploads` checks what it signs.** The size and the type inside of `uploadAddress`. (#50, read, S) *Built, 2026-12-31:* files/store.test.ts: uploadAddress refuses a page by itself
+- ◐ **1.44 Only errors that we know reach the visitor.** `forVisitors` lets everything through that isn't an `Error`. (not checked, S) *Built, 2026-12-31:* expected.test.ts: a text, an object with a query, null and a number become 'internal'
 
 ### 1f. Agents
 

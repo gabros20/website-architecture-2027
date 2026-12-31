@@ -39,7 +39,7 @@ What wakes it up when nobody visits:
 
 ## Build on it
 
-- **Another job** is an exported function in `features/<name>/jobs.server.ts`. Its name is the kind: `later(tx, "sendReport", { id })`. `bun run add` writes the line in `server/jobs.ts`, for your own feature you do.
+- **Another job** is an exported function in `features/<name>/jobs.server.ts`. Its name is the kind: `later(tx, "sendReport", { id })`. `bun run add` writes the line in `server/jobs.ts`, for your own feature you do. With `sendReport.again = true` below it, the agent of [ops.md](ops.md) may start it again. Leave that out where it could harm somebody: money, or a mail that is wrong tomorrow.
 - **Every five minutes** is a round: an export in `rounds.server.ts` and its line in `server/rounds.ts`.
 - **Something to delete after a while** is `{ column, days }` in `keep.server.ts` and its line in `server/keep.ts`.
 - **The alarm somewhere else:** `server/alarm.server.ts` is the only place that knows where it goes.
@@ -60,8 +60,10 @@ export const jobs = pgTable(
     data: jsonb().notNull(),
     /** When it is wanted. */
     due: timestamp(moment).defaultNow().notNull(),
-    /** The next try. While one runs, another server may take the job over at this moment. Null: nobody tries it again. */
+    /** The next try. Null: nobody tries it again. */
     runAt: timestamp("run_at", moment).defaultNow(),
+    /** Somebody works on it. After this moment another server may take it over. */
+    busyUntil: timestamp("busy_until", moment),
     /** So long it is tried. After that it stays here for you to look at. */
     until: timestamp(moment).notNull(),
     tries: integer().default(0).notNull(),
@@ -87,8 +89,10 @@ export interface Job {
   /** Gives up after 50 seconds. Hand it to `fetch`. */
   signal: AbortSignal;
 }
-/** What each kind does. After a minute another server may take the job over, so work has less than that. */
-export type Work = Record<string, (job: Job, db: Db) => Promise<void>>;
+/** What each kind does. After a minute another server may take the job over, so work has less than that.
+ * `again`: an agent may start it again without asking anybody, see ops.md. Say so only where it harms nobody when it
+ * happens twice, or days later: sendReport.again = true. */
+export type Work = Record<string, ((job: Job, db: Db) => Promise<void>) & { again?: boolean }>;
 
 /** Call it with the transaction of the change that needs it. Without `at` it is due now, by the clock of the database. */
 export function later(
@@ -107,14 +111,22 @@ async function take(db: Db, kinds: string[]) {
   const next = db
     .select({ id: jobs.id })
     .from(jobs)
-    .where(and(lte(jobs.runAt, sql`now()`), inArray(jobs.kind, kinds)))
+    .where(
+      and(
+        lte(jobs.runAt, sql`now()`),
+        or(isNull(jobs.busyUntil), lte(jobs.busyUntil, sql`now()`)),
+        inArray(jobs.kind, kinds),
+      ),
+    )
     .orderBy(asc(jobs.runAt))
     .limit(1)
     .for("update", { skipLocked: true });
+  // A job that takes its server down every time waits longer each time.
+  const free = sql`now() + interval '1 minute' * (${jobs.tries} + 1)`;
   const [job] = await db
     .update(jobs)
-    // A job that takes its server down every time waits longer each time.
-    .set({ tries: sql`${jobs.tries} + 1`, runAt: sql`now() + interval '1 minute' * (${jobs.tries} + 1)` })
+    // Both, for a server that still runs the version before: that one only looks at `runAt`.
+    .set({ tries: sql`${jobs.tries} + 1`, runAt: free, busyUntil: free })
     .where(eq(jobs.id, sql`(${next})`))
     .returning({ id: jobs.id, kind: jobs.kind, data: jobs.data, tries: jobs.tries, over: sql<boolean>`until < now()` });
   return job;
@@ -127,13 +139,14 @@ function failed(db: Db, { id, tries }: { id: string; tries: number }, error: str
     .update(jobs)
     .set({
       error,
+      busyUntil: null,
       runAt: sql`case when ${next} < ${jobs.until} then ${next} end`,
       told: sql`${jobs.told} and ${next} < ${jobs.until}`,
     })
     .where(and(eq(jobs.id, id), eq(jobs.tries, tries)));
 }
 
-/** Runs what is due, one after the other, until nothing is left or the time is up. */
+/** Runs what is due, one after the other, until nothing is left or the time is up. Says how many it finished. */
 export async function runJobs(db: Db, work: Work, seconds = 40) {
   const end = Date.now() + seconds * 1000;
   let done = 0;
@@ -148,8 +161,8 @@ export async function runJobs(db: Db, work: Work, seconds = 40) {
         new Promise((_, no) => signal.addEventListener("abort", () => no(new Error("It took too long")))),
       ]);
       // Somebody else may have it by now. Then it is theirs.
-      await db.delete(jobs).where(and(eq(jobs.id, job.id), eq(jobs.tries, job.tries)));
-      done++;
+      const mine = and(eq(jobs.id, job.id), eq(jobs.tries, job.tries));
+      done += (await db.delete(jobs).where(mine).returning({ id: jobs.id })).length;
     } catch (error) {
       // "WHO what:" in front says that this has an alarm of its own. Whoever counts errors leaves it out.
       console.error(`JOB ${job.kind}:`, error);
@@ -187,11 +200,14 @@ import { alarm } from "../../server/alarm.server.ts";
 import { type Mail, sendMail } from "../../server/mail.server.ts";
 import type { Job } from "./store.server.ts";
 
-/** later(tx, "mail", { to, subject, text }). The same job never sends two, also when it runs again after a crash. */
+/** later(tx, "mail", { to, subject, text }). When it runs again after a crash, its key stops a second mail. A service
+ * forgets that key: Resend after 24 hours. When its answer got lost and the next try is later, two can arrive. */
 export const mail = ({ id, data }: Job) => sendMail({ ...(data as Mail), key: id });
+mail.again = true;
 
 /** later(tx, "tell", { text }): an alarm that must not get lost. */
 export const tell = ({ data }: Job) => alarm((data as { text: string }).text);
+tell.again = true;
 ```
 
 ```ts title="src/features/jobs/keep.server.ts"
@@ -494,6 +510,7 @@ const pass = (time: string) =>
   db.update(jobs).set({
     due: sql`${jobs.due} - ${time}::interval`,
     runAt: sql`${jobs.runAt} - ${time}::interval`,
+    busyUntil: sql`${jobs.busyUntil} - ${time}::interval`,
     until: sql`${jobs.until} - ${time}::interval`,
   });
 const fail = () => Promise.reject(new Error("no"));
@@ -544,9 +561,26 @@ test("work that hangs is let go, and a server that was too slow changes nothing"
     await pass("2 minutes");
     await runJobs(db, { mail: () => second().then(fail) });
   };
-  expect(await runJobs(db, { mail: slow })).toBe(1);
+  // The slow one finished nothing: the job was somebody else's by then.
+  expect(await runJobs(db, { mail: slow })).toBe(0);
   expect(second).toHaveBeenCalledTimes(1);
   expect(await db.select().from(jobs)).toMatchObject([{ tries: 2 }]);
+});
+
+test("whoever says 'try again' while it runs starts nothing", async () => {
+  await later(db, "mail", {});
+  const second = mock(() => Promise.resolve());
+  const first = async () => {
+    await db.update(jobs).set({ runAt: sql`now()` });
+    expect(await runJobs(db, { mail: second })).toBe(0);
+  };
+  expect(await runJobs(db, { mail: first })).toBe(1);
+  expect(second).not.toHaveBeenCalled();
+  // And after a failure it is free again.
+  await later(db, "mail", {});
+  await runJobs(db, { mail: fail });
+  await db.update(jobs).set({ runAt: sql`now()` });
+  expect(await runJobs(db, { mail: second })).toBe(1);
 });
 
 test("an old version leaves the jobs of a new one alone", async () => {

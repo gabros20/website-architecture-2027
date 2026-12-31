@@ -1096,8 +1096,9 @@ import { look, stop } from "./store.server.ts";
 
 /** later(tx, "askStripe", { number }) */
 export const askStripe = ({ data }: Job, db: Db) => look(db, (data as { number: string }).number);
+askStripe.again = true;
 
-/** later(tx, "stopSelling", { number, refund }) */
+/** later(tx, "stopSelling", { number, refund }). Money goes back here, so only a person starts it again. */
 export const stopSelling = ({ data }: Job, db: Db) => stop(db, data as { number: string; refund: boolean });
 ```
 
@@ -1191,7 +1192,7 @@ export const unanswered: Watch = {
 ```
 
 ```ts title="src/features/selling/answer.server.ts"
-import { type Expected, forVisitors } from "../../lib/expected.ts";
+import { Expected } from "../../lib/expected.ts";
 import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
 import { allow, visitorOf } from "../limits/store.server.ts";
@@ -1242,7 +1243,7 @@ export async function answerSelling(request: Request, options: Options) {
     const answer = await run(checked.data, options);
     return say(answer.problem ? 401 : 200, answer);
   } catch (error) {
-    if (forVisitors(error) === error) return say(409, { problem: (error as Expected).code });
+    if (error instanceof Expected) return say(409, { problem: error.code });
     console.error(error);
     return say(500, { problem: "internal" });
   }

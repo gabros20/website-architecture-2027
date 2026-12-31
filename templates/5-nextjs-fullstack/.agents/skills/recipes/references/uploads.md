@@ -89,7 +89,9 @@ export async function sign(
 }
 
 /** The browser sends the file with fetch(url, { method: "PUT", headers: { "content-type": type }, body: file }). */
-export async function uploadAddress(store: FileStore, userId: string, { type, size }: z.infer<typeof NewFile>) {
+export async function uploadAddress(store: FileStore, userId: string, file: z.infer<typeof NewFile>) {
+  // Here too. What is signed is allowed, whoever forgot to ask before.
+  const { type, size } = NewFile.parse(file);
   const key = `new/${userId}/${crypto.randomUUID()}`;
   const headers = { "content-type": type, "content-length": String(size) };
   return { key, url: await sign(store, key, { method: "PUT", headers, seconds: 300 }) };
@@ -130,10 +132,13 @@ test("an upload is tied to its size, its type and a name of ours", async () => {
   expect(new URL(url).searchParams.get("X-Amz-SignedHeaders")).toBe("content-length;content-type;host");
 });
 
-test("types that can act as a page, and files that are too big, are refused", () => {
+test("types that can act as a page, and files that are too big, are refused", async () => {
   expect(NewFile.safeParse({ type: "image/svg+xml", size: 10 }).success).toBe(false);
   expect(NewFile.safeParse({ type: "text/html", size: 10 }).success).toBe(false);
   expect(NewFile.safeParse({ type: "image/png", size: 20_000_001 }).success).toBe(false);
+  // Also when somebody forgot to ask before.
+  const page = { type: "text/html", size: 10 } as never;
+  await expect(uploadAddress(store, "ada", page)).rejects.toThrow();
 });
 
 test("a download is saved under the name the person gave", async () => {

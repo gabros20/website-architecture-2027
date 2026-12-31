@@ -6,7 +6,7 @@ The log has every error, and nobody reads it. This keeps one row for each kind o
 - **Jobs that fail aren't counted.** They are tried again, and [jobs.md](jobs.md) says when that takes too long.
 - **You hear of a new kind of error within seconds,** in one message for all that came together. The same again only after 100 times, and after 10,000. What hasn't happened for two weeks is forgotten, so when it comes back it is new.
 - **After a release that mends something,** forget all errors: `delete from faults`, or the repair `forgetFaults` of [ops.md](ops.md). Whatever still happens is told again.
-- **No words of a visitor, no address, no values of a query.** The message is cleaned before it is saved, because it goes to a chat and perhaps to a model. The whole error with its place stays in your log. Search there for the time.
+- **You are told the kind and the place,** such as `StripeError 503, at pay in checkout.mjs`, and nothing else. The message goes to a chat and perhaps to a model, and a name without quotes looks like any other word. The table has the text without addresses, links, numbers and whatever stands in quotes. The whole error is in your log. Search there for the time.
 - **A flood makes a number bigger, and never the table.** While one saving is on its way, the others only count. More than 200 kinds are one row "many more".
 - **When the database is gone, nothing is saved.** That is what `/api/health` and a service outside are for ([jobs.md](jobs.md)).
 
@@ -31,7 +31,7 @@ The log has every error, and nobody reads it. This keeps one row for each kind o
 
 ## Build on it
 
-- **A page for staff** reads `openFaults(db)`. Guard it as [staff.md](staff.md) says.
+- **A page for staff** reads `openFaults(db)`: `what` has the text, `kind` only what may go anywhere. Guard it as [staff.md](staff.md) says.
 - **Louder or quieter:** `NEW` in `store.server.ts` says when a kind is told again.
 - **An agent that looks into it** is [ops.md](ops.md).
 - **Keep:** `readFault` cleans the text before anything is saved. When something slips through, add it to the test first.
@@ -83,6 +83,15 @@ const clean = (text: string) =>
     .replace(/\b(?![45]\d\d\b)(?=\w*\d)[\w-]+/g, "#")
     .slice(0, 200);
 
+/** What a chat or a model may hear of an error: its kind, and what a service answered, such as "StripeError 503". Any
+ * other word can be one that somebody typed, also without quotes. */
+export function kindOf(text: string) {
+  const line = text.split("\n")[0]!;
+  const name = /^\W*([A-Z]\w*(?:Error|Exception))\b/.exec(line)?.[1] ?? "Error";
+  const answers = line.match(/\b[45]\d\d\b|\bE(?:CONN|TIMEDOUT|NOTFOUND|HOSTUNREACH|PIPE)[A-Z]*\b/g) ?? [];
+  return [name, ...new Set(answers)].join(" ");
+}
+
 /** Reads an error out of what goes to the log. Null when it is only a line, when somebody left before the answer, and
  * for "JOB mail: …", which has an alarm of its own. */
 export function readFault(logged: unknown[]): Fault | null {
@@ -110,12 +119,13 @@ export function readFault(logged: unknown[]): Fault | null {
 import { eq, or, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import type { Tell } from "../jobs/http.server.ts";
-import { type Fault, readFault } from "./read.ts";
+import { type Fault, kindOf, readFault } from "./read.ts";
 import { faults } from "./tables.server.ts";
 
 /** More kinds than this, and something writes a new text each time. */
 const MOST = 200;
 const MANY: Fault = { key: "many", what: "Many more kinds of errors", place: "" };
+const kindIn = (what: string) => (what === MANY.what ? what : kindOf(what));
 
 export async function saveFault(db: Db, fault: Fault, times: number) {
   const more = { count: sql`${faults.count} + ${times}`, lastAt: sql`now()` };
@@ -207,16 +217,18 @@ export const tellFaults = (db: Db, tell: Tell) =>
       .slice(0, 5)
       .map(
         ({ what, place, count, firstAt }) =>
-          `${what}${place && `, at ${place}`}. ${count} × since ${firstAt.toISOString()}`,
+          `${kindIn(what)}${place && `, at ${place}`}. ${count} × since ${firstAt.toISOString()}`,
       );
-    if (some.length > 5) lines.push(`And ${some.length - 5} more, see the table "faults".`);
+    if (some.length > 5) lines.push(`And ${some.length - 5} more.`);
+    lines.push(`What they say is in the log and in the table "faults".`);
     // Straight to a person: nobody can mend code from outside.
     await tell(`Errors in the app:\n${lines.join("\n")}`);
   });
 
-/** The newest errors, for whoever looks into it. */
-export const openFaults = (db: Db) =>
-  db
+/** The newest errors, for whoever looks into it. `what` is for people who may see the database, `kind` for everybody
+ * else. */
+export const openFaults = async (db: Db) => {
+  const rows = await db
     .select({
       what: faults.what,
       place: faults.place,
@@ -227,6 +239,8 @@ export const openFaults = (db: Db) =>
     .from(faults)
     .orderBy(sql`${faults.lastAt} desc`)
     .limit(20);
+  return rows.map((row) => ({ kind: kindIn(row.what), ...row }));
+};
 ```
 
 ```ts title="src/features/faults/rounds.server.ts"
@@ -274,7 +288,7 @@ import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { forget } from "../jobs/http.server.ts";
 import { oldFaults } from "./keep.server.ts";
-import { readFault } from "./read.ts";
+import { kindOf, readFault } from "./read.ts";
 import { keepFaults, openFaults, saveFault, tellFaults } from "./store.server.ts";
 import { faults } from "./tables.server.ts";
 
@@ -344,6 +358,22 @@ test("the last reason counts, and no word of a visitor is kept", () => {
   expect(readFault([moved])!.key).toBe(readFault([failure("no")])!.key);
 });
 
+test("what is told has no word that somebody could have typed", async () => {
+  for (const [text, kind] of [
+    ["TypeError: Ada Kern has no order", "TypeError"],
+    ["StripeError: Stripe answered 503 (api_error)", "StripeError 503"],
+    ["Error: connect ECONNREFUSED 10.0.0.1", "Error ECONNREFUSED"],
+    ["Ada Kern, 12 Main Street", "Error"],
+    ["", "Error"],
+  ] as const)
+    expect(kindOf(text)).toBe(kind);
+  console.error(failure("No room for Ada Kern of Budapest"));
+  await ears.saved();
+  await tellFaults(db, tell);
+  expect(told[0]).toContain("Error, at pay in checkout.mjs");
+  expect(told[0]).not.toMatch(/Ada|Budapest/);
+});
+
 test("a flood is a number, and the database hardly notices", async () => {
   for (let n = 0; n < 5000; n++) console.error(failure("no"));
   ears.placed(failure("no"), "GET /pay");
@@ -380,8 +410,8 @@ test("a new one is told once, and again when it is 100 times as many", async () 
   await saveFault(db, one, 98);
   await tellFaults(db, tell);
   expect(told).toHaveLength(1);
-  expect(told[0]).toMatch(/^Errors in the app:\n.*\n.*$/);
-  expect(told[0]).toMatch(/TypeError: no, at pay in checkout.mjs:1. 1 × since 20/);
+  expect(told[0]).toMatch(/^Errors in the app:\n.*\n.*\nWhat they say is in the log/);
+  expect(told[0]).toMatch(/TypeError, at pay in checkout.mjs:1. 1 × since 20/);
   await saveFault(db, one, 1);
   await Promise.all([tellFaults(db, tell), tellFaults(db, tell)]);
   expect(told).toHaveLength(2);

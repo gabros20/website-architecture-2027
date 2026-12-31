@@ -76,8 +76,8 @@ export async function answerQuestion(
     throw error;
   }
 
-  const words = ask(input.data.question, request.signal)[Symbol.asyncIterator]();
   try {
+    const words = ask(input.data.question, request.signal)[Symbol.asyncIterator]();
     const first = await words.next();
     const headers = { "content-type": "text/plain; charset=utf-8", "cache-control": "private, no-store" };
     return new Response(streamed(from(first, words)), { headers });
@@ -126,6 +126,10 @@ beforeEach(async () => {
 const send = (ask: Ask, userId: string | null = "ada", body = '{"question":"Why?"}') =>
   answerQuestion(new Request("https://site.example/api/ask", { method: "POST", body }), { db, userId, ask });
 
+/** Fails before it even starts. */
+const broken: Ask = () => {
+  throw new Error("no key");
+};
 const down: Ask = () => ({ [Symbol.asyncIterator]: () => ({ next: () => Promise.reject(new Error("503")) }) });
 
 async function* because() {
@@ -141,8 +145,10 @@ test("the answer comes in pieces and costs one credit", async () => {
 
 test("a model that is down costs nothing", async () => {
   const quiet = spyOn(console, "error").mockImplementation(() => {});
-  expect((await send(down)).status).toBe(502);
-  expect(await left(db, "user:ada", "answer")).toBe(1);
+  for (const ask of [down, broken]) {
+    expect((await send(ask)).status).toBe(502);
+    expect(await left(db, "user:ada", "answer")).toBe(1);
+  }
   quiet.mockRestore();
 });
 

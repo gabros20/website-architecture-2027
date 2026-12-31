@@ -700,6 +700,7 @@ export async function bookingMail({ id: key, data }: Job, db: Db) {
     calendar: method ? { method, file: ics(method, [event]) } : undefined,
   });
 }
+bookingMail.again = true;
 
 /** A day before. When the servers were down so long that it would come late, it doesn't come at all. */
 export async function bookingReminder({ id: key, data }: Job, db: Db) {
@@ -709,11 +710,13 @@ export async function bookingReminder({ id: key, data }: Job, db: Db) {
   const link = address(`/booking/${keyOf(booking.id)}`, booking.locale);
   await sendMail({ to: booking.email, ...words.reminder({ title, time, link }), replyTo: ownerOf(booking).to, key });
 }
+bookingReminder.again = true;
 
 export async function bookingExpires({ data }: Job, db: Db) {
   const { id, version } = data as About;
   await expire(db, id, version);
 }
+bookingExpires.again = true;
 ```
 
 ```ts title="src/lib/read-form.server.ts"
@@ -735,7 +738,7 @@ export async function readForm(request: Request, mostBytes = 64 * 1024) {
 ```
 
 ```ts title="src/features/booking/answer.server.ts"
-import { forVisitors, type Expected } from "../../lib/expected.ts";
+import { Expected } from "../../lib/expected.ts";
 import { readForm } from "../../lib/read-form.server.ts";
 import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
@@ -751,7 +754,7 @@ interface Server {
   wake: () => void;
 }
 const codeOf = (error: unknown) => {
-  if (forVisitors(error) === error) return (error as Expected).code;
+  if (error instanceof Expected) return error.code;
   console.error(error);
   return "internal";
 };

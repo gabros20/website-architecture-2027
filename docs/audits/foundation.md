@@ -44,7 +44,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| API-04 | server functions, flows | UNVERIFIED | P1 | E1 | By the code everything that isn't an `Error` reaches the visitor, and a flow gives the text of an error to its caller | 1.44, 1.47 | 2026-12-31 |
+| API-04 | server functions, flows | PARTIAL | P1 | E2 | `expected.test.ts`: texts, objects with a query, null and numbers become "internal", redirects and "not found" pass. A flow still gives the text of an error to its caller | 1.47 | 2026-12-31 |
 | API-07 | booking | PASS |   | E2 | A hash of what was sent is kept with the booking. The same id with another time gets 409, also after a move |   | 2026-12-31 |
 | API-14 | booking | PASS |   | E2 | Staff send the version that they saw, and an older one is refused. Another day clears the chosen time, seen in Chrome |   | 2026-12-31 |
 
@@ -67,7 +67,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | AUTH-09 | selling, booking, files, runs | UNVERIFIED | P1 | E1 | The clock ends a subscription afterwards. Nothing tests the deleting with all of them | 4.1 | 2026-12-31 |
 | AUTH-11 | staff with public-api, apps and schedules of 7 | PASS |   | E3 | Each asks `mayAct`: the key gets 401, the app 403, the schedule asks nothing, and all go on after `restore` |   | 2026-12-31 |
 | AUTH-11 | tasks in an agent service | UNVERIFIED | P1 | E1 | The site stops asking, but what the service has begun goes on to its end | 2.5 | 2026-12-31 |
-| TEN-04 | teams | FAIL | P2 | E2 | Two invitations for one address are open together. Joining doesn't ask whether the address is confirmed | 1.38, 1.40 | 2026-12-31 |
+| TEN-04 | teams | PASS |   | E3 | One invitation for each address, unique in the database. A wrong account, an old one, a used one and an address that isn't confirmed don't get in. Taking somebody out while they invite: `teams/race.test.ts` on Postgres 17. Two at once with the same link is by the code only: it is one `delete … returning` |   | 2026-12-31 |
 | TEN-05 | teams | PARTIAL | P1 | E3 | Deleting the account is covered. Leaving, removing and handing over don't exist | 4.2 | 2026-12-31 |
 | TEN-08 | public-api | PARTIAL | P1 | E2 | Shown once, only its hash is kept, deleting works at once. A key has all rights of its person and no end | 4.7 | 2026-12-31 |
 
@@ -82,7 +82,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| JOB-02 | jobs, ops | FAIL | P1 | E2 | "Try again" starts a job a second time while it runs | 1.31, 1.32 | 2026-12-31 |
+| JOB-02 | jobs, ops | PASS |   | E2 | Work has a time of its own, `busy_until`. "Try again" while it runs starts nothing, and without the hold the test fails |   | 2026-12-31 |
 | JOB-05 | webhooks | PASS |   | E2 | Two services with one id both count. The name of the service is part of the key |   | 2026-12-31 |
 | JOB-09 | 7 on Vercel | PASS |   | E3 | `runs/clock.test.ts`: a clock without work calls nobody, with more than it can take it calls once. Before, it called itself for ever. Seen here and not on Vercel |   | 2026-12-31 |
 | JOB-09 | all others | UNVERIFIED | P2 | E0 | Nobody has counted what a resting system does | 2.11 | 2026-12-31 |
@@ -90,12 +90,12 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | ATOM-03 | access | PASS |   | E3 | `giveBack` says how many were used, so twice is once. A refund during a `spend` ends what came out of it, 20 rounds on Postgres. With the other order of locks it fails |   | 2026-12-31 |
 | ATOM-04 | holds | PASS |   | E3 | `holds/race.test.ts` on Postgres 17: a holder with two wishes at once ends with one, 20 rounds. Zero, less and halves throw. Two offers that disagree on a number stop the start |   | 2026-12-31 |
 | ATOM-07 | staff | PASS |   | E2 | Nobody else can suspend or restore, staff can't be suspended, sessions end, `restore` opens again |   | 2026-12-31 |
-| ATOM-09 | lists | FAIL | P2 | E2 | A broken cursor ends in an error of the database | 1.41 | 2026-12-31 |
-| ATOM-10 | uploads | UNVERIFIED | P1 | E1 | Size and type aren't checked where the address is signed. Never tried with a real store | 1.43, 4.3, 9.1 | 2026-12-31 |
+| ATOM-09 | lists | PASS |   | E2 | Four broken cursors mean the first page, among them a year and an id that Postgres can't read |   | 2026-12-31 |
+| ATOM-10 | uploads | PARTIAL | P1 | E2 | Size and type are checked where the address is signed. Never tried with a real store, and nothing deletes files that nobody claimed | 4.3, 9.1 | 2026-12-31 |
 | BOOK-03 | booking | PASS |   | E2 | The time itself carries the deadline, so no job is needed. Accepting afterwards is refused |   | 2026-12-31 |
-| OP-01 | faults | UNVERIFIED | P1 | E1 | A name without quotes in an error would reach the channel | 1.37 | 2026-12-31 |
-| OP-02 | watch | UNVERIFIED | P2 | E1 | One watch can stop the others, and a slow old answer replaces a newer one | 1.34 | 2026-12-31 |
-| OP-03 | ops | PARTIAL | P1 | E2 | Only named repairs, but one of them repeats jobs that may not happen twice | 1.32 | 2026-12-31 |
+| OP-01 | faults | PASS |   | E2 | Only the kind of error, the answer of a service and the place go to a chat or a model. A name without quotes stays in the database and the log |   | 2026-12-31 |
+| OP-02 | watch | PASS |   | E2 | A new one is asked at once, one that can't be told stops nobody, and an old answer changes nothing |   | 2026-12-31 |
+| OP-03 | ops | PASS |   | E2 | `retryJobs` starts only kinds that say `again = true`. A refund stays, and is named for a person. Errors of jobs come without their text |   | 2026-12-31 |
 
 ## Commerce
 

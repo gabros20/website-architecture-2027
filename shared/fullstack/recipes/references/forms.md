@@ -319,6 +319,7 @@ export async function formMail({ id: key, data }: Job, db: Db) {
   if (fields.email) text.push(end);
   await sendMail({ to, subject, text: text.join("\n\n"), replyTo: fields.email, key });
 }
+formMail.again = true;
 
 /** Once a day, when something landed on the shelf. */
 export async function shelfMail({ id: key, data }: Job, db: Db) {
@@ -332,6 +333,7 @@ export async function shelfMail({ id: key, data }: Job, db: Db) {
   const count = await db.$count(messages, waiting);
   if (count > 0) await sendMail({ to, ...wordsIn(locale).shelf(count, nameOf(source), inbox(locale)), key });
 }
+shelfMail.again = true;
 ```
 
 ```ts title="src/lib/read-form.server.ts"

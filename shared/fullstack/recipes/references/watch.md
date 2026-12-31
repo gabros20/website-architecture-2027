@@ -66,7 +66,7 @@ export const watches = pgTable("watches", {
 ```
 
 ```ts title="src/features/watch/store.server.ts"
-import { eq, isNotNull, lt, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import type { Tell } from "../jobs/http.server.ts";
 import { watches } from "./tables.server.ts";
@@ -96,8 +96,10 @@ const answerOf = (db: Db, name: string, { ask }: Watch) =>
 
 /** Asks what wasn't asked for five minutes. Of several servers one asks. */
 export async function askWatches(db: Db, all: Record<string, Watch>, tell: Tell) {
-  const recent = await db.$count(watches, sql`${watches.askedAt} > now() - ${`${MINUTES} minutes`}::interval`);
-  if (recent >= Object.keys(all).length) return;
+  const isRecent = sql`${watches.askedAt} > now() - ${`${MINUTES} minutes`}::interval`;
+  const names = Object.keys(all);
+  if ((await db.$count(watches, and(isRecent, inArray(watches.name, names)))) >= names.length) return;
+  const failed: unknown[] = [];
   for (const [name, watch] of Object.entries(all)) {
     const mine = await db
       .insert(watches)
@@ -107,26 +109,33 @@ export async function askWatches(db: Db, all: Record<string, Watch>, tell: Tell)
         set: { askedAt: sql`now()` },
         setWhere: lt(watches.askedAt, sql`now() - ${`${MINUTES} minutes`}::interval`),
       })
-      .returning();
+      // As text, because a Date has no microseconds.
+      .returning({ since: watches.since, toldAt: watches.toldAt, at: sql<string>`${watches.askedAt}::text` });
     if (!mine.length) continue;
-    const { since, toldAt } = mine[0]!;
+    const { since, toldAt, at } = mine[0]!;
     const count = await answerOf(db, name, watch);
     const wrong = count !== 0;
     // Told and written down together. When it can't be told, the next time says it.
-    await db.transaction(async (tx) => {
+    const written = db.transaction(async (tx) => {
       const again = !toldAt || Date.now() - toldAt.getTime() > 86_400_000;
-      await tx
+      const [still] = await tx
         .update(watches)
         .set({
           count,
           since: wrong ? (since ?? sql`now()`) : null,
           toldAt: wrong ? (again ? sql`now()` : toldAt) : null,
         })
-        .where(eq(watches.name, name));
+        // Somebody asked after us and knows more.
+        .where(and(eq(watches.name, name), sql`${watches.askedAt} = ${at}::timestamptz`))
+        .returning({ name: watches.name });
+      if (!still) return;
       if (wrong && again) await tell(`${watch.about}: ${count ?? "the question failed, see the log"}`, tx);
       if (!wrong && toldAt) await tell(`Fine again. ${watch.about}: 0`, tx);
     });
+    await written.catch((error: unknown) => failed.push(error));
   }
+  // Only now, so that one of them can't stop the others.
+  if (failed.length) throw failed[0];
 }
 
 /** What is wrong, asked again now: somebody may have just mended it. */
@@ -255,6 +264,38 @@ test("what couldn't be told is told the next time", async () => {
   await pass("6 minutes");
   await askWatches(db, all, tell);
   expect(told).toEqual(["Paid and not sent: 1"]);
+});
+
+test("a new question is asked at once, also when others are gone", async () => {
+  await askWatches(db, { old: all.unsent, older: all.unsent }, tell);
+  asked = 0;
+  await askWatches(db, all, tell);
+  expect(asked).toBe(1);
+});
+
+const some = (text: string) => (text.startsWith("Second") ? tell(text) : Promise.reject(new Error("no chat")));
+test("one that can't be told doesn't stop the others", async () => {
+  count = 1;
+  const about = "Second";
+  const both = { first: all.unsent, second: { ...all.unsent, about } };
+  await expect(askWatches(db, both, some)).rejects.toThrow("no chat");
+  expect(told).toEqual(["Second: 1"]);
+});
+
+test("a slow old answer doesn't replace a newer one", async () => {
+  const slow: Watch = {
+    about: "Paid and not sent",
+    ask: () => {
+      // Another server asks after us and is faster. This Postgres has one connection, so it gets its turn right after
+      // the question and before our answer is written.
+      const askedAt = sql`now() + interval '1 second'`;
+      void db.update(watches).set({ askedAt, count: 0 }).execute();
+      return Promise.resolve(5);
+    },
+  };
+  await askWatches(db, { unsent: slow }, tell);
+  expect(await db.select().from(watches)).toMatchObject([{ count: 0, since: null }]);
+  expect(told).toEqual([]);
 });
 
 test("a question that fails is no good news, and one that changes something is refused", async () => {
