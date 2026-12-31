@@ -5,7 +5,9 @@ A visitor picks a free time at `/book/call`, without an account. Both sides get 
 - **What can be booked is a line in `offers.ts`:** what it takes (a person, a room, both), how long, the break afterwards, opening hours, and the time zone of the place. Its words are in `words/booking.*.ts`, and its page is `/book/<name>`. Two offers with the same person never overlap.
 - **The clock of the place counts,** through every change to summer time. Whoever sits elsewhere sees their own clock beside it.
 - **No calendar account is needed.** The mail carries a calendar file, and a change moves or removes the same entry. The app decides and the calendar shows: an appointment that you enter there blocks nothing here. Close that time in `/bookings`.
-- **`asks: true` makes it a question to you.** The time is kept for two days, you are reminded after half of that, and without an answer it is free again and the guest hears so. The same happens to requests that look like spam or a flood, so nobody can fill your calendar with a script and no real guest gets lost.
+- **`asks: true` makes it a question to you.** The time is kept for two days, you are reminded after half of that, and without an answer it is free again and the guest hears so. That holds when no job runs, too: only the mail is late then.
+- **What looks like spam or a flood is a question as well,** kept for twelve hours. Five of them can keep a time of an offer in twelve hours, and the next ones hear that it's too much right now. So a script can't fill your calendar.
+- **You decide about what you see.** When the guest has moved the booking since you opened the page, your yes is refused and you look again.
 - **The link in the mail is the key to one booking.** It isn't shown on the page, so whoever types a stranger's address gets nowhere. Opening it changes nothing, because programs open links in mails. Only its buttons do.
 - **A mail to a guest contains nothing that somebody typed,** or anybody could write to strangers through you. What the guest wrote is in your mail and in `/bookings`.
 - **It works without scripts,** as plain forms. A static website can link to the page.
@@ -27,7 +29,7 @@ Send yourself one booking with your real mail provider before you go live, and l
 | Brings along | [holds](holds.md), [jobs](jobs.md), [limits](limits.md), [staff](staff.md) |
 | Pages | `/book/<offer>`, `/booking/<key>`, `/bookings` (signed in) |
 | Addresses | `/api/book/<offer>`, `/api/booking/<key>` |
-| Tables | `bookings` |
+| Tables | `bookings`, `closings` |
 | Settings | `BOOKING_TO` |
 | To call from your code | `asGuest`, `book`, `changeAsGuest`, `decide`, `expire`, `keyOf`, `plan` |
 | Adds itself to | `server/jobs.ts`, `server/keep.ts` |
@@ -105,6 +107,19 @@ export const offers = {
   },
 } satisfies Record<string, Offer>;
 
+/** Everything that these need: how many there are of it, and by which clock it is closed. */
+export const kept = keptIn(Object.values<Offer>(offers));
+export function keptIn(all: Offer[]) {
+  const found = new Map<string, { units: number; zone: string }>();
+  for (const { needs, zone } of all)
+    for (const { key, units = 1 } of needs) {
+      // Otherwise the one that says more would give away what isn't there.
+      if ((found.get(key)?.units ?? units) !== units) throw new Error(`Two offers disagree on how many ${key} there are`);
+      found.set(key, { units, zone: found.get(key)?.zone ?? zone });
+    }
+  return found;
+}
+
 export type OfferName = keyof typeof offers;
 export const isOffer = (name: string): name is OfferName => Object.hasOwn(offers, name);
 export const offerOf = (name: OfferName): Offer => offers[name];
@@ -138,7 +153,9 @@ export type Change = z.infer<typeof Change>;
 /** What staff do. Times are written as the clock on the wall says: "2027-05-03T09:00". */
 const Clock = z.iso.datetime({ local: true, offset: false, precision: -1 });
 export const Decide = z.discriminatedUnion("act", [
-  z.object({ act: z.enum(["accept", "cancel", "open"]), id: z.uuid() }),
+  // `version`: how the booking was when they looked at it.
+  z.object({ act: z.enum(["accept", "cancel"]), id: z.uuid(), version: z.int() }),
+  z.object({ act: z.literal("open"), id: z.uuid() }),
   z.object({ act: z.literal("close"), key: z.string().check(z.maxLength(100)), starts: Clock, ends: Clock }),
 ]);
 export type Decide = z.infer<typeof Decide>;
@@ -202,10 +219,20 @@ export const bookings = pgTable(
     note: text().notNull(),
     /** The language of the page where it was made. The mails to the guest are in the same one. */
     locale: text().$type<Locale>().notNull(),
+    /** A hash of what was sent, to know the same request when it comes again. */
+    sent: text().notNull(),
     createdAt: created,
   },
   (t) => [index().on(t.ends)],
 );
+
+/** Times that staff have closed. Each holds its thing under its own id. */
+export const closings = pgTable("closings", {
+  id: uuid().primaryKey().defaultRandom(),
+  key: text().notNull(),
+  starts: timestamp(moment).notNull(),
+  ends: timestamp(moment).notNull(),
+});
 export type Booking = typeof bookings.$inferSelect;
 ```
 
@@ -262,24 +289,26 @@ export const isOffered = async (db: Db, offer: Offer, starts: Date, except?: str
 
 ```ts title="src/features/booking/store.server.ts"
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { and, asc, eq, gt, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, asc, eq, gt, ne, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import type { Locale } from "../../words/locales.ts";
 import { hold, letGo } from "../holds/store.server.ts";
-import { claims, things } from "../holds/tables.server.ts";
 import { later } from "../jobs/store.server.ts";
 import { allow } from "../limits/store.server.ts";
 import { asStaff, isStaff } from "../staff/store.server.ts";
 import type { Change, Decide, NewBooking } from "./booking.ts";
-import { isOffer, type Offer, type OfferName, offerOf, offers } from "./offers.ts";
-import { type Booking, bookings } from "./tables.server.ts";
+import { isOffer, kept, type Offer, type OfferName, offerOf } from "./offers.ts";
+import { type Booking, bookings, closings } from "./tables.server.ts";
 import { freeTimes, isOffered } from "./times.server.ts";
 
 const HOUR = 3_600_000;
 /** More than this in an hour for one offer are not booked at once. They wait for your yes. */
 export const MOST = 30;
+/** Hours for your answer to what looks like spam. In this time no more than DOUBTS of them keep a time of an offer. */
+const DOUBT = 12;
+const DOUBTS = 5;
 const plus = (moment: Date, minutes: number) => new Date(moment.getTime() + minutes * 60_000);
 
 const sign = (id: string) =>
@@ -291,14 +320,19 @@ function idOf(key: string) {
   return given.length === real.length && timingSafeEqual(given, real) ? id : null;
 }
 
-/** Takes the time, or throws "taken". It has to be one that we offer: a request can say anything. */
-async function take(tx: Db, offer: Offer, id: string, starts: Date) {
+/** Keeps the time for this booking, or throws "taken". With `until` only so long, also when no job runs. */
+const keep = (tx: Db, { needs, minutes, gap = 0 }: Offer, id: string, starts: Date, until: Date | null) =>
+  hold(tx, id, needs, { starts, ends: plus(starts, minutes + gap), ...(until && { until }) });
+
+/** The same for a time that a request names. It has to be one that we offer: a request can say anything. */
+async function take(tx: Db, offer: Offer, id: string, starts: Date, until: Date | null) {
   if (!(await isOffered(tx, offer, starts, id))) throw new Expected("taken");
-  await hold(tx, id, offer.needs, { starts, ends: plus(starts, offer.minutes + (offer.gap ?? 0)) });
+  await keep(tx, offer, id, starts, until);
 }
 
 /** Two days for your answer, and never longer than until it begins. */
-const answerBy = (starts: Date) => new Date(Math.min(Date.now() + 48 * HOUR, starts.getTime()));
+const answerBy = (starts: Date, hours = 48) => new Date(Math.min(Date.now() + hours * HOUR, starts.getTime()));
+const hash = (text: string) => createHash("sha256").update(text).digest("base64url");
 
 /**
  * Plans every mail about a change, in the transaction of the change. Each job names the version it is about. When the
@@ -322,8 +356,10 @@ export const book = (db: Db, name: OfferName, guest: NewBooking, more: { locale:
     const { id = randomUUID(), starts, ...person } = guest;
     const offer = offerOf(name);
     const isFlood = !(await allow(tx, `booking:${name}`, { most: MOST, seconds: 3600 }));
-    const state = offer.asks || more.trap || isFlood ? "asked" : "booked";
-    const until = state === "asked" ? answerBy(starts) : null;
+    const isOdd = !!more.trap || isFlood;
+    const state = offer.asks || isOdd ? "asked" : "booked";
+    const until = state === "asked" ? answerBy(starts, isOdd ? DOUBT : undefined) : null;
+    const sent = hash(JSON.stringify([name, starts, person]));
     const [booking] = await tx
       .insert(bookings)
       .values({
@@ -335,24 +371,33 @@ export const book = (db: Db, name: OfferName, guest: NewBooking, more: { locale:
         until,
         ...person,
         locale: more.locale,
+        sent,
       })
       .onConflictDoNothing()
       .returning();
-    // A second click, or a second try after a lost answer.
-    if (!booking) return state;
+    if (!booking) {
+      // A second click, or a second try after a lost answer. With another time in it, it is neither.
+      const [known] = await tx.select().from(bookings).where(eq(bookings.id, id));
+      if (known?.sent !== sent || known.state === "cancelled") throw new Expected("sentBefore");
+      return known.state;
+    }
     // Anybody can type the address of a stranger. They get three mails a day from us at most.
-    const address = createHash("sha256").update(person.email.toLowerCase()).digest("base64url");
-    if (!(await allow(tx, `booking:${address}`, { most: 3, seconds: 24 * 3600 }))) throw new Expected("tooMany");
-    await take(tx, offer, id, starts);
+    if (!(await allow(tx, `booking:${hash(person.email.toLowerCase())}`, { most: 3, seconds: 24 * 3600 })))
+      throw new Expected("tooMany");
+    if (isOdd && !(await allow(tx, `doubt:${name}`, { most: DOUBTS, seconds: DOUBT * 3600 })))
+      throw new Expected("tooMany");
+    await take(tx, offer, id, starts, until);
     await tell(tx, booking, null);
     return state;
   });
 
-/** Changes a booking that is still ahead of us, one change after the other. */
-const change = (db: Db, id: string, work: (tx: Db, was: Booking) => Promise<Partial<Booking>>) =>
+/** Changes a booking that is still ahead of us, one change after the other. `seen` is the version that somebody had in
+ * front of them: they don't decide about anything else. */
+const change = (db: Db, id: string, work: (tx: Db, was: Booking) => Promise<Partial<Booking>>, seen?: number) =>
   db.transaction(async (tx) => {
     const [was] = await tx.select().from(bookings).where(eq(bookings.id, id)).for("update");
     if (!was || was.state === "cancelled" || was.starts.getTime() < Date.now()) throw new Expected("over");
+    if (seen !== undefined && was.version !== seen) throw new Expected("changed");
     const [now] = await tx
       .update(bookings)
       .set({ until: null, ...(await work(tx, was)), version: was.version + 1 })
@@ -361,26 +406,39 @@ const change = (db: Db, id: string, work: (tx: Db, was: Booking) => Promise<Part
     await tell(tx, now!, was.state);
   });
 
-const cancel = (db: Db, id: string) =>
-  change(db, id, async (tx) => {
-    await letGo(tx, id);
-    return { state: "cancelled" };
-  });
+const cancel = (db: Db, id: string, seen?: number) =>
+  change(
+    db,
+    id,
+    async (tx) => {
+      await letGo(tx, id);
+      return { state: "cancelled" };
+    },
+    seen,
+  );
 
-const accept = (db: Db, id: string) =>
-  change(db, id, (_, { state }) => {
-    if (state !== "asked") throw new Expected("over");
-    return Promise.resolve({ state: "booked" });
-  });
+const accept = (db: Db, id: string, seen: number) =>
+  change(
+    db,
+    id,
+    async (tx, { offer, state, starts, until }) => {
+      if (state !== "asked" || !until || until.getTime() <= Date.now() || !isOffer(offer)) throw new Expected("over");
+      // From now on for good.
+      await keep(tx, offerOf(offer), id, starts, null);
+      return { state: "booked" };
+    },
+    seen,
+  );
 
 const move = (db: Db, id: string, starts: Date) =>
   change(db, id, async (tx, { offer: name, state }) => {
     if (!isOffer(name)) throw new Expected("over");
     const offer = offerOf(name);
-    await take(tx, offer, id, starts);
     // You said yes to another time.
     const now = offer.asks ? "asked" : state;
-    return { starts, ends: plus(starts, offer.minutes), state: now, until: now === "asked" ? answerBy(starts) : null };
+    const until = now === "asked" ? answerBy(starts) : null;
+    await take(tx, offer, id, starts, until);
+    return { starts, ends: plus(starts, offer.minutes), state: now, until };
   });
 
 /** What a guest does behind their link. */
@@ -402,12 +460,7 @@ export async function asGuest(db: Db, key: string) {
   return { offer: name, state, starts, ends, isOpen, zone: offer?.zone ?? "UTC", times };
 }
 
-/** Everything that an offer needs, with how many there are and where. */
-const kept = new Map(
-  Object.values<Offer>(offers).flatMap(({ needs, zone }) =>
-    needs.map(({ key, units = 1 }) => [key, { units, zone }] as const),
-  ),
-);
+const zoneOf = (key: string) => kept.get(key)?.zone ?? "UTC";
 
 /** What is ahead, and when nobody can book. Empty for everybody who isn't staff. */
 export async function plan(db: Db, staffId: string) {
@@ -419,22 +472,12 @@ export async function plan(db: Db, staffId: string) {
       .orderBy(asc(bookings.starts), asc(bookings.id))
       .limit(200),
     db
-      .selectDistinct({ id: claims.holder, key: things.key, starts: claims.starts, ends: claims.ends })
-      .from(claims)
-      .innerJoin(things, eq(things.id, claims.thingId))
-      .leftJoin(bookings, eq(bookings.id, claims.holder))
-      .where(
-        and(
-          asStaff(db, staffId),
-          isNull(bookings.id),
-          gt(claims.ends, sql`now()`),
-          inArray(things.key, [...kept.keys()]),
-        ),
-      )
-      .orderBy(asc(claims.starts))
+      .select()
+      .from(closings)
+      .where(and(asStaff(db, staffId), gt(closings.ends, sql`now()`)))
+      .orderBy(asc(closings.starts), asc(closings.id))
       .limit(200),
   ]);
-  const zoneOf = (key: string | undefined) => kept.get(key ?? "")?.zone ?? "UTC";
   return {
     keys: [...kept.keys()],
     ahead: ahead.map((one) => ({ ...one, zone: isOffer(one.offer) ? offerOf(one.offer).zone : "UTC" })),
@@ -454,18 +497,27 @@ async function close(db: Db, { key, starts: from, ends: to }: Extract<Decide, { 
   if (!thing) throw new Expected("failed");
   const [starts, ends] = [await momentOf(db, from, thing.zone), await momentOf(db, to, thing.zone)];
   if (starts >= ends) throw new Expected("order");
-  await hold(db, randomUUID(), [{ key, units: thing.units, count: thing.units }], { starts, ends });
+  await db.transaction(async (tx) => {
+    const [closing] = await tx.insert(closings).values({ key, starts, ends }).returning();
+    await hold(tx, closing!.id, [{ key, units: thing.units, count: thing.units }], { starts, ends });
+  });
 }
+
+/** Only what was closed here. Anything else that holds the same thing isn't ours to give back. */
+const reopen = (db: Db, id: string) =>
+  db.transaction(async (tx) => {
+    const gone = await tx.delete(closings).where(eq(closings.id, id)).returning();
+    if (!gone.length) throw new Expected("failed");
+    await letGo(tx, id);
+  });
 
 /** What staff do. */
 export async function decide(db: Db, staffId: string, to: Decide) {
   if (!(await isStaff(db, staffId))) throw new Expected("failed");
   if (to.act === "close") await close(db, to);
-  else if (to.act === "cancel") await cancel(db, to.id);
-  else if (to.act === "accept") await accept(db, to.id);
-  // Never a booking: its guest has to hear about it.
-  else if (await db.$count(bookings, eq(bookings.id, to.id))) throw new Expected("failed");
-  else await letGo(db, to.id);
+  else if (to.act === "cancel") await cancel(db, to.id, to.version);
+  else if (to.act === "accept") await accept(db, to.id, to.version);
+  else await reopen(db, to.id);
 }
 
 /** Nobody answered in time. Does nothing when the booking has changed since. */
@@ -484,8 +536,9 @@ export const expire = (db: Db, id: string, version: number) =>
 ```
 
 ```ts title="src/features/booking/keep.server.ts"
-import { bookings } from "./tables.server.ts";
+import { bookings, closings } from "./tables.server.ts";
 
+export const oldClosings = { column: closings.ends, days: 30 };
 /** A year after somebody was here, nobody knows them any more. Your privacy notice has to say the same. */
 export const oldBookings = { column: bookings.ends, days: 365 };
 ```
@@ -781,7 +834,13 @@ export function Times({ times, zone, t }: { times: Date[]; zone: string; t: Word
             className="slot"
             aria-pressed={name === day}
             disabled={!isReady}
-            onClick={() => setDay(name)}
+            onClick={(event) => {
+              // A time of the day that is no longer on the screen would be booked without anybody seeing it.
+              const old = event.currentTarget.form?.querySelector<HTMLInputElement>("[name=starts]:checked");
+              if (old && name !== day) old.checked = false;
+              if (name !== day) setTime(null);
+              setDay(name);
+            }}
           >
             <small>{shortDay(first!, locale, zone)[0]} </small>
             {shortDay(first!, locale, zone)[1]}
@@ -1036,7 +1095,7 @@ export function Plan({ rows: { keys, ahead, closed }, t }: { rows: Rows; t: Word
 
   const titleOf = (offer: string) => t.offers[offer as keyof typeof t.offers]?.title ?? offer;
   const list = (some: Rows["ahead"]) =>
-    some.map(({ id, offer, state, starts, ends, until, zone, name, email, note }) => (
+    some.map(({ id, version, offer, state, starts, ends, until, zone, name, email, note }) => (
       <article className="card stack" key={id}>
         <h3>{when({ starts, ends }, locale, zone)}</h3>
         <p className="cluster muted">
@@ -1052,14 +1111,14 @@ export function Plan({ rows: { keys, ahead, closed }, t }: { rows: Rows; t: Word
         )}
         <div className="cluster">
           {state === "asked" && (
-            <button className="button main" disabled={isOff} onClick={() => void act({ act: "accept", id })}>
+            <button className="button main" disabled={isOff} onClick={() => void act({ act: "accept", id, version })}>
               {t.plan.accept}
             </button>
           )}
           <button
             className="button"
             disabled={isOff}
-            onClick={() => (sure === id ? void act({ act: "cancel", id }) : setSure(id))}
+            onClick={() => (sure === id ? void act({ act: "cancel", id, version }) : setSure(id))}
           >
             {sure === id ? t.plan.sure : state === "asked" ? t.plan.decline : t.plan.cancel}
           </button>
@@ -1608,6 +1667,8 @@ export const booking = {
 };
 
 export const bookingProblems = {
+  changed: "This has changed since you opened the page. Load it again and look once more.",
+  sentBefore: "You've sent this form already. Look at your mail, or load the page again to book another time.",
   over: "This booking can't be changed any more.",
   order: "The end has to be after the beginning.",
 };
@@ -1674,6 +1735,8 @@ export const booking: typeof en = {
 };
 
 export const bookingProblems = {
+  changed: "Ez megváltozott, mióta megnyitottad az oldalt. Töltsd be újra, és nézd meg még egyszer.",
+  sentBefore: "Ezt az űrlapot már elküldted. Nézd meg a leveleidet, vagy töltsd be újra az oldalt, ha másik időpontot is foglalnál.",
   over: "Ezen a foglaláson már nem lehet változtatni.",
   order: "A vége legyen később, mint az eleje.",
 };
@@ -1967,6 +2030,7 @@ import * as work from "../../server/jobs.ts";
 import * as mails from "../../server/mail.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { user } from "../account/tables.server.ts";
+import { hold } from "../holds/store.server.ts";
 import { claims } from "../holds/tables.server.ts";
 import { runJobs } from "../jobs/store.server.ts";
 import { jobs } from "../jobs/tables.server.ts";
@@ -1974,9 +2038,9 @@ import { limits } from "../limits/tables.server.ts";
 import { staff } from "../staff/tables.server.ts";
 import { answerBooking, answerGuest } from "./answer.server.ts";
 import { TRAP } from "./booking.ts";
-import { type Offer, offers } from "./offers.ts";
+import { keptIn, type Offer, offers } from "./offers.ts";
 import { asGuest, changeAsGuest, decide, expire, keyOf, MOST, plan } from "./store.server.ts";
-import { bookings } from "./tables.server.ts";
+import { bookings, closings } from "./tables.server.ts";
 import { freeTimes } from "./times.server.ts";
 
 let db: Db;
@@ -1990,7 +2054,7 @@ beforeAll(async () => {
   await db.insert(staff).values({ id: "ada" });
 });
 beforeEach(async () => {
-  for (const table of [bookings, claims, jobs, limits]) await db.delete(table);
+  for (const table of [bookings, closings, claims, jobs, limits]) await db.delete(table);
   delete offer.asks;
   delete offer.step;
   Object.assign(offer, before, { to: "owner@example.com" });
@@ -2074,6 +2138,21 @@ test("a second try after a lost answer is the same booking", async () => {
   expect(send).toHaveBeenCalledTimes(2);
 });
 
+test("the same id with another time in it isn't called booked", async () => {
+  const [first, second] = await freeTimes(db, offer);
+  const id = crypto.randomUUID();
+  await post(first!, { id });
+  const other = await post(second!, { id });
+  expect([other.status, await other.json()]).toEqual([409, { problem: "sentBefore" }]);
+  expect(await freeTimes(db, offer)).toContainEqual(second!);
+  // Moved since then, and the first request arrives once more.
+  await changeAsGuest(db, keyOf(id), { act: "move", starts: second! });
+  expect(await (await post(first!, { id })).json()).toEqual({ problem: null, state: "booked" });
+  await changeAsGuest(db, keyOf(id), { act: "cancel" });
+  expect(await (await post(first!, { id })).json()).toEqual({ problem: "sentBefore" });
+  expect(await db.$count(bookings)).toBe(1);
+});
+
 test("one visitor, or one address, can't fill the calendar", async () => {
   const times = await freeTimes(db, offer);
   const free = times.filter((_, i) => i % 3 === 0);
@@ -2092,6 +2171,18 @@ test("a filled trap or a flood waits for your yes", async () => {
   expect(await (await post(first!, { [TRAP]: "x" })).json()).toMatchObject({ state: "asked" });
   await db.update(limits).set({ count: MOST }).where(eq(limits.key, "booking:call"));
   expect(await (await post(later!)).json()).toMatchObject({ state: "asked" });
+});
+
+test("what looks like spam keeps few times, and not for long", async () => {
+  const times = (await freeTimes(db, offer)).filter((_, i) => i % 3 === 0);
+  const said = [];
+  for (let i = 0; i < 6; i++) {
+    const answer = await post(times[i + 6]!, { [TRAP]: "x", email: `${i}@example.com` });
+    said.push(answer.status);
+  }
+  expect(said).toEqual([200, 200, 200, 200, 200, 409]);
+  expect((await only()).until!.getTime() - Date.now()).toBeLessThan(12 * 3_600_000 + 1);
+  expect((await post(times[12]!)).status).toBe(200);
 });
 
 test("without a script the visitor comes back to their page", async () => {
@@ -2173,8 +2264,9 @@ test("you say yes, and only then it is in a calendar", async () => {
   expect(mailsTo("owner@example.com")[0]!.subject).toStartWith("Yes or no?");
   expect(send.mock.calls.every(([mail]) => !mail.calendar)).toBe(true);
   const { id } = await only();
-  await decide(db, "ada", { act: "accept", id });
-  await expect(decide(db, "ada", { act: "accept", id })).rejects.toThrow("over");
+  await decide(db, "ada", { act: "accept", id, version: 0 });
+  await expect(decide(db, "ada", { act: "accept", id, version: 1 })).rejects.toThrow("over");
+  expect((await db.select().from(claims)).map(({ until }) => until)).toEqual([null]);
   send.mockClear();
   await runJobs(db, work);
   expect(mailsTo("ben@example.com")).toMatchObject([{ calendar: { method: "REQUEST" } }]);
@@ -2184,6 +2276,35 @@ test("you say yes, and only then it is in a calendar", async () => {
   send.mockClear();
   await runJobs(db, work);
   expect(mailsTo("ben@example.com")).toMatchObject([{ calendar: { method: "CANCEL" } }]);
+});
+
+test("staff decide about the time that they saw, and not about another one", async () => {
+  offer.asks = true;
+  const [first, second] = await freeTimes(db, offer);
+  await post(first!);
+  const { id } = await only();
+  await changeAsGuest(db, keyOf(id), { act: "move", starts: second! });
+  for (const act of ["accept", "cancel"] as const)
+    await expect(decide(db, "ada", { act, id, version: 0 })).rejects.toThrow("changed");
+  expect(await only()).toMatchObject({ state: "asked", starts: second! });
+  await decide(db, "ada", { act: "accept", id, version: 1 });
+  expect(await only()).toMatchObject({ state: "booked", starts: second! });
+});
+
+test("a question ends at its deadline although no job runs", async () => {
+  offer.asks = true;
+  const [first] = await freeTimes(db, offer);
+  await post(first!);
+  const { id } = await only();
+  const past = sql`now() - interval '1 second'`;
+  await db.update(bookings).set({ until: past });
+  await db.update(claims).set({ until: past });
+  expect(await freeTimes(db, offer)).toContainEqual(first!);
+  await expect(decide(db, "ada", { act: "accept", id, version: 0 })).rejects.toThrow("over");
+  // Somebody else gets it, and the late job takes nothing away from them.
+  expect((await post(first!, { email: "eve@example.com" })).status).toBe(200);
+  await expire(db, id, 0);
+  expect(await freeTimes(db, offer)).not.toContainEqual(first!);
 });
 
 test("without an answer the time is free again, and the guest hears it", async () => {
@@ -2219,7 +2340,7 @@ test("staff close a week, and nobody else can do anything", async () => {
   const zoned = (time: Date) => time.toLocaleString("sv", { timeZone: offer.zone }).slice(0, 16).replace(" ", "T");
   const times = await freeTimes(db, offer);
   const closing = { act: "close", key: "person:me", starts: zoned(times[0]!), ends: zoned(times[5]!) } as const;
-  for (const to of [closing, { act: "cancel", id: crypto.randomUUID() } as const])
+  for (const to of [closing, { act: "cancel", id: crypto.randomUUID(), version: 0 } as const])
     await expect(decide(db, "eve", to)).rejects.toThrow("failed");
   expect(await plan(db, "eve")).toMatchObject({ ahead: [], closed: [] });
 
@@ -2227,7 +2348,7 @@ test("staff close a week, and nobody else can do anything", async () => {
   await expect(decide(db, "ada", closing)).rejects.toThrow("taken");
   const { id } = await only();
   await expect(decide(db, "ada", { act: "open", id })).rejects.toThrow("failed");
-  await decide(db, "ada", { act: "cancel", id });
+  await decide(db, "ada", { act: "cancel", id, version: 0 });
   await decide(db, "ada", closing);
   expect((await freeTimes(db, offer))[0]).toEqual(times[5]);
   await expect(decide(db, "ada", { ...closing, ends: closing.starts })).rejects.toThrow("order");
@@ -2236,6 +2357,21 @@ test("staff close a week, and nobody else can do anything", async () => {
   expect(closed).toMatchObject([{ key: "person:me", starts: times[0], ends: times[5] }]);
   await decide(db, "ada", { act: "open", id: closed[0]!.id });
   expect((await freeTimes(db, offer))[0]).toEqual(times[0]);
+});
+
+test("a loan of the same thing is no closing, and staff can't open it", async () => {
+  const [first] = await freeTimes(db, offer);
+  const loan = crypto.randomUUID();
+  await hold(db, loan, offer.needs, { starts: first!, ends: new Date(first!.getTime() + 3_600_000) });
+  expect((await plan(db, "ada")).closed).toEqual([]);
+  await expect(decide(db, "ada", { act: "open", id: loan })).rejects.toThrow("failed");
+  expect(await db.$count(claims)).toBe(1);
+});
+
+const drill = (units: number): Offer => ({ ...offer, needs: [{ key: "tool:drill", units }] });
+test("two offers that disagree on how many there are stop the start", () => {
+  expect(keptIn([drill(3), drill(3)]).get("tool:drill")).toMatchObject({ units: 3 });
+  expect(() => keptIn([drill(3), drill(2)])).toThrow("tool:drill");
 });
 ```
 
@@ -2294,6 +2430,18 @@ test("a visitor books, moves and cancels with the link in the mail", async ({ pa
   await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Cancel the booking" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Book a new time" })).toBeVisible();
+});
+
+test("another day means that no time is chosen", async ({ page, person }) => {
+  await open(page, "/book/call");
+  const days = page.getByRole("group", { name: "Day", exact: true }).getByRole("button");
+  await days.nth(1).click();
+  await choice(page).first().click();
+  await days.nth(2).click();
+  await page.getByLabel("Your name").fill(person.name);
+  await page.getByLabel("Your email").fill(person.email);
+  await page.getByRole("button", { name: "Book this time" }).click();
+  await expect(alert(page)).toContainText("Choose a time first.");
 });
 
 test("when somebody was faster the page says so, and keeps what was typed", async ({ page, person }) => {

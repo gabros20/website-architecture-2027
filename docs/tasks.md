@@ -41,13 +41,13 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (103) | Doing (0) | Waiting for a person (1) | Built, not on main (14) | Done (0 of 130) |
+| Next (95) | Doing (0) | Waiting for a person (1) | Built, not on main (22) | Done (0 of 130) |
 | --- | --- | --- | --- | --- |
-| **1.14** The same id with something else in it is refused<br><br>**1.15** A request without an answer ends at its deadline, also when no job runs<br><br>**1.16** Staff answer to what they saw<br><br>**1.17** Another day means no time is chosen<br><br>**1.18** Booking only touches its own claims<br><br>and 98 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 6 more |   |
+| **1.22** Nobody can have two open checkouts for the same thing that both can be paid<br><br>**1.23** The new month begins when the old one ends<br><br>**1.24** "Everything" reads every page<br><br>**1.25** A long outage is caught up<br><br>**1.26** The watches ask the right question<br><br>and 90 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 14 more |   |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
-| 1 | Mend what is wrong | 0 of 59 | 14 |
+| 1 | Mend what is wrong | 0 of 59 | 22 |
 | 2 | Prove what we promise | 0 of 11 |   |
 | 3 | A copy that stays healthy | 0 of 12 |   |
 | 4 | The parts that every product needs | 0 of 14 |   |
@@ -80,14 +80,14 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ### 1c. Booking and holds
 
-- ☐ **1.14 The same id with something else in it is refused.** `book` compares what was sent with what is stored. *Proof:* another time under the same id gives an error and not "booked". (#6, seen, S)
-- ☐ **1.15 A request without an answer ends at its deadline, also when no job runs.** `take` gives `until` to `hold`, `accept` claims again and refuses what is over. This is what `docs/booking.md` promises. *Proof:* the clock moves, no job runs, the time is free and accepting is refused. (#8, seen, M)
-- ☐ **1.16 Staff answer to what they saw.** The version of the booking goes along with every decision. *Proof:* a guest moves it, and the old page can't accept. (#24, read, S)
-- ☐ **1.17 Another day means no time is chosen.** The page clears the time when the day changes. *Proof:* a browser test: Monday, Tuesday, press the button. (#25, read, S)
-- ☐ **1.18 Booking only touches its own claims.** What staff close is a table or a kind of its own, and an id from the page never names a holder. *Proof:* a loan of the same thing survives "open again". (#7, seen, M)
-- ☐ **1.19 A holder is locked before it changes.** *Proof:* on Postgres, two requests for two things, and it ends with one of them. (#9, seen, S)
-- ☐ **1.20 Numbers in a `Need` are checked, and one place says how many there are.** Zero throws. *Proof:* zero, minus one, and two offers that disagree. (#23, seen, S)
-- ☐ **1.21 What looks like spam doesn't take the times of guests.** A small number of such requests at once and a short deadline. (#26, read, S)
+- ◐ **1.14 The same id with something else in it is refused.** `book` compares what was sent with what is stored. *Proof:* another time under the same id gives an error and not "booked". (#6, seen, S) *Built, 2026-12-31:* booking.test.ts: another time under the same id is refused, also after a move and after cancelling
+- ◐ **1.15 A request without an answer ends at its deadline, also when no job runs.** `take` gives `until` to `hold`, `accept` claims again and refuses what is over. This is what `docs/booking.md` promises. *Proof:* the clock moves, no job runs, the time is free and accepting is refused. (#8, seen, M) *Built, 2026-12-31:* booking.test.ts: the deadline passes, no job runs, the time is free, accepting is refused, and the late job takes nothing from the next guest
+- ◐ **1.16 Staff answer to what they saw.** The version of the booking goes along with every decision. *Proof:* a guest moves it, and the old page can't accept. (#24, read, S) *Built, 2026-12-31:* booking.test.ts: a guest moves it, the old page can neither accept nor cancel
+- ◐ **1.17 Another day means no time is chosen.** The page clears the time when the day changes. *Proof:* a browser test: Monday, Tuesday, press the button. (#25, read, S) *Built, 2026-12-31:* booking.spec.ts in Chrome
+- ◐ **1.18 Booking only touches its own claims.** What staff close is a table or a kind of its own, and an id from the page never names a holder. *Proof:* a loan of the same thing survives "open again". (#7, seen, M) *Built, 2026-12-31:* booking.test.ts: a loan of the same thing survives. Closings are a table of their own
+- ◐ **1.19 A holder is locked before it changes.** *Proof:* on Postgres, two requests for two things, and it ends with one of them. (#9, seen, S) *Built, 2026-12-31:* holds/race.test.ts on Postgres, 20 rounds of two wishes at once
+- ◐ **1.20 Numbers in a `Need` are checked, and one place says how many there are.** Zero throws. *Proof:* zero, minus one, and two offers that disagree. (#23, seen, S) *Built, 2026-12-31:* store.test.ts and booking.test.ts
+- ◐ **1.21 What looks like spam doesn't take the times of guests.** A small number of such requests at once and a short deadline. (#26, read, S) *Built, 2026-12-31:* booking.test.ts: five at once for twelve hours, a normal guest still books
 
 ### 1d. Selling
 

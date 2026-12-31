@@ -27,7 +27,7 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | BLK-03 | 5 | UNVERIFIED | P2 | E1 | Read only: files are planned before writing, migration and build are not shown | 3.1 | 2026-12-31 |
 | BLK-04 | 5 | FAIL | P1 | E2 | An empty migration counts as installed. After an install that broke off a second one finds everything there | 3.1, 3.2, 3.3 | 2026-12-31 |
 | BLK-10 | teams | PASS |   | E3 | `teams/race.test.ts` on Postgres 17: two owners leave at once, one stays, 20 rounds. Without the lock it fails |   | 2026-12-31 |
-| BLK-10 | holds | FAIL | P1 | E3 | On Postgres 17 one holder got two things | 1.19 | 2026-12-31 |
+| BLK-10 | holds | PASS |   | E3 | See ATOM-04 |   | 2026-12-31 |
 | BLK-10 | access | PASS |   | E3 | `access/race.test.ts` on Postgres 17: one id at once for two pools and two owners, one wins, 20 rounds |   | 2026-12-31 |
 | BLK-11 | all blocks in one blank project of each 5 | PASS |   | E2 | Every list has each line once, types and lint pass, 229 tests pass in TanStack Start. Next.js had one failure, see REL-20 |   | 2026-12-31 |
 | BLK-12 | suggested combinations | UNVERIFIED | P1 | E1 | All blocks run beside each other, but only few tests ask what one does to another | 2.4 | 2026-12-31 |
@@ -45,8 +45,8 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | Check | Scope | Result | | | What we saw | Next | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | API-04 | server functions, flows | UNVERIFIED | P1 | E1 | By the code everything that isn't an `Error` reaches the visitor, and a flow gives the text of an error to its caller | 1.44, 1.47 | 2026-12-31 |
-| API-07 | booking | FAIL | P1 | E2 | The same id with another time is answered with "booked", and nothing was booked | 1.14 | 2026-12-31 |
-| API-14 | booking | UNVERIFIED | P1 | E1 | Staff decide without the version that they saw. A day that is hidden keeps its chosen time | 1.16, 1.17 | 2026-12-31 |
+| API-07 | booking | PASS |   | E2 | A hash of what was sent is kept with the booking. The same id with another time gets 409, also after a move |   | 2026-12-31 |
+| API-14 | booking | PASS |   | E2 | Staff send the version that they saw, and an older one is refused. Another day clears the chosen time, seen in Chrome |   | 2026-12-31 |
 
 ## Data and recovery
 
@@ -88,11 +88,11 @@ A check that isn't here hasn't been looked at. The columns: what was looked at, 
 | JOB-09 | all others | UNVERIFIED | P2 | E0 | Nobody has counted what a resting system does | 2.11 | 2026-12-31 |
 | ATOM-02 | access | PASS |   | E2 | Credits have a start. Tomorrow's can't be spent today |   | 2026-12-31 |
 | ATOM-03 | access | PASS |   | E3 | `giveBack` says how many were used, so twice is once. A refund during a `spend` ends what came out of it, 20 rounds on Postgres. With the other order of locks it fails |   | 2026-12-31 |
-| ATOM-04 | holds | FAIL | P1 | E3 | Two things for one holder at once, and asking for zero holds nothing in silence | 1.19, 1.20 | 2026-12-31 |
+| ATOM-04 | holds | PASS |   | E3 | `holds/race.test.ts` on Postgres 17: a holder with two wishes at once ends with one, 20 rounds. Zero, less and halves throw. Two offers that disagree on a number stop the start |   | 2026-12-31 |
 | ATOM-07 | staff | PASS |   | E2 | Nobody else can suspend or restore, staff can't be suspended, sessions end, `restore` opens again |   | 2026-12-31 |
 | ATOM-09 | lists | FAIL | P2 | E2 | A broken cursor ends in an error of the database | 1.41 | 2026-12-31 |
 | ATOM-10 | uploads | UNVERIFIED | P1 | E1 | Size and type aren't checked where the address is signed. Never tried with a real store | 1.43, 4.3, 9.1 | 2026-12-31 |
-| BOOK-03 | booking | FAIL | P1 | E2 | A request can be accepted after its deadline when the job hasn't run | 1.15 | 2026-12-31 |
+| BOOK-03 | booking | PASS |   | E2 | The time itself carries the deadline, so no job is needed. Accepting afterwards is refused |   | 2026-12-31 |
 | OP-01 | faults | UNVERIFIED | P1 | E1 | A name without quotes in an error would reach the channel | 1.37 | 2026-12-31 |
 | OP-02 | watch | UNVERIFIED | P2 | E1 | One watch can stop the others, and a slow old answer replaces a newer one | 1.34 | 2026-12-31 |
 | OP-03 | ops | PARTIAL | P1 | E2 | Only named repairs, but one of them repeats jobs that may not happen twice | 1.32 | 2026-12-31 |

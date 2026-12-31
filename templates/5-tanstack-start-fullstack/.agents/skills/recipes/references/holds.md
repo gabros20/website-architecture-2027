@@ -125,6 +125,14 @@ export interface Period {
 }
 
 const at = (moment: Date) => sql`${moment.toISOString()}::timestamptz`;
+/** Zero of something would hold nothing and say that all is well. */
+function counted({ key, units = 1, count = 1 }: Need) {
+  if (![units, count].every((one) => Number.isSafeInteger(one) && one > 0))
+    throw new Error(`Not a number of ${key}: ${count} of ${units}`);
+  return { key, units, count };
+}
+/** One change of a holder at a time: two at once would leave it with both. */
+const alone = (tx: Db, holder: string) => tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${holder}, 1))`);
 const byKey = (a: string, b: string) => (a < b ? -1 : 1);
 
 /**
@@ -133,14 +141,15 @@ const byKey = (a: string, b: string) => (a < b ? -1 : 1);
  * arrives. Never look whether something is still held and skip this: in between somebody else gets it.
  */
 export function hold(db: Db, holder: string, needs: Need[], { starts, ends, until }: Period) {
+  const wanted = new Map(needs.map((need) => [need.key, counted(need)]));
   return db.transaction(async (tx) => {
+    if (wanted.size < needs.length) throw new Error("The same thing is in the list twice");
+    await alone(tx, holder);
     const had = await tx
       .selectDistinct({ key: things.key })
       .from(claims)
       .innerJoin(things, eq(things.id, claims.thingId))
       .where(eq(claims.holder, holder));
-    const wanted = new Map(needs.map((need) => [need.key, need]));
-    if (wanted.size < needs.length) throw new Error("The same thing is in the list twice");
     // One after the other for each thing, and always in the same order: two people who want the same two things would
     // wait for each other for ever.
     const ids = new Map<string, number>();
@@ -155,10 +164,10 @@ export function hold(db: Db, holder: string, needs: Need[], { starts, ends, unti
         : await tx.select({ id: things.id }).from(things).where(eq(things.key, key)).for("no key update");
       if (wanted.has(key)) ids.set(key, row!.id);
     }
-    await letGo(tx, holder);
+    await tx.delete(claims).where(eq(claims.holder, holder));
     await tx.delete(claims).where(and(inArray(claims.thingId, [...ids.values()]), lte(claims.until, sql`now()`)));
     for (const [key, thingId] of ids) {
-      const { units = 1, count = 1 } = wanted.get(key)!;
+      const { units, count } = wanted.get(key)!;
       const got = await tx
         .insert(claims)
         .select(
@@ -174,7 +183,11 @@ export function hold(db: Db, holder: string, needs: Need[], { starts, ends, unti
 }
 
 /** Gives back everything that this holder has. */
-export const letGo = (db: Db, holder: string) => db.delete(claims).where(eq(claims.holder, holder));
+export const letGo = (db: Db, holder: string) =>
+  db.transaction(async (tx) => {
+    await alone(tx, holder);
+    await tx.delete(claims).where(eq(claims.holder, holder));
+  });
 
 /** Whether somebody has this unit in this period. The ranges are the ones of the rule in the database, so its index finds
  * the rows. 0 is no thing at all: nobody has had it yet. */
@@ -193,8 +206,8 @@ const isTaken = (thing: SQL, unit: SQL, starts: SQL, ends: SQL, except?: string)
  */
 export const isFree = (needs: Need[], starts: SQL, ends: SQL, except?: string) =>
   and(
-    ...needs.map(
-      ({ key, units = 1, count = 1 }) => sql`(
+    ...needs.map(counted).map(
+      ({ key, units, count }) => sql`(
   select count(*) from generate_series(1, ${units}::int) one(unit)
   where not ${isTaken(sql`coalesce((select id from ${things} where key = ${key}), 0)`, sql`one.unit`, starts, ends, except)}
 ) >= ${count}::int`,
@@ -316,6 +329,15 @@ test("what was kept only for a while can go to somebody else, and then the first
   await expect(hold(db, ada, anna, from("09:00", "10:00"))).rejects.toThrow("taken");
 });
 
+test("zero, less than nothing and halves are no number of things", async () => {
+  for (const wrong of [{ count: 0 }, { count: -1 }, { units: 0 }, { count: 0.5 }]) {
+    const needs = [{ key: "tool:drill", units: 3, ...wrong }];
+    expect(() => hold(db, ada, needs, from("09:00", "10:00"))).toThrow("Not a number of tool:drill");
+    expect(() => isFree(needs, moment("09:00"), moment("10:00"))).toThrow("Not a number of tool:drill");
+  }
+  expect(await db.$count(claims)).toBe(0);
+});
+
 test("given back is free, and a holder without anything is no problem", async () => {
   await hold(db, ada, anna, from("09:00", "10:00"));
   await letGo(db, ada);
@@ -374,6 +396,14 @@ test.skipIf(!url)(
     const said = (await Promise.allSettled(same)).filter((one) => one.status === "rejected");
     expect(said).toHaveLength(49);
     expect(new Set(said.map((one) => (one.reason as Error).message))).toEqual(new Set(["taken"]));
+
+    // One holder, two wishes at once. It ends up with one of them and not with both.
+    for (let n = 0; n < 20; n++) {
+      const one = crypto.randomUUID();
+      const period = { starts: at(6000 + n * 60), ends: at(6060 + n * 60) };
+      await Promise.all([needs[0]!, needs[1]!].map((need) => hold(db, one, [need], period)));
+      expect(await db.$count(claims, sql`${claims.holder} = ${one}`)).toBe(1);
+    }
 
     const holders = Array.from({ length: 60 }, () => crypto.randomUUID());
     const odd: string[] = [];
