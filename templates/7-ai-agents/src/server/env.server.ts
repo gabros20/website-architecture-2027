@@ -51,6 +51,7 @@ const Env = z.object({
   APPS: z.optional(z.literal("on")),
   CRON_SECRET: z.optional(z.string().check(z.minLength(16))),
   DATABASE_CONNECTIONS: z.optional(z.coerce.number().check(z.multipleOf(1), z.gte(1))),
+  TRUSTED_PROXIES: z.optional(z.string()),
 });
 
 const development = {

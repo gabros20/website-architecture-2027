@@ -1,11 +1,14 @@
 import { afterEach, beforeAll, expect, setSystemTime, spyOn, test } from "bun:test";
 import { betterAuth } from "better-auth";
+import { getIP } from "better-auth/api";
 import { hasPassword } from "../features/account/store.server.ts";
 import { authOptions } from "./auth-options.server.ts";
 import type { Db } from "./db.server.ts";
 import type { Mail } from "./mail.server.ts";
 import { openPglite } from "./pglite.server.ts";
 import { account, session, user } from "./schema.ts";
+
+process.env.TRUSTED_PROXIES = "10.0.0.0/8";
 
 const site = "https://site.example";
 const ada = { name: "Ada Kern", email: "ada@example.com", password: "correct horse battery" };
@@ -87,6 +90,14 @@ function start({ mail = true, broken = false } = {}) {
   };
   return { box, call, link, token, signedIn, join, google };
 }
+
+test("only what a server of ours wrote counts as the address of a visitor", () => {
+  const { advanced } = authOptions(db);
+  const who = (addresses: string) => getIP(new Headers({ "x-forwarded-for": addresses }), { advanced });
+  expect(who("203.0.113.7, 10.0.0.2")).toBe("203.0.113.7");
+  // The first one came from the visitor, who can write anything.
+  expect(who("198.51.100.1, 203.0.113.7, 10.0.0.2")).toBe("203.0.113.7");
+});
 
 test("without a mail service a new account is signed in at once, and nobody can ask for a new password", async () => {
   const { call, signedIn } = start({ mail: false });

@@ -95,7 +95,7 @@ English has no prefix, every other language is under its code, such as `/de/abou
 - **Vercel:** set the settings from `.env.example`. A deployment builds first, then updates the database. Give previews a database of their own, or a branch changes the live one.
 - **Your server:** `deploy/compose.yml` runs the app, Postgres, Caddy and a daily backup. See `deploy/VPS.md`. `bun run build` puts the whole app into `.next/standalone`.
 - **Several servers:** run the same image on all of them. The key that protects the actions is made by the build, so two builds of the same code do not understand each other. A tab from before a deployment calls actions that are gone, so it loads its page again: give every action `.catch(lost)` from `lib/lost.ts`.
-- **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Without `advanced.ipAddress.trustedProxies` in `auth.server.ts`, everybody shares one counter.
+- **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Name them in `TRUSTED_PROXIES`, or everybody shares one counter.
 - **Connections:** each running server opens up to ten (`DATABASE_CONNECTIONS`). Many servers need the pooler address of the database.
 
 ## Caching

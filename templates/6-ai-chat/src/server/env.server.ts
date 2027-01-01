@@ -39,6 +39,7 @@ const Env = z.object({
   SPEECH_KEY: z.optional(z.string()),
   INSIDE_HOSTS: z.optional(z.string()),
   DATABASE_CONNECTIONS: z.optional(z.coerce.number().check(z.multipleOf(1), z.gte(1))),
+  TRUSTED_PROXIES: z.optional(z.string()),
 });
 
 const development = {

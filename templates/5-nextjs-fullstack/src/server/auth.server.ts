@@ -6,16 +6,18 @@ import { authOptions, googleKeys } from "./auth-options.server.ts";
 import { type Db, getDb } from "./db.server.ts";
 import { mailWorks, sendMail } from "./mail.server.ts";
 
-const create = (db: Db) =>
-  betterAuth({
-    ...authOptions(db, {
-      send: mailWorks() ? sendMail : undefined,
-      google: googleKeys(),
-    }),
+function create(db: Db) {
+  const options = authOptions(db, {
+    send: mailWorks() ? sendMail : undefined,
+    google: googleKeys(),
+  });
+  return betterAuth({
+    ...options,
     // Mail goes out after the answer. Waiting for it would show who has an account: only they get one.
-    advanced: { backgroundTasks: { handler: (work) => after(work) } },
+    advanced: { ...options.advanced, backgroundTasks: { handler: (work) => after(work) } },
     plugins: [nextCookies()], // has to stay last
   });
+}
 
 let current: { db: Db; auth: ReturnType<typeof create> } | undefined;
 

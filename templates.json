@@ -492,6 +492,7 @@
       "fullstack/tests/e2e/waiting.spec.ts": "tests/e2e/waiting.spec.ts",
       "fullstack/src/lib/Progress.tsx": "src/lib/Progress.tsx",
       "fullstack/src/server/auth-options.server.ts": "src/server/auth-options.server.ts",
+      "fullstack/src/server/proxies.server.ts": "src/server/proxies.server.ts",
       "fullstack/src/server/auth-options.test.ts": "src/server/auth-options.test.ts",
       "fullstack/src/server/mail.server.ts": "src/server/mail.server.ts",
       "fullstack/src/server/mail.test.ts": "src/server/mail.test.ts",

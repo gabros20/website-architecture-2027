@@ -10,6 +10,7 @@ import { mails } from "../words/mails.ts";
 import type { Db } from "./db.server.ts";
 import { env } from "./env.server.ts";
 import type { Mail } from "./mail.server.ts";
+import { trustedProxies } from "./proxies.server.ts";
 import * as schema from "./schema.ts";
 
 const tries = { window: 60, max: 5 };
@@ -149,6 +150,7 @@ export function authOptions(db: Db, { send, google }: Connected = {}) {
         "/delete-user": tries,
       },
     },
+    advanced: { ipAddress: { trustedProxies: trustedProxies() } },
     telemetry: { enabled: false },
   } satisfies BetterAuthOptions;
 }

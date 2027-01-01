@@ -22,6 +22,7 @@ const create = (db: Db) => {
     },
     // Mail goes out after the answer. Waiting for it would show who has an account: only they get one.
     advanced: {
+      ...options.advanced,
       backgroundTasks: {
         handler: (work) => (getRequest() as { waitUntil?: (work: Promise<unknown>) => void }).waitUntil?.(work),
       },

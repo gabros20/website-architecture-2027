@@ -348,7 +348,9 @@ export function planFor(root: string, blocks: Map<string, Block>, wanted: string
       if (isThere(body)) return false;
       if (!isTheirs(part.name)) return true;
       // The old rule is in the database under the same names, so this one can't go in beside it.
-      notes.push(`sql/${name}.sql of "${part.name}" has changed since it came. bun run blocks diff ${part.name} shows it.`);
+      notes.push(
+        `sql/${name}.sql of "${part.name}" has changed since it came. bun run blocks diff ${part.name} shows it.`,
+      );
       return false;
     }),
   );

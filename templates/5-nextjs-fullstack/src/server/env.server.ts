@@ -14,6 +14,7 @@ const Env = z.object({
   GOOGLE_ID: z.optional(z.string()),
   GOOGLE_SECRET: z.optional(z.string()),
   DATABASE_CONNECTIONS: z.optional(z.coerce.number().check(z.multipleOf(1), z.gte(1))),
+  TRUSTED_PROXIES: z.optional(z.string()),
 });
 
 const development = {

@@ -309,7 +309,7 @@ English has no prefix, every other language is under its code, such as `/de/abou
 - **Vercel:** set the settings from `.env.example`, with `CRON_SECRET`. A function works for two and a half minutes at most and then starts the next one through `/api/runs`. Add a cron for runs that were left behind and for schedules: `"crons": [{ "path": "/api/runs", "schedule": "* * * * *" }]` in `vercel.json`. The free plan allows one a day and refuses this one. A deployment builds first, then updates the database. Give previews a database of their own, or a branch changes the live one.
 - **Your server:** `deploy/compose.yml` runs the app, Postgres, Caddy and a daily backup. See `deploy/VPS.md`.
 - **Cloudflare:** `NITRO_PRESET=cloudflare_module bun run build`. Workers may not share a database connection between requests, so `getDb()` and `getAuth()` have to open one per request through Hyperdrive. That part is not in this template.
-- **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Without `advanced.ipAddress.trustedProxies` in `auth.server.ts`, everybody shares one counter. On your own server that is a line in `deploy/Caddyfile`.
+- **Two proxies in front** (a CDN, then your own): login tries are counted by visitor address. Name them in `TRUSTED_PROXIES`, or everybody shares one counter. On your own server that is a line in `deploy/Caddyfile`.
 - **Connections:** each running server opens up to ten (`DATABASE_CONNECTIONS`). Many servers need the pooler address of the database.
 
 ## Change a part

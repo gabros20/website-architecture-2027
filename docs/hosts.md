@@ -14,6 +14,10 @@ We promise two places: **your own server with `deploy/compose.yml`, and Vercel**
 
 When you run one somewhere new, add the row, with a date. A build isn't a run, and a run without visitors isn't one with them.
 
+## Who a visitor is
+
+Login tries and forms are counted by the address of the visitor, which a host writes into `x-forwarded-for`. Vercel and our own Caddy write one address there. **A host that adds itself, as Railway, Render and Fly.io may, writes two, and then all visitors share one count:** one of them can keep the others from signing in. So on a new host look at this header of a real request first, and put the address of the host's own server into `TRUSTED_PROXIES`. It is a setting of 5 to 7.
+
 ## How late a clock can be
 
 Work after the answer (the block `jobs`, schedules of 7, tasks of 8) needs somebody who looks. How often that is depends on the host:
