@@ -1393,6 +1393,13 @@
               "text": "When 6.1 and 6.2 cost more than a week. Not before.",
               "size": "L",
               "state": "todo"
+            },
+            {
+              "id": "6.9",
+              "title": "The agent service stops the work of somebody who was suspended in the app",
+              "text": "The app no longer asks it for anything, but what it has begun goes on until the budget is gone. In 7-ai-agents it stops before the next step.",
+              "size": "S",
+              "state": "todo"
             }
           ]
         }

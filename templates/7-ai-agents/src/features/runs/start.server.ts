@@ -4,6 +4,7 @@ import type { Db } from "../../server/db.server.ts";
 import { z } from "../../lib/zod.ts";
 import { env } from "../../server/env.server.ts";
 import { findModel } from "../../server/models.server.ts";
+import { mayAct } from "../account/acting.server.ts";
 import { buildIn, limitOfBuild } from "../builds/store.server.ts";
 import { builderTools } from "../builds/tools.server.ts";
 import { tidy } from "../chat/notes.server.ts";
@@ -49,11 +50,14 @@ async function one(db: Db, id: string, onPart?: (part: Part) => void) {
       ];
       team = !!plan;
       if (plan) limits.push(limitOf(plan));
+      const may = () => mayAct(db, userId);
       const build = await buildIn(db, threadId);
       if (build) limits.push(limitOfBuild(build.id));
       after = { threadId, userId, about: id, model, limits };
-      if (build) return { model, tools: builderTools(build), limits, steps: 120 };
-      return helper ? { model, tools: toolsOfHelper(tools, helper.tools), limits } : { model, tools, limits, begin };
+      if (build) return { model, tools: builderTools(build), limits, steps: 120, may };
+      return helper
+        ? { model, tools: toolsOfHelper(tools, helper.tools), limits, may }
+        : { model, tools, limits, begin, may };
     };
     const status = await work(db, id, setup, { onPart, seconds: SECONDS, leave: leaving.signal });
     if (status === "working") await next();

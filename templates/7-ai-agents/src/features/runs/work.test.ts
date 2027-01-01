@@ -33,7 +33,7 @@ import {
   UNKNOWN,
 } from "./store.server.ts";
 import { operations, rules } from "./tables.server.ts";
-import { work } from "./work.server.ts";
+import { work, type Setup } from "./work.server.ts";
 
 let db: Db;
 let seen: LanguageModelV4CallOptions[] = [];
@@ -79,17 +79,12 @@ async function start(threadId: string, text: string, userId = "ada") {
   if (typeof got === "string") throw new Error(got);
   return got.run;
 }
-async function talk(
-  threadId: string,
-  text: string,
-  m: Model,
-  more: { tools?: Record<string, Tool>; limits?: typeof limits } = {},
-) {
+async function talk(threadId: string, text: string, m: Model, more: Partial<Setup> = {}) {
   const run = await start(threadId, text);
   return { run, ...(await go(run.id, m, more)) };
 }
 /** One server working on a run. */
-async function go(id: string, m: Model, more: { tools?: Record<string, Tool>; limits?: typeof limits } = {}) {
+async function go(id: string, m: Model, more: Partial<Setup> = {}) {
   const heard: Part[] = [];
   const status = await work(db, id, () => ({ model: m, limits, ...more }), { onPart: (p) => heard.push(p) });
   return { status, heard };
@@ -202,6 +197,22 @@ test("stop keeps what was said, pays for it, and the conversation goes on", asyn
   expect((await db.select().from(usage))[0]!.cost).toBeGreaterThan(0);
   expect(await held()).toEqual([0]);
   expect((await talk(thread, "Shorter", model({ say: "Ok." }))).status).toBe("done");
+});
+
+test("somebody who may not act any more gets no next step, and no tool that was asked for meanwhile", async () => {
+  // Asked before a step and before its tools. They are suspended while the model writes the second step.
+  let yes = 3;
+  const may = () => Promise.resolve(yes-- > 0);
+  const [act, thread] = [counter(), crypto.randomUUID()];
+  const m = model(calls("act", { to: "bob" }), calls("act", { to: "eve" }), { say: "All done." });
+  expect((await talk(thread, "Act", m, { tools: act.tools, may })).status).toBe("stopped");
+  expect(act.ran).toEqual([{ to: "bob" }]);
+  const costs = await db.$count(usage);
+  expect(costs).toBe(2);
+  expect((await talk(thread, "Again", model({ say: "Ok." }), { may })).status).toBe("stopped");
+  expect(await db.$count(usage)).toBe(costs);
+  yes = 3;
+  expect((await talk(thread, "And now?", model({ say: "Ok." }), { may })).status).toBe("done");
 });
 
 test("a provider that is down costs nothing, one that breaks off keeps the words", async () => {

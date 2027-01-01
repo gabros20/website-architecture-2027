@@ -1,5 +1,6 @@
 import { afterAll, expect, spyOn, test } from "bun:test";
 import { openPglite } from "../../server/pglite.server.ts";
+import * as acting from "../account/acting.server.ts";
 import { user } from "../account/tables.server.ts";
 import type { Part } from "../chat/part.ts";
 import { ask } from "../chat/store.server.ts";
@@ -54,6 +55,20 @@ test("a long conversation gets notes after the answer, and the next question sta
   for (const kept of ["They ordered ink.", "77-X", "What did I order?"]) expect(sent).toContain(kept);
   expect(sent).not.toContain("dries slowly on this paper. The ink");
   expect(asked[2]!.tools!.map((t) => t.function.name)).toContain("look_back");
+});
+
+test("whoever may not act any more gets no answer, and nothing is spent on it", async () => {
+  const { goOn } = await import("./start.server.ts");
+  const db = await openPglite("memory");
+  await db.insert(user).values({ id: "ada", name: "Ada", email: "ada@example.com" });
+  const question = { id: crypto.randomUUID(), threadId: crypto.randomUUID(), text: "How much ink is left?" };
+  const got = await ask(db, "ada", { ...question, model: "own:small", instructions: "Be brief." });
+  if (typeof got === "string") throw new Error(got);
+  const [may, calls] = [spyOn(acting, "mayAct").mockResolvedValue(false), asked.length];
+  await goOn(db, got.run.id);
+  may.mockRestore();
+  expect(asked).toHaveLength(calls);
+  expect(await db.select().from(runs)).toMatchObject([{ status: "stopped" }]);
 });
 
 const call = (secret: string) =>

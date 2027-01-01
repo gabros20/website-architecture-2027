@@ -25,7 +25,7 @@ The people who run the product: they look up an account, suspend one, answer a c
 - There are no pages. Here are the queries for finding, suspending and letting somebody in again.
 - Everybody on the staff may do the same.
 - The search gives 50 people.
-- An answer or a job that had begun before the suspension is finished.
+- A job that had begun before the suspension is finished. In `7-ai-agents` an answer, a helper or a build ends before its next step, and only the tool that is running right then is finished. What an agent service has begun for them goes on until it is done or its budget is gone.
 - **What somebody pays for goes on.** Suspending is about what they do, and their money is a decision of its own. They can't get in to cancel, so end the plan at Stripe, and give money back if that is right. Withdrawing works without a login.
 - Signing in as somebody else to see their screen is a big right, and it isn't here. If support needs it, use the `admin` plugin of Better Auth, which ends such a session by itself, and write it into the history.
 

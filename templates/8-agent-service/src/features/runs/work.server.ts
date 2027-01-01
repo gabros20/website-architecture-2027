@@ -59,6 +59,8 @@ export interface Setup {
   /** What the books say about its calls. */
   labels?: Labels;
   steps?: number;
+  /** Whether its person may still act. Asked before every step and before its tools run: a no is a stop. */
+  may?: () => Promise<boolean>;
   /** What the model should know before it starts. */
   begin?: (tx: Tx, run: Run) => Promise<Given[]>;
 }
@@ -124,7 +126,13 @@ export async function work(
       await savePiece(db, run, ++seq, [all]);
       onPart?.(all);
     }
-    const over = await steps(db, run, setup, { tell, save, signal: gone.signal, late });
+    const over = await steps(db, run, setup, {
+      tell,
+      save,
+      signal: gone.signal,
+      quit: () => gone.abort(new Stopped()),
+      late,
+    });
     if (over.status !== "working") onPart?.({ type: "end", ...over });
     return over.status;
   } catch (error) {
@@ -152,6 +160,8 @@ interface Going {
   tell: (part: Part) => void;
   save: () => Promise<void>;
   signal: AbortSignal;
+  /** As if somebody had pressed stop. */
+  quit: () => void;
   late: () => boolean;
 }
 
@@ -162,9 +172,9 @@ async function steps(
   going: Going,
 ): Promise<End> {
   const [thread] = await db.select().from(threads).where(eq(threads.id, run.threadId));
-  const { model, tools = {}, limits, labels, begin, steps: most = STEPS } = await setup(run, thread!.model);
+  const { model, tools = {}, limits, labels, begin, may, steps: most = STEPS } = await setup(run, thread!.model);
   const purse = { about: run.id, limits, labels };
-  const { tell, save, signal, late } = going;
+  const { tell, save, signal, quit, late } = going;
   if (!run.steps || thread!.model !== model.id) {
     const now = await shown(tools);
     await mine(db, run, (tx) => renew(tx, run, model.id, now));
@@ -200,6 +210,7 @@ async function steps(
   // Since the last answer: how often the provider was busy, also on the server before this one, and whether it said that the request is too long.
   let [tries, tight] = [run.tries, false];
   for (let step = run.steps + 1; ;) {
+    if (may && !(await may())) quit();
     if (signal.reason instanceof Stopped) return (await end("stopped"))!;
     signal.throwIfAborted();
     if (late()) {
@@ -314,6 +325,7 @@ async function steps(
     if (call.error) continue;
     step++;
     tries = 0;
+    if (may && !(await may())) quit();
     if (signal.aborted || late()) continue;
     const asked = openCalls(call.messages);
     // A call that can't even be read is answered already: there is no such tool, or its input is no JSON. The model has
