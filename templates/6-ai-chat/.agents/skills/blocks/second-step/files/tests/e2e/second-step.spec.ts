@@ -1,6 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect } from "@playwright/test";
-import { codeFor } from "./code.ts";
+import { codeFor } from "../../scripts/code.ts";
 import { alert, open, signIn, signUp, test } from "./person.ts";
 
 test("a code is asked after the password, and a spare one works once without the phone", async ({ page, person }) => {

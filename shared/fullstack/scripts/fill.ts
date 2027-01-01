@@ -5,8 +5,9 @@ import { betterAuth } from "better-auth";
 import { authOptions } from "../src/server/auth-options.server.ts";
 import type { Db } from "../src/server/db.server.ts";
 import { openPglite } from "../src/server/pglite.server.ts";
-import type { Person } from "../tests/e2e/person.ts";
 
+/** Written out and not taken from the tests: an image is built without them, and Next.js checks this file there. */
+type Person = { name: string; email: string; password: string };
 /** A file in tests/e2e/seeds/ has one of these as its default. `register` makes an account and gives its id. */
 export type Seed = (db: Db, register: (person: Person) => Promise<string>) => Promise<unknown>;
 

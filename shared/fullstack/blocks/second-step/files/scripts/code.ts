@@ -1,4 +1,4 @@
-// What the app on a phone does, for tests.
+// What the app on a phone does, for tests. Here and not beside them, because an image is built without tests/.
 import { createHmac } from "node:crypto";
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";

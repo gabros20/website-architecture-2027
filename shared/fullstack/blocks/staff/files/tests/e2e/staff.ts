@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { codeFor } from "./code.ts";
+import { codeFor } from "../../scripts/code.ts";
 import { type Person, signIn } from "./person.ts";
 
 /** Somebody who runs the product. seeds/staff.ts puts them into the database, with the second step turned on. */

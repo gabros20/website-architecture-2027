@@ -47,6 +47,7 @@ async function packages(t: (typeof todo)[number]): Promise<boolean> {
   return run(`${t.id} setup`, t.setup, to);
 }
 if (!(await Promise.all([...todo, ...made].map(packages))).every(Boolean)) process.exit(1);
+if (todo.length && !(await run('licenses', `bun scripts/licenses.ts ${todo.map((t) => t.id).join(' ')}`, at))) process.exit(1);
 
 /** The copies are deleted, so the pictures and traces of a failed browser test move out first. */
 const failures = join(tmpdir(), 'gate-failed');

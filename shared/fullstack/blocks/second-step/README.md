@@ -40,7 +40,7 @@ After the password the login asks for six digits from an app. A password that le
 - **Passkeys** are another plugin of Better Auth. Add its address to `doors` in `second-step.server.ts`, or nobody with a second step gets in that way.
 - **Somebody else who must have it,** such as the owner of a team: ask `hasSecondStep(db, userId)` in the query or the guard, as `asStaff` does.
 - **A mail when it changes** goes into `user.update.after` in the same file.
-- **Your own browser tests** get the six digits with `codeFor(key)` from `tests/e2e/code.ts`.
+- **Your own browser tests** get the six digits with `codeFor(key)` from `scripts/code.ts`.
 - **Keep:** a session begins at one of the `doors` or nowhere, and turning it on ends all others.
 
 ## In your files

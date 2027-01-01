@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, expect, spyOn, test } from "bun:test";
 import { betterAuth } from "better-auth";
 import { eq } from "drizzle-orm";
-import { codeFor } from "../../../tests/e2e/code.ts";
+import { codeFor } from "../../../scripts/code.ts";
 import { authOptions } from "../../server/auth-options.server.ts";
 import type { Db } from "../../server/db.server.ts";
 import type { Mail } from "../../server/mail.server.ts";

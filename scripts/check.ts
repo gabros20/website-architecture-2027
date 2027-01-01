@@ -20,6 +20,10 @@ for (const t of templates) {
 for (const path of ['shared/kit.css', 'templates/2-astro-vanilla/styles/overrides.css'])
   if (/transition-duration: 0\.\d+ms/.test(await Bun.file(join(root, path)).text())) errors.push(`${path}: with reduced motion write "transition: none"`);
 
+// An image is built without the tests, and Next.js checks every file there is. `bun run images` would say so too, much later.
+for (const path of new Bun.Glob('{shared,templates}/**/{src,scripts}/**/*.{ts,tsx}').scanSync({ cwd: root }))
+  if (!/node_modules|2-astro-vanilla|\/tests\//.test(path) && /\bfrom ["'](?:\.\.?\/)+(?:[\w-]+\/)*tests\//.test(await Bun.file(join(root, path)).text())) errors.push(`${path} takes something from the tests, which are not in an image`);
+
 // Everything that points to a person or a team waits for a plain "for update" on their row, and two can wait for each
 // other. Suspending somebody needs that: a login that is being written has to end first.
 for (const path of new Bun.Glob('{shared,templates}/**/src/**/*.server.ts').scanSync({ cwd: root }))
