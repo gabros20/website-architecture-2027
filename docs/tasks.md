@@ -41,9 +41,9 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (8) | Doing (0) | Waiting for a person (8) | Built, not on main (1) | Done (127 of 152) |
+| Next (8) | Doing (0) | Waiting for a person (8) | Built, not on main (1) | Done (127 of 155) |
 | --- | --- | --- | --- | --- |
-| **8.1** Update Vite, Astro and Better Auth<br><br>**10.2** Old jobs meet new code<br><br>**10.3** A passage and its file have one owner<br><br>**10.4** A command that started is written down first<br><br>**10.5** `teams` becomes `orgs`, with an end<br><br>and 3 more |   | **3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.12** Bringing data in and out<br><br>**9.1** Try what is not proven<br><br>**9.2** Booking: calendars, nights, answers by mail<br><br>and 3 more | **10.1** What the second opinion found | **2.7** An old copy can be updated<br><br>**2.12** Who could want what, door by door<br><br>**4.6** Two people change the same thing<br><br>**4.9** Why do I have this?<br><br>**4.11** An action outside that must not happen twice<br><br>and 122 more |
+| **8.1** Update Vite, Astro and Better Auth<br><br>**10.2** Old jobs meet new code<br><br>**10.3** A passage and its file have one owner<br><br>**10.4** A command that started is written down first<br><br>**10.19** A call is in the books once<br><br>and 3 more |   | **3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.12** Bringing data in and out<br><br>**9.1** Try what is not proven<br><br>**9.2** Booking: calendars, nights, answers by mail<br><br>and 3 more | **10.1** What the second opinion found | **2.7** An old copy can be updated<br><br>**2.12** Who could want what, door by door<br><br>**4.6** Two people change the same thing<br><br>**4.9** Why do I have this?<br><br>**4.11** An action outside that must not happen twice<br><br>and 122 more |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 | 7 | Large files, when we are in them anyway | 7 of 7 |   |
 | 8 | Versions to look at | 2 of 3 |   |
 | 9 | Open from before | 1 of 5 |   |
-| 10 | Companies, heavy work, and several services | 0 of 17 | 1 |
+| 10 | Companies, heavy work, and several services | 0 of 20 | 1 |
 
 ## 1. Mend what is wrong
 
@@ -246,7 +246,7 @@ In this order. The first two finish something that exists.
 
 ## 10. Companies, heavy work, and several services
 
-Designed in docs/organisations.md and docs/services.md. In this order: first what is wrong, then who owns what, then whether it runs, then new parts.
+Designed in docs/ownership.md and docs/services.md. In this order: first what is wrong, then who owns what, then whether it runs, then new parts.
 
 ### 10a. Mend and prove
 
@@ -254,15 +254,18 @@ Designed in docs/organisations.md and docs/services.md. In this order: first wha
 - ☐ **10.2 Old jobs meet new code.** `bun scripts/updates.ts` compares only the names of jobs. It should put jobs of the last release into the table and let today's code do them. And compare the rules of row level security too, before 10.8. *Proof:* a job whose data changed its shape makes the update fail. (read, M)
 - ☐ **10.3 A passage and its file have one owner.** A foreign key with both columns in `6-ai-chat` and `7-ai-agents`, as a new migration. *Proof:* by hand in SQL, a passage of one person can't be put into the file of another. (read, S)
 - ☐ **10.4 A command that started is written down first.** `runFor` in `shared/engine` starts a command in the sandbox and writes its row after that. The call of the tool is saved before, as something that may have happened, and the sandbox ends each command after ten minutes. Try a crash in between. *Proof:* a server that dies between the two leaves no command that nobody knows of. (not checked, M)
+- ☐ **10.19 A call is in the books once.** `settle` in `shared/ai` writes the call before it knows whether the hold was settled already. Nobody seems to call it twice. Give the call a name of its own, or ask the hold first, without losing a call whose hold is gone. *Proof:* settled twice at the same moment with a real call, it stands in the books once. (read, S)
 
 ### 10b. Who owns what
 
-- ☐ **10.5 `teams` becomes `orgs`, with an end.** The new name, the roles owner, admin, member and guest, an id that is never used again, and closing in steps. Whoever pays can't be left without an owner. *Proof:* the last owner of an organisation with a subscription can't delete their account before handing over, and a closed id can't be made again. (M)
-- ☐ **10.6 Block `projects`.** Projects of an organisation, and which member may read, edit or manage. Keys with both columns. *Proof:* a right for a member of another organisation is refused by the database itself. Whoever leaves loses all projects at once, also in a race. (M, after 10.5)
-- ☐ **10.7 Money, limits and keys for an organisation.** `selling` and `access` tell apart who pays, who gets it and who sees invoices. `keys` has keys of an organisation. A limit for all of them together. *Proof:* whoever bought it and made the key leaves, and both go on. The last seat is given once. (L, after 10.5)
-- ☐ **10.8 A second lock in the database.** Row level security as a choice: `within(db, org, work)` and the rules for the tables. *Proof:* one connection serves two organisations in turn, with an error in between, and a query without a condition shows nothing of the other. (M, after 10.2, 10.6)
-- ☐ **10.9 Work that waits asks again whether it may.** Jobs, runs of agents and uploads carry the organisation and the person, and ask before they do something. *Proof:* somebody loses access while a job, an agent and an upload wait, and none of the three does it. (M, after 10.6)
-- ☐ **10.10 A product for companies, put together.** A test that installs `orgs`, `projects`, `selling`, `keys` and `uploads` together and walks through one company from its first day to its last. The guide for it in the skill. *Proof:* the walk passes in both full-stack templates. (M, after 10.7, 10.9)
+- ☐ **10.18 A table of owners.** `owners` in the templates 5, 6 and 7, with a row for each person. `uploads` is the first block with a real reference. *Proof:* a file for nobody is refused, and a closed owner can't be made again and get its old files. (M, after 10.2)
+- ☐ **10.5 `teams` becomes `workspaces`, with an end.** The new name, the roles owner, admin, member and guest, and closing in steps. Whoever pays can't be left without an owner. *Proof:* the last owner of a workspace with a subscription can't delete their account before handing over, and a closed one can't be made again. (M, after 10.18)
+- ☐ **10.6 Block `projects`.** Projects of an owner, and in a workspace who may read, edit or manage each. `can` for decisions and the same rule for lists. `projects` in `7-ai-agents` gets its true name. *Proof:* a guest finds nothing of another project, also in search and export. Access for somebody outside is refused by the database. Whoever leaves loses all projects at once, also in a race. A project moves up with everything in it. (M, after 10.5)
+- ☐ **10.7 Money, limits and keys for a workspace.** `selling` and `access` tell apart who pays, who gets it and who sees invoices. `keys` has keys of an owner. A limit for a workspace beside the one for a person. *Proof:* whoever bought it and made the key leaves, and both go on. The last seat is given once. (L, after 10.5)
+- ☐ **10.8 A second lock in the database.** Row level security as a choice: `within(db, person, work)` and rules for the tables that know owners and projects. *Proof:* one connection serves two workspaces in turn, with an error in between, and a query without a condition shows nothing of the other. A guest sees one project. (M, after 10.2, 10.6)
+- ☐ **10.20 Chats and documents of an owner.** `user_id` in `shared/ai` and `shared/engine` becomes `owner` and `by`. A chat in a workspace can be private. Memory, skills and connected accounts stay with the person. *Proof:* a private chat and what it quoted never show up in the answer for somebody else. (L, after 10.3, 10.6)
+- ☐ **10.9 Work that waits asks again whether it may.** Jobs, runs of agents and uploads carry the owner and the person, and ask before they do something. Clearing up after somebody goes on without them. *Proof:* somebody loses access while a job, an agent and an upload wait, and none of the three does it. (M, after 10.6)
+- ☐ **10.10 Every shape, put together.** One test for each: a person, a person with projects, a workspace, a workspace with projects, both. And an app with data that grows from the first to the last and back. The guide for it in the skill. *Proof:* it passes in both full-stack templates, and nothing is lost or seen by somebody else on the way. (M, after 10.7, 10.9)
 
 ### 10c. Whether it runs
 
@@ -274,7 +277,7 @@ Designed in docs/organisations.md and docs/services.md. In this order: first wha
 
 - ☐ **10.14 Block `outgoing`.** Signed messages to an address of a customer, after Standard Webhooks: tries, a list of what was sent, sending again, a new secret beside the old one. The other side is `webhooks`. *Proof:* the receiver took it and the answer got lost: it comes again with the same id, and counts once. An address inside of our own network is refused. (M)
 - ☐ **10.15 Block `work`, with a second process.** The promise and the addresses of docs/services.md, and one processor. *Proof:* the worker dies before, during and after the work, and there is one result. A try that comes back late saves nothing. (L, after 10.4)
-- ☐ **10.16 Documents of a project.** Versions, where they come from, rights before choosing, a conversation that closes with its project. *Proof:* a document changes, is taken away and is deleted while somebody searches, computes meanings and chats. Nothing forbidden comes back. (L, after 10.3, 10.6)
+- ☐ **10.16 Documents of a project.** Versions, where they come from, rights before choosing, a conversation that closes with its project. *Proof:* a document changes, is taken away and is deleted while somebody searches, computes meanings and chats. Nothing forbidden comes back. (L, after 10.3, 10.6, 10.20)
 - ⏸ **10.17 `9-work-service`.** `work` as a service of its own, for files of strangers, other hardware or several apps. *Proof:* app, service and processor are each ended at every handover, and there is one result. A file made to do harm uses up only its own share. (L, after 10.15) *Waiting, 2027-01-01:* Starts when a project needs it: a file of strangers that may not be opened in the app, other hardware, or a second app. Reading scans needs a yes for downloading the programs
 
 <!-- tasks:end -->

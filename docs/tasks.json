@@ -1649,7 +1649,7 @@
     {
       "id": "10",
       "title": "Companies, heavy work, and several services",
-      "about": "Designed in docs/organisations.md and docs/services.md. In this order: first what is wrong, then who owns what, then whether it runs, then new parts.",
+      "about": "Designed in docs/ownership.md and docs/services.md. In this order: first what is wrong, then who owns what, then whether it runs, then new parts.",
       "groups": [
         {
           "title": "10a. Mend and prove",
@@ -1691,6 +1691,15 @@
               "sure": "not checked",
               "size": "M",
               "state": "todo"
+            },
+            {
+              "id": "10.19",
+              "title": "A call is in the books once",
+              "text": "`settle` in `shared/ai` writes the call before it knows whether the hold was settled already. Nobody seems to call it twice. Give the call a name of its own, or ask the hold first, without losing a call whose hold is gone.",
+              "proof": "settled twice at the same moment with a real call, it stands in the books once.",
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
             }
           ]
         },
@@ -1698,18 +1707,32 @@
           "title": "10b. Who owns what",
           "tasks": [
             {
-              "id": "10.5",
-              "title": "`teams` becomes `orgs`, with an end",
-              "text": "The new name, the roles owner, admin, member and guest, an id that is never used again, and closing in steps. Whoever pays can't be left without an owner.",
-              "proof": "the last owner of an organisation with a subscription can't delete their account before handing over, and a closed id can't be made again.",
+              "id": "10.18",
+              "title": "A table of owners",
+              "text": "`owners` in the templates 5, 6 and 7, with a row for each person. `uploads` is the first block with a real reference.",
+              "proof": "a file for nobody is refused, and a closed owner can't be made again and get its old files.",
               "size": "M",
+              "after": [
+                "10.2"
+              ],
               "state": "todo"
+            },
+            {
+              "id": "10.5",
+              "title": "`teams` becomes `workspaces`, with an end",
+              "text": "The new name, the roles owner, admin, member and guest, and closing in steps. Whoever pays can't be left without an owner.",
+              "proof": "the last owner of a workspace with a subscription can't delete their account before handing over, and a closed one can't be made again.",
+              "size": "M",
+              "state": "todo",
+              "after": [
+                "10.18"
+              ]
             },
             {
               "id": "10.6",
               "title": "Block `projects`",
-              "text": "Projects of an organisation, and which member may read, edit or manage. Keys with both columns.",
-              "proof": "a right for a member of another organisation is refused by the database itself. Whoever leaves loses all projects at once, also in a race.",
+              "text": "Projects of an owner, and in a workspace who may read, edit or manage each. `can` for decisions and the same rule for lists. `projects` in `7-ai-agents` gets its true name.",
+              "proof": "a guest finds nothing of another project, also in search and export. Access for somebody outside is refused by the database. Whoever leaves loses all projects at once, also in a race. A project moves up with everything in it.",
               "size": "M",
               "after": [
                 "10.5"
@@ -1718,8 +1741,8 @@
             },
             {
               "id": "10.7",
-              "title": "Money, limits and keys for an organisation",
-              "text": "`selling` and `access` tell apart who pays, who gets it and who sees invoices. `keys` has keys of an organisation. A limit for all of them together.",
+              "title": "Money, limits and keys for a workspace",
+              "text": "`selling` and `access` tell apart who pays, who gets it and who sees invoices. `keys` has keys of an owner. A limit for a workspace beside the one for a person.",
               "proof": "whoever bought it and made the key leaves, and both go on. The last seat is given once.",
               "size": "L",
               "after": [
@@ -1730,8 +1753,8 @@
             {
               "id": "10.8",
               "title": "A second lock in the database",
-              "text": "Row level security as a choice: `within(db, org, work)` and the rules for the tables.",
-              "proof": "one connection serves two organisations in turn, with an error in between, and a query without a condition shows nothing of the other.",
+              "text": "Row level security as a choice: `within(db, person, work)` and rules for the tables that know owners and projects.",
+              "proof": "one connection serves two workspaces in turn, with an error in between, and a query without a condition shows nothing of the other. A guest sees one project.",
               "size": "M",
               "after": [
                 "10.2",
@@ -1740,9 +1763,21 @@
               "state": "todo"
             },
             {
+              "id": "10.20",
+              "title": "Chats and documents of an owner",
+              "text": "`user_id` in `shared/ai` and `shared/engine` becomes `owner` and `by`. A chat in a workspace can be private. Memory, skills and connected accounts stay with the person.",
+              "proof": "a private chat and what it quoted never show up in the answer for somebody else.",
+              "size": "L",
+              "after": [
+                "10.3",
+                "10.6"
+              ],
+              "state": "todo"
+            },
+            {
               "id": "10.9",
               "title": "Work that waits asks again whether it may",
-              "text": "Jobs, runs of agents and uploads carry the organisation and the person, and ask before they do something.",
+              "text": "Jobs, runs of agents and uploads carry the owner and the person, and ask before they do something. Clearing up after somebody goes on without them.",
               "proof": "somebody loses access while a job, an agent and an upload wait, and none of the three does it.",
               "size": "M",
               "after": [
@@ -1752,9 +1787,9 @@
             },
             {
               "id": "10.10",
-              "title": "A product for companies, put together",
-              "text": "A test that installs `orgs`, `projects`, `selling`, `keys` and `uploads` together and walks through one company from its first day to its last. The guide for it in the skill.",
-              "proof": "the walk passes in both full-stack templates.",
+              "title": "Every shape, put together",
+              "text": "One test for each: a person, a person with projects, a workspace, a workspace with projects, both. And an app with data that grows from the first to the last and back. The guide for it in the skill.",
+              "proof": "it passes in both full-stack templates, and nothing is lost or seen by somebody else on the way.",
               "size": "M",
               "after": [
                 "10.7",
@@ -1827,7 +1862,8 @@
               "size": "L",
               "after": [
                 "10.3",
-                "10.6"
+                "10.6",
+                "10.20"
               ],
               "state": "todo"
             },

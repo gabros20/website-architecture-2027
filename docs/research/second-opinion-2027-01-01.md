@@ -1,6 +1,6 @@
 # A second opinion on what comes next
 
-GPT-6.3 Astra read the repository on 1 January 2027, on a copy, without running anything. It was asked about organisations, heavy work, chains of steps, searching in documents, running several services and a map of the code. This is what it said that changed something, and what we found when we looked. What we made of it stands in [organisations](../organisations.md) and [services](../services.md).
+GPT-6.3 Astra read the repository on 1 January 2027, on a copy, without running anything. It was asked about organisations, heavy work, chains of steps, searching in documents, running several services and a map of the code. This is what it said that changed something, and what we found when we looked. What we made of it stands in [ownership](../ownership.md) and [services](../services.md).
 
 ## Faults it named
 
@@ -26,3 +26,15 @@ GPT-6.3 Astra read the repository on 1 January 2027, on a copy, without running 
 
 - It wanted a full graph with the TypeScript compiler. Ours reads the text, in about a second, and found all six ties that we broke. The compiler is the next step when it misses one.
 - It put the map eleventh. It was built on the same day, because everything after it gets easier with it.
+
+## Whose is it
+
+Asked again on the same day, about one design for every app from one person to many companies. It wrote its own design first and then took ours apart.
+
+**The same:** everything has an owner, the shared one is called a workspace, projects are optional, and no tree.
+
+**What it changed:** a table `owners` with real references instead of names alone. Who may open something apart from the list of places somebody can switch to. Payer, writer and owner as three questions. A closed name that never comes back. We tried each of them on Postgres, and our first draft was wrong in all four.
+
+**Where we went another way:** it would leave small apps with `user_id` and add `owners` when something is shared. In one app that is the smaller step. In a collection every block would then need two forms.
+
+**And one more fault to look at:** `settle` in `shared/ai` writes a call into the books before it knows whether it was settled already. Called twice it would count twice. We found nobody who calls it twice. Card 10.19.

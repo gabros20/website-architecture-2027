@@ -147,7 +147,7 @@ The columns: what was looked at, the result, how bad, how sure, what we saw, the
 | TEN-03 | `teams`, `staff` | PASS | P2 | E3 | `members.test.ts` goes through owner, member and outsider for each action, exports too |   | 2027-01-01 |
 | TEN-06 | `teams`, `access` | PASS | P2 | E2 | Two people at the last place, a smaller plan, leaving and coming back: tried in a project with both blocks on 2027-01-01, with the lines that stand in the guide of `teams`. A smaller plan throws nobody out (`access.test.ts`) |   | 2027-01-01 |
 | TEN-09 | 5 to 8 | PASS | P1 | E3 | A key, a schedule, an app and an answer that is being made ask again before each step whether their person may act. In 8 what runs for somebody suspended goes on, see AUTH-11 |   | 2027-01-01 |
-| TEN-10 | collection | DEFERRED | P2 | E1 | Owner and member are enough for what is here. What companies need is designed in `docs/organisations.md` | 10.5 | 2027-01-01 |
+| TEN-10 | collection | DEFERRED | P2 | E1 | Owner and member are enough for what is here. What larger apps need is designed in `docs/ownership.md` | 10.5 | 2027-01-01 |
 
 ## Security and privacy
 
