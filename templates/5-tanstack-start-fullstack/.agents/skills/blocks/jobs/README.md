@@ -45,6 +45,10 @@ What wakes it up when nobody visits:
 - **Something to delete after a while** is `{ column, days }` in `keep.server.ts` and its line in `server/keep.ts`. Each server looks once an hour.
 - **The alarm somewhere else:** `server/alarm.server.ts` is the only place that knows where it goes.
 - **After a backup came back,** what was due since then may be done already. So nobody tries it any more, and the alarm names it. On another host than `deploy/database.yml` run the line at the end of this page yourself. To start one anyway, set its `run_at` to `now()`.
+- **Something outside that must not happen twice,** such as a payment or a parcel, is one of three:
+  - The other side takes a key: give it `job.id`. It is the same in every try.
+  - It takes none, and it can be asked: look first whether it is there, by a number of your own that you sent along. Then do it.
+  - Neither: a person has to decide. Write down in the same transaction as the job that it is about to begin, and when the job finds that note without a result, notify somebody instead of trying again. Leave `again` away, so [mend](../mend/README.md) doesn't offer it as harmless.
 - **Keep:** a job may run twice, so give `job.id` to whatever it calls. A job that was planned before a release runs after it, so it has to understand the old `data` for some days: what you add gets a `?`, and what you rename gets a new kind.
 
 ## In your files

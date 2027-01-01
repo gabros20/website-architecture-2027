@@ -1,4 +1,5 @@
 import type { Instrumentation } from "next";
+import { requestForLog } from "./lib/log.server.ts";
 
 /** Next.js calls this when the server starts. One without its settings stops here and says which are missing, instead
  * of answering every visitor with an error. */
@@ -6,6 +7,8 @@ export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   const { env } = await import("./server/env.server.ts");
   try {
+    // Next.js writes localhost for it, takes its own pages for those of another server, and calls itself without end.
+    if (/^(127\.|::1$)/.test(process.env.HOSTNAME ?? "")) throw new Error("Set HOSTNAME to localhost or 0.0.0.0");
     env();
   } catch (error) {
     console.error(error);
@@ -13,8 +16,8 @@ export async function register() {
   }
 }
 
-/** Next.js writes the error itself. This adds where it happened, without the query: links from mails have secrets there. */
-export const onRequestError: Instrumentation.onRequestError = (error, { method, path }, { routeType }) => {
+/** Next.js writes the error itself. This adds which request it was. */
+export const onRequestError: Instrumentation.onRequestError = (error, { method, path, headers }, { routeType }) => {
   const { digest = "no digest" } = error as { digest?: string };
-  console.error(`${method} ${path.split("?")[0]} failed (${routeType}, ${digest})`);
+  console.error(`${requestForLog(method, path, (name) => headers[name])} failed (${routeType}, ${digest})`);
 };

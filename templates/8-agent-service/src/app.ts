@@ -19,6 +19,7 @@ import {
   tell,
 } from "./features/tasks/store.server.ts";
 import { Expected } from "./lib/expected.ts";
+import { requestForLog } from "./lib/log.server.ts";
 import { sendEvents } from "./lib/sse.ts";
 import { whatIsWrong } from "./lib/wrong.ts";
 import { z } from "./lib/zod.ts";
@@ -281,7 +282,10 @@ export async function handle(parts: Parts, request: Request): Promise<Response> 
   } catch (error) {
     if (error instanceof Expected) return error.answer();
     // The reason stays in our log.
-    console.error(error);
+    console.error(
+      requestForLog(request.method, url.pathname, (header) => request.headers.get(header)),
+      error,
+    );
     return json({ error: { code: "internal", message: "Something went wrong here. Try again" } }, 500);
   }
 }

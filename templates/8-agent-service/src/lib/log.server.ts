@@ -23,6 +23,19 @@ export function forLog(value: unknown): unknown {
     .join("\ncaused by ");
 }
 
+/** One line for a request that went wrong: "POST /api/booking/* (number)". The proxy in `deploy/` and Vercel give every
+ * request a number, and the same one stands in their line with the time it took. What is behind a question mark and long
+ * random parts of an address stay out: links from mails work with those. */
+export function requestForLog(
+  method: string,
+  path: string,
+  header: (name: string) => string | string[] | null | undefined,
+) {
+  const number = String(header("x-request-id") ?? header("x-vercel-id") ?? "");
+  const where = path.replace(/\?[^]*|[\w-]{20,}/g, "*").slice(0, 200);
+  return `${method} ${where} (${/^[\w:.-]{1,100}$/.test(number) ? number : "no number"})`;
+}
+
 /**
  * From here on, whatever this server writes as an error goes through forLog, also what the framework and the login
  * write by themselves. An error service (Sentry, Axiom) does not read the log: give it forLog(error) too.

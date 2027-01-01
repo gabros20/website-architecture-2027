@@ -324,8 +324,11 @@ export async function openGithub(settings: Settings, { db: getDb, agents, poke }
 
   async function write(post: Post): Promise<Sent> {
     const [id, issue] = post.place.split("#");
-    const repo = repos.find((one) => String(one.id) === id);
-    // Not looked at yet, or no longer among the ones it may write in.
+    const find = () => repos.find((one) => String(one.id) === id);
+    // A server that has just started knows only their names.
+    if (!find()) await Promise.all(repos.filter((one) => !one.id).map((one) => enter(one).catch(() => undefined)));
+    const repo = find();
+    // No longer among the ones it may write in, or GitHub is away.
     if (!repo) return { again: 60 };
     const token = await enter(repo);
     const comments = `/repos/${repo.name}/issues/${issue}/comments`;

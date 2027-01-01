@@ -2,7 +2,7 @@ import { expect, spyOn, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { openPglite } from "../server/pglite.server.ts";
 import { session, user } from "../server/schema.ts";
-import { cleanLogs, forLog } from "./log.server.ts";
+import { cleanLogs, forLog, requestForLog } from "./log.server.ts";
 
 const thrown = (work: PromiseLike<unknown>) =>
   work.then(
@@ -53,4 +53,17 @@ test("it holds for everything written as an error, whoever writes it", () => {
   console.error = spy;
   expect(write.mock.calls).toEqual([["⨯", "Failed query: select 1"]]);
   write.mockRestore();
+});
+
+const line = (path: string, headers: Record<string, string> = {}) =>
+  requestForLog("GET", path, (name) => headers[name]);
+
+test("the line of a request has its number, and nothing that opens a link from a mail", () => {
+  const number = "c3eec35b-2845-48da-91b4-3e4dd0feb4d9";
+  expect(line("/account", { "x-request-id": number })).toBe(`GET /account (${number})`);
+  expect(line("/new-password?token=secret")).toBe("GET /new-password* (no number)");
+  expect(line(`/booking/${number}abcdefghijklmnopqrstuv`)).toBe("GET /booking/* (no number)");
+  expect(line("/", { "x-vercel-id": "fra1::iad1::x7k2p-1798768226444-0f1e2d3c" })).toContain("(fra1::iad1::x7k2p");
+  // Without a proxy a visitor can send one.
+  expect(line("/", { "x-request-id": "1) GET /admin (2" })).toBe("GET / (no number)");
 });

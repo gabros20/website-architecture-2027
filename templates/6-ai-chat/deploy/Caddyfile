@@ -5,6 +5,21 @@
 {$SITE_ADDRESS} {
 	encode zstd gzip
 	header -Server
+	# One line for each request, with its number and how long it took. Not in it: who it was, what stands behind a question
+	# mark, and long random parts of an address, because links from mails work with those.
+	log {
+		format filter {
+			request>uri regexp "\?.*|[\w-]{20,}" "*"
+			request>remote_ip delete
+			request>remote_port delete
+			request>client_ip delete
+			request>headers delete
+			request>tls delete
+			resp_headers delete
+			user_id delete
+			wrap json
+		}
+	}
 	# Only the text of a file and a recording are bigger than a form.
 	@big path /api/files /api/files/look /api/voice
 	request_body @big {
@@ -17,5 +32,7 @@
 	reverse_proxy app:3000 {
 		# The app counts login tries per visitor by this header, so a visitor must not be able to set it.
 		header_up X-Forwarded-For {client_ip}
+		# The app writes the same number beside an error.
+		header_up X-Request-Id {http.request.uuid}
 	}
 }

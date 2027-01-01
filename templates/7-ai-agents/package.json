@@ -81,14 +81,14 @@
     "@ai-sdk/openai": "4.0.142",
     "@ai-sdk/openai-compatible": "3.0.109",
     "@ai-sdk/provider": "4.0.43",
-    "@better-auth/cimd": "1.7.31",
-    "@better-auth/mcp": "1.7.31",
+    "@better-auth/cimd": "1.7.32",
+    "@better-auth/mcp": "1.7.32",
     "@openrouter/ai-sdk-provider": "3.1.0",
-    "@tanstack/react-router": "1.171.0",
-    "@tanstack/react-start": "1.170.1",
+    "@tanstack/react-router": "1.172.1",
+    "@tanstack/react-start": "1.170.3",
     "@vercel/sandbox": "5.4.1",
     "ai": "7.1.16",
-    "better-auth": "1.7.31",
+    "better-auth": "1.7.32",
     "drizzle-orm": "0.45.4",
     "e2b": "2.68.0",
     "htmlparser2": "12.0.0",
@@ -114,7 +114,7 @@
     "@vitejs/plugin-react": "6.3.1",
     "bun": "1.5.0",
     "drizzle-kit": "0.31.11",
-    "nitro": "3.0.261211-rc",
-    "vite": "8.4.4"
+    "nitro": "3.0.26122300",
+    "vite": "8.4.6"
   }
 }

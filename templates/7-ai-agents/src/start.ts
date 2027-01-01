@@ -1,5 +1,6 @@
 import { createCsrfMiddleware, createMiddleware, createStart } from "@tanstack/react-start";
 import { forVisitors } from "./lib/expected.ts";
+import { requestForLog } from "./lib/log.server.ts";
 
 const headers = {
   "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
@@ -19,6 +20,19 @@ const secure = createMiddleware().server(async ({ next }) => {
   // Pages and answers can be about one person, so nobody keeps a copy. A route that everyone may share says so itself.
   if (!result.response.headers.has("Cache-Control")) result.response.headers.set("Cache-Control", "private, no-store");
   return result;
+});
+
+/** Says which request went wrong, in the line after the error. */
+const named = createMiddleware().server(async ({ request, next }) => {
+  const line = () => requestForLog(request.method, new URL(request.url).pathname, (name) => request.headers.get(name));
+  try {
+    const result = await next();
+    if (result.response.status >= 500) console.error(`${line()} answered ${result.response.status}`);
+    return result;
+  } catch (error) {
+    console.error(`${line()} failed`);
+    throw error;
+  }
 });
 
 /** Only this site's own pages call its server functions. */
@@ -49,6 +63,6 @@ const quiet = createMiddleware({ type: "function" }).server(async ({ next }) => 
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [secure, ownPages, ownSite],
+  requestMiddleware: [named, secure, ownPages, ownSite],
   functionMiddleware: [quiet],
 }));

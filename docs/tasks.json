@@ -1200,7 +1200,9 @@
               "after": [
                 "1.46"
               ],
-              "state": "todo"
+              "state": "built",
+              "note": "It was there: selling sends Stripe a key and asks again, flows ask a person about a step that nobody knows the end of, mend says what may run twice. jobs/README.md has the rule for the next one. No block",
+              "changed": "2027-01-01"
             },
             {
               "id": "4.12",
@@ -1512,7 +1514,7 @@
             {
               "id": "8.1",
               "title": "Update Vite, Astro and Better Auth",
-              "text": "Vite 8.4.6, Astro 7.5.5, Better Auth 1.7.32. Read what changed, then the normal gate.",
+              "text": "Done in all Bun templates on 2027-01-01, with their whole CI: Vite 8.4.6, Better Auth 1.7.32, TanStack Start 1.170.3. Left: Astro 7.5.5 in 2 and 3. It closes a hole with attributes that contain a closing tag, and is three days old on 1 January at 22:00 UTC.",
               "size": "S",
               "after": [
                 "1"
@@ -1524,7 +1526,19 @@
               "title": "A stable Nitro",
               "text": "Nitro is a release candidate. Look for a stable one, and try it on every host.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "note": "Nitro is stable since 3.0.26122300. Built and tested with Bun in three templates, whole CI. Vercel builds it with the next push",
+              "changed": "2027-01-01"
+            },
+            {
+              "id": "8.3",
+              "title": "One number for a request, and how long it took",
+              "text": "Each answer of the server writes one line with a number, the address without what stands behind the question mark, and the time it took. An error, a job and a mail that come from it have the same number. No new service and no library.",
+              "proof": "from the line of a slow or broken request somebody finds its job, and no line has an address of a person in it.",
+              "size": "M",
+              "state": "built",
+              "note": "Caddy and Vercel give each request a number. Caddy writes one line with it and the time, the app the same number beside an error (requestForLog). A job has its own id: it isn't tied to the request that planned it, because its error says what it was about",
+              "changed": "2027-01-01"
             }
           ]
         }
@@ -1539,7 +1553,7 @@
             {
               "id": "9.1",
               "title": "Try what is not proven",
-              "text": "Try what is not proven, each needs a yes: gVisor, Vercel Sandbox, a real GitHub App, real Telegram and Slack, the agent service on Vercel, uploads against a real store, a debit at Stripe and its restricted key.",
+              "text": "Try what is not proven, each needs a yes: gVisor, Vercel Sandbox, a real GitHub App, real Telegram and Slack, the agent service on Vercel, uploads against a real store, a debit at Stripe and its restricted key, a second user at Neon.",
               "size": "L",
               "state": "waiting",
               "note": "Each of these needs a yes, an account or a device"

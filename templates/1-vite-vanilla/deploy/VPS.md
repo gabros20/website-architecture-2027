@@ -34,6 +34,7 @@ Docker builds on the server and Caddy gets the certificate. The same command upd
 ## 3. Afterwards
 
 - `docker compose -f deploy/compose.yml logs -f` shows what is happening.
+- With a server of its own behind Caddy, each request is a line: `… logs caddy --no-log-prefix | jq -r 'select(.duration > 1) | [.duration, .status, .request.uri, .uuid] | @tsv'` shows the slow ones. Beside an error the app writes the same `uuid`, so `… logs | grep <uuid>` finds both.
 - Turn on the provider's snapshots.
 - Point an uptime check at the domain.
 

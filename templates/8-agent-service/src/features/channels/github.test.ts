@@ -161,6 +161,20 @@ test("nobody else gets in: not on the list, and not through the words of somebod
   expect((await db.select().from(threads))[0]).toMatchObject({ strangers: true });
 });
 
+test("a server that has just started sends what another one left behind at once, not a minute later", async () => {
+  const before = await open();
+  const issue = await github.open("ada", "Hello", "@agents say hello");
+  await said(before, issue.number, 1);
+  await before.stop();
+  const [post] = await db.select().from(channelPosts);
+  const { n: _, ...rest } = post!;
+  await db.insert(channelPosts).values({ ...rest, part: 1, state: "todo", tries: 0, after: new Date(0) });
+  // It doesn't read there, so it hasn't seen the repository yet.
+  const fresh = await open("plain", { works: false });
+  await fresh.look();
+  expect(await github.bot(issue.number)).toHaveLength(2);
+});
+
 test("what the bot wrote before counts as words of strangers in a new conversation, and in the same one it doesn't", async () => {
   const bot = await open();
   const issue = await github.open("ada", "First", "@agents say one");

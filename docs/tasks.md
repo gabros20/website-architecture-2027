@@ -41,20 +41,20 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (27) | Doing (0) | Waiting for a person (1) | Built, not on main (103) | Done (1 of 133) |
+| Next (25) | Doing (0) | Waiting for a person (1) | Built, not on main (106) | Done (1 of 134) |
 | --- | --- | --- | --- | --- |
-| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.11** An action outside that must not happen twice<br><br>**4.12** Bringing data in and out<br><br>and 22 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 95 more | **7.1** Split the largest blocks into smaller files |
+| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.12** Bringing data in and out<br><br>**5.1** The parts that every form repeats<br><br>and 20 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 98 more | **7.1** Split the largest blocks into smaller files |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
 | 1 | Mend what is wrong | 0 of 59 | 59 |
 | 2 | Prove what we promise | 0 of 12 | 11 |
 | 3 | A copy that stays healthy | 0 of 12 | 11 |
-| 4 | The parts that every product needs | 0 of 14 | 11 |
+| 4 | The parts that every product needs | 0 of 14 | 12 |
 | 5 | As easy on the screen as on the server | 0 of 12 |   |
 | 6 | Agents | 0 of 10 | 5 |
 | 7 | Large files, when we are in them anyway | 1 of 7 | 6 |
-| 8 | Versions to look at | 0 of 2 |   |
+| 8 | Versions to look at | 0 of 3 | 2 |
 | 9 | Open from before | 0 of 5 |   |
 
 ## 1. Mend what is wrong
@@ -185,7 +185,7 @@ In this order. The first two finish something that exists.
 - ◐ **4.8 Look at jobs and mend them.** Failed, unknown, try again, give up. For staff. (M, after 1.31) *Built, 2026-12-31:* the block mend: staff sees what is stuck and whether twice does harm, tries again or lets go, once for each look at the page
 - ◐ **4.9 Why do I have this?.** Where a right or a credit came from and where it went, for the person and for support. (M) *Built, 2027-01-01:* rightsOf, creditsOf and spentOf in access: source, end, reason and what credits went on. What was over keeps its end and reason
 - ☐ **4.10 Which messages somebody wants, and addresses that bounce.** (M) *Note, 2027-01-01:* not yet. Every mail that the blocks send answers something its reader did, so there is nothing to choose. It begins with the first mail that nobody asked for, such as notices by mail. Bounces need a webhook of the mail service: an account of the owner, and a test with it
-- ☐ **4.11 An action outside that must not happen twice.** Begun, sure, unknown, and how to find out. First inside of selling and flows. A block only when a third one needs it. (M, after 1.46)
+- ◐ **4.11 An action outside that must not happen twice.** Begun, sure, unknown, and how to find out. First inside of selling and flows. A block only when a third one needs it. (M, after 1.46) *Built, 2027-01-01:* It was there: selling sends Stripe a key and asks again, flows ask a person about a step that nobody knows the end of, mend says what may run twice. jobs/README.md has the rule for the next one. No block
 - ☐ **4.12 Bringing data in and out.** Look, check, take over, with the rows that failed. (L)
 - ◐ **4.13 A backup is only one when it came back.** Copy to another place, put it into an empty database, check people and purchases, and nothing outside happens again. A script that does it. (M) *Built, 2026-12-31:* every backup has to come back into an empty database before it counts, scripts/restores.ts in the gate, what is different after a restore in deploy/VPS.md. Fetched from another machine, nothing sends it
 - ◐ **4.14 The app doesn't own its database.** One user for migrations, one with fewer rights for the app. (S) *Built, 2026-12-31:* deploy/database.yml: owner for migrations and backups, app for rows only
@@ -230,12 +230,13 @@ In this order. The first two finish something that exists.
 
 ## 8. Versions to look at
 
-- ☐ **8.1 Update Vite, Astro and Better Auth.** Vite 8.4.6, Astro 7.5.5, Better Auth 1.7.32. Read what changed, then the normal gate. (S, after 1)
-- ☐ **8.2 A stable Nitro.** Nitro is a release candidate. Look for a stable one, and try it on every host. (M)
+- ☐ **8.1 Update Vite, Astro and Better Auth.** Done in all Bun templates on 2027-01-01, with their whole CI: Vite 8.4.6, Better Auth 1.7.32, TanStack Start 1.170.3. Left: Astro 7.5.5 in 2 and 3. It closes a hole with attributes that contain a closing tag, and is three days old on 1 January at 22:00 UTC. (S, after 1)
+- ◐ **8.2 A stable Nitro.** Nitro is a release candidate. Look for a stable one, and try it on every host. (M) *Built, 2027-01-01:* Nitro is stable since 3.0.26122300. Built and tested with Bun in three templates, whole CI. Vercel builds it with the next push
+- ◐ **8.3 One number for a request, and how long it took.** Each answer of the server writes one line with a number, the address without what stands behind the question mark, and the time it took. An error, a job and a mail that come from it have the same number. No new service and no library. *Proof:* from the line of a slow or broken request somebody finds its job, and no line has an address of a person in it. (M) *Built, 2027-01-01:* Caddy and Vercel give each request a number. Caddy writes one line with it and the time, the app the same number beside an error (requestForLog). A job has its own id: it isn't tied to the request that planned it, because its error says what it was about
 
 ## 9. Open from before
 
-- ⏸ **9.1 Try what is not proven.** Try what is not proven, each needs a yes: gVisor, Vercel Sandbox, a real GitHub App, real Telegram and Slack, the agent service on Vercel, uploads against a real store, a debit at Stripe and its restricted key. (L) *Waiting:* Each of these needs a yes, an account or a device
+- ⏸ **9.1 Try what is not proven.** Try what is not proven, each needs a yes: gVisor, Vercel Sandbox, a real GitHub App, real Telegram and Slack, the agent service on Vercel, uploads against a real store, a debit at Stripe and its restricted key, a second user at Neon. (L) *Waiting:* Each of these needs a yes, an account or a device
 - ☐ **9.2 Booking: calendars, nights, answers by mail.** Booking: connections to calendars, Outlook, nights, reading "No". (L)
 - ☐ **9.3 Payment that holds a thing until it is paid.** Payment that holds a thing until it is paid. (M)
 - ☐ **9.4 Cloudflare for the TanStack template.** Cloudflare for `5-tanstack-start-fullstack`: the connection to the database. (M)
