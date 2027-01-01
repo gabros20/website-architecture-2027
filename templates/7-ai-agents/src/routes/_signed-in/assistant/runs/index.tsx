@@ -16,7 +16,7 @@ function Runs() {
   const runs = Route.useLoaderData();
   const words = useWords();
   const t = words.activity;
-  const { whole, dollars } = useFormats();
+  const { whole, spent } = useFormats();
   const { time } = useTime();
   return (
     <>
@@ -35,7 +35,7 @@ function Runs() {
               </tr>
             </thead>
             <tbody>
-              {runs.map(({ id, title, status, at, steps, cost }) => (
+              {runs.map(({ id, title, status, at, steps, ...its }) => (
                 <tr key={id}>
                   <td>
                     <Link to="/assistant/runs/$id" params={{ id }}>
@@ -49,7 +49,7 @@ function Runs() {
                     <time dateTime={at.toISOString()}>{time(at)}</time>
                   </td>
                   <td className="num">{whole(steps)}</td>
-                  <td className="num">{dollars(cost)}</td>
+                  <td className="num">{spent(its)}</td>
                 </tr>
               ))}
             </tbody>

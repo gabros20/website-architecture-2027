@@ -147,6 +147,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   body { min-height: 100vh; min-height: 100dvh; }
   img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
   button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  [type="radio"], [type="checkbox"] { flex: none; width: 1em; height: 1em; accent-color: var(--color-accent); } /* grows with the text */
   ul[class], ol[class] { padding: 0; list-style: none; }
   [hidden] { display: none !important; }
 }
@@ -211,7 +212,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .button[aria-pressed="true"], .button[aria-current="page"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }
 
   /* Forms: label, control, then .hint or .error inside a .field */
-  .field { display: grid; gap: var(--space-2); }
+  .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
   .field > label { font-weight: 550; }
   .field .hint { color: var(--color-text-muted); font-size: var(--step--1); }
   .field .error { color: var(--color-danger); font-size: var(--step--1); }
@@ -322,6 +323,12 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .demo .lead { font-size: var(--step-1); line-height: 1.35; }
 .demo .button.main { border-color: var(--tint); background: var(--tint); color: var(--on-tint); }
 .demo.fits .shot { outline: 3px solid var(--tint); outline-offset: 4px; }
+/* The blocks */
+.blocks { display: grid; gap: var(--space-8); }
+.blocks > section { display: grid; gap: var(--space-4) var(--space-8); }
+.blocks dl { display: grid; gap: var(--space-4) var(--space-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); margin: 0; }
+.blocks dt { font-weight: 650; }
+.blocks dd { margin: 0; color: var(--color-text-muted); }
 /* Built twice */
 .twice { display: grid; gap: var(--space-8) var(--space-12); }
 .twice h3 { margin-bottom: var(--space-3); }
@@ -336,6 +343,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .stair b { order: 0; }
   .stair a:hover { translate: 0 -0.5rem; }
   .part > header { grid-template-columns: 6fr 5fr; }
+  .blocks > section { grid-template-columns: 14rem 1fr; padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
   .demo { grid-template-columns: 7fr 5fr; }
   .demo:nth-child(even) .shot { order: 1; }
   .demo:nth-child(even) { grid-template-columns: 5fr 7fr; }
@@ -493,6 +501,78 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 </article>
     </div>
     <p class="small muted" style="margin-top: var(--space-12)">Ennyi JavaScript van a demók első oldalán, tömörítve. Böngészőben mértük, a mérés napja 2026. december 24. Az egyetlen HTML-fájl szkriptjében mindkét nyelv szövege benne van. Az Astro-oldal egy üveghatást rajzol WebGL-ben. A React-alkalmazás a saját mintaszerverét is magával hozza.</p>
+  </section>
+
+  <section class="page part" id="blocks">
+    <header>
+      <h2>Mit tehetsz hozzá később?</h2>
+      <p>A full-stack alkalmazásokba, az AI-chatbe és az asszisztensbe 26 blokk illik. Egyetlen parancs beteszi, amelyik kell, a tábláival és a tesztjeivel együtt. Közülük 12 kész oldalakat is hoz. Onnantól a kód a tiéd, és mindegyik blokk leírja, meddig tart, és hogyan építhetsz rá.</p>
+    </header>
+    <div class="blocks">
+    <section>
+  <h3>Emberek</h3>
+  <dl>
+    <div><dt lang="en">teams</dt><dd>Többen dolgoznak ugyanazokkal az adatokkal, és a tulajdonos dönti el, kit enged be.</dd></div>
+    <div><dt lang="en">staff</dt><dd>A saját embereid megkeresnek egy fiókot, és ha kell, felfüggesztik.</dd></div>
+    <div><dt lang="en">profile</dt><dd>Mindenki maga írja át a nevét, ha változott.</dd></div>
+    <div><dt lang="en">second-step</dt><dd>A jelszó után hat számjegy is kell egy appból.</dd></div>
+    <div><dt lang="en">keys</dt><dd>Egy szkript vagy egy másik szolgáltatás valakinek a nevében dolgozik.</dd></div>
+  </dl>
+</section>
+<section>
+  <h3>Űrlapok és fájlok</h3>
+  <dl>
+    <div><dt lang="en">forms</dt><dd>Kapcsolati oldal, és hozzá egy postaláda, ahol a munkatársaid elolvassák, ami érkezett.</dd></div>
+    <div><dt lang="en">uploads</dt><dd>A nagy fájlok a böngészőből egyenesen a tárhelyedre mennek.</dd></div>
+    <div><dt lang="en">agreed</dt><dd>Ki, mikor és pontosan milyen szövegre mondott igent.</dd></div>
+    <div><dt lang="en">lists</dt><dd>Hosszú listák, amelyek az utolsó oldalon is gyorsak.</dd></div>
+  </dl>
+</section>
+<section>
+  <h3>Foglalás</h3>
+  <dl>
+    <div><dt lang="en">booking</dt><dd>A látogató kiválaszt egy szabad időpontot, és mindketten megkapjátok e-mailben, naptárba tehető formában.</dd></div>
+    <div><dt lang="en">holds</dt><dd>Amit egyszerre csak egyvalaki használhat, például egy szoba vagy egy autó.</dd></div>
+  </dl>
+</section>
+<section>
+  <h3>Pénz</h3>
+  <dl>
+    <div><dt lang="en">selling</dt><dd>Kurzusok, előfizetések és kreditek, Stripe-os fizetéssel.</dd></div>
+    <div><dt lang="en">access</dt><dd>Ki mit használhat, meddig és hányszor.</dd></div>
+  </dl>
+</section>
+<section>
+  <h3>AI</h3>
+  <dl>
+    <div><dt lang="en">ai</dt><dd>Egy modell szöveget ír az oldaladra, amíg bele nem fut a keretbe, amit megadtál.</dd></div>
+    <div><dt lang="en">agents</dt><dd>Az oldalaid munkát adhatnak a saját szervereden futó agenteknek.</dd></div>
+  </dl>
+</section>
+<section>
+  <h3>Üzenetek és más programok</h3>
+  <dl>
+    <div><dt lang="en">notices</dt><dd>Csengő a fejlécben, ami szól, ha történt valami.</dd></div>
+    <div><dt lang="en">smtp</dt><dd>Levélküldés bármelyik szolgáltatóval vagy a saját szerveredről.</dd></div>
+    <div><dt lang="en">webhooks</dt><dd>Más szolgáltatások jelzik, ha történt valami, a hamis jelzések pedig kint maradnak.</dd></div>
+    <div><dt lang="en">public-api</dt><dd>Címek, amelyeket az ügyfeleid programjai hívhatnak.</dd></div>
+  </dl>
+</section>
+<section>
+  <h3>Üzemeltetés</h3>
+  <dl>
+    <div><dt lang="en">jobs</dt><dd>Ami ráér, később fut le, és ha nem sikerül, újra próbálja.</dd></div>
+    <div><dt lang="en">limits</dt><dd>Senki sem küldheti el az űrlapodat percenként ötszázszor.</dd></div>
+    <div><dt lang="en">faults</dt><dd>Minden újfajta hibáról üzenetet kapsz, de csak egyet.</dd></div>
+    <div><dt lang="en">watch</dt><dd>Ötpercenként megnézi, hogy minden úgy van-e, ahogy lennie kell.</dd></div>
+    <div><dt lang="en">mend</dt><dd>Ha valami végleg elakadt, a munkatársaid döntik el, kapjon-e még egy esélyt.</dd></div>
+    <div><dt lang="en">history</dt><dd>Hónapok múlva is látod, ki mit változtatott meg.</dd></div>
+    <div><dt lang="en">ops</dt><dd>Éjszaka egy agent nézi meg a riasztást, és szól, ha nem boldogul vele.</dd></div>
+  </dl>
+</section>
+    </div>
+    <div class="command" style="margin-top: var(--space-12)"><code>bun run add booking</code></div>
+    <p class="small muted" style="margin-top: var(--space-4)">Van, amelyik másikat is hoz magával. A foglaláshoz például kell az a szabály, ami szabadon tartja az időpontot, ezért az is vele érkezik.</p>
   </section>
 
   <section class="page part" id="twice">

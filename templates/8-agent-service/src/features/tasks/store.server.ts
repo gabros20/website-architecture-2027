@@ -86,6 +86,8 @@ const rows = (db: Db, where: SQL | undefined) =>
       updatedAt: threads.updatedAt,
       run: { id: runs.id, seq: runs.seq, status: runs.status, why: runs.why },
       used: windows.used,
+      guessed: windows.guessed,
+      held: windows.held,
     })
     .from(tasks)
     .innerJoin(threads, eq(threads.id, tasks.id))
@@ -95,7 +97,7 @@ const rows = (db: Db, where: SQL | undefined) =>
 
 type Row = Awaited<ReturnType<typeof rows>>[number];
 
-const view = ({ task, title, updatedAt, run, used }: Row, questions: Question[] = []): Task => ({
+const view = ({ task, title, updatedAt, run, ...sums }: Row, questions: Question[] = []): Task => ({
   id: task.id,
   agent: task.agent,
   version: task.version,
@@ -105,7 +107,12 @@ const view = ({ task, title, updatedAt, run, used }: Row, questions: Question[] 
   state: run.status,
   questions,
   ...(run.why && { why: run.why }),
-  dollars: { spent: (used ?? 0) / DOLLAR, most: task.most / DOLLAR },
+  dollars: {
+    spent: (sums.used ?? 0) / DOLLAR,
+    guessed: (sums.guessed ?? 0) / DOLLAR,
+    held: (sums.held ?? 0) / DOLLAR,
+    most: task.most / DOLLAR,
+  },
   createdAt: task.createdAt.toISOString(),
   updatedAt: updatedAt.toISOString(),
 });

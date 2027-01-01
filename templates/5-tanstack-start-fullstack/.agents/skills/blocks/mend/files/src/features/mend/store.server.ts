@@ -28,7 +28,8 @@ export async function jobsInTrouble(db: Db, staffId: string) {
     .where(and(isInTrouble, asStaff(db, staffId)))
     .orderBy(sql`${jobs.runAt} is not null`, jobs.due)
     .limit(100);
-  return rows.map((row) => ({ ...row, isHarmless: isHarmless(row.kind) }));
+  // What is in it can be anything. The page shows it as text.
+  return rows.map((row) => ({ ...row, data: JSON.stringify(row.data, null, 2), isHarmless: isHarmless(row.kind) }));
 }
 
 /** The job on the page of this person. `tries` is what they saw: when somebody tried it since, they decide again. */

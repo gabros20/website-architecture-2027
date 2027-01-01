@@ -104,6 +104,8 @@ export const LATE = or(isNull(jobs.runAt), lte(jobs.due, sql`now() - interval '1
 /** How many jobs are 15 minutes late or were given up. */
 export const lateJobs = (db: Db) => db.$count(jobs, LATE);
 
+const WHERE = 'Look into the table "jobs".';
+
 /** Says once for each job that it is late, and once more when nobody tries it again. When this can't be said, the next
  * call says it. */
 export const tellLate = (db: Db, tell: (text: string, tx: Tx) => Promise<void>) =>
@@ -117,5 +119,5 @@ export const tellLate = (db: Db, tell: (text: string, tx: Tx) => Promise<void>) 
     const gone = late.filter((job) => !job.runAt);
     const waiting = late.filter((job) => job.runAt);
     if (waiting.length) await tell(`Jobs that are 15 minutes late: ${count(waiting)}. They are still being tried.`, tx);
-    if (gone.length) await tell(`Jobs that nobody tries any more: ${count(gone)}. Look into the table "jobs".`, tx);
+    if (gone.length) await tell(`Jobs that nobody tries any more: ${count(gone)}. ${WHERE}`, tx);
   });

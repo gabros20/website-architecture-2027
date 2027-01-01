@@ -36,6 +36,7 @@ const rows = await db
     read: sum(read),
     cached: sum(sql`${usage.cached}`),
     wrote: sum(sql`${usage.output}`),
+    guessed: sum(sql`${usage.guessed}`),
     cost: sum(sql`${usage.cost}`),
   })
   .from(usage)

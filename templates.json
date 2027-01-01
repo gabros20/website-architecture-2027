@@ -601,6 +601,8 @@
       "ai/src/features/files/useUploads.ts": "src/features/files/useUploads.ts",
       "ai/src/features/usage/cost.ts": "src/features/usage/cost.ts",
       "ai/src/features/usage/functions.ts": "src/features/usage/functions.ts",
+      "ai/src/features/usage/money.ts": "src/features/usage/money.ts",
+      "ai/src/routes/_signed-in/usage.tsx": "src/routes/_signed-in/usage.tsx",
       "ai/src/features/usage/limits.ts": "src/features/usage/limits.ts",
       "ai/src/features/usage/pay.server.ts": "src/features/usage/pay.server.ts",
       "ai/src/features/usage/race.test.ts": "src/features/usage/race.test.ts",

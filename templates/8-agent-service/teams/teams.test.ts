@@ -109,7 +109,7 @@ test("started again, it tries once more where the money was gone the last time",
 });
 
 const costing = (id: number, parent: string | null) =>
-  ({ id: String(id), parent, dollars: { spent: 0.5, most: 1 } }) as Task;
+  ({ id: String(id), parent, dollars: { spent: 0.5, guessed: 0, held: 0, most: 1 } }) as Task;
 /** It ran out of money, and this is what it said last. */
 const last = (result: string) => ({
   run: () => Promise.reject(new Ended({ state: "limit", result, updatedAt: new Date().toISOString() } as Task)),

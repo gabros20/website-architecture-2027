@@ -5,7 +5,7 @@ import { Sure } from "../../lib/Sure.tsx";
 import { useChange } from "../../lib/useChange.tsx";
 import { useWords } from "../../words/index.ts";
 import { useRepeat } from "../team/Tasks.tsx";
-import { DOLLAR } from "../usage/cost.ts";
+import { useMoney } from "../usage/money.ts";
 import { Added, Commands } from "./build.ts";
 import { addBuild, changeBuild, goToGithub, saveCommands, type getBuilds } from "./functions.ts";
 
@@ -52,7 +52,7 @@ function Card({ build }: { build: Shown["builds"][number] }) {
   const t = words.builds;
   const { change, off, wrong } = useChange();
   const head = useId();
-  const dollars = new Intl.NumberFormat(words.intl, { style: "currency", currency: "USD" });
+  const { spent } = useMoney();
   const to = (what: "start" | "stop" | "delete") => () => void change(() => changeBuild({ data: { id, to: what } }));
   return (
     <section className="card stack" aria-labelledby={head}>
@@ -61,7 +61,7 @@ function Card({ build }: { build: Shown["builds"][number] }) {
       </h2>
       <p className="small muted">
         {project}
-        {cost > 0 && ` · ${t.cost}: ${dollars.format(cost / DOLLAR)}`}
+        {cost > 0 && ` · ${t.cost}: ${spent(build)}`}
       </p>
       {state === "draft" && <p className="small muted readable">{t.drafted}</p>}
       {state === "stuck" && <p className="small muted readable">{t.stuck}</p>}

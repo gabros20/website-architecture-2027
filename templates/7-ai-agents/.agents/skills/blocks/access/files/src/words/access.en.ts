@@ -3,6 +3,7 @@ const names: Record<string, string> = {
   "course:first": "The course",
   "plan:pro": "Pro",
   picture: "pictures",
+  answers: "credits for answers",
 };
 /** What stands before the colon of a source. */
 const from: Record<string, string> = {

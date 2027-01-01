@@ -197,6 +197,8 @@ const OWN = [
   // It makes others wait and tells nothing.
   "teams/lock",
 ];
+/** The same, and only the AI templates have them. */
+const OWN_AI = ["usage/payFrom"];
 
 test("every function that takes a person is in this file", async () => {
   const files = Object.values(about.blocks).flatMap((block) => Object.keys(block.files));
@@ -207,7 +209,8 @@ test("every function that takes a person is in this file", async () => {
     ))
       found.push(`${path.split("/")[2]}/${name}`);
   expect(found.length).toBeGreaterThan(25);
-  expect(found.toSorted()).toEqual([...Object.keys(tries), ...OWN].toSorted());
+  const ai = OWN_AI.filter((name) => found.includes(name));
+  expect(found.toSorted()).toEqual([...Object.keys(tries), ...OWN, ...ai].toSorted());
 });
 
 async function rowsOf<Row extends Record<string, unknown>>(tx: Tx, query: SQL) {

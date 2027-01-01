@@ -15,6 +15,7 @@
   gap: var(--space-2) var(--space-6);
 }
 .facts dt {
+  overflow-wrap: anywhere; /* with large text a long word breaks before what stands beside it leaves the page */
   color: var(--color-text-muted);
 }
 .facts dd {

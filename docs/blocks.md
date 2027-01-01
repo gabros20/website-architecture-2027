@@ -79,6 +79,17 @@ Commit after step 3. The difference between that commit and today is what makes 
 
 **Improvements don't reach your copy by themselves.** `bun run blocks` says which blocks are in it, from which version, and which of their files you changed. [The releases](../wiki/releases.md) say what to carry over.
 
+To take over a newer block, in a clean working folder of your project:
+
+1. Copy its folder from `templates/<yours>/.agents/skills/blocks/` of this collection over the one in your project, and those that its README lists under "Brings along".
+2. `bun run blocks diff <block>` shows three things apart: what is new in the block, what you changed, and where both did. Carry over what is new. An agent does that well, because the README says what each part promises.
+3. `bun run db:generate`, and read what it writes. Your rows stay. It asks when a column has another name, and a release that needs that says so.
+4. `bun run check`. Jobs that your old version planned are done by the new one.
+
+For the files of the template itself, `template.json` has the commit that your project was made from: `git diff <commit> -- templates/<yours>` in this collection shows what is new since then.
+
+Every push tries steps 3 and 4: a project of the last release with every block, and two rows in every table, gets today's tables (`bun scripts/updates.ts --blocks`).
+
 ## A block is a folder
 
 `shared/fullstack/blocks/<name>/`, and the same folder in every project that can take blocks, under `.agents/skills/blocks/`.
@@ -122,6 +133,7 @@ So an agent reads one page to decide, and opens the code only for what it change
 | [`booking`](../shared/fullstack/blocks/booking/README.md) | Booking a time | [holds](../shared/fullstack/blocks/holds/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [staff](../shared/fullstack/blocks/staff/README.md) | `/book/<offer>`, `/booking/<key>`, `/bookings` (signed in) | `bookings`, `closings` |
 | [`forms`](../shared/fullstack/blocks/forms/README.md) | Forms that anybody may send | [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [staff](../shared/fullstack/blocks/staff/README.md) | `/contact`, `/inbox` (signed in) | `messages` |
 | [`keys`](../shared/fullstack/blocks/keys/README.md) | API keys |   | `/keys` (signed in) | `api_keys` |
+| [`mend`](../shared/fullstack/blocks/mend/README.md) | Jobs that got stuck | [history](../shared/fullstack/blocks/history/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [staff](../shared/fullstack/blocks/staff/README.md) | `/stuck` (signed in) |   |
 | [`notices`](../shared/fullstack/blocks/notices/README.md) | Notices, and pages that update themselves |   | `/notices` (signed in) | `notices` |
 | [`profile`](../shared/fullstack/blocks/profile/README.md) | A new name, a new email address |   | `/new-email` |   |
 | [`second-step`](../shared/fullstack/blocks/second-step/README.md) | A second step when somebody signs in |   | `/second-step` | `two_factor` |
@@ -143,7 +155,6 @@ So an agent reads one page to decide, and opens the code only for what it change
 | [`jobs`](../shared/fullstack/blocks/jobs/README.md) | Work after the answer |   |   | `jobs` |
 | [`limits`](../shared/fullstack/blocks/limits/README.md) | Limits for visitors and people |   |   | `limits` |
 | [`lists`](../shared/fullstack/blocks/lists/README.md) | Long lists, search and export |   |   | `listed` |
-| [`mend`](../shared/fullstack/blocks/mend/README.md) | Jobs that got stuck | [history](../shared/fullstack/blocks/history/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [staff](../shared/fullstack/blocks/staff/README.md) |   |   |
 | [`ops`](../shared/fullstack/blocks/ops/README.md) | Alarms that an agent looks into first | [faults](../shared/fullstack/blocks/faults/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [watch](../shared/fullstack/blocks/watch/README.md) |   |   |
 | [`public-api`](../shared/fullstack/blocks/public-api/README.md) | A public API | [keys](../shared/fullstack/blocks/keys/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [lists](../shared/fullstack/blocks/lists/README.md), [teams](../shared/fullstack/blocks/teams/README.md) |   |   |
 | [`smtp`](../shared/fullstack/blocks/smtp/README.md) | Mail through any server |   |   |   |

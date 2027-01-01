@@ -112,5 +112,10 @@ export const usage: Words["usage"] = {
   answers: "Hívás",
   tokens: "Token",
   cost: "Költség",
+  spent: (dollars: string) => `Elköltve: ${dollars}`,
+  guessed: (dollars: string) => `és körülbelül ${dollars}`,
+  running: (dollars: string) => `félretéve a most készülő válaszokra: ${dollars}`,
+  about:
+    "A ≈ jel azt mutatja, hogy az összeg egy része becslés. Megszakadt egy válasz, és a szolgáltató nem közölte, mennyit kell fizetni érte.",
   none: "Még nem kérdeztél semmit.",
 };

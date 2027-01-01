@@ -27,6 +27,8 @@ export const usage = pgTable(
     /** So much of the output was thinking. Empty when nobody says. */
     reasoning: integer(),
     cost: money(),
+    /** So much of the cost is a guess, on the safe side: the call broke off, and nobody said how long it was. */
+    guessed: money().default(0),
     /** The provider said what it cost. Otherwise it comes from the price list. */
     reported: boolean().notNull(),
     /** Empty for a step of an answer. */
@@ -54,6 +56,8 @@ export const windows = pgTable(
     /** Whose it is. Empty for a limit that everybody shares. */
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     used: money().default(0),
+    /** So much of `used` is a guess. */
+    guessed: money().default(0),
     /** Put aside for calls that are still running. */
     held: money().default(0),
     startedAt: timestamp("started_at", { withTimezone: true, precision: 3 }).notNull(),

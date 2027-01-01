@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useWords } from "../../words/index.ts";
-import { DOLLAR } from "../usage/cost.ts";
+import { type Spent, total } from "../usage/cost.ts";
+import { useMoney } from "../usage/money.ts";
 import type { Status } from "../chat/part.ts";
 import { timeline, type ModelStep, type ToolStep, type Trace } from "./trace.ts";
 
@@ -21,17 +22,12 @@ export function useFormats() {
   const { intl } = useWords();
   const unit = (name: string, digits: number) =>
     new Intl.NumberFormat(intl, { style: "unit", unit: name, maximumFractionDigits: digits });
-  const money = new Intl.NumberFormat(intl, {
-    style: "currency",
-    currency: "USD",
-    currencyDisplay: "narrowSymbol",
-    minimumFractionDigits: 4,
-  });
+  const { spent } = useMoney();
   const [parts, seconds, minutes] = [unit("millisecond", 0), unit("second", 1), unit("minute", 0)];
   const whole = new Intl.NumberFormat(intl);
   return {
     whole: (n: number) => whole.format(n),
-    dollars: (cost: number) => money.format(cost / DOLLAR),
+    spent,
     time: (ms: number) =>
       ms < 1_000 ? parts.format(ms) : ms < 90_000 ? seconds.format(ms / 1_000) : minutes.format(ms / 60_000),
   };
@@ -40,10 +36,9 @@ export function useFormats() {
 /** One answer, step by step: what was called, how long it took and what it cost. */
 export function Activity({ trace: { title, thread, status, steps } }: { trace: Trace }) {
   const t = useWords().activity;
-  const { time, dollars } = useFormats();
+  const { time, spent } = useFormats();
   const { worked, places } = timeline(steps);
-  const paid = steps.flatMap<{ cost: number }>((step) => (step.kind === "model" ? [step] : step.helpers));
-  const cost = paid.reduce((sum, one) => sum + one.cost, 0);
+  const paid = total(steps.flatMap<Spent>((step) => (step.kind === "model" ? [step] : step.helpers)));
   return (
     <>
       <p className="small">
@@ -53,7 +48,7 @@ export function Activity({ trace: { title, thread, status, steps } }: { trace: T
       <p className="cluster">
         <State status={status} />
         <span>{`${t.worked}: ${time(worked)}`}</span>
-        <span>{`${t.cost}: ${dollars(cost)}`}</span>
+        <span>{`${t.cost}: ${spent(paid)}`}</span>
         <Link to="/chat/$id" params={{ id: thread }}>
           {t.conversation}
         </Link>
@@ -84,7 +79,7 @@ const lasted = (step: { start: Date; end: Date }) => step.end.getTime() - step.s
 
 function Model({ step }: { step: ModelStep }) {
   const t = useWords().activity;
-  const { whole, dollars, time } = useFormats();
+  const { whole, spent, time } = useFormats();
   const { fresh, cached, written, output } = step.tokens;
   return (
     <>
@@ -100,7 +95,7 @@ function Model({ step }: { step: ModelStep }) {
           cached > 0 && t.cached(whole(cached)),
           t.wrote(whole(output)),
           step.first !== null && t.first(time(step.first)),
-          dollars(step.cost),
+          spent(step),
         ]
           .filter(Boolean)
           .join(" · ")}
@@ -112,7 +107,7 @@ function Model({ step }: { step: ModelStep }) {
 function Tool({ step }: { step: ToolStep }) {
   const words = useWords();
   const t = words.activity;
-  const { time, dollars } = useFormats();
+  const { time, spent } = useFormats();
   return (
     <>
       <h2 className="cluster between">
@@ -122,12 +117,12 @@ function Tool({ step }: { step: ToolStep }) {
       <p className="small muted">{[t.calls[step.status], step.about].filter(Boolean).join(" · ")}</p>
       {step.helpers.length > 0 && (
         <ul className="small">
-          {step.helpers.map(({ title, run, cost }) => (
+          {step.helpers.map(({ title, run, ...its }) => (
             <li key={run}>
               <Link to="/assistant/runs/$id" params={{ id: run }}>
                 {title}
               </Link>{" "}
-              <span className="muted">{dollars(cost)}</span>
+              <span className="muted">{spent(its)}</span>
             </li>
           ))}
         </ul>

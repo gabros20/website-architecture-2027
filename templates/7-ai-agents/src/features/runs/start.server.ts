@@ -14,6 +14,7 @@ import { startDue } from "../schedules/store.server.ts";
 import { lookAll } from "../sandbox/store.server.ts";
 import { advanceAll, advanceFor, limitOf, planOf } from "../team/plans.server.ts";
 import { helperIn, toolsOfHelper } from "../team/store.server.ts";
+import { parts } from "../parts.ts";
 import { limitsOf } from "../usage/limits.ts";
 import { begin } from "./begin.server.ts";
 import { expire, fold, toDo, type Run } from "./store.server.ts";
@@ -120,7 +121,7 @@ export async function answerClock(request: Request, db: () => Promise<Db>, secre
   const given = request.headers.get("authorization") ?? "";
   if (!secret || !timingSafeEqual(hash(given), hash(`Bearer ${secret}`))) return new Response(null, { status: 401 });
   const open = await db();
-  for (const paused of await startDue(open)) await tellPaused(open, paused);
+  if (parts.schedules) for (const paused of await startDue(open)) await tellPaused(open, paused);
   await expire(open);
   await fold(open);
   await advanceAll(open);

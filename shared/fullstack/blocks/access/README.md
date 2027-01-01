@@ -12,6 +12,7 @@ Two kinds of rights are enough for everything we tried ([forty formats of sellin
 - **Take credits before the work, and put the work into `spend`:** a job, a row, a right. It runs once for each id, in the same transaction, so a second click on the same thing does nothing. When the work fails later, `giveBack(db, id)` returns them. When a long answer needed fewer, `giveBack(db, id, { used: 3 })` says how many it was, as often as you like.
 - **Credits that end first are used first.** Credits for each month are a source for each month: `stripe:sub_123/2027-01`.
 - **A credit can become access.** "A film for 48 hours, within 30 days" is one credit, and `spend` gives the 48 hours. Their source begins with the one of the credit, so a refund ends them too.
+- **In the two AI templates credits pay for answers.** When a limit of somebody is full, credits of the kind `answers` take over, one for each quarter of a dollar that the provider gets (`CREDIT` in `features/usage/credit.server.ts`). They are taken only then and only as many as the next call needs, and what a call doesn't use is there for the next. So a provider that is down costs nobody a credit. Your net for everybody together stays on top. Sell them with `{ credits: { answers: 20 } }`, for more than they cost you.
 - **More may be used than there is,** when a team of five changes to three seats. Nobody is thrown out, and nobody new gets in.
 - Rows end and are never deleted, so "why did my access stop on Tuesday" has an answer: `rightsOf`, `creditsOf` and `spentOf` say where each right and credit came from, why it ended, and what the credits went on. An account that is deleted leaves its id here, and no name.
 
@@ -47,7 +48,7 @@ A typed code can be guessed, so count the tries of each visitor. And never `pass
 | Tables | `access`, `credits`, `spent`, `taken` |
 | To call from your code | `end`, `give`, `giveBack`, `has`, `idOf`, `isSecret`, `known`, `left`, `may`, `me`, `newCode`, `ownerOf`, `pass`, `since`, `spend`, `under` |
 | Adds itself to | `server/keep.ts` |
-| Tests | `src/features/access/access.test.ts`, `src/features/access/race.test.ts`, `src/features/access/rights.test.ts`, `src/features/usage/plan.test.ts`, `tests/e2e/access.spec.ts` |
+| Tests | `src/features/access/access.test.ts`, `src/features/access/race.test.ts`, `src/features/access/rights.test.ts`, `src/features/usage/credit.test.ts`, `src/features/usage/credits/race.test.ts`, `src/features/usage/plan.test.ts`, `tests/e2e/access.spec.ts` |
 
 ## Where it stops
 
@@ -83,14 +84,19 @@ A typed code can be guessed, so count the tries of each visitor. And never `pass
 
 ```ts into="src/features/usage/limits.ts" after='import type { Db } from "../../server/db.server.ts";' only="ai"
 import { has, me } from "../access/store.server.ts";
+import { payFrom } from "./credit.server.ts";
 ```
 
 ```ts into="src/features/usage/limits.ts" before=" function limitsOf(" only="ai"
  async
 ```
 
-```ts into="src/features/usage/limits.ts" after="function limitsOf(db: Db, userId: string): Promise<Limit[]> {" only="ai"
-  if (await has(db, me(userId), "plan:pro")) return person(userId, 5, 25);
+```ts into="src/features/usage/limits.ts" after="  const dollars = { hours: 1, week: 5 };" only="ai"
+  if (await has(db, me(userId), "plan:pro")) Object.assign(dollars, { hours: 5, week: 25 });
+```
+
+```ts into="src/features/usage/limits.ts" before="  return Promise.resolve(limits);" only="ai"
+  payFrom(db, userId, limits);
 ```
 
 ```ts into="src/words/en.ts" after='import { account, links, signIn } from "./account.en.ts";'

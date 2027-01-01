@@ -22,7 +22,7 @@ This project began as a copy of a template. What is here is tested and works tog
 | `src/features/files/` | The files people add. `read.ts` reads them in the browser, `store.server.ts` searches. See Files |
 | `src/features/voice/` | Dictating a question and reading answers aloud. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/feedback/` | Was the answer right? `cases.server.ts` turns corrected answers into tests. See Feedback |
-| `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers. **Selling a larger limit?** `bun run add selling` brings a plan for it, `bun run add access` the plan without the payment. `trace.server.ts` sends answers to a service for traces |
+| `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers. **Selling a larger limit?** `bun run add selling` brings a plan for it, `bun run add access` the plan without the payment. Both let credits pay when a limit is full. A limit has three numbers: what is sure, what is estimated because a call broke off, and what is left. `money.ts` is the one way to show them. `trace.server.ts` sends answers to a service for traces |
 | `src/server/outside.server.ts` | The only way to an address that a person or a model gave us |
 | `src/server/page.server.ts` | Reads a page of the internet as text. `html.ts` goes over it once, in pieces, so no page can hold up the server. Keep it that way: no tree, no library that builds one |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
@@ -145,7 +145,7 @@ English has no prefix, every other language is under its code, such as `/de/abou
 | `bun run add <block>` | A tested feature with its tables, settings, pages and tests |
 | `bun run blocks` | Which blocks are here, and which of their files you changed |
 | `bun run blocks diff <block>` | What you changed in it, what the block in `.agents` has new, and where both did |
-| `bun run blocks data` | What is kept about people and how long, read from the tables. The privacy notice has to say the same |
+| `bun run blocks data` | What is kept about people and how long, read from the tables, and who outside gets something. The privacy notice has to say the same |
 | `bun run blocks uses <block>` | Who calls it, and what would have to go with it. Look here before you change what it exports |
 | `bun run states` | Every way in which a part can look, without an account: from the files `states.tsx`. Write one beside a component of yours, and a browser test reads it in every language, light and dark |
 | `bun run db:generate` | After changing a table. Read the SQL it writes |

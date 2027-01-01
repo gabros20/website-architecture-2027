@@ -330,7 +330,7 @@ console.log(await agents.run("researcher", "Which of these pages mention a refun
 bun run costs --days 7 --by agent,model      # or day, caller, group, for
 ```
 
-The books have a row for each call of a model and each paid search: tokens read, from the cache, written and spent on thinking, dollars, agent, caller and group. They stay when a task is deleted. `KEEP_DAYS=30` deletes tasks in which nothing happened for a month.
+The books have a row for each call of a model and each paid search: tokens read, from the cache, written and spent on thinking, dollars, agent, caller and group. They stay when a task is deleted. `KEEP_DAYS=30` deletes tasks in which nothing happened for a month. A call that broke off is in there with an estimate, and `guessed` says how much of a cost that is. A task says the same: `dollars: { spent, guessed, held, most }`, with its helpers.
 
 With `OTEL_EXPORTER_OTLP_ENDPOINT` every answer goes to Langfuse, Grafana or your own collector as a trace, with the steps of its helpers below whoever asked for them. Only numbers, names of tools and ids leave, never what anybody said. A task that ended early says why in `why`, such as `provider 429` or the budget that is empty.
 

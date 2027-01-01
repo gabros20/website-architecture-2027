@@ -10,6 +10,9 @@ export interface Limit {
   hours?: number;
   /** Everybody counts against it, such as a limit for the whole site. */
   shared?: boolean;
+  /** Asked when it is full: a limit with room for so much more that takes its place, such as one from credits that were
+   * bought. Every other limit with `more` steps aside too. Undefined: there is nothing more. */
+  more?: (need: number) => Promise<Limit | undefined>;
 }
 
 /** Locks windows, always in the same order. Two calls that lock in different orders wait for each other forever. */
@@ -72,12 +75,12 @@ export function hold(
       for (const line of lines) {
         const row = rows.get(line.key);
         if (row?.startedAt.toISOString() !== line.startedAt) continue;
-        Object.assign(row, { held: row.held - gone, used: row.used + gone });
+        Object.assign(row, { held: row.held - gone, used: row.used + gone, guessed: row.guessed + gone });
         changed.add(row.key);
       }
     for (const row of rows.values())
       if (row.endsAt && row.endsAt <= now && names.includes(row.key)) {
-        Object.assign(row, { used: 0, held: 0, startedAt: now, endsAt: ends(limits, row.key, now) });
+        Object.assign(row, { used: 0, guessed: 0, held: 0, startedAt: now, endsAt: ends(limits, row.key, now) });
         changed.add(row.key);
       }
 
@@ -109,7 +112,11 @@ export function hold(
     if (full.length) {
       // The one that opens last is the one to tell people about.
       const opens = (l: Limit) => rows.get(l.key)!.endsAt;
-      const last = full.reduce((a, b) => (opens(a) && (!opens(b) || opens(b)! > opens(a)!) ? b : a));
+      // Nothing helps against one without `more`, so it goes first, or somebody would buy for nothing.
+      const firm = full.filter((l) => !l.more);
+      const last = (firm.length ? firm : full).reduce((a, b) =>
+        opens(a) && (!opens(b) || opens(b)! > opens(a)!) ? b : a,
+      );
       const soon = limits.every((l) => rows.get(l.key)!.used + least <= l.most);
       return { ok: false as const, soon, until: opens(last), full: last.key };
     }
@@ -122,6 +129,9 @@ export function hold(
     return { ok: true as const, id: row!.id, amount: given };
   });
 }
+
+/** So many milliseconds somebody with credits waits for their own running calls. */
+const PATIENCE = 2_000;
 
 interface Line extends Asked {
   /** The longest it waits. */
@@ -141,10 +151,18 @@ export async function holdInLine(
   amount: number,
   { seconds = 60, goOn = () => true, ...asked }: Line = {},
 ) {
-  const end = Date.now() + seconds * 1000;
+  const began = Date.now();
   for (;;) {
     const held = await hold(db, userId, limits, amount, asked);
-    if (held.ok || !held.soon || Date.now() > end || !goOn()) return held;
+    // What running calls have put aside costs nothing extra, but whoever has paid doesn't wait long for it.
+    const waits = !held.ok && held.soon && Date.now() < began + PATIENCE;
+    const more = held.ok || waits ? undefined : find(limits, held.full)?.more;
+    const next = await more?.(asked.least ?? amount);
+    if (next) {
+      limits = [...limits.filter((l) => !l.more), next];
+      continue;
+    }
+    if (held.ok || !held.soon || Date.now() > began + seconds * 1000 || !goOn()) return held;
     // Not all at the same moment.
     await new Promise((done) => setTimeout(done, 200 + Math.random() * 200));
   }
@@ -161,6 +179,7 @@ const never = ({ userId, call }: typeof holds.$inferSelect, cost: number) => ({
   ...(call ?? { model: "unknown" }),
   userId,
   cost,
+  guessed: cost,
   fresh: 0,
   cached: 0,
   written: 0,
@@ -186,9 +205,14 @@ export async function settle(tx: Tx, id: string | null, cost: number, calls: Row
   // A window that started again since then has forgotten this hold already.
   const same = rows.filter((row) => row.startedAt.toISOString() === started.get(row.key)).map((row) => row.key);
   if (!same.length) return;
-  const change = put.spent
-    ? { used: sql`${windows.used} + ${cost - put.amount}` }
-    : { used: sql`${windows.used} + ${cost}`, held: sql`${windows.held} - ${put.amount}` };
+  // What counted as spent was a guess from beginning to end.
+  const before = put.spent ? put.amount : 0;
+  const guessed = calls.reduce((all, call) => all + (call.guessed ?? 0), 0);
+  const change = {
+    used: sql`${windows.used} + ${cost - before}`,
+    guessed: sql`${windows.guessed} + ${guessed - before}`,
+    held: sql`${windows.held} - ${put.amount - before}`,
+  };
   await tx.update(windows).set(change).where(inArray(windows.key, same));
 }
 
@@ -196,7 +220,8 @@ export async function settle(tx: Tx, id: string | null, cost: number, calls: Row
 export const record = (db: Db, { userId, ...row }: Row) =>
   db.insert(usage).values({ ...row, userId: userId ? person(db, userId) : null });
 
-/** What is left of each limit, from 1 to 0, and when it starts again. */
+/** What is left of each limit, from 1 to 0, and when it starts again. Of one that everybody shares no amounts: they would
+ * say what the others spend. */
 export async function left(db: Db, limits: Limit[], now = new Date()) {
   const rows = await db
     .select()
@@ -207,14 +232,20 @@ export async function left(db: Db, limits: Limit[], now = new Date()) {
         limits.map((l) => l.key),
       ),
     );
-  return limits.map(({ key, most }) => {
+  return limits.map(({ key, most, shared }) => {
     const row = rows.find((r) => r.key === key);
-    if (!row || (row.endsAt && row.endsAt <= now)) return { key, left: 1, until: null };
-    return { key, left: Math.max(0, 1 - (row.used + row.held) / most), until: row.endsAt };
+    const isOn = row && (!row.endsAt || row.endsAt > now);
+    const { used, guessed, held } = isOn ? row : { used: 0, guessed: 0, held: 0 };
+    const rest = Math.max(0, most - used - held);
+    const money = shared ? null : { sure: used - guessed, guessed, running: held, left: rest };
+    return { key, left: rest / most, until: isOn ? row.endsAt : null, money };
   });
 }
 
 const sum = (what: SQL) => sql<string>`sum(${what})`.mapWith(Number);
+
+/** What calls cost, and how much of it is a guess. For a `select` over `usage`. */
+export const spent = { cost: sum(sql`${usage.cost}`), guessed: sum(sql`${usage.guessed}`) };
 
 /** What somebody used in the last 30 days, by day and model. */
 export function byDay(db: Db, userId: string) {
@@ -225,7 +256,7 @@ export function byDay(db: Db, userId: string) {
       model: usage.model,
       calls: count(),
       tokens: sum(sql`${usage.fresh} + ${usage.cached} + ${usage.written} + ${usage.output}`),
-      cost: sum(sql`${usage.cost}`),
+      ...spent,
     })
     .from(usage)
     .where(

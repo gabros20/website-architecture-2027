@@ -17,6 +17,17 @@ for (const path of pages) {
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
   });
 
+  // Text at twice its size, as somebody can set it in the browser. Sizes in pixels wouldn't follow.
+  test(`${path}: text at twice its size stays inside of the page`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 780 });
+    await page.goto(path);
+    const size = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('main p')!).fontSize));
+    const before = await size();
+    await page.evaluate(() => void (document.documentElement.style.fontSize = '200%'));
+    expect(await size()).toBeGreaterThan(before * 1.5);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+
   for (const width of [320, 768, 1280, 1920]) {
     test(`${path}: ${width} px wide without horizontal scrolling`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });

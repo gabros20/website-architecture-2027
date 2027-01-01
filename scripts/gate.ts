@@ -71,7 +71,7 @@ async function blank(t: (typeof todo)[number], flag: '--blank' | '--english' = '
   const test = t.alone ? `${t.check} && pnpm build` : flag === '--blank' ? `${port} ${t.ci}` : `${t.check} && bun run build && ${port} bun run budget && ${port} bun run e2e --project=desktop`;
   // The blocks promise that they work in a new project, so all of them are put into one, pages, browser tests, races and a
   // backup too. The races of the template itself are in there as well.
-  const blocks = flag === '--blank' && takesBlocks(t) ? ` && bun ${join(at, 'scripts/all-blocks.ts')} . && bun ${join(at, 'scripts/broken.ts')} . && bun ${join(at, 'scripts/plans.ts')} . && ${port} ${t.ci} && bun ${join(at, 'scripts/races.ts')} . && bun ${join(at, 'scripts/restores.ts')} .` : '';
+  const blocks = flag === '--blank' && takesBlocks(t) ? ` && bun ${join(at, 'scripts/all-blocks.ts')} . && bun ${join(at, 'scripts/broken.ts')} . && bun ${join(at, 'scripts/plans.ts')} . && ${port} ${t.ci} && bun ${join(at, 'scripts/races.ts')} . && bun ${join(at, 'scripts/restores.ts')} . && bun ${join(at, 'scripts/updates.ts')} --blocks .` : '';
   try {
     return (await run(`${t.id} ${flag}`, `bun scripts/new.ts ${t.id} ${to} ${flag} && cp -cR templates/${t.id}/node_modules ${to}/ && cd ${to} && ${test}${blocks}`, at)) || keep(name, to);
   } finally {

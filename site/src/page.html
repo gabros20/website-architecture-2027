@@ -144,6 +144,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   body { min-height: 100vh; min-height: 100dvh; }
   img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
   button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  [type="radio"], [type="checkbox"] { flex: none; width: 1em; height: 1em; accent-color: var(--color-accent); } /* grows with the text */
   ul[class], ol[class] { padding: 0; list-style: none; }
   [hidden] { display: none !important; }
 }
@@ -208,7 +209,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .button[aria-pressed="true"], .button[aria-current="page"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }
 
   /* Forms: label, control, then .hint or .error inside a .field */
-  .field { display: grid; gap: var(--space-2); }
+  .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
   .field > label { font-weight: 550; }
   .field .hint { color: var(--color-text-muted); font-size: var(--step--1); }
   .field .error { color: var(--color-danger); font-size: var(--step--1); }
@@ -319,6 +320,12 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .demo .lead { font-size: var(--step-1); line-height: 1.35; }
 .demo .button.main { border-color: var(--tint); background: var(--tint); color: var(--on-tint); }
 .demo.fits .shot { outline: 3px solid var(--tint); outline-offset: 4px; }
+/* The blocks */
+.blocks { display: grid; gap: var(--space-8); }
+.blocks > section { display: grid; gap: var(--space-4) var(--space-8); }
+.blocks dl { display: grid; gap: var(--space-4) var(--space-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); margin: 0; }
+.blocks dt { font-weight: 650; }
+.blocks dd { margin: 0; color: var(--color-text-muted); }
 /* Built twice */
 .twice { display: grid; gap: var(--space-8) var(--space-12); }
 .twice h3 { margin-bottom: var(--space-3); }
@@ -333,6 +340,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .stair b { order: 0; }
   .stair a:hover { translate: 0 -0.5rem; }
   .part > header { grid-template-columns: 6fr 5fr; }
+  .blocks > section { grid-template-columns: 14rem 1fr; padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
   .demo { grid-template-columns: 7fr 5fr; }
   .demo:nth-child(even) .shot { order: 1; }
   .demo:nth-child(even) { grid-template-columns: 5fr 7fr; }
@@ -380,6 +388,18 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     {{demos}}
     </div>
     <p class="small muted" style="margin-top: var(--space-12)">{{demos.note}}</p>
+  </section>
+
+  <section class="page part" id="blocks">
+    <header>
+      <h2>{{blocks.title}}</h2>
+      <p>{{blocks.intro}}</p>
+    </header>
+    <div class="blocks">
+    {{blocks}}
+    </div>
+    <div class="command" style="margin-top: var(--space-12)"><code>bun run add booking</code></div>
+    <p class="small muted" style="margin-top: var(--space-4)">{{blocks.note}}</p>
   </section>
 
   <section class="page part" id="twice">

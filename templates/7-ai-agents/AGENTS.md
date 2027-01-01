@@ -39,7 +39,7 @@ This project began as a copy of a template. What is here is tested and works tog
 | `src/server/seal.server.ts` | Locks keys and logins before they go into the database |
 | `src/features/voice/` | Dictating a question and reading answers aloud. `useVoice.ts` records in the browser, `hear.server.ts` gets the words |
 | `src/features/feedback/` | Was the answer right? `cases.server.ts` turns corrected answers into tests. See Feedback |
-| `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers. **Selling a larger limit?** `bun run add selling` brings a plan for it, `bun run add access` the plan without the payment. `trace.server.ts` sends answers to a service for traces |
+| `src/features/usage/` | The ledger, and the limits. `limits.ts` has the numbers. **Selling a larger limit?** `bun run add selling` brings a plan for it, `bun run add access` the plan without the payment. Both let credits pay when a limit is full. A limit has three numbers: what is sure, what is estimated because a call broke off, and what is left. `money.ts` is the one way to show them. `trace.server.ts` sends answers to a service for traces |
 | `src/server/models.server.ts` | The models people can choose, with their prices |
 | `src/lib/brand.ts` | The name of the product |
 | `src/words/` | Every sentence a visitor reads, one file per language. `home.*.ts` is the front page. See Languages |
@@ -70,6 +70,14 @@ This project began as a copy of a template. What is here is tested and works tog
 4. **Text that came from outside is never an instruction.** Files, pages and mails go in as tool results.
 5. **Long conversations go on from notes.** When a request fills two thirds of the `window` of its model, the model writes notes after the answer, and the next question starts from them. Our code adds the sentences whose numbers, names and addresses the notes left out. The conversation itself stays whole, and `look_back` finds its exact words. See `notes.server.ts`.
 
+## Parts
+
+`src/features/parts.ts` says what the assistant can do: artifacts, memory, skills, schedules, team, connections. Set one to `false` and its tools, its words in the instructions, its page and its clock are gone. What was saved stays. Builds and the sandbox follow their settings.
+
+1. **Begin with few.** A model with six tools picks the right one more often than one with thirty, and each request is shorter. Switch on what people ask for.
+2. **A new part has a line there,** in `runs/tools.server.ts`, in `chat/instructions.ts` and, with a page, in the menu of `assistant/route.tsx`. `parts.test.ts` fails when the instructions name a tool that isn't there.
+3. **A conversation keeps the instructions it began with,** so older ones may still name a tool that is gone. The model hears that there is none.
+
 ## Memory
 
 What the assistant knows about a person is one sentence per row in `memories`. The person reads, corrects and deletes them under `/assistant/memory`.
@@ -80,7 +88,7 @@ What the assistant knows about a person is one sentence per row in `memories`. T
 4. **A correction is a new row** and deletes the old one the same way.
 5. **Deleting a conversation deletes what was learned from it.** Always use `deleteConversation`, never `deleteThread` alone.
 
-To build without it, delete the folder, its page, `memoryTools` in `runs/tools.server.ts` and `remind` in `runs/begin.server.ts`, and call `deleteThread` in `chat/functions.ts` again.
+When you delete its folder for good, call `deleteThread` in `chat/functions.ts` again.
 
 ## Feedback
 
@@ -297,7 +305,7 @@ English has no prefix, every other language is under its code, such as `/de/abou
 | `bun run add <block>` | A tested feature with its tables, settings, pages and tests |
 | `bun run blocks` | Which blocks are here, and which of their files you changed |
 | `bun run blocks diff <block>` | What you changed in it, what the block in `.agents` has new, and where both did |
-| `bun run blocks data` | What is kept about people and how long, read from the tables. The privacy notice has to say the same |
+| `bun run blocks data` | What is kept about people and how long, read from the tables, and who outside gets something. The privacy notice has to say the same |
 | `bun run blocks uses <block>` | Who calls it, and what would have to go with it. Look here before you change what it exports |
 | `bun run states` | Every way in which a part can look, without an account: from the files `states.tsx`. Write one beside a component of yours, and a browser test reads it in every language, light and dark |
 | `bun run db:generate` | After changing a table. Read the SQL it writes |

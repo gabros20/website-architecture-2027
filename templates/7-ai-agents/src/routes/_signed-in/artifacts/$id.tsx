@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getArtifact } from "../../../features/artifacts/functions.ts";
 import { Download, View } from "../../../features/artifacts/View.tsx";
+import { parts } from "../../../features/parts.ts";
 import { titled } from "../../../lib/seo.ts";
 import { z } from "../../../lib/zod.ts";
 import { useWords } from "../../../words/index.ts";
@@ -10,6 +11,9 @@ export const Route = createFileRoute("/_signed-in/artifacts/$id")({
   validateSearch: ({ version }): { version?: number } =>
     typeof version === "number" && version > 0 && version <= 1_000_000 ? { version: Math.floor(version) } : {},
   loaderDeps: ({ search }) => search,
+  beforeLoad: () => {
+    if (!parts.artifacts) throw notFound();
+  },
   loader: async ({ params: { id }, deps: { version } }) => {
     if (!z.uuid().safeParse(id).success) throw notFound();
     return getArtifact({ data: { id, version } }).catch((error: unknown) => {

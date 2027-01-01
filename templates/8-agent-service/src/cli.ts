@@ -97,7 +97,7 @@ async function listen(id: string) {
   }
   const task = await client.task(id);
   if (task.state !== "done") throw new Ended(task);
-  say(`\n${id} · $${task.dollars.spent.toFixed(4)}\n`);
+  say(`\n${id} · ${task.dollars.guessed ? "≈ " : ""}$${task.dollars.spent.toFixed(4)}\n`);
   console.log(process.stdout.isTTY ? clean(task.result ?? "") : task.result);
   return 0;
 }

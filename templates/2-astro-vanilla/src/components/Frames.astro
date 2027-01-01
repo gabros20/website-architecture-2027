@@ -21,7 +21,7 @@ const figures = [['typical', 'framesTypical'], ['slow', 'framesSlow'], ['late', 
   site-frames { display: grid; gap: var(--space-2) var(--space-6); color: var(--color-text-muted); font-size: var(--step--1); line-height: 1.3; }
   site-frames:not([data-ready]) { display: none; }
   canvas { inline-size: 100%; block-size: 3rem; border-block-end: var(--border-thin) solid var(--color-border); }
-  dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr)); gap: var(--space-4); margin: 0; }
   dd { margin: 0; color: var(--color-text); font-size: var(--step-0); font-variant-numeric: tabular-nums; }
   /* The sentence says when it counts; once there are numbers it has done its job. */
   p { margin: 0; }

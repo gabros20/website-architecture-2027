@@ -4,7 +4,7 @@ import { Field } from "../../lib/Field.tsx";
 import { Sure } from "../../lib/Sure.tsx";
 import { useChange } from "../../lib/useChange.tsx";
 import { useWords } from "../../words/index.ts";
-import { DOLLAR } from "../usage/cost.ts";
+import { useMoney } from "../usage/money.ts";
 import { addTask, changePlan } from "./functions.ts";
 import { Tasks, useRepeat, type Plan } from "./Tasks.tsx";
 import { Task } from "./member.ts";
@@ -28,12 +28,12 @@ export function Plans({ plans, names }: { plans: Plan[]; names: string[] }) {
   );
 }
 
-function Card({ plan: { id, title, state, threadId, tasks, cost } }: { plan: Plan }) {
+function Card({ plan: { id, title, state, threadId, tasks, cost, guessed } }: { plan: Plan }) {
   const words = useWords();
   const t = words.team;
   const { change, off, wrong } = useChange();
   const head = useId();
-  const dollars = new Intl.NumberFormat(words.intl, { style: "currency", currency: "USD", minimumFractionDigits: 4 });
+  const { spent } = useMoney();
   const to = (what: "start" | "stop" | "delete") => () => void change(() => changePlan({ data: { id, to: what } }));
   const left = state === "over" && tasks.some((task) => task.status !== "done");
   return (
@@ -48,7 +48,7 @@ function Card({ plan: { id, title, state, threadId, tasks, cost } }: { plan: Pla
       <Tasks tasks={tasks} whole />
       {cost > 0 && (
         <p className="small muted">
-          {t.cost}: {dollars.format(cost / DOLLAR)}
+          {t.cost}: {spent({ cost, guessed })}
         </p>
       )}
       {wrong}

@@ -19,6 +19,7 @@ export interface ModelStep extends Step {
   first: number | null;
   tokens: { fresh: number; cached: number; written: number; output: number };
   cost: number;
+  guessed: number;
 }
 
 /** One call of a tool. */
@@ -28,7 +29,7 @@ export interface ToolStep extends Step {
   about: string;
   status: OperationStatus;
   /** The helpers it sent, by their runs. */
-  helpers: { title: string; run: string; cost: number }[];
+  helpers: { title: string; run: string; cost: number; guessed: number }[];
 }
 
 export interface Trace {

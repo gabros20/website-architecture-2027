@@ -31,7 +31,8 @@ test("staff sees what failed and why, and nobody else does", async () => {
   await stuck();
   await later(db, "tell", { text: "Fine" });
   const seen = await jobsInTrouble(db, "sam");
-  expect(seen).toMatchObject([{ kind: "tell", data: { text: "Hello" }, runAt: null, tries: 1 }]);
+  expect(seen).toMatchObject([{ kind: "tell", runAt: null, tries: 1 }]);
+  expect(JSON.parse(seen[0]!.data)).toEqual({ text: "Hello" });
   expect(seen[0]!.error).toContain("away");
   expect(await jobsInTrouble(db, "ada")).toEqual([]);
 });

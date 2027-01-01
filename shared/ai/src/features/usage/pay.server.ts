@@ -8,6 +8,8 @@ interface Paid<T> {
   got: T;
   /** What it really cost, in billionths of a dollar. */
   cost: number;
+  /** So much of it is a guess. */
+  guessed?: number;
   tokens?: number | Tokens;
   /** The provider said what it cost. */
   reported?: boolean;
@@ -61,17 +63,19 @@ export async function pay<T>(
     if (mayHaveCost(error)) cost = held.amount;
   });
   if (!paid) {
-    const nothing = { fresh: 0, cached: 0, written: 0, output: 0, cost, reported: false };
+    const nothing = { fresh: 0, cached: 0, written: 0, output: 0, cost, guessed: cost, reported: false };
     await db.transaction(async (tx) => {
       await settle(tx, held.id, cost, [{ userId, ...noted, startedAt, failed: true, ...nothing }]);
     });
     return { ok: false as const, why: "modelDown" as const };
   }
-  const { got, tokens = 0, reported = false, first, failed } = paid;
+  const { got, guessed, tokens = 0, reported = false, first, failed } = paid;
   ({ cost } = paid);
   const spent = typeof tokens === "number" ? { fresh: tokens, cached: 0, written: 0, output: 0 } : tokens;
   await db.transaction(async (tx) => {
-    await settle(tx, held.id, cost, [{ userId, ...noted, ...spent, cost, reported, startedAt, first, failed }]);
+    await settle(tx, held.id, cost, [
+      { userId, ...noted, ...spent, cost, guessed, reported, startedAt, first, failed },
+    ]);
   });
   return { ok: true as const, got };
 }

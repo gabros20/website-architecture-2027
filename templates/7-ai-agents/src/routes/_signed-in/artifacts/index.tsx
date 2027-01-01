@@ -1,5 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { deleteArtifact, getArtifacts } from "../../../features/artifacts/functions.ts";
+import { parts } from "../../../features/parts.ts";
 import { titled } from "../../../lib/seo.ts";
 import { Sure } from "../../../lib/Sure.tsx";
 import { useChange } from "../../../lib/useChange.tsx";
@@ -7,6 +8,9 @@ import { useWords } from "../../../words/index.ts";
 
 export const Route = createFileRoute("/_signed-in/artifacts/")({
   head: ({ match }) => ({ meta: [{ title: titled(match.context.words.artifacts.title) }] }),
+  beforeLoad: () => {
+    if (!parts.artifacts) throw notFound();
+  },
   loader: () => getArtifacts(),
   staleTime: 0,
   component: Artifacts,

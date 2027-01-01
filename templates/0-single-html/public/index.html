@@ -143,6 +143,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   body { min-height: 100vh; min-height: 100dvh; }
   img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
   button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  [type="radio"], [type="checkbox"] { flex: none; width: 1em; height: 1em; accent-color: var(--color-accent); } /* grows with the text */
   ul[class], ol[class] { padding: 0; list-style: none; }
   [hidden] { display: none !important; }
 }
@@ -207,7 +208,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .button[aria-pressed="true"], .button[aria-current="page"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }
 
   /* Forms: label, control, then .hint or .error inside a .field */
-  .field { display: grid; gap: var(--space-2); }
+  .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
   .field > label { font-weight: 550; }
   .field .hint { color: var(--color-text-muted); font-size: var(--step--1); }
   .field .error { color: var(--color-danger); font-size: var(--step--1); }

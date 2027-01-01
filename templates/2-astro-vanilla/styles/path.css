@@ -11,7 +11,7 @@
     background: var(--color-surface-raised);
     padding-block: var(--space-section) 0;
   }
-  .path-head { display: grid; gap: var(--space-3); margin-block-end: var(--space-6); }
+  .path-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-block-end: var(--space-6); }
   .path-head h2 { font-size: var(--step-3); }
   .path-head p { max-inline-size: 38rem; }
   .path site-scene { --scene-ratio: 16 / 9; background: var(--color-surface-raised); }

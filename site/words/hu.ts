@@ -113,6 +113,75 @@ export const hu: Words = {
       show: "Adj tizenkét feladatot két szervernek, kapcsold le az egyiket, és nézd meg, hogyan fejez be mindent a másik.",
     },
   },
+  blocks: {
+    title: "Mit tehetsz hozzá később?",
+    /** {count}: ennyi blokk van, {pages}: ennyinek vannak oldalai. */
+    intro: "A full-stack alkalmazásokba, az AI-chatbe és az asszisztensbe {count} blokk illik. Egyetlen parancs beteszi, amelyik kell, a tábláival és a tesztjeivel együtt. Közülük {pages} kész oldalakat is hoz. Onnantól a kód a tiéd, és mindegyik blokk leírja, meddig tart, és hogyan építhetsz rá.",
+    groups: [
+      {
+        title: "Emberek",
+        list: {
+          teams: "Többen dolgoznak ugyanazokkal az adatokkal, és a tulajdonos dönti el, kit enged be.",
+          staff: "A saját embereid megkeresnek egy fiókot, és ha kell, felfüggesztik.",
+          profile: "Mindenki maga írja át a nevét, ha változott.",
+          "second-step": "A jelszó után hat számjegy is kell egy appból.",
+          keys: "Egy szkript vagy egy másik szolgáltatás valakinek a nevében dolgozik.",
+        },
+      },
+      {
+        title: "Űrlapok és fájlok",
+        list: {
+          forms: "Kapcsolati oldal, és hozzá egy postaláda, ahol a munkatársaid elolvassák, ami érkezett.",
+          uploads: "A nagy fájlok a böngészőből egyenesen a tárhelyedre mennek.",
+          agreed: "Ki, mikor és pontosan milyen szövegre mondott igent.",
+          lists: "Hosszú listák, amelyek az utolsó oldalon is gyorsak.",
+        },
+      },
+      {
+        title: "Foglalás",
+        list: {
+          booking: "A látogató kiválaszt egy szabad időpontot, és mindketten megkapjátok e-mailben, naptárba tehető formában.",
+          holds: "Amit egyszerre csak egyvalaki használhat, például egy szoba vagy egy autó.",
+        },
+      },
+      {
+        title: "Pénz",
+        list: {
+          selling: "Kurzusok, előfizetések és kreditek, Stripe-os fizetéssel.",
+          access: "Ki mit használhat, meddig és hányszor.",
+        },
+      },
+      {
+        title: "AI",
+        list: {
+          ai: "Egy modell szöveget ír az oldaladra, amíg bele nem fut a keretbe, amit megadtál.",
+          agents: "Az oldalaid munkát adhatnak a saját szervereden futó agenteknek.",
+        },
+      },
+      {
+        title: "Üzenetek és más programok",
+        list: {
+          notices: "Csengő a fejlécben, ami szól, ha történt valami.",
+          smtp: "Levélküldés bármelyik szolgáltatóval vagy a saját szerveredről.",
+          webhooks: "Más szolgáltatások jelzik, ha történt valami, a hamis jelzések pedig kint maradnak.",
+          "public-api": "Címek, amelyeket az ügyfeleid programjai hívhatnak.",
+        },
+      },
+      {
+        title: "Üzemeltetés",
+        list: {
+          jobs: "Ami ráér, később fut le, és ha nem sikerül, újra próbálja.",
+          limits: "Senki sem küldheti el az űrlapodat percenként ötszázszor.",
+          faults: "Minden újfajta hibáról üzenetet kapsz, de csak egyet.",
+          watch: "Ötpercenként megnézi, hogy minden úgy van-e, ahogy lennie kell.",
+          mend: "Ha valami végleg elakadt, a munkatársaid döntik el, kapjon-e még egy esélyt.",
+          history: "Hónapok múlva is látod, ki mit változtatott meg.",
+          ops: "Éjszaka egy agent nézi meg a riasztást, és szól, ha nem boldogul vele.",
+        },
+      },
+    ],
+    note: "Van, amelyik másikat is hoz magával. A foglaláshoz például kell az a szabály, ami szabadon tartja az időpontot, ezért az is vele érkezik.",
+  },
   twice: {
     title: "Mit fizetsz a többért?",
     intro: "Ugyanazt kétszer is megépítettük, ellenőriztük, hogy a két változat ugyanúgy viselkedik, aztán lemértük, mennyit kell letöltenie a böngésződnek.",

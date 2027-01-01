@@ -1,5 +1,5 @@
 // What every page must pass, in light and dark: no accessibility violation, no console error, nothing the
-// security policy blocks, no sideways scroll,
+// security policy blocks, no sideways scroll, also with text at twice its size,
 // complete metadata. Add a page to package.json → config.pages and it is covered.
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
@@ -29,6 +29,14 @@ test.describe("every page, in light and dark, with the security policy on", () =
         const tooWide = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         await expect.poll(tooWide).toBeLessThanOrEqual(0);
         await page.setViewportSize({ width: 320, height: 700 });
+        await expect.poll(tooWide).toBeLessThanOrEqual(0);
+        // Text at twice its size, as somebody can set it in the browser. Sizes in pixels wouldn't follow.
+        await page.setViewportSize({ width: 390, height: 780 });
+        const size = () =>
+          page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("h1 ~ *, p")!).fontSize));
+        const before = await size();
+        await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+        await expect.poll(size).toBeGreaterThan(before * 1.5);
         await expect.poll(tooWide).toBeLessThanOrEqual(0);
 
         await expect(page).toHaveTitle(/.{5,70}/);

@@ -111,5 +111,10 @@ export const usage = {
   answers: "Calls",
   tokens: "Tokens",
   cost: "Cost",
+  spent: (dollars: string) => `Spent: ${dollars}`,
+  guessed: (dollars: string) => `plus about ${dollars}`,
+  running: (dollars: string) => `set aside for answers in progress: ${dollars}`,
+  about:
+    "≈ means that a part is estimated. An answer broke off, and the provider never said how much of it we have to pay.",
   none: "You haven't asked anything yet.",
 };

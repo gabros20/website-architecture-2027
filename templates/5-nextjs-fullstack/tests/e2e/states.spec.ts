@@ -30,8 +30,13 @@ for (const colorScheme of ["light", "dark"] as const)
         // Two searches are on it only because it shows two pages at once.
         const { violations } = await new AxeBuilder({ page }).disableRules("landmark-unique").analyze();
         for (const { id, nodes } of violations) wrong.push(`${part}: ${id} ${nodes[0]!.html}`);
-        const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-        if (wide > 0) wrong.push(`${part}: ${wide} pixels too wide`);
+        for (const size of ["", "200%"]) {
+          const wide = await page.evaluate((to) => {
+            document.documentElement.style.fontSize = to;
+            return document.documentElement.scrollWidth - innerWidth;
+          }, size);
+          if (wide > 0) wrong.push(`${part}: ${wide} pixels too wide${size && " with text at twice its size"}`);
+        }
       }
     }
     expect(wrong).toEqual([]);

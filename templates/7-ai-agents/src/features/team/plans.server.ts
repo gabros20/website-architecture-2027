@@ -11,8 +11,8 @@ import { runs, threads } from "../chat/tables.server.ts";
 import { shortened } from "../chat/tool.server.ts";
 import { lastWords } from "../chat/view.ts";
 import { answerCall, giveUp, readOperations, seenBy } from "../runs/store.server.ts";
-import { DOLLAR } from "../usage/cost.ts";
-import type { Limit } from "../usage/store.server.ts";
+import { DOLLAR, total } from "../usage/cost.ts";
+import { type Limit, spent } from "../usage/store.server.ts";
 import { usage, windows } from "../usage/tables.server.ts";
 import { findMember, listMembers } from "./store.server.ts";
 import { plans, tasks } from "./tables.server.ts";
@@ -261,7 +261,7 @@ async function view(db: Db, found: Plan[]) {
   const ran = all.flatMap(({ task }) => task.runId ?? []);
   const costs = ran.length
     ? await db
-        .select({ runId: usage.about, cost: sql<number>`sum(${usage.cost})`.mapWith(Number) })
+        .select({ runId: usage.about, ...spent })
         .from(usage)
         .where(inArray(usage.about, ran))
         .groupBy(usage.about)
@@ -272,10 +272,7 @@ async function view(db: Db, found: Plan[]) {
       title,
       state,
       threadId,
-      cost: all.reduce((sum, { task }) => {
-        const own = task.planId === id && costs.find((c) => c.runId === task.runId);
-        return own ? sum + own.cost : sum;
-      }, 0),
+      ...total(costs.filter(({ runId }) => all.some(({ task }) => task.planId === id && task.runId === runId))),
       tasks: await Promise.all(
         all
           .filter(({ task }) => task.planId === id)

@@ -147,6 +147,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   body { min-height: 100vh; min-height: 100dvh; }
   img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
   button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  [type="radio"], [type="checkbox"] { flex: none; width: 1em; height: 1em; accent-color: var(--color-accent); } /* grows with the text */
   ul[class], ol[class] { padding: 0; list-style: none; }
   [hidden] { display: none !important; }
 }
@@ -211,7 +212,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .button[aria-pressed="true"], .button[aria-current="page"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); }
 
   /* Forms: label, control, then .hint or .error inside a .field */
-  .field { display: grid; gap: var(--space-2); }
+  .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
   .field > label { font-weight: 550; }
   .field .hint { color: var(--color-text-muted); font-size: var(--step--1); }
   .field .error { color: var(--color-danger); font-size: var(--step--1); }
@@ -322,6 +323,12 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .demo .lead { font-size: var(--step-1); line-height: 1.35; }
 .demo .button.main { border-color: var(--tint); background: var(--tint); color: var(--on-tint); }
 .demo.fits .shot { outline: 3px solid var(--tint); outline-offset: 4px; }
+/* The blocks */
+.blocks { display: grid; gap: var(--space-8); }
+.blocks > section { display: grid; gap: var(--space-4) var(--space-8); }
+.blocks dl { display: grid; gap: var(--space-4) var(--space-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); margin: 0; }
+.blocks dt { font-weight: 650; }
+.blocks dd { margin: 0; color: var(--color-text-muted); }
 /* Built twice */
 .twice { display: grid; gap: var(--space-8) var(--space-12); }
 .twice h3 { margin-bottom: var(--space-3); }
@@ -336,6 +343,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .stair b { order: 0; }
   .stair a:hover { translate: 0 -0.5rem; }
   .part > header { grid-template-columns: 6fr 5fr; }
+  .blocks > section { grid-template-columns: 14rem 1fr; padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
   .demo { grid-template-columns: 7fr 5fr; }
   .demo:nth-child(even) .shot { order: 1; }
   .demo:nth-child(even) { grid-template-columns: 5fr 7fr; }
@@ -493,6 +501,78 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 </article>
     </div>
     <p class="small muted" style="margin-top: var(--space-12)">This is the JavaScript on the first page of each demo, compressed and measured in a browser on 24 December 2026. The single HTML file carries the words of both languages in its script. The Astro page draws a glass effect in WebGL. The React app carries its own sample server.</p>
+  </section>
+
+  <section class="page part" id="blocks">
+    <header>
+      <h2>What can you add later?</h2>
+      <p>26 blocks fit into the full-stack apps, the AI chat and the assistant. One command puts a block in, with its tables and its tests. 12 of them bring pages too. From then on the code is yours, and every block tells you where it stops and how to build on it.</p>
+    </header>
+    <div class="blocks">
+    <section>
+  <h3>People</h3>
+  <dl>
+    <div><dt lang="en">teams</dt><dd>Several people share the same data, and the owner decides who gets in.</dd></div>
+    <div><dt lang="en">staff</dt><dd>Your own people look up an account and suspend it when they have to.</dd></div>
+    <div><dt lang="en">profile</dt><dd>Everybody changes their own name.</dd></div>
+    <div><dt lang="en">second-step</dt><dd>After the password, the login asks for six digits from an app.</dd></div>
+    <div><dt lang="en">keys</dt><dd>A script or another service works in somebody's name.</dd></div>
+  </dl>
+</section>
+<section>
+  <h3>Forms and files</h3>
+  <dl>
+    <div><dt lang="en">forms</dt><dd>A contact page, and an inbox where your staff read what came in.</dd></div>
+    <div><dt lang="en">uploads</dt><dd>Big files go straight from the browser to your file store.</dd></div>
+    <div><dt lang="en">agreed</dt><dd>Who said yes, when, and to which words exactly.</dd></div>
+    <div><dt lang="en">lists</dt><dd>Long lists that are still fast on the last page.</dd></div>
+  </dl>
+</section>
+<section>
+  <h3>Bookings</h3>
+  <dl>
+    <div><dt lang="en">booking</dt><dd>Visitors pick a free time, and you both get it by mail for your calendars.</dd></div>
+    <div><dt lang="en">holds</dt><dd>Things only one person can have at a time, such as a room or a car.</dd></div>
+  </dl>
+</section>
+<section>
+  <h3>Money</h3>
+  <dl>
+    <div><dt lang="en">selling</dt><dd>Courses, plans and credits, paid through Stripe.</dd></div>
+    <div><dt lang="en">access</dt><dd>Who may use what, for how long and how many times.</dd></div>
+  </dl>
+</section>
+<section>
+  <h3>AI</h3>
+  <dl>
+    <div><dt lang="en">ai</dt><dd>A model writes a text for your page, until the limit you set is reached.</dd></div>
+    <div><dt lang="en">agents</dt><dd>Your pages hand work to the agents on your own server.</dd></div>
+  </dl>
+</section>
+<section>
+  <h3>Messages and other programs</h3>
+  <dl>
+    <div><dt lang="en">notices</dt><dd>A bell in the header says when something has happened.</dd></div>
+    <div><dt lang="en">smtp</dt><dd>Mail through any provider, or through a server of your own.</dd></div>
+    <div><dt lang="en">webhooks</dt><dd>Other services report what happened, and forged reports stay outside.</dd></div>
+    <div><dt lang="en">public-api</dt><dd>Addresses that your customers' programs can call.</dd></div>
+  </dl>
+</section>
+<section>
+  <h3>Keeping it running</h3>
+  <dl>
+    <div><dt lang="en">jobs</dt><dd>What can wait runs later, and tries again when it fails.</dd></div>
+    <div><dt lang="en">limits</dt><dd>Nobody sends your form 500 times a minute.</dd></div>
+    <div><dt lang="en">faults</dt><dd>You get a message about each new kind of error, and only one.</dd></div>
+    <div><dt lang="en">watch</dt><dd>Every five minutes it checks that everything is as it should be.</dd></div>
+    <div><dt lang="en">mend</dt><dd>When something got stuck for good, your staff decide whether to try it again.</dd></div>
+    <div><dt lang="en">history</dt><dd>Months later you can still see who changed what.</dd></div>
+    <div><dt lang="en">ops</dt><dd>At night an agent looks at the alarm, and tells you if it can't help.</dd></div>
+  </dl>
+</section>
+    </div>
+    <div class="command" style="margin-top: var(--space-12)"><code>bun run add booking</code></div>
+    <p class="small muted" style="margin-top: var(--space-4)">Some of them bring others along. A booking needs the rule that keeps a time free, for example, so that comes with it.</p>
   </section>
 
   <section class="page part" id="twice">

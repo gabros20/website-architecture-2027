@@ -5,8 +5,9 @@
   z-index: 1;
   bottom: var(--space-4);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4) var(--space-6);
+  gap: var(--space-1) var(--space-6);
   width: min(100% - 2 * var(--space-gutter), 34rem);
   margin-inline: auto;
   padding: var(--space-3) var(--space-4);
@@ -19,6 +20,10 @@
   font-size: var(--step-2);
   line-height: 1;
   white-space: nowrap;
+}
+.meter > div {
+  flex: 1 1 12rem;
+  min-width: 0;
 }
 .meter .small {
   min-height: 2lh;

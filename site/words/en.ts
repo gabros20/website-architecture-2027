@@ -112,6 +112,75 @@ export const en = {
       show: "Give twelve tasks to two servers, switch one of them off and watch the other one finish everything.",
     },
   },
+  blocks: {
+    title: "What can you add later?",
+    /** {count} is how many there are, {pages} how many of them have pages. */
+    intro: "{count} blocks fit into the full-stack apps, the AI chat and the assistant. One command puts a block in, with its tables and its tests. {pages} of them bring pages too. From then on the code is yours, and every block tells you where it stops and how to build on it.",
+    groups: [
+      {
+        title: "People",
+        list: {
+          teams: "Several people share the same data, and the owner decides who gets in.",
+          staff: "Your own people look up an account and suspend it when they have to.",
+          profile: "Everybody changes their own name.",
+          "second-step": "After the password, the login asks for six digits from an app.",
+          keys: "A script or another service works in somebody's name.",
+        },
+      },
+      {
+        title: "Forms and files",
+        list: {
+          forms: "A contact page, and an inbox where your staff read what came in.",
+          uploads: "Big files go straight from the browser to your file store.",
+          agreed: "Who said yes, when, and to which words exactly.",
+          lists: "Long lists that are still fast on the last page.",
+        },
+      },
+      {
+        title: "Bookings",
+        list: {
+          booking: "Visitors pick a free time, and you both get it by mail for your calendars.",
+          holds: "Things only one person can have at a time, such as a room or a car.",
+        },
+      },
+      {
+        title: "Money",
+        list: {
+          selling: "Courses, plans and credits, paid through Stripe.",
+          access: "Who may use what, for how long and how many times.",
+        },
+      },
+      {
+        title: "AI",
+        list: {
+          ai: "A model writes a text for your page, until the limit you set is reached.",
+          agents: "Your pages hand work to the agents on your own server.",
+        },
+      },
+      {
+        title: "Messages and other programs",
+        list: {
+          notices: "A bell in the header says when something has happened.",
+          smtp: "Mail through any provider, or through a server of your own.",
+          webhooks: "Other services report what happened, and forged reports stay outside.",
+          "public-api": "Addresses that your customers' programs can call.",
+        },
+      },
+      {
+        title: "Keeping it running",
+        list: {
+          jobs: "What can wait runs later, and tries again when it fails.",
+          limits: "Nobody sends your form 500 times a minute.",
+          faults: "You get a message about each new kind of error, and only one.",
+          watch: "Every five minutes it checks that everything is as it should be.",
+          mend: "When something got stuck for good, your staff decide whether to try it again.",
+          history: "Months later you can still see who changed what.",
+          ops: "At night an agent looks at the alarm, and tells you if it can't help.",
+        },
+      },
+    ] as { title: string; list: Record<string, string> }[],
+    note: "Some of them bring others along. A booking needs the rule that keeps a time free, for example, so that comes with it.",
+  },
   twice: {
     title: "What does more cost you?",
     intro: "We built the same thing twice, checked that both versions behave the same, and then weighed what your browser has to download.",

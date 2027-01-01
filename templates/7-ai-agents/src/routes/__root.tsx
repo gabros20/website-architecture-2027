@@ -10,6 +10,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type ReactNode } from "react";
 import { callAuth, whenAccountChanges } from "../features/account/account.ts";
 import { getUser } from "../features/account/functions.ts";
+import { parts } from "../features/parts.ts";
 import { brand } from "../lib/brand.ts";
 import { PageProgress } from "../lib/PageProgress.tsx";
 import { policyFor } from "../lib/policy.ts";
@@ -97,7 +98,7 @@ function Shell({ children }: { children: ReactNode }) {
               <>
                 <Link to="/chat">{words.nav.chat}</Link>
                 <Link to="/files">{words.nav.files}</Link>
-                <Link to="/artifacts">{words.nav.artifacts}</Link>
+                {parts.artifacts && <Link to="/artifacts">{words.nav.artifacts}</Link>}
                 <Link to="/assistant">{words.nav.assistant}</Link>
                 <Link to="/usage">{words.nav.usage}</Link>
                 <Link to="/account">{words.nav.account}</Link>

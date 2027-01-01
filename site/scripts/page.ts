@@ -1,6 +1,8 @@
 // bun run page: src/page.html + words/<language>.ts → public/index.html (English) and public/hu/index.html (Hungarian).
 // The same for src/agent-service.html with words/service.<language>.ts: that template has no pages, so its demo lives here.
-// Weights come from demos.json and bench/, steps and colours from templates.json. With --check it fails when a page is behind.
+// Weights come from demos.json and bench/, steps and colours from templates.json, the
+// names of the blocks from shared/fullstack/blocks/. With --check it fails when a page is behind.
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import pkg from "../package.json";
 import { en, type Words } from "../words/en.ts";
@@ -65,6 +67,11 @@ function fill(source: string, name: string, words: object, parts: Record<string,
 }
 const put = (word: string, figures: Record<string, string>) => word.replace(/\{(\w+)\}/g, (all, key: string) => figures[key] ?? all);
 
+/** The blocks there are. Each has to stand on the page, and nothing else may. */
+const blocks = readdirSync(join(root, "shared/fullstack/blocks"), { withFileTypes: true }).filter((one) => one.isDirectory()).map((one) => one.name);
+
+const withPages = (await Bun.file(join(root, "docs/blocks.md")).text()).split("### With pages")[1]!.split("###")[0]!.match(/^\| \[`/gm)!.length;
+
 const start = ["TanStack Start", "Next.js"].map((app) => next.weight[app]["/tools"].js);
 
 function render(source: string, { lang, words, path, base, locale, other }: (typeof LANGUAGES)[number]): string {
@@ -106,6 +113,12 @@ ${rows.map((r: any) => `  <a href="#${r.go}" class="tint" style="${r.colors}; --
     `<div class="bar-row${ours ? " ours" : ""}"><span>${e(label)}</span><i style="--w: ${((kb / most) * 100).toFixed(1)}%"></i><b>${number.format(kb)} KB</b></div>`;
   const pairs = twice.map(([what, a, x, b, y]) => `<article>\n  <h3>${e(what)}</h3>\n  ${bar(a, x, true)}\n  ${bar(b, y, false)}\n</article>`).join("\n");
 
+  const { groups } = words.blocks;
+  const named = groups.flatMap(({ list }) => Object.keys(list));
+  const wrong = [...blocks.filter((one) => !named.includes(one)), ...named.filter((one) => !blocks.includes(one))];
+  if (wrong.length) throw new Error(`words/${lang}.ts: these blocks are missing, or don't exist: ${wrong.join(", ")}`);
+  const added = groups.map(({ title, list }) => `<section>\n  <h3>${e(title)}</h3>\n  <dl>\n${Object.entries(list).map(([block, line]) => `    <div><dt lang="en">${block}</dt><dd>${e(line)}</dd></div>`).join("\n")}\n  </dl>\n</section>`).join("\n");
+
   const to = LANGUAGES.find((l) => l.lang === other)!;
   const { needs, why, both, and, open } = words.choose;
 
@@ -113,12 +126,13 @@ ${rows.map((r: any) => `  <a href="#${r.go}" class="tint" style="${r.colors}; --
     lang,
     stair,
     demos: list,
+    blocks: added,
     twice: pairs,
     alternates: alternatesOf((at) => at || "/", path),
     switch: switchTo(to.lang, to.path),
     client: data({ base, needs, why, both, and, open }),
   };
-  return fill(source, lang, words, parts, { date: dateIn(locale, measured) });
+  return fill(source, lang, words, parts, { date: dateIn(locale, measured), count: String(blocks.length), pages: String(withPages) });
 }
 
 /** The page about the agent service. Its look comes from the index, its colour from templates.json. */

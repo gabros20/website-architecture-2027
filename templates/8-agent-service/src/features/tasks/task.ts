@@ -32,7 +32,9 @@ export interface Task {
   why?: string;
   /** Of the task and its helpers, when you ask for one task. The first three are the input. */
   tokens?: { fresh: number; cached: number; written: number; output: number };
-  dollars: { spent: number; most: number };
+  /** With its helpers. `guessed` is a part of `spent`: calls broke off, and nobody said what they cost. `held` is set
+   * aside for calls that are running. What may still be spent is `most - spent - held`. */
+  dollars: { spent: number; guessed: number; held: number; most: number };
   createdAt: string;
   updatedAt: string;
 }

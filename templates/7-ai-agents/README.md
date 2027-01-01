@@ -67,6 +67,7 @@ There is no agent framework in here. What decides, remembers and pays is our own
 
 ## Build on it
 
+- **Begin with less.** `src/features/parts.ts` has a switch for each part: artifacts, memory, skills, schedules, team, connections. What is off is gone from the tools, the instructions, the menu and the clock.
 - **Something it should do** is a tool with a `risk`. Without the line it asks first. When the service speaks MCP, connecting it takes no code at all.
 - **Something it should do the same way each time** is a skill, and no longer instructions.
 - **Work with fixed steps** doesn't need the assistant to decide. Write a job with `bun run add jobs`, or a flow in `8-agent-service`.

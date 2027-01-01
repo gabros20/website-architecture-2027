@@ -1,10 +1,12 @@
-import { and, asc, desc, eq, gt, inArray, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull, lt } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { en } from "../../words/en.ts";
 import { aboutOf } from "../chat/part.ts";
 import { runs, threads } from "../chat/tables.server.ts";
 import { plans, tasks } from "../team/tables.server.ts";
+import { total } from "../usage/cost.ts";
+import { spent } from "../usage/store.server.ts";
 import { usage } from "../usage/tables.server.ts";
 import { sendTrace } from "../usage/trace.server.ts";
 import { readOperations } from "./store.server.ts";
@@ -24,11 +26,11 @@ const costsOf = async (db: Db, ids: string[]) =>
   new Map(
     (
       await db
-        .select({ run: usage.about, cost: sql<string>`sum(${usage.cost})`.mapWith(Number) })
+        .select({ run: usage.about, ...spent })
         .from(usage)
         .where(inArray(usage.about, ids))
         .groupBy(usage.about)
-    ).map(({ run, cost }) => [run, cost]),
+    ).map(({ run, ...its }) => [run, its]),
   );
 
 /** One answer of this person, step by step. Undefined when there is none, or it is somebody else's. */
@@ -47,7 +49,7 @@ export async function readTrace(db: Db, userId: string, id: string): Promise<Tra
     sent.flatMap(({ run }) => run ?? []),
   );
   const steps: Trace["steps"] = [
-    ...calls.map(({ id: call, model, task, first, fresh, cached, written, output, cost, failed, ...row }) => ({
+    ...calls.map(({ id: call, model, task, first, fresh, cached, written, output, cost, guessed, failed, ...row }) => ({
       kind: "model" as const,
       id: call,
       start: row.startedAt ?? row.createdAt,
@@ -58,6 +60,7 @@ export async function readTrace(db: Db, userId: string, id: string): Promise<Tra
       first,
       tokens: { fresh, cached, written, output },
       cost,
+      guessed,
     })),
     ...used.map(({ callId, tool, input, status, createdAt, startedAt, endedAt }) => {
       const start = startedAt ?? createdAt;
@@ -72,7 +75,7 @@ export async function readTrace(db: Db, userId: string, id: string): Promise<Tra
         about: aboutOf(input),
         status,
         helpers: sent.flatMap(({ title, run, call }) =>
-          run && call === `${id}:${callId}` ? [{ title, run, cost: costs.get(run) ?? 0 }] : [],
+          run && call === `${id}:${callId}` ? [{ title, run, ...(costs.get(run) ?? total([])) }] : [],
         ),
       };
     }),
@@ -97,9 +100,8 @@ export async function listRuns(db: Db, userId: string, most = 50) {
     .innerJoin(plans, eq(plans.id, tasks.planId))
     .where(inArray(plans.runId, ids));
   const costs = await costsOf(db, [...ids, ...helpers.flatMap(({ run }) => run ?? [])]);
-  const cost = (id: string) =>
-    helpers.reduce((sum, { run, above }) => (above === id ? sum + (costs.get(run) ?? 0) : sum), costs.get(id) ?? 0);
-  return rows.map((row) => ({ ...row, cost: cost(row.id) }));
+  const own = (id: string) => [id, ...helpers.flatMap(({ run, above }) => (above === id && run ? [run] : []))];
+  return rows.map((row) => ({ ...row, ...total(own(row.id).flatMap((run) => costs.get(run) ?? [])) }));
 }
 
 /** The service was away. Until then nobody asks it again. */

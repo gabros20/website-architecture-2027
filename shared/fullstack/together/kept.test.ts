@@ -1,7 +1,7 @@
 // Nothing about a person stays without an end that somebody has thought about. In the project with all blocks; the
 // command `bun run blocks data` shows the same list in yours.
 import { expect, test } from "bun:test";
-import { kept } from "../scripts/kept.ts";
+import { hears, kept } from "../scripts/kept.ts";
 
 /** Without an account and without an end, and why. A new table needs a line in keep.server.ts, or one here. */
 const STAYS: Record<string, string> = {
@@ -34,6 +34,12 @@ test("each table goes with the account, after a time, or stays for a reason", as
   // A reason for a table that has an end by now, or is gone.
   const names = stays.map(({ table }) => table);
   expect(Object.keys(STAYS).filter((table) => !names.includes(table))).toEqual([]);
+});
+
+test("for each setting that opens a way out it is known who gets what", () => {
+  const { who, unknown } = hears(process.cwd());
+  expect(unknown).toEqual([]);
+  expect(who.map(({ setting }) => setting)).toContain("STRIPE_KEY");
 });
 
 test("what holds an address of a stranger has an end", async () => {

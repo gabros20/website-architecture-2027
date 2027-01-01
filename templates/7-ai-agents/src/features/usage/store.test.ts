@@ -5,7 +5,7 @@ import { openPglite } from "../../server/pglite.server.ts";
 import { user } from "../account/tables.server.ts";
 import { costOf, DOLLAR, longestFor, mostOf } from "./cost.ts";
 import { pay as payFor } from "./pay.server.ts";
-import { hold, holdInLine, left, record, settle, type Limit } from "./store.server.ts";
+import { byDay, hold, holdInLine, left, record, settle, type Limit } from "./store.server.ts";
 import { holds, usage, windows, type Noted } from "./tables.server.ts";
 
 let db: Db;
@@ -70,6 +70,32 @@ test("money that a running call has put aside is not gone: the next one waits fo
   expect(await holdInLine(db, "ada", both, 80, { goOn: () => false })).toMatchObject({ ok: false, soon: true });
 });
 
+test("a full limit may say where more comes from, and the limits beside it still count", async () => {
+  const asked: number[] = [];
+  const bought: Limit = { key: "credits:ada", most: 60 };
+  const more = (need: number) => (asked.push(need), Promise.resolve(asked.length > 1 ? undefined : bought));
+  const [mine, plan] = [both.map((limit) => ({ ...limit, more })), { key: "plan:1", most: 130 }];
+  await pay(await taken(90, [...mine, plan]), 90);
+  // Ten are left, so this fits as it is.
+  expect(await holdInLine(db, "ada", [...mine, plan], 50, { least: 10 })).toMatchObject({ ok: true, amount: 10 });
+  expect(asked).toEqual([]);
+  // Now nothing is. The bought ones take the place of both limits, and the plan has thirty.
+  await db.delete(holds);
+  await db.update(windows).set({ held: 0, used: 100 }).where(eq(windows.key, day.key));
+  expect(await holdInLine(db, "ada", [...mine, plan], 50, { least: 20 })).toMatchObject({ ok: true });
+  expect(asked).toEqual([20]);
+  expect([await state(day.key), await state(bought.key)]).toEqual([
+    [100, 0],
+    [0, 30],
+  ]);
+  // The plan is full too, and nothing that is bought helps against that. So nothing is.
+  expect(await holdInLine(db, "ada", [...mine, plan], 50)).toMatchObject({ ok: false, full: plan.key });
+  expect(asked).toEqual([20]);
+  // There is no more, and the answer names the limit that is full.
+  expect(await holdInLine(db, "ada", mine, 50)).toMatchObject({ ok: false, full: day.key });
+  expect(asked).toEqual([20, 50]);
+});
+
 test("with little left, a call gets what there is, but never less than it needs", async () => {
   await pay(await taken(70), 70);
   expect(await hold(db, "ada", both, 80, { least: 31 })).toMatchObject({ ok: false, soon: false });
@@ -109,6 +135,40 @@ test("a call that never comes back counts as spent, and is corrected when it doe
   expect(await state(day.key)).toEqual([20, 0]);
   // Whoever settles writes the real cost into a row of its own: see bill.server.ts.
   expect((await books()).map((row) => row.cost)).toEqual([60, -60]);
+});
+
+test("what is sure, what is estimated and what may still be spent add up, also when a call comes back late", async () => {
+  const numbers = async () => (await left(db, both))[0]!.money;
+  expect(await numbers()).toEqual({ sure: 0, guessed: 0, running: 0, left: 100 });
+  const row = { model: "m", fresh: 1, cached: 0, written: 0, output: 2, reported: false };
+  const call = (cost: number, guessed = 0) => [{ ...row, userId: "ada", cost, guessed }];
+  const [first, second] = [await taken(40), await taken(30)];
+  await db.transaction((tx) => settle(tx, first, 25, call(25)));
+  expect(await numbers()).toEqual({ sure: 25, guessed: 0, running: 30, left: 45 });
+  // This one broke off after a part that the provider counted.
+  await db.transaction((tx) => settle(tx, second, 20, call(20, 15)));
+  expect(await numbers()).toEqual({ sure: 30, guessed: 15, running: 0, left: 55 });
+  // And this one never comes back, until it does.
+  const third = await taken(10);
+  await db.update(holds).set({ until: sql`now() - interval '1 second'` });
+  await taken(1);
+  expect(await numbers()).toEqual({ sure: 30, guessed: 25, running: 1, left: 44 });
+  await db.transaction((tx) => settle(tx, third, 4, call(4)));
+  expect(await numbers()).toEqual({ sure: 34, guessed: 15, running: 1, left: 50 });
+  // The books say the same.
+  const days = await byDay(db, "ada");
+  expect(days.reduce((all, { cost }) => all + cost, 0)).toBe(49);
+  expect(days.reduce((all, { guessed }) => all + guessed, 0)).toBe(15);
+  // A new window begins with nothing in any of them.
+  await later(day.key);
+  await taken(5);
+  expect(await numbers()).toEqual({ sure: 0, guessed: 0, running: 5, left: 95 });
+});
+
+test("what everybody spends together is nobody's business but yours", async () => {
+  const site: Limit = { key: "day:site", most: 100, hours: 24, shared: true };
+  await pay(await taken(50, [site]), 50);
+  expect(await left(db, [site])).toMatchObject([{ left: 0.5, money: null }]);
 });
 
 test("a limit without hours never starts again", async () => {
@@ -175,7 +235,7 @@ test("a call that broke off after it was sent counts in full, and one that never
     expect(await payFor(db, "ada", "ear", 40, () => Promise.reject(error), { limits: both })).toMatchObject({
       ok: false,
     });
-    expect(await db.select().from(usage)).toMatchObject([{ cost, failed: true, reported: false }]);
+    expect(await db.select().from(usage)).toMatchObject([{ cost, guessed: cost, failed: true, reported: false }]);
     expect(await state(day.key)).toEqual([cost, 0]);
   }
   log.mockRestore();

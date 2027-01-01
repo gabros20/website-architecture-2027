@@ -893,7 +893,9 @@
               "title": "An old copy can be updated",
               "text": "A project with blocks that has people, purchases, jobs and bookings gets the blocks and migrations of a newer version, and jobs that the old version planned still run. The five templates alone are done: every push gives a database of the last release, with rows in every table, today's migrations.",
               "size": "L",
-              "state": "todo"
+              "state": "built",
+              "note": "scripts/updates.ts --blocks in the gate: a project with every block from the last release, rows in every table, today's tables and jobs. docs/blocks.md says how to take over a newer block. Agent service and template 7 were updated with work in the middle",
+              "changed": "2027-01-01"
             },
             {
               "id": "2.12",
@@ -1036,7 +1038,9 @@
               "text": "For each fault: block, versions, what happens, a test that shows it, the smallest change. `status` reads it, and the release notes are made from it. Starts with milestone 1.",
               "size": "M",
               "decision": "D-3",
-              "state": "todo"
+              "state": "waiting",
+              "note": "Starts with the first fault that is found after a release that somebody else has copied. Until then there is nothing to put into the list, and its form would be a guess",
+              "changed": "2027-01-01"
             },
             {
               "id": "3.8",
@@ -1188,9 +1192,9 @@
               "id": "4.10",
               "title": "Which messages somebody wants, and addresses that bounce",
               "size": "M",
-              "state": "todo",
+              "state": "waiting",
               "changed": "2027-01-01",
-              "note": "not yet. Every mail that the blocks send answers something its reader did, so there is nothing to choose. It begins with the first mail that nobody asked for, such as notices by mail. Bounces need a webhook of the mail service: an account of the owner, and a test with it"
+              "note": "Starts with the first mail that nobody asked for, such as notices by mail: every mail of today answers something its reader did. Bounces need a webhook of the mail service, so an account of the owner"
             },
             {
               "id": "4.11",
@@ -1209,7 +1213,9 @@
               "title": "Bringing data in and out",
               "text": "Look, check, take over, with the rows that failed.",
               "size": "L",
-              "state": "todo"
+              "state": "waiting",
+              "note": "Starts when a project has data to take over. Which file, which fields and what counts as the same row are different each time (D-5)",
+              "changed": "2027-01-01"
             },
             {
               "id": "4.15",
@@ -1403,7 +1409,9 @@
               "after": [
                 "1.52"
               ],
-              "state": "todo"
+              "state": "built",
+              "note": "usage and usage_windows have guessed, left() gives sure, guessed, running and left, one page for 6 and 7, a task of 8 says spent, guessed, held and most. store.test.ts",
+              "changed": "2027-01-01"
             },
             {
               "id": "6.4",
@@ -1428,21 +1436,27 @@
               "title": "Selling for the AI templates",
               "text": "A plan raises the limit, that is there. One credit for one answer, with a ceiling for its cost, is new.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "note": "The limit asks for more when it is full, and the block access answers with credits of the kind answers, a quarter of a dollar each. What a call doesn't use stays. credit.test.ts and credits/race.test.ts",
+              "changed": "2027-01-01"
             },
             {
               "id": "6.7",
               "title": "Split what is on by default in `7-ai-agents`",
               "text": "Factory, computer, memory, schedules and teams are switches.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "note": "features/parts.ts in 7: artifacts, memory, skills, schedules, team, connections. parts.test.ts, and a build with all of them off opened in the browser",
+              "changed": "2027-01-01"
             },
             {
               "id": "6.8",
               "title": "Try our engine against DBOS or Workflow with one real flow,",
               "text": "When 6.1 and 6.2 cost more than a week. Not before.",
               "size": "L",
-              "state": "todo"
+              "state": "dropped",
+              "note": "6.1 and 6.2 took less than a week, and the engine survived every kill and two updates. Without the reason there is nothing to compare",
+              "changed": "2027-01-01"
             },
             {
               "id": "6.9",
@@ -1597,28 +1611,36 @@
               "title": "Booking: calendars, nights, answers by mail",
               "text": "Booking: connections to calendars, Outlook, nights, reading \"No\".",
               "size": "L",
-              "state": "todo"
+              "state": "waiting",
+              "note": "Starts when a project needs one of them. A connection to a calendar needs an account at Google or Microsoft",
+              "changed": "2027-01-01"
             },
             {
               "id": "9.3",
               "title": "Payment that holds a thing until it is paid",
               "text": "Payment that holds a thing until it is paid.",
               "size": "M",
-              "state": "todo"
+              "state": "waiting",
+              "note": "Starts when a project rents out something for money. docs/booking.md and docs/selling.md say how the two would meet",
+              "changed": "2027-01-01"
             },
             {
               "id": "9.4",
               "title": "Cloudflare for the TanStack template",
               "text": "Cloudflare for `5-tanstack-start-fullstack`: the connection to the database.",
               "size": "M",
-              "state": "todo"
+              "state": "waiting",
+              "note": "Needs an account at Cloudflare and a database that it can reach.",
+              "changed": "2027-01-01"
             },
             {
               "id": "9.5",
               "title": "Blocks on the index page",
               "text": "Blocks on the index page, in both languages.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "note": "26 blocks in seven groups, one sentence each in both languages. scripts/page.ts stops when a block has none or a name doesn't exist, the numbers are counted",
+              "changed": "2027-01-01"
             }
           ]
         }

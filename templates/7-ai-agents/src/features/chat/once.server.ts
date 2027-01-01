@@ -53,20 +53,22 @@ export async function askOnce(db: Db, once: Once) {
         if (wait === undefined) {
           if (!lost) throw made.error;
           console.error(made.error);
-          return { got: undefined, cost: lost, failed: true };
+          return { got: undefined, cost: lost, guessed: lost, failed: true };
         }
         await rest(wait, () => !signal.aborted);
         made = await ask();
       }
       shorter = made.cut;
       const tokens = made.tokens ?? { fresh: size, cached: 0, written: 0, output: tokensIn(made.heard) };
-      const cost = lost + (made.cost ?? costOf(tokens, model.price));
+      const last = made.cost ?? costOf(tokens, model.price);
+      const isKnown = made.tokens || made.cost !== undefined;
       // Postgres takes no zero in a text.
       const text = made.text.replaceAll("\0", "").trim();
       return {
         // Nothing can be an answer too, such as the words on an empty page. Whoever asked knows.
         got: (made.error && !(made.error instanceof Empty)) || made.cut ? undefined : text,
-        cost,
+        cost: lost + last,
+        guessed: isKnown ? lost : lost + last,
         tokens,
         reported: made.cost !== undefined && !lost,
         first: made.first,

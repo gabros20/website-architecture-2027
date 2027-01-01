@@ -26,7 +26,8 @@ const STATES: Record<Task["state"], [words: string, look: string]> = {
   interrupted: ["broke off", "danger"],
 };
 const badge = (state: Task["state"]) => make("span", `badge ${STATES[state][1]}`, STATES[state][0]);
-const dollars = ({ spent, most }: Task["dollars"]) => `$${spent.toFixed(spent < 0.1 ? 4 : 2)} of $${most}`;
+const dollars = ({ spent, guessed, most }: Task["dollars"]) =>
+  `${guessed ? "≈ " : ""}$${spent.toFixed(spent < 0.1 ? 4 : 2)} of $${most}`;
 const clock = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
 const day = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 function when(moment: string) {

@@ -1,7 +1,7 @@
 // bun run blocks                which blocks are here, and which of their files you changed
 // bun run blocks diff <block>   what you changed, what the block in .agents/skills/blocks/ has new, and where both did
 // bun run blocks uses <block>   who calls it, and what would have to go with it
-// bun run blocks data           what is kept about people, and how long
+// bun run blocks data           what is kept about people and how long, and who outside gets something
 // It reads and never changes a file. What to do with it is up to you.
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

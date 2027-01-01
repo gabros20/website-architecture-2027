@@ -18,8 +18,9 @@ export function writeDown(
 ) {
   const cost = (seconds: number) => Math.ceil((service.price * DOLLAR * seconds) / 3600);
   const call = async () => {
-    const { text, seconds = secondsIn(sound.size) } = await service.hear(sound, languages);
-    return { got: text.trim(), cost: cost(seconds) };
+    const { text, seconds } = await service.hear(sound, languages);
+    const price = cost(seconds ?? secondsIn(sound.size));
+    return { got: text.trim(), cost: price, guessed: seconds === undefined ? price : 0 };
   };
   return pay(db, userId, service.id, cost(secondsIn(sound.size)), call, { task: "voice", ...purse });
 }

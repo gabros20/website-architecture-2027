@@ -53,3 +53,17 @@ export function longestFor(money: number, input: number, price: Price) {
 
 /** A guess on the safe side: 2.5 bytes for a token. English needs about 4, Chinese 3. */
 export const tokensIn = (text: string) => Math.ceil(new TextEncoder().encode(text).length / 2.5);
+
+/** What calls cost together. */
+export interface Spent {
+  cost: number;
+  /** So much of it is a guess. */
+  guessed: number;
+}
+
+/** Adds them up. */
+export const total = (all: Spent[]): Spent =>
+  all.reduce((sum, one) => ({ cost: sum.cost + one.cost, guessed: sum.guessed + one.guessed }), {
+    cost: 0,
+    guessed: 0,
+  });

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { brand } from "../../lib/brand.ts";
 import { Expected } from "../../lib/expected.ts";
 import type { Db, Tx } from "../../server/db.server.ts";
@@ -9,8 +9,8 @@ import { seal, unseal } from "../../server/seal.server.ts";
 import { ask } from "../chat/store.server.ts";
 import { runs, threads } from "../chat/tables.server.ts";
 import { stop } from "../runs/store.server.ts";
-import { DOLLAR } from "../usage/cost.ts";
-import type { Limit } from "../usage/store.server.ts";
+import { DOLLAR, total } from "../usage/cost.ts";
+import { type Limit, spent } from "../usage/store.server.ts";
 import { usage } from "../usage/tables.server.ts";
 import { builderInstructions, type Commands, type Wish } from "./build.ts";
 import { builds, projects } from "./tables.server.ts";
@@ -185,7 +185,7 @@ export async function listBuilds(db: Db, userId: string) {
     : [];
   const costs = ids.length
     ? await db
-        .select({ threadId: runs.threadId, cost: sql<number>`sum(${usage.cost})`.mapWith(Number) })
+        .select({ threadId: runs.threadId, ...spent })
         .from(usage)
         .innerJoin(runs, eq(runs.id, usage.about))
         .where(inArray(runs.threadId, ids))
@@ -204,8 +204,8 @@ export async function listBuilds(db: Db, userId: string) {
             : ("stuck" as const);
     const { id, title, task, from, threadId, url, checked, review, flags } = build;
     const remarks = review?.ok === false ? review.remarks : "";
-    const cost = costs.find((c) => c.threadId === threadId)?.cost ?? 0;
-    return { id, title, task, project, from, threadId, url, checked, remarks, flags, state, cost };
+    const { cost, guessed } = total(costs.filter((c) => c.threadId === threadId));
+    return { id, title, task, project, from, threadId, url, checked, remarks, flags, state, cost, guessed };
   });
 }
 export type ShownBuild = Awaited<ReturnType<typeof listBuilds>>[number];
