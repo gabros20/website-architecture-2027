@@ -12,7 +12,9 @@ import { jobsInTrouble, letGo, tryAgain } from "./store.server.ts";
 let db: Db;
 beforeAll(async () => {
   db = await openPglite("memory");
-  await db.insert(user).values(["ada", "sam"].map((id) => ({ id, name: id, email: `${id}@example.com` })));
+  await db
+    .insert(user)
+    .values(["ada", "sam"].map((id) => ({ id, name: id, email: `${id}@example.com`, twoFactorEnabled: true })));
   await db.insert(staff).values({ id: "sam" });
 });
 beforeEach(() => db.delete(jobs));

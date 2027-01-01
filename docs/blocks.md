@@ -124,8 +124,9 @@ So an agent reads one page to decide, and opens the code only for what it change
 | [`keys`](../shared/fullstack/blocks/keys/README.md) | API keys |   | `/keys` (signed in) | `api_keys` |
 | [`notices`](../shared/fullstack/blocks/notices/README.md) | Notices, and pages that update themselves |   | `/notices` (signed in) | `notices` |
 | [`profile`](../shared/fullstack/blocks/profile/README.md) | A new name, a new email address |   | `/new-email` |   |
+| [`second-step`](../shared/fullstack/blocks/second-step/README.md) | A second step when somebody signs in |   | `/second-step` | `two_factor` |
 | [`selling`](../shared/fullstack/blocks/selling/README.md) | Selling: once, every month, as a gift, without an account | [access](../shared/fullstack/blocks/access/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [watch](../shared/fullstack/blocks/watch/README.md), [webhooks](../shared/fullstack/blocks/webhooks/README.md) | `/bought/<number>`, `/buy/<product>`, `/open/<code>` (signed in), `/purchases` (signed in), `/withdraw` | `caught_up`, `purchases`, `withdrawals` |
-| [`staff`](../shared/fullstack/blocks/staff/README.md) | Staff | [history](../shared/fullstack/blocks/history/README.md) | `/people/<id>` (signed in), `/people/index` (signed in) | `staff`, `suspensions` |
+| [`staff`](../shared/fullstack/blocks/staff/README.md) | Staff | [history](../shared/fullstack/blocks/history/README.md), [second-step](../shared/fullstack/blocks/second-step/README.md) | `/people/<id>` (signed in), `/people/index` (signed in) | `staff`, `suspensions` |
 | [`teams`](../shared/fullstack/blocks/teams/README.md) | Teams | [limits](../shared/fullstack/blocks/limits/README.md), [lists](../shared/fullstack/blocks/lists/README.md) | `/join/<id>` (signed in), `/t/<team>` (signed in), `/teams` (signed in) | `invitations`, `team_members`, `team_projects`, `teams` |
 | [`uploads`](../shared/fullstack/blocks/uploads/README.md) | Files from people | [jobs](../shared/fullstack/blocks/jobs/README.md) | `/uploads` (signed in) | `uploads` |
 
@@ -146,7 +147,7 @@ So an agent reads one page to decide, and opens the code only for what it change
 | [`ops`](../shared/fullstack/blocks/ops/README.md) | Alarms that an agent looks into first | [faults](../shared/fullstack/blocks/faults/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [watch](../shared/fullstack/blocks/watch/README.md) |   |   |
 | [`public-api`](../shared/fullstack/blocks/public-api/README.md) | A public API | [keys](../shared/fullstack/blocks/keys/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [lists](../shared/fullstack/blocks/lists/README.md), [teams](../shared/fullstack/blocks/teams/README.md) |   |   |
 | [`smtp`](../shared/fullstack/blocks/smtp/README.md) | Mail through any server |   |   |   |
-| [`watch`](../shared/fullstack/blocks/watch/README.md) | When something is wrong and nothing failed | [jobs](../shared/fullstack/blocks/jobs/README.md) |   | `watches` |
+| [`watch`](../shared/fullstack/blocks/watch/README.md) | When something is wrong and nothing failed | [jobs](../shared/fullstack/blocks/jobs/README.md) |   | `missed_sign_ins`, `watches` |
 | [`webhooks`](../shared/fullstack/blocks/webhooks/README.md) | Webhooks |   |   | `webhooks` |
 
 <!-- blocks:end -->

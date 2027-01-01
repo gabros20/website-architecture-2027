@@ -351,6 +351,7 @@ What already holds, each with a test: the address after a login stays on this si
 
 **Before a real launch:**
 
+- **Know who hears what:** [PROVIDERS.md](PROVIDERS.md) says for each provider how long it keeps what people write and whether it trains on it. Two of them do until you opt out.
 - **Connect mail:** set `MAIL_KEY` and `MAIL_FROM`. From then on an address has to be confirmed before its account opens, a lost password can be replaced, and the sign-up form no longer tells who has an account. Without them anybody can sign up with an address that isn't theirs, so never give rights by address.
 - **Delete `features/demo/`.** Its race writes to the database for anybody. A project made with `--blank` starts without it.
 - **Accounts worth stealing?** The login limit counts per visitor, so many visitors can try one account. Add a second factor and the check for leaked passwords, both are plugins of Better Auth.

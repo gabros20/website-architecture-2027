@@ -36,6 +36,17 @@ for (const { id } of templates) {
   if (!guide!.includes(yours)) errors.push(`templates/${id}/AGENTS.md differs from shared/yours.md`);
 }
 
+// Who hears what people write: every setting that the page names has to be one, and every key of a provider has to be on it.
+{
+  const page = await Bun.file(join(root, 'shared/ai/PROVIDERS.md')).text();
+  const settings = (await Promise.all(templates.filter(({ id }) => /^[678]-/.test(id)).map(({ id }) => Bun.file(join(root, 'templates', id, '.env.example')).text()))).join('\n');
+  const known = new Set([...settings.matchAll(/^#? ?([A-Z][A-Z0-9_]+)=/gm)].map(([, name]) => name!));
+  for (const [, name] of page.matchAll(/`([A-Z][A-Z0-9]*_[A-Z0-9_]+)`/g)) if (!known.has(name!)) errors.push(`shared/ai/PROVIDERS.md names ${name}, which is no setting`);
+  // These open something else than a model, a voice or a search.
+  const others = new Set(['MAIL_KEY', 'API_KEY', 'SANDBOX_KEY', 'E2B_API_KEY', 'GITHUB_APP_KEY', 'MODEL_KEY', 'VOICE_KEY', 'SPEECH_KEY', 'CALL_KEY']);
+  for (const name of known) if (name.endsWith('_KEY') && !others.has(name) && !page.includes(`\`${name}\``)) errors.push(`shared/ai/PROVIDERS.md doesn't say who hears what with ${name}`);
+}
+
 // The same for each block, and what it brings is written from its code.
 {
   const { errors: wrong, old } = await look();

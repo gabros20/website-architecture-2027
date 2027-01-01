@@ -25,7 +25,9 @@ const send = spyOn(mails, "sendMail").mockImplementation(() => Promise.resolve()
 const quiet = spyOn(console, "error").mockImplementation(() => {});
 beforeAll(async () => {
   db = await openPglite("memory");
-  await db.insert(user).values(["ada", "eve"].map((id) => ({ id, name: id, email: `${id}@example.com` })));
+  await db
+    .insert(user)
+    .values(["ada", "eve"].map((id) => ({ id, name: id, email: `${id}@example.com`, twoFactorEnabled: true })));
   await db.insert(staff).values({ id: "ada" });
 });
 beforeEach(async () => {

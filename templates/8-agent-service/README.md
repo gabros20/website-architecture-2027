@@ -363,6 +363,8 @@ With `OTEL_EXPORTER_OTLP_ENDPOINT` every answer goes to Langfuse, Grafana or you
 
 ## Put it online
 
+**Know who hears what.** [PROVIDERS.md](PROVIDERS.md) says for each provider how long it keeps what your callers write and whether it trains on it. Two of them do until you opt out.
+
 On your own server, one file brings everything: two copies of the service, HTTPS, Postgres and a backup every day. [deploy/VPS.md](deploy/VPS.md) prepares the server.
 
 ```bash

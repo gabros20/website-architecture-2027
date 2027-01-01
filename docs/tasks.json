@@ -1216,7 +1216,9 @@
               "title": "A second factor, first for staff",
               "text": "Staff can close any account with a password alone. A code from an app or a passkey, with codes for a lost phone, from the plugin of Better Auth. Decide who must have one, try losing it, and who lets somebody back in.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "note": "Block second-step: a code from an app after the password, ten codes for a lost phone, and nobody is staff without it. Every other way in is refused. Somebody with the database lets a person back in who lost both",
+              "changed": "2027-01-01"
             },
             {
               "id": "4.13",
@@ -1456,7 +1458,9 @@
               "title": "What a model provider hears and keeps, and how good the answers are",
               "text": "For each provider that 6, 7 and 8 can use: what they get, how long they keep it, whether they train on it, and the setting that changes that. What an answer has quoted stays in the conversation after its file was deleted: say so beside the button. And 20 questions with good answers for 6, asked by hand after a change of model.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "note": "PROVIDERS.md in 6, 7 and 8 with what each provider keeps, a request that leaves out hosts that train, and bun run questions in 6 with twenty questions that code checks. A run with a real model waits for a yes",
+              "changed": "2027-01-01"
             }
           ]
         }

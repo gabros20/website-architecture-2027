@@ -1,6 +1,6 @@
 # Foundation audit for Web Templates
 
-**Agent checklist · 240 checks · 10 templates · 24 blocks**  
+**Agent checklist · 240 checks · 10 templates and every block**  
 Reviewed 31 December 2026 against [gabros20/website-architecture-2027 at f07de93](https://github.com/gabros20/website-architecture-2027/commit/f07de93da923ce5bcb54f4b2aed7d0c6a25365a2). Results stand in [the report](audits/foundation.md), what is done about them on [the board](tasks.md).
 
 Use this to decide whether a template can be copied safely, whether a feature works in a particular copy, and whether that product can launch. Give each decision separately. A static site can pass without an account system. A paid agent service needs evidence for money, authority and recovery together.
@@ -169,7 +169,7 @@ The [generator](../scripts/new.ts) can include non-ignored untracked files and p
 Use the [composition rules](blocks.md) and [installer](../shared/fullstack/scripts/add.ts). Keep a before-and-after file list. A block’s own feature files, merged registrations and generated artifacts are separate parts of the result.
 
 - [ ] **BLK-01 B** — Reconcile block files with generated inventory, dependencies, tables, settings, pages, jobs, tests, limits and extension rules. Regenerate only in scratch space.
-- [ ] **BLK-02 B** — Install each supported block into its own fresh blank copy with only declared prerequisites. For the full collection, start with 24 blocks across four installers. Document any exclusions and verify the resulting route or operation.
+- [ ] **BLK-02 B** — Install each supported block into its own fresh blank copy with only declared prerequisites. For the full collection, start with every block across four installers. Document any exclusions and verify the resulting route or operation.
 - [ ] **BLK-03 B** — Confirm `--dry-run` leaves the tree unchanged and identifies direct edits and manual steps. Separately compare metadata, formatting, lockfile, generated SQL, routes and build output.
 - [ ] **BLK-04 B** — Verify [hard conflicts and missing files](../shared/fullstack/scripts/add.ts) stop before writes. A [missing insertion point](../shared/fullstack/scripts/add.ts) can produce `By hand` and exit 1 after edits. Test recovery, repeated installs, order changes, unknown names and invalid dependencies without losing local edits.
 - [ ] **BLK-05 B** — Review block sources like code. Use disposable fixtures to verify that paths and links keep all file operations inside the intended project.

@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import { alert, open, register, signIn, test } from "./person.ts";
-import { boss } from "./staff.ts";
+import { signInAsStaff } from "./staff.ts";
 
 const site = () => test.info().project.use.baseURL!;
 
@@ -63,7 +63,7 @@ test("staff find a message that looked like spam, and mail it on", async ({ page
     headers: { accept: "application/json" },
   });
   await open(page, "/sign-in?next=/inbox");
-  await signIn(page, boss);
+  await signInAsStaff(page);
   await expect(page.getByRole("heading", { name: "Messages", level: 1 })).toBeVisible();
   const card = page.getByRole("article").filter({ hasText: message });
   await expect(card).toContainText("a hidden field was filled in");

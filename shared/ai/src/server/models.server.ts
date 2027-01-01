@@ -27,12 +27,13 @@ const claude = (id: string, apiKey: string) =>
 const openai = (id: string, apiKey: string) =>
   later("openai.responses", id, async () => (await import("@ai-sdk/openai")).createOpenAI({ apiKey })(id));
 /** Several hosts offer the same model there, some for half as much again. One that costs more than our price doesn't
- * get the question: the money for it is put aside at this price. */
+ * get the question: the money for it is put aside at this price. Neither does one that keeps questions to train on them.
+ * Hosts that only keep them for a while may answer. `zdr: true` leaves those out too, and then some models have no host. */
 const router = (id: string, apiKey: string, price: Price) => ({
   price,
   model: later("openrouter", id, async () =>
     (await import("@openrouter/ai-sdk-provider")).createOpenRouter({ apiKey })(id, {
-      provider: { max_price: { prompt: price.input, completion: price.output } },
+      provider: { max_price: { prompt: price.input, completion: price.output }, data_collection: "deny" },
     }),
   ),
 });

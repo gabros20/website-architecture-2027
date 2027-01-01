@@ -7,7 +7,10 @@ export const Route = createFileRoute("/_signed-in/account")({
   head: ({ match }) => ({ meta: [{ title: titled(match.context.words.account.title) }] }),
   loader: async () => {
     const [{ mail }, hasPassword] = await Promise.all([connected(), ownPassword()]);
-    return { mail, hasPassword };
+    return {
+      mail,
+      hasPassword,
+    };
   },
   component: Account,
 });

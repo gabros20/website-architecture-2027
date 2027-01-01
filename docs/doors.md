@@ -64,7 +64,7 @@ A secret that may have been seen is changed at once: in the settings, then a new
 
 | Secret | What ends | What goes on |
 | --- | --- | --- |
-| `BETTER_AUTH_SECRET` | Every login, every link in a mail that wasn't used yet, and the links of guests to their booking. Services that somebody connected in 7 ask to sign in again | Passwords, keys for your API, and in 7 the apps of people: they get a new key for signing by themselves |
+| `BETTER_AUTH_SECRET` | Every login, every link in a mail that wasn't used yet, and the links of guests to their booking. Whoever has a [second step](../shared/fullstack/blocks/second-step/README.md), staff too, can't get in any more until it is turned off in the database. Services that somebody connected in 7 ask to sign in again | Passwords, keys for your API, and in 7 the apps of people: they get a new key for signing by themselves |
 | `API_KEY` of the service | The old key. Visitors and Telegram get theirs by themselves with the start | The keys of everybody else, and every conversation |
 | A key that somebody was given, as `AGENT_KEY` | `bun run key add <name>` in the service makes a new one in its place, and the old one is over | Its tasks and its money |
 | `CRON_SECRET`, `OPS_KEY` | Whoever calls with the old one. Change it there too | Everything else |
@@ -76,6 +76,5 @@ The first row is tested in the login and in 7. Two servers that run side by side
 
 ## What is open
 
-- **Nobody is told** when somebody tries passwords for hours or keys that don't exist: both are refused, and neither rings. `watch` is the place for it.
-- Staff have no second factor (card 4.15).
+- **A key that doesn't exist** is refused and rings nowhere. It is too long to be guessed. Wrong passwords ring from a hundred in an hour on, with the block `watch`: whoever takes a thousand addresses gets past the five tries a minute.
 - No firewall and no protection against a flood of our own. Take that of your host or of a CDN, and name it in `TRUSTED_PROXIES`.

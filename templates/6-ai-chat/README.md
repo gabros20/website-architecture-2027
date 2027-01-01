@@ -49,7 +49,7 @@ Without a key the answers come from a script, and everything around them is real
 
 ## Build on it
 
-- **What it knows and how it talks** are its instructions. Collect mistakes with "Feedback", and `bun run cases --try` says whether a change made it better.
+- **What it knows and how it talks** are its instructions. Collect mistakes with "Feedback", and `bun run cases --try` says whether a change made it better. Before there are any, `bun run questions` asks twenty of ours.
 - **Another thing to look up** is a tool, see "More" in `AGENTS.md`. Test it with a model that says what the test tells it.
 - **What isn't about the chat,** such as selling or a contact form, is a block: `bun run add`.
 - **Keep:** a conversation only grows and is never rewritten, and every call to a model goes through `holdFor` and `bill`.

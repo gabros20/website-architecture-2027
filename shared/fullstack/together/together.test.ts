@@ -90,7 +90,9 @@ let team: string;
 let key: string;
 beforeEach(async () => {
   db = await openPglite("memory");
-  await db.insert(user).values([ada, ben, { id: "sam", name: "Sam", email: "sam@example.com" }]);
+  await db
+    .insert(user)
+    .values([ada, ben, { id: "sam", name: "Sam", email: "sam@example.com", twoFactorEnabled: true }]);
   await db.insert(staff).values({ id: "sam" });
   team = (await createTeam(db, "ada", "Print")).id;
   await createProject(db, "ada", team, "Poster");

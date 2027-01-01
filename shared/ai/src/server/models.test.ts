@@ -24,3 +24,8 @@ test("a host of OpenRouter that costs more than our price never gets a question"
     expect(await sent(model)).toMatchObject({ provider: { max_price: { prompt: input, completion: output } } });
   }
 });
+
+test("a host of OpenRouter that keeps questions to train on them never gets one", async () => {
+  for (const model of [...models(), reader()!])
+    expect(await sent(model)).toMatchObject({ provider: { data_collection: "deny" } });
+});

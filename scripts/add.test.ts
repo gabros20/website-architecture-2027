@@ -206,6 +206,12 @@ describe('a piece for a file that exists', () => {
     expect(insert(text, { before: 'b', body: 'new\n' })).toBe('a\nplugins: [last()]\nnew\nb\n');
     expect(insert(text, { after: 'plugins: [', body: 'mine(), \n' })).toBe('a\nplugins: [mine(), last()]\nb\n');
   });
+  test('of whole lines never cuts a line in two', () => {
+    expect(insert(text, { after: 'plugins: [', body: '      mine(),\n' })).toBeNull();
+    expect(insert(text, { after: 'plugins', body: 'one\ntwo\n' })).toBeNull();
+    expect(insert(text, { before: 'last()', body: '  mine(),\n' })).toBeNull();
+    expect(insert(text, { after: 'plugins: [last()]', body: '  mine(),\n' })).toBe('a\nplugins: [last()]\n  mine(),\nb\n');
+  });
   test('is recognised after the formatter put it on two lines', () => {
     const long = { after: 'a: {', body: '  sentence: "A long one that ends here.",\n' };
     const wrapped = 'a: {\n  sentence:\n    "A long one that ends here.",\n}\n';

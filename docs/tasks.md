@@ -41,18 +41,18 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (15) | Doing (0) | Waiting for a person (1) | Built, not on main (117) | Done (2 of 135) |
+| Next (13) | Doing (0) | Waiting for a person (1) | Built, not on main (119) | Done (2 of 135) |
 | --- | --- | --- | --- | --- |
-| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.12** Bringing data in and out<br><br>**4.15** A second factor, first for staff<br><br>and 10 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 109 more | **7.1** Split the largest blocks into smaller files<br><br>**5.8** `bun run add <block>` asks whether you want the pages, |
+| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.12** Bringing data in and out<br><br>**6.3** Three numbers for money<br><br>and 8 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 111 more | **7.1** Split the largest blocks into smaller files<br><br>**5.8** `bun run add <block>` asks whether you want the pages, |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
 | 1 | Mend what is wrong | 0 of 59 | 59 |
 | 2 | Prove what we promise | 0 of 12 | 11 |
 | 3 | A copy that stays healthy | 0 of 12 | 11 |
-| 4 | The parts that every product needs | 0 of 15 | 12 |
+| 4 | The parts that every product needs | 0 of 15 | 13 |
 | 5 | As easy on the screen as on the server | 1 of 12 | 11 |
-| 6 | Agents | 0 of 10 | 5 |
+| 6 | Agents | 0 of 10 | 6 |
 | 7 | Large files, when we are in them anyway | 1 of 7 | 6 |
 | 8 | Versions to look at | 0 of 3 | 2 |
 | 9 | Open from before | 0 of 5 |   |
@@ -187,7 +187,7 @@ In this order. The first two finish something that exists.
 - ☐ **4.10 Which messages somebody wants, and addresses that bounce.** (M) *Note, 2027-01-01:* not yet. Every mail that the blocks send answers something its reader did, so there is nothing to choose. It begins with the first mail that nobody asked for, such as notices by mail. Bounces need a webhook of the mail service: an account of the owner, and a test with it
 - ◐ **4.11 An action outside that must not happen twice.** Begun, sure, unknown, and how to find out. First inside of selling and flows. A block only when a third one needs it. (M, after 1.46) *Built, 2027-01-01:* It was there: selling sends Stripe a key and asks again, flows ask a person about a step that nobody knows the end of, mend says what may run twice. jobs/README.md has the rule for the next one. No block
 - ☐ **4.12 Bringing data in and out.** Look, check, take over, with the rows that failed. (L)
-- ☐ **4.15 A second factor, first for staff.** Staff can close any account with a password alone. A code from an app or a passkey, with codes for a lost phone, from the plugin of Better Auth. Decide who must have one, try losing it, and who lets somebody back in. (M)
+- ◐ **4.15 A second factor, first for staff.** Staff can close any account with a password alone. A code from an app or a passkey, with codes for a lost phone, from the plugin of Better Auth. Decide who must have one, try losing it, and who lets somebody back in. (M) *Built, 2027-01-01:* Block second-step: a code from an app after the password, ten codes for a lost phone, and nobody is staff without it. Every other way in is refused. Somebody with the database lets a person back in who lost both
 - ◐ **4.13 A backup is only one when it came back.** Copy to another place, put it into an empty database, check people and purchases, and nothing outside happens again. A script that does it. (M) *Built, 2026-12-31:* every backup has to come back into an empty database before it counts, scripts/restores.ts in the gate, what is different after a restore in deploy/VPS.md. Fetched from another machine, nothing sends it
 - ◐ **4.14 The app doesn't own its database.** One user for migrations, one with fewer rights for the app. (S) *Built, 2026-12-31:* deploy/database.yml: owner for migrations and backups, app for rows only
 
@@ -217,7 +217,7 @@ In this order. The first two finish something that exists.
 - ☐ **6.7 Split what is on by default in `7-ai-agents`.** Factory, computer, memory, schedules and teams are switches. (M)
 - ☐ **6.8 Try our engine against DBOS or Workflow with one real flow,.** When 6.1 and 6.2 cost more than a week. Not before. (L)
 - ◐ **6.9 The agent service stops the work of somebody who was suspended in the app.** The app no longer asks it for anything, but what it has begun goes on until the budget is gone. In 7-ai-agents it stops before the next step. (S) *Built, 2027-01-01:* A new list, server/halts.ts, and a job. together.test.ts: with the service away it waits, a restored person keeps their work, somebody else's goes on. The same calls against the real service ended two tasks that waited for a yes
-- ☐ **6.10 What a model provider hears and keeps, and how good the answers are.** For each provider that 6, 7 and 8 can use: what they get, how long they keep it, whether they train on it, and the setting that changes that. What an answer has quoted stays in the conversation after its file was deleted: say so beside the button. And 20 questions with good answers for 6, asked by hand after a change of model. (M)
+- ◐ **6.10 What a model provider hears and keeps, and how good the answers are.** For each provider that 6, 7 and 8 can use: what they get, how long they keep it, whether they train on it, and the setting that changes that. What an answer has quoted stays in the conversation after its file was deleted: say so beside the button. And 20 questions with good answers for 6, asked by hand after a change of model. (M) *Built, 2027-01-01:* PROVIDERS.md in 6, 7 and 8 with what each provider keeps, a request that leaves out hosts that train, and bun run questions in 6 with twenty questions that code checks. A run with a real model waits for a yes
 
 ## 7. Large files, when we are in them anyway
 

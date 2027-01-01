@@ -48,7 +48,13 @@ const its = {
   job: "",
 };
 
-const person = (id: string, name: string) => ({ id, name, email: `${id}@example.com`, emailVerified: true });
+const person = (id: string, name: string) => ({
+  id,
+  name,
+  email: `${id}@example.com`,
+  emailVerified: true,
+  twoFactorEnabled: true,
+});
 const old = (hours: number) => ({
   createdAt: new Date(Date.now() - hours * 3_600_000),
   what: { kind: "invited", team: "Ink" } as const,
@@ -181,6 +187,7 @@ const OWN = [
   "keys/createKey",
   "keys/dropKeys",
   "profile/rename",
+  "second-step/hasSecondStep",
   "staff/isSuspended",
   "teams/createTeam",
   "teams/leaveTeams",

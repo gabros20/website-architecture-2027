@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
-import { alert, linkFor, open, type Person, signIn, test } from "./person.ts";
-import { boss } from "./staff.ts";
+import { alert, linkFor, open, type Person, test } from "./person.ts";
+import { signInAsStaff } from "./staff.ts";
 
 // Tests run at the same time and want the same calendar, so each one takes a time from the middle of a day of its own.
 const day = () => 2 + Math.floor(Math.random() * 14);
@@ -127,7 +127,7 @@ test("staff see a request and accept it", async ({ page, person }) => {
   }).toPass();
   await linkFor(page, person);
   await open(page, "/sign-in?next=/bookings");
-  await signIn(page, boss);
+  await signInAsStaff(page);
   const card = page.getByRole("article").filter({ hasText: person.email });
   await expect(card).toContainText("Answer by");
   await page.waitForLoadState("networkidle");
@@ -142,7 +142,7 @@ test("staff see a request and accept it", async ({ page, person }) => {
 
 test("staff close a time and open it again", async ({ page }) => {
   await open(page, "/sign-in?next=/bookings");
-  await signIn(page, boss);
+  await signInAsStaff(page);
   await expect(page.getByRole("heading", { name: "Bookings", level: 1 })).toBeVisible();
   await page.waitForLoadState("networkidle");
   // Far beyond what can be booked, so no other test wants it.

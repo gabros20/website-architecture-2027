@@ -12,3 +12,9 @@ export const watches = pgTable("watches", {
   since: time("since"),
   toldAt: time("told_at"),
 });
+
+/** Wrong passwords and codes in each hour. Whose they were isn't written down. */
+export const missed = pgTable("missed_sign_ins", {
+  hour: time("hour").primaryKey(),
+  count: integer().notNull(),
+});

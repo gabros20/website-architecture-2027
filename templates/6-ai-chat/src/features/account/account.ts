@@ -83,8 +83,15 @@ export function whenAccountChanges(then: () => void) {
   return () => channel?.removeEventListener("message", then);
 }
 
+/** What the login service answers. */
+export interface Said {
+  code?: string;
+  url?: string;
+  [more: string]: unknown;
+}
+
 /** Calls the login endpoints directly, so their rate limit applies. */
-async function ask(call: AuthCall, body: Record<string, unknown>): Promise<{ problem?: string; url?: string }> {
+async function ask(call: AuthCall, body: Record<string, unknown>): Promise<{ problem?: string; said?: Said }> {
   const method = authCalls[call];
   try {
     const answer = await (method === "GET"
@@ -95,17 +102,18 @@ async function ask(call: AuthCall, body: Record<string, unknown>): Promise<{ pro
           body: JSON.stringify(body),
         }));
     if (answer.status === 429) return { problem: "tooMany" };
-    const { code, url } = ((await answer.json().catch(() => null)) ?? {}) as { code?: string; url?: string };
-    return answer.ok ? { ...(url && { url }) } : { problem: code ?? "failed" };
+    const said = ((await answer.json().catch(() => null)) ?? {}) as Said;
+    return answer.ok ? { said } : { problem: said.code ?? "failed" };
   } catch {
     return { problem: "offline" };
   }
 }
 
-/** Returns a problem code when it did not work. */
-export async function callAuth(call: AuthCall, body: Record<string, unknown> = {}) {
-  const { problem } = await ask(call, body);
+/** Returns a problem code when it did not work. What the service answered goes to `got`. */
+export async function callAuth(call: AuthCall, body: Record<string, unknown> = {}, got?: (said: Said) => void) {
+  const { problem, said = {} } = await ask(call, body);
   if (problem) return problem;
+  got?.(said);
   if (changesWho.includes(call)) otherTabs()?.postMessage(call);
   return null;
 }
@@ -113,17 +121,17 @@ export async function callAuth(call: AuthCall, body: Record<string, unknown> = {
 /** Leaves for Google, which brings the visitor to `next`, or to `back` with an error. Returns a problem code when it
  * could not even leave. */
 export async function goToGoogle(next: string, back: string) {
-  const { problem, url } = await ask("sign-in/social", {
+  const { problem, said } = await ask("sign-in/social", {
     provider: "google",
     callbackURL: next,
     errorCallbackURL: back,
   });
-  if (!url) return problem ?? "failed";
+  if (!said?.url) return problem ?? "failed";
   try {
     sessionStorage.setItem(AWAY, "1");
   } catch {
     // As above.
   }
-  location.assign(url);
+  location.assign(said.url);
   return null;
 }

@@ -3,7 +3,8 @@
 The people who run the product: they look up an account, suspend one, answer a complaint. This is about the whole product. Rights inside one customer's team are in [teams](../teams/README.md).
 
 - Being staff is a row in a table of its own, not a field of the account. No form and no call to the login service can reach it.
-- No page makes somebody staff. Do it in the database: `insert into staff (id) select id from "user" where email = '…' and email_verified`.
+- No page makes somebody staff. Do it in the database: `insert into staff (id) select id from "user" where email = '…' and email_verified and two_factor_enabled`.
+- **Staff sign in with a second step,** because they can close every account, and a password alone is soon known to somebody. They turn it on at `/account` first. Until then the line above finds nobody, and whoever turns it off is staff no longer.
 - Staff find people at `/people`. Somebody's page has what they are, the button to suspend them or to let them in again, and what happened before. Put a link to it where only staff look.
 - Every query asks whether the person is staff, in the query itself. For everybody else the pages answer 404, so nobody learns they exist.
 - Suspending somebody ends their sessions and stops the next login, also through Google. What works in their name without a login stops too: API keys, connected apps and schedules ask `mayAct` in `features/account/acting.server.ts`. The pages ask nothing, so it costs them nothing.
@@ -13,7 +14,7 @@ The people who run the product: they look up an account, suspend one, answer a c
 
 | | |
 | --- | --- |
-| Brings along | [history](../history/README.md) |
+| Brings along | [history](../history/README.md), [second-step](../second-step/README.md) |
 | Used by | [booking](../booking/README.md), [forms](../forms/README.md), [mend](../mend/README.md) |
 | Pages | `/people/<id>` (signed in), `/people/index` (signed in) |
 | Tables | `staff`, `suspensions` |
@@ -34,7 +35,7 @@ The people who run the product: they look up an account, suspend one, answer a c
 
 - **A colleague was faster:** the page says that something has changed and shows the person as they are now. In the history it is one act.
 - **Somebody is suspended while they work:** their next click leads to the login, which says why it stays closed.
-- **You are no longer staff:** the next click finds no such page.
+- **You are no longer staff,** or have turned your second step off: the next click finds no such page.
 
 ## Build on it
 
@@ -44,8 +45,8 @@ The people who run the product: they look up an account, suspend one, answer a c
 - **Another thing that staff may do** is a query with `asStaff(db, staffId)` in its `where`, and a `note` in the same transaction.
 - **Work of your own that runs somewhere else** ends with a line in `server/halts.ts`. What asks `mayAct` before each step needs none.
 - **Two kinds of staff** are a column in `staff` that `asStaff` asks for.
-- **Your own browser tests** need somebody from the staff, and no page can make one. `tests/e2e/seeds/staff.ts` does, before `bun run preview` starts the server. Another file beside it fills your own tables.
-- **Keep:** nobody becomes staff through a page.
+- **Your own browser tests** need somebody from the staff, and no page can make one. `tests/e2e/seeds/staff.ts` does, before `bun run preview` starts the server, and `signInAsStaff(page)` signs them in. Another file beside it fills your own tables.
+- **Keep:** nobody becomes staff through a page, and nobody is staff with a password alone.
 
 ## In your files
 

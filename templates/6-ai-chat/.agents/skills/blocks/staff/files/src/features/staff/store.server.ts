@@ -6,11 +6,19 @@ import { historyOf, note } from "../history/store.server.ts";
 import { isPerson, type Reason } from "./input.ts";
 import { staff, suspensions } from "./tables.server.ts";
 
+/** A row in `staff` and the second step turned on. Who turns it off is staff no longer, until it is on again. */
+const onDuty = (db: Db, id: string) =>
+  db
+    .select({ id: staff.id })
+    .from(staff)
+    .innerJoin(user, eq(user.id, staff.id))
+    .where(and(eq(staff.id, id), user.twoFactorEnabled));
+
 /** For the `where` of every query that only staff may ask. */
-export const asStaff = (db: Db, id: string) => exists(db.select().from(staff).where(eq(staff.id, id)));
+export const asStaff = (db: Db, id: string) => exists(onDuty(db, id));
 
 /** For the menu and the guard of the pages. The queries below ask again. */
-export const isStaff = async (db: Db, id: string) => (await db.$count(staff, eq(staff.id, id))) > 0;
+export const isStaff = async (db: Db, id: string) => (await onDuty(db, id)).length > 0;
 
 const literal = (text: string) => text.replace(/[\\%_]/g, "\\$&");
 

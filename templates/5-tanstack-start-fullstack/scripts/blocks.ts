@@ -145,6 +145,9 @@ export function insert(text: string, { after, before, body }: Omit<Piece, "into"
   if (text.split(anchor).length !== 2) return null;
   const at = text.indexOf(anchor) + (after ? anchor.length : 0);
   const [head, tail] = [text.slice(0, at), text.slice(at)];
+  // Whole lines need the end of one. An anchor that stops earlier would cut a line of yours in two.
+  const isLines = /^ {2}|\n/.test(piece);
+  if (isLines && !(after ? /^(\n|$)/.test(tail) : /(^|\n)$/.test(head))) return null;
   if (after) return tail.startsWith("\n") ? `${head}\n${piece}${tail}` : head + piece + tail;
   return head.endsWith("\n") || !head ? head + body + tail : head + piece + tail;
 }

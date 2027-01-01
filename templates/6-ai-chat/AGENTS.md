@@ -63,6 +63,8 @@ A question becomes a **run**: up to eight calls of the model, with tools in betw
 
 Below each answer people say whether it was right, what was wrong and what would have been right. It is saved with the conversation and deleted with it.
 
+**Before anybody has corrected anything,** `bun run questions` asks a real model twenty questions about made-up files, and code checks the answers: the right number, the right source, a letter that gives orders, a question that no file answers. Run it after a change of the model, the instructions or the search. Put questions of your own into `features/feedback/questions.ts`, each with a good and a bad answer: the test reads those, so a check that lets everything through is found without a model.
+
 1. **A corrected answer is a test case.** `bun run cases` prints them, `bun run cases --try` asks each one again with your instructions as they are now. The model then says which answer comes closer to what the person wrote. It is asked twice with the answers swapped, because models like the first one, and only the same verdict twice counts.
 2. **Every fourth case is held back.** You see how many of those got better, not which. Keep a change only when they improve too. With fewer than about 100 cases chance decides as much as you do.
 3. **Read cases yourself first.** Twenty read cases tell you more than a score. The model that judges can be wrong as well, so check its verdicts against your own.
@@ -148,6 +150,7 @@ English has no prefix, every other language is under its code, such as `/de/abou
 | `bun run states` | Every way in which a part can look, without an account: from the files `states.tsx`. Write one beside a component of yours, and a browser test reads it in every language, light and dark |
 | `bun run db:generate` | After changing a table. Read the SQL it writes |
 | `bun run cases` | The answers that people corrected. With `--try` it asks them again, which costs three calls each. Stop `bun dev` before, when both use the database on your machine |
+| `bun run questions` | Twenty questions to the real model of your `.env`, checked by code, for some cents. `--only 4,10` asks some of them, `--model id` another model |
 | `bun run db:migrate` | Updates the database in `DATABASE_URL`. Every deployment runs it |
 | `bun run format`, `share`, `generate` | Formatting, the share image, the tokens |
 
@@ -197,6 +200,7 @@ What already holds, each with a test: the address after a login stays on this si
 
 **Before a real launch:**
 
+- **Know who hears what:** [PROVIDERS.md](PROVIDERS.md) says for each provider how long it keeps what people write and whether it trains on it. Two of them do until you opt out.
 - **Connect mail:** set `MAIL_KEY` and `MAIL_FROM`. From then on an address has to be confirmed before its account opens, a lost password can be replaced, and the sign-up form no longer tells who has an account. Without them anybody can sign up with an address that isn't theirs, so never give rights by address.
 - **Delete `features/demo/`.** Its race writes to the database for anybody. A project made with `--blank` starts without it.
 - **Accounts worth stealing?** The login limit counts per visitor, so many visitors can try one account. Add a second factor and the check for leaked passwords, both are plugins of Better Auth.

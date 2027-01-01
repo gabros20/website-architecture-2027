@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 import { alert, open, register, signIn, signUp, test } from "./person.ts";
-import { boss } from "./staff.ts";
+import { boss, signInAsStaff } from "./staff.ts";
 
 test("staff find somebody, suspend them and let them in again", async ({ page, stranger }) => {
   test.slow();
@@ -12,7 +12,7 @@ test("staff find somebody, suspend them and let them in again", async ({ page, s
   await expect(theirs.getByText(them.email)).toBeVisible();
 
   await open(page, "/sign-in?next=/people");
-  await signIn(page, boss);
+  await signInAsStaff(page);
   await page.getByLabel("Name or email address").fill(them.email.toUpperCase());
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
@@ -50,7 +50,7 @@ test("for everybody else there are no such pages", async ({ page, person }) => {
 
 test("staff can't suspend each other, and a strange search finds nobody", async ({ page }) => {
   await open(page, "/sign-in?next=/people");
-  await signIn(page, boss);
+  await signInAsStaff(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("People");
   await open(page, `/people?q=${boss.email}`);
   await page.getByRole("link", { name: boss.name }).click();

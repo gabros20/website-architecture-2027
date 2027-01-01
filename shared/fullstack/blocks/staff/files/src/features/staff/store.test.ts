@@ -25,7 +25,16 @@ const join = async (name: string) =>
 beforeEach(async () => {
   db = await openPglite("memory");
   ids = { ada: await join("ada"), ben: await join("ben"), eve: await join("eve") };
+  await db.update(user).set({ twoFactorEnabled: true });
   await db.insert(staff).values({ id: ids.ada });
+});
+
+test("without the second step nobody is staff", async () => {
+  await db.update(user).set({ twoFactorEnabled: false }).where(eq(user.id, ids.ada));
+  expect(await isStaff(db, ids.ada)).toBe(false);
+  expect(await people(db, ids.ada)).toEqual([]);
+  expect(await personPage(db, ids.ada, ids.ben)).toBeNull();
+  expect(await suspend(db, ids.ada, ids.ben, "spam")).toBe(false);
 });
 
 test("only staff see people, and a search takes % as a sign", async () => {

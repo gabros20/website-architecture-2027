@@ -16,7 +16,8 @@ const { config } = (await Bun.file(join(root, "package.json")).json()) as {
 };
 const port = process.env.PORT ?? String(config.port);
 const mail = mailbox(Number(port) + 10);
-const data = await database(root);
+const secret = crypto.randomUUID() + crypto.randomUUID();
+const data = await database(root, secret);
 // A service with tools to connect, twenty higher: http://localhost:4428/mcp.
 service(Number(port) + 20);
 // What the assistant runs in its sandbox happens in a temporary folder here.
@@ -53,7 +54,7 @@ const server = Bun.spawn([process.execPath, "--preload", "./scripts/names.ts", "
     SPEECH_NAME: "hum",
     VOICE_NAME: "test",
     SCRIPT: "on",
-    BETTER_AUTH_SECRET: crypto.randomUUID() + crypto.randomUUID(),
+    BETTER_AUTH_SECRET: secret,
     ...config.preview,
   },
 });
