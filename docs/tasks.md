@@ -41,9 +41,9 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (30) | Doing (0) | Waiting for a person (1) | Built, not on main (98) | Done (1 of 131) |
+| Next (27) | Doing (0) | Waiting for a person (1) | Built, not on main (101) | Done (1 of 131) |
 | --- | --- | --- | --- | --- |
-| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.11** An action outside that must not happen twice<br><br>**4.12** Bringing data in and out<br><br>and 25 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 90 more | **7.1** Split the largest blocks into smaller files |
+| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.11** An action outside that must not happen twice<br><br>**4.12** Bringing data in and out<br><br>and 22 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 93 more | **7.1** Split the largest blocks into smaller files |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 | 3 | A copy that stays healthy | 0 of 12 | 11 |
 | 4 | The parts that every product needs | 0 of 14 | 11 |
 | 5 | As easy on the screen as on the server | 0 of 12 |   |
-| 6 | Agents | 0 of 9 | 1 |
+| 6 | Agents | 0 of 9 | 4 |
 | 7 | Large files, when we are in them anyway | 1 of 7 | 6 |
 | 8 | Versions to look at | 0 of 2 |   |
 | 9 | Open from before | 0 of 5 |   |
@@ -149,7 +149,7 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 - ◐ **2.4 Blocks together.** Three small projects of tests: teams, staff and API. Access, selling and jobs. Agents and ops. Each asks what one block does to the others: suspended, deleted, refunded. (M) *Built, 2026-12-31:* shared/fullstack/together/together.test.ts in all four templates. agents deletes what somebody said when their account goes, staff says that a plan goes on
 - ◐ **2.5 A test for "whose is it" that every block uses.** Two people, two teams, two keys, one of staff, and every way in: page, API, job, tool. (M) *Built, 2026-12-31:* together/whose.test.ts: a stranger tries 26 functions with the ids of somebody else, then the right person does. A new function that takes a person and isn't in it stops the test. API keys, agents and jobs: together.test.ts
 - ◐ **2.6 Every example in the documents runs.** It comes out of a test, or it is marked as a sketch. (S) *Built, 2026-12-31:* scripts/examples.ts: 8 examples are compiled in every project with all blocks, the other 70 are lines that the installer puts in. Two were wrong: agreed and holds
-- ☐ **2.7 An old copy can be updated.** A database of the release before with people, purchases, jobs and bookings gets the new migrations, and jobs that were planned by the old version still run. (L)
+- ☐ **2.7 An old copy can be updated.** A project with blocks that has people, purchases, jobs and bookings gets the blocks and migrations of a newer version, and jobs that the old version planned still run. The five templates alone are done: every push gives a database of the last release, with rows in every table, today's migrations. (L)
 - ◐ **2.8 The gate tests what `scripts/new.ts` and other shared scripts change.** Today a change there tests no template. (#60, read, S) *Built, 2026-12-31:* remade() in scripts/lib.ts, lib.test.ts
 - ◐ **2.9 The gate finds what we break on purpose.** Take out a `where` for the owner, the rule `one_at_a_time`, an anchor, and see that it fails. Like the fixtures of `2-astro-vanilla`. (M) *Built, 2026-12-31:* scripts/broken.ts takes out 27 guards one by one and whose.test.ts misses each. The gate runs it. The rule one_at_a_time: the test of holds. A place that is gone: add.test.ts
 - ◐ **2.10 A table of hosts that says what was really tried.** Builds, tested, ran in production, with a date. Also how late a clock can be there. (S, decision D-4) *Built, 2026-12-31:* docs/hosts.md: runs, builds or never tried, with a date, and how late a clock can be. The guide said that Coolify and Dokploy run it as it is, and nobody had tried
@@ -206,11 +206,11 @@ In this order. The first two finish something that exists.
 
 ## 6. Agents
 
-- ☐ **6.1 Work that began with other code doesn't go on in silence.** A tool and a flow have a version. When it differs, the task stops and says why. (M, after 1.45)
-- ☐ **6.2 A step of a flow is known by more than its name,.** So an old answer isn't used for a new question. (M)
+- ◐ **6.1 Work that began with other code doesn't go on in silence.** A tool and a flow have a version. When it differs, the task stops and says why. (M, after 1.45) *Built, 2027-01-01:* Built otherwise than planned. A tool is known by what it says about itself, and a yes counts for that alone. A flow has no number as a whole: a mended word would kill every flow that sleeps for a month. What counts is whether each finished step still fits the code, see 6.2. New code of a tool under the same words reaches running tasks on purpose, and the guide says so
+- ◐ **6.2 A step of a flow is known by more than its name,.** So an old answer isn't used for a new question. (M) *Built, 2027-01-01:* A step that asks something else, or another agent, than what stands written down stops the flow and names the step. The flow's own code can't catch that. The same words sent again ask anew
 - ☐ **6.3 Three numbers for money.** Sure, estimated, still allowed. On every page that shows costs. (M, after 1.52)
 - ◐ **6.4 "Always allow" has an end,.** Or counts only for this version of the tool. (S) *Built, 2027-01-01:* Both: 90 days, and only for the tool that the person saw. A page lists these permissions and takes them back. Before, nothing did
-- ☐ **6.5 The sandbox refuses an ordinary container in production,.** Unless somebody says that they know. And its network closes by itself after a time. (M)
+- ◐ **6.5 The sandbox refuses an ordinary container in production,.** Unless somebody says that they know. And its network closes by itself after a time. (M) *Built, 2027-01-01:* Without gVisor the runner already refused to start, unless the settings name plain Docker. Now it also says so at each start. The network closes when the command ends, also when a program goes on behind it: a test with real Docker shows that it has no way out any more, so no clock was needed
 - ☐ **6.6 Selling for the AI templates.** A plan raises the limit, that is there. One credit for one answer, with a ceiling for its cost, is new. (M)
 - ☐ **6.7 Split what is on by default in `7-ai-agents`.** Factory, computer, memory, schedules and teams are switches. (M)
 - ☐ **6.8 Try our engine against DBOS or Workflow with one real flow,.** When 6.1 and 6.2 cost more than a week. Not before. (L)

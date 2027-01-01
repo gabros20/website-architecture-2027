@@ -69,6 +69,16 @@ const nameIn = (callId: string) => callId.split(":")[2]!;
 
 class Stopped extends Error {}
 
+/** The flow asks something else under a name that it has used before. An old answer would be wrong for it, and asking
+ * again each time would never end when the words have a clock in them. */
+class Changed extends Error {
+  constructor(readonly step: string) {
+    super(
+      `The step "${step}" asked something else before. The flow has changed since, or its words are not the same twice. Send the same words again to ask anew.`,
+    );
+  }
+}
+
 /**
  * Runs a flow until it is over or has to wait. Its code begins at the top each time, and every step that is written
  * down already gives what it gave before. So a flow that waits for a person or for its agents is only a row, and it
@@ -143,7 +153,8 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
       waits.add(callId);
     } catch (error) {
       // Another server has the run, or it was stopped: then nobody hears of it in here either.
-      if (error instanceof Lost || (gone.signal.aborted && !(error instanceof StepFailed))) gone.abort(error);
+      if (error instanceof Lost || error instanceof Changed || (gone.signal.aborted && !(error instanceof StepFailed)))
+        gone.abort(error);
       else throw error;
     } finally {
       busy--;
@@ -196,8 +207,16 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
           : text;
         const read = how.as ? as(how.as) : (how.read ?? ((said: string) => said));
         const key = `${run.id}:${callId}`;
+        const wish: Asked = { agent: to, text: words, round: 0 };
+        const old = op?.input as Asked | undefined;
+        if (op && (old!.agent !== to || old!.text !== words)) {
+          if (op.createdAt >= run.createdAt) throw new Changed(name);
+          // From the run before this one, and since then somebody has said that it should go on.
+          const anew = { input: wish, result: null, startedAt: null, endedAt: null, createdAt: new Date() };
+          op = await mark(db, run, callId, { status: "away", ...anew });
+        }
         if (!op) {
-          op = await put(callId, "away", { agent: to, text: words, round: 0 } satisfies Asked);
+          op = await put(callId, "away", wish);
           await say({ type: "tool", id: callId, name, about: aboutOf({ about: `${to}: ${text}` }) });
         }
         const asked = op.input as Asked;
@@ -343,6 +362,7 @@ async function go(db: Db, run: Run, agent: Agent, leave?: AbortSignal): Promise<
       const status = ENDS.find((one) => one === error.state) ?? "interrupted";
       return await finished(status, `${error.message}${error.said && `\n\n${error.said}`}`, `step ${error.step}`);
     }
+    if (error instanceof Changed) return await finished("interrupted", error.message, `step ${error.step}`);
     if (error instanceof NotYours) return await finished("refused", error.message, "app");
     console.error(`Flow ${agent.name}, ${threadId}:`, error);
     return await finished("interrupted", "", "error");

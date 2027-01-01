@@ -891,7 +891,7 @@
             {
               "id": "2.7",
               "title": "An old copy can be updated",
-              "text": "A database of the release before with people, purchases, jobs and bookings gets the new migrations, and jobs that were planned by the old version still run.",
+              "text": "A project with blocks that has people, purchases, jobs and bookings gets the blocks and migrations of a newer version, and jobs that the old version planned still run. The five templates alone are done: every push gives a database of the last release, with rows in every table, today's migrations.",
               "size": "L",
               "state": "todo"
             },
@@ -1338,14 +1338,18 @@
               "after": [
                 "1.45"
               ],
-              "state": "todo"
+              "state": "built",
+              "changed": "2027-01-01",
+              "note": "Built otherwise than planned. A tool is known by what it says about itself, and a yes counts for that alone. A flow has no number as a whole: a mended word would kill every flow that sleeps for a month. What counts is whether each finished step still fits the code, see 6.2. New code of a tool under the same words reaches running tasks on purpose, and the guide says so"
             },
             {
               "id": "6.2",
               "title": "A step of a flow is known by more than its name,",
               "text": "So an old answer isn't used for a new question.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2027-01-01",
+              "note": "A step that asks something else, or another agent, than what stands written down stops the flow and names the step. The flow's own code can't catch that. The same words sent again ask anew"
             },
             {
               "id": "6.3",
@@ -1371,7 +1375,9 @@
               "title": "The sandbox refuses an ordinary container in production,",
               "text": "Unless somebody says that they know. And its network closes by itself after a time.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "changed": "2027-01-01",
+              "note": "Without gVisor the runner already refused to start, unless the settings name plain Docker. Now it also says so at each start. The network closes when the command ends, also when a program goes on behind it: a test with real Docker shows that it has no way out any more, so no clock was needed"
             },
             {
               "id": "6.6",

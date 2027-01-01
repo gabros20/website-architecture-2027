@@ -2,8 +2,6 @@ CREATE TABLE "callers" (
 	"name" text PRIMARY KEY NOT NULL,
 	"hash" text,
 	"may" json NOT NULL,
-	"agents" json,
-	"apps" json DEFAULT '[]'::json,
 	"dollars" double precision NOT NULL,
 	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "callers_hash_unique" UNIQUE("hash")
@@ -87,7 +85,6 @@ CREATE TABLE "operations" (
 	"tool" text NOT NULL,
 	"input" json NOT NULL,
 	"status" text NOT NULL,
-	"shape" text,
 	"result" text,
 	"expires_at" timestamp (3) with time zone NOT NULL,
 	"decided_at" timestamp (3) with time zone,
@@ -148,7 +145,6 @@ CREATE TABLE "task_groups" (
 	"owner" text NOT NULL,
 	"name" text NOT NULL,
 	"most" bigint NOT NULL,
-	"hours" integer,
 	"created_at" timestamp (3) with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "task_groups_owner_name_pk" PRIMARY KEY("owner","name")
 );

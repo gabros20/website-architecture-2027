@@ -4,8 +4,9 @@ import { ask as call, begin, db, got, listen, parts, team, until, wordsIn } from
 import { NotYet } from "../../lib/answer.ts";
 import { z } from "../../lib/zod.ts";
 import type { Agent } from "../agents/read.server.ts";
-import { wordsOf } from "../chat/store.server.ts";
+import { readEntries, wordsOf } from "../chat/store.server.ts";
 import { pieces, runs, threads } from "../chat/tables.server.ts";
+import { textOf } from "../chat/view.ts";
 import { operations } from "../runs/tables.server.ts";
 import type { Task } from "../tasks/task.ts";
 import { askAgent } from "../team/ask.server.ts";
@@ -247,6 +248,33 @@ test("the same words after a mistake go on where it broke off, and other words b
   await more(id, "b");
   while (done.length < 2) await Bun.sleep(10);
   expect((await until(id, "done")).result).toBe("2 b");
+});
+
+test("an old answer is never used for another question: the flow stops, and the same words ask anew", async () => {
+  let about = "ink";
+  add({
+    async run({ ask, approve }) {
+      const kept = await ask("kept", "plain", "Say hello");
+      // Nobody can catch this one: the code around it is as wrong as the step.
+      const said = await ask("first", "plain", `Look up ${about}`).catch(() => "caught");
+      return (await approve("go on", {})) ? `${kept} | ${said}` : "";
+    },
+  });
+  const { id } = await start("a");
+  const waiting = await until(id, "waiting");
+  about = "paper";
+  await answer(waiting, true);
+  const ended = await until(id, "interrupted");
+  expect(ended).toMatchObject({ why: "step first" });
+  expect(ended.result).toContain('The step "first" asked something else before');
+  await more(id, "a");
+  await answer(await until(id, "waiting"), true);
+  const { result } = await until(id, "done");
+  expect(result).toContain("Look up paper");
+  // What didn't change wasn't asked again.
+  const asked = [];
+  for (const one of await helpers(id)) asked.push(textOf((await readEntries(db, one.id))[0]!.message));
+  expect(asked.toSorted()).toEqual(["Look up ink", "Look up paper", "Say hello"]);
 });
 
 test("a yes counts for what the person has seen, and for nothing that a repaired flow made of it since", async () => {

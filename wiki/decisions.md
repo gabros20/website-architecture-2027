@@ -250,5 +250,6 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 ## D33. One first migration, until somebody has a copy
 
 2026-12-31. The four chains had 43 migrations and nobody outside had run them. Each is one file now, `0000_start.sql`, and only `7-ai-agents` has a second one. It carries the date of the last migration that the demos have, so their databases skip it. On Postgres 17 the old and the new chain gave the same tables, and so did the released chain with the new one on top.
+2027-01-01: for the agent service this was wrong until today. Its first file had four new columns and a new date, so a database of 1.10.2 stopped at a table that it already had. `scripts/updates.ts` now brings a database of the last release up to date before every push.
 **Instead of** keeping a history that only we have, with columns that are made and changed again before the first row.
 **Changes if** a copy is in use. From the first release that somebody runs, a released migration is never touched again.

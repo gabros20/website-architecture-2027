@@ -4,7 +4,7 @@
  * was started with `open`. A box with a screen reaches the hosts that its agent was given, all the time.
  *
  * The containers run in gVisor, so code in them talks to a kernel of its own. Plain Docker shares yours, and one hole
- * in it is enough. That's why this refuses to start without gVisor.
+ * in it is enough. That's why this refuses to start without gVisor, unless SANDBOX_RUNTIME names another one.
  */
 import { createHash, timingSafeEqual } from "node:crypto";
 import { lookup } from "node:dns/promises";
@@ -525,4 +525,8 @@ Bun.serve({
 });
 setInterval(() => void tidy().catch(console.error), MINUTE);
 process.on("SIGTERM", () => process.exit(0));
+if (/^(runc|crun|youki|io\.containerd\.runc)/.test(SANDBOX_RUNTIME))
+  console.warn(
+    `"${SANDBOX_RUNTIME}" gives no kernel of its own: one hole in this one, and the code in here has your server. Fine on your own machine, not for what other people or web pages had a say in.`,
+  );
 console.log(`Sandboxes in ${SANDBOX_RUNTIME}, at most ${SANDBOX_MOST} at once`);

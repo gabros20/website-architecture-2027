@@ -26,19 +26,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "agents": {
-          "name": "agents",
-          "type": "json",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "apps": {
-          "name": "apps",
-          "type": "json",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'[]'::json"
-        },
         "dollars": {
           "name": "dollars",
           "type": "double precision",
@@ -791,12 +778,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "shape": {
-          "name": "shape",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "result": {
           "name": "result",
           "type": "text",
@@ -1273,12 +1254,6 @@
           "type": "bigint",
           "primaryKey": false,
           "notNull": true
-        },
-        "hours": {
-          "name": "hours",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
         },
         "created_at": {
           "name": "created_at",

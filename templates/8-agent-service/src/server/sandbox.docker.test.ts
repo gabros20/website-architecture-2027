@@ -69,6 +69,20 @@ real("there is no way out, except to the registries when it is open", async () =
   expect((await run(box, "npm view left-pad version", { open: true })).out).toContain("1.3.0");
 });
 
+real("what a command leaves running has no way out after it, also when it holds on to the output", async () => {
+  const box = open();
+  const tries = `for i in $(seq 40); do curl -s -m 5 -o /dev/null https://registry.npmjs.org/left-pad && date +%s >> /box/work/out; sleep 0.5; done`;
+  const { code } = await run(box, `setsid bash -c '${tries}' & sleep 3`, { open: true });
+  expect(code).toBe(0);
+  await Bun.sleep(3_000);
+  const count = async () => Number((await run(box, "wc -l < /box/work/out")).out);
+  const before = await count();
+  expect(before).toBeGreaterThan(0);
+  await Bun.sleep(5_000);
+  expect((await run(box, "pgrep -f registry.npmjs.org | wc -l")).out.trim()).not.toBe("0");
+  expect(await count()).toBe(before);
+});
+
 real("it can't write outside, become more than it is, or take the whole machine", async () => {
   const box = open();
   expect((await run(box, "touch /usr/bin/x")).code).not.toBe(0);
