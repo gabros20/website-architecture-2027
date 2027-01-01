@@ -41,9 +41,9 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (8) | Doing (0) | Waiting for a person (8) | Built, not on main (1) | Done (127 of 155) |
+| Next (9) | Doing (0) | Waiting for a person (8) | Built, not on main (1) | Done (127 of 156) |
 | --- | --- | --- | --- | --- |
-| **8.1** Update Vite, Astro and Better Auth<br><br>**10.2** Old jobs meet new code<br><br>**10.3** A passage and its file have one owner<br><br>**10.4** A command that started is written down first<br><br>**10.19** A call is in the books once<br><br>and 3 more |   | **3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.12** Bringing data in and out<br><br>**9.1** Try what is not proven<br><br>**9.2** Booking: calendars, nights, answers by mail<br><br>and 3 more | **10.1** What the second opinion found | **2.7** An old copy can be updated<br><br>**2.12** Who could want what, door by door<br><br>**4.6** Two people change the same thing<br><br>**4.9** Why do I have this?<br><br>**4.11** An action outside that must not happen twice<br><br>and 122 more |
+| **8.1** Update Vite, Astro and Better Auth<br><br>**10.2** Old jobs meet new code<br><br>**10.3** A passage and its file have one owner<br><br>**10.4** A command that started is written down first<br><br>**10.19** A call is in the books once<br><br>and 4 more |   | **3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.12** Bringing data in and out<br><br>**9.1** Try what is not proven<br><br>**9.2** Booking: calendars, nights, answers by mail<br><br>and 3 more | **10.1** What the second opinion found | **2.7** An old copy can be updated<br><br>**2.12** Who could want what, door by door<br><br>**4.6** Two people change the same thing<br><br>**4.9** Why do I have this?<br><br>**4.11** An action outside that must not happen twice<br><br>and 122 more |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 | 7 | Large files, when we are in them anyway | 7 of 7 |   |
 | 8 | Versions to look at | 2 of 3 |   |
 | 9 | Open from before | 1 of 5 |   |
-| 10 | Companies, heavy work, and several services | 0 of 20 | 1 |
+| 10 | Companies, heavy work, and several services | 0 of 21 | 1 |
 
 ## 1. Mend what is wrong
 
@@ -258,14 +258,15 @@ Designed in docs/ownership.md and docs/services.md. In this order: first what is
 
 ### 10b. Who owns what
 
-- ☐ **10.18 A table of owners.** `owners` in the templates 5, 6 and 7, with a row for each person. `uploads` is the first block with a real reference. *Proof:* a file for nobody is refused, and a closed owner can't be made again and get its old files. (M, after 10.2)
-- ☐ **10.5 `teams` becomes `workspaces`, with an end.** The new name, the roles owner, admin, member and guest, and closing in steps. Whoever pays can't be left without an owner. *Proof:* the last owner of a workspace with a subscription can't delete their account before handing over, and a closed one can't be made again. (M, after 10.18)
-- ☐ **10.6 Block `projects`.** Projects of an owner, and in a workspace who may read, edit or manage each. `can` for decisions and the same rule for lists. `projects` in `7-ai-agents` gets its true name. *Proof:* a guest finds nothing of another project, also in search and export. Access for somebody outside is refused by the database. Whoever leaves loses all projects at once, also in a race. A project moves up with everything in it. (M, after 10.5)
-- ☐ **10.7 Money, limits and keys for a workspace.** `selling` and `access` tell apart who pays, who gets it and who sees invoices. `keys` has keys of an owner. A limit for a workspace beside the one for a person. *Proof:* whoever bought it and made the key leaves, and both go on. The last seat is given once. (L, after 10.5)
-- ☐ **10.8 A second lock in the database.** Row level security as a choice: `within(db, person, work)` and rules for the tables that know owners and projects. *Proof:* one connection serves two workspaces in turn, with an error in between, and a query without a condition shows nothing of the other. A guest sees one project. (M, after 10.2, 10.6)
-- ☐ **10.20 Chats and documents of an owner.** `user_id` in `shared/ai` and `shared/engine` becomes `owner` and `by`. A chat in a workspace can be private. Memory, skills and connected accounts stay with the person. *Proof:* a private chat and what it quoted never show up in the answer for somebody else. (L, after 10.3, 10.6)
-- ☐ **10.9 Work that waits asks again whether it may.** Jobs, runs of agents and uploads carry the owner and the person, and ask before they do something. Clearing up after somebody goes on without them. *Proof:* somebody loses access while a job, an agent and an upload wait, and none of the three does it. (M, after 10.6)
-- ☐ **10.10 Every shape, put together.** One test for each: a person, a person with projects, a workspace, a workspace with projects, both. And an app with data that grows from the first to the last and back. The guide for it in the skill. *Proof:* it passes in both full-stack templates, and nothing is lost or seen by somebody else on the way. (M, after 10.7, 10.9)
+- ☐ **10.18 A table of owners.** `owners` in the templates 5, 6 and 7 with a trigger for each account, `place` and `reach` in one file each, and the check that knows every table with a place. The direct change of the columns as one SQL file per template. *Proof:* an account made by anybody has one owner, false names are refused, a feature without `reach` fails the check, and a database of the last release with rows in it comes through. (L, after )
+- ☐ **10.21 Files have a place.** `uploads` with `place`. A file whose owner is gone is one to clear away, also when it was confirmed. *Proof:* a person, a workspace and a project are deleted while a file is confirmed, and both its names are gone from the store in the end, also after it failed once. (S, after 10.18)
+- ☐ **10.5 `teams` becomes `workspaces`, with an end.** The new name, the roles owner, member and guest, `joined`, holding a place, and closing in steps. A guest doesn't see the list of members. *Proof:* the last owner of a workspace that pays can't leave. A closed one can't be made again. Somebody is taken out while they write, in both orders. (M, after 10.21)
+- ☐ **10.6 Block `projects`.** Projects of an owner. With `workspaces` also `members` and access for one person, and one project moves from a person into a workspace and back. `projects` in `7-ai-agents` becomes repositories first. *Proof:* three blocks in six orders end in the same database. A guest finds nothing of another project. A moved project takes everything in it and nothing else. (M, after 10.5)
+- ☐ **10.7 Money and limits for a workspace.** Usage, holds and windows name the owner and the person. Credits replace the plan they belong to and never the limit of a person. A purchase tells apart who buys, who pays and who gets it. Keys of a workspace come later. *Proof:* a member at their limit is refused although the workspace has credits left. Two calls at the same moment don't take the last money twice. (L, after 10.6, 10.19)
+- ☐ **10.20 Chats and documents of an owner.** `user_id` in `shared/ai` and `shared/engine` becomes `owner` and `by`. A chat in a workspace can be private. Memory, skills and connected accounts stay with the person. *Proof:* a private chat and what it quoted never show up in the answer for somebody else. (L, after 10.3, 10.7)
+- ☐ **10.9 Work that waits asks again whether it may.** Jobs, runs of agents and uploads carry the owner and the person, and ask before they do something. Clearing up after somebody goes on without them. *Proof:* somebody loses access while a job, an agent and an upload wait, and none of the three does it. (M, after 10.20)
+- ☐ **10.10 Every shape, put together.** One test for each: a person, a person with projects, a workspace, a workspace with projects, both. And an app with data that grows from the first to the last and back. The guide for it in the skill. *Proof:* it passes in both full-stack templates, and nothing is lost or seen by somebody else on the way. (M, after 10.9)
+- ☐ **10.8 Later: a second lock in the database.** Row level security as a choice: `within(db, person, work)` and rules for the tables that know owners and projects. *Proof:* one connection serves two workspaces in turn, with an error in between, and a query without a condition shows nothing of the other. A guest sees one project. (M, after 10.10)
 
 ### 10c. Whether it runs
 

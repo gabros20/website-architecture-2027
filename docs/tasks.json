@@ -1709,30 +1709,39 @@
             {
               "id": "10.18",
               "title": "A table of owners",
-              "text": "`owners` in the templates 5, 6 and 7, with a row for each person. `uploads` is the first block with a real reference.",
-              "proof": "a file for nobody is refused, and a closed owner can't be made again and get its old files.",
-              "size": "M",
+              "text": "`owners` in the templates 5, 6 and 7 with a trigger for each account, `place` and `reach` in one file each, and the check that knows every table with a place. The direct change of the columns as one SQL file per template.",
+              "proof": "an account made by anybody has one owner, false names are refused, a feature without `reach` fails the check, and a database of the last release with rows in it comes through.",
+              "size": "L",
+              "after": [],
+              "state": "todo"
+            },
+            {
+              "id": "10.21",
+              "title": "Files have a place",
+              "text": "`uploads` with `place`. A file whose owner is gone is one to clear away, also when it was confirmed.",
+              "proof": "a person, a workspace and a project are deleted while a file is confirmed, and both its names are gone from the store in the end, also after it failed once.",
+              "size": "S",
               "after": [
-                "10.2"
+                "10.18"
               ],
               "state": "todo"
             },
             {
               "id": "10.5",
               "title": "`teams` becomes `workspaces`, with an end",
-              "text": "The new name, the roles owner, admin, member and guest, and closing in steps. Whoever pays can't be left without an owner.",
-              "proof": "the last owner of a workspace with a subscription can't delete their account before handing over, and a closed one can't be made again.",
+              "text": "The new name, the roles owner, member and guest, `joined`, holding a place, and closing in steps. A guest doesn't see the list of members.",
+              "proof": "the last owner of a workspace that pays can't leave. A closed one can't be made again. Somebody is taken out while they write, in both orders.",
               "size": "M",
               "state": "todo",
               "after": [
-                "10.18"
+                "10.21"
               ]
             },
             {
               "id": "10.6",
               "title": "Block `projects`",
-              "text": "Projects of an owner, and in a workspace who may read, edit or manage each. `can` for decisions and the same rule for lists. `projects` in `7-ai-agents` gets its true name.",
-              "proof": "a guest finds nothing of another project, also in search and export. Access for somebody outside is refused by the database. Whoever leaves loses all projects at once, also in a race. A project moves up with everything in it.",
+              "text": "Projects of an owner. With `workspaces` also `members` and access for one person, and one project moves from a person into a workspace and back. `projects` in `7-ai-agents` becomes repositories first.",
+              "proof": "three blocks in six orders end in the same database. A guest finds nothing of another project. A moved project takes everything in it and nothing else.",
               "size": "M",
               "after": [
                 "10.5"
@@ -1741,24 +1750,13 @@
             },
             {
               "id": "10.7",
-              "title": "Money, limits and keys for a workspace",
-              "text": "`selling` and `access` tell apart who pays, who gets it and who sees invoices. `keys` has keys of an owner. A limit for a workspace beside the one for a person.",
-              "proof": "whoever bought it and made the key leaves, and both go on. The last seat is given once.",
+              "title": "Money and limits for a workspace",
+              "text": "Usage, holds and windows name the owner and the person. Credits replace the plan they belong to and never the limit of a person. A purchase tells apart who buys, who pays and who gets it. Keys of a workspace come later.",
+              "proof": "a member at their limit is refused although the workspace has credits left. Two calls at the same moment don't take the last money twice.",
               "size": "L",
               "after": [
-                "10.5"
-              ],
-              "state": "todo"
-            },
-            {
-              "id": "10.8",
-              "title": "A second lock in the database",
-              "text": "Row level security as a choice: `within(db, person, work)` and rules for the tables that know owners and projects.",
-              "proof": "one connection serves two workspaces in turn, with an error in between, and a query without a condition shows nothing of the other. A guest sees one project.",
-              "size": "M",
-              "after": [
-                "10.2",
-                "10.6"
+                "10.6",
+                "10.19"
               ],
               "state": "todo"
             },
@@ -1770,7 +1768,7 @@
               "size": "L",
               "after": [
                 "10.3",
-                "10.6"
+                "10.7"
               ],
               "state": "todo"
             },
@@ -1781,7 +1779,7 @@
               "proof": "somebody loses access while a job, an agent and an upload wait, and none of the three does it.",
               "size": "M",
               "after": [
-                "10.6"
+                "10.20"
               ],
               "state": "todo"
             },
@@ -1792,8 +1790,18 @@
               "proof": "it passes in both full-stack templates, and nothing is lost or seen by somebody else on the way.",
               "size": "M",
               "after": [
-                "10.7",
                 "10.9"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "10.8",
+              "title": "Later: a second lock in the database",
+              "text": "Row level security as a choice: `within(db, person, work)` and rules for the tables that know owners and projects.",
+              "proof": "one connection serves two workspaces in turn, with an error in between, and a query without a condition shows nothing of the other. A guest sees one project.",
+              "size": "M",
+              "after": [
+                "10.10"
               ],
               "state": "todo"
             }

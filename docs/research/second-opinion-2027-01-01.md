@@ -38,3 +38,21 @@ Asked again on the same day, about one design for every app from one person to m
 **Where we went another way:** it would leave small apps with `user_id` and add `owners` when something is shared. In one app that is the smaller step. In a collection every block would then need two forms.
 
 **And one more fault to look at:** `settle` in `shared/ai` writes a call into the books before it knows whether it was settled already. Called twice it would count twice. We found nobody who calls it twice. Card 10.19.
+
+### The debate
+
+Three more rounds before anything was built, with a trial for every question that one could decide. [Ownership](../ownership.md) is what came out.
+
+| Question | It began with | It ended with | What decided |
+| --- | --- | --- | --- |
+| A closed owner | Its row stays for good (both) | It is deleted and takes its things along | Our attack: a forgotten block would keep personal data. Tried |
+| Who points to whom | `owners` names its workspace (second opinion) | The workspace is an owner (ours) | The base stays as it is. Six orders, one database. Then it found that a workspace could be put over a person, and the database refuses that now |
+| The column `project` | Not thought of (ours) | One file gives every table its place | Its challenge: prove it in every order. Tried |
+| Access | Blocks add ways in, everything in one sum (ours) | They add up inside of fixed limits (second opinion) | The owner of a workspace read private chats |
+| Files of a deleted owner | A table of what to erase (second opinion) | The file without an owner is that table (ours) | Simpler, tried |
+| A new project | Closed for members (ours) | Open, with "may read" and "may edit" | Six products looked at |
+| First step to a team | Everything becomes a workspace (ours) | One project moves (second opinion) | Who hires has other clients too |
+| Admin | In it (ours) | Later (second opinion) | Nobody needs it yet |
+| The check for a forgotten rule | A parser for everything (second opinion) | A small one that says what it can't see (ours) | A check that nobody understands gets switched off |
+
+Two results of ours were wrong at first. An inbox was measured on an empty table, because an insert had failed, and a count of files asked the wrong question. Counting the rows first would have shown both.
