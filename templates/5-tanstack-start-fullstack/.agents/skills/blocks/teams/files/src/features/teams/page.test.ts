@@ -8,7 +8,12 @@ import { createTeam, join, teamsOf } from "./store.server.ts";
 import { invitations, teams } from "./tables.server.ts";
 
 const db = await openPglite("memory");
-const person = (id: string, emailVerified = true) => ({ id, name: id, email: `${id}@example.com`, emailVerified });
+const person = (id: string, emailVerified = true) => ({
+  id,
+  name: `${id} Quill`,
+  email: `${id}@example.com`,
+  emailVerified,
+});
 beforeEach(async () => {
   await db.delete(teams);
   await db.delete(limits);
@@ -47,7 +52,7 @@ test("the mail names neither the team nor a person, and only the right account h
   const { id: team } = await createTeam(db, "ada", "Visit evil.example now");
   const mail = await mailed(() => sendInvitation(db, "ada", to(team)));
   expect(mail).not.toContain("evil");
-  expect(mail).not.toContain("ada");
+  expect(mail).not.toContain("Quill");
   const id = idIn(mail);
   expect(await invitationPage(db, "bob", id)).toMatchObject({ state: "open", team: { id: team } });
   expect(await invitationPage(db, "eve", id)).toEqual({ state: "elsewhere" });

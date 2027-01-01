@@ -36,6 +36,7 @@ test("an address moves after both mailboxes agreed", async ({ page, person }) =>
   await open(page, "/account");
   await expect(page.getByText(next.email)).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("link", { name: "Sign in" }).first()).toBeVisible();
   await open(page, "/sign-in?next=/account");
   await signIn(page, next);
   await expect(page.getByText(next.email)).toBeVisible();
