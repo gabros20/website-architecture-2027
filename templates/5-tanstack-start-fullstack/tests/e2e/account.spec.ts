@@ -1,5 +1,7 @@
 import { exec } from "node:child_process";
+import { once } from "node:events";
 import { readFile } from "node:fs/promises";
+import { type AddressInfo, createServer } from "node:net";
 import { promisify } from "node:util";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect } from "@playwright/test";
@@ -166,10 +168,14 @@ test("guessing a password stops after five tries", async ({ page, person }) => {
   await expect(alert(page)).toContainText("Too many tries");
 });
 
-test("without its settings the built server stops, and names what is missing", async ({ baseURL }) => {
+test("without its settings the built server stops, and names what is missing", async () => {
   // As on a server where somebody forgot them, and NODE_ENV too. The secret of development is public.
   const { scripts } = JSON.parse(await readFile("package.json", "utf8")) as { scripts: { start: string } };
-  const port = String(Number(new URL(baseURL!).port) + 20 + test.info().parallelIndex);
+  // A port that is free right now. Next.js reads 0 as 3000, so the server can't look for one itself.
+  const free = createServer().listen(0);
+  await once(free, "listening");
+  const port = String((free.address() as AddressInfo).port);
+  await new Promise((done) => free.close(done));
   const env = { PATH: process.env.PATH, PORT: port } as unknown as NodeJS.ProcessEnv;
   const said = await promisify(exec)(scripts.start, { env, timeout: 15_000 }).then(
     () => "it ran",
