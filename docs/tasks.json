@@ -896,6 +896,14 @@
               "state": "todo"
             },
             {
+              "id": "2.12",
+              "title": "Who could want what, door by door",
+              "text": "One page for each of 5 to 8: every door, who may come in, what they could want, what stops them, and who notices. With it, what happens when a secret is changed: `BETTER_AUTH_SECRET`, the key of the service, the links in mails.",
+              "proof": "a test fails when a door is missing from the page, and one changes each secret and says what has to be done again.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
               "id": "2.8",
               "title": "The gate tests what `scripts/new.ts` and other shared scripts change",
               "text": "Today a change there tests no template.",
@@ -1405,6 +1413,13 @@
               "title": "The agent service stops the work of somebody who was suspended in the app",
               "text": "The app no longer asks it for anything, but what it has begun goes on until the budget is gone. In 7-ai-agents it stops before the next step.",
               "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "6.10",
+              "title": "What a model provider hears and keeps, and how good the answers are",
+              "text": "For each provider that 6, 7 and 8 can use: what they get, how long they keep it, whether they train on it, and the setting that changes that. What an answer has quoted stays in the conversation after its file was deleted: say so beside the button. And 20 questions with good answers for 6, asked by hand after a change of model.",
+              "size": "M",
               "state": "todo"
             }
           ]
