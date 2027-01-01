@@ -901,7 +901,9 @@
               "text": "One page for each of 5 to 8: every door, who may come in, what they could want, what stops them, and who notices. With it, what happens when a secret is changed: `BETTER_AUTH_SECRET`, the key of the service, the links in mails.",
               "proof": "a test fails when a door is missing from the page, and one changes each secret and says what has to be done again.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "note": "docs/doors.md with 42 addresses, and a check that finds them in the code. A new secret: auth-options.test.ts, connections.test.ts, apps.test.ts. It found that in 7 no app could have logged in any more",
+              "changed": "2027-01-01"
             },
             {
               "id": "2.8",

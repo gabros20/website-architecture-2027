@@ -43,6 +43,7 @@ Send yourself one booking with your real mail provider before you go live, and l
 - It takes no money.
 - Calendars are told and never read.
 - `/bookings` shows the next 200.
+- The links of guests are signed with `BETTER_AUTH_SECRET`. After a new one they open nothing, and a guest writes to you instead.
 
 ## Build on it
 

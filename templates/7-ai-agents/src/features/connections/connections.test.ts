@@ -183,6 +183,25 @@ test("when a login has ended, the model says so and the page offers a new one", 
   expect((await only()).tools.find((t) => t.name === "find")!.mode).toBe("read");
 });
 
+test("after a new secret a service is signed in to again, and what was switched on stays on", async () => {
+  const { go } = await connect(db, "ada", `${notes.url}/mcp`, undefined, BACK);
+  await comeBack(db, "ada", (await logIn(go!)).searchParams);
+  const { id } = await only();
+  await choose("ada", id, "find", "read");
+  const known = env().BETTER_AUTH_SECRET;
+  env().BETTER_AUTH_SECRET = "another-secret-that-is-long-enough-for-this";
+  try {
+    expect((await call("localhost_find", { word: "x" })).text).toContain("sign in to localhost again");
+    expect((await only()).status).toBe("signIn");
+    const again = await lookAgain(db, "ada", id, BACK);
+    expect((await comeBack(db, "ada", (await logIn(again.go!)).searchParams)).ok).toBe(true);
+    expect((await only()).tools.find((tool) => tool.name === "find")!.mode).toBe("read");
+    expect((await call("localhost_find", { word: "x" })).ok).toBe(true);
+  } finally {
+    env().BETTER_AUTH_SECRET = known;
+  }
+});
+
 test("a login that was refused, or an answer from somewhere else, changes nothing", async () => {
   const { go } = await connect(db, "ada", `${notes.url}/mcp`, undefined, BACK);
   const answer = (await logIn(go!)).searchParams;

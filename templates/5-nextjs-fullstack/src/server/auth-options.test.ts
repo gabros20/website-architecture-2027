@@ -4,6 +4,7 @@ import { getIP } from "better-auth/api";
 import { hasPassword } from "../features/account/store.server.ts";
 import { authOptions } from "./auth-options.server.ts";
 import type { Db } from "./db.server.ts";
+import { env } from "./env.server.ts";
 import type { Mail } from "./mail.server.ts";
 import { openPglite } from "./pglite.server.ts";
 import { account, session, user } from "./schema.ts";
@@ -323,4 +324,19 @@ test("somebody who comes back within a week stays signed in, and the cookie lear
   const quiet = await call("get-session?disableRefresh=true", undefined, { cookie });
   expect([!!quiet.body, quiet.cookie]).toEqual([true, ""]);
   expect((await call("get-session", undefined, { cookie })).cookie).toContain("session_token");
+});
+
+test("after a new secret everybody signs in again, passwords stay, and links from before open nothing", async () => {
+  const before = start();
+  const cookie = await before.join();
+  await before.call("sign-up/email", { ...ada, email: "ben@example.com" });
+  const old = before.token();
+  const known = env().BETTER_AUTH_SECRET;
+  env().BETTER_AUTH_SECRET = "another-secret-that-is-long-enough-for-this";
+  const after = start();
+  env().BETTER_AUTH_SECRET = known;
+  expect([await before.signedIn(cookie), await after.signedIn(cookie)]).toEqual([true, false]);
+  await after.call(`verify-email?token=${old}`);
+  expect((await after.call("sign-in/email", { ...ada, email: "ben@example.com" })).status).toBe(403);
+  expect(await after.signedIn((await after.call("sign-in/email", ada)).cookie)).toBe(true);
 });

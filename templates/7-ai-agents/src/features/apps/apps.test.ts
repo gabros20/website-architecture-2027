@@ -50,11 +50,12 @@ beforeAll(async () => {
     opened.push(String(address));
     return Promise.resolve(Response.json(about));
   }) as typeof outside;
-  const auth = betterAuth({
-    ...authOptions(db),
-    rateLimit: { enabled: false },
-    plugins: appLogin(open),
-  });
+  const logins = (more = {}) =>
+    betterAuth({ ...authOptions(db), rateLimit: { enabled: false }, plugins: appLogin(open), ...more });
+  let auth = logins();
+  newSecret = () => {
+    auth = logins({ secret: "b".repeat(40) });
+  };
   const getAuth = () => Promise.resolve(auth);
   answer = (request) => {
     const { pathname } = new URL(request.url);
@@ -82,6 +83,8 @@ beforeEach(() => {
 afterAll(() => site.stop(true));
 
 let answer: (request: Request) => Promise<Response>;
+/** As after a change of BETTER_AUTH_SECRET and a new start. */
+let newSecret: () => void;
 
 interface Sent {
   who?: string;
@@ -622,4 +625,15 @@ test("deleting an account takes its apps along", async () => {
   await letIn("bob");
   await db.delete(user).where(eq(user.id, people.bob!.id));
   expect(await db.select().from(oauthConsent).where(eq(oauthConsent.userId, people.bob!.id))).toEqual([]);
+});
+
+// The last one, because everybody here is signed out afterwards.
+test("after a new secret the apps go on with a new key, and what the old key signed is worth nothing", async () => {
+  const { access_token: old, refresh_token: refresh } = await letIn("ada");
+  expect((await use(old, "search_files", { query: "launch" })).failed).toBe(false);
+  newSecret();
+  await expect(use(old, "search_files", { query: "launch" })).rejects.toThrow();
+  const now = await token({ grant_type: "refresh_token", refresh_token: refresh });
+  expect(now.status).toBe(200);
+  expect((await use(now.access_token, "search_files", { query: "launch" })).failed).toBe(false);
 });

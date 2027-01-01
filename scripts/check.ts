@@ -48,10 +48,25 @@ for (const { id } of templates) {
   if (fresh) errors.push('docs/tasks.md is older than docs/tasks.json: bun run tasks');
 }
 
+// Every address that answers somebody from outside stands in docs/doors.md, with who could want what there.
+{
+  const doors = await Bun.file(join(root, 'docs/doors.md')).text();
+  const ours = new Set<string>();
+  for (const path of new Bun.Glob('templates/*/src/routes/{api,\\[.\\]well-known}/**/*.ts').scanSync({ cwd: root }))
+    ours.add(path.replace(/^.*?src\/routes|(\/index)?\.ts$/g, '').replaceAll('[.]', '.'));
+  for (const path of new Bun.Glob('templates/*/src/app/**/route.ts').scanSync({ cwd: root })) ours.add(path.replace(/^.*?src\/app|\/route\.ts$/g, ''));
+  for (const file of ['app.ts', 'main.ts', 'features/channels/telegram.server.ts', 'features/channels/slack.server.ts'])
+    for (const [, path] of (await Bun.file(join(root, 'templates/8-agent-service/src', file)).text()).matchAll(/"(\/(?:v1|health|chat|channels)[\w/:.]*)"/g)) ours.add(path!);
+  for (const path of new Bun.Glob('shared/fullstack/blocks/*/README.md').scanSync({ cwd: root }))
+    for (const [, at] of (/^\| Addresses \|(.*)$/m.exec(await Bun.file(join(root, path)).text())?.[1] ?? '').matchAll(/`([^`]+)`/g)) ours.add(at!);
+  for (const path of ours) if (!doors.includes(`\`${path}\``)) errors.push(`docs/doors.md: nothing about ${path}`);
+  if (ours.size < 40) errors.push(`docs/doors.md: only ${ours.size} addresses were found, so something looks in the wrong place`);
+}
+
 // The audit: every result belongs to a check, has its evidence, and what is open has a next step.
 errors.push(...lookAtAudit().errors);
 
-const docs = ['README.md', 'AGENTS.md', 'site/README.md', 'site/AGENTS.md', 'docs/demos.md', 'docs/blocks.md', 'docs/building-blocks.md', 'docs/tasks.md', 'docs/foundation-audit.md', 'docs/audits/foundation.md', ...new Bun.Glob('{wiki,skills,shared/fullstack/blocks}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];
+const docs = ['README.md', 'AGENTS.md', 'site/README.md', 'site/AGENTS.md', 'docs/demos.md', 'docs/blocks.md', 'docs/doors.md', 'docs/building-blocks.md', 'docs/tasks.md', 'docs/foundation-audit.md', 'docs/audits/foundation.md', ...new Bun.Glob('{wiki,skills,shared/fullstack/blocks}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];
 for (const doc of docs) {
   if (!existsSync(join(root, doc))) continue;
   const text = (await Bun.file(join(root, doc)).text()).replace(/```[\s\S]*?```/g, '');

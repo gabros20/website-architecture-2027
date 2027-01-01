@@ -164,8 +164,10 @@ const tries: Record<string, Try> = {
 };
 /** These take nobody else's id: what they do is about the person themselves, whoever asks. */
 const OWN = [
+  "agents/endTalks",
   "agents/forgetTalks",
   "keys/createKey",
+  "keys/dropKeys",
   "profile/rename",
   "staff/isSuspended",
   "teams/createTeam",
@@ -173,6 +175,8 @@ const OWN = [
   "uploads/removeUploads",
   // What opens it is the code, and whoever has that may.
   "selling/openCode",
+  // It makes others wait and tells nothing.
+  "teams/lock",
 ];
 
 test("every function that takes a person is in this file", async () => {

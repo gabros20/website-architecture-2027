@@ -1,7 +1,8 @@
 import { cimd } from "@better-auth/cimd";
 import { mcp } from "@better-auth/mcp";
 import type { BetterAuthPlugin } from "better-auth";
-import { jwt } from "better-auth/plugins";
+import { symmetricDecrypt } from "better-auth/crypto";
+import { type Jwk, jwt, type JwtOptions } from "better-auth/plugins";
 import { env } from "../../server/env.server.ts";
 import { outside } from "../../server/outside.server.ts";
 
@@ -18,6 +19,24 @@ export const ourScreen = () => `${env().SITE_URL}/api/screen`;
 /** The address for agents of others, over A2A. */
 export const ourAgent = () => `${env().SITE_URL}/api/agent`;
 
+/** The keys for signing that today's BETTER_AUTH_SECRET opens. Another one was made before the secret changed: it could sign
+ * nothing and would stop every login, and whoever has the old secret could still sign with it. Without any the package
+ * makes a new one. */
+const ourKeys: JwtOptions["adapter"] = {
+  async getJwks({ context: { adapter, secretConfig: key } }) {
+    const all = await adapter.findMany<Jwk>({ model: "jwks" });
+    const opens = await Promise.all(
+      all.map(({ privateKey }) =>
+        symmetricDecrypt({ key, data: JSON.parse(privateKey) as string }).then(
+          () => true,
+          () => false,
+        ),
+      ),
+    );
+    return all.filter((_, at) => opens[at]);
+  },
+};
+
 /**
  * Lets an app log in for a person, the way MCP describes it. An app is known by an address of its own where it says who
  * it is. We open that address the same guarded way as every other one, so nobody can send us into our own network.
@@ -25,7 +44,7 @@ export const ourAgent = () => `${env().SITE_URL}/api/agent`;
 export const appLogin = (open: typeof outside = outside): BetterAuthPlugin[] =>
   appsMayAsk()
     ? [
-        jwt(),
+        jwt({ adapter: ourKeys }),
         mcp({
           loginPage: "/allow",
           consentPage: "/allow",
