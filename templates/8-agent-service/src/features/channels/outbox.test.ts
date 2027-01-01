@@ -17,7 +17,7 @@ async function late(says: [Sent, Sent]) {
   await db.insert(channelPosts).values({ owner, run: run!.id, task: id, kind: "text", text: "Hi" });
   const held = Promise.withResolvers<void>();
   const first = deliver(db, channel, () => held.promise.then(() => says[0]));
-  while (!(await db.$count(channelPosts, eq(channelPosts.tries, 1)))) await Bun.sleep(1);
+  while (!(await db.select().from(channelPosts)).some(({ tries }) => tries === 1)) await Bun.sleep(1);
   await db.update(channelPosts).set({ after: sql`now()` });
   expect(await deliver(db, channel, () => Promise.resolve(says[1]))).toBe(1);
   held.resolve();

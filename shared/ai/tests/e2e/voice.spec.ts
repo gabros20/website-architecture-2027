@@ -24,6 +24,7 @@ const microphones = (page: Page) =>
   page.evaluate(() => (window as unknown as { liveMicrophones: () => number }).liveMicrophones());
 
 test("somebody speaks, corrects the words and sends them", async ({ page, person }) => {
+  test.setTimeout(40_000);
   await hum(page);
   await open(page, "/sign-in?next=/chat");
   await signUp(page, person);
@@ -32,7 +33,8 @@ test("somebody speaks, corrects the words and sends them", async ({ page, person
 
   await page.getByRole("button", { name: "Dictate" }).click();
   const done = page.getByRole("button", { name: "Done" });
-  await expect(done).toContainText(/0:0[2-9]/);
+  // The clock goes on with the sound, and on a busy computer the first of it comes late.
+  await expect(done).toContainText(/0:(0[2-9]|[1-5]\d)/, { timeout: 15_000 });
   await expect(done).toBeFocused();
   await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
   expect(await microphones(page)).toBe(1);

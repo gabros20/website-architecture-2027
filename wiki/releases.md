@@ -28,6 +28,7 @@ Measured again: the pages weigh exactly what they did, and `3-astro-react-island
 - **The agent for alarms can report** (block `ops`). The guide made a key that couldn't read the answer, so people always heard "can't be reached". **In your service:** `bun run key change <app> --may read,work`. The key stays.
 - **A confirmed file stays what it was** (block `uploads`), also when two confirmations come at once.
 - **The clock goes on** (block `jobs`) when one look at the jobs never comes back.
+- **A page keeps its title while it refreshes** (`5-nextjs-fullstack`). Next.js sent it after the rest, and in 6 of 130 tries the tab showed the bare address for a third of a second. With `htmlLimitedBots: /.*/` in `next.config.ts` it never did. **In your copy:** take over that line
 - **A chat message that arrived counts as sent** (`8-agent-service`), also when its sender comes back late.
 - `bun run blocks uses` names all jobs of a block. Those written as `async function` were missing.
 

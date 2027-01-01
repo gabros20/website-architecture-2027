@@ -17,6 +17,9 @@ export default {
   // The photos are ready to use. The image service would only be one more thing that anybody can call.
   images: { unoptimized: true },
   poweredByHeader: false,
+  // A page waits for its title. Otherwise Next.js sends the title after the rest, and when a page refreshes the title
+  // can be gone for a third of a second. Take this out when a title needs a slow query.
+  htmlLimitedBots: /.*/,
   agentRules: false,
   experimental: {
     agentUpgrade: false,
