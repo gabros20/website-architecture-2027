@@ -118,4 +118,5 @@ if (await readme.exists()) await Bun.write(readme, (await readme.text()).replace
 await Bun.write(join(target, 'template.json'), `${JSON.stringify({ template: t.id, version: t.version, commit }, null, 2)}\n`);
 Bun.spawnSync(['git', 'init', '-q', '-b', 'main'], { cwd: target });
 console.log(`✔ ${t.name} ${t.version} → ${target} (${files.length} files)\n  next: cd ${target} && ${t.setup}\n  then read AGENTS.md`);
+if (commit.endsWith('-dirty')) console.warn('! this collection has changes that nobody has committed, and the copy has them too');
 if (t.setup.startsWith('bun')) console.log('  it needs Bun 1.5 (bun --version). An older one can\'t read bun.lock: bun upgrade');

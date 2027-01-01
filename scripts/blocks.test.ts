@@ -1,5 +1,6 @@
 // bun test scripts: the facts about a block come from its code, and a block without its limits doesn't pass.
 import { expect, test } from 'bun:test';
+import { root } from './lib.ts';
 import { circle, factsOf, gaps, saysWhatChanges, twice } from './blocks.ts';
 import { type Block, piecesOf } from '../shared/fullstack/scripts/blocks.ts';
 
@@ -46,4 +47,16 @@ test('two blocks with the same table, setting or address are found', () => {
 test('a block with pages says what happens while one of them is open', () => {
   const open = (says: string) => whole.replace('\n## Build on it\n', `\n## While a page is open\n\n${says}\n## Build on it\n`);
   expect([whole, open(''), open('- **The mug breaks:** it says so.\n')].map(saysWhatChanges)).toEqual([false, false, true]);
+});
+
+// On macOS and Windows places.ts and Places.tsx next to each other lead to the wrong one.
+test('no two files of a folder differ only in big and small letters', () => {
+  const seen = new Map<string, string>();
+  const twice: string[] = [];
+  for (const path of new Bun.Glob('{shared,templates/*/src}/**/*.{ts,tsx}').scanSync({ cwd: root })) {
+    const key = path.toLowerCase().replace(/\.tsx?$/, '');
+    if (seen.has(key)) twice.push(`${seen.get(key)} and ${path}`);
+    seen.set(key, path);
+  }
+  expect(twice).toEqual([]);
 });

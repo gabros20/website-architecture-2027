@@ -25,6 +25,7 @@ Several people share data: companies, workspaces, clubs, families. The team owns
 
 - Projects are an example of what a team owns: a table and its queries, without a page.
 - One person can send 50 invitations in a day.
+- An invitation opens no account where `SIGN_UP` is set: an address from outside has to be on that list too.
 - A team always has an owner: whoever would leave it without one gets `lastOwner`, also when they delete their account. `onlyOwnedBy` says which teams those are, for a sentence on the account page. A team that only this person is in goes with the account.
 - `deleteTeam` deletes what points to the team in this database. A right or a subscription with the owner `team:<id>` is only a name, so end those in the same transaction first. [selling](../selling/README.md) sells to people and not to teams.
 - `membersOf` gives everybody at once, and the page shows them all. For companies with a thousand people read it page by page, like `projectsOf`.

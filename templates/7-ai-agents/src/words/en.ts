@@ -141,6 +141,7 @@ export const en = {
     access_denied: "You came back from Google without signing in.",
     account_not_linked:
       "This email already has an account, but nobody has confirmed it. Sign in with its password, or choose a new one.",
+    signUpClosed: "Only some addresses can open an account here. Ask the people who run this site.",
     email_not_verified: "Google hasn't confirmed this email yet. Create an account with a password instead.",
   },
 };

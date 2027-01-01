@@ -10,9 +10,11 @@ test("staff find somebody, suspend them and let them in again", async ({ page, s
   await open(theirs, "/sign-in?next=/account");
   await signIn(theirs, them);
   await expect(theirs.getByText(them.email)).toBeVisible();
+  await expect(theirs.getByRole("navigation", { name: "For staff" })).toHaveCount(0);
 
-  await open(page, "/sign-in?next=/people");
+  await open(page, "/sign-in?next=/account");
   await signInAsStaff(page);
+  await page.getByRole("navigation", { name: "For staff" }).getByRole("link", { name: "People" }).click();
   await page.getByLabel("Name or email address").fill(them.email.toUpperCase());
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);

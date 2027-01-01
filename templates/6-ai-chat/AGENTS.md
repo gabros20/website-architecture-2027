@@ -186,7 +186,7 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 
 - **A link in a mail only opens a page.** What it is for happens when somebody presses the button there, because programs that check mail open every link.
 - **Never put a name into a mail.** Whoever signs up chooses it, and could write to strangers through you.
-- **Deleting an account** deletes the rows that reference `user` with `onDelete: "cascade"`. Give every table with something personal such a reference. Something that isn't only theirs must not vanish with them: a thing they have borrowed, an open invoice, a team without another owner. Leave out the cascade there, so the database refuses, and add a `leaving.server.ts` to the feature, with a line for it in `server/leaving.ts`. It clears what may go, and its `Expected` problem tells the person what to settle first. All of these lines happen together or not at all. Files and paid plans at other services are ended there too.
+- **Deleting an account** deletes the rows that reference `user` with `onDelete: "cascade"`. Give every table with something personal such a reference. What stays without its author, such as the things of a company, takes `onDelete: "set null"`. Something that isn't only theirs must not vanish with them: a thing they have borrowed, an open invoice, a team without another owner. Leave out the cascade there, so the database refuses, and add a `leaving.server.ts` to the feature, with a line for it in `server/leaving.ts`. It clears what may go, and its `Expected` problem tells the person what to settle first. All of these lines happen together or not at all. Files and paid plans at other services are ended there too.
 - **What works in somebody's name without their login** asks `mayAct(db, userId)` from `features/account/acting.server.ts` each time: an API key, a connected app, a schedule. A suspended person's login is closed, and these would otherwise go on. Who has to stop is said in `server/stops.ts`, and what has to be ended for them elsewhere in `server/halts.ts`.
 - **Money put aside for a running answer** outlives the account, without a name (`usage_holds`). Otherwise somebody could start answers, delete the account and use up the limit that everybody shares.
 - **Sign in with Google** appears when `GOOGLE_ID` and `GOOGLE_SECRET` are set. It opens an existing account only when its address was confirmed here, so nobody can wait for you with an account in your name. Somebody without a password sees that on the account page, and can delete the account within five minutes of signing in.
@@ -196,14 +196,14 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 
 ## Security
 
-What already holds, each with a test: the address after a login stays on this site, one person has ten bookings at a time at most (`MOST_AT_ONCE`), five login tries a minute per visitor, only the login calls in `authCalls` are answered, another site can't change anything here with a visitor's login, also not at an address in `api/`, and signing out ends the session on the server and in the other tabs. Whatever is written with `console.error` loses the values of its query first (`lib/log.server.ts`).
+What already holds, each with a test: the address after a login stays on this site, five login tries a minute per visitor, only the login calls in `authCalls` are answered, another site can't change anything here with a visitor's login, also not at an address in `api/`, and signing out ends the session on the server and in the other tabs. Whatever is written with `console.error` loses the values of its query first (`lib/log.server.ts`).
 
 **Before a real launch:**
 
 - **Know who hears what:** [PROVIDERS.md](PROVIDERS.md) says for each provider how long it keeps what people write and whether it trains on it. Two of them do until you opt out.
+- **Only for your company, or your customers?** Anybody can open an account, until `SIGN_UP` says which domains and addresses may, and each account may spend money on answers. It needs mail. To ask something else, such as a table of customers, change `mayJoin` in `features/account/may-join.server.ts`. Somebody who leaves keeps their account until you suspend it: `bun run add staff`.
 - **Connect mail:** set `MAIL_KEY` and `MAIL_FROM`. From then on an address has to be confirmed before its account opens, a lost password can be replaced, and the sign-up form no longer tells who has an account. Without them anybody can sign up with an address that isn't theirs, so never give rights by address.
-- **Delete `features/demo/`.** Its race writes to the database for anybody. A project made with `--blank` starts without it.
-- **Accounts worth stealing?** The login limit counts per visitor, so many visitors can try one account. Add a second factor and the check for leaked passwords, both are plugins of Better Auth.
+- **Accounts worth stealing?** The login limit counts per visitor, so many visitors can try one account. `bun run add second-step` asks for a code after the password. The check for leaked passwords is a plugin of Better Auth.
 - **Another host than Vercel or `deploy/`?** Limit the size of a request in front of the app. Caddy stops at 200 KB, Vercel at 4.5 MB, the login itself has no limit.
 
 **Skills:** `blocks`, `brand`, `ship`, `climb` in `.agents/skills/`.

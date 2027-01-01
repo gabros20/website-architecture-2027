@@ -30,8 +30,8 @@ Ask from the top. The first yes decides. The number says how much comes with a t
 ## Start a project
 
 ```bash
-npx bun@1.5.0 install                            # once, in this repo; an older Bun can't read the lockfile
-bun run new 2-astro-vanilla ~/Projects/my-site   # copies the template, starts a fresh git history
+npx bun@1.5.0 install                            # once, in this repo. It needs Bun 1.5: `bun --version`, `bun upgrade`
+bun run new 2-astro-vanilla ~/Projects/my-site   # copies the template into an empty git repository. Commit first thing
 # --blank starts without the example, full-stack projects keep their accounts
 # --english is --blank in one language, without the Hungarian pages
 ```

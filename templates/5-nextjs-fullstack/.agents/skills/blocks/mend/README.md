@@ -54,3 +54,7 @@ import { mend } from "./mend.hu.ts";
 ```ts into="src/features/jobs/store.server.ts" after='Look into the table "jobs"'
 , or open /stuck
 ```
+
+```ts into="src/features/staff/places.ts" after='  { path: "/people", name: words.staff.title },'
+  { path: "/stuck", name: words.mend.title },
+```

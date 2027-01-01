@@ -4,7 +4,7 @@ Stone 6 of the [template collection](../../README.md). A chat with a language mo
 
 ```bash
 bun install
-bunx playwright install chromium   # once, for the browser tests
+bunx playwright install chromium   # once, for the browser tests. Without it they use your Google Chrome
 bun run dev                        # http://localhost:4407, with its own database. No Docker, no key
 bun run add                        # features to put in: a contact form, jobs, teams, a staff area …
 ```
@@ -45,6 +45,7 @@ Without a key the answers come from a script, and everything around them is real
 - Prices of models stand in a file, and you keep them up to date.
 - A file is read and not kept. When people need the original back, add `uploads`.
 - Not proven yet: how good the search is in Hungarian, and how well a real model reads scans.
+- Anybody can open an account, and with it spend what its limits allow, until `SIGN_UP` says who may.
 - **Take another one when** it should do something, such as write into a calendar or look something up every morning: `7-ai-agents`. When the chat is only a help beside a shop, take `5-tanstack-start-fullstack` with `bun run add agents`.
 
 ## Build on it

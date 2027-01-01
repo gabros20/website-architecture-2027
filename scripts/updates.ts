@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { $, SQL } from 'bun';
 import { root } from './lib.ts';
+import { hasDocker, postgres } from './postgres.ts';
 
 /** What a table is made of, in an order that doesn't depend on how it came about. */
 const SHAPE = `
@@ -60,30 +61,22 @@ async function takeOut(ref: string, from: string, to: string) {
 /** One database goes from the `before` migrations, with rows in it, to those in `after`. Another one is made with `fresh`.
  * Says what is different. */
 async function differences(project: string, { before, after, fresh }: { before: string; after: string; fresh: string }) {
-  const name = `web-templates-update-${process.pid}-${crypto.randomUUID().slice(0, 8)}`;
-  try {
-    await $`docker run -d --rm --name ${name} -e POSTGRES_PASSWORD=test -p 127.0.0.1::5432 pgvector/pgvector:pg17`.quiet();
-    const port = (await $`docker port ${name} 5432`.text()).trim().split(':').at(-1);
-    for (let i = 0; i < 120 && (await $`docker exec ${name} pg_isready -h 127.0.0.1 -U postgres`.quiet().nothrow()).exitCode; i++) await Bun.sleep(250);
-    const { bringUp } = (await import(join(project, 'scripts/migrate.ts'))) as { bringUp: (url: string, folder: string) => Promise<unknown> };
-    const url = (database: string) => `postgres://postgres:test@127.0.0.1:${port}/${database}`;
-    for (const database of ['old', 'new']) await $`docker exec ${name} createdb -h 127.0.0.1 -U postgres ${database}`.quiet();
-    await bringUp(url('old'), before);
-    const old = new SQL(url('old'), { max: 1 }), made = new SQL(url('new'), { max: 1 });
-    const { tables, empty } = await fill(old);
-    await bringUp(url('old'), after);
-    await bringUp(url('new'), fresh);
-    const [is, should] = await Promise.all([old, made].map(async (sql) => ((await sql.unsafe(SHAPE)) as { it: string }[]).map(({ it }) => it)));
-    await Promise.all([old.close(), made.close()]);
-    return { tables, wrong: [...is!.filter((it) => !should!.includes(it)).map((it) => `only after an update: ${it}`), ...should!.filter((it) => !is!.includes(it)).map((it) => `missing after an update: ${it}`), ...empty.map((it) => `no row in ${it}`)] };
-  } finally {
-    await $`docker stop ${name}`.quiet().nothrow();
-  }
+  await using server = await postgres();
+  const { bringUp } = (await import(join(project, 'scripts/migrate.ts'))) as { bringUp: (url: string, folder: string) => Promise<unknown> };
+  const [oldUrl, newUrl] = [await server.database('old'), await server.database('new')];
+  await bringUp(oldUrl, before);
+  const old = new SQL(oldUrl, { max: 1 }), made = new SQL(newUrl, { max: 1 });
+  const { tables, empty } = await fill(old);
+  await bringUp(oldUrl, after);
+  await bringUp(newUrl, fresh);
+  const [is, should] = await Promise.all([old, made].map(async (sql) => ((await sql.unsafe(SHAPE)) as { it: string }[]).map(({ it }) => it)));
+  await Promise.all([old.close(), made.close()]);
+  return { tables, wrong: [...is!.filter((it) => !should!.includes(it)).map((it) => `only after an update: ${it}`), ...should!.filter((it) => !is!.includes(it)).map((it) => `missing after an update: ${it}`), ...empty.map((it) => `no row in ${it}`)] };
 }
 
 /** Runs the work in a folder of its own and says how it went. Without Docker there is no answer, and that is a no. */
 async function tell(label: string, work: (at: string) => Promise<{ tables: number; wrong: string[] }>): Promise<boolean> {
-  if ((await $`docker info`.quiet().nothrow()).exitCode) {
+  if (!(await hasDocker())) {
     console.error(`✖ ${label}: it needs Docker for a Postgres. Start it and try again.`);
     return false;
   }

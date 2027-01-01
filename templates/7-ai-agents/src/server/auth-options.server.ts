@@ -4,6 +4,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { and, eq, inArray, like, lt } from "drizzle-orm";
 import { SignUp } from "../features/account/account.ts";
 import { leave } from "../features/account/acting.server.ts";
+import { mayJoin } from "../features/account/may-join.server.ts";
 import { Expected } from "../lib/expected.ts";
 import { localeOf, localize } from "../words/locales.ts";
 import { mails } from "../words/mails.ts";
@@ -31,6 +32,9 @@ interface Connected {
   google?: { clientId: string; clientSecret: string } | undefined;
 }
 
+/** The code for an address that SIGN_UP does not let in. */
+const CLOSED = "signUpClosed";
+
 /** So many seconds after a login somebody may do what needs a fresh one. */
 export const FRESH = 300;
 
@@ -39,6 +43,8 @@ export const FRESH = 300;
  * be replaced. Without it anybody can sign up with an address that isn't theirs, so never give rights by address.
  */
 export function authOptions(db: Db, { send, google }: Connected = {}) {
+  if (env().SIGN_UP && !send)
+    throw new Error("SIGN_UP needs a mail service. Without one nobody has to own their address");
   /** Writes in the language of the page that asked, with a link to a page of ours. The link in the mail only opens that
    * page. What it is for happens when a person presses the button there: programs that check mail open every link. */
   const write = async (kind: keyof typeof mails.en, to: string, path: string, request?: Request) => {
@@ -104,10 +110,12 @@ export function authOptions(db: Db, { send, google }: Connected = {}) {
     hooks: {
       // Before the login service looks for the address, so the answer doesn't tell whether it has an account.
       before: createAuthMiddleware((ctx) => {
-        const isFine = ctx.path !== "/sign-up/email" || SignUp.safeParse(ctx.body).success;
-        return isFine
+        if (ctx.path !== "/sign-up/email") return Promise.resolve();
+        const { data } = SignUp.safeParse(ctx.body);
+        if (!data) return Promise.reject(new APIError("BAD_REQUEST", { code: "failed", message: "failed" }));
+        return mayJoin(data.email)
           ? Promise.resolve()
-          : Promise.reject(new APIError("BAD_REQUEST", { code: "failed", message: "failed" }));
+          : Promise.reject(new APIError("FORBIDDEN", { code: CLOSED, message: CLOSED }));
       }),
     },
     databaseHooks: {
@@ -135,8 +143,11 @@ export function authOptions(db: Db, { send, google }: Connected = {}) {
         },
       },
       // An account counts as proof of its address, so one that Google never confirmed doesn't open any.
-      validateUserInfo: ({ user, source }) =>
-        source.method === "oauth" && !user.emailVerified ? { error: "email_not_verified" } : undefined,
+      // Every new account comes through here, also one that a way to sign in of yours makes.
+      validateUserInfo: ({ user, source }) => {
+        if (source.method === "oauth" && !user.emailVerified) return { error: "email_not_verified" };
+        return source.action === "create-user" && !mayJoin(user.email ?? "") ? { error: CLOSED } : undefined;
+      },
     },
     // For five minutes after signing in, deleting the account doesn't need the password again.
     session: { freshAge: FRESH },
@@ -153,7 +164,11 @@ export function authOptions(db: Db, { send, google }: Connected = {}) {
         "/delete-user": tries,
       },
     },
-    advanced: { ipAddress: { trustedProxies: trustedProxies() } },
+    advanced: {
+      ipAddress: { trustedProxies: trustedProxies() },
+      // Said aloud: the service stops asking where a request comes from when it finds a setting with the name TEST.
+      disableOriginCheck: false,
+    },
     telemetry: { enabled: false },
   } satisfies BetterAuthOptions;
 }

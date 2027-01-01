@@ -116,3 +116,7 @@ import { booking, bookingProblems } from "./booking.hu.ts";
 # Who hears about bookings, and whom guests write to.
 BOOKING_TO=
 ```
+
+```ts into="src/features/staff/places.ts" after='  { path: "/people", name: words.staff.title },'
+  { path: "/bookings", name: words.booking.plan.title },
+```

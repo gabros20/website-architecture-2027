@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { authOptions } from "../../server/auth-options.server.ts";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
+import { dismiss, enlist } from "../../../scripts/staff.ts";
 import { mayAct } from "../account/acting.server.ts";
 import { session, user } from "../account/tables.server.ts";
 import { historyOf } from "../history/store.server.ts";
@@ -27,6 +28,22 @@ beforeEach(async () => {
   ids = { ada: await join("ada"), ben: await join("ben"), eve: await join("eve") };
   await db.update(user).set({ twoFactorEnabled: true });
   await db.insert(staff).values({ id: ids.ada });
+});
+
+test("the command says what is missing until somebody can be on the staff, and takes them off again", async () => {
+  const email = "BEN@example.com";
+  await db.update(user).set({ twoFactorEnabled: false });
+  expect(await enlist(db, "nobody@example.com")).toContain("Nobody has an account");
+  expect(await enlist(db, email)).toContain("isn't confirmed");
+  await db.update(user).set({ emailVerified: true });
+  expect(await enlist(db, email)).toContain("no second step");
+  await db.update(user).set({ twoFactorEnabled: true });
+  expect(await isStaff(db, ids.ben)).toBe(false);
+  expect([await enlist(db, email), await enlist(db, email)]).toEqual([null, null]);
+  expect([await isStaff(db, ids.ben), await isStaff(db, ids.eve)]).toEqual([true, false]);
+  expect(await dismiss(db, email)).toBeNull();
+  expect([await isStaff(db, ids.ben), await isStaff(db, ids.ada)]).toEqual([false, true]);
+  expect(await dismiss(db, email)).toContain("Nobody on the staff");
 });
 
 test("without the second step nobody is staff", async () => {

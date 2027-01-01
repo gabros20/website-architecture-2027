@@ -45,6 +45,7 @@ export const hu: Words = {
     access_denied: "Belépés nélkül jöttél vissza a Google-tól.",
     account_not_linked:
       "Ezzel az e-mail-címmel már van fiók, de még senki sem erősítette meg. Lépj be a jelszavával, vagy kérj újat.",
+    signUpClosed: "Itt csak bizonyos címekkel lehet fiókot nyitni. Kérdezd meg az oldal üzemeltetőit.",
     email_not_verified: "Ezt az e-mail-címet a Google még nem erősítette meg. Inkább jelszóval hozz létre fiókot.",
     ...studioProblems, // example
   },

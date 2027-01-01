@@ -136,3 +136,7 @@ import { formProblems, forms } from "./forms.hu.ts";
 # Where the messages of the contact form go. An answer to such a mail goes to the visitor.
 FORM_TO=
 ```
+
+```ts into="src/features/staff/places.ts" after='  { path: "/people", name: words.staff.title },'
+  { path: "/inbox", name: words.forms.inbox.title },
+```

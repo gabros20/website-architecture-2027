@@ -3,6 +3,7 @@ import type * as en from "./staff.en.ts";
 
 export const staffWords: typeof en.staffWords = {
   title: "Felhasználók",
+  area: "Üzemeltetés",
   find: {
     label: "Név vagy e-mail-cím",
     send: "Keresés",

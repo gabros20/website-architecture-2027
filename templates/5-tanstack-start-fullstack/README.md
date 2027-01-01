@@ -4,7 +4,7 @@ Stone 5 of the [template collection](../../README.md). Public pages, accounts an
 
 ```bash
 bun install
-bunx playwright install chromium   # once, for the browser tests
+bunx playwright install chromium   # once, for the browser tests. Without it they use your Google Chrome
 bun run dev                        # http://localhost:4405, with its own database. No Docker, no account
 bun run add                        # features to put in: a contact form, jobs, teams, a staff area …
 ```
@@ -17,7 +17,7 @@ bun run add                        # features to put in: a contact form, jobs, t
 - React on TanStack Start: pages render on the server, then work as an app.
 - Accounts with email and password (Better Auth): confirmed addresses, lost and changed passwords, deleting the account, and a limit on login tries.
 - Postgres through Drizzle, with migrations. Development and tests use a Postgres inside the process.
-- A catalogue, reservations that cannot be double-booked, and a personal list.
+- A catalogue, reservations that cannot be double-booked, and a personal list. <!-- example -->
 - A new security code for the scripts of every page, a cross-site check, and no internal error in the browser.
 - English and Hungarian (`/hu/`), with `hreflang`, a sitemap in both and no extra package. `AGENTS.md` says how to add or remove one.
 - Sitemap, share tags and a health check.
@@ -27,8 +27,8 @@ bun run add                        # features to put in: a contact form, jobs, t
 ## Where it stops
 
 - Accounts, pages and your own data are here. Teams, staff, payment, files and work in the background are not, until you add them.
-- Everybody with an account may do the same.
-- A login has one factor. Better Auth has plugins for a second one, for passkeys and for leaked passwords.
+- Everybody with an account may do the same, and anybody can open one until `SIGN_UP` says who may.
+- A login has one factor, until you `bun run add second-step`. Better Auth has plugins for passkeys and for leaked passwords.
 - Errors are in the log, and nobody is told.
 - On Cloudflare the database needs a piece that isn't written, see `AGENTS.md`.
 - **Take another one when** nobody signs in: `2-astro-vanilla`. When talking with a model is what people come for: `6-ai-chat`. For one answer from a model stay here and `bun run add ai`.

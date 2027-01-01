@@ -44,11 +44,13 @@ const rows = await db
   .groupBy(...by.map((_, i) => sql.raw(String(i + 1))))
   .orderBy(...by.map((_, i) => sql.raw(String(i + 1))));
 console.table(
-  rows.map(({ cost, read: all, cached, ...row }) => ({
+  rows.map(({ cost, guessed, read: all, cached, ...row }) => ({
     ...row,
     read: all,
     "from cache": all ? `${Math.round((100 * cached) / all)}%` : "",
     dollars: (cost / DOLLAR).toFixed(4),
+    // The part of it that no provider confirmed, because the call broke off.
+    guessed: guessed ? (guessed / DOLLAR).toFixed(4) : "",
   })),
 );
 console.log(`$${(rows.reduce((all, row) => all + row.cost, 0) / DOLLAR).toFixed(2)} in ${days} days`);

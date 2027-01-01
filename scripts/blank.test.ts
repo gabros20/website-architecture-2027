@@ -36,6 +36,16 @@ for (const { id } of finished)
       expect(traces).toEqual([]);
     });
 
+    test('README and AGENTS name only what is there', async () => {
+      const docs = (await Promise.all(['README.md', 'AGENTS.md'].map((file) => Bun.file(join(to, file)).text()))).join('\n');
+      const rest = [...files(to)].filter((file) => !/^\.git\/|^(README|AGENTS)\.md$|\.(webp|png|lock|docx)$/.test(file));
+      const all = (await Promise.all(rest.map((file) => Bun.file(join(to, file)).text()))).join('\n');
+      const constants = [...docs.matchAll(/`([A-Z][A-Z0-9]*_[A-Z0-9_]+)`/g)].map(([, name]) => name!).filter((name) => !name.startsWith('BUN_') && !all.includes(name));
+      const folders = [...docs.matchAll(/`(?:src\/)?(features\/[a-z][\w-]*)\/?`/g)].map(([, path]) => path!).filter((path) => !existsSync(join(to, 'src', path)));
+      expect({ constants: [...new Set(constants)], folders: [...new Set(folders)] }).toEqual({ constants: [], folders: [] });
+      if (id.startsWith('5-')) expect(docs).not.toMatch(/catalogue|reservations/);
+    });
+
     test('it has the name of its folder, everywhere', async () => {
       const { name } = await Bun.file(join(root, 'templates', id, 'package.json')).json();
       const named: string[] = [];
@@ -121,4 +131,21 @@ describe('the public address of a site', () => {
   });
   test('comes from Vercel when nobody set it', () => expect(address({ SITE_URL: '', VERCEL_PROJECT_PRODUCTION_URL: 'shop.example' })).toBe('https://shop.example'));
   test('stops the build when it is not an address', () => expect(() => address({ SITE_URL: 'shop.example' })).toThrow('SITE_URL'));
+});
+
+// A new project starts with migrations of its own. When they are older than the tables in the code, its first check fails.
+test('the first migration of a blank project has the tables as they are in the code', async () => {
+  type Shape = { tables: Record<string, unknown> };
+  const latest = async (folder: string) => {
+    const [last] = [...new Bun.Glob('meta/*_snapshot.json').scanSync({ cwd: join(root, folder) })].toSorted().slice(-1);
+    return ((await Bun.file(join(root, folder, last!)).json()) as Shape).tables;
+  };
+  const blank = await latest('shared/blank/fullstack/drizzle');
+  for (const { id, demo } of templates.filter((t) => t.shared?.includes('fullstack'))) {
+    const own = await latest(`templates/${id}/drizzle`);
+    const files = demo!.flatMap((path) => [...new Bun.Glob(`templates/${id}/${path}/**/tables.server.ts`).scanSync({ cwd: root })]);
+    const example = (await Promise.all(files.map((file) => Bun.file(join(root, file)).text()))).join('\n');
+    for (const name of Object.keys(own)) if (new RegExp(`pgTable\\(\\s*"${name.slice('public.'.length)}"`).test(example)) delete own[name];
+    expect(blank).toEqual(own);
+  }
 });

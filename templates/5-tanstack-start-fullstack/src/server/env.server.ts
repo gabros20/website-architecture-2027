@@ -1,12 +1,11 @@
 import { z } from "../lib/zod.ts";
+import { SiteUrl } from "./site-url.ts";
 
 const Env = z.object({
   DATABASE_URL: z.string().check(z.minLength(1)),
-  SITE_URL: z.pipe(
-    z.url(),
-    z.transform((url: string) => url.replace(/\/$/, "")),
-  ),
+  SITE_URL: SiteUrl,
   BETTER_AUTH_SECRET: z.string().check(z.minLength(32)),
+  SIGN_UP: z.optional(z.string()),
   MAIL_KEY: z.optional(z.string()),
   MAIL_FROM: z.optional(z.string()),
   MAIL_URL: z.optional(z.url()),

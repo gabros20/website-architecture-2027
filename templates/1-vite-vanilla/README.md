@@ -4,7 +4,7 @@ Stone 1 of the [template collection](../../README.md). A few pages in plain HTML
 
 ```bash
 bun install
-bunx playwright install chromium   # once, for the browser tests
+bunx playwright install chromium   # once, for the browser tests. Without it they use your Google Chrome
 cp .env.example .env               # your public address
 bun run dev
 ```

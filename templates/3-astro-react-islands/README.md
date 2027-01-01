@@ -4,7 +4,7 @@ Stone 3 of the [template collection](../../README.md). A content site in Astro w
 
 ```bash
 bun install
-bunx playwright install chromium   # once, for the browser tests
+bunx playwright install chromium   # once, for the browser tests. Without it they use your Google Chrome
 cp .env.example .env               # your public address and the form endpoint
 bun run dev
 ```

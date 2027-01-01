@@ -1,6 +1,7 @@
 // What only the people see who run the product.
 export const staffWords = {
   title: "People",
+  area: "For staff",
   find: {
     label: "Name or email address",
     send: "Search",

@@ -89,7 +89,7 @@ function start({ mail = true, broken = false } = {}) {
     fetched.mockRestore();
     return { at, ...arrived };
   };
-  return { box, call, link, token, signedIn, join, google };
+  return { auth, box, call, link, token, signedIn, join, google };
 }
 
 test("only what a server of ours wrote counts as the address of a visitor", () => {
@@ -98,6 +98,28 @@ test("only what a server of ours wrote counts as the address of a visitor", () =
   expect(who("203.0.113.7, 10.0.0.2")).toBe("203.0.113.7");
   // The first one came from the visitor, who can write anything.
   expect(who("198.51.100.1, 203.0.113.7, 10.0.0.2")).toBe("203.0.113.7");
+});
+
+test("the session travels only over HTTPS, no script can read it, and other sites can't send it along", async () => {
+  const { auth, join } = start();
+  const cookie = await join();
+  const ask = (path: string, origin: string, body: object) =>
+    auth.handler(
+      new Request(`${site}/api/auth/${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin, cookie },
+        body: JSON.stringify(body),
+      }),
+    );
+  const { email, password } = ada;
+  const fresh = (await ask("sign-in/email", site, { email, password })).headers.getSetCookie();
+  const sent = fresh.find((one) => one.includes("session_token="))!;
+  expect(sent).toStartWith("__Secure-");
+  for (const rule of ["Secure", "HttpOnly", "SameSite=Lax", "Path=/"]) expect(sent).toContain(rule);
+  // Without a domain it stays on this host, and a neighbour on the same domain never gets it.
+  expect(sent).not.toContain("Domain");
+  for (const origin of ["https://evil.example", "http://site.example", "https://x.site.example", "null"])
+    expect([origin, (await ask("sign-out", origin, {})).status]).toEqual([origin, 403]);
 });
 
 test("without a mail service a new account is signed in at once, and nobody can ask for a new password", async () => {
@@ -248,6 +270,33 @@ test("Google opens the account that has the same confirmed address", async () =>
   await join();
   expect((await google({ email: ada.email })).to).toBe("/account");
   expect(await db.$count(user)).toBe(1);
+});
+
+test("with SIGN_UP only those addresses get an account, and the answer says nothing about the ones that exist", async () => {
+  await start().join();
+  env().SIGN_UP = "site.example, guest@elsewhere.example";
+  try {
+    const { call: later, google: laterGoogle } = start();
+    const tries = ["eve@evil.example", "eve@site.example.evil.example", "eve@sub.site.example", ada.email];
+    for (const email of tries) {
+      const { status, body } = await later("sign-up/email", { ...ada, email });
+      expect([email, status, body?.code]).toEqual([email, 403, "signUpClosed"]);
+    }
+    for (const email of ["ben@Site.example", "GUEST@elsewhere.example"])
+      expect([email, (await later("sign-up/email", { ...ada, email })).status]).toEqual([email, 200]);
+    const { to } = await laterGoogle({ email: "eve@evil.example" });
+    expect(to).toStartWith("/sign-in?next=%2Faccount&error=signUpClosed");
+    expect((await laterGoogle({ email: "dora@site.example" })).to).toBe("/account");
+    expect((await db.select().from(user)).map((one) => one.email).toSorted()).toEqual(
+      [ada.email, "ben@site.example", "dora@site.example", "guest@elsewhere.example"].toSorted(),
+    );
+    // Whoever had an account before keeps it, whichever way they come in.
+    expect((await later("sign-in/email", ada)).status).toBe(200);
+    expect((await laterGoogle({ email: ada.email })).to).toBe("/account");
+    expect(() => start({ mail: false })).toThrow("SIGN_UP needs a mail service");
+  } finally {
+    delete env().SIGN_UP;
+  }
 });
 
 test("one Google account belongs to one person, also when two requests come at once", async () => {

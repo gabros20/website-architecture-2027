@@ -3,9 +3,9 @@
 The people who run the product: they look up an account, suspend one, answer a complaint. This is about the whole product. Rights inside one customer's team are in [teams](../teams/README.md).
 
 - Being staff is a row in a table of its own, not a field of the account. No form and no call to the login service can reach it.
-- No page makes somebody staff. Do it in the database: `insert into staff (id) select id from "user" where email = '…' and email_verified and two_factor_enabled`.
-- **Staff sign in with a second step,** because they can close every account, and a password alone is soon known to somebody. They turn it on at `/account` first. Until then the line above finds nobody, and whoever turns it off is staff no longer.
-- Staff find people at `/people`. Somebody's page has what they are, the button to suspend them or to let them in again, and what happened before. Put a link to it where only staff look.
+- No page makes somebody staff. `bun run staff ada@example.com` does, on the database in `DATABASE_URL`, or on the one of `bun run dev` while that is stopped. With `--remove` they are staff no longer. On a server without this folder: `insert into staff (id) select id from "user" where email = '…' and email_verified and two_factor_enabled`.
+- **Staff sign in with a second step,** because they can close every account, and a password alone is soon known to somebody. They turn it on at `/account` first. Until then that says what is missing, and whoever turns it off is staff no longer.
+- Staff find people at `/people`. Somebody's page has what they are, the button to suspend them or to let them in again, and what happened before. The way there, and to the staff pages of other blocks, stands on their own account page.
 - Every query asks whether the person is staff, in the query itself. For everybody else the pages answer 404, so nobody learns they exist.
 - Suspending somebody ends their sessions and stops the next login, also through Google. What works in their name without a login stops too: API keys, connected apps and schedules ask `mayAct` in `features/account/acting.server.ts`. The pages ask nothing, so it costs them nothing.
 - What staff do is written down in the same transaction, with [history](../history/README.md): `historyOf(db, "user:<id>")`.
@@ -41,7 +41,7 @@ The people who run the product: they look up an account, suspend one, answer a c
 
 - **More about a person,** such as what they bought, goes into `Person.tsx` and its query into `personPage`.
 - **Something else in the history** gets its sentence in `did` of `words/staff.en.ts`. Without one its word of the code stands there.
-- **Another page for staff:** guard it with `isStaff()` and answer 404.
+- **Another page for staff:** guard it with `isStaff()` and answer 404, and give it a line in `features/staff/places.ts`.
 - **Another thing that staff may do** is a query with `asStaff(db, staffId)` in its `where`, and a `note` in the same transaction.
 - **Work of your own that runs somewhere else** ends with a line in `server/halts.ts`. What asks `mayAct` before each step needs none.
 - **Two kinds of staff** are a column in `staff` that `asStaff` asks for.
@@ -82,4 +82,31 @@ import { staffProblems, staffWords } from "./staff.hu.ts";
 
 ```ts into="src/words/hu.ts" after="  problems: {"
     ...staffProblems,
+```
+
+```tsx into="src/routes/_signed-in/account.tsx" before='import { titled } from "../../lib/seo.ts";' only="tanstack"
+import { amStaff } from "../../features/staff/functions.ts";
+import { places } from "../../features/staff/places.ts";
+import { StaffLinks } from "../../features/staff/StaffLinks.tsx";
+```
+
+```tsx into="src/routes/_signed-in/account.tsx" after="      hasPassword," only="tanstack"
+      isStaff: await amStaff(),
+```
+
+```tsx into="src/routes/_signed-in/account.tsx" before="      {hasPassword ? <ChangePassword t={t.change} /> : <NoPassword mail={mail} t={t.google} />}" only="tanstack"
+      <StaffLinks places={Route.useLoaderData().isStaff ? places(words) : []} title={words.staff.area} />
+```
+
+```tsx into="src/app/[lang]/account/page.tsx" before='import { unlisted } from "../../../lib/seo.ts";' only="nextjs"
+import { placesFor } from "../../../features/staff/places.server.ts";
+import { StaffLinks } from "../../../features/staff/StaffLinks.tsx";
+```
+
+```tsx into="src/app/[lang]/account/page.tsx" before="      {hasPassword ? <ChangePassword t={t.change} /> : <NoPassword mail={mailWorks()} t={t.google} />}" only="nextjs"
+      <StaffLinks places={await placesFor(user.id, words)} title={words.staff.area} />
+```
+
+```json into="package.json"
+{ "scripts": { "staff": "bun --conditions=react-server scripts/staff.ts" } }
 ```

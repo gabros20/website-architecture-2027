@@ -378,7 +378,10 @@ test("tasks are built at the same time and come together one by one, and whoever
   await git(["config", "user.name", "Ada"]);
   await git(["config", "user.email", "ada@example.com"]);
   // All numbers together may be 9 at most.
-  await Bun.write(join(folder, "check.sh"), 'test "$(cat [a-z] | paste -sd+ - | bc)" -le 9\n');
+  await Bun.write(
+    join(folder, "check.sh"),
+    "sum=0; for one in $(cat [a-z]); do sum=$((sum + one)); done; test $sum -le 9\n",
+  );
   await Bun.write(join(folder, "a"), "1\n");
   await git(["add", "-A"]);
   await git(["commit", "-qm", "First"]);

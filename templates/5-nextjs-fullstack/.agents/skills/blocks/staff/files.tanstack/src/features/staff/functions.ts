@@ -7,6 +7,11 @@ import { signedIn } from "../account/functions.ts";
 import { Restore, Search, Suspend } from "./input.ts";
 import { isStaff, people, PEOPLE, personPage, restore, suspend } from "./store.server.ts";
 
+/** Only for what the menu shows. Every page and every query for staff asks again. */
+export const amStaff = createServerFn()
+  .middleware([signedIn])
+  .handler(async ({ context }) => isStaff(await getDb(), context.user.id));
+
 export const readPeople = createServerFn()
   .middleware([signedIn])
   .validator(Search)

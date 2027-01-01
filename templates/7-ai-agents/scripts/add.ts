@@ -11,8 +11,10 @@ import { type About, aboutOf, forProject, hash, LISTS, planFor, projectAt, readB
 const root = join(import.meta.dirname, "..");
 const folder = join(root, ".agents/skills/blocks");
 
-function run(command: string[]) {
-  const { exitCode } = Bun.spawnSync(command, { cwd: root, stdio: ["inherit", "inherit", "inherit"] });
+function run(command: string[], isLoud = true) {
+  const out = isLoud ? "inherit" : "pipe";
+  const { exitCode, stdout, stderr } = Bun.spawnSync(command, { cwd: root, stdio: ["inherit", out, out] });
+  if (exitCode !== 0 && !isLoud) console.error(stdout?.toString(), stderr?.toString());
   if (exitCode !== 0)
     throw new Error(`"${command.join(" ")}" failed. Mend that, then run the same "bun run add" again: it goes on.`);
 }
@@ -89,7 +91,7 @@ async function add(args: string[]) {
       await write(`drizzle/${file}`, body);
     }
     // The router writes its list of pages while it builds.
-    if (touched.some((path) => path.startsWith("src/routes/"))) run(["bun", "run", "build"]);
+    if (touched.some((path) => path.startsWith("src/routes/"))) run(["bun", "run", "build"], false);
 
     const now = Object.fromEntries(
       chosen

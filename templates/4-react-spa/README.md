@@ -4,7 +4,7 @@ Stone 4 of the [template collection](../../README.md). An app behind a login on 
 
 ```bash
 bun install
-bunx playwright install chromium   # once, for the browser tests
+bunx playwright install chromium   # once, for the browser tests. Without it they use your Google Chrome
 bun run dev                        # works at once, with a stand-in API. The password is "sample"
 ```
 
