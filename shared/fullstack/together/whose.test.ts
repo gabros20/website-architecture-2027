@@ -266,6 +266,23 @@ test("whoever reads their notices leaves those of others unread", async () => {
   expect([await notices.unread(db, "eve"), await notices.unread(db, "ada")]).toEqual([0, 2]);
 });
 
+test("a stranger who knows the id of a team doesn't get it by making one with the same id", async () => {
+  const again: Try = ["ada", (tx, who) => teams.createTeam(tx, who, "Mine", its.team)];
+  const stranger = await attempt(again, "eve");
+  expect(stranger.answer).not.toMatch(/quill/i);
+  expect(stranger.changed).toEqual([]);
+  expect((await attempt(again, "ada")).answer).toContain("Quill & Co");
+});
+
+test("the keys of others take no room, and stay when somebody drops their own", async () => {
+  for (let i = (await keys.keysOf(db, "ben")).length; i < keys.KEYS; i++)
+    await keys.createKey(db, "ben", { name: `${i}`, may: "read" });
+  await keys.createKey(db, "eve", { name: "Hers", may: "read" });
+  await keys.dropKeys(db, "eve");
+  const left = await Promise.all(["ada", "ben", "eve"].map(async (who) => (await keys.keysOf(db, who)).length));
+  expect(left).toEqual([1, keys.KEYS, 0]);
+});
+
 test("a suspension ends the sessions of that person and of nobody else", async () => {
   expect(await staffStore.suspend(db, "sam", "ben", "spam")).toBe(true);
   expect((await db.select({ id: session.userId }).from(session)).map(({ id }) => id).toSorted()).toEqual([
