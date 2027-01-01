@@ -249,5 +249,5 @@ export const hu: Words = {
     copy: "Ez egy új mappába másolja a sablont, és git-repót csinál belőle.",
     add: "Lépj be az új mappába. Ha a négy adatbázisos alkalmazás egyikét választottad, itt adhatsz hozzá blokkokat.",
   },
-  footer: "A demók nyomdaműhelye kitalált, a mérések viszont a mieink.",
+  footer: "A demók nyomdaműhelye kitalált, a mérések viszont a mieink. A sablonokat az MIT-licenc alapján bármire használhatod, fizetős munkára is.",
 };

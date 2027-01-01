@@ -24,7 +24,7 @@ Set `CHAIR_CHROMIUM` to an installed Chromium or Chrome executable to use it for
 | poster.webp · 1200 × 1200 | 35,992 |
 | studio.webp · 1024 × 752 shared backdrop | 4,434 |
 
-The activated scene including OGL is 13.8 KiB Brotli q11 against a 25 KiB cap. The registry and shared GSAP ticker are separate. The [published benchmark](../../../docs/benchmarks/3d-scroll.md) measured the original chair.
+The activated scene including OGL is 13.6 KiB Brotli q11 against a 25 KiB cap. The registry and shared GSAP ticker are separate. The [published benchmark](https://github.com/gabros20/website-architecture-2027/blob/main/docs/benchmarks/3d-scroll.md) measured the original chair.
 
 ## Behaviour
 

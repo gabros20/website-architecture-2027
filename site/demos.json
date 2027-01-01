@@ -10,7 +10,7 @@
       "requests": 9
     },
     "2-astro-vanilla": {
-      "js": 48.4,
+      "js": 48.2,
       "requests": 23
     },
     "3-astro-react-islands": {
@@ -18,8 +18,8 @@
       "requests": 12
     },
     "4-react-spa": {
-      "js": 111.5,
-      "requests": 9
+      "js": 111.2,
+      "requests": 8
     },
     "5-nextjs-fullstack": {
       "js": 195.3,
@@ -30,11 +30,11 @@
       "requests": 12
     },
     "6-ai-chat": {
-      "js": 113.8,
+      "js": 113.9,
       "requests": 8
     },
     "7-ai-agents": {
-      "js": 121.5,
+      "js": 121.4,
       "requests": 6
     },
     "8-agent-service": {

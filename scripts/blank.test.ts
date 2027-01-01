@@ -87,6 +87,16 @@ test('a flag that does not exist makes no project', () => {
   expect([exitCode, stderr.toString().includes('--blnak'), existsSync(to)]).toEqual([1, true, false]);
 });
 
+// MIT asks each copy to keep its notice. A file called LICENSE would say that the whole project is free to take.
+test('a new project keeps our notice, and its own work stays its own', async () => {
+  const to = join(made, 'notice');
+  start('1-vite-vanilla', to, '--blank');
+  const notice = await Bun.file(join(to, 'template.notice.txt')).text();
+  expect(notice).toContain((await Bun.file(join(root, 'LICENSE')).text()).trim());
+  expect(notice).toContain('What you add is yours');
+  expect([...files(to)].filter((f) => /^licen[sc]e/i.test(f))).toEqual([]);
+});
+
 test('a link in the README of a new project leads somewhere', async () => {
   for (const { id } of templates) {
     const to = join(made, 'links', id);

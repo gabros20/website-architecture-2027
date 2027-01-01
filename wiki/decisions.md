@@ -1,6 +1,6 @@
 ---
 title: Decisions
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 
 # Decisions
@@ -253,3 +253,9 @@ What it buys is on the start page of `7-ai-agents`, recorded by a test from both
 2027-01-01: for the agent service this was wrong until today. Its first file had four new columns and a new date, so a database of 1.10.2 stopped at a table that it already had. `scripts/updates.ts` now brings a database of the last release up to date before every push.
 **Instead of** keeping a history that only we have, with columns that are made and changed again before the first row.
 **Changes if** a copy is in use. From the first release that somebody runs, a released migration is never touched again.
+
+## D34. The collection is MIT, and a copy keeps the notice in a file of its own
+
+2027-01-01. The repository was public without a license, so nobody was allowed to do what the README promised. MIT allows all of it, also paid work, and asks only that its notice stays. `bun run new` writes the notice into `template.notice.txt`.
+**Instead of** a `LICENSE` in each template. Hosts and package tools read that name as the license of the whole project, and a client's project isn't free to take.
+**Changes if** keeping the notice gets in somebody's way. Then MIT-0, which asks for nothing.

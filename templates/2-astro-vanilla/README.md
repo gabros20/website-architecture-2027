@@ -31,10 +31,10 @@ pnpm preview                   # serves dist/ at http://127.0.0.1:4321
 
 | | Measured on the starter (simulated mobile, median of five Lighthouse runs) |
 | --- | --- |
-| JavaScript before first interaction | 8.5 KB on home, 9.3 KB on Effects, 6.9 KB on the rung with a scene, 1.6 KB on the other rungs, 1 KB on contact (budgets: 60, 60, 60, 10) |
-| CSS | 3.7 KB on every page, 11.7 KB per page at most (budgets: 10 and 30) |
+| JavaScript before first interaction | 8.4 KB on home, 9.3 KB on Effects, 6.9 KB on the rung with a scene, 1.6 KB on the other rungs, 1 KB on contact (budgets: 60, 60, 60, 10) |
+| CSS | 3.7 KB on every page, 12.6 KB per page at most (budgets: 10 and 30) |
 | Lighthouse | 100 performance, accessibility, best practices and SEO on the six audited pages; home LCP 1.58 s, CLS 0 |
-| 3D | Six OGL scenes, 13.8–15.5 KB each once activated, none before its poster has painted; a scroll-turned GLB chair |
+| 3D | Six OGL scenes, 13.6–15.4 KB each once activated, none before its poster has painted; a scroll-turned GLB chair |
 | Languages | Hungarian and English, with translated URLs, `hreflang`, Markdown twins and `llms.txt` |
 
 ## Common commands

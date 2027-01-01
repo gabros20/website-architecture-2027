@@ -1,11 +1,81 @@
 ---
 title: Releases
-updated: 2026-12-30
+updated: 2027-01-01
 ---
 
 # Releases
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
+
+## 2027-01-01, the foundation is audited, and the pages explain themselves
+
+`0-single-html` **1.5.0**, `1-vite-vanilla` **1.5.0**, `2-astro-vanilla` **1.4.0**, `3-astro-react-islands` **1.5.0**, `4-react-spa` **1.7.0**, `5-tanstack-start-fullstack` **1.15.0**, `5-nextjs-fullstack` **1.10.0**, `6-ai-chat` **1.10.0**, `7-ai-agents` **1.12.0** and `8-agent-service` **1.11.0**
+
+The largest release so far. [Astra reviewed the concept](../docs/research/review-by-astra-2026-12-31.md), we wrote down [a standard with a number for each check](../docs/foundation-audit.md), and went through every template and block with it. [The report](../docs/audits/foundation.md) has the evidence for each result and says what is still open.
+
+### New
+
+- **Every page of the demos has the colour of its template,** and ten small columns show where it stands. The index says how template, blocks and your own code fit, with four examples. [Why it looks like this](../docs/demos.md#the-look).
+- **Blocks are folders with real files.** `bun run add` knows everything before it writes, goes on after a stop, and finds clashes of tables, names and addresses. All blocks fit into all four templates, alone and together. `bun run blocks` lists yours, `diff` compares them with the originals, `uses` says what goes with one, and `data` says what is kept about people and who outside hears what.
+- **Three new blocks.** `second-step` asks for six digits from an app after the password, and staff must have it. `mend` shows staff the jobs that got stuck. `keys` stands on its own now, without the example of `public-api`.
+- **Seven blocks have pages now,** in both frameworks and both languages: `teams`, `staff` (`/people`), `keys` (`/keys`), `notices` (a bell and `/notices`), `access` (`/mine`), `uploads` (`/uploads`) and `profile`. `bun run states` shows their states without an account or a database.
+- **Who may open an account.** `SIGN_UP` names domains and addresses. `bun run staff <email>` makes the first of the staff and says what is still missing.
+- **Three numbers for money** (6, 7, 8): what is sure, what is estimated and what is left. Credits can pay for answers when a limit is full.
+- **Parts as switches** (7). `features/parts.ts` turns memory, skills, schedules, the team, connections and artifacts off, with their tools, words and pages.
+- **The app doesn't own its database any more.** `deploy/database.yml` has an owner for migrations and backups, and a second user that only reads and writes rows. Each daily backup counts only after it came back into an empty database.
+- **What each model provider does with your data** is in `shared/ai/PROVIDERS.md` and in the AI templates. Hosts at OpenRouter that train on questions get none.
+- **How much one copy carries,** from `bun run load`, and where a template has really run: [hosts](../docs/hosts.md).
+- **A license.** The collection is [MIT](../LICENSE) now. `bun run new` puts the notice into `template.notice.txt`, and what you add to your project is yours.
+- **Newer packages.** Astro 7.5.4, Vite 8.4.6, AI SDK 7.1.22, Better Auth 1.7.32, TanStack Start 1.170.3, postgres 4.4.0 and PGlite 0.6.4. Astro escapes the attributes of its islands now, and postgres mends a transaction that waited forever after a cancel. Nothing in a template had to change for them. marked 18.4.5 reads markdown more exactly and is 5 KB larger, which the AI apps load after the page.
+- **The fonts of `2-astro-vanilla` carry their own license,** as the Open Font License asks.
+
+### Safer
+
+- A person who is suspended has nothing working for them any more: no running answer, helper, build, schedule, key or app.
+- A link for a new password ends with the next password or address. A new password ends every API key.
+- "Don't ask again" ends after 90 days, when the tool changes, or with a click. A tool can ask each time with `confirm_each`.
+- What strangers and models wrote is told apart from what the person wrote, also when an app or a flow passes it on.
+- Keys of the agent service name their agents and apps, may only read if you say so, and end.
+- A withdrawal is done only when the money went back, and money that comes late is caught up.
+- Wrong passwords ring above a hundred in an hour.
+- Every login asks where it came from. Better Auth stops doing that when a setting is called `TEST`, and we don't let it.
+- A test tries every function with the ids of somebody else, and another one takes each guard out and wants that test to fail.
+- [Every address and who may come in](../docs/doors.md), and what to do after somebody has seen a secret.
+
+### Faster and quieter
+
+- 19 indexes were missing. Postgres explains every query of the unit tests now, and one that reads a whole table needs a reason.
+- `db:migrate` waits its turn at a busy table and lets readers through.
+- Clearing up runs once an hour, and a clock with nothing to do stops (7 on Vercel).
+- One set of parts for both frameworks in `src/lib`: `Form`, `useChange`, `Sure`, `useCall`. A page goes on where you were, and says "changed" where a colleague was faster.
+
+### What you have to do
+
+**A new project has all of it.** For an old copy:
+
+1. **Migrations.** Ours began again with one file, `0000_start`. Keep yours, and let `bun run db:generate` write one for the new tables. `bun scripts/updates.ts` does that with a database of the last release before every push of ours, with blocks and without.
+2. **Settings.** `SITE_URL` needs https in production. 6 and 7 start there only with a model, or with `SCRIPT=on`. New ones: `SIGN_UP`, `TRUSTED_PROXIES` for a server behind two others, and for a server of your own `OWNER_PASSWORD`. `ops` has its own, `OPS_AGENT_*`.
+3. **Agents (7, 8).** A tool that reads has to say what it brings (`gives`). `client.tell(task, text, { id, by })`. Update the service before the apps that ask it. A key without the right to read gets less than before, and no key may be called `everybody`. `operations.shape` and `task_groups.hours` are new columns.
+4. **Blocks.** `teams` and `uploads` are written anew, with other tables. `bun run blocks diff` shows how far yours are away. `spend`, `settle`, `createKey`, `personOf` and `renameProject` take other values, and the type check finds every place. `staff` needs `second-step`.
+5. **Compose.** Files of new projects have a `name:`. Give an old one the name its containers have today before you take ours.
+6. **Next.js** refuses `HOSTNAME=127.0.0.1`, because it calls itself without end there.
+
+### Measured
+
+| Template | Lines you own | Words for agents | Packages | Heaviest page (compressed) |
+| --- | --- | --- | --- | --- |
+| `0-single-html` | 1,093 | 800 | 17 | everything 18.0 KB |
+| `1-vite-vanilla` | 1,635 | 979 | 65 | html 4.8 KB, css 4.7 KB, js 1.1 KB, later 1.3 KB |
+| `2-astro-vanilla` | 7,669 | 2,538 | 565 | css 12.6 KB, js 8.4 KB |
+| `3-astro-react-islands` | 1,996 | 1,291 | 375 | html 8.0 KB, css 4.2 KB, js 60.1 KB, later 0.0 KB |
+| `4-react-spa` | 2,777 | 1,643 | 138 | html 0.4 KB, css 4.2 KB, js 99.7 KB, later 11.5 KB |
+| `5-tanstack-start-fullstack` | 4,306 | 3,059 | 278 | html 6.4 KB, css 4.3 KB, js 111.0 KB, later 4.8 KB |
+| `5-nextjs-fullstack` | 4,326 | 3,432 | 226 | html 10.8 KB, css 4.3 KB, js 188.4 KB |
+| `6-ai-chat` | 10,450 | 4,511 | 350 | html 7.0 KB, css 4.7 KB, js 113.9 KB, later 29.1 KB |
+| `7-ai-agents` | 20,699 | 7,789 | 409 | html 7.2 KB, css 5.8 KB, js 121.4 KB, later 34.1 KB |
+| `8-agent-service` | 14,268 | 2,887 | 305 | no pages |
+
+`bun run images` built all six images, and the races of five of them ran against a real Postgres 17. `2-astro-vanilla` was tried in Chrome, Firefox and WebKit. **Not tried:** a rented server with a domain, many visitors on a paid plan, real accounts at Slack, Telegram, Discord and GitHub, and a person with a screen reader. They stand on [the board](../docs/tasks.md).
 
 ## 2026-12-30, every piece says where it stops and how to build on it
 
@@ -268,7 +338,7 @@ Four reviewers tried to break the templates in copies: the accounts and data, ru
 - `redirect()` and `notFound()` inside `change` were swallowed (5 Next.js).
 - The server checks a new account like the form does. A name could be empty or 100,000 letters long when somebody went around the form.
 - The page that confirms an address says to do it only if you made the account yourself.
-- **New recipe:** [people who change their name or email address](../shared/fullstack/recipes/references/profile.md). The old address has to agree first.
+- **New recipe:** [people who change their name or email address](../shared/fullstack/blocks/profile/README.md). The old address has to agree first.
 
 **On a server** (5, 6, 7, 8)
 

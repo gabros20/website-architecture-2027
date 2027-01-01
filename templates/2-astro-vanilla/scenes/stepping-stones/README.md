@@ -1,6 +1,6 @@
 # stepping-stones
 
-The complexity ladder as six stones rising left to right, for the `path` section ([IA, H8](../../../docs/dogfood/IA.md)). Each stone carries a vermilion block as tall as the framework JavaScript a visitor downloads by default at that step (0, 0, 0, 58, 58, 114 KB). An open, hatched top means "at least". A ring marks the stone this site stands on. Scroll walks the camera from an overview to each stone in turn.
+The complexity ladder as six stones rising left to right, for the `path` section ([IA, H8](https://github.com/gabros20/website-architecture-2027/blob/main/docs/dogfood/IA.md)). Each stone carries a vermilion block as tall as the framework JavaScript a visitor downloads by default at that step (0, 0, 0, 58, 58, 114 KB). An open, hatched top means "at least". A ring marks the stone this site stands on. Scroll walks the camera from an overview to each stone in turn.
 
 - Engine: OGL (`engines/ogl`), WebGL 2, depth and MSAA on, like the chair.
 - Assets: none. The geometry is built on mount: rounded slabs and blocks, a ring and a ground plane, merged into one mesh of about 7,000 triangles. A frame is one draw call.
@@ -12,7 +12,7 @@ The complexity ladder as six stones rising left to right, for the `path` section
 
 ## Weight
 
-Measured with `pnpm build && pnpm budget` on 21 December 2026: **15.1 KiB** Brotli q11 after activation, including OGL in the one chunk all scenes share, against a 25 KiB cap in `budgets.json`. Zero asset bytes. The poster, `public/stones/poster.webp`, is 1600 × 900 and about 11 KB.
+Measured with `pnpm build && pnpm budget` on 1 January 2027: **15.4 KiB** Brotli q11 after activation, including OGL in the one chunk all scenes share, against a 25 KiB cap in `budgets.json`. Zero asset bytes. The poster, `public/stones/poster.webp`, is 1600 × 900 and about 11 KB.
 
 ## Poster
 

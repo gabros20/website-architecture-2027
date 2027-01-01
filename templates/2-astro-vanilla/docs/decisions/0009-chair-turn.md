@@ -17,7 +17,7 @@ Measurements on 19 December 2026. Run `node sizes.mjs` in `bench/3d-scroll` afte
 | Same Three selection with GLTFLoader | 123,441 | Flexible asset support. Costs more parsing and initialization work to reach the same one-draw scene. |
 | [model-viewer 4.4.0 distribution](https://unpkg.com/@google/model-viewer@4.4.0/dist/model-viewer.min.js) | 235,383 | 1,069,272 minified bytes before Brotli. Useful built-in controls and AR, but owns a shadow tree and renderer, conflicting with light DOM and duplicating lifecycle responsibilities. |
 
-**Shipped** · `pnpm budget` measures 13.8 KiB for the current activated chair including the adapter and OGL. The scene cap is 25 KiB. This excludes the shared ticker, registry and assets. The [published benchmark](../../../docs/benchmarks/3d-scroll.md) includes those requests and measured script time for the original chair. Bundle sizes alone cannot predict CPU or GPU cost.
+**Shipped** · `pnpm budget` measures 13.6 KiB for the current activated chair including the adapter and OGL. The scene cap is 25 KiB. This excludes the shared ticker, registry and assets. The [published benchmark](https://github.com/gabros20/website-architecture-2027/blob/main/docs/benchmarks/3d-scroll.md) includes those requests and measured script time for the original chair. Bundle sizes alone cannot predict CPU or GPU cost.
 
 ## Asset and decoder decision
 

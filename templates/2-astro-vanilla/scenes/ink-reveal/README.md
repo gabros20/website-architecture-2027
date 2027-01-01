@@ -10,5 +10,5 @@ poster class use the supplied image URL. The scene manager pauses playback off s
 
 ## Measured weight
 
-The scene with OGL costs 13.8 KiB brotli once activated, against a 45 KiB cap, and nothing before the reader
+The scene with OGL costs 13.6 KiB brotli once activated, against a 45 KiB cap, and nothing before the reader
 asks for it. Measured with `pnpm budget` on 21 Dec 2026.

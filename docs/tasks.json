@@ -1562,7 +1562,7 @@
             {
               "id": "8.1",
               "title": "Update Vite, Astro and Better Auth",
-              "text": "Done in all Bun templates on 2027-01-01, with their whole CI: Vite 8.4.6, Better Auth 1.7.32, TanStack Start 1.170.3. Left: Astro 7.5.5 in 2 and 3. It closes a hole with attributes that contain a closing tag, and is three days old on 1 January at 22:00 UTC.",
+              "text": "Done on 2027-01-01, with the whole CI of each template: Vite 8.4.6, Better Auth 1.7.32, TanStack Start 1.170.3, Astro 7.5.4, AI SDK 7.1.22, postgres 4.4.0 and what else was three days old. Left: Astro 7.5.5 in 2 and 3, which escapes more attributes. It is three days old on 1 January at 22:00 UTC. Two wait: TypeScript 7, until typescript-eslint takes it, and version 6 of the fonts, which has no release notes.",
               "size": "S",
               "after": [
                 "1"

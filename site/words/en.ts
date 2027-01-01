@@ -249,7 +249,7 @@ export const en = {
     copy: "This copies the template into a new folder and makes it a git repository.",
     add: "Go into the new folder. If it's one of the four apps with a database, you can add blocks there.",
   },
-  footer: "The print studio in the demos is made up. The measurements are ours.",
+  footer: "The print studio in the demos is made up. The measurements are ours. The templates are under the MIT license, so you can use them for anything, paid work too.",
 };
 
 export type Words = typeof en;

@@ -1,6 +1,7 @@
 {
   "name": "web-templates",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Ten web templates, from one HTML file to a full-stack app and a server for agents, with one shared design system and a sourced wiki.",
   "scripts": {

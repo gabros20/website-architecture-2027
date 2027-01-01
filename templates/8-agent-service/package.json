@@ -56,22 +56,22 @@
     ]
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "4.0.125",
-    "@ai-sdk/openai": "4.0.142",
-    "@ai-sdk/openai-compatible": "3.0.109",
+    "@ai-sdk/anthropic": "4.0.129",
+    "@ai-sdk/openai": "4.0.145",
+    "@ai-sdk/openai-compatible": "3.0.112",
     "@ai-sdk/provider": "4.0.43",
     "@chat-adapter/slack": "4.49.0",
     "@openrouter/ai-sdk-provider": "3.1.0",
     "@vercel/sandbox": "5.4.1",
-    "ai": "7.1.16",
+    "ai": "7.1.22",
     "drizzle-orm": "0.45.4",
     "e2b": "2.68.0",
     "htmlparser2": "12.0.0",
-    "postgres": "4.3.0",
+    "postgres": "4.4.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite": "0.6.4",
     "@types/bun": "1.5.0",
     "bun": "1.5.0",
     "drizzle-kit": "0.31.11",

@@ -74,3 +74,9 @@ bun run check                  # passes before you change anything
 ## Versions
 
 A template has its own version in `templates.json` and a git tag, such as `2-astro-vanilla@1.2.0`. A push to `main` runs the full CI of every template it touches and is refused if anything fails.
+
+## License
+
+[MIT](LICENSE). Use the templates and blocks for anything, also for paid work, and change what you like. The one condition is that our notice stays with the parts that came from here. `bun run new` puts it into `template.notice.txt`, so you have nothing to do, and what you add is yours under any terms.
+
+Some parts belong to other people and keep their own license: the skills in `.agents/skills` (their sources are in [AGENTS.md](AGENTS.md#agent-skills-in-this-repo)), the fonts Inter and Fraunces (SIL Open Font License), and every npm package. `bun run licenses` lists what the packages ask for.

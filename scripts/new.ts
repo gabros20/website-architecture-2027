@@ -1,5 +1,5 @@
 // bun run new <template> <folder> [--blank | --english]: copies a template's tracked files into a new folder and starts its git history.
-// The copy records where it came from in template.json, so a later version can be compared with it.
+// The copy records where it came from in template.json, so a later version can be compared with it, and our notice in template.notice.txt.
 // --blank leaves out the example: its files (`demo` in templates.json), its addresses, and what is marked `example` inside
 // other files. An empty first page comes from shared/blank/.
 // --english is --blank without the second language: no Hungarian files, addresses, or lines marked `hungarian`.
@@ -116,6 +116,11 @@ const readme = Bun.file(join(target, 'README.md'));
 const home = '](https://github.com/gabros20/website-architecture-2027';
 if (await readme.exists()) await Bun.write(readme, (await readme.text()).replaceAll('](../../README.md)', `${home})`).replaceAll('](../../', `${home}/blob/main/`));
 await Bun.write(join(target, 'template.json'), `${JSON.stringify({ template: t.id, version: t.version, commit }, null, 2)}\n`);
+// Our license asks for its notice in every copy. It isn't called LICENSE: that would speak for the whole project.
+await Bun.write(join(target, 'template.notice.txt'), `This project started from ${t.id}, one of the web templates at https://github.com/gabros20/website-architecture-2027.
+The notice below is for the parts that came from there, and has to stay with them. What you add is yours, under any terms you like.
+
+${await Bun.file(join(root, 'LICENSE')).text()}`);
 Bun.spawnSync(['git', 'init', '-q', '-b', 'main'], { cwd: target });
 console.log(`✔ ${t.name} ${t.version} → ${target} (${files.length} files)\n  next: cd ${target} && ${t.setup}\n  then read AGENTS.md`);
 if (commit.endsWith('-dirty')) console.warn('! this collection has changes that nobody has committed, and the copy has them too');

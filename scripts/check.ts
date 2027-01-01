@@ -84,11 +84,13 @@ for (const { id } of templates) {
 // The audit: every result belongs to a check, has its evidence, and what is open has a next step.
 errors.push(...lookAtAudit().errors);
 
-const docs = ['README.md', 'AGENTS.md', 'site/README.md', 'site/AGENTS.md', 'docs/demos.md', 'docs/blocks.md', 'docs/doors.md', 'docs/building-blocks.md', 'docs/tasks.md', 'docs/foundation-audit.md', 'docs/audits/foundation.md', ...new Bun.Glob('{wiki,skills,shared/fullstack/blocks}/**/*.md').scanSync(root), ...templates.flatMap((t) => ['README.md', 'AGENTS.md'].map((f) => `templates/${t.id}/${f}`))];
+// Every document that git knows, except skills from other people. A path from the root, like /_specimen, is a page and not a file.
+const docs = Bun.spawnSync(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '*.md'], { cwd: root }).stdout.toString().split('\n').filter((f) => f && !/(^|\/)\.(agents|claude)\/skills\//.test(f));
+if (docs.length < 50) errors.push(`only ${docs.length} documents were found, so the search for dead links looks in the wrong place`);
 for (const doc of docs) {
   if (!existsSync(join(root, doc))) continue;
   const text = (await Bun.file(join(root, doc)).text()).replace(/```[\s\S]*?```/g, '');
-  for (const [, link] of text.matchAll(/\]\((?!https?:|mailto:|#)([^)#\s]+)/g))
+  for (const [, link] of text.matchAll(/\]\((?!https?:|mailto:|#|\/)([^)#\s]+)(?=[)#]| ")/g))
     if (!existsSync(join(root, dirname(doc), decodeURI(link!)))) errors.push(`${doc}: dead link ${link}`);
 }
 
