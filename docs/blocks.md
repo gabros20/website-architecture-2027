@@ -32,11 +32,11 @@ Each size is made of the smaller ones and knows nothing of the larger ones. `acc
 
 Every block keeps these rules, and your own features should too. Then they fit as well.
 
-1. **One feature is one folder,** `src/features/<name>/`, and the same kind of thing has the same file name everywhere: `tables.server.ts`, `store.server.ts`, `jobs.server.ts`, `keep.server.ts`, `rounds.server.ts`, `watches.server.ts`, `repairs.server.ts`, `stops.server.ts`, `leaving.server.ts`.
+1. **One feature is one folder,** `src/features/<name>/`, and the same kind of thing has the same file name everywhere: `tables.server.ts`, `store.server.ts`, `jobs.server.ts`, `keep.server.ts`, `rounds.server.ts`, `watches.server.ts`, `repairs.server.ts`, `stops.server.ts`, `halts.server.ts`, `leaving.server.ts`.
 2. **A function that reads or writes takes the database first.** Give it a transaction instead, and several blocks succeed or fail together. That is the knob on the brick.
 3. **An owner is a name:** `user:<id>`, `team:<id>`, `code:<hash>`. So a right, a proof and a line of history can belong to a person, a team or a stranger, and no block needs a column for each.
 4. **The database keeps the promise,** with a key or a rule. An `if` lets two clicks at the same moment through.
-5. **The lists in `src/server/` connect them.** Jobs, deadlines for deleting, rounds, watches, repairs, who may not act, and what happens before an account is deleted are lines there. No block registers itself anywhere else.
+5. **The lists in `src/server/` connect them.** Jobs, deadlines for deleting, rounds, watches, repairs, who may not act, what ends with that, and what happens before an account is deleted are lines there. No block registers itself anywhere else.
 6. **Nothing outside is needed to try it.** Mail, payment and models have a stand-in, so a copy runs and is tested without an account or a key.
 7. **A provider has one place.** Changing it touches that file. There is no layer in between.
 8. **Words are in the words files,** in every language, and a mistake that a visitor can mend is a code with a sentence there.

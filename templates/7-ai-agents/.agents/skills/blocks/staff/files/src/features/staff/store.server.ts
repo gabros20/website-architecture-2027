@@ -1,5 +1,6 @@
 import { and, desc, eq, exists, ilike, or } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
+import { halt } from "../account/acting.server.ts";
 import { session, user } from "../account/tables.server.ts";
 import { note } from "../history/store.server.ts";
 import { staff, suspensions } from "./tables.server.ts";
@@ -44,6 +45,7 @@ export const suspend = (db: Db, staffId: string, userId: string, reason: string)
     const now = await tx.insert(suspensions).values({ id: userId, reason }).onConflictDoNothing().returning();
     if (now.length === 0) return false;
     await tx.delete(session).where(eq(session.userId, userId));
+    await halt(tx, userId);
     await note(tx, { who: `user:${staffId}`, did: "suspend", about: `user:${userId}` });
     return true;
   });

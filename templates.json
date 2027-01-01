@@ -468,6 +468,7 @@
       "deploy/database.yml": "deploy/database.yml",
       "fullstack/src/features/account/acting.server.ts": "src/features/account/acting.server.ts",
       "fullstack/src/server/stops.ts": "src/server/stops.ts",
+      "fullstack/src/server/halts.ts": "src/server/halts.ts",
       "fullstack/drizzle.config.ts": "drizzle.config.ts",
       "fullstack/public/theme.js": "public/theme.js",
       "fullstack/src/server/answer-auth.server.ts": "src/server/answer-auth.server.ts",

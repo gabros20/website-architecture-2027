@@ -21,6 +21,7 @@ export const LISTS = {
   "src/server/watches.ts": "watches",
   "src/server/repairs.ts": "repairs",
   "src/server/stops.ts": "stops",
+  "src/server/halts.ts": "halts",
   "src/server/leaving.ts": "leaving",
 };
 

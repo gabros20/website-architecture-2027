@@ -41,9 +41,9 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (29) | Doing (0) | Waiting for a person (1) | Built, not on main (101) | Done (1 of 133) |
+| Next (28) | Doing (0) | Waiting for a person (1) | Built, not on main (102) | Done (1 of 133) |
 | --- | --- | --- | --- | --- |
-| **2.7** An old copy can be updated<br><br>**2.12** Who could want what, door by door<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.11** An action outside that must not happen twice<br><br>and 24 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 93 more | **7.1** Split the largest blocks into smaller files |
+| **2.7** An old copy can be updated<br><br>**2.12** Who could want what, door by door<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.11** An action outside that must not happen twice<br><br>and 23 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 94 more | **7.1** Split the largest blocks into smaller files |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 | 3 | A copy that stays healthy | 0 of 12 | 11 |
 | 4 | The parts that every product needs | 0 of 14 | 11 |
 | 5 | As easy on the screen as on the server | 0 of 12 |   |
-| 6 | Agents | 0 of 10 | 4 |
+| 6 | Agents | 0 of 10 | 5 |
 | 7 | Large files, when we are in them anyway | 1 of 7 | 6 |
 | 8 | Versions to look at | 0 of 2 |   |
 | 9 | Open from before | 0 of 5 |   |
@@ -215,7 +215,7 @@ In this order. The first two finish something that exists.
 - ☐ **6.6 Selling for the AI templates.** A plan raises the limit, that is there. One credit for one answer, with a ceiling for its cost, is new. (M)
 - ☐ **6.7 Split what is on by default in `7-ai-agents`.** Factory, computer, memory, schedules and teams are switches. (M)
 - ☐ **6.8 Try our engine against DBOS or Workflow with one real flow,.** When 6.1 and 6.2 cost more than a week. Not before. (L)
-- ☐ **6.9 The agent service stops the work of somebody who was suspended in the app.** The app no longer asks it for anything, but what it has begun goes on until the budget is gone. In 7-ai-agents it stops before the next step. (S)
+- ◐ **6.9 The agent service stops the work of somebody who was suspended in the app.** The app no longer asks it for anything, but what it has begun goes on until the budget is gone. In 7-ai-agents it stops before the next step. (S) *Built, 2027-01-01:* A new list, server/halts.ts, and a job. together.test.ts: with the service away it waits, a restored person keeps their work, somebody else's goes on. The same calls against the real service ended two tasks that waited for a yes
 - ☐ **6.10 What a model provider hears and keeps, and how good the answers are.** For each provider that 6, 7 and 8 can use: what they get, how long they keep it, whether they train on it, and the setting that changes that. What an answer has quoted stays in the conversation after its file was deleted: say so beside the button. And 20 questions with good answers for 6, asked by hand after a change of model. (M)
 
 ## 7. Large files, when we are in them anyway

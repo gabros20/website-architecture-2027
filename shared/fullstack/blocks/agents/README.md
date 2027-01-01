@@ -17,7 +17,7 @@ Needs a running [agent service](https://github.com/gabros20/website-architecture
 | Pages | none |
 | Addresses | `/api/ai/$` |
 | Settings | `AGENT_KEY`, `AGENT_URL` |
-| Adds itself to | `server/jobs.ts`, `server/leaving.ts` |
+| Adds itself to | `server/jobs.ts`, `server/halts.ts`, `server/leaving.ts` |
 | Tests | `src/features/agents/door.test.ts`, `src/features/agents/leaving.test.ts` |
 
 ## Where it stops
@@ -25,7 +25,7 @@ Needs a running [agent service](https://github.com/gabros20/website-architecture
 - **It needs a service that is at least as new.** The service refuses a field that it doesn't know, so update the service first, and then the door.
 - There is no agent in this app. Without the service the button says that the assistant is away.
 - One door leads to one agent.
-- A suspended person can't get in, but a task that runs is finished.
+- When staff suspend somebody, a job stops what the agents are doing for them, within seconds. While the service is away, it tries again.
 - The agent knows nothing of this app until you give it a tool.
 - For an assistant with pages, files and memory of its own start from `7-ai-agents` instead.
 

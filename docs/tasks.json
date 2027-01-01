@@ -1413,7 +1413,9 @@
               "title": "The agent service stops the work of somebody who was suspended in the app",
               "text": "The app no longer asks it for anything, but what it has begun goes on until the budget is gone. In 7-ai-agents it stops before the next step.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "note": "A new list, server/halts.ts, and a job. together.test.ts: with the service away it waits, a restored person keeps their work, somebody else's goes on. The same calls against the real service ended two tasks that waited for a yes",
+              "changed": "2027-01-01"
             },
             {
               "id": "6.10",

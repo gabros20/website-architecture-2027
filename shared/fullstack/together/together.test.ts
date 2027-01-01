@@ -34,6 +34,8 @@ const bank = stripeStandIn({ site: app.url.origin, secret: "whsec_test" });
 
 /** The agent service: whose tasks it has, and whether it is there. */
 const talks = new Map<string, string>();
+/** Those that an agent is still working on. */
+let working: string[] = [];
 let isAway = false;
 const service = Bun.serve({
   port: 0,
@@ -43,8 +45,16 @@ const service = Bun.serve({
     if (request.headers.get("authorization") !== "Bearer agent-key" || !who) return new Response("", { status: 401 });
     const own = [...talks].filter(([, person]) => person === who).map(([one]) => ({ id: one }));
     // Two at a time, as the real one gives at most a hundred.
-    if (request.method === "GET") return Response.json({ tasks: own.slice(0, 2) });
+    const { searchParams } = new URL(request.url);
+    const [state, before] = [searchParams.get("state"), searchParams.get("before")];
+    const found = own.filter((one) => !state || (state === "working" && working.includes(one.id)));
+    if (request.method === "GET")
+      return Response.json({ tasks: found.slice(found.findIndex((one) => one.id === before) + 1).slice(0, 2) });
     if (!own.some((one) => one.id === id)) return Response.json({}, { status: 404 });
+    if (request.method === "POST" && request.url.endsWith("/stop")) {
+      working = working.filter((one) => one !== id);
+      return Response.json({ id });
+    }
     talks.delete(id!);
     return Response.json({ removed: id });
   },
@@ -146,6 +156,27 @@ test("a suspended person is out, and what they own and pay for stays as it was",
   expect([plan.status, await has(db, me("ada"), "plan:pro"), talks.size]).toEqual(["active", true, 4]);
   expect(await restore(db, "sam", "ada")).toBe(true);
   expect([await viaKey(), await mayAct(db, "ada")]).toEqual([1, true]);
+});
+
+test("whoever is suspended has no agent working for them any more, and keeps what was said", async () => {
+  working = ["1", "2", "3", "4"];
+  isAway = true;
+  expect(await suspend(db, "sam", "ada", "Spam")).toBe(true);
+  await run();
+  isAway = false;
+  expect(working).toHaveLength(4);
+  await db.update(jobs).set({ runAt: new Date(0) });
+  await run();
+  expect(working).toEqual(["4"]);
+  expect(talks.size).toBe(4);
+
+  // Restored before the service was there again: nothing is stopped.
+  expect(await restore(db, "sam", "ada")).toBe(true);
+  working = ["1"];
+  await suspend(db, "sam", "ada", "Spam");
+  await restore(db, "sam", "ada");
+  await run();
+  expect(working).toEqual(["1"]);
 });
 
 test("after an account is deleted its name and address are nowhere, and nobody pays or talks on", async () => {
