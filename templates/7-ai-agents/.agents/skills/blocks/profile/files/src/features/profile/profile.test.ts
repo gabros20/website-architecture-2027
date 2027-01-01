@@ -6,8 +6,8 @@ import type { Db } from "../../server/db.server.ts";
 import type { Mail } from "../../server/mail.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { user } from "../account/tables.server.ts";
-import { freshLinks, movable, rename } from "./profile.server.ts";
-import { NewName } from "./profile.ts";
+import { newAddress, rename } from "./profile.server.ts";
+import { NewName } from "./input.ts";
 
 const site = "https://site.example";
 const ada = { name: "Ada Kern", email: "ada@example.com", password: "correct horse battery" };
@@ -21,22 +21,28 @@ afterEach(async () => {
   await db.delete(user);
 });
 
-async function start() {
+async function start({ limited = false } = {}) {
   const box: Mail[] = [];
   const send = (mail: Mail) => Promise.resolve(void box.push(mail));
   const options = authOptions(db, { send });
   const auth = betterAuth({
     ...options,
-    user: { ...options.user, changeEmail: movable(send) },
-    plugins: [freshLinks()],
-    rateLimit: { enabled: false },
+    plugins: [newAddress(send)],
+    rateLimit: { ...options.rateLimit, enabled: limited },
     logger: { disabled: true },
   });
+  let page = `${site}/account`;
   const call = async (path: string, body?: object, cookie = "") => {
     const answer = await auth.handler(
       new Request(`${site}/api/auth/${path}`, {
         method: body ? "POST" : "GET",
-        headers: { "content-type": "application/json", origin: site, cookie },
+        headers: {
+          "content-type": "application/json",
+          origin: site,
+          cookie,
+          referer: page,
+          "x-forwarded-for": "10.1.2.3",
+        },
         ...(body && { body: JSON.stringify(body) }),
       }),
     );
@@ -48,7 +54,7 @@ async function start() {
   await call("sign-up/email", ada);
   await press();
   const { cookie } = await call("sign-in/email", ada);
-  return { box, call, press, cookie };
+  return { box, call, press, cookie, on: (path: string) => void (page = site + path) };
 }
 
 const people = () => db.select({ name: user.name, email: user.email }).from(user);
@@ -121,6 +127,17 @@ test("nobody learns whether an address has an account, and nobody without a sess
   const free = await call("change-email", { newEmail: "free@example.com" }, cookie);
   expect([taken.status, taken.body]).toEqual([free.status, free.body]);
   expect((await call("change-email", { newEmail: "eve@example.com" })).status).toBe(401);
+});
+
+test("the mail says where the account would go, in the language of the page, and there is a limit", async () => {
+  const { box, call, cookie, on } = await start({ limited: true });
+  on("/account");
+  const tries = [];
+  for (let i = 0; i < 6; i++)
+    tries.push((await call("change-email", { newEmail: `n${i}@new.example` }, cookie)).status);
+  expect(tries).toEqual([200, 200, 200, 200, 200, 429]);
+  expect(box.at(-1)!.text).toContain("n4@new.example");
+  expect(box.at(-1)!.text).toContain(`${site}/new-email?token=`);
 });
 
 test("a name is checked and changes for one person only", async () => {

@@ -20,6 +20,7 @@ import { purchases } from "./features/selling/tables.server.ts";
 import * as staffStore from "./features/staff/store.server.ts";
 import { staff, suspensions } from "./features/staff/tables.server.ts";
 import * as members from "./features/teams/members.server.ts";
+import * as teamPages from "./features/teams/page.server.ts";
 import * as projects from "./features/teams/projects.server.ts";
 import * as teams from "./features/teams/store.server.ts";
 import { invitations, teamMembers } from "./features/teams/tables.server.ts";
@@ -146,6 +147,12 @@ const tries: Record<string, Try> = {
   "teams/heldRole": ["ada", (tx, who) => teams.heldRole(tx, who, its.team)],
   "teams/invite": ["ada", (tx, who) => teams.invite(tx, who, its.team, "eve@example.com")],
   "teams/join": ["ben", (tx, who) => teams.join(tx, who, its.invitation)],
+  "teams/teamPage": ["ada", (tx, who) => teamPages.teamPage(tx, who, its.team)],
+  "teams/invitationPage": ["ben", (tx, who) => teamPages.invitationPage(tx, who, its.invitation)],
+  "teams/sendInvitation": [
+    "ada",
+    (tx, who) => teamPages.sendInvitation(tx, who, { team: its.team, email: "eve@example.com", locale: "en" }),
+  ],
   "teams/onlyOwnedBy": ["ada", (tx, who) => teams.onlyOwnedBy(tx, who)],
   "teams/membersOf": ["ada", (tx, who) => members.membersOf(tx, who, its.team)],
   "teams/setRole": ["ada", (tx, who) => members.setRole(tx, who, { teamId: its.team, userId: "zoe" }, "owner")],
@@ -184,7 +191,7 @@ test("every function that takes a person is in this file", async () => {
   const found: string[] = [];
   for (const path of files.filter((one) => one.startsWith("src/features/") && one.endsWith(".server.ts")))
     for (const [, name] of (await Bun.file(path).text()).matchAll(
-      /export (?:async )?(?:const|function) (\w+)(?: = )?(?:async )?\(\s*(?:db|tx): \w+,\s*\w+Id: string/g,
+      /export (?:async )?(?:const|function) (\w+)(?: = )?(?:async )?\(\s*(?:db|tx): [\w |]+,\s*\w+Id: string/g,
     ))
       found.push(`${path.split("/")[2]}/${name}`);
   expect(found.length).toBeGreaterThan(25);

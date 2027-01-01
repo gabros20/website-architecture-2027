@@ -90,6 +90,19 @@ Commit after step 3. The difference between that commit and today is what makes 
 | `files.nextjs/…`, `files.tanstack/…`, `files.ai/…` | The same, only for that kind of project |
 | `sql/…` | A rule that Drizzle can't write, as a migration of its own |
 
+### A page for both frameworks
+
+A block writes its page once. Only two thin things differ, and both have the same names in both:
+
+| Where | What |
+| --- | --- |
+| `files/src/features/<block>/Thing.tsx` | The page itself: gets its data as props, its words with `useLanguage()`, and knows no framework |
+| `files/src/features/<block>/page.server.ts` | What the page shows, for one person. Tested with a database, once |
+| `files.nextjs/…/actions.ts`, `files.tanstack/…/actions.ts` | What the page may do. In Next.js Server Actions made with `change`, in TanStack Start one line for each server function in `functions.ts` |
+| The route | Reads the data and hands it over |
+
+The page uses `Form`, `useChange` and `Sure` from `src/lib/`. They know how an answer brings the page up to date in each framework (`useCall.ts`), where the focus goes, and what to do without a connection. `teams`, `forms` and `booking` are built this way. Start from `teams`.
+
 So an agent reads one page to decide, and opens the code only for what it changes. To change a block, put it into a project, work there with types and tests, and take it back: `bun scripts/all-blocks.ts <project> --write`.
 
 ## The blocks
@@ -106,7 +119,9 @@ So an agent reads one page to decide, and opens the code only for what it change
 | --- | --- | --- | --- | --- |
 | [`booking`](../shared/fullstack/blocks/booking/README.md) | Booking a time | [holds](../shared/fullstack/blocks/holds/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [staff](../shared/fullstack/blocks/staff/README.md) | `/book/<offer>`, `/booking/<key>`, `/bookings` (signed in) | `bookings`, `closings` |
 | [`forms`](../shared/fullstack/blocks/forms/README.md) | Forms that anybody may send | [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [staff](../shared/fullstack/blocks/staff/README.md) | `/contact`, `/inbox` (signed in) | `messages` |
+| [`profile`](../shared/fullstack/blocks/profile/README.md) | A new name, a new email address |   | `/new-email` |   |
 | [`selling`](../shared/fullstack/blocks/selling/README.md) | Selling: once, every month, as a gift, without an account | [access](../shared/fullstack/blocks/access/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [watch](../shared/fullstack/blocks/watch/README.md), [webhooks](../shared/fullstack/blocks/webhooks/README.md) | `/bought/<number>`, `/buy/<product>`, `/open/<code>` (signed in), `/purchases` (signed in), `/withdraw` | `caught_up`, `purchases`, `withdrawals` |
+| [`teams`](../shared/fullstack/blocks/teams/README.md) | Teams | [limits](../shared/fullstack/blocks/limits/README.md), [lists](../shared/fullstack/blocks/lists/README.md) | `/join/<id>` (signed in), `/t/<team>` (signed in), `/teams` (signed in) | `invitations`, `team_members`, `team_projects`, `teams` |
 
 ### Without pages, to call from yours
 
@@ -126,11 +141,9 @@ So an agent reads one page to decide, and opens the code only for what it change
 | [`mend`](../shared/fullstack/blocks/mend/README.md) | Jobs that got stuck | [history](../shared/fullstack/blocks/history/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [staff](../shared/fullstack/blocks/staff/README.md) |   |   |
 | [`notices`](../shared/fullstack/blocks/notices/README.md) | Notices, and pages that update themselves |   |   | `notices` |
 | [`ops`](../shared/fullstack/blocks/ops/README.md) | Alarms that an agent looks into first | [faults](../shared/fullstack/blocks/faults/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [watch](../shared/fullstack/blocks/watch/README.md) |   |   |
-| [`profile`](../shared/fullstack/blocks/profile/README.md) | A new name, a new email address |   |   |   |
 | [`public-api`](../shared/fullstack/blocks/public-api/README.md) | A public API | [keys](../shared/fullstack/blocks/keys/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [lists](../shared/fullstack/blocks/lists/README.md), [teams](../shared/fullstack/blocks/teams/README.md) |   |   |
 | [`smtp`](../shared/fullstack/blocks/smtp/README.md) | Mail through any server |   |   |   |
 | [`staff`](../shared/fullstack/blocks/staff/README.md) | Staff | [history](../shared/fullstack/blocks/history/README.md) |   | `staff`, `suspensions` |
-| [`teams`](../shared/fullstack/blocks/teams/README.md) | Teams | [lists](../shared/fullstack/blocks/lists/README.md) |   | `invitations`, `team_members`, `team_projects`, `teams` |
 | [`uploads`](../shared/fullstack/blocks/uploads/README.md) | Files from people | [jobs](../shared/fullstack/blocks/jobs/README.md) |   | `uploads` |
 | [`watch`](../shared/fullstack/blocks/watch/README.md) | When something is wrong and nothing failed | [jobs](../shared/fullstack/blocks/jobs/README.md) |   | `watches` |
 | [`webhooks`](../shared/fullstack/blocks/webhooks/README.md) | Webhooks |   |   | `webhooks` |

@@ -22,12 +22,13 @@ export function beforeLeaving(booked: { from: string; days: number; out: boolean
 /** Reservations one person may have that are not over yet, so nobody can book the whole studio. */
 export const MOST_AT_ONCE = 10;
 
-export const NewReservation = z.object({
-  toolId: z.string().check(z.minLength(1), z.maxLength(80)),
+/** What the person fills in. */
+export const When = z.object({
   from: z.iso.date("date").check(
     z.refine((day) => day >= today(), "past"),
     z.refine((day) => day <= addDays(today(), 365), "tooFar"),
   ),
   days: z.coerce.number("days").check(z.multipleOf(1, "wholeDays"), z.gte(1, "minDays"), z.lte(14, "maxDays")),
 });
+export const NewReservation = z.extend(When, { toolId: z.string().check(z.minLength(1), z.maxLength(80)) });
 export type NewReservation = z.infer<typeof NewReservation>;

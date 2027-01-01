@@ -1,36 +1,22 @@
 "use client";
 
-import { type SubmitEvent, useState } from "react";
+import type { SubmitEvent } from "react";
 import { Field } from "../../lib/Field.tsx";
-import { Progress } from "../../lib/Progress.tsx";
-import { useReady } from "../../lib/ready.ts";
-import { useLanguage, useProblem } from "../../words/client.tsx";
+import { Sure } from "../../lib/Sure.tsx";
+import { useChange } from "../../lib/useChange.tsx";
+import { useLanguage } from "../../words/client.tsx";
 import type { Words } from "../../words/index.ts";
 import { type Decide, when } from "./booking.ts";
+import { decideBooking } from "./actions.ts";
 import type { plan } from "./store.server.ts";
-import { useDecide } from "./useDecide.ts";
 
 type Rows = Awaited<ReturnType<typeof plan>>;
 
 /** What is ahead, for staff. What waits for an answer comes first. */
 export function Plan({ rows: { keys, ahead, closed }, t }: { rows: Rows; t: Words["booking"] }) {
   const { locale } = useLanguage();
-  const say = useProblem();
-  const decide = useDecide();
-  const isReady = useReady();
-  const [busy, setBusy] = useState(false);
-  /** The booking whose "Cancel" was clicked once. */
-  const [sure, setSure] = useState<string | null>(null);
-  const [failed, setFailed] = useState<string | null>(null);
-  const isOff = busy || !isReady;
-
-  async function act(to: Decide) {
-    setBusy(true);
-    const problem = await decide(to);
-    setFailed(problem);
-    setBusy(false);
-    return !problem;
-  }
+  const { change, off, wrong } = useChange();
+  const act = (to: Decide) => change(() => decideBooking(to));
   async function close(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -55,18 +41,20 @@ export function Plan({ rows: { keys, ahead, closed }, t }: { rows: Rows; t: Word
           </p>
         )}
         <div className="cluster">
-          {state === "asked" && (
-            <button className="button main" disabled={isOff} onClick={() => void act({ act: "accept", id, version })}>
-              {t.plan.accept}
-            </button>
-          )}
-          <button
+          <Sure
+            ask={t.plan.sure}
+            yes={state === "asked" ? t.plan.decline : t.plan.cancel}
+            no={t.plan.keep}
             className="button"
-            disabled={isOff}
-            onClick={() => (sure === id ? void act({ act: "cancel", id, version }) : setSure(id))}
+            off={off}
+            run={() => act({ act: "cancel", id, version })}
           >
-            {sure === id ? t.plan.sure : state === "asked" ? t.plan.decline : t.plan.cancel}
-          </button>
+            {state === "asked" && (
+              <button className="button main" disabled={off} onClick={() => void act({ act: "accept", id, version })}>
+                {t.plan.accept}
+              </button>
+            )}
+          </Sure>
         </div>
       </article>
     ));
@@ -75,12 +63,7 @@ export function Plan({ rows: { keys, ahead, closed }, t }: { rows: Rows; t: Word
   const nameOf = (key: string) => t.things[key] ?? key;
   return (
     <>
-      {busy && <Progress />}
-      {failed && (
-        <p className="notice danger" role="alert">
-          {say(failed)}
-        </p>
-      )}
+      {wrong}
       {asked.length > 0 && (
         <section className="stack">
           <h2>{t.plan.asked}</h2>
@@ -99,7 +82,7 @@ export function Plan({ rows: { keys, ahead, closed }, t }: { rows: Rows; t: Word
             <span>
               {nameOf(key)}: {when({ starts }, locale, zone)} – {when({ starts: ends }, locale, zone)}
             </span>
-            <button className="button" disabled={isOff} onClick={() => void act({ act: "open", id })}>
+            <button className="button" disabled={off} onClick={() => void act({ act: "open", id })}>
               {t.plan.open}
             </button>
           </p>
@@ -123,7 +106,7 @@ export function Plan({ rows: { keys, ahead, closed }, t }: { rows: Rows; t: Word
             {(props) => <input className="input" type="datetime-local" name="ends" required {...props} />}
           </Field>
           <div className="cluster">
-            <button className="button" disabled={isOff}>
+            <button className="button" disabled={off}>
               {t.plan.close}
             </button>
           </div>

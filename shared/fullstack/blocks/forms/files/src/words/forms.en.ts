@@ -21,6 +21,7 @@ export const forms = {
     release: "It's a real message",
     remove: "Delete",
     sure: "Delete for good?",
+    keep: "Keep",
     trap: "a hidden field was filled in",
     elsewhere: "sent from another website",
     links: "many links",

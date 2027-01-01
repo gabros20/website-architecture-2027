@@ -6,7 +6,7 @@ export const mails = {
   en: {
     confirm: (link: string) => ({
       subject: "Confirm your email address",
-      text: `Open this link to finish your account at ${brand}:\n\n${link}\n\nIt works for an hour. If you didn't sign up, you can ignore this mail and nothing will happen.`,
+      text: `Open this link to confirm this address for your account at ${brand}:\n\n${link}\n\nIt works for an hour. If you don't know this account, ignore this mail and nothing will happen.`,
     }),
     known: (link: string) => ({
       subject: "You already have an account",
@@ -21,7 +21,7 @@ export const mails = {
   hu: {
     confirm: (link: string) => ({
       subject: "Erősítsd meg az e-mail-címed",
-      text: `Ezen a linken fejezheted be a regisztrációt. Oldal: ${brand}\n\n${link}\n\nEgy óráig működik. Ha nem te regisztráltál, hagyd figyelmen kívül ezt a levelet, és nem történik semmi.`,
+      text: `Ezen a linken erősítheted meg a fiókodhoz megadott címet. Oldal: ${brand}\n\n${link}\n\nEgy óráig működik. Ha nem ismered ezt a fiókot, hagyd figyelmen kívül ezt a levelet, és nem történik semmi.`,
     }),
     known: (link: string) => ({
       subject: "Már van fiókod",

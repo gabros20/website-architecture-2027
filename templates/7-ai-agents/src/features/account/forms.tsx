@@ -10,10 +10,18 @@ import { Address, ChangedPassword, Credentials, goToGoogle, Leaving, NewAccount,
 import { AuthForm } from "./AuthForm.tsx";
 
 /** What a form turns into when it is done. */
-function Done({ t, signIn, next }: { t: { title: string; text: string }; signIn?: string; next?: string | undefined }) {
+function Done({
+  t,
+  signIn,
+  next,
+}: {
+  t: { title: string; text: string };
+  signIn?: string | undefined;
+  next?: string | undefined;
+}) {
   const { locale } = useLanguage();
   return (
-    <div className="card stack" role="status">
+    <div className="card stack readable" role="status">
       <h1>{t.title}</h1>
       <p>{t.text}</p>
       {signIn && (
@@ -151,7 +159,7 @@ const nothing = z.object({});
 interface ConfirmEmailProps {
   token?: string | undefined;
   next?: string | undefined;
-  t: Words["links"]["confirm"];
+  t: Omit<Words["links"]["confirm"], "signIn"> & { signIn?: string };
 }
 
 /** A button, because programs that check mail open every link in it. Only a person confirms. */
@@ -197,7 +205,7 @@ export function ChangePassword({ t }: { t: Words["account"]["change"] }) {
 export function NoPassword({ mail, t }: { mail: boolean; t: Words["account"]["google"] }) {
   const { locale } = useLanguage();
   return (
-    <section className="card stack">
+    <section className="card stack readable">
       <h2>{t.title}</h2>
       <p>
         {t.text} {mail && t.why}
@@ -224,7 +232,7 @@ interface DeleteAccountProps {
 export function DeleteAccount({ hasPassword, also, notYet, t }: DeleteAccountProps) {
   const { locale } = useLanguage();
   return (
-    <section className="card stack">
+    <section className="card stack readable">
       <h2>{t.title}</h2>
       <p>{notYet ?? t.text}</p>
       {!notYet && also && <p className="notice">{also}</p>}

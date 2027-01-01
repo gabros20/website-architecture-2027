@@ -1,3 +1,5 @@
+"use client";
+
 import { useId, useState, type ReactNode } from "react";
 import { focus } from "./focus.ts";
 
@@ -8,6 +10,8 @@ interface SureProps {
   no: string;
   /** What the button says at first, when "yes" would be too little. */
   open?: string;
+  /** How it looks at first. */
+  className?: string;
   /** For screen readers: what would be gone. */
   label?: string;
   off: boolean;
@@ -17,7 +21,7 @@ interface SureProps {
 }
 
 /** A button for what nobody can take back. It asks first, in its own place. */
-export function Sure({ ask, yes, no, open = yes, label, off, run, children }: SureProps) {
+export function Sure({ ask, yes, no, open = yes, className = "button quiet", label, off, run, children }: SureProps) {
   const [step, setStep] = useState<"start" | "asks" | "back">("start");
   const id = useId();
   if (step === "asks")
@@ -45,7 +49,7 @@ export function Sure({ ask, yes, no, open = yes, label, off, run, children }: Su
       <button
         ref={step === "back" ? focus : undefined}
         type="button"
-        className="button quiet"
+        className={className}
         disabled={off}
         aria-label={label}
         onClick={() => setStep("asks")}

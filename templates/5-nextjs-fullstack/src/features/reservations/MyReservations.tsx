@@ -1,9 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { lost } from "../../lib/lost.ts";
-import { Progress } from "../../lib/Progress.tsx";
-import { useProblem } from "../../words/client.tsx";
+import { useChange } from "../../lib/useChange.tsx";
 import type { Words } from "../../words/index.ts";
 import { cancelReservation } from "./actions.ts";
 
@@ -19,25 +16,11 @@ interface Row {
 }
 
 export function MyReservations({ rows, t }: { rows: Row[]; t: Words["mine"] }) {
-  const say = useProblem();
-  const [error, setError] = useState<string | null>(null);
-  const [dropping, startTransition] = useTransition();
-
-  function drop(id: string) {
-    setError(null);
-    startTransition(async () => {
-      setError(await cancelReservation({ id }).catch(lost));
-    });
-  }
+  const { change, off, wrong } = useChange();
 
   return (
     <>
-      {dropping && <Progress />}
-      {error && (
-        <p className="notice danger" role="alert">
-          {say(error)}
-        </p>
-      )}
+      {wrong}
       {rows.length > 0 && (
         <div className="scroll" role="region" aria-label={t.table} tabIndex={0}>
           <table className="table bookings">
@@ -63,7 +46,11 @@ export function MyReservations({ rows, t }: { rows: Row[]; t: Words["mine"] }) {
                     {out ? (
                       t.out
                     ) : (
-                      <button className="button" disabled={dropping} onClick={() => drop(id)}>
+                      <button
+                        className="button"
+                        disabled={off}
+                        onClick={() => void change(() => cancelReservation({ id }))}
+                      >
                         {t.cancel}
                         <span className="sr"> {machine}</span>
                       </button>

@@ -11,7 +11,7 @@ For everything that costs you money or can be abused: forms, mails, AI answers, 
 
 | | |
 | --- | --- |
-| Used by | [ai](../ai/README.md), [booking](../booking/README.md), [forms](../forms/README.md), [ops](../ops/README.md), [public-api](../public-api/README.md), [selling](../selling/README.md) |
+| Used by | [ai](../ai/README.md), [booking](../booking/README.md), [forms](../forms/README.md), [ops](../ops/README.md), [public-api](../public-api/README.md), [selling](../selling/README.md), [teams](../teams/README.md) |
 | Pages | none |
 | Tables | `limits` |
 | To call from your code | `allow`, `visitorOf` |

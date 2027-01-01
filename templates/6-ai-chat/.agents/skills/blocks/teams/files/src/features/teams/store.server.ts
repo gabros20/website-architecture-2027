@@ -1,15 +1,25 @@
 import { and, asc, eq, exists, gt, lte, ne, notExists, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { Expected } from "../../lib/expected.ts";
 import type { Db, Tx } from "../../server/db.server.ts";
 import { user } from "../account/tables.server.ts";
 import { invitations, teamMembers, teams } from "./tables.server.ts";
 
-/** Somebody makes a team and owns it. */
-export const createTeam = (db: Db, userId: string, name: string) =>
+/** Somebody makes a team and owns it. With an `id` from the browser the same form sent twice is one team. */
+export const createTeam = (db: Db, userId: string, name: string, id: string = crypto.randomUUID()) =>
   db.transaction(async (tx) => {
-    const [team] = await tx.insert(teams).values({ name }).returning();
-    await tx.insert(teamMembers).values({ teamId: team!.id, userId, role: "owner" });
-    return team!;
+    const [team] = await tx.insert(teams).values({ id, name }).onConflictDoNothing().returning();
+    if (team) {
+      await tx.insert(teamMembers).values({ teamId: id, userId, role: "owner" });
+      return team;
+    }
+    const [known] = await tx
+      .select()
+      .from(teams)
+      .where(and(eq(teams.id, id), inTeam(tx, userId, id)));
+    // The id of somebody else's team.
+    if (!known) throw new Expected("failed");
+    return known;
   });
 
 export const teamsOf = (db: Db, userId: string) =>
@@ -21,7 +31,7 @@ export const teamsOf = (db: Db, userId: string) =>
     .orderBy(asc(teams.name));
 
 /** Put this into the `where` of every query for something a team owns. With "owner" only for whoever owns the team. */
-export const inTeam = (db: Db, userId: string, teamId: string, role?: "owner") =>
+export const inTeam = (db: Db | Tx, userId: string, teamId: string, role?: "owner") =>
   exists(
     db
       .select({ one: sql`1` })

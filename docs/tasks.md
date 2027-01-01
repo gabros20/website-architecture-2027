@@ -41,9 +41,9 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (25) | Doing (0) | Waiting for a person (1) | Built, not on main (106) | Done (1 of 134) |
+| Next (23) | Doing (0) | Waiting for a person (1) | Built, not on main (109) | Done (1 of 134) |
 | --- | --- | --- | --- | --- |
-| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.12** Bringing data in and out<br><br>**5.1** The parts that every form repeats<br><br>and 20 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 98 more | **7.1** Split the largest blocks into smaller files |
+| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.12** Bringing data in and out<br><br>**5.2** Money, date and time<br><br>and 18 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 101 more | **7.1** Split the largest blocks into smaller files |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 | 2 | Prove what we promise | 0 of 12 | 11 |
 | 3 | A copy that stays healthy | 0 of 12 | 11 |
 | 4 | The parts that every product needs | 0 of 14 | 12 |
-| 5 | As easy on the screen as on the server | 0 of 12 |   |
+| 5 | As easy on the screen as on the server | 0 of 12 | 3 |
 | 6 | Agents | 0 of 10 | 5 |
 | 7 | Large files, when we are in them anyway | 1 of 7 | 6 |
 | 8 | Versions to look at | 0 of 3 | 2 |
@@ -192,10 +192,10 @@ In this order. The first two finish something that exists.
 
 ## 5. As easy on the screen as on the server
 
-- ☐ **5.1 The parts that every form repeats.** A button that waits, the list of what is wrong, "are you sure", empty, state, copy once, older and newer. Taken out of what two blocks do already. No new library. (M)
+- ◐ **5.1 The parts that every form repeats.** A button that waits, the list of what is wrong, "are you sure", empty, state, copy once, older and newer. Taken out of what two blocks do already. No new library. (M) *Built, 2027-01-01:* Form, useChange, Sure, focus and useCall stand in src/lib of all four full-stack templates. The demo, the account pages and the blocks teams, forms, booking and profile use them. Copy once and older/newer come with the page that needs them first (5.6).
 - ☐ **5.2 Money, date and time.** With currency, zone and language, one way for all blocks. (S)
-- ☐ **5.3 Pages for `teams`.** Switch, members, invitations, handing over. Also: expired, wrong account, already in. (M, after 4.2)
-- ☐ **5.4 Pages for `profile`,.** And the wiring that is left to the reader today. (M)
+- ◐ **5.3 Pages for `teams`.** Switch, members, invitations, handing over. Also: expired, wrong account, already in. (M, after 4.2) *Built, 2027-01-01:* Three pages and a mail, one code for both frameworks. Tried in the browser with two people: invited, wrong account, already in, handing over, the last owner. Places that cost money are four lines in the guide, tried with access.
+- ◐ **5.4 Pages for `profile`,.** And the wiring that is left to the reader today. (M) *Built, 2027-01-01:* Name and address on the account page, a page for the link to the old address, both languages. The login settings became one plugin, so nothing is left to write by hand.
 - ☐ **5.5 Pages for `staff`.** Find, suspend, restore, history. (M)
 - ☐ **5.6 Pages for API keys, notices with a bell, and credits.** (M)
 - ☐ **5.7 Files.** Choose, progress, stop, again. (M, after 4.3)

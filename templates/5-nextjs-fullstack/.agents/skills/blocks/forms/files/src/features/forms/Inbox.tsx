@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { Progress } from "../../lib/Progress.tsx";
-import { useLanguage, useProblem } from "../../words/client.tsx";
+import { Sure } from "../../lib/Sure.tsx";
+import { useChange } from "../../lib/useChange.tsx";
+import { useLanguage } from "../../words/client.tsx";
 import type { Words } from "../../words/index.ts";
-import { useAct } from "./useAct.ts";
+import { moveMessage } from "./actions.ts";
 
 interface Row {
   id: string;
@@ -17,18 +17,8 @@ interface Row {
 /** What visitors sent. What may be spam comes first, because nobody got a mail about it. */
 export function Inbox({ rows, t }: { rows: Row[]; t: Words["forms"]["inbox"] }) {
   const { locale } = useLanguage();
-  const say = useProblem();
-  const act = useAct();
-  const [busy, setBusy] = useState(false);
-  /** The message whose "Delete" was clicked once. */
-  const [sure, setSure] = useState<string | null>(null);
-  const [failed, setFailed] = useState<string | null>(null);
-
-  async function move(id: string, to: "mail" | "nowhere") {
-    setBusy(true);
-    setFailed(await act({ id, to }));
-    setBusy(false);
-  }
+  const { change, off, wrong } = useChange();
+  const move = (id: string, to: "mail" | "nowhere") => change(() => moveMessage({ id, to }));
   // In UTC, so the server and the browser write the same.
   const time = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
   const list = (some: Row[]) =>
@@ -48,18 +38,21 @@ export function Inbox({ rows, t }: { rows: Row[]; t: Words["forms"]["inbox"] }) 
           </p>
         ))}
         <div className="cluster">
-          {shelf && (
-            <button className="button" disabled={busy} onClick={() => void move(id, "mail")}>
-              {t.release}
-            </button>
-          )}
-          <button
+          <Sure
+            ask={t.sure}
+            yes={t.remove}
+            no={t.keep}
             className="button"
-            disabled={busy}
-            onClick={() => (sure === id ? void move(id, "nowhere") : setSure(id))}
+            label={`${t.remove} ${name ?? form}`}
+            off={off}
+            run={() => move(id, "nowhere")}
           >
-            {sure === id ? t.sure : t.remove}
-          </button>
+            {shelf && (
+              <button className="button" disabled={off} onClick={() => void move(id, "mail")}>
+                {t.release}
+              </button>
+            )}
+          </Sure>
         </div>
       </article>
     ));
@@ -67,12 +60,7 @@ export function Inbox({ rows, t }: { rows: Row[]; t: Words["forms"]["inbox"] }) 
   const arrived = rows.filter((row) => !row.shelf);
   return (
     <>
-      {busy && <Progress />}
-      {failed && (
-        <p className="notice danger" role="alert">
-          {say(failed)}
-        </p>
-      )}
+      {wrong}
       {rows.length === 0 && <p className="empty">{t.none}</p>}
       {shelf.length > 0 && (
         <section className="stack">

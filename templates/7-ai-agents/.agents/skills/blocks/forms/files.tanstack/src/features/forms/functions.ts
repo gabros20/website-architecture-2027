@@ -16,11 +16,11 @@ export const readInbox = createServerFn()
     return inbox(db, context.user.id);
   });
 
-export const moveMessage = createServerFn({ method: "POST" })
+export const move = createServerFn({ method: "POST" })
   .middleware([signedIn])
   .validator(Move)
   .handler(async ({ data, context }) => {
-    const move = data.to === "mail" ? release : remove;
-    if (!(await move(await getDb(), context.user.id, data.id))) throw new Expected("failed");
+    const act = data.to === "mail" ? release : remove;
+    if (!(await act(await getDb(), context.user.id, data.id))) throw new Expected("failed");
     wake();
   });

@@ -68,10 +68,15 @@ test("another day means that no time is chosen", async ({ page, person }) => {
 
 test("when somebody was faster the page says so, and keeps what was typed", async ({ page, person }) => {
   await open(page, "/book/call");
-  await choose(page);
-  const taken = await page.locator("[name=starts]:checked").getAttribute("value");
-  const form = { starts: taken!, name: "Eve", email: `${crypto.randomUUID()}@example.com`, note: "" };
-  await page.request.post("/api/book/call", { form, headers: { accept: "application/json" } });
+  let taken: string | null = null;
+  // Eve has to have it for good: another test may hold the same time for a moment and give it back.
+  await expect(async () => {
+    await choose(page);
+    taken = await page.locator("[name=starts]:checked").getAttribute("value");
+    const form = { starts: taken!, name: "Eve", email: `${crypto.randomUUID()}@example.com`, note: "" };
+    const answer = await page.request.post("/api/book/call", { form, headers: { accept: "application/json" } });
+    expect(answer.status()).toBe(200);
+  }).toPass();
   await page.getByLabel("Your name").fill(person.name);
   await page.getByLabel("Your email").fill(person.email);
   await page.getByRole("button", { name: "Book this time" }).click();
@@ -131,7 +136,7 @@ test("staff see a request and accept it", async ({ page, person }) => {
   await expect(card).not.toContainText("Answer by");
   await linkFor(page, person, 2);
   await card.getByRole("button", { name: "Cancel" }).click();
-  await card.getByRole("button", { name: "Really cancel?" }).click();
+  await card.getByRole("button", { name: "Cancel" }).click();
   await expect(card).toHaveCount(0);
 });
 

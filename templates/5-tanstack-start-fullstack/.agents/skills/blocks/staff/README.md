@@ -46,8 +46,8 @@ Without its line in the plugins, a suspended person signs in again:
 import { noSuspended } from "../features/staff/no-suspended.server.ts";
 ```
 
-```ts into="src/server/auth.server.ts" after="plugins: ["
-noSuspended(), 
+```ts into="src/server/auth.server.ts" after="    plugins: ["
+      noSuspended(),
 ```
 
 ```ts into="src/words/en.ts" after="  problems: {"

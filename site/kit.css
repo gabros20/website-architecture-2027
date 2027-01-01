@@ -90,7 +90,7 @@
   /* Panels and data */
   .card { padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
   /* Nobody needs a field for a password as wide as a desk. */
-  .card:has(.input) { max-width: var(--measure-text); }
+  .card:has(.input), .readable { max-width: var(--measure-text); }
   .badge {
     display: inline-flex; align-items: center; gap: var(--space-1); padding: 0.15em 0.65em; border-radius: var(--radius-full);
     background: var(--color-surface-sunken); color: var(--color-text-muted); font-size: var(--step--1); font-weight: 550; white-space: nowrap;

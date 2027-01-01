@@ -492,6 +492,10 @@
       "fullstack/tests/e2e/google.spec.ts": "tests/e2e/google.spec.ts",
       "fullstack/tests/e2e/waiting.spec.ts": "tests/e2e/waiting.spec.ts",
       "fullstack/src/lib/Progress.tsx": "src/lib/Progress.tsx",
+      "fullstack/src/lib/focus.ts": "src/lib/focus.ts",
+      "fullstack/src/lib/Form.tsx": "src/lib/Form.tsx",
+      "fullstack/src/lib/Sure.tsx": "src/lib/Sure.tsx",
+      "fullstack/src/lib/useChange.tsx": "src/lib/useChange.tsx",
       "fullstack/src/server/auth-options.server.ts": "src/server/auth-options.server.ts",
       "fullstack/src/server/proxies.server.ts": "src/server/proxies.server.ts",
       "fullstack/src/server/auth-options.test.ts": "src/server/auth-options.test.ts",
@@ -513,7 +517,7 @@
     "tanstack": {
       "tanstack/src/server/boot.ts": "src/server/boot.ts",
       "tanstack/src/lib/PageProgress.tsx": "src/lib/PageProgress.tsx",
-      "tanstack/src/lib/focus.ts": "src/lib/focus.ts"
+      "tanstack/src/lib/useCall.ts": "src/lib/useCall.ts"
     },
     "ai-demo": {
       "ai/src/features/demo/Figures.tsx": "src/features/demo/Figures.tsx",
@@ -524,8 +528,6 @@
       "ai/src/server/leaving.ts": "src/server/leaving.ts",
       "ai/src/server/db.server.ts": "src/server/db.server.ts",
       "ai/tests/e2e/delete.spec.ts": "tests/e2e/delete.spec.ts",
-      "ai/src/lib/useChange.tsx": "src/lib/useChange.tsx",
-      "ai/src/lib/Sure.tsx": "src/lib/Sure.tsx",
       "ai/src/routes/_signed-in/chat/$id.tsx": "src/routes/_signed-in/chat/$id.tsx",
       "ai/tests/e2e/typing.spec.ts": "tests/e2e/typing.spec.ts",
       "ai/src/features/chat/useFollow.ts": "src/features/chat/useFollow.ts",

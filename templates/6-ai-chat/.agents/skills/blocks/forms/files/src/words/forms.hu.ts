@@ -21,6 +21,7 @@ export const forms = {
     release: "Ez valódi üzenet",
     remove: "Törlés",
     sure: "Végleg törlöd?",
+    keep: "Maradjon",
     trap: "egy rejtett mező ki volt töltve",
     elsewhere: "másik weboldalról küldték",
     links: "sok link van benne",

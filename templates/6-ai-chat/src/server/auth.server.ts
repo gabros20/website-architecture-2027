@@ -16,7 +16,9 @@ function create(db: Db) {
         handler: (work) => (getRequest() as { waitUntil?: (work: Promise<unknown>) => void }).waitUntil?.(work),
       },
     },
-    plugins: [tanstackStartCookies()], // has to stay last
+    plugins: [
+      tanstackStartCookies(), // has to stay last
+    ],
   });
 }
 

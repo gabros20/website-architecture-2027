@@ -5,6 +5,8 @@ import { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import type { Mail } from "../../server/mail.server.ts";
+import { localeOf, localize } from "../../words/locales.ts";
+import { profileMails } from "../../words/profile-mails.ts";
 import { user } from "../account/tables.server.ts";
 
 /** `userId` is whoever asks, never something from the form. */
@@ -22,13 +24,34 @@ function changeIn(token: unknown) {
   }
 }
 
-/** A plugin for the login. Somebody was in the account of another person and asked for a new address. When the owner then
- * sets a new password, the two links in the mails would still work for an hour, and the second one gives the account
- * away. The service doesn't keep these links anywhere, so nothing can delete them: each one that is older than the
- * password is refused. */
-export const freshLinks = () =>
+/**
+ * A plugin for the login: an address may change, five times in a minute at most, because each try sends a mail. The first
+ * mail goes to the address of today. After a click on its page the service writes to the new one, with the mail that
+ * every new account gets.
+ *
+ * It also refuses each link that is older than the password. Somebody was in the account of another person and asked for a
+ * new address. When the owner then sets a new password, the two links would still work for an hour, and the second one
+ * gives the account away. The service doesn't keep these links anywhere, so nothing can delete them.
+ */
+export const newAddress = (send: (mail: Mail) => Promise<void>) =>
   ({
-    id: "fresh-links",
+    id: "new-address",
+    init: () => ({
+      options: {
+        user: {
+          changeEmail: {
+            enabled: true,
+            sendChangeEmailConfirmation: ({ user: { email }, newEmail, token }, request) => {
+              // In the language of the page that asked.
+              const locale = localeOf(URL.parse(request?.headers.get("referer") ?? "")?.pathname ?? "/");
+              const link = `${env().SITE_URL}${localize("/new-email", locale)}?${new URLSearchParams({ token })}`;
+              return send({ to: email, ...profileMails[locale].move(link, newEmail) });
+            },
+          },
+        },
+      },
+    }),
+    rateLimit: [{ pathMatcher: (path) => path === "/change-email", window: 60, max: 5 }],
     hooks: {
       before: [
         {
@@ -46,15 +69,3 @@ export const freshLinks = () =>
       ],
     },
   }) satisfies BetterAuthPlugin;
-
-/** For `user.changeEmail` of the login service. This mail goes to the address of today. After a click on its page the
- * service writes to the new one, with the mail that every new account gets. */
-export const movable = (send: (mail: Mail) => Promise<void>) => ({
-  enabled: true,
-  sendChangeEmailConfirmation: ({ user: { email }, token }: { user: { email: string }; token: string }) =>
-    send({
-      to: email,
-      subject: "Do you want to change your email address?",
-      text: `Somebody asked to use another email address for your account. If it was you, go on here:\n\n${env().SITE_URL}/confirm-email?${new URLSearchParams({ token })}\n\nIf it wasn't you, change your password. Nothing has changed yet.`,
-    }),
-});

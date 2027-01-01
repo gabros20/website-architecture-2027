@@ -36,7 +36,7 @@ export const readPlan = createServerFn()
     return plan(db, context.user.id);
   });
 
-export const decideBooking = createServerFn({ method: "POST" })
+export const decideOn = createServerFn({ method: "POST" })
   .middleware([signedIn])
   .validator(Decide)
   .handler(async ({ data, context }) => {

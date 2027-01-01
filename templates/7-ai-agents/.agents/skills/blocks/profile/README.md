@@ -7,18 +7,19 @@ People marry, leave a company and mistype their name on the first day. The accou
 - A new password ends a change that has begun. Otherwise somebody who was in the account for a minute could still take it an hour later.
 - Whoever asks for an address that already has an account gets the same answer, and no mail goes out.
 - Somebody who can't read the old address any more needs a person: let your staff ([staff](../staff/README.md)) do it, after a check that you have written down.
+- The mail to the old address names the new one and says what to do if it wasn't you.
 - Paid plans and newsletters keep their own copy of the address. Change it there too, in `afterEmailVerification` of `emailVerification`.
 
 ## What is in it
 
 | | |
 | --- | --- |
-| Pages | none |
-| Tests | `src/features/profile/profile.test.ts` |
+| Pages | `/new-email` |
+| Tests | `src/features/profile/profile.test.ts`, `tests/e2e/profile.spec.ts` |
 
 ## Where it stops
 
-- The forms are yours, see "Put it in place" below. Here are the two calls and the mail.
+- Both forms stand on the account page. Without mail the one for the address isn't there, because nobody could prove an address.
 - A new address needs mail that works, and somebody who can still read the old one.
 - Stripe keeps the address that somebody paid with. Bills go there until they change it on the page of Stripe that [selling](../selling/README.md) opens.
 - There is no picture, and nothing about a person but name and address.
@@ -31,10 +32,46 @@ People marry, leave a company and mistype their name on the first day. The accou
 
 ## In your files
 
-These are yours to write, because they stand in the middle of your pages.
+```ts into="src/words/en.ts" after='import { account, links, signIn } from "./account.en.ts";'
+import { profileWords } from "./profile.en.ts";
+```
 
-1. In `create` of `src/server/auth.server.ts`, when mail works: `user: { ...options.user, changeEmail: movable(sendMail) }`, where `options` is what `authOptions` gave, and `freshLinks()` as the first of its `plugins`.
-2. `"change-email": "POST"` in `authCalls` of `features/account/account.ts`. Give it the same limit as `/change-password` in `customRules` of `auth-options.server.ts`: each call sends a mail.
-3. The form of the address on the account page is an `AuthForm` like the others, with `call="change-email"` and `schema={NewEmail}`. When it is done, say that a mail went to the address of today.
-4. The form of the name calls `rename` with the id of whoever is signed in: through `change(NewName, …)` in Next.js, through a server function with `[signedIn]` in TanStack Start.
-5. Move the text of the mail into `words/mails.ts`, in every language.
+```ts into="src/words/en.ts" after="  account,"
+  profile: profileWords,
+```
+
+```ts into="src/words/hu.ts" after='import { account, links, signIn } from "./account.hu.ts";'
+import { profileWords } from "./profile.hu.ts";
+```
+
+```ts into="src/words/hu.ts" after="  account,"
+  profile: profileWords,
+```
+
+```ts into="src/features/account/account.ts" after='  "change-password": "POST",'
+  "change-email": "POST",
+```
+
+```ts into="src/server/auth.server.ts" before='import { authOptions, googleKeys } from "./auth-options.server.ts";'
+import { newAddress } from "../features/profile/profile.server.ts";
+```
+
+```ts into="src/server/auth.server.ts" after="    plugins: ["
+      ...(mailWorks() ? [newAddress(sendMail)] : []),
+```
+
+```tsx into="src/routes/_signed-in/account.tsx" before='import { titled } from "../../lib/seo.ts";' only="tanstack"
+import { Profile } from "../../features/profile/Profile.tsx";
+```
+
+```tsx into="src/routes/_signed-in/account.tsx" after="      </dl>" only="tanstack"
+      <Profile name={user.name} mail={mail} t={words.profile} />
+```
+
+```tsx into="src/app/[lang]/account/page.tsx" before='import { unlisted } from "../../../lib/seo.ts";' only="nextjs"
+import { Profile } from "../../../features/profile/Profile.tsx";
+```
+
+```tsx into="src/app/[lang]/account/page.tsx" after="      </dl>" only="nextjs"
+      <Profile name={user.name} mail={mailWorks()} t={words.profile} />
+```

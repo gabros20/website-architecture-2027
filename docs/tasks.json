@@ -1245,7 +1245,9 @@
               "title": "The parts that every form repeats",
               "text": "A button that waits, the list of what is wrong, \"are you sure\", empty, state, copy once, older and newer. Taken out of what two blocks do already. No new library.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "note": "Form, useChange, Sure, focus and useCall stand in src/lib of all four full-stack templates. The demo, the account pages and the blocks teams, forms, booking and profile use them. Copy once and older/newer come with the page that needs them first (5.6).",
+              "changed": "2027-01-01"
             },
             {
               "id": "5.2",
@@ -1262,14 +1264,18 @@
               "after": [
                 "4.2"
               ],
-              "state": "todo"
+              "state": "built",
+              "note": "Three pages and a mail, one code for both frameworks. Tried in the browser with two people: invited, wrong account, already in, handing over, the last owner. Places that cost money are four lines in the guide, tried with access.",
+              "changed": "2027-01-01"
             },
             {
               "id": "5.4",
               "title": "Pages for `profile`,",
               "text": "And the wiring that is left to the reader today.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "note": "Name and address on the account page, a page for the link to the old address, both languages. The login settings became one plugin, so nothing is left to write by hand.",
+              "changed": "2027-01-01"
             },
             {
               "id": "5.5",

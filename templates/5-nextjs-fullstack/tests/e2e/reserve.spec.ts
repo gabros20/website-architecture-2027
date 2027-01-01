@@ -23,6 +23,11 @@ test("a visitor signs up, reserves, sees it and cancels it", async ({ page, pers
   await page.getByLabel("Days").fill("1");
   await page.getByRole("button", { name: "Reserve" }).click();
   await expect(page.getByRole("status")).toContainText("Reserved");
+  // The form is empty again, so a second click reserves nothing.
+  await page.getByRole("button", { name: "Reserve" }).click();
+  await expect(page.getByLabel("Collect on")).toBeFocused();
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await page.getByLabel("Collect on").fill(day);
   await page.getByRole("button", { name: "Reserve" }).click();
   await expect(alert(page)).toHaveText("One of these days is taken. Pick others.");
 
@@ -117,6 +122,7 @@ test("a Hungarian visitor signs up, comes back in Hungarian, reserves and cancel
   await page.getByLabel("Napok száma").fill("1");
   await page.getByRole("button", { name: "Lefoglalás" }).click();
   await expect(page.getByRole("status")).toContainText("Lefoglaltad");
+  await page.getByLabel("Átvétel napja").fill(someDay(1));
   await page.getByRole("button", { name: "Lefoglalás" }).click();
   await expect(alert(page)).toHaveText("A kért napok közül valamelyik már foglalt. Válassz másikat.");
 

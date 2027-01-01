@@ -74,7 +74,7 @@ test("staff find a message that looked like spam, and mail it on", async ({ page
   await expect(card).not.toContainText("a hidden field was filled in");
   await expect.poll(() => mailed(page)).toContain(message);
   await card.getByRole("button", { name: "Delete" }).click();
-  await card.getByRole("button", { name: "Delete for good?" }).click();
+  await card.getByRole("button", { name: "Delete" }).click();
   await expect(card).toHaveCount(0);
 });
 

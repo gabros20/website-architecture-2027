@@ -143,11 +143,11 @@ The columns: what was looked at, the result, how bad, how sure, what we saw, the
 | TEN-07 | forms, booking, staff | PASS |   | E3 | `whose.test.ts`: somebody who isn't staff gets nothing and changes nothing with the id of a message, a booking or a person. Each of the guards was taken out once, and the test missed it |   | 2026-12-31 |
 | TEN-08 | keys, public-api | PASS |   | E3 | Shown once, only its hash is kept, deleting works at once. A key reads or writes, ends after a year by itself and says to the hour when it was used. A reading key gets 401 where something is written |   | 2026-12-31 |
 | TEN-01 | all blocks with an owner | PASS | P1 | E3 | `person:` or `team:` owns everything, and `deleted` says for each block what goes, what stays and why. Rights of a team that is gone stay as a receipt |   | 2027-01-01 |
-| TEN-02 | `teams` | PASS | P2 | E2 | No team is "the current one" on the server: each question names it and asks for the member again. Pages don't exist yet | 5.3 | 2027-01-01 |
+| TEN-02 | `teams` | PASS | P2 | E3 | No team is "the current one" on the server: each question names it and asks for the member again. The pages carry the team in their address (`/t/<id>`), tried in the browser with two people in both frameworks |   | 2027-01-01 |
 | TEN-03 | `teams`, `staff` | PASS | P2 | E3 | `members.test.ts` goes through owner, member and outsider for each action, exports too |   | 2027-01-01 |
-| TEN-06 | `teams`, `access` | PARTIAL | P2 | E2 | Seats are counted under a lock and nobody gets the last one twice. What happens when a plan with fewer seats follows is left to the app | 5.3 | 2027-01-01 |
+| TEN-06 | `teams`, `access` | PASS | P2 | E2 | Two people at the last place, a smaller plan, leaving and coming back: tried in a project with both blocks on 2027-01-01, with the lines that stand in the guide of `teams`. A smaller plan throws nobody out (`access.test.ts`) |   | 2027-01-01 |
 | TEN-09 | 5 to 8 | PASS | P1 | E3 | A key, a schedule, an app and an answer that is being made ask again before each step whether their person may act. In 8 what runs for somebody suspended goes on, see AUTH-11 |   | 2027-01-01 |
-| TEN-10 | collection | DEFERRED | P2 | E1 | Owner and member are enough for what is here | 5.3 | 2027-01-01 |
+| TEN-10 | collection | DEFERRED | P2 | E1 | Owner and member are enough for what is here |   | 2027-01-01 |
 
 ## Security and privacy
 

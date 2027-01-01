@@ -213,7 +213,6 @@ h1 {
   font: inherit;
   cursor: pointer;
 }
-.readable,
 .file > * {
   max-width: var(--measure-text);
 }
