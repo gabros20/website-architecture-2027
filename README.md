@@ -12,7 +12,7 @@ Ten starting points for the web, from one HTML file to a server full of agents, 
 
 ## Pick one
 
-Ask from the top. The first yes decides.
+Ask from the top. The first yes decides. The number says how much comes with a template, and there are four branches, not one ladder: a website (0 to 3), an app (4 and 5), an app around a model (6 and 7), and a service that stands beside any of them (8). A shop with one AI feature stays a shop and takes a [block](docs/blocks.md).
 
 | Question | Template | Status |
 | --- | --- | --- |

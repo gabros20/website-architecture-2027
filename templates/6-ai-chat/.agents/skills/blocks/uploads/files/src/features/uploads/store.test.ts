@@ -2,49 +2,23 @@ import { afterAll, beforeAll, beforeEach, expect, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
+import { storeStandIn } from "../../../scripts/store.ts";
 import { leave } from "../account/acting.server.ts";
 import { user } from "../account/tables.server.ts";
+import { answerUpload } from "./answer.server.ts";
 import { addressOf, begin, clearUploads, confirm, MOST, remove, removeAllOf, uploadsOf } from "./store.server.ts";
 import { uploads } from "./tables.server.ts";
 
-/** A store like S3, in this process: it keeps what a signed address allows. */
-const kept = new Map<string, { body: string; type: string }>();
-let isDown = false;
-let isBroken = false;
-const mark = (body: string) => `"${Bun.hash(body)}"`;
-const shop = Bun.serve({
-  port: 0,
-  async fetch(request) {
-    const { pathname, searchParams } = new URL(request.url);
-    if (isDown || !searchParams.get("X-Amz-Signature")) return new Response(null, { status: isDown ? 503 : 403 });
-    const from = request.headers.get("x-amz-copy-source");
-    const file = kept.get(from ?? pathname);
-    if (request.method === "PUT" && from) {
-      if (!file) return new Response(null, { status: 404 });
-      if (request.headers.get("x-amz-copy-source-if-match") !== mark(file.body))
-        return new Response(null, { status: 412 });
-      if (isBroken) return new Response("<Error><Code>InternalError</Code></Error>");
-      kept.set(pathname, file);
-      return new Response("<CopyObjectResult/>");
-    }
-    if (request.method === "PUT") {
-      kept.set(pathname, { body: await request.text(), type: request.headers.get("content-type")! });
-      return new Response();
-    }
-    if (request.method === "DELETE") return new Response(null, { status: kept.delete(pathname) ? 204 : 404 });
-    if (!file) return new Response(null, { status: 404 });
-    const headers = { "content-type": file.type, etag: mark(file.body) };
-    return new Response(file.body, { headers });
-  },
-});
-afterAll(() => shop.stop(true));
+const shop = storeStandIn();
+const { kept, is } = shop;
+afterAll(() => shop.stop());
 
 const ada = "user:ada";
 const png = { type: "image/png" as const, name: "Photo.png" };
 let db: Db;
 beforeAll(async () => {
   Object.assign(process.env, {
-    FILES_ADDRESS: `http://localhost:${shop.port}/bucket`,
+    FILES_ADDRESS: shop.address,
     FILES_REGION: "auto",
     FILES_KEY_ID: "id",
     FILES_KEY: "secret",
@@ -52,7 +26,7 @@ beforeAll(async () => {
   db = await openPglite("memory");
 });
 beforeEach(async () => {
-  [isDown, isBroken] = [false, false];
+  Object.assign(is, { down: false, broken: false });
   kept.clear();
   await db.delete(uploads);
 });
@@ -115,15 +89,15 @@ test("something else than what was announced is not taken", async () => {
 test("when the store is away or a copy breaks off, the next try goes on", async () => {
   const { id, url } = await begin(db, ada, { ...png, size: 5 });
   await send(url, "hello");
-  isBroken = true;
+  is.broken = true;
   await expect(confirm(db, ada, id)).rejects.toThrow("copy");
-  isBroken = false;
-  isDown = true;
+  is.broken = false;
+  is.down = true;
   const said = await confirm(db, ada, id).catch(String);
   expect(said).toContain("503");
   // The address would open the store for whoever reads the log.
   expect(said).not.toContain("Signature");
-  isDown = false;
+  is.down = false;
   expect(await confirm(db, ada, id)).toBe(true);
 });
 
@@ -143,9 +117,9 @@ test("what nobody finished, what was removed and what belonged to an account goe
   expect(kept.has(`/bucket/kept/${second.id}`)).toBe(true);
   await later(20);
   // The store is away. Nothing is forgotten.
-  isDown = true;
+  is.down = true;
   await clearUploads(db).catch(() => {});
-  isDown = false;
+  is.down = false;
   expect(await db.$count(uploads, eq(uploads.owner, ada))).toBe(2);
   await later(20);
   await clearUploads(db);
@@ -168,4 +142,17 @@ test("an owner has so much room, and what isn't finished counts too", async () =
   await removeAllOf(db, ada);
   // Still in the store, and it can't be used to fill it without an end.
   await expect(begin(db, ada, { ...png, size: 5 })).rejects.toThrow("uploadsFull");
+});
+
+test("the address on our site leads only its owner to the file", async () => {
+  const { id } = await add(ada, "hello");
+  const answer = await answerUpload(db, { id: "ada" }, id);
+  expect(answer.status).toBe(302);
+  expect(await (await fetch(answer.headers.get("location")!)).text()).toBe("hello");
+  const said = await Promise.all([
+    answerUpload(db, null, id),
+    answerUpload(db, { id: "eve" }, id),
+    answerUpload(db, { id: "ada" }, "../secret"),
+  ]);
+  expect(said.map(({ status }) => status)).toEqual([401, 404, 404]);
 });

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useReady } from "../../lib/ready.ts";
+import { useTime } from "../../lib/useTime.ts";
 import { useChange } from "../../lib/useChange.tsx";
 import { useWords } from "../../words/index.ts";
 import { disconnectApp, type getApps, type getAsking } from "./functions.ts";
@@ -52,9 +52,7 @@ export function Apps({ address, site, apps }: NonNullable<Awaited<ReturnType<typ
   const words = useWords();
   const t = words.apps;
   const { change, off, wrong } = useChange();
-  // The server can't know the visitor's time zone.
-  const zone = useReady() ? {} : { timeZone: "UTC" };
-  const day = new Intl.DateTimeFormat(words.intl, { dateStyle: "medium", ...zone });
+  const { day } = useTime();
   return (
     <section className="card stack" aria-labelledby="apps">
       <h2 id="apps">{t.title}</h2>
@@ -72,7 +70,7 @@ export function Apps({ address, site, apps }: NonNullable<Awaited<ReturnType<typ
             <li key={id} className="cluster between">
               <div className="stack">
                 <strong>{name}</strong>
-                <p className="small muted">{t.since(host, day.format(since))}</p>
+                <p className="small muted">{t.since(host, day(since))}</p>
               </div>
               <button
                 className="button small"

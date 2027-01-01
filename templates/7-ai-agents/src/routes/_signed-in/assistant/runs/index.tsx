@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { getRuns } from "../../../../features/runs/functions.ts";
 import { State, useFormats } from "../../../../features/runs/Activity.tsx";
-import { useReady } from "../../../../lib/ready.ts";
+import { useTime } from "../../../../lib/useTime.ts";
 import { titled } from "../../../../lib/seo.ts";
 import { useWords } from "../../../../words/index.ts";
 
@@ -17,9 +17,7 @@ function Runs() {
   const words = useWords();
   const t = words.activity;
   const { whole, dollars } = useFormats();
-  // The server can't know the visitor's time zone.
-  const zone = useReady() ? {} : { timeZone: "UTC" };
-  const when = new Intl.DateTimeFormat(words.intl, { dateStyle: "medium", timeStyle: "short", ...zone });
+  const { time } = useTime();
   return (
     <>
       <h1>{t.title}</h1>
@@ -48,7 +46,7 @@ function Runs() {
                     <State status={status} />
                   </td>
                   <td>
-                    <time dateTime={at.toISOString()}>{when.format(at)}</time>
+                    <time dateTime={at.toISOString()}>{time(at)}</time>
                   </td>
                   <td className="num">{whole(steps)}</td>
                   <td className="num">{dollars(cost)}</td>

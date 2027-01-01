@@ -223,7 +223,7 @@ async function close(db: Db, { key, starts: from, ends: to }: Extract<Decide, { 
 const reopen = (db: Db, id: string) =>
   db.transaction(async (tx) => {
     const gone = await tx.delete(closings).where(eq(closings.id, id)).returning();
-    if (!gone.length) throw new Expected("failed");
+    if (!gone.length) throw new Expected("changed");
     await letGo(tx, id);
   });
 

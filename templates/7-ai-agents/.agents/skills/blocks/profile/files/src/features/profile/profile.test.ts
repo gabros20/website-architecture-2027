@@ -92,6 +92,18 @@ test("with another address the open sessions go on, and links to the old one are
   expect((await call("sign-in/email", { ...ada, email: "ada@new.example" })).status).toBe(200);
 });
 
+test("when somebody else took the address in the meantime, its link changes nothing", async () => {
+  const { call, press, cookie } = await start();
+  await call("change-email", { newEmail: "ada@new.example" }, cookie);
+  await press();
+  await db.insert(user).values({ id: "ben", name: "Ben", email: "ada@new.example" });
+  await press();
+  expect((await people()).map(({ name, email }) => `${name} ${email}`).toSorted()).toEqual([
+    `${ada.name} ${ada.email}`,
+    "Ben ada@new.example",
+  ]);
+});
+
 test("a new password ends a change of address that somebody else has begun, at either of its two links", async () => {
   const { box, call, press, cookie } = await start();
   const reset = async (newPassword: string) => {

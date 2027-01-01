@@ -7,6 +7,8 @@ import { eq, type SQL, sql } from "drizzle-orm";
 import { stripeStandIn } from "../scripts/stripe.ts";
 import { session, user } from "./features/account/tables.server.ts";
 import { bookings, closings } from "./features/booking/tables.server.ts";
+import * as rights from "./features/access/rights.server.ts";
+import { give } from "./features/access/store.server.ts";
 import * as booking from "./features/booking/store.server.ts";
 import * as forms from "./features/forms/store.server.ts";
 import { messages } from "./features/forms/tables.server.ts";
@@ -64,11 +66,12 @@ beforeAll(async () => {
       person("zoe", "Zoe"),
     ]);
   await db.insert(staff).values({ id: "sam" });
-  await db.insert(suspensions).values({ id: "zoe", reason: "Spam" });
+  await db.insert(suspensions).values({ id: "zoe", reason: "spam" });
   its.team = (await teams.createTeam(db, "ada", "Quill & Co")).id;
   await db.insert(teamMembers).values({ teamId: its.team, userId: "zoe", role: "member" });
   its.project = (await projects.createProject(db, "ada", its.team, "Quill poster"))!.id;
   its.invitation = (await teams.invite(db, "ada", its.team, "ben@example.com"))!;
+  await give(db, "gift:quill", "user:ada", { access: ["course:Quill"] });
   await keys.createKey(db, "ada", { name: "Quill script", may: "write" });
   its.key = (await keys.keysOf(db, "ada"))[0]!.id;
   // An old one of each, and then a newer one of hers.
@@ -121,6 +124,7 @@ const tries: Record<string, Try> = {
   "forms/inbox": ["sam", (tx, who) => forms.inbox(tx, who)],
   "forms/release": ["sam", (tx, who) => forms.release(tx, who, its.message)],
   "forms/remove": ["sam", (tx, who) => forms.remove(tx, who, its.message)],
+  "access/myAccess": ["ada", (tx, who) => rights.myAccess(tx, who)],
   "keys/keysOf": ["ada", (tx, who) => keys.keysOf(tx, who)],
   "keys/deleteKey": ["ada", (tx, who) => keys.deleteKey(tx, who, its.key)],
   "mend/jobsInTrouble": ["sam", (tx, who) => mend.jobsInTrouble(tx, who)],
@@ -132,7 +136,8 @@ const tries: Record<string, Try> = {
   "selling/purchasesOf": ["ada", (tx, who) => selling.purchasesOf(tx, who)],
   "selling/manage": ["ada", (tx, who) => selling.manage(tx, who, its.number, "en")],
   "staff/people": ["sam", (tx, who) => staffStore.people(tx, who, "quill")],
-  "staff/suspend": ["sam", (tx, who) => staffStore.suspend(tx, who, "ada", "Envy")],
+  "staff/personPage": ["sam", (tx, who) => staffStore.personPage(tx, who, "ada")],
+  "staff/suspend": ["sam", (tx, who) => staffStore.suspend(tx, who, "ada", "other")],
   "staff/restore": ["sam", (tx, who) => staffStore.restore(tx, who, "zoe")],
   "teams/teamsOf": ["ada", (tx, who) => teams.teamsOf(tx, who)],
   "teams/inTeam": [
@@ -252,7 +257,7 @@ test("whoever reads their notices leaves those of others unread", async () => {
 });
 
 test("a suspension ends the sessions of that person and of nobody else", async () => {
-  expect(await staffStore.suspend(db, "sam", "ben", "Spam")).toBe(true);
+  expect(await staffStore.suspend(db, "sam", "ben", "spam")).toBe(true);
   expect((await db.select({ id: session.userId }).from(session)).map(({ id }) => id).toSorted()).toEqual([
     "ada",
     "eve",

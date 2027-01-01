@@ -351,6 +351,7 @@ With `OTEL_EXPORTER_OTLP_ENDPOINT` every answer goes to Langfuse, Grafana or you
 - It remembers tasks and nothing about people.
 - It doesn't start tasks by the clock. One line in cron does, as a client like any other.
 - Not proven yet: more than a hundred tasks in one process, the real Telegram, Slack and GitHub, gVisor under the runner, the service on Vercel, and a person in a call. [The list](../../docs/agent-architecture.md#11-not-proven-yet).
+- **Take another one when** people should sign in and see their own work. Put `5-tanstack-start-fullstack` with `bun run add agents` in front of it, or take `7-ai-agents` when the assistant is the whole product.
 
 ## Build on it
 

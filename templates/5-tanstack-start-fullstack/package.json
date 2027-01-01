@@ -8,6 +8,7 @@
     "build": "bun --bun vite build",
     "start": "bun .output/server/index.mjs",
     "preview": "bun scripts/preview.ts",
+    "states": "bun scripts/states.ts",
     "add": "bun scripts/add.ts",
     "blocks": "bun scripts/status.ts",
     "db:generate": "drizzle-kit generate",

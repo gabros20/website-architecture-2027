@@ -2,7 +2,7 @@
 
 import { Sure } from "../../lib/Sure.tsx";
 import { useChange } from "../../lib/useChange.tsx";
-import { useLanguage } from "../../words/client.tsx";
+import { useTime } from "../../lib/useTime.ts";
 import type { Words } from "../../words/index.ts";
 import { moveMessage } from "./actions.ts";
 
@@ -16,19 +16,17 @@ interface Row {
 
 /** What visitors sent. What may be spam comes first, because nobody got a mail about it. */
 export function Inbox({ rows, t }: { rows: Row[]; t: Words["forms"]["inbox"] }) {
-  const { locale } = useLanguage();
+  const { time } = useTime();
   const { change, off, wrong } = useChange();
   const move = (id: string, to: "mail" | "nowhere") => change(() => moveMessage({ id, to }));
-  // In UTC, so the server and the browser write the same.
-  const time = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
   const list = (some: Row[]) =>
     some.map(({ id, form, fields: { name, email, ...rest }, shelf, createdAt }) => (
-      <article className="card stack message" key={id}>
+      <article className="card stack readable message" key={id}>
         <h3>{name ?? form}</h3>
         <p className="cluster muted">
           {form.includes(".") && <span className="badge">{form}</span>}
           {email && <a href={`mailto:${email}`}>{email}</a>}
-          <time dateTime={createdAt.toISOString()}>{time.format(createdAt)} UTC</time>
+          <time dateTime={createdAt.toISOString()}>{time(createdAt)}</time>
           {shelf && <span className="badge warning">{t[shelf]}</span>}
         </p>
         {Object.entries(rest).map(([field, value], _, all) => (

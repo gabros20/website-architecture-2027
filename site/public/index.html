@@ -183,6 +183,8 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .stack > *, .grid > * { min-width: 0; }
   .cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, var(--space-3)); }
   .between { justify-content: space-between; }
+  /* A row of a list: what it is takes the room, and its buttons stay at the end, however long the name is. */
+  li.between > :first-child:not(:only-child), li > .between > :first-child:not(:only-child) { flex: 1 1 45%; min-width: 0; }
   .grid { display: grid; gap: var(--gap, var(--space-6)); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 17rem)), 1fr)); }
   .scroll { position: relative; overflow-x: auto; } /* relative keeps .sr labels inside */
   .muted { color: var(--color-text-muted); }
@@ -219,6 +221,15 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     background: var(--color-surface-raised); font-size: max(1rem, var(--step-0));
   }
   .input[aria-invalid="true"] { border-color: var(--color-danger); }
+  /* The arrow of a browser sticks to the edge. This one is two small triangles in the colour of the text. */
+  @media not (forced-colors: active) {
+    select.input {
+      appearance: none; padding-inline-end: var(--space-8);
+      background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+      background-repeat: no-repeat; background-size: 0.35em 0.35em;
+      background-position: right calc(var(--space-3) + 0.34em) center, right var(--space-3) center;
+    }
+  }
 
   /* Panels and data */
   .card { padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-raised); }
@@ -242,7 +253,8 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   .notice { padding: var(--space-3) var(--space-4); border-inline-start: 3px solid currentColor; background: var(--color-surface-sunken); }
   .notice.danger { color: var(--color-danger); }
   .notice.success { color: var(--color-success); }
-/* The line at the top of the window while something is on its way. It waits a moment, so a fast answer never shows it.
+  progress { width: 100%; accent-color: var(--color-accent); }
+  /* The line at the top of the window while something is on its way. It waits a moment, so a fast answer never shows it.
      With .leaving a new page is coming, and the old one below steps back. */
   .progress { position: fixed; inset: 0 0 auto; z-index: 9; height: 3px; overflow: hidden; background: color-mix(in oklab, var(--color-accent) 25%, transparent); pointer-events: none; opacity: 0; animation: progress-in var(--duration-sm) 200ms forwards; }
   .progress::before { content: ""; display: block; height: 100%; background: var(--color-accent); animation: progress-on 1.4s linear infinite; }
@@ -367,7 +379,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
   <section class="page part" id="choose">
     <header>
       <h2>Which one do you need?</h2>
-      <p>Switch on what you need today. Whatever you might need next year can wait, since every template has a way up to the next one.</p>
+      <p>Switch on what you need today. Whatever you might need next year can wait. A website can move up to the next template, and an app gets new features as blocks. A chat isn't above a shop, by the way. It stands beside it.</p>
     </header>
     <div class="cluster" id="needs"></div>
     <div class="answer stack" id="answer" aria-live="polite"><p>This chooser needs JavaScript, so it stays quiet without it. Each of the ten demos below says what it's for.</p></div>

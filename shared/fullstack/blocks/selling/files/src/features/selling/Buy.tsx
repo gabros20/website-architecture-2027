@@ -22,7 +22,7 @@ export function Buy({ product, offers, code, t }: Props) {
   const offer = offers.find(({ key }) => key === chosen);
   if (!offer) return <p className="empty">{t.closed}</p>;
   return (
-    <div className="card stack">
+    <div className="card stack readable">
       {offers.length > 1 ? (
         <fieldset className="offers">
           <legend>{t.which}</legend>

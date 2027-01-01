@@ -12,6 +12,7 @@ import { callAuth, whenAccountChanges } from "../features/account/account.ts";
 import { getUser } from "../features/account/functions.ts";
 import { brand } from "../lib/brand.ts";
 import { PageProgress } from "../lib/PageProgress.tsx";
+import { policyFor } from "../lib/policy.ts";
 import { Progress } from "../lib/Progress.tsx";
 import { useReady } from "../lib/ready.ts";
 import { env } from "../server/env.server.ts";
@@ -31,20 +32,7 @@ export const Route = createRootRouteWithContext<Context>()({
   headers: ({ ssr }): Record<string, string> => {
     // The dev server needs inline scripts of its own.
     if (!ssr?.nonce || !import.meta.env.PROD) return {};
-    return {
-      "Content-Security-Policy": [
-        "default-src 'self'",
-        `script-src 'self' 'nonce-${ssr.nonce}'`,
-        "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data:",
-        // Answers that are read aloud.
-        "media-src 'self' blob: data:",
-        "object-src 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-        "frame-ancestors 'none'",
-      ].join("; "),
-    };
+    return { "Content-Security-Policy": policyFor(ssr.nonce) };
   },
   head: () => ({
     meta: [{ charSet: "utf-8" }, { name: "viewport", content: "width=device-width, initial-scale=1" }],

@@ -64,6 +64,10 @@ export const newAddress = (send: (mail: Mail) => Promise<void>) =>
             // A link knows whole seconds only.
             if (password && change.iat < Math.floor(Number(password.updatedAt) / 1000))
               throw new APIError("UNAUTHORIZED", { code: "INVALID_TOKEN", message: "Older than the password" });
+            // Two people can ask for the same address. The database keeps it for the first, and the other hears so here.
+            const holder = await context.internalAdapter.findUserByEmail(change.updateTo);
+            if (holder && holder.user.id !== change.userId)
+              throw new APIError("UNAUTHORIZED", { code: "INVALID_TOKEN", message: "The address has an account" });
           }),
         },
       ],

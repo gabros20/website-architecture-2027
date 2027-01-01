@@ -149,7 +149,7 @@ test("when a change fails nothing is left of it: no right, no job, no line that 
 
 test("a suspended person is out, and what they own and pay for stays as it was", async () => {
   const plan = await buysPro();
-  expect(await suspend(db, "sam", "ada", "Spam")).toBe(true);
+  expect(await suspend(db, "sam", "ada", "spam")).toBe(true);
   expect([await viaKey(), await mayAct(db, "ada")]).toEqual([401, false]);
   // Nobody has decided about their money, so nothing happens to it.
   await run();
@@ -161,7 +161,7 @@ test("a suspended person is out, and what they own and pay for stays as it was",
 test("whoever is suspended has no agent working for them any more, and keeps what was said", async () => {
   working = ["1", "2", "3", "4"];
   isAway = true;
-  expect(await suspend(db, "sam", "ada", "Spam")).toBe(true);
+  expect(await suspend(db, "sam", "ada", "spam")).toBe(true);
   await run();
   isAway = false;
   expect(working).toHaveLength(4);
@@ -173,7 +173,7 @@ test("whoever is suspended has no agent working for them any more, and keeps wha
   // Restored before the service was there again: nothing is stopped.
   expect(await restore(db, "sam", "ada")).toBe(true);
   working = ["1"];
-  await suspend(db, "sam", "ada", "Spam");
+  await suspend(db, "sam", "ada", "spam");
   await restore(db, "sam", "ada");
   await run();
   expect(working).toEqual(["1"]);

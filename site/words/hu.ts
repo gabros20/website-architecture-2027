@@ -14,7 +14,7 @@ export const hu: Words = {
   stair: "A tíz sablon",
   choose: {
     title: "Neked melyik kell?",
-    intro: "Kapcsold be, amire ma szükséged van. Ami talán jövőre jön elő, az ráér, mert mindegyik sablonról fel lehet lépni a következőre.",
+    intro: "Kapcsold be, amire ma szükséged van. Ami talán jövőre jön elő, az ráér: egy weboldallal bármikor továbbléphetsz a következő sablonra, egy alkalmazáshoz pedig blokkonként jönnek az új funkciók. A chat egyébként nem a webshop fölött áll, hanem mellette.",
     noScript: "Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a tíz demónál ott van, mire való.",
     needs: {
       pages: "Néhány oldal",

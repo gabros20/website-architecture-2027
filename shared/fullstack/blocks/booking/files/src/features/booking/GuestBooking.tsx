@@ -33,7 +33,7 @@ export function GuestBooking({ link, booking: { offer, state, isOpen, starts, en
       </p>
       {state !== "cancelled" && !isOpen && <p>{t.guest.over}</p>}
       {isOpen && times.length > 0 && (
-        <form className="card stack" method="post" action={action}>
+        <form className="card stack readable" method="post" action={action}>
           <h2>{t.guest.move}</h2>
           <p className="muted">{t.guest.moveText}</p>
           <input type="hidden" name="act" value="move" />
@@ -44,7 +44,7 @@ export function GuestBooking({ link, booking: { offer, state, isOpen, starts, en
         </form>
       )}
       {isOpen && (
-        <form className="card stack" method="post" action={action}>
+        <form className="card stack readable" method="post" action={action}>
           <h2>{t.guest.cancel}</h2>
           <p className="muted">{t.guest.cancelText}</p>
           <input type="hidden" name="act" value="cancel" />

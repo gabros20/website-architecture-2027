@@ -57,7 +57,7 @@ If this repository is already on the machine, use that copy. Then, in the new fo
 
 ## 3. Grow or shrink
 
-Every template has a `climb` skill for this. In short: name the need that forces the move, create the next template beside the project, carry over `DESIGN.md`, class names, data, logic and browser tests, then move one page at a time.
+Every template except 8 has a `climb` skill for this. It has four branches: a website (0 to 3), an app (4 and 5, which grows by blocks), an app around a model (6 and 7, beside 5 and with the same accounts, database and blocks), and the service 8 beside any of them. In short: name the need that forces the move, create the next template beside the project, carry over `DESIGN.md`, class names, data, logic and browser tests, then move one page at a time.
 
 ## 4. Move an existing project here
 

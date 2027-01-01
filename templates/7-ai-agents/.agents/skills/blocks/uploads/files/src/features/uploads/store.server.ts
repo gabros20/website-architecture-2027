@@ -1,18 +1,10 @@
 import { and, desc, eq, inArray, lte, ne, sql, sum } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
-import { z } from "../../lib/zod.ts";
+import type { z } from "../../lib/zod.ts";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
-import {
-  copy,
-  downloadAddress,
-  erase,
-  type FileStore,
-  lookAt,
-  NewFile,
-  UPLOAD_SECONDS,
-  uploadAddress,
-} from "./sign.server.ts";
+import { Upload } from "./input.ts";
+import { copy, downloadAddress, erase, type FileStore, lookAt, UPLOAD_SECONDS, uploadAddress } from "./sign.server.ts";
 import { uploads } from "./tables.server.ts";
 
 // Files with an owner. `owner` is a name like in the other blocks: `user:${user.id}`, or `team:${team}` after you have
@@ -20,8 +12,6 @@ import { uploads } from "./tables.server.ts";
 
 /** How much one owner may have in the store, in bytes. */
 export const MOST = 1_000_000_000;
-
-export const Upload = z.extend(NewFile, { name: z.string().check(z.trim(), z.minLength(1), z.maxLength(200)) });
 
 function fileStore(): FileStore {
   const { FILES_ADDRESS: address, FILES_REGION: region, FILES_KEY_ID: id, FILES_KEY: key } = env();

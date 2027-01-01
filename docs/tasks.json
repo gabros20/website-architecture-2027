@@ -1212,6 +1212,13 @@
               "state": "todo"
             },
             {
+              "id": "4.15",
+              "title": "A second factor, first for staff",
+              "text": "Staff can close any account with a password alone. A code from an app or a passkey, with codes for a lost phone, from the plugin of Better Auth. Decide who must have one, try losing it, and who lets somebody back in.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
               "id": "4.13",
               "title": "A backup is only one when it came back",
               "text": "Copy to another place, put it into an empty database, check people and purchases, and nothing outside happens again. A script that does it.",
@@ -1254,7 +1261,9 @@
               "title": "Money, date and time",
               "text": "With currency, zone and language, one way for all blocks.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "note": "useTime writes dates in the language of the page and the hours of the reader, in all blocks and the AI templates. Money has two users with their own currency: priceOf in selling and the dollars of the models. A third one may make a part of it.",
+              "changed": "2027-01-01"
             },
             {
               "id": "5.3",
@@ -1282,13 +1291,17 @@
               "title": "Pages for `staff`",
               "text": "Find, suspend, restore, history.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "note": "/people with a search, and a page for each person: suspend with one of five reasons, let in again, and what happened before. The reason stays in the history.",
+              "changed": "2027-01-01"
             },
             {
               "id": "5.6",
               "title": "Pages for API keys, notices with a bell, and credits",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "note": "/keys makes a key within five minutes of a login and shows it once; the bell asks a small address each half minute and /notices says what happened; /mine says what somebody may use, what is left and why something is over. Browser tests get what no page can make from tests/e2e/seeds/.",
+              "changed": "2027-01-01"
             },
             {
               "id": "5.7",
@@ -1298,21 +1311,26 @@
               "after": [
                 "4.3"
               ],
-              "state": "todo"
+              "state": "built",
+              "note": "A page and an address for uploads in both frameworks: progress, stop, again, and no second file when only an answer got lost. Browser tests against a store that stands in, 64 of 64",
+              "changed": "2027-01-01"
             },
             {
               "id": "5.8",
               "title": "`bun run add <block>` asks whether you want the pages,",
               "text": "And takes them by default.",
               "size": "S",
-              "state": "todo"
+              "state": "dropped",
+              "note": "A second way to add a block would double what has to be tested. A page that nobody wants is one file to delete."
             },
             {
               "id": "5.9",
               "title": "A page that shows every state of every block,",
               "text": "Without an account anywhere, in both languages, light and dark. The browser tests use the same data.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "note": "bun run states: every state of the kit and of the ten blocks with pages, from the components that ship, without an account, a database or a framework. One browser test reads them all",
+              "changed": "2027-01-01"
             },
             {
               "id": "5.10",
@@ -1322,21 +1340,27 @@
               "after": [
                 "5.1"
               ],
-              "state": "todo"
+              "state": "built",
+              "note": "Two things were missing and are in the kit: progress, and rows that keep their buttons at the end. The pages needed no new value in DESIGN.md",
+              "changed": "2027-01-01"
             },
             {
               "id": "5.11",
               "title": "Each block says what happens when the world changes while a page is open",
               "text": "The time is gone, the right was taken, the answer got lost.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "note": "Every block with pages says what happens while one is open, and the check wants it. A new test: an address that somebody else took in the meantime",
+              "changed": "2027-01-01"
             },
             {
               "id": "5.12",
               "title": "The ladder shows its branches",
               "text": "A chat isn't above a shop, it is beside it. README, skill and index page, in both languages.",
               "size": "M",
-              "state": "todo"
+              "state": "built",
+              "note": "Four branches instead of one ladder in the skill climb, the README, the big skill and the index page",
+              "changed": "2027-01-01"
             }
           ]
         }

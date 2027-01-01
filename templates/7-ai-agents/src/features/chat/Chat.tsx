@@ -1,5 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { memo, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Copy } from "../../lib/Copy.tsx";
 import { useReady } from "../../lib/ready.ts";
 import { problem, useWords } from "../../words/index.ts";
 import { MadeCard } from "../artifacts/View.tsx";
@@ -13,7 +14,7 @@ import { writeMemory } from "../memory/functions.ts";
 import { Approval } from "../runs/Approval.tsx";
 import { Helpers } from "../team/Tasks.tsx";
 import { sayMore, stopAnswer } from "./functions.ts";
-import { Copy, Markdown, Quoted, SourceLink } from "./Markdown.tsx";
+import { Markdown, Quoted, SourceLink } from "./Markdown.tsx";
 import type { Part } from "./part.ts";
 import { quoted, type Source } from "./sources.ts";
 import { useAnswer } from "./useAnswer.ts";

@@ -25,6 +25,7 @@ bun run check    # after every edit
 - What a visitor types stays in their browser, or in the link that they pass on. Nobody else sees it.
 - It can't send a form anywhere.
 - The page has no npm packages and no TypeScript.
+- **Take another one when** a second page needs the same header, or you want a package from npm: `1-vite-vanilla`.
 
 ## Build on it
 

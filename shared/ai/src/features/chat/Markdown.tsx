@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { marked, type Token, type Tokens } from "marked";
-import { createContext, memo, use, useState, type ReactNode } from "react";
+import { createContext, memo, use, type ReactNode } from "react";
+import { Copy } from "../../lib/Copy.tsx";
 import { hostBeside } from "../../lib/host.ts";
 import { useWords } from "../../words/index.ts";
 import { splitCites, type Source } from "./sources.ts";
@@ -169,19 +170,5 @@ function Code({ text }: { text: string }) {
       </div>
       <Copy text={text} label={words.copy} done={words.copied} />
     </div>
-  );
-}
-
-export function Copy({ text, label, done }: { text: string; label: string; done: string }) {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    await navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
-  return (
-    <button type="button" className="button quiet small" onClick={() => void copy()}>
-      {copied ? done : label}
-    </button>
   );
 }

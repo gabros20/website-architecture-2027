@@ -25,9 +25,10 @@ bun run dev
 
 ## Where it stops
 
-- You write each page yourself. When you copy one for the fifth time, `2-astro-vanilla` is cheaper.
+- You write each page yourself, and its header with it.
 - There is no server. A form needs an address outside: one app made from `5-tanstack-start-fullstack` with `bun run add forms` takes those of many websites.
 - Texts are files in the project. Nobody can change them in the browser.
+- **Take another one when** you copy a page for the fifth time, or a second language comes: `2-astro-vanilla`. When people sign in: `4-react-spa` with an API that exists, `5-tanstack-start-fullstack` without one.
 
 ## Build on it
 

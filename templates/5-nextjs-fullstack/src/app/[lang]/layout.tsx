@@ -26,7 +26,13 @@ export default async function Layout({ children }: { children: ReactNode }) {
         <script src="/theme.js" />
       </head>
       <body>
-        <LanguageProvider locale={locale} loading={words.loading} problems={words.problems} broken={words.broken}>
+        <LanguageProvider
+          locale={locale}
+          intl={words.intl}
+          loading={words.loading}
+          problems={words.problems}
+          broken={words.broken}
+        >
           <a className="skip" href="#main">
             {words.skip}
           </a>

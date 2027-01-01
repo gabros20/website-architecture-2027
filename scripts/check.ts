@@ -31,6 +31,8 @@ for (const { id } of templates) {
   const [readme, guide] = await Promise.all(['README.md', 'AGENTS.md'].map((f) => Bun.file(join(root, 'templates', id, f)).text()));
   for (const head of ['## Where it stops', '## Build on it']) if (!readme!.includes(`\n${head}\n\n- `)) errors.push(`templates/${id}/README.md says nothing under "${head}"`);
   if (!readme!.includes('\n- **Keep:** ')) errors.push(`templates/${id}/README.md does not say what to keep`);
+  // Whoever has chosen wrong should see it here and not after a month.
+  if (!/\n- \*\*Take another one when\*\* [^]*?`\d-[a-z-]+`/.test(readme!)) errors.push(`templates/${id}/README.md doesn't say when to take another template ("- **Take another one when** …")`);
   if (!guide!.includes(yours)) errors.push(`templates/${id}/AGENTS.md differs from shared/yours.md`);
 }
 

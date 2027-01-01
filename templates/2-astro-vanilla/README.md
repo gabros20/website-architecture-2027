@@ -82,7 +82,8 @@ After a deploy, `pnpm smoke https://your.domain` checks the result. Before the f
 
 - Content is files in git. There is no editor in the browser for people who don't work with git.
 - There is no server. A form needs an address outside: one app made from `5-tanstack-start-fullstack` with `bun run add forms` takes those of many websites.
-- There is no React in it. A part with a lot of state belongs into `3-astro-react-islands`.
+- There is no React in it.
+- **Take another one when** a part of a page has so much state that you write your own little React, such as a configurator with ten options: `3-astro-react-islands`. When people sign in: `5-tanstack-start-fullstack`.
 
 ## Build on it
 

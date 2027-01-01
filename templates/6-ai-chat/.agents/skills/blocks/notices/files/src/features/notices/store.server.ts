@@ -1,6 +1,7 @@
 import { and, desc, eq, isNull, lte, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
-import { type Notice, notices } from "./tables.server.ts";
+import type { Notice } from "./notice.ts";
+import { notices } from "./tables.server.ts";
 
 /** Call it with the transaction of the change. Leave out whoever made the change: people know what they did. */
 export async function notify(db: Db, userIds: string[], what: Notice) {

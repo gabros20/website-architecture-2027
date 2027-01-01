@@ -7,6 +7,8 @@ import type { Locale } from "./locales.ts";
 /** What every component in the browser may need: the language, and the sentences for waiting and for things that go wrong. */
 interface Language {
   locale: Locale;
+  /** For dates and numbers: "en-GB". */
+  intl: string;
   loading: string;
   problems: Words["problems"];
   broken: Words["broken"];

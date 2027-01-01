@@ -1,9 +1,7 @@
 import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
 import { user } from "../account/tables.server.ts";
-
-/** What can happen, with what its sentence needs. Add yours here, and a sentence for it in every language. */
-export type Notice = { kind: "invited"; team: string } | { kind: "answered"; by: string; question: string };
+import type { Notice } from "./notice.ts";
 
 export const notices = pgTable(
   "notices",

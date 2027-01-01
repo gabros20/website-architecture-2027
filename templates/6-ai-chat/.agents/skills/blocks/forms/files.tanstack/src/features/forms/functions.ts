@@ -21,6 +21,6 @@ export const move = createServerFn({ method: "POST" })
   .validator(Move)
   .handler(async ({ data, context }) => {
     const act = data.to === "mail" ? release : remove;
-    if (!(await act(await getDb(), context.user.id, data.id))) throw new Expected("failed");
+    if (!(await act(await getDb(), context.user.id, data.id))) throw new Expected("changed");
     wake();
   });

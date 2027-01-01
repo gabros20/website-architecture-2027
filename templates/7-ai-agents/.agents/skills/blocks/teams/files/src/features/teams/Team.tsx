@@ -4,6 +4,7 @@ import { Form } from "../../lib/Form.tsx";
 import { Sure } from "../../lib/Sure.tsx";
 import { useCall } from "../../lib/useCall.ts";
 import { useChange } from "../../lib/useChange.tsx";
+import { useTime } from "../../lib/useTime.ts";
 import { useLanguage } from "../../words/client.tsx";
 import type { Words } from "../../words/index.ts";
 import { localize } from "../../words/locales.ts";
@@ -107,7 +108,7 @@ function Invited({ team, t }: Props) {
   const { locale } = useLanguage();
   const call = useCall();
   const { change, off, wrong } = useChange();
-  const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+  const { day } = useTime();
   const invite = (email: string) => inviteTo({ team: team.id, email, locale });
   return (
     <section className="card stack readable">
@@ -136,7 +137,7 @@ function Invited({ team, t }: Props) {
                 <span>
                   {email}{" "}
                   <span className="muted">
-                    {t.invited.until} {day.format(expiresAt)}
+                    {t.invited.until} {day(expiresAt)}
                   </span>
                 </span>
                 <span className="cluster">

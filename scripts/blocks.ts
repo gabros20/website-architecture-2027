@@ -9,6 +9,8 @@ const overview = join(root, 'docs/blocks.md');
 const SECTIONS = ['## What is in it', '## Where it stops', '## Build on it'];
 /** Lines in files that are there already. A block that only brings its own files doesn't have it. */
 const LAST = '## In your files';
+/** Only for a block with pages. */
+const OPEN = '## While a page is open';
 const LISTS = Object.values(OF).filter((kind) => kind !== 'tables');
 const [START, END] = ['<!-- blocks:start, written by scripts/blocks.ts -->', '<!-- blocks:end -->'];
 
@@ -58,6 +60,9 @@ export const twice = (all: Facts[]) => (['tables', 'settings', 'pages', 'address
   return [...by].flatMap(([what, has]) => (has.length > 1 ? [`${has.map(({ name }) => name).join(' and ')} both have ${what} (${kind})`] : []));
 });
 
+/** Whether it says something under OPEN. */
+export const saysWhatChanges = (text: string) => /^- /m.test(text.split(`\n${OPEN}\n`)[1]?.split('\n## ')[0] ?? '');
+
 /** What is wrong with the sections of a README: each is there once, in order, and says something. */
 export function gaps(text: string): string[] {
   const words = text.replace(/^```[^]*?^```$/gm, '[code]');
@@ -96,6 +101,8 @@ export async function look() {
   const blocks = readBlocks(folder);
   const all = factsOf(blocks);
   const errors = [...blocks].flatMap(([name, { readme }]) => gaps(readme).map((gap) => `blocks/${name}/README.md ${gap}`));
+  errors.push(...all.filter(({ name, pages }) => pages.length && !saysWhatChanges(blocks.get(name)!.readme)).map(({ name }) => `blocks/${name}/README.md has pages and needs "${OPEN}": what happens when something changes meanwhile, or an answer gets lost`));
+  errors.push(...all.filter(({ name, pages }) => pages.length && !blocks.get(name)!.files.some(({ path }) => path.endsWith('/states.tsx'))).map(({ name }) => `blocks/${name} has pages and needs a states.tsx: every way in which they can look, for bun run states`));
   const round = circle(all);
   if (round) errors.push(`These blocks need each other: ${round.join(' → ')}`);
   errors.push(...twice(all));

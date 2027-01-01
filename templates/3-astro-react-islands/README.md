@@ -28,6 +28,7 @@ bun run dev
 - The form sends to an address that you bring. One app made from `5-tanstack-start-fullstack` with `bun run add forms` can be that.
 - The catalogue is a file, so another entry is a release. A loader for your own source goes into `src/content.config.ts`.
 - What a visitor collects stays in their browser. There are no accounts.
+- **Take another one when** what somebody collected should be there on their other device too. That needs an account: `5-tanstack-start-fullstack`, or `4-react-spa` when an API has the accounts.
 
 ## Build on it
 

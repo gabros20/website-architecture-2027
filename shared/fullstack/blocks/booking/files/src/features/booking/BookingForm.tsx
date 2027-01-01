@@ -67,6 +67,8 @@ export function BookingForm({ offer, times: first, zone, t }: Props) {
         {t[state]}
       </p>
     );
+  // Who has typed something already keeps it, and sees that there is nothing left.
+  if (!first.length) return <p className="empty">{t.none}</p>;
   const error = (name: string) => wrong[name] && say(wrong[name][0]!);
   return (
     <form

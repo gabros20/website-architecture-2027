@@ -1,9 +1,24 @@
 import { and, desc, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
+import { me } from "./store.server.ts";
 import { access, credits, spent, taken } from "./tables.server.ts";
 
 // "Why do I have this?" and "why not any more?", for an account page and for whoever answers the mails. These only
 // read. The names come from `me(userId)` for the person themselves; for support your page asks `isStaff` first.
+
+/** What the person themselves hears of a source: that they bought it, and not by which number we know it. */
+const from = (source: string) => source.split(":", 1)[0]!;
+
+/** What the page of the person themselves shows. */
+export async function myAccess(db: Db, userId: string) {
+  const owners = me(userId);
+  const [rights, credit, went] = await Promise.all([rightsOf(db, owners), creditsOf(db, owners), spentOf(db, owners)]);
+  return {
+    rights: rights.map(({ source, ...one }) => ({ ...one, from: from(source) })),
+    credits: credit.map(({ source, ...one }) => ({ ...one, from: from(source) })),
+    spent: went.map(({ id, kind, amount, at }) => ({ id, kind, amount, at })),
+  };
+}
 
 const isOn = (table: typeof access | typeof credits) =>
   sql<boolean>`${and(lte(table.starts, sql`now()`), or(isNull(table.ends), gt(table.ends, sql`now()`)))}`;

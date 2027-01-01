@@ -19,7 +19,7 @@ test("somebody buys a plan, manages it and withdraws", async ({ page, person }) 
   await expect(page.getByRole("heading", { name: "Pro" })).toBeVisible();
   await page.waitForLoadState("networkidle");
   await isFine(page);
-  await page.getByLabel("€90 / 1 year").check();
+  await page.getByLabel("€90 / year").check();
   await pay(page);
   await expect(page.getByText("It's yours")).toBeVisible();
   await isFine(page);

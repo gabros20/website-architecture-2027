@@ -12,7 +12,13 @@ interface FormProps<S extends z.ZodMiniObject> {
   /** Checks the fields before anything is sent. The server checks again. */
   schema: S;
   /** What an input takes, and its label. autoComplete says what the browser may fill in: "off" for nothing. */
-  fields?: (ComponentProps<"input"> & { name: string; label: string; autoComplete: string })[];
+  fields?: (ComponentProps<"input"> & {
+    name: string;
+    label: string;
+    autoComplete: string;
+    /** One of these, each with its words. The first is an empty one, so nobody sends what they never chose. */
+    choices?: Record<string, string>;
+  })[];
   /** Sends it, and gives the code of a problem or null: see useCall.ts. */
   run: (fields: z.output<S>) => Promise<string | null>;
   /** What the button says. */
@@ -63,9 +69,22 @@ export function Form<S extends z.ZodMiniObject>(props: FormProps<S>) {
     // post: sent before the scripts have loaded, a form would otherwise put a password into the address.
     <form className="stack" method="post" noValidate onSubmit={(event) => void submit(event)}>
       {state === "sending" && <Progress />}
-      {fields.map(({ label, ...input }) => (
+      {fields.map(({ label, choices, ...input }) => (
         <Field key={input.name} label={label} wrong={wrong[input.name] && say(wrong[input.name]![0]!)}>
-          {(field) => <input className="input" {...input} {...field} />}
+          {(field) =>
+            choices ? (
+              <select className="input" name={input.name} defaultValue={input.defaultValue ?? ""} {...field}>
+                <option value="">…</option>
+                {Object.entries(choices).map(([value, words]) => (
+                  <option key={value} value={value}>
+                    {words}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input className="input" {...input} {...field} />
+            )
+          }
         </Field>
       ))}
       {failed && (

@@ -1,5 +1,6 @@
 import { AwsV4Signer } from "aws4fetch";
-import { z } from "../../lib/zod.ts";
+import type { z } from "../../lib/zod.ts";
+import { NewFile } from "./input.ts";
 
 /** From the settings of the store. `address` includes the bucket: https://<account>.r2.cloudflarestorage.com/<bucket> */
 export interface FileStore {
@@ -8,11 +9,6 @@ export interface FileStore {
   accessKeyId: string;
   secretAccessKey: string;
 }
-
-export const NewFile = z.object({
-  type: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]),
-  size: z.int().check(z.gte(1), z.lte(20_000_000)),
-});
 
 interface Wanted {
   method: "GET" | "PUT" | "HEAD" | "DELETE";

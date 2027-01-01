@@ -1,7 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, gt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { Expected } from "../../lib/expected.ts";
 import type { Db } from "../../server/db.server.ts";
 import { mayAct } from "../account/acting.server.ts";
+import { user } from "../account/tables.server.ts";
 import { apiKeys } from "./tables.server.ts";
 
 // A fast hash is right here: the key is random and long, so there is nothing to guess.
@@ -14,13 +16,21 @@ export interface NewKey {
   days?: number;
 }
 
+/** More than these nobody can keep an eye on. */
+export const KEYS = 20;
+
 /** Makes a key. This is the only time anybody sees it. */
 export async function createKey(db: Db, userId: string, { name, may, days = 365 }: NewKey) {
   // The start of it lets people and secret scanners recognise a key that leaked.
   const key = `site_${randomBytes(32).toString("base64url")}`;
-  await db
-    .insert(apiKeys)
-    .values({ userId, name, may, endsAt: sql`now() + interval '1 day' * ${days}`, hash: hash(key) });
+  await db.transaction(async (tx) => {
+    // Two at once would both see that there is room.
+    await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("no key update");
+    if ((await tx.$count(apiKeys, eq(apiKeys.userId, userId))) >= KEYS) throw new Expected("tooManyKeys");
+    await tx
+      .insert(apiKeys)
+      .values({ userId, name, may, endsAt: sql`now() + interval '1 day' * ${days}`, hash: hash(key) });
+  });
   return key;
 }
 
@@ -33,9 +43,11 @@ export const keysOf = (db: Db, userId: string) =>
       createdAt: apiKeys.createdAt,
       endsAt: apiKeys.endsAt,
       usedAt: apiKeys.usedAt,
+      isOver: sql<boolean>`${apiKeys.endsAt} <= now()`,
     })
     .from(apiKeys)
-    .where(eq(apiKeys.userId, userId));
+    .where(eq(apiKeys.userId, userId))
+    .orderBy(desc(apiKeys.createdAt), apiKeys.id);
 
 /** False when this person has no such key. */
 export async function deleteKey(db: Db, userId: string, id: string) {

@@ -63,6 +63,7 @@ There is no agent framework in here. What decides, remembers and pays is our own
 - It works for people who sign in. For programs, chats like Telegram, or many agents without pages take `8-agent-service`.
 - Prices of models stand in a file, and you keep them up to date.
 - Not proven yet: gVisor, Vercel Sandbox and a real GitHub App under it, and hundreds of answers at once. [The list](../../docs/ai-architecture.md#16-not-proven-yet).
+- **Take another one when** programs hand over the tasks: `8-agent-service`. When people only ask and read, `6-ai-chat` is the same with much less to look after.
 
 ## Build on it
 

@@ -58,6 +58,11 @@ A static website has nobody who could take a message. This app can do that for a
 - Another website is a line in a file, so adding one is a release.
 - There is no puzzle against robots. When real spam gets through all of this, add a challenge that you host yourself, such as [ALTCHA](https://github.com/altcha-org/altcha): put its result into `suspicion`, so a wrong answer means the shelf and not a lost message.
 
+## While a page is open
+
+- **The answer got lost, or there is no connection:** the text stays in the form, and the same words on the same day are one message.
+- **A colleague was faster in the inbox:** the message is gone from the list, and nothing is mailed twice.
+
 ## Build on it
 
 - **Another form** is a line in `form.ts` and its fields on a page. Give it an `email` field, for the answer.

@@ -51,13 +51,15 @@ export interface Offer {
 /** Stripe counts in the smallest coin, with a few exceptions: https://docs.stripe.com/currencies */
 const DIGITS: Record<string, number> = { isk: 2, ugx: 2, mga: 0 };
 
-/** "€9 / 1 month" */
+/** "€9 / month", "€25 / 3 months" */
 export function priceOf({ amount, currency, every }: Offer, locale: string) {
   const money = new Intl.NumberFormat(locale, { style: "currency", currency, trailingZeroDisplay: "stripIfInteger" });
   const sum = money.format(amount / 10 ** (DIGITS[currency] ?? money.resolvedOptions().maximumFractionDigits ?? 2));
   if (!every) return sum;
   const time = new Intl.NumberFormat(locale, { style: "unit", unit: every.unit, unitDisplay: "long" });
-  return `${sum} / ${time.format(every.count)}`;
+  if (every.count > 1) return `${sum} / ${time.format(every.count)}`;
+  // Nobody says "one month" here.
+  return `${sum} / ${time.formatToParts(1).find(({ type }) => type === "unit")!.value}`;
 }
 
 export const dayOf = (date: Date, locale: string) =>

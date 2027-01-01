@@ -41,17 +41,17 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (23) | Doing (0) | Waiting for a person (1) | Built, not on main (109) | Done (1 of 134) |
+| Next (15) | Doing (0) | Waiting for a person (1) | Built, not on main (117) | Done (2 of 135) |
 | --- | --- | --- | --- | --- |
-| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.12** Bringing data in and out<br><br>**5.2** Money, date and time<br><br>and 18 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 101 more | **7.1** Split the largest blocks into smaller files |
+| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.12** Bringing data in and out<br><br>**4.15** A second factor, first for staff<br><br>and 10 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 109 more | **7.1** Split the largest blocks into smaller files<br><br>**5.8** `bun run add <block>` asks whether you want the pages, |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
 | 1 | Mend what is wrong | 0 of 59 | 59 |
 | 2 | Prove what we promise | 0 of 12 | 11 |
 | 3 | A copy that stays healthy | 0 of 12 | 11 |
-| 4 | The parts that every product needs | 0 of 14 | 12 |
-| 5 | As easy on the screen as on the server | 0 of 12 | 3 |
+| 4 | The parts that every product needs | 0 of 15 | 12 |
+| 5 | As easy on the screen as on the server | 1 of 12 | 11 |
 | 6 | Agents | 0 of 10 | 5 |
 | 7 | Large files, when we are in them anyway | 1 of 7 | 6 |
 | 8 | Versions to look at | 0 of 3 | 2 |
@@ -187,23 +187,24 @@ In this order. The first two finish something that exists.
 - ☐ **4.10 Which messages somebody wants, and addresses that bounce.** (M) *Note, 2027-01-01:* not yet. Every mail that the blocks send answers something its reader did, so there is nothing to choose. It begins with the first mail that nobody asked for, such as notices by mail. Bounces need a webhook of the mail service: an account of the owner, and a test with it
 - ◐ **4.11 An action outside that must not happen twice.** Begun, sure, unknown, and how to find out. First inside of selling and flows. A block only when a third one needs it. (M, after 1.46) *Built, 2027-01-01:* It was there: selling sends Stripe a key and asks again, flows ask a person about a step that nobody knows the end of, mend says what may run twice. jobs/README.md has the rule for the next one. No block
 - ☐ **4.12 Bringing data in and out.** Look, check, take over, with the rows that failed. (L)
+- ☐ **4.15 A second factor, first for staff.** Staff can close any account with a password alone. A code from an app or a passkey, with codes for a lost phone, from the plugin of Better Auth. Decide who must have one, try losing it, and who lets somebody back in. (M)
 - ◐ **4.13 A backup is only one when it came back.** Copy to another place, put it into an empty database, check people and purchases, and nothing outside happens again. A script that does it. (M) *Built, 2026-12-31:* every backup has to come back into an empty database before it counts, scripts/restores.ts in the gate, what is different after a restore in deploy/VPS.md. Fetched from another machine, nothing sends it
 - ◐ **4.14 The app doesn't own its database.** One user for migrations, one with fewer rights for the app. (S) *Built, 2026-12-31:* deploy/database.yml: owner for migrations and backups, app for rows only
 
 ## 5. As easy on the screen as on the server
 
 - ◐ **5.1 The parts that every form repeats.** A button that waits, the list of what is wrong, "are you sure", empty, state, copy once, older and newer. Taken out of what two blocks do already. No new library. (M) *Built, 2027-01-01:* Form, useChange, Sure, focus and useCall stand in src/lib of all four full-stack templates. The demo, the account pages and the blocks teams, forms, booking and profile use them. Copy once and older/newer come with the page that needs them first (5.6).
-- ☐ **5.2 Money, date and time.** With currency, zone and language, one way for all blocks. (S)
+- ◐ **5.2 Money, date and time.** With currency, zone and language, one way for all blocks. (S) *Built, 2027-01-01:* useTime writes dates in the language of the page and the hours of the reader, in all blocks and the AI templates. Money has two users with their own currency: priceOf in selling and the dollars of the models. A third one may make a part of it.
 - ◐ **5.3 Pages for `teams`.** Switch, members, invitations, handing over. Also: expired, wrong account, already in. (M, after 4.2) *Built, 2027-01-01:* Three pages and a mail, one code for both frameworks. Tried in the browser with two people: invited, wrong account, already in, handing over, the last owner. Places that cost money are four lines in the guide, tried with access.
 - ◐ **5.4 Pages for `profile`,.** And the wiring that is left to the reader today. (M) *Built, 2027-01-01:* Name and address on the account page, a page for the link to the old address, both languages. The login settings became one plugin, so nothing is left to write by hand.
-- ☐ **5.5 Pages for `staff`.** Find, suspend, restore, history. (M)
-- ☐ **5.6 Pages for API keys, notices with a bell, and credits.** (M)
-- ☐ **5.7 Files.** Choose, progress, stop, again. (M, after 4.3)
-- ☐ **5.8 `bun run add <block>` asks whether you want the pages,.** And takes them by default. (S)
-- ☐ **5.9 A page that shows every state of every block,.** Without an account anywhere, in both languages, light and dark. The browser tests use the same data. (M)
-- ☐ **5.10 New values in `DESIGN.md`, only where 5.1 needs them.** Surfaces for the four kinds of message, focus, disabled, density. (S, after 5.1)
-- ☐ **5.11 Each block says what happens when the world changes while a page is open.** The time is gone, the right was taken, the answer got lost. (S)
-- ☐ **5.12 The ladder shows its branches.** A chat isn't above a shop, it is beside it. README, skill and index page, in both languages. (M)
+- ◐ **5.5 Pages for `staff`.** Find, suspend, restore, history. (M) *Built, 2027-01-01:* /people with a search, and a page for each person: suspend with one of five reasons, let in again, and what happened before. The reason stays in the history.
+- ◐ **5.6 Pages for API keys, notices with a bell, and credits.** (M) *Built, 2027-01-01:* /keys makes a key within five minutes of a login and shows it once; the bell asks a small address each half minute and /notices says what happened; /mine says what somebody may use, what is left and why something is over. Browser tests get what no page can make from tests/e2e/seeds/.
+- ◐ **5.7 Files.** Choose, progress, stop, again. (M, after 4.3) *Built, 2027-01-01:* A page and an address for uploads in both frameworks: progress, stop, again, and no second file when only an answer got lost. Browser tests against a store that stands in, 64 of 64
+- ✗ **5.8 `bun run add <block>` asks whether you want the pages,.** And takes them by default. (S) *Dropped:* A second way to add a block would double what has to be tested. A page that nobody wants is one file to delete.
+- ◐ **5.9 A page that shows every state of every block,.** Without an account anywhere, in both languages, light and dark. The browser tests use the same data. (M) *Built, 2027-01-01:* bun run states: every state of the kit and of the ten blocks with pages, from the components that ship, without an account, a database or a framework. One browser test reads them all
+- ◐ **5.10 New values in `DESIGN.md`, only where 5.1 needs them.** Surfaces for the four kinds of message, focus, disabled, density. (S, after 5.1) *Built, 2027-01-01:* Two things were missing and are in the kit: progress, and rows that keep their buttons at the end. The pages needed no new value in DESIGN.md
+- ◐ **5.11 Each block says what happens when the world changes while a page is open.** The time is gone, the right was taken, the answer got lost. (S) *Built, 2027-01-01:* Every block with pages says what happens while one is open, and the check wants it. A new test: an address that somebody else took in the meantime
+- ◐ **5.12 The ladder shows its branches.** A chat isn't above a shop, it is beside it. README, skill and index page, in both languages. (M) *Built, 2027-01-01:* Four branches instead of one ladder in the skill climb, the README, the big skill and the index page
 
 ## 6. Agents
 

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { policyFor } from "./lib/policy.ts";
 import { delocalize, localeOf } from "./words/locales.ts";
 
 /**
@@ -15,16 +16,7 @@ export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.getRandomValues(new Uint8Array(16))).toString("base64");
   // React needs eval in development, to show where an error came from. Never in production.
   const dev = process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'";
-  const policy = [
-    "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}'${dev}`,
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data:",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-  ].join("; ");
+  const policy = policyFor(nonce, dev);
   // Next.js reads the value from the policy on the request and puts it on its own scripts.
   const headers = new Headers(request.headers);
   headers.set("Content-Security-Policy", policy);

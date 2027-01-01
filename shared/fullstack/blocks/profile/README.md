@@ -24,6 +24,11 @@ People marry, leave a company and mistype their name on the first day. The accou
 - Stripe keeps the address that somebody paid with. Bills go there until they change it on the page of Stripe that [selling](../selling/README.md) opens.
 - There is no picture, and nothing about a person but name and address.
 
+## While a page is open
+
+- **The password changes while a link is on its way:** the link is over, whoever asked for it.
+- **Somebody else takes the address first:** the link changes nothing.
+
 ## Build on it
 
 - **More about a person,** such as a phone number or a company, goes into a table of its own with the id of the account. The login doesn't load it then, and no call to the login service can change it.

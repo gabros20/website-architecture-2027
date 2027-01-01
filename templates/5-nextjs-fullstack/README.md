@@ -33,6 +33,7 @@ You need Node 24 beside Bun: Next.js runs on Node, here and on the server.
 - Everybody with an account may do the same.
 - A login has one factor. Better Auth has plugins for a second one, for passkeys and for leaked passwords.
 - Errors are in the log, and nobody is told.
+- **Take another one when** nobody signs in: `2-astro-vanilla`. When talking with a model is what people come for: `6-ai-chat`. For one answer from a model stay here and `bun run add ai`.
 
 ## Build on it
 

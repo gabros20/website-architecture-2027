@@ -954,7 +954,8 @@ const price = (amount: number, currency: string, every: { unit: string; count: n
   priceOf({ key: "", amount, currency, every }, locale).replace(/\s/g, " ");
 test("prices are written as people read them", () => {
   expect(price(900, "eur", null, "en-GB")).toBe("€9");
-  expect(price(999, "eur", { unit: "month", count: 1 }, "en-GB")).toBe("€9.99 / 1 month");
+  expect(price(999, "eur", { unit: "month", count: 1 }, "en-GB")).toBe("€9.99 / month");
+  expect(price(900, "eur", { unit: "year", count: 1 }, "hu")).toBe("9 EUR / év");
   expect(price(299_000, "huf", { unit: "month", count: 3 }, "hu")).toBe("2990 Ft / 3 hónap");
   expect(price(500, "jpy", null, "en-GB")).toBe("JP¥500");
 });

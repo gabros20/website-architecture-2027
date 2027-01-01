@@ -1,7 +1,7 @@
 import { beforeAll, expect, test } from "bun:test";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
-import { creditsOf, rightsOf, spentOf } from "./rights.server.ts";
+import { creditsOf, myAccess, rightsOf, spentOf } from "./rights.server.ts";
 import { end, give, giveBack, me, newCode, ownerOf, pass, spend } from "./store.server.ts";
 
 let db: Db;
@@ -67,4 +67,19 @@ test("what was over already keeps its end and its reason, whatever happens to th
   await give(db, "sub:5", "user:fay", { ends: days(-1) });
   await end(db, "sub:5", "Refunded");
   expect([await rightsOf(db, me("fay")), await creditsOf(db, me("fay"))]).toEqual(before);
+});
+
+test("a person sees what they have and what went, and never the number of a purchase", async () => {
+  await give(db, "bought:secret-77", "user:hal", { access: ["plan:pro"], credits: { picture: 5 } });
+  await give(db, "gift:everyone", "everyone", { access: ["course:free"] });
+  await spend(db, { owner: "user:hal", kind: "picture", id: crypto.randomUUID(), amount: 2 }, null);
+  const mine = await myAccess(db, "hal");
+  expect(mine.rights.map(({ what, from }) => `${what} ${from}`).toSorted()).toEqual([
+    "course:free gift",
+    "plan:pro bought",
+  ]);
+  expect(mine.credits).toMatchObject([{ kind: "picture", amount: 5, used: 2, from: "bought", isOn: true }]);
+  expect(mine.spent).toMatchObject([{ kind: "picture", amount: 2 }]);
+  expect(JSON.stringify(mine)).not.toContain("secret-77");
+  expect((await myAccess(db, "gus")).rights).toHaveLength(1);
 });

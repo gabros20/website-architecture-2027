@@ -337,7 +337,7 @@ test("staff close a week, and nobody else can do anything", async () => {
   await post(times[1]!);
   await expect(decide(db, "ada", closing)).rejects.toThrow("taken");
   const { id } = await only();
-  await expect(decide(db, "ada", { act: "open", id })).rejects.toThrow("failed");
+  await expect(decide(db, "ada", { act: "open", id })).rejects.toThrow("changed");
   await decide(db, "ada", { act: "cancel", id, version: 0 });
   await decide(db, "ada", closing);
   expect((await freeTimes(db, offer))[0]).toEqual(times[5]);
@@ -354,7 +354,7 @@ test("a loan of the same thing is no closing, and staff can't open it", async ()
   const loan = crypto.randomUUID();
   await hold(db, loan, offer.needs, { starts: first!, ends: new Date(first!.getTime() + 3_600_000) });
   expect((await plan(db, "ada")).closed).toEqual([]);
-  await expect(decide(db, "ada", { act: "open", id: loan })).rejects.toThrow("failed");
+  await expect(decide(db, "ada", { act: "open", id: loan })).rejects.toThrow("changed");
   expect(await db.$count(claims)).toBe(1);
 });
 

@@ -25,7 +25,7 @@ export const hu: Words = {
     internal: "Nálunk romlott el valami. Próbáld újra egy kicsit később.",
     offline: "Nincs kapcsolat. Nézd meg a hálózatot, és próbáld újra.",
     tooMany: "Túl sokszor próbálkoztál. Várj egy percet, aztán próbáld újra.",
-    changed: "Ez megváltozott, mióta megnyitottad az oldalt. Töltsd be újra, és nézd meg még egyszer.",
+    changed: "Ez időközben megváltozott. Az oldal már a mostani állapotot mutatja.",
     signInFirst: "Előbb lépj be.",
     email: "Ez a cím hiányosnak tűnik. Valami ilyesmi kell: ada@example.com",
     password: "Legalább 10 karakter legyen.",

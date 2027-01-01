@@ -43,26 +43,31 @@ A typed code can be guessed, so count the tries of each visitor. And never `pass
 | | |
 | --- | --- |
 | Used by | [ai](../ai/README.md), [selling](../selling/README.md) |
-| Pages | none |
+| Pages | `/mine` (signed in) |
 | Tables | `access`, `credits`, `spent`, `taken` |
 | To call from your code | `end`, `give`, `giveBack`, `has`, `idOf`, `isSecret`, `known`, `left`, `may`, `me`, `newCode`, `ownerOf`, `pass`, `since`, `spend`, `under` |
 | Adds itself to | `server/keep.ts` |
-| Tests | `src/features/access/access.test.ts`, `src/features/access/race.test.ts`, `src/features/access/rights.test.ts`, `src/features/usage/plan.test.ts` |
+| Tests | `src/features/access/access.test.ts`, `src/features/access/race.test.ts`, `src/features/access/rights.test.ts`, `src/features/usage/plan.test.ts`, `tests/e2e/access.spec.ts` |
 
 ## Where it stops
 
 - The rows about credits that never end stay as long as the credits, one for each click. For millions of small steps count in larger pieces, such as a minute instead of a word.
 - `spentOf` gives the `id` of each `spend`. What it was for stands in your table.
-- It has no page and no price. `selling` brings both, or you call `give` yourself, for a trial or a sorry.
+- `/mine` shows somebody what they can use, what is left, and why something is over. It has no price and no way to get more: `selling` brings that, or you call `give` yourself, for a trial or a sorry.
 - Every right is for a time or counted. "The tenth is free" and other rules of a shop belong to whoever takes the money.
 - A right that ends is noticed at the next question. A page that is open stays open, and a signed address of a file works until it runs out.
 - It opens nothing outside. A room in a chat or a list at another service needs a job of yours that follows `may`.
+
+## While a page is open
+
+- **A right ends:** `/mine` still shows it until it is loaded again. What it opened asks anew each time, so nothing more opens.
+- **It was given in the meantime:** it works at once, and the next page that asks shows it.
 
 ## Build on it
 
 - **Another right** is a name, such as `course:second`. Nothing has to be registered: `give` it, and ask with `may` in the `where` of the content.
 - **Another way to get one,** such as an invoice, an import or a contract, calls `give` with a source of its own. The other sources don't notice.
-- **"Why do I have this?"** on the account page: `rightsOf(db, me(user.id))`. The source is a word for you, so make a sentence of what stands before the colon: `bought`, `trial`, `staff`. For support ask `isStaff` first, and then with the names of the customer.
+- **"Why do I have this?"** comes from `rightsOf(db, me(user.id))`. `/mine` answers it. The source is a word for you, so the page only gets what stands before the colon, and `from` in `words/access.en.ts` has a word for it. `names` and `why` there are for your rights and your reasons. For support ask `isStaff` first, and then with the names of the customer.
 - **Something else to count** is a word: `spend(db, { id, owner, kind: "picture" }, (tx) => later(tx, "draw", …))`.
 - **Keep:** all writing goes through `give`, `end`, `spend`, `giveBack` and `pass`, and each writes to the tables in the order that `store.server.ts` names. After a change in them run `race.test.ts`.
 
@@ -86,4 +91,36 @@ import { has, me } from "../access/store.server.ts";
 
 ```ts into="src/features/usage/limits.ts" after="function limitsOf(db: Db, userId: string): Promise<Limit[]> {" only="ai"
   if (await has(db, me(userId), "plan:pro")) return person(userId, 5, 25);
+```
+
+```ts into="src/words/en.ts" after='import { account, links, signIn } from "./account.en.ts";'
+import { accessWords } from "./access.en.ts";
+```
+
+```ts into="src/words/en.ts" after="  account,"
+  access: accessWords,
+```
+
+```ts into="src/words/hu.ts" after='import { account, links, signIn } from "./account.hu.ts";'
+import { accessWords } from "./access.hu.ts";
+```
+
+```ts into="src/words/hu.ts" after="  account,"
+  access: accessWords,
+```
+
+```tsx into="src/routes/_signed-in/account.tsx" before='import { titled } from "../../lib/seo.ts";' only="tanstack"
+import { ToMine } from "../../features/access/Mine.tsx";
+```
+
+```tsx into="src/routes/_signed-in/account.tsx" before="      <DeleteAccount" only="tanstack"
+      <ToMine t={words.access} />
+```
+
+```tsx into="src/app/[lang]/account/page.tsx" before='import { unlisted } from "../../../lib/seo.ts";' only="nextjs"
+import { ToMine } from "../../../features/access/Mine.tsx";
+```
+
+```tsx into="src/app/[lang]/account/page.tsx" before="      <DeleteAccount" only="nextjs"
+      <ToMine t={words.access} />
 ```

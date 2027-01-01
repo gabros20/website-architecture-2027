@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useChange } from "../../lib/useChange.tsx";
-import { useReady } from "../../lib/ready.ts";
+import { useTime } from "../../lib/useTime.ts";
 import { useWords } from "../../words/index.ts";
 import { askMeAgain, type getAllowed } from "./functions.ts";
 
@@ -10,9 +10,7 @@ export function Allowed({ rules }: { rules: Awaited<ReturnType<typeof getAllowed
   const t = words.connections.allowed;
   const { change, off, wrong } = useChange();
   const id = useId();
-  // The server can't know the visitor's time zone.
-  const zone = useReady() ? {} : { timeZone: "UTC" };
-  const day = new Intl.DateTimeFormat(words.intl, { dateStyle: "medium", ...zone });
+  const { day } = useTime();
   return (
     <section className="card stack" aria-labelledby={id}>
       <h2 id={id}>{t.title}</h2>
@@ -23,7 +21,7 @@ export function Allowed({ rules }: { rules: Awaited<ReturnType<typeof getAllowed
           <li key={tool} className="cluster between">
             <div className="stack" id={id + tool}>
               <strong>{words.chat.tools[tool] ?? tool}</strong>
-              <p className="small muted">{t.until(day.format(until))}</p>
+              <p className="small muted">{t.until(day(until))}</p>
             </div>
             <button
               className="button"

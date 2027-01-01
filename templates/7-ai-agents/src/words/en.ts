@@ -60,7 +60,7 @@ export const en = {
     internal: "Something went wrong on our side. Try again in a moment.",
     offline: "There's no connection. Check your network and try again.",
     tooMany: "Too many tries. Wait a minute, then try again.",
-    changed: "This has changed since you opened the page. Load it again and look once more.",
+    changed: "This has changed in the meantime. The page shows how it is now.",
     signInFirst: "Sign in first.",
     question: "Write a question first. It can be up to 50,000 characters long.",
     noConversation: "This conversation doesn't exist any more.",

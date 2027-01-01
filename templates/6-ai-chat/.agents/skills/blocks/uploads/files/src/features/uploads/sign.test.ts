@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { downloadAddress, NewFile, sign, uploadAddress } from "./sign.server.ts";
+import { NewFile } from "./input.ts";
+import { downloadAddress, sign, uploadAddress } from "./sign.server.ts";
 
 // The example from the documentation of Amazon S3, with the signature it says is right.
 const store = {

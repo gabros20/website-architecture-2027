@@ -1,8 +1,9 @@
-import { and, desc, eq, exists, ilike, or } from "drizzle-orm";
+import { and, desc, eq, exists, ilike, inArray, or } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { halt } from "../account/acting.server.ts";
 import { session, user } from "../account/tables.server.ts";
-import { note } from "../history/store.server.ts";
+import { historyOf, note } from "../history/store.server.ts";
+import { isPerson, type Reason } from "./input.ts";
 import { staff, suspensions } from "./tables.server.ts";
 
 /** For the `where` of every query that only staff may ask. */
@@ -13,17 +14,22 @@ export const isStaff = async (db: Db, id: string) => (await db.$count(staff, eq(
 
 const literal = (text: string) => text.replace(/[\\%_]/g, "\\$&");
 
+/** What staff see of somebody. */
+const seen = {
+  id: user.id,
+  name: user.name,
+  email: user.email,
+  confirmed: user.emailVerified,
+  createdAt: user.createdAt,
+  suspended: suspensions.reason,
+};
+/** So many people are on the page. A search finds the others. */
+export const PEOPLE = 50;
+
 /** The newest accounts, or those whose name or address has `q` in it. Empty for everybody who isn't staff. */
 export const people = (db: Db, staffId: string, q = "") =>
   db
-    .select({
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      confirmed: user.emailVerified,
-      createdAt: user.createdAt,
-      suspended: suspensions.reason,
-    })
+    .select(seen)
     .from(user)
     .leftJoin(suspensions, eq(suspensions.id, user.id))
     .where(
@@ -33,10 +39,41 @@ export const people = (db: Db, staffId: string, q = "") =>
       ),
     )
     .orderBy(desc(user.createdAt), desc(user.id))
-    .limit(50);
+    .limit(PEOPLE);
+
+/** One person and what happened to them. Null for everybody who isn't staff, as for somebody who doesn't exist. */
+export async function personPage(db: Db, staffId: string, id: string) {
+  if (!isPerson(id)) return null;
+  const [person] = await db
+    .select({ ...seen, since: suspensions.createdAt })
+    .from(user)
+    .leftJoin(suspensions, eq(suspensions.id, user.id))
+    .where(and(eq(user.id, id), asStaff(db, staffId)));
+  if (!person) return null;
+  const lines = await historyOf(db, `user:${id}`);
+  const who = lines.flatMap((line) => (line.who.startsWith("user:") ? [line.who.slice(5)] : []));
+  const names = new Map(
+    (await db.select({ id: user.id, name: user.name }).from(user).where(inArray(user.id, who))).map((one) => [
+      `user:${one.id}`,
+      one.name,
+    ]),
+  );
+  return {
+    ...person,
+    isStaff: await isStaff(db, id),
+    history: lines.map(({ id: line, who: by, did, more, createdAt }) => ({
+      id: line,
+      // Null: their account is gone. A service stands there with its own name.
+      by: by.startsWith("user:") ? (names.get(by) ?? null) : by,
+      did,
+      reason: typeof more?.reason === "string" ? more.reason : null,
+      createdAt,
+    })),
+  };
+}
 
 /** Ends every session and stops the next login. False when nothing happened. Staff can't be suspended. */
-export const suspend = (db: Db, staffId: string, userId: string, reason: string) =>
+export const suspend = (db: Db, staffId: string, userId: string, reason: Reason) =>
   db.transaction(async (tx) => {
     if (!(await isStaff(tx, staffId)) || (await isStaff(tx, userId))) return false;
     // The strong lock: a login that is just being written has to end first, so its session is there to be deleted.
@@ -46,7 +83,7 @@ export const suspend = (db: Db, staffId: string, userId: string, reason: string)
     if (now.length === 0) return false;
     await tx.delete(session).where(eq(session.userId, userId));
     await halt(tx, userId);
-    await note(tx, { who: `user:${staffId}`, did: "suspend", about: `user:${userId}` });
+    await note(tx, { who: `user:${staffId}`, did: "suspend", about: `user:${userId}`, more: { reason } });
     return true;
   });
 

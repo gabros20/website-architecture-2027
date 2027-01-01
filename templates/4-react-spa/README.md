@@ -28,6 +28,7 @@ bun run dev                        # works at once, with a stand-in API. The pas
 - The stand-in API lets everybody in. It is for building and testing.
 - Search engines find nothing here.
 - The list loads all its rows. For thousands of them `AGENTS.md` says what to change.
+- **Take another one when** nobody has written the API yet, or search engines should find a page: `5-tanstack-start-fullstack`. When it is only a website, take `2-astro-vanilla`. That is cheaper to run and to keep.
 
 ## Build on it
 

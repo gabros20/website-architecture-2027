@@ -45,10 +45,10 @@ This project began as a copy of a template. What is here is tested and works tog
 | `src/words/` | Every sentence a visitor reads, one file per language. `home.*.ts` is the front page. See Languages |
 | `src/server/` | Database, schema, login and settings. Never reaches the browser |
 | `src/start.ts` | Runs around every request: security and caching headers, the cross-site check, logging and hiding internal errors |
-| `src/lib/` | Shared pieces: `Form`, `useChange`, `Sure`, `Progress`, `Field`, `seo`, `Expected`, the error and missing pages. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, 14 KB smaller, set up for the security policy |
+| `src/lib/` | Shared pieces: `Form`, `useChange`, `Sure`, `useTime` (a date in the hours of whoever reads it), `Copy`, `policyFor` (what a page may load, and from where), `Progress`, `Field`, `seo`, `Expected`, the error and missing pages. Import `z` from `zod.ts` here, never from the package: it is Zod Mini, 14 KB smaller, set up for the security policy |
 | `drizzle/` | Database migrations, made by `bun run db:generate` |
 | `src/styles/` | `tokens.css` (generated), `kit.css` (shared classes), `site.css` (this site only) |
-| `tests/e2e/` | Browser tests against the built server. `pages.spec.ts` checks every page in `config.pages` |
+| `tests/e2e/` | Browser tests against the built server. `pages.spec.ts` checks every page in `config.pages`. What no page can make, such as somebody from the staff, a file in `seeds/` puts into the database before the server starts: see `scripts/fill.ts` |
 | `DESIGN.md` | Every design value. See the `brand` skill |
 
 
@@ -299,6 +299,7 @@ English has no prefix, every other language is under its code, such as `/de/abou
 | `bun run blocks diff <block>` | What you changed in it, what the block in `.agents` has new, and where both did |
 | `bun run blocks data` | What is kept about people and how long, read from the tables. The privacy notice has to say the same |
 | `bun run blocks uses <block>` | Who calls it, and what would have to go with it. Look here before you change what it exports |
+| `bun run states` | Every way in which a part can look, without an account: from the files `states.tsx`. Write one beside a component of yours, and a browser test reads it in every language, light and dark |
 | `bun run db:generate` | After changing a table. Read the SQL it writes |
 | `bun run cases` | The answers that people corrected. With `--try` it asks them again, which costs three calls each. Stop `bun dev` before, when both use the database on your machine |
 | `bun run db:migrate` | Updates the database in `DATABASE_URL`. Every deployment runs it |
@@ -324,7 +325,7 @@ Each part has one place. Change it there and keep the rest. Do not add a layer "
 | Server functions → a public API, also for a phone app | Add a file in `routes/api/`. Check the user with `currentUser()`, the input with the same schema, and call the same `store.server.ts`. Blocks: `public-api` with an example, `keys` alone | Both can exist side by side |
 | Plain CSS → Tailwind, shadcn/ui | `src/styles/`, class names, tokens from `DESIGN.md`. Check its scripts and styles against the policy in `start.ts` | Data, routes, logic |
 | Loader → TanStack Query | Only for data that refreshes by itself. One client per router, never one per server | Loaders of the other pages |
-| Logging → Sentry, Axiom | `quiet` in `start.ts` (server, send `forLog(error)`), `lib/pages.tsx` (browser), `connect-src` in the policy | |
+| Logging → Sentry, Axiom | `quiet` in `start.ts` (server, send `forLog(error)`), `lib/pages.tsx` (browser), `connect-src` in `lib/policy.ts` | |
 | Mail service (Resend → Postmark, SES, SMTP) | `sendMail` in `server/mail.server.ts` | What is sent (`words/mails.ts`) and when (`server/auth-options.server.ts`) |
 | Slow or repeated work (mail after a booking, imports) | `bun run add jobs`: a table, written in the same transaction as the change, and an alarm when something is late. Never only after the answer: that work is lost when the server stops | The change itself |
 | Files | `blocks/uploads/README.md`: a store outside (S3, R2), the browser uploads with a signed address, the database keeps the key | |

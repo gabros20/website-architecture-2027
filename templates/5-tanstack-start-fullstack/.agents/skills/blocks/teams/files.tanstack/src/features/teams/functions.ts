@@ -11,7 +11,7 @@ import { Gone, Invite, Joining, NewRole, NewTeam, Out, Rename, Uninvite } from "
 
 /** The store says no by giving nothing: they may not, or it is gone. */
 const must = (done: unknown) => {
-  if (!done) throw new Expected("failed");
+  if (!done) throw new Expected("changed");
 };
 const Id = z.string().check(z.maxLength(100));
 

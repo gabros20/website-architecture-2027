@@ -68,6 +68,12 @@ What the code takes care of:
 - A subscription is for cards and wallets, which say at once whether it worked. With a bank debit Stripe calls it active while the bank still works on it, so access begins some days before the money, and ends when it doesn't come. One that is paid by invoice (`collection_method=send_invoice`) is active until the invoice is due. Leave both off for subscriptions, or accept that.
 - Not tried at the real Stripe yet: a debit from a bank account, and the restricted key.
 
+## While a page is open
+
+- **The price changes:** the page of Stripe shows the one that counts, before anybody pays.
+- **They pay in one tab while the other one begins:** they have paid once.
+- **The way back from the payment gets lost:** Stripe tells us as well, and the clock asks each hour. Nobody has to come back to get what they bought.
+
 ## Build on it
 
 - **Something new to sell** is a line in `products.ts`, its price at Stripe with a lookup key, and its words. Many of the [forty formats we looked at](https://github.com/gabros20/website-architecture-2027/blob/main/docs/selling.md) need nothing else.

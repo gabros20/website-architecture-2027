@@ -12,7 +12,7 @@ export const en = {
   stair: "The ten templates",
   choose: {
     title: "Which one do you need?",
-    intro: "Switch on what you need today. Whatever you might need next year can wait, since every template has a way up to the next one.",
+    intro: "Switch on what you need today. Whatever you might need next year can wait. A website can move up to the next template, and an app gets new features as blocks. A chat isn't above a shop, by the way. It stands beside it.",
     noScript: "This chooser needs JavaScript, so it stays quiet without it. Each of the ten demos below says what it's for.",
     needs: {
       pages: "A few pages",

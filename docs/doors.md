@@ -51,7 +51,9 @@ Every address of the templates and blocks that answers somebody from outside. Fo
 | `/api/booking/<key>` | Whoever has the link | To change the booking of somebody else, or to move one for ever | The link is signed, works for one booking and allows five moves a day. Looking changes nothing |
 | `/api/forms/<name>` | Everybody | To fill the mailbox, to send mails to strangers | Limits, a field that only programs fill in and that puts a message on the shelf. Mails go only to us |
 | `/api/jobs` | The clock, and whoever may look | To make us work, to learn what waits | `CRON_SECRET` |
+| `/api/notices` | The signed-in person | To learn what somebody else is told | It gives one number, for whoever asks with their login |
 | `/api/ops` | Whoever has `OPS_KEY` | To repair something that isn't on the list | Only repairs that the app names, once each, and each is written down |
+| `/api/uploads/<id>` | Whoever owns the file | The file of somebody else, or a file that acts as our page | The owner is part of the question. It only leads on to the store, for a minute, and the store has the browser save the file |
 | `/api/v1/projects` of `public-api` | A key of a person | To write with a key that only reads, to go on after the key was taken | The key has a right and an end, and stops with its person |
 | `/api/selling` | Everybody, and the payer for their own | A lower price, something for free | The page sends a name, and the price comes from Stripe. Nothing opens before the money is there |
 | `/api/stripe` | Stripe | To say that something was paid | The signature, and we ask Stripe ourselves before anything opens |
@@ -75,5 +77,5 @@ The first row is tested in the login and in 7. Two servers that run side by side
 ## What is open
 
 - **Nobody is told** when somebody tries passwords for hours or keys that don't exist: both are refused, and neither rings. `watch` is the place for it.
-- Staff have no second factor (card 5.5).
+- Staff have no second factor (card 4.15).
 - No firewall and no protection against a flood of our own. Take that of your host or of a CDN, and name it in `TRUSTED_PROXIES`.

@@ -9,6 +9,6 @@ import { release, remove } from "./store.server.ts";
 
 export const moveMessage = change(Move, async ({ id, to }, user) => {
   const move = to === "mail" ? release : remove;
-  if (!(await move(await getDb(), user.id, id))) throw new Expected("failed");
+  if (!(await move(await getDb(), user.id, id))) throw new Expected("changed");
   wake();
 });

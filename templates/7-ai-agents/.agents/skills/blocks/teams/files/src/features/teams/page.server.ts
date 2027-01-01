@@ -50,7 +50,7 @@ const INVITATIONS = { most: 50, seconds: 24 * 3600 };
 /** Makes an invitation and sends it. The link before this one stops, so sending it again is the same call. */
 export async function sendInvitation(db: Db, ownerId: string, to: { team: string; email: string; locale: Locale }) {
   if (!mailWorks()) throw new Expected("failed");
-  if ((await roleIn(db, ownerId, to.team)) !== "owner") throw new Expected("failed");
+  if ((await roleIn(db, ownerId, to.team)) !== "owner") throw new Expected("changed");
   if (!(await allow(db, `invite:${ownerId}`, INVITATIONS))) throw new Expected("tooManyInvitations");
   const id = await invite(db, ownerId, to.team, to.email);
   if (!id) throw new Expected("failed");

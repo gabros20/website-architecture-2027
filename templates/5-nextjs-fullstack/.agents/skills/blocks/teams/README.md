@@ -31,6 +31,12 @@ Several people share data: companies, workspaces, clubs, families. The team owns
 - There are two roles. More than two, or permissions that customers define themselves? Look at the `organization` plugin of Better Auth. Call it on the server and keep its addresses out of `authCalls`. Company logins (SAML, OIDC) are its `sso` plugin.
 - Paying for places isn't here. How to add it stands below.
 
+## While a page is open
+
+- **Somebody was taken out, or has another role now:** the next click says so or finds no such page. Nothing is changed.
+- **The answer got lost:** the form for a new team sends the same number again, and it is one team.
+- **An invitation was taken back or used:** its link says that it is over.
+
 ## Build on it
 
 - **A page of yours for a team** goes beside the one that is there, under `/t/<id>/`. Begin it with `teamPage`, or with `inTeam` in your own query.

@@ -71,7 +71,7 @@ test("somebody who is in the team already is told so", async () => {
 
 test("only an owner sends invitations, and not without end", async () => {
   const { id: team } = await createTeam(db, "ada", "Roofers");
-  await expect(sendInvitation(db, "eve", to(team))).rejects.toThrow("failed");
+  await expect(sendInvitation(db, "eve", to(team))).rejects.toThrow("changed");
   await mailed(async () => {
     for (let i = 0; i < 50; i++) await sendInvitation(db, "ada", to(team));
   });

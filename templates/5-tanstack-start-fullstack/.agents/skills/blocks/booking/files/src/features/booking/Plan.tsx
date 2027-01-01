@@ -27,7 +27,7 @@ export function Plan({ rows: { keys, ahead, closed }, t }: { rows: Rows; t: Word
   const titleOf = (offer: string) => t.offers[offer as keyof typeof t.offers]?.title ?? offer;
   const list = (some: Rows["ahead"]) =>
     some.map(({ id, version, offer, state, starts, ends, until, zone, name, email, note }) => (
-      <article className="card stack" key={id}>
+      <article className="card stack readable" key={id}>
         <h3>{when({ starts, ends }, locale, zone)}</h3>
         <p className="cluster muted">
           <span>{titleOf(offer)}</span>
@@ -77,16 +77,20 @@ export function Plan({ rows: { keys, ahead, closed }, t }: { rows: Rows; t: Word
       <section className="stack">
         <h2>{t.plan.closed}</h2>
         <p className="muted">{t.plan.closedText}</p>
-        {closed.map(({ id, key, starts, ends, zone }) => (
-          <p className="cluster" key={id}>
-            <span>
-              {nameOf(key)}: {when({ starts }, locale, zone)} – {when({ starts: ends }, locale, zone)}
-            </span>
-            <button className="button" disabled={off} onClick={() => void act({ act: "open", id })}>
-              {t.plan.open}
-            </button>
-          </p>
-        ))}
+        {closed.length > 0 && (
+          <ul className="stack">
+            {closed.map(({ id, key, starts, ends, zone }) => (
+              <li className="cluster between" key={id}>
+                <span>
+                  {nameOf(key)}: {when({ starts }, locale, zone)} – {when({ starts: ends }, locale, zone)}
+                </span>
+                <button className="button" disabled={off} onClick={() => void act({ act: "open", id })}>
+                  {t.plan.open}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <form className="card stack" method="post" onSubmit={(event) => void close(event)}>
           <Field label={t.plan.thing}>
             {(props) => (

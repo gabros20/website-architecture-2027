@@ -16,14 +16,15 @@ const someone = (name: string): Person => ({
 });
 
 /**
- * Every test is its own person on its own address, so tests can run at the same time and the login limit stays on.
+ * Every test is its own person, and always on its own address, so tests can run at the same time and the login limit stays on.
  * `stranger` is a second one in a browser of their own, for what somebody else must not see.
  */
 export const test = base.extend<{ person: Person; stranger: { page: Page; person: Person } }>({
-  person: async ({ context }, use) => {
+  context: async ({ context }, use) => {
     await context.setExtraHTTPHeaders(address());
-    await use(someone("Ada Kern"));
+    await use(context);
   },
+  person: async ({}, use) => use(someone("Ada Kern")),
   stranger: async ({ browser }, use) => {
     const context = await browser.newContext({ extraHTTPHeaders: address() });
     await use({ page: await context.newPage(), person: someone("Bob Lang") });

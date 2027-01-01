@@ -14,7 +14,7 @@ export function Purchase({ one, isOwn, t }: { one: Shown; isOwn: boolean; t: Wor
   const { locale } = useLanguage();
   const { number, product, state, until, renews } = one;
   return (
-    <article className="card stack">
+    <article className="card stack readable">
       <h2>{t.products[product].title}</h2>
       <p className="cluster">
         <span className={`badge ${COLORS[state]}`}>{t.states[state]}</span>

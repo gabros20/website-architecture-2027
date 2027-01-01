@@ -31,6 +31,9 @@ interface Connected {
   google?: { clientId: string; clientSecret: string } | undefined;
 }
 
+/** So many seconds after a login somebody may do what needs a fresh one. */
+export const FRESH = 300;
+
 /**
  * How accounts work here. With `send`, an address has to be confirmed before its account opens, and a lost password can
  * be replaced. Without it anybody can sign up with an address that isn't theirs, so never give rights by address.
@@ -136,7 +139,7 @@ export function authOptions(db: Db, { send, google }: Connected = {}) {
         source.method === "oauth" && !user.emailVerified ? { error: "email_not_verified" } : undefined,
     },
     // For five minutes after signing in, deleting the account doesn't need the password again.
-    session: { freshAge: 300 },
+    session: { freshAge: FRESH },
     // Counted in the database, so the limit holds across several servers.
     rateLimit: {
       enabled: true,

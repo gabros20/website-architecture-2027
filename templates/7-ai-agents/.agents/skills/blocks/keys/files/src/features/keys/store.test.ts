@@ -5,7 +5,8 @@ import { openPglite } from "../../server/pglite.server.ts";
 import * as acting from "../account/acting.server.ts";
 import { user } from "../account/tables.server.ts";
 import { authOptions } from "../../server/auth-options.server.ts";
-import { createKey, deleteKey, keysOf, personOf } from "./store.server.ts";
+import { NewKey } from "./input.ts";
+import { createKey, deleteKey, KEYS, keysOf, personOf } from "./store.server.ts";
 import { apiKeys } from "./tables.server.ts";
 
 let db: Db;
@@ -27,7 +28,15 @@ const who = (authorization?: string, needs: "read" | "write" = "read") =>
 test("a key is its person, and the table holds none", async () => {
   expect([await who(`Bearer ${ada}`), await who(`Bearer ${eve}`)]).toEqual(["ada", "eve"]);
   expect(JSON.stringify(await db.select().from(apiKeys))).not.toContain(ada.slice(5));
-  expect(Object.keys((await keysOf(db, "ada"))[0]!)).toEqual(["id", "name", "may", "createdAt", "endsAt", "usedAt"]);
+  expect(Object.keys((await keysOf(db, "ada"))[0]!)).toEqual([
+    "id",
+    "name",
+    "may",
+    "createdAt",
+    "endsAt",
+    "usedAt",
+    "isOver",
+  ]);
 });
 
 test("nothing else opens anything", async () => {
@@ -79,4 +88,22 @@ test("only its person sees and deletes it, and then it opens nothing", async () 
   expect(await deleteKey(db, "ada", mine!.id)).toBe(true);
   expect(await who(`Bearer ${ada}`)).toBeNull();
   expect(await keysOf(db, "ada")).toEqual([]);
+});
+
+test("twenty are enough, also when two are made at once", async () => {
+  await db.insert(user).values({ id: "dan", name: "Dan", email: "dan@example.com" });
+  const make = () => createKey(db, "dan", { name: "One", may: "read" });
+  await Promise.all(Array.from({ length: KEYS - 1 }, make));
+  const last = await Promise.allSettled([make(), make()]);
+  expect(last.map((one) => one.status).toSorted()).toEqual(["fulfilled", "rejected"]);
+  await expect(make()).rejects.toThrow("tooManyKeys");
+});
+
+const asks = (days: unknown) => NewKey.safeParse({ name: "One", may: "read", days }).success;
+test("a form can't ask for a key without an end", () => {
+  expect(["30", 365, "", "0", "-1", "36500", "Infinity", undefined].map(asks)).toEqual([
+    true,
+    true,
+    ...Array<boolean>(6).fill(false),
+  ]);
 });

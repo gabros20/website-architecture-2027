@@ -45,6 +45,12 @@ Send yourself one booking with your real mail provider before you go live, and l
 - `/bookings` shows the next 200.
 - The links of guests are signed with `BETTER_AUTH_SECRET`. After a new one they open nothing, and a guest writes to you instead.
 
+## While a page is open
+
+- **Somebody was faster:** the page says so, shows the times that are left, and keeps what was typed.
+- **The answer got lost:** the form sends the same number again, and it is the same booking.
+- **The guest moved while staff had the list open:** a yes counts only for the time that was on the screen.
+
 ## Build on it
 
 - **More people:** an offer for each, with `needs: [{ key: "person:anna" }]` and her address in `to`. For a meeting of two, put both into `needs`.

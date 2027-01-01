@@ -216,7 +216,7 @@ Apply to each shipped UI, including embedded clients. Match states to the intera
 - [ ] **UI-14 C** — Mount, navigate away and return. Check scene disposal, listeners, timers, animation frames, GPU resources, resize, reduced motion and a usable fallback without WebGL.
 - [ ] **UI-15 B** — Exercise the built UI in representative browsers. Include Safari on iPhone when supported. Label simulated viewports and desktop WebKit separately from real-device results.
 - [ ] **UI-16 B** — Record page-specific transfer, JavaScript and rendering budgets. Compare repeated lab runs under matching conditions. Report field LCP, INP and CLS separately when measured. Lab blocking time alone cannot establish INP.
-- [ ] **UI-17 D** — Add complex grids, a dedicated component catalog, offline synchronization or an interactive island when a demonstrated interaction or maintenance need warrants it.
+- [ ] **UI-17 D** — Show every state of a shared page without an account or a database, from the same components that ship. Add complex grids, offline synchronization or an interactive island when a demonstrated interaction or maintenance need warrants it.
 
 ## API and business logic
 

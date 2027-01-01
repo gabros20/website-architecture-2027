@@ -79,7 +79,8 @@ export function Go({ act, label, fields, done = {}, after, children }: Props) {
         </p>
       )}
       <div className="cluster">
-        <button className="button main" disabled={busy || !isReady}>
+        {/* The page of Stripe for a plan is also where it ends, so it isn't the loudest thing here. */}
+        <button className={`button ${act === "manage" ? "" : "main"}`} disabled={busy || !isReady}>
           {label}
         </button>
       </div>
