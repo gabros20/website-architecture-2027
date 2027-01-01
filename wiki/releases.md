@@ -44,7 +44,7 @@ The largest release so far. [Astra reviewed the concept](../docs/research/review
 
 ### Faster and quieter
 
-- 19 indexes were missing. Postgres explains every query of the unit tests now, and one that reads a whole table needs a reason.
+- 21 indexes were missing. Postgres explains every query of the unit tests now, and one that reads a whole table needs a reason.
 - `db:migrate` waits its turn at a busy table and lets readers through.
 - Clearing up runs once an hour, and a clock with nothing to do stops (7 on Vercel).
 - One set of parts for both frameworks in `src/lib`: `Form`, `useChange`, `Sure`, `useCall`. A page goes on where you were, and says "changed" where a colleague was faster.

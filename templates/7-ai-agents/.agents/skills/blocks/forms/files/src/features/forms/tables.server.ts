@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { created } from "../../server/columns.ts";
 
@@ -18,5 +19,14 @@ export const messages = pgTable(
     /** Then it is deleted. */
     until: timestamp({ withTimezone: true }).notNull(),
   },
-  (t) => [index().on(t.createdAt), index().on(t.until)],
+  (t) => [
+    // The two lists of the inbox, each with its newest first.
+    index("messages_shelf")
+      .on(t.createdAt, t.id)
+      .where(sql`${t.shelf} is not null`),
+    index("messages_arrived")
+      .on(t.createdAt, t.id)
+      .where(sql`${t.shelf} is null`),
+    index().on(t.until),
+  ],
 );

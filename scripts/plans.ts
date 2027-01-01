@@ -54,7 +54,8 @@ if (process.env.PLANS) {
   const { scripts } = (await Bun.file(join(project, 'package.json')).json()) as { scripts: { unit: string } };
   const only = process.argv.slice(3).filter((one) => !one.startsWith('--'));
   const unit = scripts.unit.split(' ').slice(2).filter((one) => !only.length || one !== 'src');
-  const run = Bun.spawn(['bun', 'test', '--preload', import.meta.path, ...unit, ...only], { cwd: project, env: { ...process.env, PLANS: file }, stdout: 'pipe', stderr: 'pipe' });
+  // Explaining takes its time, and this asks how a query is answered, not how fast. The last --timeout counts.
+  const run = Bun.spawn(['bun', 'test', '--preload', import.meta.path, ...unit, '--timeout', '90000', ...only], { cwd: project, env: { ...process.env, PLANS: file }, stdout: 'pipe', stderr: 'pipe' });
   const [text] = await Promise.all([new Response(run.stderr).text(), new Response(run.stdout).text()]);
   const code = await run.exited;
   const lines = (await Bun.file(file).text()).split('\n').filter(Boolean);
