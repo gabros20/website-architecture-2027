@@ -1,9 +1,11 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray, not } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { findModel } from "../../server/models.server.ts";
+import { user } from "../account/tables.server.ts";
 import type { Agent } from "../agents/read.server.ts";
 import { common } from "../agents/tools.server.ts";
+import { VISITORS } from "../callers/store.server.ts";
 import { runs } from "../chat/tables.server.ts";
 import { lookBack, tidy } from "../chat/notes.server.ts";
 import { tool, type Tool } from "../chat/tool.server.ts";
@@ -20,9 +22,21 @@ import { work } from "./work.server.ts";
 /** What it finds was read in this task before, so that is known already. */
 const always: Record<string, Tool> = { look_back: tool({ risk: "read", gives: [], ...lookBack }) };
 
+/** What to begin with. Visitors of the website together get at most half of the places: anybody can be one, and a crowd of
+ * them would let everybody else wait. `guests` is how many they have now. */
+export async function nextOnes(db: Db, most: number, guests: number) {
+  const visitors = db.select({ id: user.id }).from(user).where(eq(user.caller, VISITORS));
+  const theirs = inArray(runs.userId, visitors);
+  const places = Math.ceil(most / 2) - guests;
+  const first = places > 0 ? await toDo(db, places, theirs) : [];
+  const others = await toDo(db, most, not(theirs));
+  return [...first.map((id) => ({ id, isGuest: true })), ...others.map((id) => ({ id, isGuest: false }))];
+}
+
 /** What works on tasks in this process. The database hands them out, so any number of processes can share the work. */
 export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
   const busy = new Map<string, Promise<void>>();
+  const guests = new Set<string>();
   const leave = new AbortController();
 
   async function one(id: string) {
@@ -71,13 +85,15 @@ export function worker(getDb: () => Promise<Db>, agents: Map<string, Agent>) {
     if (busy.size >= most || leave.signal.aborted) return;
     const db = await getDb();
     await Promise.all([comeBack(db), wake(db)]);
-    for (const id of await toDo(db, most)) {
+    for (const { id, isGuest } of await nextOnes(db, most, guests.size)) {
       if (busy.size >= most || leave.signal.aborted) return;
       if (busy.has(id)) continue;
+      if (isGuest) guests.add(id);
       busy.set(
         id,
         one(id).finally(() => {
           busy.delete(id);
+          guests.delete(id);
           poke();
         }),
       );

@@ -7,7 +7,17 @@ import { handsOn, pictureOf } from "./features/computer/computer.server.ts";
 import { Hands } from "./features/computer/step.ts";
 import { formOf, inputOf } from "./features/flows/flow.ts";
 import { boxName } from "./features/sandbox/tools.server.ts";
-import { answer, begin, follow, listTasks, readTask, remove, stop, tell } from "./features/tasks/store.server.ts";
+import {
+  answer,
+  begin,
+  firstAgent,
+  follow,
+  listTasks,
+  readTask,
+  remove,
+  stop,
+  tell,
+} from "./features/tasks/store.server.ts";
 import { Expected } from "./lib/expected.ts";
 import { sendEvents } from "./lib/sse.ts";
 import { whatIsWrong } from "./lib/wrong.ts";
@@ -158,9 +168,9 @@ export const routes: [method: string, path: string, right: Right, answer: (asked
   ],
 ];
 
-/** Whether the caller may still give work to the agent of this task. */
+/** Whether the caller may still give work to the agent of this task. A helper belongs to whoever sent it. */
 async function mayGoOn({ open, who, id }: Asked) {
-  if (who.agents) mayAsk(who, (await readTask(open, who.owner, id)).agent);
+  if (who.agents) mayAsk(who, await firstAgent(open, who.owner, id));
 }
 
 function listAgents({ agents, line, who }: Asked) {
@@ -213,6 +223,8 @@ async function useComputer(asked: Asked) {
 
 async function takeCallFor({ open, line, agents, who, id, request, poke }: Asked) {
   if (!line) throw new Expected("noCalls");
+  // The voice tells what is in the task, also what was there before the call.
+  if (!who.may.includes("read")) throw new Expected("notAllowed", 'A call needs the right "read" too');
   const call = await takeCall(open, line, agents, who, { id, ...(await body(Offer, request)) });
   poke();
   return json(call, 201);
@@ -222,7 +234,22 @@ async function events({ open, who, id, url, request }: Asked) {
   const { after } = query(After, url);
   // Whether it is there, before the answer begins.
   await readTask(open, who.owner, id);
-  return sendEvents(follow(open, who.owner, id, after, request.signal));
+  return sendEvents(whileAllowed(open, request, follow(open, who.owner, id, after, request.signal)));
+}
+
+/** Milliseconds for which a key that was good is good. */
+const SURE = 10_000;
+/** A task can go on for hours. Whoever lost their key meanwhile, or its right to read, hears nothing more. */
+export async function* whileAllowed<T>(db: Db, request: Request, source: AsyncIterable<T>, sure = SURE) {
+  let asked = Date.now();
+  for await (const one of source) {
+    if (Date.now() - asked >= sure) {
+      const who = await whoAsks(db, request).catch(() => undefined);
+      if (!who?.may.includes("read")) return;
+      asked = Date.now();
+    }
+    yield one;
+  }
 }
 
 const json = (value: unknown, status = 200) =>

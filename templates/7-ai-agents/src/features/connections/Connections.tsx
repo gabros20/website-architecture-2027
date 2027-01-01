@@ -91,7 +91,9 @@ export function ConnectionCard({ connection: { id, name, url, status, tools } }:
                 key={tool.name}
                 tool={tool}
                 off={off}
-                choose={(mode) => void change(() => chooseMode({ data: { id, name: tool.name, mode } }))}
+                choose={(mode) =>
+                  void change(() => chooseMode({ data: { id, name: tool.name, mode, seen: tool.seen } }))
+                }
               />
             ))}
           </ul>

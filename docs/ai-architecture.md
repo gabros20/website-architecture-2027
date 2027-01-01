@@ -274,7 +274,7 @@ Read and compared on 24 December 2026.
 
 **Traces as built:** the export is one file of our own without a package. AI SDK records questions and answers by default once its telemetry is on (read), so we don't switch it on at all and send our own rows as OTLP in JSON, with the names OpenTelemetry has for AI. A test looks for a hidden word in everything that leaves, also in the name of a tool, because a model can make one up. The clock sends an answer after it is over, so the trace of a crashed one arrives too. Ids come from our own, which makes sending twice harmless. The page leaves out the time in which an answer waited for a person: a yes that came the next morning would otherwise be the whole picture. **Tested against a small server of our own, not yet against Langfuse itself.**
 
-**Tests** need no key: a scripted model answers from a file, in unit tests and in the browser. Real models are tried on demand with `bun run eval`, and never decide a push.
+**Tests** need no key: a scripted model answers from a file, in unit tests and in the browser. Real models never decide a push. The agent service tries one on demand with `bun run faults`. The chat and the agents have no such command yet: their trials were done by hand, and the numbers stand in this document and in `wiki/`.
 
 ## 13. Order of work
 

@@ -1,9 +1,10 @@
 import { afterAll, afterEach, beforeEach, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
-import { ask, begin, code, db, got, parts, until } from "../../app.fake.ts";
+import { all, ask, begin, code, db, got, parts, until } from "../../app.fake.ts";
 import { handle } from "../../app.ts";
 import { realtime } from "../../server/line.server.ts";
 import { user } from "../account/tables.server.ts";
+import { changeKey } from "../callers/store.server.ts";
 import { callers } from "../callers/tables.server.ts";
 import { DOLLAR } from "../usage/cost.ts";
 import { holds, usage, windows } from "../usage/tables.server.ts";
@@ -148,6 +149,16 @@ test("a yes is asked for on the screen, and never taken in the call", async () =
   await when(() => phone.texts().length === 3);
   expect(phone.texts()[2]).toBe("There is no such tool.");
   expect((await until(id, "waiting")).questions).toHaveLength(1);
+  // Nor does it take the question back when the voice passes it on.
+  phone.asks(call, "ask_agent", { request: "Yes, do it" }, "Yes, do it");
+  await when(() => phone.texts().length === 4);
+  expect(phone.texts()[3]).toContain("only on the screen");
+  expect((await until(id, "waiting")).questions).toHaveLength(1);
+  // Something else instead goes in two steps.
+  phone.asks(call, "stop_agent", {}, "Forget it");
+  await when(() => phone.texts().length === 5);
+  phone.asks(call, "ask_agent", { request: "Count to three" }, "Count to three");
+  await until(id, "done");
 });
 
 test("hanging up stops no work, from either side", async () => {
@@ -194,6 +205,10 @@ test("who may call, and whom", async () => {
   expect(await code(dial(id, { agent: "clerk" }))).toEqual([409, "other"]);
   expect(await code(dial(crypto.randomUUID(), {}))).toEqual([404, "noAgent"]);
   expect(await code(dial(id, { voice: "loud" }))).toEqual([400, "wrong"]);
+  // The voice would tell what this key may not read.
+  await changeKey(db, "web", { may: ["work"] });
+  expect(await code(dial(id, {}))).toEqual([403, "notAllowed"]);
+  await changeKey(db, "web", { may: all });
   phone.isDead = true;
   expect(await code(dial(id, {}))).toEqual([502, "noLine"]);
   expect(await db.select().from(holds)).toEqual([]);

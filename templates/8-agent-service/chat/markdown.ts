@@ -1,6 +1,8 @@
 // Turns what the model writes into elements. Text only ever becomes text and an address only a link to the web, a mail
 // or a phone, so nothing in an answer can run, load or look like a part of the site.
 
+import { hostBeside } from "../src/lib/host.ts";
+
 const INLINE =
   /\*\*(.+?)\*\*|`([^`]+)`|\[([^[\]]+)\]\(((?:[^\s()]|\([^\s()]*\))+)\)|(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)])/g;
 
@@ -14,8 +16,8 @@ function link(words: string, to: string): Node {
   if (url.origin !== location.origin) {
     a.target = "_blank";
     a.rel = "noopener noreferrer";
-    const host = url.host.replace(/^www\./, "");
-    if (host && !words.includes(host)) {
+    const host = hostBeside(words, url);
+    if (host) {
       const both = document.createDocumentFragment();
       both.append(a, ` (${host})`);
       return both;

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { ListToolsResult, MCPClient } from "@ai-sdk/mcp";
 import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
@@ -27,6 +28,12 @@ async function mine(db: Db, userId: string, id: string) {
   return row;
 }
 
+/** What somebody has seen of a tool when they say what it may do. */
+const seenAs = ({ about, input }: Pick<typeof connectionTools.$inferSelect, "about" | "input">) =>
+  createHash("sha256")
+    .update(JSON.stringify([about, input]))
+    .digest("base64url");
+
 export async function listConnections(db: Db, userId: string) {
   const { id, name, url, status } = connections;
   const rows = await db
@@ -40,6 +47,7 @@ export async function listConnections(db: Db, userId: string) {
           connectionId: connectionTools.connectionId,
           name: connectionTools.name,
           about: connectionTools.about,
+          input: connectionTools.input,
           reads: connectionTools.reads,
           mode: connectionTools.mode,
           changed: connectionTools.changed,
@@ -53,7 +61,8 @@ export async function listConnections(db: Db, userId: string) {
         )
         .orderBy(asc(connectionTools.name))
     : [];
-  return rows.map((row) => ({ ...row, tools: tools.filter((tool) => tool.connectionId === row.id) }));
+  const shown = tools.map(({ input, ...tool }) => ({ ...tool, seen: seenAs({ about: tool.about, input }) }));
+  return rows.map((row) => ({ ...row, tools: shown.filter((tool) => tool.connectionId === row.id) }));
 }
 
 /** "mcp.linear.app" → "linear". */
@@ -81,9 +90,12 @@ export async function connect(db: Db, userId: string, address: string, token: st
   const [row] = await db
     .insert(connections)
     .values({ id, userId, name, url: url.href, status: "signIn", secret: sealed({ id, userId }, { token, back }) })
+    .onConflictDoNothing()
     .returning();
+  // A second click was faster.
+  if (!row) throw new Expected("connected");
   try {
-    return await look(db, row!);
+    return await look(db, row);
   } catch (error) {
     await db.delete(connections).where(eq(connections.id, id));
     throw error;
@@ -178,19 +190,27 @@ const forget = async (db: Db, userId: string, calls: string[]) => {
   if (calls.length) await db.delete(rules).where(and(eq(rules.userId, userId), inArray(rules.tool, calls)));
 };
 
-export async function setMode(db: Db, userId: string, id: string, name: string, mode: Mode) {
+interface Choice {
+  id: string;
+  name: string;
+  mode: Mode;
+  /** From the list. A page that is open since yesterday may show what the tool said then. */
+  seen: string;
+}
+export async function setMode(db: Db, userId: string, { id, name, mode, seen }: Choice) {
   await db.transaction(async (tx) => {
     const row = await mine(tx, userId, id);
     // Two changes at once would otherwise both count the same tools.
     await tx.select().from(connections).where(eq(connections.userId, userId)).for("update");
-    if (mode !== "off" && (await toolsThatAreOn(tx, userId)).filter((t) => t.tool.name !== name).length >= MOST_ON)
-      throw new Expected("toolsFull");
-    const [tool] = await tx
-      .update(connectionTools)
-      .set({ mode, changed: false })
-      .where(and(eq(connectionTools.connectionId, row.id), eq(connectionTools.name, name)))
-      .returning();
+    const is = and(eq(connectionTools.connectionId, row.id), eq(connectionTools.name, name));
+    const [tool] = await tx.select().from(connectionTools).where(is);
     if (!tool) throw new Expected("noConnection");
+    if (mode !== "off") {
+      if (seenAs(tool) !== seen) throw new Expected("changed");
+      const others = (await toolsThatAreOn(tx, userId)).filter((one) => one.tool.call !== tool.call);
+      if (others.length >= MOST_ON) throw new Expected("toolsFull");
+    }
+    await tx.update(connectionTools).set({ mode, changed: false }).where(is);
     await forget(tx, userId, [tool.call]);
   });
 }

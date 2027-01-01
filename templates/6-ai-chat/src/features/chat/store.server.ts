@@ -162,12 +162,17 @@ export const stop = (db: Db, userId: string, id: string) =>
 
 /** Saves the next piece, gives a sign of life, and says whether to go on. */
 export async function savePiece(db: Db, runId: string, seq: number, parts: Part[]) {
-  if (parts.length) await db.insert(pieces).values({ runId, seq, parts });
   const [run] = await db
     .update(runs)
     .set({ beat: sql`now()` })
     .where(and(eq(runs.id, runId), eq(runs.status, "working")))
     .returning({ stop: runs.stop });
+  // The same number again is the same piece with more in it: we never heard that the first try arrived.
+  if (parts.length)
+    await db
+      .insert(pieces)
+      .values({ runId, seq, parts })
+      .onConflictDoUpdate({ target: [pieces.runId, pieces.seq], set: { parts } });
   return run ? !run.stop : false;
 }
 

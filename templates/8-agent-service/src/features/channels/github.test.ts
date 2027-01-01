@@ -161,6 +161,22 @@ test("nobody else gets in: not on the list, and not through the words of somebod
   expect((await db.select().from(threads))[0]).toMatchObject({ strangers: true });
 });
 
+test("what the bot wrote before counts as words of strangers in a new conversation, and in the same one it doesn't", async () => {
+  const bot = await open();
+  const issue = await github.open("ada", "First", "@agents say one");
+  await said(bot, issue.number, 1);
+  await github.say("ada", issue.number, "@agents say two");
+  await said(bot, issue.number, 2);
+  expect((await db.select().from(threads)).map(({ strangers }) => strangers)).toEqual([false]);
+  await github.say("ada", issue.number, "@agents /new");
+  await said(bot, issue.number, 3);
+  await github.say("ada", issue.number, "@agents say three");
+  await said(bot, issue.number, 4);
+  // The answers of the first conversation may hold what its agent had read on a web page.
+  const flags = (await db.select().from(threads)).map(({ strangers }) => strangers);
+  expect([flags.length, flags.filter(Boolean).length]).toEqual([2, 1]);
+});
+
 test("a yes is written, only by the person who was asked, and it counts once", async () => {
   const bot = await open("clerk");
   const issue = await github.open("ada", "Shopping", "@agents Note: buy `ink` for @ben, see #1");

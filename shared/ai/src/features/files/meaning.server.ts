@@ -31,7 +31,8 @@ export const meaningOf = async (db: Db, userId: string, embedder: Embedder, ques
 
 /**
  * Reads the passages of a person that no model has read yet, or another one than now. Stopping halfway loses nothing:
- * words find a passage from the start, and the next search goes on here.
+ * words find a passage from the start, and the next search goes on here. Two at the same moment pay twice for the same
+ * hundred passages. That is a fraction of a cent, and cheaper than a lock that a crash leaves behind.
  */
 export async function readMeanings(db: Db, userId: string, embedder: Embedder, { rounds = Infinity, age = 0 } = {}) {
   for (let round = 0; round < rounds; round++) {

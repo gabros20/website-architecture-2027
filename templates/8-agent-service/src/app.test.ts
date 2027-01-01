@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
-import { routes } from "./app.ts";
+import { routes, whileAllowed } from "./app.ts";
 import { changeKey, setKey, takeKey } from "./features/callers/store.server.ts";
 import { runs, threads } from "./features/chat/tables.server.ts";
 import { groupKey } from "./features/usage/limits.ts";
@@ -203,6 +203,26 @@ test("a task keeps the tools it began with, and one that is gone gives an answer
   expect((await until(id, "done")).result).toContain("There is no such tool");
   parts.agents.set("clerk", clerk);
   expect(noted).toEqual([]);
+});
+
+/** After the first one the key may no longer read. */
+async function* threeAndNoMore() {
+  yield 1;
+  await changeKey(db, "bot", { may: ["work"] });
+  yield 2;
+  yield 3;
+}
+test("whoever loses their key, or the right to read, hears nothing more of what they listen to", async () => {
+  const request = new Request("http://service/", { headers: { Authorization: `Bearer ${keyOf("bot")}` } });
+  const heard = async (sure?: number) => {
+    await setKey(db, "bot", keyOf("bot"), all, 5);
+    const numbers: number[] = [];
+    for await (const one of whileAllowed(db, request, threeAndNoMore(), sure)) numbers.push(one);
+    return numbers;
+  };
+  expect(await heard(0)).toEqual([1]);
+  // It doesn't ask the database for every word.
+  expect(await heard()).toEqual([1, 2, 3]);
 });
 
 test("a key that is meant for some agents sees and starts only these, also in an old task", async () => {

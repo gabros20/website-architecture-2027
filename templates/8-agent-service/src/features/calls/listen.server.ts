@@ -19,6 +19,9 @@ const LETTERS = 6_000;
 /** Milliseconds to wait for what the caller said, written down. It comes a little after the voice has understood it. */
 const WORDS = 2_000;
 
+const WAITS =
+  "The agent waits for a yes or no, and that counts only on the screen. Ask the caller to press it there. If they want something else instead, call stop_agent and then ask_agent.";
+
 interface Parts {
   db: () => Promise<Db>;
   agents: Map<string, Agent>;
@@ -150,11 +153,10 @@ function attend(call: Call, isTakenOver: boolean, me: string, line: Line, { db: 
     const text = (request + heardAs).slice(0, 20_000).toWellFormed();
     // The voice is a model too, and has heard results. So this is what it says, and not what the person wrote.
     const by = "model" as const;
-    const isThere = await readTask(db, owner, task).then(
-      () => true,
-      () => false,
-    );
-    if (isThere) await tell(db, owner, task, { id: await stepId("call", id, number), text, by });
+    const there = await readTask(db, owner, task).catch(() => undefined);
+    // Words would take the question back, and a spoken yes is only words.
+    if (there?.state === "waiting") return WAITS;
+    if (there) await tell(db, owner, task, { id: await stepId("call", id, number), text, by });
     else {
       const agent = agents.get(name);
       if (!agent) return "This agent isn't here any more.";

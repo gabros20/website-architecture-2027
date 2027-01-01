@@ -12,7 +12,7 @@ import { answer } from "./answer.server.ts";
 import type { Model } from "./model.ts";
 import { addPart, type Part } from "./part.ts";
 import { ask, lastRun, readEntries, readPieces, stop } from "./store.server.ts";
-import { runs } from "./tables.server.ts";
+import { pieces, runs } from "./tables.server.ts";
 import { tool, type Tool } from "./tool.server.ts";
 
 let db: Db;
@@ -167,6 +167,36 @@ test("stop keeps what was said, pays for it, and the conversation goes on", asyn
   expect((await db.select().from(usage))[0]!.cost).toBeGreaterThan(0);
   expect(await held()).toEqual([0]);
   expect((await talk(thread, "Shorter", model({ say: "Ok." }))).status).toBe("done");
+});
+
+test("a database that is away for a moment ends no answer, and no word is missing", async () => {
+  let fails = 2;
+  const shaky = new Proxy(db, {
+    get(target, key) {
+      if (key === "insert")
+        return (table: typeof pieces) => {
+          if (table === pieces && fails-- > 0) throw new Error("gone");
+          return target.insert(table);
+        };
+      const value: unknown = Reflect.get(target, key);
+      return typeof value === "function" ? (value.bind(target) as unknown) : value;
+    },
+  });
+  const run = await start(crypto.randomUUID(), "Hello");
+  // Long enough that the clock saves in the middle of it.
+  const wait = tool({
+    about: "Waits",
+    input: z.object({}),
+    async run() {
+      await Bun.sleep(900);
+      return "Now";
+    },
+  });
+  const m = model({ say: "First I wait.", use: [{ name: "wait", input: {} }] }, { say: "Every word of it." });
+  expect(await answer({ db: shaky, run, model: m, tools: { wait }, limits })).toBe("done");
+  const saved = await db.select().from(pieces).where(eq(pieces.runId, run.id));
+  for (const words of ["First I wait.", "Every word of it."]) expect(JSON.stringify(saved)).toContain(words);
+  expect(JSON.stringify(saved)).toContain('"end"');
 });
 
 test("a provider that is down costs nothing, one that breaks off keeps the words", async () => {

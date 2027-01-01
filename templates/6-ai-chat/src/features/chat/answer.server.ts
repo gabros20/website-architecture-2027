@@ -20,6 +20,8 @@ const STEPS = 8;
 const TRIES = 3;
 /** Pieces are saved this often. The page gets every word at once. */
 const EVERY = 350;
+/** After so many saves in a row that failed, nobody will ever read this answer. */
+const MISSES = 10;
 
 export interface Work {
   db: Db;
@@ -42,32 +44,47 @@ export async function answer(work: Work): Promise<Status> {
   const stopped = new AbortController();
   let [waiting, seq]: [Part[], number] = [[], 0];
 
-  // One save at a time, in order.
+  // One save at a time, in order. What one couldn't save, the next one does: a database that is away for a second is no
+  // reason to end an answer.
   let saving = Promise.resolve();
+  let misses = 0;
   async function saveAfter(last: Promise<void>) {
     await last;
     const parts = waiting;
     waiting = [];
-    if (!(await savePiece(db, run.id, ++seq, parts))) stopped.abort();
+    try {
+      if (!(await savePiece(db, run.id, seq + 1, parts))) stopped.abort();
+      seq++;
+      misses = 0;
+    } catch (error) {
+      for (const part of waiting) addPart(parts, part);
+      waiting = parts;
+      if (++misses < MISSES) return;
+      console.error(error);
+      stopped.abort();
+    }
   }
   const save = () => (saving = saveAfter(saving));
   const tell = (part: Part) => {
     addPart(waiting, part);
     onPart?.(part);
   };
-  const timer = setInterval(() => void save().catch(() => stopped.abort()), EVERY);
+  const timer = setInterval(() => void save(), EVERY);
 
   let end: { status: Status; until?: string };
   try {
     end = await steps(work, tell, stopped.signal);
   } catch (error) {
     if (!stopped.signal.aborted) console.error(error);
-    end = { status: stopped.signal.aborted ? "stopped" : "modelDown" };
+    end = { status: misses >= MISSES ? "interrupted" : stopped.signal.aborted ? "stopped" : "modelDown" };
   } finally {
     clearInterval(timer);
   }
   tell({ type: "end", ...end });
-  await save().catch((error: unknown) => console.error(error));
+  for (let i = 0; i < 3 && waiting.length; i++) {
+    if (i) await new Promise((done) => setTimeout(done, EVERY));
+    await save();
+  }
   await endRun(db, run.id, end.status);
   return end.status;
 }

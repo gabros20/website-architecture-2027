@@ -22,17 +22,22 @@ export async function connectedTools(db: Db, userId: string): Promise<Record<str
         // It may hold what only this person can see, next to what a stranger wrote into it.
         gives: ["strangers", "private"],
         run: async (given, { signal }) => {
-          if (connection.status !== "ready") throw signInAgain(connection.name);
+          // An answer can take half an hour. Meanwhile the person may have said no, or signed in again.
+          const now = (await toolsThatAreOn(db, userId)).find((one) => one.tool.call === call);
+          if (now?.tool.mode !== mode || now.connection.id !== connection.id)
+            throw new Refused("The person has just changed what this tool may do. Go on without it.");
+          const { connection: open } = now;
+          if (open.status !== "ready") throw signInAgain(open.name);
           try {
             const run = { name, arguments: given, options: { signal } };
-            const result = await reach(db, connection, signal, (client) => client.callTool(run));
+            const result = await reach(db, open, signal, (client) => client.callTool(run));
             const text = textOf(result);
             if (result.isError) throw new Refused(text || "It didn't work");
             return text;
           } catch (error) {
             if (!(error instanceof SignIn)) throw error;
-            await mustSignIn(db, connection.id);
-            throw signInAgain(connection.name);
+            await mustSignIn(db, open.id);
+            throw signInAgain(open.name);
           }
         },
       }),

@@ -14,6 +14,9 @@ export interface Caller {
   owner: string;
 }
 
+/** The caller that stands for everybody on the website. */
+export const VISITORS = "visitors";
+
 const hash = (key: string) => createHash("sha256").update(key).digest("hex");
 const PERSON = /^[\w.@:+-]{1,200}$/;
 

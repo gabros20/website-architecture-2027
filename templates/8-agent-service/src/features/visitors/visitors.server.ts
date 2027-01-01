@@ -4,12 +4,11 @@ import { and, eq, lt, notExists, sql } from "drizzle-orm";
 import { handle, type Parts } from "../../app.ts";
 import { front } from "../../front.ts";
 import { user } from "../account/tables.server.ts";
-import { setKey } from "../callers/store.server.ts";
+import { setKey, VISITORS } from "../callers/store.server.ts";
 import { callers } from "../callers/tables.server.ts";
 import { threads } from "../chat/tables.server.ts";
 import type { Db } from "../../server/db.server.ts";
 
-const NAME = "visitors";
 /** After so many days without a word a visitor and everything they asked are deleted. */
 const DAYS = 30;
 
@@ -27,8 +26,8 @@ interface Site {
 export async function openFor({ url, agent, dollars, secret }: Site, parts: Parts) {
   const found = parts.agents.get(agent);
   if (!found) throw new Error(`SITE_AGENT: there is no agent "${agent}"`);
-  const key = createHmac("sha256", secret).update(NAME).digest("hex");
-  await setKey(await parts.db(), NAME, key, ["read", "work", "for"], dollars, { agents: [agent] });
+  const key = createHmac("sha256", secret).update(VISITORS).digest("hex");
+  await setKey(await parts.db(), VISITORS, key, ["read", "work", "for"], dollars, { agents: [agent] });
   return front({
     service: (request) => (new URL(request.url).pathname === "/chat.js" ? chatFile() : handle(parts, request)),
     key,
@@ -47,13 +46,13 @@ export const forgetVisitors = async (db: Db, days = DAYS) => {
     .where(and(eq(threads.userId, user.id), sql`${threads.updatedAt} >= ${old}`));
   const gone = await db
     .delete(user)
-    .where(and(eq(user.caller, NAME), lt(user.createdAt, old), notExists(active)))
+    .where(and(eq(user.caller, VISITORS), lt(user.createdAt, old), notExists(active)))
     .returning({ id: user.id });
   return gone.length;
 };
 
 /** When the door is closed again, its key opens nothing. */
-export const closeDoor = (db: Db) => db.update(callers).set({ hash: null }).where(eq(callers.name, NAME));
+export const closeDoor = (db: Db) => db.update(callers).set({ hash: null }).where(eq(callers.name, VISITORS));
 
 let made: Promise<string> | undefined;
 /** The chat window as one file. The build has made it, and in development it is made with the first look. */

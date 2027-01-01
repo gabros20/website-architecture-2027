@@ -27,9 +27,16 @@ export const askAgain = createServerFn({ method: "POST" })
 
 export const chooseMode = createServerFn({ method: "POST" })
   .middleware([signedIn])
-  .validator(z.object({ id: z.uuid(), name: z.string().check(z.maxLength(500)), mode: Mode }))
+  .validator(
+    z.object({
+      id: z.uuid(),
+      name: z.string().check(z.maxLength(500)),
+      mode: Mode,
+      seen: z.string().check(z.maxLength(100)),
+    }),
+  )
   .handler(async ({ context, data }) => {
-    await setMode(await getDb(), context.user.id, data.id, data.name, data.mode);
+    await setMode(await getDb(), context.user.id, data);
   });
 
 /** What the assistant does without a question, because the person said so. Not what has changed since: there it asks. */

@@ -1,5 +1,5 @@
 import type { ModelMessage, ToolCallPart } from "ai";
-import { and, asc, eq, getTableColumns, gt, inArray, isNull, lt, not, or, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, gt, inArray, isNull, lt, not, or, sql, type SQL } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import type { Db, Tx } from "../../server/db.server.ts";
 import { resultOf } from "../chat/calls.ts";
@@ -57,12 +57,12 @@ export async function claim(db: Db, id: string): Promise<Run | undefined> {
 
 /** Runs that wait for a server. First the oldest of everybody, then everybody's second: somebody with a thousand tasks
  * doesn't make the others wait for all of them. */
-export const toDo = async (db: Db, most = 5) =>
+export const toDo = async (db: Db, most = 5, which?: SQL) =>
   (
     await db
       .select({ id: runs.id })
       .from(runs)
-      .where(and(eq(runs.status, "working"), free))
+      .where(and(eq(runs.status, "working"), free, which))
       .orderBy(
         sql`row_number() over (partition by ${runs.userId} order by ${runs.until} nulls first, ${runs.createdAt})`,
         asc(runs.createdAt),

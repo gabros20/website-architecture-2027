@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { eq, sql } from "drizzle-orm";
-import { ask, begin, db, list, listen, noted, team, until, wordsIn } from "../../app.fake.ts";
+import { all, ask, begin, code, db, got, keyOf, list, listen, noted, team, until, wordsIn } from "../../app.fake.ts";
+import { changeKey, setKey } from "../callers/store.server.ts";
 import { runs, threads } from "../chat/tables.server.ts";
 import { operations } from "../runs/tables.server.ts";
 import type { Agent } from "../agents/read.server.ts";
@@ -9,7 +10,7 @@ import type { Task } from "../tasks/task.ts";
 import { DOLLAR } from "../usage/cost.ts";
 import { HELPERS, mayStart, startHelper } from "./store.server.ts";
 
-const lead = (text: string, more: object = {}) => begin(text, { agent: "lead", ...more });
+const lead = (text: string, more: object = {}, how = {}) => begin(text, { agent: "lead", ...more }, how);
 const helpers = async (id: string) =>
   ((await (await ask("GET", `/v1/tasks?parent=${id}`)).json()) as { tasks: Task[] }).tasks;
 
@@ -43,6 +44,21 @@ test("a helper waits for a yes, and whoever looks at the task above sees the que
   expect(task).not.toBe(id);
   await ask("POST", `/v1/tasks/${task}/answers`, { body: { call, yes: true } });
   await until(id, "done");
+  expect(noted).toEqual(["buy ink"]);
+});
+
+test("a key for the agent at the top may answer its helper, and one for the helper alone may not", async () => {
+  await setKey(db, "bot", keyOf("bot"), all, 5, { agents: ["lead"] });
+  const { id } = await lead("Ask clerk: note: buy ink", {}, { as: "bot" });
+  const first = async () => (await got(ask("GET", `/v1/tasks/${id}`, { as: "bot" }))).body as unknown as Task;
+  while (!(await first()).questions.length) await Bun.sleep(20);
+  const { task, call } = (await first()).questions[0]!;
+  const yes = () => ask("POST", `/v1/tasks/${task}/answers`, { as: "bot", body: { call, yes: true } });
+  await changeKey(db, "bot", { agents: ["clerk"] });
+  expect(await code(yes())).toEqual([403, "notAllowed"]);
+  await changeKey(db, "bot", { agents: ["lead"] });
+  expect((await yes()).status).toBe(200);
+  await until(id, "done", { as: "bot" });
   expect(noted).toEqual(["buy ink"]);
 });
 

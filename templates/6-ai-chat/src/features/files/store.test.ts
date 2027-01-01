@@ -141,6 +141,9 @@ test("there is a limit to what one person keeps, and a file without text is refu
   await db.update(files).set({ letters: 19_999_995 });
   await put("ada", "small.txt", "Five.");
   await expect(put("ada", "more.txt", "No.")).rejects.toThrow("filesFull");
+  // One that has its place already, sent again because the first answer got lost, is no second one.
+  const there = (await listFiles(db, "ada")).find(({ name }) => name === "small.txt")!;
+  await addFile(db, "ada", { id: there.id, name: "small.txt", pages: ["Five."] });
   await put("bob", "a.txt", "Bob has room.");
 });
 

@@ -238,9 +238,15 @@ export async function openGithub(settings: Settings, { db: getDb, agents, poke }
       return kept.join("\n\n");
     };
     const isKnown = ({ who }: { who: Author | null }) => isBot(who) || allow.has(String(who?.databaseId));
+    const everything = [top, ...said];
+    const isForeign = !everything.every(isKnown);
     return {
-      isForeign: ![top, ...said].every(isKnown),
-      whole: frame(`From #${number} on GitHub.`, [tell([top]), tell(said)].filter(Boolean).join("\n\n")),
+      isForeign,
+      whole: {
+        text: frame(`From #${number} on GitHub.`, [tell([top]), tell(said)].filter(Boolean).join("\n\n")),
+        // The bot may have written what it had read somewhere. The conversation it did that in knows, a new one doesn't.
+        isForeign: isForeign || everything.some(({ who }) => isBot(who)),
+      },
       since: frame("Written on GitHub since then.", tell(said.slice(last + 1).filter(({ who }) => !isBot(who)))),
     };
   }
@@ -308,7 +314,7 @@ export async function openGithub(settings: Settings, { db: getDb, agents, poke }
       person,
       place: `${repo.id}#${issue}`,
       text: words && !words.startsWith("/") ? words + since : words,
-      whole: words && words + whole,
+      whole: words ? { ...whole, text: words + whole.text } : undefined,
       isForeign,
     });
     if (isBusy) throw new Later(1);

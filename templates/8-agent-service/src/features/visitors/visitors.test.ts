@@ -1,9 +1,11 @@
 import { expect, test } from "bun:test";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { begin, db, parts, until } from "../../app.fake.ts";
 import { user } from "../account/tables.server.ts";
 import { callers } from "../callers/tables.server.ts";
-import { threads } from "../chat/tables.server.ts";
+import { runs, threads } from "../chat/tables.server.ts";
+import { nextOnes } from "../runs/start.server.ts";
+import { begin as beginTask } from "../tasks/store.server.ts";
 import { usage } from "../usage/tables.server.ts";
 import { closeDoor, forgetVisitors, openFor } from "./visitors.server.ts";
 
@@ -29,6 +31,34 @@ test("every copy of the service opens the same door, and one that starts later l
   const [row] = await db.select().from(callers).where(eq(callers.name, "visitors"));
   expect(row).toMatchObject({ may: ["read", "work", "for"], dollars: 2 });
   await expect(openFor({ ...site, agent: "nobody" }, parts)).rejects.toThrow('no agent "nobody"');
+});
+
+test("a crowd of visitors gets half of the places, and the others don't wait for them", async () => {
+  await openFor(site, parts);
+  const agent = parts.agents.get("plain")!;
+  const undo = new Error("Nobody works on these");
+  const all = db.transaction(async (tx) => {
+    const mine: string[] = [];
+    for (const [name, person] of ["a", "b", "c", "d"].map((who) => ["visitors", who]).concat([["web", "x"]])) {
+      const id = crypto.randomUUID();
+      await beginTask(
+        tx,
+        { name: name!, owner: `${name}/${person}` },
+        { id, agent: "plain", text: "Hello" },
+        agent,
+        "m",
+      );
+      if (name === "web") mine.push(id);
+    }
+    const [own] = await tx.select({ id: runs.id }).from(runs).where(inArray(runs.threadId, mine));
+    const next = await nextOnes(tx, 4, 0);
+    expect(next.map(({ isGuest }) => isGuest)).toEqual([true, true, false]);
+    expect(next[2]!.id).toBe(own!.id);
+    // Two of them are at work already.
+    expect(await nextOnes(tx, 4, 2)).toEqual([{ id: own!.id, isGuest: false }]);
+    throw undo;
+  });
+  await expect(all).rejects.toBe(undo);
 });
 
 test("without a site its key opens nothing any more", async () => {

@@ -27,6 +27,11 @@ export interface Desk {
   hello?: string;
 }
 
+interface Whole {
+  text: string;
+  isForeign: boolean;
+}
+
 interface Said {
   /** The number that the channel gave this message. */
   id: string;
@@ -34,8 +39,8 @@ interface Said {
   /** Which of the person's conversations, where there are several: an issue. */
   place?: string;
   text: string;
-  /** The same with everything that somebody who hears it for the first time has to know. */
-  whole?: string;
+  /** The same with everything that somebody who hears it for the first time has to know, for a new conversation. */
+  whole?: Whole | undefined;
   /** Somebody else wrote it. */
   isForeign?: boolean;
   /** It came as sound, and this channel can answer that way. */
@@ -76,7 +81,8 @@ export async function hear(db: Db, desk: Desk, said: Said): Promise<Heard> {
         .where(and(eq(channelTasks.owner, owner), eq(channelTasks.place, place)));
     if (isNew && !rest) return { say: "Fine, something new. What is it?" };
     const words = isNew ? rest : text;
-    await take(tx, desk, owner, { id, place, text: words, whole: (!isNew && whole) || words, isForeign, isSpoken });
+    const first = (!isNew && whole) || { text: words, isForeign };
+    await take(tx, desk, owner, { id, place, text: words, whole: first, isForeign, isSpoken });
     return undefined;
   });
   if (done === "again") return {};
@@ -156,24 +162,26 @@ interface Words {
   id: string;
   place: string;
   text: string;
-  whole: string;
+  whole: Whole;
   isForeign: boolean;
   isSpoken: boolean;
 }
 
+const writer = (isForeign: boolean) => (isForeign ? ("stranger" as const) : undefined);
+
 /** Words of a person go to the task they talk with, or begin one. */
 async function take(tx: Tx, { agent, channel }: Desk, owner: string, words: Words) {
   const { id, place, text, whole, isForeign, isSpoken: spoken } = words;
-  const by = isForeign ? "stranger" : undefined;
   const [task] = await last(tx, owner, place);
   // A task keeps the words that its agent had at the beginning. After a change in there, a new one begins.
   const goesOn = task?.agent === agent.name && task.version === agent.version;
   if (goesOn) {
     await tx.update(channelTasks).set({ listening: true, spoken }).where(eq(channelTasks.task, task.id));
-    await tell(tx, owner, task.id, { id, text, by });
+    await tell(tx, owner, task.id, { id, text, by: writer(isForeign) });
   } else {
     const model = agent.model ?? models()[0]!.id;
-    await begin(tx, { name: channel, owner }, { id, agent: agent.name, text: whole, by }, agent, model);
+    const wanted = { id, agent: agent.name, text: whole.text, by: writer(whole.isForeign) };
+    await begin(tx, { name: channel, owner }, wanted, agent, model);
     await tx.insert(channelTasks).values({ task: id, owner, place, spoken });
   }
 }

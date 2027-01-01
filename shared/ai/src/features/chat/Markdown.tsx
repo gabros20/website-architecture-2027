@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { marked, type Token, type Tokens } from "marked";
 import { createContext, memo, use, useState, type ReactNode } from "react";
+import { hostBeside } from "../../lib/host.ts";
 import { useWords } from "../../words/index.ts";
 import { splitCites, type Source } from "./sources.ts";
 
@@ -56,7 +57,10 @@ const Block = memo(
 const all = (tokens: Token[] | undefined): ReactNode => tokens?.map(show);
 
 /** A link says where it leads when its words don't: they come from a model that may have read a stranger's page. */
-const hostOf = (href: string) => URL.parse(href)?.host.replace(/^www\./, "");
+const hostOf = (words: string, href: string) => {
+  const url = URL.parse(href);
+  return url && hostBeside(words, url);
+};
 
 /** Web and mail addresses only. "javascript:" and the rest stay text. */
 const safe = (href: string) => (/^(https?:\/\/|mailto:)/i.test(href) ? href : undefined);
@@ -105,13 +109,13 @@ function show(token: Token, key: number): ReactNode {
     case "image": {
       const { href, text } = token as Tokens.Link;
       const label = token.type === "link" ? all(token.tokens) : text || href;
-      const host = hostOf(href);
+      const host = hostOf(text, href);
       return safe(href) ? (
         <span key={key}>
           <a href={href} target="_blank" rel="noreferrer nofollow">
             {label}
           </a>
-          {host && !text.includes(host) && <span className="small muted"> ({host})</span>}
+          {host && <span className="small muted"> ({host})</span>}
         </span>
       ) : (
         <span key={key}>{label}</span>

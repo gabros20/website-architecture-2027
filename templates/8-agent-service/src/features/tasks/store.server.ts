@@ -348,6 +348,13 @@ export async function moneyOf(db: Db, id: string) {
   return { task, above, caller, group };
 }
 
+/** The agent that the caller asked. Everybody it sent for works for this one. */
+export async function firstAgent(db: Db, owner: string, id: string) {
+  let { task } = await find(db, owner, id);
+  while (task.parent) ({ task } = await find(db, owner, task.parent));
+  return task.agent;
+}
+
 /** Milliseconds between two looks at a task that has just said something. */
 const QUICK = 300;
 /** Room for all pieces of one answer. The number of an event goes on from one answer of a task to the next. */

@@ -35,6 +35,12 @@ export async function addFile(db: Db, userId: string, { id, name, pages, about }
   await db.transaction(async (tx) => {
     // Locked, so two files at once can't both take the last place.
     await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("no key update");
+    // The answer to the first try got lost. It is no second file, so there is no question whether one more fits.
+    const [there] = await tx
+      .select({ id: files.id })
+      .from(files)
+      .where(and(eq(files.userId, userId), eq(files.id, id)));
+    if (there) return;
     const [now] = await tx
       .select({ files: count(), letters: sum(files.letters).mapWith(Number) })
       .from(files)

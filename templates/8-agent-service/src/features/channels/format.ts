@@ -2,6 +2,8 @@
 // that takes markdown as it is. It opens the address of every picture in there by itself, so a stranger's page could
 // have private words carried away in one. Nothing here is ever loaded before somebody taps on it.
 
+import { hostBeside } from "../../lib/host.ts";
+
 const escape = (text: string) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 // The words of a link hold no "[". Otherwise every one of them would search the whole line, and a line full of them would
@@ -13,11 +15,7 @@ const INLINE =
 function leads(words: string, to: string) {
   const url = URL.parse(to);
   if (!url || !/^https?:$/.test(url.protocol)) return undefined;
-  const host = url.host.replace(/^www\./, "");
-  // Only when the words are this very address, and not another one with this host somewhere in it.
-  const said = words.replace(/^(https?:\/\/)?(www\.)?/, "");
-  const isSaid = said.startsWith(host) && /^([/?#]|$)/.test(said.slice(host.length));
-  return { href: url.href, host: isSaid ? "" : host };
+  return { href: url.href, host: hostBeside(words, url) };
 }
 
 /** A link says where it leads: its words come from a model that may have read a stranger's page. */
