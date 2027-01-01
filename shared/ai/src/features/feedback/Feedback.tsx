@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
+import { focus } from "../../lib/focus.ts";
 import { useReady } from "../../lib/ready.ts";
 import { problem, useWords } from "../../words/index.ts";
 import { rateAnswer } from "./functions.ts";
@@ -12,9 +13,6 @@ interface FeedbackProps {
   /** The other buttons below an answer. */
   children: ReactNode;
 }
-
-/** What just appeared goes on from where the person was, and is read aloud. */
-const focus = (here: HTMLElement | null) => here?.focus();
 
 /** Was this right? If not, what was wrong, and what would have been right. */
 export function Feedback({ run, given, remember, children }: FeedbackProps) {

@@ -63,8 +63,21 @@ let tabs: BroadcastChannel | undefined;
 const otherTabs = () =>
   (tabs ??= typeof BroadcastChannel === "undefined" ? undefined : new BroadcastChannel("account"));
 
+/** Set while this tab is away at Google. It comes back as a new page, which has to tell the other tabs. */
+const AWAY = "google";
+function comeBack() {
+  try {
+    if (!sessionStorage.getItem(AWAY)) return;
+    sessionStorage.removeItem(AWAY);
+    if (!new URLSearchParams(location.search).has("error")) otherTabs()?.postMessage("sign-in/social");
+  } catch {
+    // A browser that keeps nothing. The other tabs notice with their next click.
+  }
+}
+
 /** Somebody signed in or out in another tab. What this one shows belongs to the person before. */
 export function whenAccountChanges(then: () => void) {
+  comeBack();
   const channel = otherTabs();
   channel?.addEventListener("message", then);
   return () => channel?.removeEventListener("message", then);
@@ -106,6 +119,11 @@ export async function goToGoogle(next: string, back: string) {
     errorCallbackURL: back,
   });
   if (!url) return problem ?? "failed";
+  try {
+    sessionStorage.setItem(AWAY, "1");
+  } catch {
+    // As above.
+  }
   location.assign(url);
   return null;
 }

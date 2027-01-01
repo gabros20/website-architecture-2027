@@ -33,6 +33,16 @@ test("every copy of the service opens the same door, and one that starts later l
   await expect(openFor({ ...site, agent: "nobody" }, parts)).rejects.toThrow('no agent "nobody"');
 });
 
+test("visitors never get an agent that changes something, nor one that could ask it", async () => {
+  await expect(openFor({ ...site, agent: "clerk" }, parts)).rejects.toThrow("clerk/write_note");
+  await expect(openFor({ ...site, agent: "lead" }, parts)).rejects.toThrow("clerk/write_note");
+  await openFor({ ...site, agent: "stranger" }, parts);
+  const reads = parts.agents.get("stranger")!;
+  const has = { mail: { ...reads.has.write_note!, gives: ["private" as const] } };
+  const agents = new Map([["stranger", { ...reads, has }]]);
+  await expect(openFor({ ...site, agent: "stranger" }, { ...parts, agents })).rejects.toThrow("stranger/mail");
+});
+
 test("a crowd of visitors gets half of the places, and the others don't wait for them", async () => {
   await openFor(site, parts);
   const agent = parts.agents.get("plain")!;

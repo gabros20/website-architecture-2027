@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
 import { AddFiles, Uploads } from "../../../features/files/AddFiles.tsx";
 import { AddLink } from "../../../features/files/AddLink.tsx";
 import { deleteFile, getFiles } from "../../../features/files/functions.ts";
 import { useUploads } from "../../../features/files/useUploads.ts";
 import { titled } from "../../../lib/seo.ts";
+import { Sure } from "../../../lib/Sure.tsx";
 import { useChange } from "../../../lib/useChange.tsx";
 import { useWords } from "../../../words/index.ts";
 
@@ -20,7 +20,6 @@ function Files() {
   const router = useRouter();
   const t = useWords().files;
   const { uploads, add, leaveOut } = useUploads(() => void router.invalidate());
-  const [sure, setSure] = useState<string>();
   const { change, off, wrong } = useChange();
 
   const remove = (id: string) =>
@@ -47,29 +46,11 @@ function Files() {
               <Link to="/files/$id" params={{ id }}>
                 {name}
               </Link>
-              {sure === id ? (
-                <span className="cluster small">
-                  {t.sure}
-                  <button className="button" disabled={off} onClick={() => void remove(id)}>
-                    {t.yes}
-                  </button>
-                  <button className="button quiet" onClick={() => setSure(undefined)}>
-                    {t.no}
-                  </button>
-                </span>
-              ) : (
-                <span className="cluster small">
+              <span className="cluster small">
+                <Sure ask={t.sure} yes={t.yes} no={t.no} label={t.delete(name)} off={off} run={() => remove(id)}>
                   <span className="muted">{about?.kind === "link" ? new URL(about.address).host : t.pages(pages)}</span>
-                  <button
-                    className="button quiet"
-                    disabled={off}
-                    aria-label={t.delete(name)}
-                    onClick={() => setSure(id)}
-                  >
-                    {t.yes}
-                  </button>
-                </span>
-              )}
+                </Sure>
+              </span>
             </li>
           ))}
         </ul>

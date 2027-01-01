@@ -9,7 +9,7 @@ bun run dev                        # http://localhost:4408, with its own databas
 bun run add                        # features to put in: a contact form, jobs, teams, a staff area …
 ```
 
-Without a key the answers come from a script, and everything around them is real. Put `ANTHROPIC_KEY`, `OPENAI_KEY` or `OPENROUTER_KEY` into `.env` for a real model, or `MODEL_URL` and `MODEL_NAME` for one on your own machine (Ollama, vLLM, LM Studio).
+Without a key the answers come from a script, and everything around them is real. In production the app only starts like that with `SCRIPT=on`. Put `ANTHROPIC_KEY`, `OPENAI_KEY` or `OPENROUTER_KEY` into `.env` for a real model, or `MODEL_URL` and `MODEL_NAME` for one on your own machine (Ollama, vLLM, LM Studio).
 
 **Good for** an assistant that works for a person: looks things up, writes, sends, and takes its time.
 **Not for** a chat that only answers. `6-ai-chat` does that with half the parts.

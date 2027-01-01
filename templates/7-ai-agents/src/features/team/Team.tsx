@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { Field } from "../../lib/Field.tsx";
+import { Sure } from "../../lib/Sure.tsx";
 import { useChange } from "../../lib/useChange.tsx";
 import { useWords } from "../../words/index.ts";
 import { deleteMember, saveMember, type getTeam } from "./functions.ts";
@@ -20,7 +21,7 @@ export function Team({ members, ...choice }: Data) {
       ))}
       {!members.length && <p className="empty">{t.none}</p>}
       <h2>{t.add}</h2>
-      <Write key={members.length} choice={choice} />
+      <Write choice={choice} />
     </>
   );
 }
@@ -29,10 +30,10 @@ function Card({ member, choice }: { member: Known; choice: Choice }) {
   const words = useWords();
   const t = words.team;
   const { change, off, wrong } = useChange();
-  const [open, setOpen] = useState<"edit" | "sure">();
+  const [isOpen, setIsOpen] = useState(false);
   const head = useId();
   const { id, name, about, tools } = member;
-  if (open === "edit") return <Write member={member} choice={choice} close={() => setOpen(undefined)} />;
+  if (isOpen) return <Write member={member} choice={choice} close={() => setIsOpen(false)} />;
   return (
     <section className="card stack" aria-labelledby={head}>
       <h2 id={head}>{name}</h2>
@@ -40,26 +41,18 @@ function Card({ member, choice }: { member: Known; choice: Choice }) {
       <p className="small muted">{tools.map((tool) => words.chat.tools[tool] ?? tool).join(", ")}</p>
       {wrong}
       <div className="cluster small">
-        {open === "sure" ? (
-          <>
-            {t.sure}
-            <button className="button" disabled={off} onClick={() => void change(() => deleteMember({ data: id }))}>
-              {t.remove}
-            </button>
-            <button className="button quiet" onClick={() => setOpen(undefined)}>
-              {t.no}
-            </button>
-          </>
-        ) : (
-          <>
-            <button className="button" disabled={off} onClick={() => setOpen("edit")}>
-              {t.edit}
-            </button>
-            <button className="button quiet" disabled={off} aria-label={t.delete(name)} onClick={() => setOpen("sure")}>
-              {t.remove}
-            </button>
-          </>
-        )}
+        <Sure
+          ask={t.sure}
+          yes={t.remove}
+          no={t.no}
+          label={t.delete(name)}
+          off={off}
+          run={() => change(() => deleteMember({ data: id }))}
+        >
+          <button className="button" disabled={off} onClick={() => setIsOpen(true)}>
+            {t.edit}
+          </button>
+        </Sure>
       </div>
     </section>
   );
@@ -81,7 +74,8 @@ function Write({ member, choice, close }: { member?: Known; choice: Choice; clos
       tools: values.getAll("tools"),
     });
     if (!data.success) fail(data.error.issues[0]!.message);
-    else if (await change(() => saveMember({ data: { member: data.data, id: member?.id } }))) close?.();
+    else if (await change(() => saveMember({ data: { member: data.data, id: member?.id } })))
+      close ? close() : form.reset();
   }
   return (
     <form

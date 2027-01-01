@@ -18,6 +18,8 @@ const Env = z.object({
   MODEL_URL: z.optional(z.url()),
   MODEL_NAME: z.optional(z.string()),
   MODEL_KEY: z.optional(z.string()),
+  /** Lets a script answer in production too, for a demo. */
+  SCRIPT: z.optional(z.literal("on")),
   /** How many tokens it takes at once. Ask its server: many are set to less than the model can do. */
   MODEL_WINDOW: z.optional(z.coerce.number().check(z.gte(4_000))),
   VOYAGE_KEY: z.optional(z.string()),
@@ -72,6 +74,12 @@ export function env() {
   // A key without a sender would only fail with the first mail.
   if (result.data.MAIL_KEY && !result.data.MAIL_FROM) throw new Error("MAIL_KEY needs MAIL_FROM");
   if (!result.data.GOOGLE_ID !== !result.data.GOOGLE_SECRET) throw new Error("GOOGLE_ID and GOOGLE_SECRET go together");
+  // Otherwise a misspelled name would let the script answer real people.
+  const { ANTHROPIC_KEY, OPENAI_KEY, OPENROUTER_KEY, MODEL_URL, SCRIPT } = result.data;
+  if (process.env.NODE_ENV === "production" && !(ANTHROPIC_KEY || OPENAI_KEY || OPENROUTER_KEY || MODEL_URL || SCRIPT))
+    throw new Error(
+      "No model: give ANTHROPIC_KEY, OPENAI_KEY, OPENROUTER_KEY or MODEL_URL. SCRIPT=on tries it without",
+    );
   if (!result.data.MODEL_URL !== !result.data.MODEL_NAME) throw new Error("MODEL_URL and MODEL_NAME go together");
   if (result.data.MEANING_NAME && !result.data.MODEL_URL) throw new Error("MEANING_NAME needs MODEL_URL");
   if (result.data.PICTURE_NAME && !result.data.MODEL_URL) throw new Error("PICTURE_NAME needs MODEL_URL");

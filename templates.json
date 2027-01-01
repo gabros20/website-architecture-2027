@@ -511,7 +511,8 @@
     },
     "tanstack": {
       "tanstack/src/server/boot.ts": "src/server/boot.ts",
-      "tanstack/src/lib/PageProgress.tsx": "src/lib/PageProgress.tsx"
+      "tanstack/src/lib/PageProgress.tsx": "src/lib/PageProgress.tsx",
+      "tanstack/src/lib/focus.ts": "src/lib/focus.ts"
     },
     "ai-demo": {
       "ai/src/features/demo/Figures.tsx": "src/features/demo/Figures.tsx",
@@ -523,6 +524,7 @@
       "ai/src/server/db.server.ts": "src/server/db.server.ts",
       "ai/tests/e2e/delete.spec.ts": "tests/e2e/delete.spec.ts",
       "ai/src/lib/useChange.tsx": "src/lib/useChange.tsx",
+      "ai/src/lib/Sure.tsx": "src/lib/Sure.tsx",
       "ai/src/routes/_signed-in/chat/$id.tsx": "src/routes/_signed-in/chat/$id.tsx",
       "ai/tests/e2e/typing.spec.ts": "tests/e2e/typing.spec.ts",
       "ai/src/features/chat/useFollow.ts": "src/features/chat/useFollow.ts",
@@ -591,6 +593,7 @@
       "ai/src/lib/sse.test.ts": "src/lib/sse.test.ts",
       "ai/src/server/embed.server.ts": "src/server/embed.server.ts",
       "ai/src/server/listen.server.ts": "src/server/listen.server.ts",
+      "ai/src/server/env.model.test.ts": "src/server/env.model.test.ts",
       "ai/src/server/models.server.ts": "src/server/models.server.ts",
       "ai/src/server/scripted.server.ts": "src/server/scripted.server.ts",
       "ai/src/words/files.en.ts": "src/words/files.en.ts",

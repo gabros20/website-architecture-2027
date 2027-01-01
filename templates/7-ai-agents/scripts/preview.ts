@@ -52,6 +52,7 @@ const server = Bun.spawn([process.execPath, "--preload", "./scripts/names.ts", "
     SPEECH_URL: listener().url.origin,
     SPEECH_NAME: "hum",
     VOICE_NAME: "test",
+    SCRIPT: "on",
     BETTER_AUTH_SECRET: crypto.randomUUID() + crypto.randomUUID(),
     ...config.preview,
   },

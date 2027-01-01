@@ -170,6 +170,10 @@ async function lastRun(tx: Tx, threadId: string, before: number) {
   return run;
 }
 
+/** Whether this person has an answer with this id. */
+export const hasAnswer = async (db: Db, userId: string, id: string) =>
+  (await db.$count(runs, and(eq(runs.id, id), eq(runs.userId, userId)))) > 0;
+
 /** Pieces after a number, and how the answer stands. Undefined when it isn't this person's. */
 export async function readPieces(db: Db, userId: string, id: string, after: number) {
   // The state first. The other way round, a last piece saved in between would be lost.

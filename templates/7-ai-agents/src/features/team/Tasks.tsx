@@ -69,16 +69,17 @@ export function Tasks({ tasks, whole }: { tasks: Task[]; whole?: boolean }) {
 /** How often the page looks how far the helpers are. */
 const EVERY = 2_000;
 
-/** Looks now, and while `on` again and again. Never twice at the same time, and not while nobody sees the page. */
+/** Looks now, and while `on` again and again. Never twice at the same time, and after the first time only while somebody
+ * sees the page. */
 export function useRepeat(look: (() => Promise<unknown>) | undefined, on = true) {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let gone = !look;
-    async function again() {
-      if (!document.hidden) await look!().catch(() => {});
+    async function again(isFirst = false) {
+      if (isFirst || !document.hidden) await look!().catch(() => {});
       if (!gone && on) timer = setTimeout(() => void again(), EVERY);
     }
-    if (look) timer = setTimeout(() => void again());
+    if (look) timer = setTimeout(() => void again(true));
     return () => {
       gone = true;
       clearTimeout(timer);

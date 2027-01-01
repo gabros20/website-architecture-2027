@@ -11,6 +11,10 @@ test("lends a machine and takes it back", async ({ page }) => {
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Lend it" }).click();
   await expect(dialog.getByLabel("Machine")).toBeFocused();
+  // Closed with an error, it opens without one.
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Lend a machine" }).click();
+  await expect(dialog.locator("[aria-invalid]")).toHaveCount(0);
   await dialog.getByLabel("Machine").selectOption("Proof press");
   await dialog.getByLabel("Member").fill("Eve Sato");
   await dialog.getByRole("button", { name: "Lend it" }).click();
@@ -27,7 +31,10 @@ test("the address keeps the filter and the search", async ({ page }) => {
   await page.getByRole("link", { name: "Late" }).click();
   await expect(page.getByRole("row")).toHaveCount(2);
   await expect(page.getByLabel("Show").locator("[aria-current]")).toHaveText(["Late"]);
-  await page.getByRole("searchbox").fill("nobody");
+  await page.getByRole("searchbox").fill("body");
+  // The cursor stays where somebody types, also in the middle.
+  await page.getByRole("searchbox").press("Home");
+  await page.keyboard.type("no");
   await expect(page.getByRole("heading", { name: "No loans here" })).toBeVisible();
   await expect(page).toHaveURL("/loans?show=late&q=nobody");
   await page.reload();

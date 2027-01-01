@@ -20,6 +20,7 @@ People marry, leave a company and mistype their name on the first day. The accou
 
 - The forms are yours, see "Put it in place" below. Here are the two calls and the mail.
 - A new address needs mail that works, and somebody who can still read the old one.
+- Stripe keeps the address that somebody paid with. Bills go there until they change it on the page of Stripe that [selling](../selling/README.md) opens.
 - There is no picture, and nothing about a person but name and address.
 
 ## Build on it

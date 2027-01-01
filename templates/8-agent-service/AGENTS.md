@@ -130,6 +130,6 @@ This project began as a copy of a template. What is here is tested and works tog
 10. Files that touch the database or a secret end in `.server.ts`. Import `z` from `lib/zod.ts`.
 11. Write the test first and see it fail. Unit tests run on `openPglite("memory")` and never call a real provider: `scripts/no-env.ts` hides your `.env` from them.
 12. Migrations add first and remove a release later. Never edit one that was released. `db:migrate` never lets the site wait behind it for a busy table: it tries for a minute and a half, then stops with nothing changed.
-13. **What a visitor sends is an id and a text.** The agent, the money and the person come from `front()`, never from the browser. An agent that visitors reach has only tools with `risk: "read"` that show what everybody may see.
+13. **What a visitor sends is an id and a text.** The agent, the money and the person come from `front()`, never from the browser. An agent that visitors reach, and everybody it can ask, has only tools with `risk: "read"` that show what everybody may see. The server doesn't start with another one. A flow is your own code, so look at its steps yourself.
 14. **A voice gives work and never permission.** What was said becomes a task, a yes stays a button. No test opens a microphone or plays a sound.
 15. A new address needs a reason that two clients have. All of them have to be readable in one minute.

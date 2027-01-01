@@ -29,6 +29,7 @@ const server = Bun.spawn([process.execPath, ".output/server/index.mjs"], {
     VOICE_URL: listener().url.origin,
     INSIDE_HOSTS: `127.0.0.1:${port}`,
     VOICE_NAME: "test",
+    SCRIPT: "on",
     BETTER_AUTH_SECRET: crypto.randomUUID() + crypto.randomUUID(),
     ...config.preview,
   },

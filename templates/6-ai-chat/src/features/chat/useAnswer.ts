@@ -7,6 +7,8 @@ import type { Turn } from "./view.ts";
 /** How often a lost connection is tried again before the page says so. */
 const TRIES = 5;
 
+const nothing = () => {};
+
 /**
  * The turns of a conversation, and a way to ask. One that is still being answered continues by itself: after a reload,
  * a lost connection, or on another device.
@@ -20,28 +22,34 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
   /** The server has the newest question, or has refused it. */
   const begun = useRef<Promise<unknown>>(Promise.resolve());
 
-  /** Reads one answer to its end. When the connection breaks it starts again from the beginning of the answer. */
-  const read = useCallback(async (id: string, first: () => Promise<Response>) => {
+  /** Reads one answer to its end. When the connection breaks it starts again from the beginning of the answer. Until the
+   * server has said anything, `first` is what is tried again. */
+  const read = useCallback(async (id: string, first: () => Promise<Response>, onTaken?: () => void) => {
     const change = (to: (turn: Turn) => Turn) =>
       setTurns((all) => all.map((turn) => (turn.id === id ? to(turn) : turn)));
     const stop = (reading.current = new AbortController());
     const again = () => fetch(`/api/chat?run=${id}`, { signal: stop.signal });
+    let taken = false;
     for (let tries = 0; tries <= TRIES; tries++) {
       let ended = false;
       try {
-        const response = await (tries ? again() : first());
+        const response = await (taken ? again() : first());
         if (!response.ok) {
           const { code } = (await response.json().catch(() => ({}))) as { code?: string };
           // Our own answer about this question. Trying again would not change it.
           if (code) {
-            setTurns((all) => all.filter((turn) => turn.id !== id));
+            change((turn) => ({ ...turn, status: "interrupted" }));
             return code;
           }
           throw new Error("failed");
         }
+        taken = true;
+        onTaken?.();
         change((turn) => ({ ...turn, parts: [] }));
         for await (const part of readEvents<Part>(response)) {
           if (stop.signal.aborted) return null;
+          // The server is there. When it stops in the middle, the answer goes on within a minute.
+          tries = 0;
           if (part.type === "end") ended = true;
           change((turn) =>
             part.type === "end" ? { ...turn, status: part.status } : { ...turn, parts: addPart([...turn.parts], part) },
@@ -73,16 +81,22 @@ export function useAnswer(threadId: string, saved: Turn[], onEnd: () => void) {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     setFailed(null);
     setTurns((all) => [...all, { id, question: text, files: files.map((f) => f.name), parts: [], status: "working" }]);
-    const first = fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, threadId, text, model, zone, files: files.map((f) => f.id) }),
+    const body = JSON.stringify({ id, threadId, text, model, zone, files: files.map((f) => f.id) });
+    // With the same id it starts nothing twice, so a question that got lost is sent again.
+    const post = () => fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+    let taken = false;
+    let arrived = nothing;
+    begun.current = new Promise<void>((done) => (arrived = done));
+    const code = await read(id, post, () => {
+      taken = true;
+      arrived();
     });
-    begun.current = first.catch(() => {});
-    const code = await read(id, () => first);
+    arrived();
+    if (code && !taken) setTurns((all) => all.filter((turn) => turn.id !== id));
     setFailed(code);
     onEnd();
-    return !code;
+    // Once the server has the question, it stays in the conversation, even if its answer can't be read now.
+    return taken || !code;
   };
 
   /** Nothing can be stopped that is still on its way. */

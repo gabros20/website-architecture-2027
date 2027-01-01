@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useState, type SubmitEvent } from "react";
+import { flushSync } from "react-dom";
 import { z } from "../../lib/zod.ts";
 import { Field } from "../../lib/Field.tsx";
 import { Progress } from "../../lib/Progress.tsx";
@@ -24,7 +25,8 @@ export function ReserveForm({ toolId, t }: { toolId: string; t: Words["form"] })
     const form = event.currentTarget;
     const result = NewReservation.safeParse({ toolId, ...Object.fromEntries(new FormData(form)) });
     const problems: Wrong = result.success ? {} : z.flattenError(result.error).fieldErrors;
-    setWrong(problems);
+    // On the page before the field gets the focus, so its error is read too.
+    flushSync(() => setWrong(problems));
     if (!result.success) {
       form.querySelector<HTMLElement>(`[name=${Object.keys(problems)[0]}]`)?.focus();
       return;

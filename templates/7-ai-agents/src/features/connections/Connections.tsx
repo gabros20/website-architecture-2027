@@ -1,4 +1,5 @@
-import { useId, useState } from "react";
+import { useId } from "react";
+import { Sure } from "../../lib/Sure.tsx";
 import { useChange } from "../../lib/useChange.tsx";
 import { useWords } from "../../words/index.ts";
 import { Added, type Mode } from "./connection.ts";
@@ -64,7 +65,6 @@ export function AddConnection() {
 export function ConnectionCard({ connection: { id, name, url, status, tools } }: { connection: Connection }) {
   const t = useWords().connections;
   const { change, off, wrong } = useChange();
-  const [sure, setSure] = useState(false);
   const title = useId();
   const again = () => void change(async () => follow(await askAgain({ data: { id, back: location.pathname } })));
   return (
@@ -100,28 +100,20 @@ export function ConnectionCard({ connection: { id, name, url, status, tools } }:
         </>
       )}
       <div className="cluster small">
-        {sure ? (
-          <>
-            {t.sure}
-            <button className="button" disabled={off} onClick={() => void change(() => removeConnection({ data: id }))}>
-              {t.yes}
+        <Sure
+          ask={t.sure}
+          yes={t.yes}
+          no={t.no}
+          label={t.remove(name)}
+          off={off}
+          run={() => change(() => removeConnection({ data: id }))}
+        >
+          {status === "ready" && (
+            <button className="button" disabled={off} onClick={again}>
+              {t.look}
             </button>
-            <button className="button quiet" onClick={() => setSure(false)}>
-              {t.no}
-            </button>
-          </>
-        ) : (
-          <>
-            {status === "ready" && (
-              <button className="button" disabled={off} onClick={again}>
-                {t.look}
-              </button>
-            )}
-            <button className="button quiet" disabled={off} aria-label={t.remove(name)} onClick={() => setSure(true)}>
-              {t.yes}
-            </button>
-          </>
-        )}
+          )}
+        </Sure>
       </div>
     </section>
   );

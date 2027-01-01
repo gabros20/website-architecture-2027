@@ -1,6 +1,7 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useCallback, useId, useState } from "react";
 import { Field } from "../../lib/Field.tsx";
+import { Sure } from "../../lib/Sure.tsx";
 import { useChange } from "../../lib/useChange.tsx";
 import { useWords } from "../../words/index.ts";
 import { useRepeat } from "../team/Tasks.tsx";
@@ -33,11 +34,11 @@ export function Builds({ projects, builds, failed }: Shown & { failed: boolean }
       {!!ready.length && (
         <>
           <h2>{t.add}</h2>
-          <Add key={builds[0]?.id} projects={ready} />
+          <Add projects={ready} />
         </>
       )}
       <h2>{t.projects}</h2>
-      {!!open.length && <Settings key={open.map(({ id, check }) => id + check).join()} projects={open} />}
+      {!!open.length && <Settings projects={open} />}
       <Github empty={!open.length} again={!open.length && !!projects.length} />
     </>
   );
@@ -50,7 +51,6 @@ function Card({ build }: { build: Shown["builds"][number] }) {
   const words = useWords();
   const t = words.builds;
   const { change, off, wrong } = useChange();
-  const [sure, setSure] = useState(false);
   const head = useId();
   const dollars = new Intl.NumberFormat(words.intl, { style: "currency", currency: "USD" });
   const to = (what: "start" | "stop" | "delete") => () => void change(() => changeBuild({ data: { id, to: what } }));
@@ -89,47 +89,32 @@ function Card({ build }: { build: Shown["builds"][number] }) {
       )}
       {wrong}
       <div className="cluster small">
-        {sure ? (
-          <>
-            {t.sure}
-            <button className="button" disabled={off} onClick={to("delete")}>
-              {t.remove}
+        <Sure ask={t.sure} yes={t.remove} no={t.no} label={t.delete(title)} off={off} run={to("delete")}>
+          {url && (
+            <a className="button main" href={url} rel="noreferrer">
+              {t.pull}
+            </a>
+          )}
+          {(state === "draft" || state === "stuck") && (
+            <button className="button" disabled={off} onClick={to("start")}>
+              {state === "draft" ? t.start : t.again}
             </button>
-            <button className="button quiet" onClick={() => setSure(false)}>
-              {t.no}
+          )}
+          {(state === "working" || state === "waiting") && (
+            <button className="button" disabled={off} onClick={to("stop")}>
+              {t.stop}
             </button>
-          </>
-        ) : (
-          <>
-            {url && (
-              <a className="button main" href={url} rel="noreferrer">
-                {t.pull}
-              </a>
-            )}
-            {(state === "draft" || state === "stuck") && (
-              <button className="button" disabled={off} onClick={to("start")}>
-                {state === "draft" ? t.start : t.again}
-              </button>
-            )}
-            {(state === "working" || state === "waiting") && (
-              <button className="button" disabled={off} onClick={to("stop")}>
-                {t.stop}
-              </button>
-            )}
-            <button className="button quiet" disabled={off} aria-label={t.delete(title)} onClick={() => setSure(true)}>
-              {t.remove}
-            </button>
-            {threadId && (
-              <Link to="/chat/$id" params={{ id: threadId }} aria-label={`${t.look}: ${title}`}>
-                {t.look}
-              </Link>
-            )}
-            {from && (
-              <Link to="/chat/$id" params={{ id: from }}>
-                {t.conversation}
-              </Link>
-            )}
-          </>
+          )}
+        </Sure>
+        {threadId && (
+          <Link to="/chat/$id" params={{ id: threadId }} aria-label={`${t.look}: ${title}`}>
+            {t.look}
+          </Link>
+        )}
+        {from && (
+          <Link to="/chat/$id" params={{ id: from }}>
+            {t.conversation}
+          </Link>
         )}
       </div>
     </section>
@@ -141,8 +126,8 @@ function Add({ projects }: { projects: Project[] }) {
   const { change, off, wrong, fail } = useChange();
   async function save(form: HTMLFormElement) {
     const data = Added.safeParse(Object.fromEntries(new FormData(form)));
-    if (data.success) await change(() => addBuild({ data: data.data }));
-    else fail(data.error.issues[0]!.message);
+    if (!data.success) fail(data.error.issues[0]!.message);
+    else if (await change(() => addBuild({ data: data.data }))) form.reset();
   }
   return (
     <form
@@ -183,8 +168,10 @@ function Add({ projects }: { projects: Project[] }) {
 function Settings({ projects }: { projects: Project[] }) {
   const t = useWords().builds;
   const { change, off, wrong, fail } = useChange();
-  const [id, setId] = useState((projects.find((project) => !project.check) ?? projects[0]!).id);
-  const { setup, check } = projects.find((project) => project.id === id)!;
+  const [chosen, setChosen] = useState<string>();
+  // The first one without commands, until somebody chooses. A chosen one may be gone by now.
+  const { id, setup, check } =
+    projects.find((project) => project.id === chosen) ?? projects.find((project) => !project.check) ?? projects[0]!;
   async function save(form: HTMLFormElement) {
     const data = Commands.safeParse(Object.fromEntries(new FormData(form)));
     if (data.success) await change(() => saveCommands({ data: { id, commands: data.data } }));
@@ -202,7 +189,7 @@ function Settings({ projects }: { projects: Project[] }) {
       {wrong}
       <Field label={t.project}>
         {(field) => (
-          <select {...field} className="input" value={id} onChange={(event) => setId(event.target.value)}>
+          <select {...field} className="input" value={id} onChange={(event) => setChosen(event.target.value)}>
             {projects.map((project) => (
               <option key={project.id} value={project.id}>
                 {project.name}

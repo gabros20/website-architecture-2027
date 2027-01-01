@@ -28,6 +28,12 @@ for (const { id } of templates.filter(takesBlocks))
       for (const wanted of [...names, '--all']) expect({ wanted, ...run(to, 'scripts/add.ts', wanted, '--dry-run') }).toMatchObject({ exitCode: 0, said: expect.not.stringContaining('no place') });
     }, 60_000);
 
+test('no block writes outside the project', () => {
+  const paths = [...blocks.values()].flatMap(({ files, pieces }) => [...files.map(({ path }) => path), ...pieces.map(({ into }) => into)]);
+  expect(paths.length).toBeGreaterThan(100);
+  expect(paths.filter((path) => path.startsWith('/') || path.split('/').includes('..'))).toEqual([]);
+});
+
 test('a file that says something else stops everything before anything is written', async () => {
   const to = start('5-nextjs-fullstack', '--blank');
   await Bun.write(join(to, 'src/features/jobs/clock.ts'), 'export const mine = true;\n');

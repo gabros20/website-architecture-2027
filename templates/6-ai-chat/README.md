@@ -9,7 +9,7 @@ bun run dev                        # http://localhost:4407, with its own databas
 bun run add                        # features to put in: a contact form, jobs, teams, a staff area …
 ```
 
-Without a key the answers come from a script, and everything around them is real. Put `ANTHROPIC_KEY`, `OPENAI_KEY` or `OPENROUTER_KEY` into `.env` for a real model, or `MODEL_URL` and `MODEL_NAME` for one on your own machine (Ollama, vLLM, LM Studio).
+Without a key the answers come from a script, and everything around them is real. In production the app only starts like that with `SCRIPT=on`. Put `ANTHROPIC_KEY`, `OPENAI_KEY` or `OPENROUTER_KEY` into `.env` for a real model, or `MODEL_URL` and `MODEL_NAME` for one on your own machine (Ollama, vLLM, LM Studio).
 
 **Good for** an assistant for your customers or your team, a tutor, a help desk.
 **Not for** one question with one answer inside another product: the `blocks` skill of `5-tanstack-start-fullstack` has that, it is called `ai`.

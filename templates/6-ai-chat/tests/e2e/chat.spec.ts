@@ -84,6 +84,18 @@ test("a reload in the middle goes on with the same answer", async ({ page, perso
   await expect(page.getByText("You wrote:")).toHaveCount(1);
 });
 
+test("a question that got lost on its way is sent again, and asked once", async ({ page, person }) => {
+  await enter(page, person);
+  let lost = 0;
+  await page.route("**/api/chat", (route) => (lost++ ? route.continue() : route.abort()));
+  await ask(page, "Are you there?");
+  await expect(page.getByText("You wrote: “Are you there?”")).toBeVisible();
+  await done(page);
+  await expect(question(page)).toHaveValue("");
+  await page.reload();
+  await expect(page.getByText("You wrote: “Are you there?”")).toHaveCount(1);
+});
+
 test("stop ends the answer and keeps what is there", async ({ page, person }) => {
   await enter(page, person);
   await ask(page, "Tell me something, slowly");

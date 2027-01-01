@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 import { loansQuery, useTakeBack } from "../../features/loans/api.ts";
 import { LendDialog } from "../../features/loans/LendDialog.tsx";
 import { dayFromNow, LoanSearch, pick, stateOf } from "../../features/loans/loans.ts";
@@ -26,6 +27,11 @@ function Loans() {
   const { data: loans } = useSuspenseQuery(loansQuery);
   const { back, refused } = useTakeBack();
   const today = dayFromNow();
+  // The address follows the field a moment later. Written back while somebody types, it would move the cursor to the end.
+  const box = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (box.current && document.activeElement !== box.current) box.current.value = search.q;
+  }, [search.q]);
   const found = pick(loans, search, today);
   const late = loans.filter((loan) => stateOf(loan, today) === "late").length;
 
@@ -55,9 +61,10 @@ function Loans() {
           type="search"
           aria-label={words.loans.search}
           placeholder={words.loans.placeholder}
-          value={search.q}
-          onChange={(event) =>
-            void navigate({ search: (old) => ({ ...old, q: event.target.value }), replace: true, resetScroll: false })
+          ref={box}
+          defaultValue={search.q}
+          onChange={({ target: { value: q } }) =>
+            void navigate({ search: (old) => ({ ...old, q }), replace: true, resetScroll: false })
           }
         />
       </div>

@@ -33,6 +33,23 @@ test("somebody new confirms their address and sees their own account", async ({ 
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+test("a field that is wrong has the focus and its error, and a new page has the focus itself", async ({ page }) => {
+  await open(page, "/sign-in");
+  await page.evaluate(() =>
+    addEventListener("focusin", ({ target }) => {
+      const error = (target as HTMLElement).getAttribute("aria-describedby");
+      document.title = error ? document.getElementById(error)!.textContent : "nothing to read";
+    }),
+  );
+  await page.getByLabel("Email").fill("nobody");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByLabel("Email")).toBeFocused();
+  expect(await page.title()).toContain("looks incomplete");
+  await page.getByRole("banner").getByRole("link").first().click();
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("main")).toBeFocused();
+});
+
 test("a lost password is replaced with a link that works once", async ({ page, person }) => {
   test.slow();
   await open(page, "/sign-in");

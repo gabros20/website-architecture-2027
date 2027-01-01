@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useRef, useState, type SubmitEvent } from "react";
+import { flushSync } from "react-dom";
 import { z } from "../../lib/zod.ts";
 import { Field } from "../../lib/Field.tsx";
 import { problem, wrongFields } from "../../lib/problem.ts";
@@ -23,7 +24,8 @@ export function LendDialog() {
     codes?.[0] ? (words.lend.wrong[codes[0] as keyof typeof words.lend.wrong] ?? words.errors.other) : undefined;
 
   function show(problems: Wrong, form: HTMLFormElement) {
-    setWrong(problems);
+    // On the page before the field gets the focus, so its error is read too.
+    flushSync(() => setWrong(problems));
     const [first] = Object.keys(problems);
     if (first) form.querySelector<HTMLElement>(`[name="${CSS.escape(first)}"]`)?.focus();
   }
@@ -49,7 +51,16 @@ export function LendDialog() {
       <button className="button main" onClick={() => dialog.current?.showModal()}>
         {words.lend.open}
       </button>
-      <dialog className="card" ref={dialog} aria-labelledby="lend-title">
+      <dialog
+        className="card"
+        ref={dialog}
+        aria-labelledby="lend-title"
+        // Also after Esc. What went wrong the last time says nothing about the next.
+        onClose={() => {
+          setWrong({});
+          lend.reset();
+        }}
+      >
         <form className="stack" noValidate onSubmit={send}>
           <h2 id="lend-title">{words.lend.open}</h2>
           <Field label={words.lend.machine} wrong={why(wrong.tool)}>

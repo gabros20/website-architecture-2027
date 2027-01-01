@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode, type SubmitEvent } from "react";
+import { flushSync } from "react-dom";
 import { Field } from "../../lib/Field.tsx";
 import { Progress } from "../../lib/Progress.tsx";
 import { useReady } from "../../lib/ready.ts";
@@ -37,7 +38,8 @@ export function AuthForm({ call, schema, fields = [], extra, send, done, leaves,
     const form = event.currentTarget;
     const result = schema.safeParse(Object.fromEntries(new FormData(form)));
     const problems: typeof wrong = result.success ? {} : z.flattenError(result.error).fieldErrors;
-    setWrong(problems);
+    // On the page before the field gets the focus, so its error is read too.
+    flushSync(() => setWrong(problems));
     if (!result.success) {
       form.querySelector<HTMLElement>(`[name=${Object.keys(problems)[0]}]`)?.focus();
       return;

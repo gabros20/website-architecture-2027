@@ -54,8 +54,11 @@ function build() {
   const close = make("button", { type: "button", textContent: say.close });
   head.append(title, close, make("p", { textContent: say.ai }));
   const log = make("div", { className: "log", tabIndex: 0 });
-  log.setAttribute("role", "log");
+  // Not a "log": a screen reader would begin again with every word that comes. It hears each answer once, from `told`.
+  log.setAttribute("role", "region");
   log.setAttribute("aria-label", say.title);
+  const told = make("p", { className: "sr" });
+  told.setAttribute("role", "status");
   const form = make("form");
   const label = make("label", { htmlFor: "words", className: "sr", textContent: say.hint });
   const words = make("textarea", {
@@ -72,7 +75,7 @@ function build() {
   const send = make("button", { className: "main", textContent: say.send });
   row.append(again, send);
   form.append(label, words, row);
-  dialog.append(head, log, form);
+  dialog.append(head, log, told, form);
   dialog.setAttribute("aria-labelledby", "title");
   root.append(dialog);
   document.body.append(host);
@@ -162,6 +165,7 @@ function build() {
     again.hidden = false;
     now.said.push([id, text]);
     show(id, text);
+    told.textContent = say.thinks;
     work(true);
     try {
       const sent = now.id === id ? client.start("", text, { id }) : client.tell(now.id, text, { id });
@@ -175,6 +179,7 @@ function build() {
       now.said.pop();
       if (error instanceof Refusal && error.status === 404) forget();
       else draw(id, say.away);
+      told.textContent = say.away;
       if (!now.said.length) keep(undefined);
       words.value ||= text;
       return;
@@ -182,12 +187,14 @@ function build() {
     if (kept !== now) return;
     keep(now);
     await listen(now, id);
+    if (kept === now) told.textContent = answers.get(id)?.place.textContent ?? "";
   }
 
   function forget() {
     keep(undefined);
     heard = 0;
     answers.clear();
+    told.textContent = "";
     log.replaceChildren();
     work(false);
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import { type SubmitEvent, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Field } from "../../lib/Field.tsx";
 import { Progress } from "../../lib/Progress.tsx";
 import { z } from "../../lib/zod.ts";
@@ -41,7 +42,8 @@ export function BookingForm({ offer, times: first, zone, t }: Props) {
     const fields = [...new FormData(form)].filter((field): field is [string, string] => typeof field[1] === "string");
     const checked = NewBooking.safeParse(Object.fromEntries(fields));
     const problems: Wrong = checked.success ? {} : z.flattenError(checked.error).fieldErrors;
-    setWrong(problems);
+    // On the page before the field gets the focus, so its error is read too.
+    flushSync(() => setWrong(problems));
     setFailed(null);
     if (!checked.success) {
       const selector = `:is(input, textarea)[name=${Object.keys(problems)[0]}]`;

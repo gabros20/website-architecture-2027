@@ -11,9 +11,14 @@ export function AddFiles({ add }: Pick<ReturnType<typeof useUploads>, "add">) {
   const input = useRef<HTMLInputElement>(null);
   const t = useWords().chat;
   useEffect(() => {
+    // Words that somebody drags into a field are none of our business.
+    const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes("Files");
     // Without the first one a browser opens the file instead of giving it to us.
-    const over = (event: DragEvent) => event.preventDefault();
+    const over = (event: DragEvent) => {
+      if (hasFiles(event)) event.preventDefault();
+    };
     const drop = (event: DragEvent) => {
+      if (!hasFiles(event)) return;
       event.preventDefault();
       void add(event.dataTransfer?.files ?? []);
     };

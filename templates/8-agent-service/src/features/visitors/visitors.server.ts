@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { and, eq, lt, notExists, sql } from "drizzle-orm";
 import { handle, type Parts } from "../../app.ts";
 import { front } from "../../front.ts";
+import type { Agent } from "../agents/read.server.ts";
 import { user } from "../account/tables.server.ts";
 import { setKey, VISITORS } from "../callers/store.server.ts";
 import { callers } from "../callers/tables.server.ts";
@@ -21,11 +22,25 @@ interface Site {
   secret: string;
 }
 
+/** The first tool that a stranger from the street must not reach, in this agent or in one that it can ask. */
+function closed({ name, has, team }: Agent, agents: Map<string, Agent>): string | undefined {
+  const own = Object.entries(has).find(([tool, { risk, gives }]) =>
+    tool === "ask_agent" ? false : risk !== "read" || gives?.includes("private"),
+  );
+  if (own) return `${name}/${own[0]}`;
+  return team.map((other) => closed(agents.get(other)!, agents)).find(Boolean);
+}
+
 /** Opens the door for the visitors of one site. Every copy of the service makes the same key, so none of them locks out
  * the others, and nobody has to write it down. */
 export async function openFor({ url, agent, dollars, secret }: Site, parts: Parts) {
   const found = parts.agents.get(agent);
   if (!found) throw new Error(`SITE_AGENT: there is no agent "${agent}"`);
+  const tool = closed(found, parts.agents);
+  if (tool)
+    throw new Error(
+      `SITE_AGENT: ${tool} changes something or shows what isn't for everybody, so visitors can't have "${agent}"`,
+    );
   const key = createHmac("sha256", secret).update(VISITORS).digest("hex");
   await setKey(await parts.db(), VISITORS, key, ["read", "work", "for"], dollars, { agents: [agent] });
   return front({

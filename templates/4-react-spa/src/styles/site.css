@@ -5,9 +5,6 @@ h1 {
 h2 {
   font-size: var(--step-1);
 }
-main:focus {
-  outline: none;
-}
 .app {
   --gap: var(--space-6);
   padding-block: var(--space-6) var(--space-section);

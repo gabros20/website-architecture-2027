@@ -910,7 +910,7 @@ const actions = {
     say(t.saved);
   },
   attack() {
-    card.set({ title: "<img src=x onerror=steal()>", side: "front" });
+    card.set({ title: "<img src=x onerror=steal()>", side: "front" }, false);
     fill();
     $("#make").scrollIntoView();
     say(t.attacked);

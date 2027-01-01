@@ -1,6 +1,7 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { useCallback, useId, useState } from "react";
+import { useCallback, useId } from "react";
 import { Field } from "../../lib/Field.tsx";
+import { Sure } from "../../lib/Sure.tsx";
 import { useChange } from "../../lib/useChange.tsx";
 import { useWords } from "../../words/index.ts";
 import { DOLLAR } from "../usage/cost.ts";
@@ -22,7 +23,7 @@ export function Plans({ plans, names }: { plans: Plan[]; names: string[] }) {
       ))}
       {!plans.length && <p className="empty">{t.none}</p>}
       <h2>{t.add}</h2>
-      <Add key={plans[0]?.id} names={names} />
+      <Add names={names} />
     </>
   );
 }
@@ -31,7 +32,6 @@ function Card({ plan: { id, title, state, threadId, tasks, cost } }: { plan: Pla
   const words = useWords();
   const t = words.team;
   const { change, off, wrong } = useChange();
-  const [sure, setSure] = useState(false);
   const head = useId();
   const dollars = new Intl.NumberFormat(words.intl, { style: "currency", currency: "USD", minimumFractionDigits: 4 });
   const to = (what: "start" | "stop" | "delete") => () => void change(() => changePlan({ data: { id, to: what } }));
@@ -53,42 +53,27 @@ function Card({ plan: { id, title, state, threadId, tasks, cost } }: { plan: Pla
       )}
       {wrong}
       <div className="cluster small">
-        {sure ? (
-          <>
-            {t.sure}
-            <button className="button" disabled={off} onClick={to("delete")}>
-              {t.remove}
+        <Sure ask={t.sure} yes={t.remove} no={t.no} label={t.delete(title)} off={off} run={to("delete")}>
+          {state === "draft" && (
+            <button className="button main" disabled={off} onClick={to("start")}>
+              {t.plans.start}
             </button>
-            <button className="button quiet" onClick={() => setSure(false)}>
-              {t.no}
+          )}
+          {left && (
+            <button className="button" disabled={off} onClick={to("start")}>
+              {t.plans.again}
             </button>
-          </>
-        ) : (
-          <>
-            {state === "draft" && (
-              <button className="button main" disabled={off} onClick={to("start")}>
-                {t.plans.start}
-              </button>
-            )}
-            {left && (
-              <button className="button" disabled={off} onClick={to("start")}>
-                {t.plans.again}
-              </button>
-            )}
-            {state === "on" && (
-              <button className="button" disabled={off} onClick={to("stop")}>
-                {t.plans.stop}
-              </button>
-            )}
-            <button className="button quiet" disabled={off} aria-label={t.delete(title)} onClick={() => setSure(true)}>
-              {t.remove}
+          )}
+          {state === "on" && (
+            <button className="button" disabled={off} onClick={to("stop")}>
+              {t.plans.stop}
             </button>
-            {threadId && (
-              <Link to="/chat/$id" params={{ id: threadId }}>
-                {t.plans.conversation}
-              </Link>
-            )}
-          </>
+          )}
+        </Sure>
+        {threadId && (
+          <Link to="/chat/$id" params={{ id: threadId }}>
+            {t.plans.conversation}
+          </Link>
         )}
       </div>
     </section>
@@ -102,8 +87,8 @@ function Add({ names }: { names: string[] }) {
   async function save(form: HTMLFormElement) {
     const { to, ...given } = Object.fromEntries(new FormData(form));
     const data = Task.safeParse({ ...given, to: to || undefined });
-    if (data.success) await change(() => addTask({ data: data.data }));
-    else fail(data.error.issues[0]!.message);
+    if (!data.success) fail(data.error.issues[0]!.message);
+    else if (await change(() => addTask({ data: data.data }))) form.reset();
   }
   return (
     <form

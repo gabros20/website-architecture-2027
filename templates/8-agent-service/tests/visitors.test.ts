@@ -130,6 +130,8 @@ test("a visitor asks from the site, the agent reads a page of it, and the answer
   expect((await texts("header p"))[0]).toContain("An AI answers here");
   await ask("What does it cost? page: /prices <img src=x onerror=alert(1)>");
   expect((await texts(".answer")).at(-1)).toContain("A sheet costs one euro");
+  // A screen reader hears it once, when it is whole.
+  expect((await texts("[role=status]"))[0]).toContain("A sheet costs one euro");
   expect((await texts(".asked"))[0]).toContain("<img src=x");
   expect(await js(`${inside(".log *")}.filter((e) => /^(IMG|SCRIPT|IFRAME)$/.test(e.tagName)).length`)).toBe(0);
   // The page can't read the number of the visitor.

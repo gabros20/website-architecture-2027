@@ -99,7 +99,7 @@ Vercel's free plan allows 100 deployments a day for all projects together, and a
 | `web-templates-react-app` | `templates/4-react-spa` | `SITE_URL`, `VITE_SAMPLE_DATA=true` |
 | `web-templates-full-stack` | `templates/5-tanstack-start-fullstack` | `SITE_URL`, `BETTER_AUTH_SECRET`, `DATABASE_URL` from a Neon database (free plan, Frankfurt) |
 | `web-templates-nextjs` | `templates/5-nextjs-fullstack` | the same three, with a Neon database of its own |
-| `web-templates-ai-chat` | `templates/6-ai-chat` | the same three, with a Neon database of its own. No key of a model, so a script answers |
+| `web-templates-ai-chat` | `templates/6-ai-chat` | the same three, with a Neon database of its own. No key of a model, so a script answers: `SCRIPT=on` |
 | `web-templates-ai-agents` | `templates/7-ai-agents` | the same, and `CRON_SECRET` |
 
 The addresses are `https://<project>.vercel.app`. The index forwards its short addresses there, see `site/package.json`.

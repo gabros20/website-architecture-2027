@@ -56,7 +56,9 @@ export function Memory({ all }: { all: Known[] }) {
                   off={off}
                   cancel={() => setEditing(undefined)}
                   save={async (text) => {
-                    if (await change(() => writeMemory({ data: { text, instead: m.id } }))) setEditing(undefined);
+                    const isSaved = await change(() => writeMemory({ data: { text, instead: m.id } }));
+                    if (isSaved) setEditing(undefined);
+                    return isSaved;
                   }}
                 />
               ) : (
@@ -88,7 +90,7 @@ export function Memory({ all }: { all: Known[] }) {
       ) : (
         <p className="empty">{t.none}</p>
       )}
-      <Write key={all.length} label={t.add} off={off} save={(text) => change(() => writeMemory({ data: { text } }))} />
+      <Write label={t.add} off={off} save={(text) => change(() => writeMemory({ data: { text } }))} />
       <p className="small muted readable">{t.gone}</p>
     </>
   );
@@ -118,7 +120,7 @@ interface WriteProps {
   text?: string;
   label: string;
   off: boolean;
-  save: (text: string) => Promise<unknown>;
+  save: (text: string) => Promise<boolean>;
   cancel?: () => void;
 }
 
@@ -137,7 +139,8 @@ function Write({ text = "", label, off, save, cancel }: WriteProps) {
       method="post"
       onSubmit={(event) => {
         event.preventDefault();
-        void save(box.current!.value);
+        const form = event.currentTarget;
+        void save(box.current!.value).then((isSaved) => isSaved && !cancel && form.reset());
       }}
     >
       <div className="field">

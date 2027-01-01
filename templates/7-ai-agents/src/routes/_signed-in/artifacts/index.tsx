@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
 import { deleteArtifact, getArtifacts } from "../../../features/artifacts/functions.ts";
 import { titled } from "../../../lib/seo.ts";
+import { Sure } from "../../../lib/Sure.tsx";
 import { useChange } from "../../../lib/useChange.tsx";
 import { useWords } from "../../../words/index.ts";
 
@@ -15,7 +15,6 @@ export const Route = createFileRoute("/_signed-in/artifacts/")({
 function Artifacts() {
   const all = Route.useLoaderData();
   const t = useWords().artifacts;
-  const [sure, setSure] = useState<string>();
   const { change, off, wrong } = useChange();
   const remove = (id: string) => change(() => deleteArtifact({ data: id }));
   return (
@@ -30,32 +29,14 @@ function Artifacts() {
               <Link to="/artifacts/$id" params={{ id }}>
                 {title}
               </Link>
-              {sure === id ? (
-                <span className="cluster small">
-                  {t.sure}
-                  <button className="button" disabled={off} onClick={() => void remove(id)}>
-                    {t.yes}
-                  </button>
-                  <button className="button quiet" onClick={() => setSure(undefined)}>
-                    {t.no}
-                  </button>
-                </span>
-              ) : (
-                <span className="cluster small">
+              <span className="cluster small">
+                <Sure ask={t.sure} yes={t.yes} no={t.no} label={t.delete(title)} off={off} run={() => remove(id)}>
                   <span className="muted">
                     {t.kinds[kind]}
                     {version > 1 && `, ${t.version(version)}`}
                   </span>
-                  <button
-                    className="button quiet"
-                    disabled={off}
-                    aria-label={t.delete(title)}
-                    onClick={() => setSure(id)}
-                  >
-                    {t.yes}
-                  </button>
-                </span>
-              )}
+                </Sure>
+              </span>
             </li>
           ))}
         </ul>

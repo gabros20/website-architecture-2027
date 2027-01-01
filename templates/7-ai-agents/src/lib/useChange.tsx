@@ -1,8 +1,15 @@
 import { useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { problem, useWords } from "../words/index.ts";
+import { focusPage } from "./focus.ts";
 import { Progress } from "./Progress.tsx";
 import { useReady } from "./ready.ts";
+
+/** Nothing on the page has the focus. */
+const isNowhere = () => document.activeElement === document.body;
+
+/** A long form has its error above the part that is in view. */
+const show = (here: HTMLElement | null) => here?.scrollIntoView({ block: "nearest" });
 
 /**
  * For buttons and forms that change something on the server. `change` runs one, shows the new state of the page and
@@ -14,7 +21,25 @@ export function useChange() {
   const words = useWords();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<unknown>(null);
+  // A button loses the focus when it is switched off, so it gets it back. When it goes with what was deleted, now or with
+  // the next data, the page goes on from its top.
+  const from = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!busy && isNowhere() && from.current?.isConnected) from.current.focus();
+  }, [busy]);
+  useEffect(() => {
+    if (busy || !from.current || from.current.isConnected) return;
+    if (isNowhere()) focusPage();
+    from.current = null;
+  });
+  useEffect(
+    () => () => {
+      if (from.current && isNowhere()) focusPage();
+    },
+    [],
+  );
   async function change(run: () => Promise<unknown>) {
+    from.current = isNowhere() ? null : (document.activeElement as HTMLElement);
     setBusy(true);
     setFailed(null);
     try {
@@ -31,7 +56,7 @@ export function useChange() {
   const wrong = busy ? (
     <Progress />
   ) : failed ? (
-    <p className="notice danger" role="alert">
+    <p className="notice danger" role="alert" ref={show}>
       {problem(words, failed)}
     </p>
   ) : null;

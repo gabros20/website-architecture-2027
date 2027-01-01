@@ -1,6 +1,7 @@
 import { createRouter } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestUrl } from "@tanstack/react-start/server";
+import { focusPage } from "./lib/focus.ts";
 import { ErrorPage, MissingPage } from "./lib/pages.tsx";
 import { routeTree } from "./routeTree.gen.ts";
 import { delocalize, loadWords, localeOf, localize, type Locale, type Words } from "./words/index.ts";
@@ -22,7 +23,7 @@ const address = createIsomorphicFn()
 export async function getRouter() {
   // A page has one language, taken from its address. Changing it loads a new page.
   const locale = localeOf(address());
-  return createRouter({
+  const router = createRouter({
     routeTree,
     ssr: ssr(),
     context: { locale, words: await loadWords(locale) } satisfies Context,
@@ -44,6 +45,11 @@ export async function getRouter() {
     defaultErrorComponent: ErrorPage,
     defaultNotFoundComponent: MissingPage,
   });
+  // A new page moves the focus to its content, so a screen reader says where it is. The view stays at the menu.
+  router.subscribe("onRendered", ({ fromLocation, pathChanged }) => {
+    if (fromLocation && pathChanged) focusPage();
+  });
+  return router;
 }
 
 declare module "@tanstack/react-router" {

@@ -13,7 +13,7 @@ import { instructions } from "./instructions.ts";
 import { lookBack, tidy } from "./notes.server.ts";
 import { isZone } from "./now.ts";
 import type { Part } from "./part.ts";
-import { ask, follow } from "./store.server.ts";
+import { ask, follow, hasAnswer } from "./store.server.ts";
 import { tool } from "./tool.server.ts";
 
 const Question = z.object({
@@ -27,6 +27,13 @@ const Question = z.object({
 });
 
 const problem = (code: Problem, status: number) => Response.json({ code }, { status });
+
+/** GET ?run=…: sends an answer from its beginning, after a reload, a lost connection, or on another device. */
+export async function listen(db: Db, userId: string, request: Request) {
+  const run = z.uuid().safeParse(new URL(request.url).searchParams.get("run"));
+  const isThere = run.success && (await hasAnswer(db, userId, run.data));
+  return isThere ? sendEvents(follow(db, userId, run.data)) : problem("noConversation", 404);
+}
 
 /** POST: takes a question and sends the answer while it is made. Request in, response out: works in any framework. */
 export async function talk(db: Db, userId: string, request: Request) {

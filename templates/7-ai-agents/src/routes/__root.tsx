@@ -136,7 +136,9 @@ function Shell({ children }: { children: ReactNode }) {
             {problem(words, stillIn)}
           </p>
         )}
-        <main id="main">{children}</main>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
         <footer className="page section small muted">
           <p>{words.footer}</p>
         </footer>

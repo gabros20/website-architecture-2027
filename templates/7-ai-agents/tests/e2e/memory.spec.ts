@@ -44,8 +44,13 @@ test("the assistant remembers, the person corrects and deletes it", async ({ pag
   await expect(answer.getByText("From memory")).toBeVisible();
 
   await page.goto("/assistant/memory");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("One sentence about you").fill("Half a sen");
   await page.getByRole("button", { name: "Delete" }).first().click();
   await expect(page.getByText("I live in Budapest")).toBeHidden();
+  // What is typed stays, and the page goes on from its top: the button that was pressed is gone.
+  await expect(page.getByLabel("One sentence about you")).toHaveValue("Half a sen");
+  await expect(page.getByRole("main")).toBeFocused();
   await ask(page, "What do you know about me?");
   await expect(answer.getByRole("listitem")).toHaveText(["I write with green ink"]);
 

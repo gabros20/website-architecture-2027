@@ -4,7 +4,7 @@ For everything that costs you money or can be abused: forms, mails, AI answers, 
 
 - One statement counts and decides, so clicks at the same moment can't slip past, and it holds across several servers.
 - `visitorOf(request)` stands for somebody without an account. The database gets a hash that nobody can turn back into an address.
-- The address comes from `X-Forwarded-For`, which the proxies of `deploy/` and Vercel write themselves. With another proxy in front, check that it replaces what a visitor sent.
+- The address comes from `X-Forwarded-For`, which the proxies of `deploy/` and Vercel write themselves. Another server in front of them has to be in `TRUSTED_PROXIES`, or all visitors share one count.
 - What somebody paid for is not a limit but a balance: [access](../access/README.md).
 
 ## What is in it

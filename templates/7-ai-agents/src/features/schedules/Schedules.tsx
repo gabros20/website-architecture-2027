@@ -1,6 +1,7 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { Field } from "../../lib/Field.tsx";
+import { Sure } from "../../lib/Sure.tsx";
 import { useChange } from "../../lib/useChange.tsx";
 import { useWords } from "../../words/index.ts";
 import { changeSchedule, getSchedules, saveSchedule } from "./functions.ts";
@@ -37,7 +38,7 @@ export function Schedules({ schedules, mailWorks }: All) {
       {!known.length && <p className="empty">{t.none}</p>}
       <h2>{t.add}</h2>
       <div className="card">
-        <Write key={schedules.length} mailWorks={mailWorks} />
+        <Write mailWorks={mailWorks} />
       </div>
       <p className="small muted readable">{t.rights}</p>
     </>
@@ -48,7 +49,7 @@ function Card({ schedule, mailWorks }: { schedule: Known; mailWorks: boolean }) 
   const words = useWords();
   const t = words.schedules;
   const { change, off, wrong } = useChange();
-  const [open, setOpen] = useState<"edit" | "sure">();
+  const [isOpen, setIsOpen] = useState(false);
   const heading = useId();
   const { id, title, question, repeat, time, zone, state, next, threadId, status } = schedule;
   const to = (what: "pause" | "resume" | "delete") => () =>
@@ -56,8 +57,8 @@ function Card({ schedule, mailWorks }: { schedule: Known; mailWorks: boolean }) 
   return (
     <section className="card stack" aria-labelledby={heading}>
       <h3 id={heading}>{title}</h3>
-      {open === "edit" ? (
-        <Write schedule={schedule} mailWorks={mailWorks} close={() => setOpen(undefined)} />
+      {isOpen ? (
+        <Write schedule={schedule} mailWorks={mailWorks} close={() => setIsOpen(false)} />
       ) : (
         <>
           <p className="readable">{question}</p>
@@ -70,40 +71,25 @@ function Card({ schedule, mailWorks }: { schedule: Known; mailWorks: boolean }) 
           {status === "waiting" && <p className="notice small">{t.waits}</p>}
           {wrong}
           <div className="cluster small">
-            {open === "sure" ? (
-              <>
-                {t.sure}
-                <button className="button" disabled={off} onClick={to("delete")}>
-                  {t.remove}
+            <Sure ask={t.sure} yes={t.remove} no={t.no} off={off} run={to("delete")}>
+              {state === "on" && (
+                <button className="button" disabled={off} onClick={to("pause")}>
+                  {t.pause}
                 </button>
-                <button className="button quiet" onClick={() => setOpen(undefined)}>
-                  {t.no}
+              )}
+              {(state === "paused" || state === "failing") && (
+                <button className="button" disabled={off} onClick={to("resume")}>
+                  {t.resume}
                 </button>
-              </>
-            ) : (
-              <>
-                {state === "on" && (
-                  <button className="button" disabled={off} onClick={to("pause")}>
-                    {t.pause}
-                  </button>
-                )}
-                {(state === "paused" || state === "failing") && (
-                  <button className="button" disabled={off} onClick={to("resume")}>
-                    {t.resume}
-                  </button>
-                )}
-                <button className="button quiet" disabled={off} onClick={() => setOpen("edit")}>
-                  {t.edit}
-                </button>
-                <button className="button quiet" disabled={off} onClick={() => setOpen("sure")}>
-                  {t.remove}
-                </button>
-                {threadId && (
-                  <Link to="/chat/$id" params={{ id: threadId }}>
-                    {t.last}
-                  </Link>
-                )}
-              </>
+              )}
+              <button className="button quiet" disabled={off} onClick={() => setIsOpen(true)}>
+                {t.edit}
+              </button>
+            </Sure>
+            {threadId && (
+              <Link to="/chat/$id" params={{ id: threadId }}>
+                {t.last}
+              </Link>
             )}
           </div>
         </>
@@ -133,12 +119,14 @@ function Write({ schedule, mailWorks, close }: { schedule?: Known; mailWorks: bo
     const { mail, ...given } = Object.fromEntries(new FormData(form));
     const all = { ...given, mail: mail === "on" };
     const [task, plan] = [Task.safeParse(all), Plan.safeParse(all)];
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const here = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    // What runs at eight at home still does when somebody changes its words on a journey.
+    const zone = schedule && !draft ? schedule.zone : here;
     if (!task.success) fail(task.error.issues[0]!.message);
     else if (!plan.success) fail(plan.error.issues[0]!.message);
     else {
       const data = { id: schedule?.id, ...task.data, ...plan.data, zone, locale };
-      if (await change(() => saveSchedule({ data }))) close?.();
+      if (await change(() => saveSchedule({ data }))) close ? close() : form.reset();
     }
   }
   return (

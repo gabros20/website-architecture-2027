@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useId, useRef, useState } from "react";
 import { Field } from "../../lib/Field.tsx";
+import { Sure } from "../../lib/Sure.tsx";
 import { useChange } from "../../lib/useChange.tsx";
 import { useWords } from "../../words/index.ts";
 import { Markdown } from "../chat/Markdown.tsx";
@@ -32,7 +33,7 @@ export function Skills({ all }: { all: Known[] }) {
       ))}
       {!known.length && <p className="empty">{t.none}</p>}
       <h2>{t.add}</h2>
-      <Write key={all.length} />
+      <Write />
       <p className="small muted readable">{t.rights}</p>
     </>
   );
@@ -41,10 +42,10 @@ export function Skills({ all }: { all: Known[] }) {
 function Card({ skill, changes }: { skill: Known; changes?: boolean }) {
   const t = useWords().skills;
   const { change, off, wrong } = useChange();
-  const [open, setOpen] = useState<"edit" | "sure">();
+  const [isOpen, setIsOpen] = useState(false);
   const title = useId();
   const { id, name, description, text, state, strangers, threadId } = skill;
-  if (open === "edit") return <Write skill={skill} close={() => setOpen(undefined)} />;
+  if (isOpen) return <Write skill={skill} close={() => setIsOpen(false)} />;
   return (
     <section className="card stack" aria-labelledby={title}>
       <h3 id={title}>{name}</h3>
@@ -60,42 +61,30 @@ function Card({ skill, changes }: { skill: Known; changes?: boolean }) {
       </details>
       {wrong}
       <div className="cluster small">
-        {open === "sure" ? (
-          <>
-            {t.sure}
-            <button className="button" disabled={off} onClick={() => void change(() => deleteSkill({ data: id }))}>
-              {t.remove}
+        <Sure
+          ask={t.sure}
+          yes={t.remove}
+          no={t.no}
+          label={t.delete(name)}
+          off={off}
+          run={() => change(() => deleteSkill({ data: id }))}
+        >
+          {state === "draft" && (
+            <button className="button main" disabled={off} onClick={() => void change(() => acceptSkill({ data: id }))}>
+              {t.accept}
             </button>
-            <button className="button quiet" onClick={() => setOpen(undefined)}>
-              {t.no}
-            </button>
-          </>
-        ) : (
-          <>
-            {state === "draft" && (
-              <button
-                className="button main"
-                disabled={off}
-                onClick={() => void change(() => acceptSkill({ data: id }))}
-              >
-                {t.accept}
-              </button>
-            )}
-            <button className="button" disabled={off} onClick={() => setOpen("edit")}>
-              {t.edit}
-            </button>
-            <button className="button quiet" disabled={off} onClick={() => download(skill)}>
-              {t.download}
-            </button>
-            <button className="button quiet" disabled={off} aria-label={t.delete(name)} onClick={() => setOpen("sure")}>
-              {t.remove}
-            </button>
-            {threadId && (
-              <Link to="/chat/$id" params={{ id: threadId }}>
-                {t.conversation}
-              </Link>
-            )}
-          </>
+          )}
+          <button className="button" disabled={off} onClick={() => setIsOpen(true)}>
+            {t.edit}
+          </button>
+          <button className="button quiet" disabled={off} onClick={() => download(skill)}>
+            {t.download}
+          </button>
+        </Sure>
+        {threadId && (
+          <Link to="/chat/$id" params={{ id: threadId }}>
+            {t.conversation}
+          </Link>
         )}
       </div>
     </section>
@@ -125,7 +114,8 @@ function Write({ skill, close }: { skill?: Known; close?: () => void }) {
     const { name, description, text } = value;
     const data = Skill.safeParse({ name: nameOf(name), description, text });
     if (!data.success) fail(data.error.issues[0]!.message);
-    else if (await change(() => writeSkill({ data: { skill: data.data, instead: skill?.id } }))) close?.();
+    else if (await change(() => writeSkill({ data: { skill: data.data, instead: skill?.id } })))
+      close ? close() : setValue(empty);
   }
   async function read(input: HTMLInputElement) {
     const found = readSkill((await input.files?.[0]?.slice(0, 200_000).text()) ?? "");
