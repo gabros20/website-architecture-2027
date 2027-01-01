@@ -68,7 +68,7 @@
       "id": "2-astro-vanilla",
       "stone": 2,
       "name": "Astro + vanilla JS",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "status": "ready",
       "for": "Websites with many pages, several languages, content edited by agents",
       "demo": [
@@ -105,7 +105,7 @@
       "id": "3-astro-react-islands",
       "stone": 3,
       "name": "Astro + React islands",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "status": "ready",
       "for": "A content site where a few parts behave like an app: a configurator, a booking form, a dashboard corner",
       "demo": [

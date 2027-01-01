@@ -41,9 +41,9 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (9) | Doing (0) | Waiting for a person (8) | Built, not on main (1) | Done (127 of 156) |
+| Next (8) | Doing (0) | Waiting for a person (8) | Built, not on main (2) | Done (127 of 156) |
 | --- | --- | --- | --- | --- |
-| **8.1** Update Vite, Astro and Better Auth<br><br>**10.2** Old jobs meet new code<br><br>**10.3** A passage and its file have one owner<br><br>**10.4** A command that started is written down first<br><br>**10.19** A call is in the books once<br><br>and 4 more |   | **3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.12** Bringing data in and out<br><br>**9.1** Try what is not proven<br><br>**9.2** Booking: calendars, nights, answers by mail<br><br>and 3 more | **10.1** What the second opinion found | **2.7** An old copy can be updated<br><br>**2.12** Who could want what, door by door<br><br>**4.6** Two people change the same thing<br><br>**4.9** Why do I have this?<br><br>**4.11** An action outside that must not happen twice<br><br>and 122 more |
+| **10.2** Old jobs meet new code<br><br>**10.3** A passage and its file have one owner<br><br>**10.4** A command that started is written down first<br><br>**10.19** A call is in the books once<br><br>**10.18** A table of owners<br><br>and 3 more |   | **3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.12** Bringing data in and out<br><br>**9.1** Try what is not proven<br><br>**9.2** Booking: calendars, nights, answers by mail<br><br>and 3 more | **8.1** Update Vite, Astro and Better Auth<br><br>**10.1** What the second opinion found | **2.7** An old copy can be updated<br><br>**2.12** Who could want what, door by door<br><br>**4.6** Two people change the same thing<br><br>**4.9** Why do I have this?<br><br>**4.11** An action outside that must not happen twice<br><br>and 122 more |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 | 5 | As easy on the screen as on the server | 12 of 12 |   |
 | 6 | Agents | 10 of 10 |   |
 | 7 | Large files, when we are in them anyway | 7 of 7 |   |
-| 8 | Versions to look at | 2 of 3 |   |
+| 8 | Versions to look at | 2 of 3 | 1 |
 | 9 | Open from before | 1 of 5 |   |
 | 10 | Companies, heavy work, and several services | 0 of 21 | 1 |
 
@@ -232,7 +232,7 @@ In this order. The first two finish something that exists.
 
 ## 8. Versions to look at
 
-- ☐ **8.1 Update Vite, Astro and Better Auth.** Done on 2027-01-01, with the whole CI of each template: Vite 8.4.6, Better Auth 1.7.32, TanStack Start 1.170.3, Astro 7.5.4, AI SDK 7.1.22, postgres 4.4.0 and what else was three days old. Left: Astro 7.5.5 in 2 and 3, which escapes more attributes. It is three days old on 1 January at 22:00 UTC. Two wait: TypeScript 7, until typescript-eslint takes it, and version 6 of the fonts, which has no release notes. (S, after 1)
+- ◐ **8.1 Update Vite, Astro and Better Auth.** Done on 2027-01-01, with the whole CI of each template: Vite 8.4.6, Better Auth 1.7.32, TanStack Start 1.170.3, Astro 7.5.5, AI SDK 7.1.22, postgres 4.4.0 and what else was three days old. Two wait: TypeScript 7, until typescript-eslint takes it, and version 6 of the fonts, which has no release notes. (S, after 1) *Built, 2027-01-01:* CI of 2 and 3 with Astro 7.5.5, Firefox and WebKit for 2. pnpm waits three days now like bun, and scripts/check.ts wants that from every template
 - ☑ **8.2 A stable Nitro.** Nitro is a release candidate. Look for a stable one, and try it on every host. (M) *Done, 2027-01-01:* Nitro is stable since 3.0.26122300. Built and tested with Bun in three templates, whole CI. Vercel builds it with the next push
 - ☑ **8.3 One number for a request, and how long it took.** Each answer of the server writes one line with a number, the address without what stands behind the question mark, and the time it took. An error, a job and a mail that come from it have the same number. No new service and no library. *Proof:* from the line of a slow or broken request somebody finds its job, and no line has an address of a person in it. (M) *Done, 2027-01-01:* Caddy and Vercel give each request a number. Caddy writes one line with it and the time, the app the same number beside an error (requestForLog). A job has its own id: it isn't tied to the request that planned it, because its error says what it was about
 

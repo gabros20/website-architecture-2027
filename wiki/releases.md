@@ -7,6 +7,15 @@ updated: 2027-01-01
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2027-01-01, Astro 7.5.5
+
+`2-astro-vanilla` **1.4.1** and `3-astro-react-islands` **1.5.1**
+
+- **Astro 7.5.5** escapes `<` in attributes too. Before, a value that contained `</noscript>` or `</iframe>` ended the element around it, and what came after counted as HTML. Three newer versions are out and not yet three days old. None of them mends something that 7.5.5 broke.
+- **pnpm waits three days as well** (2). Bun refused packages that young in every other template. Here nothing did, and three packages of Astro were one day old. `pnpm-workspace.yaml` says it now, and `bun run check` wants it in every template. **In your copy:** take over that file, it has two lines.
+
+Measured again: the pages weigh exactly what they did, and `3-astro-react-islands` installs 377 packages instead of 375. Tried in Chrome, Firefox and WebKit (2) and in its image (3).
+
 ## 2027-01-01, what the second opinion found
 
 `5-tanstack-start-fullstack` **1.15.1**, `5-nextjs-fullstack` **1.10.1**, `6-ai-chat` **1.10.1**, `7-ai-agents` **1.12.1** and `8-agent-service` **1.11.1**

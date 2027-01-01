@@ -18,6 +18,10 @@ for (const t of templates) {
   for (const f of ['AGENTS.md', 'README.md', ...(t.shared?.includes('service') ? [] : ['DESIGN.md'])]) if (!existsSync(join(root, 'templates', t.id, f))) errors.push(`templates/${t.id} has no ${f}`);
 }
 
+// Nothing younger than three days gets installed. bun counts in seconds and pnpm in minutes.
+for (const [file, line] of [...dirs.map((d) => existsSync(join(root, 'templates', d, 'pnpm-lock.yaml')) ? [`templates/${d}/pnpm-workspace.yaml`, 'minimumReleaseAge: 4320'] : [`templates/${d}/bunfig.toml`, 'minimumReleaseAge = 259200']), ['bunfig.toml', 'minimumReleaseAge = 259200'], ['site/bunfig.toml', 'minimumReleaseAge = 259200']] as const)
+  if (!existsSync(join(root, file!)) || !(await Bun.file(join(root, file!)).text()).split('\n').includes(line!)) errors.push(`${file} has to say "${line}"`);
+
 // A tiny duration on everything looks like "no transitions" and is the opposite: each property of each element gets one.
 for (const path of ['shared/kit.css', 'templates/2-astro-vanilla/styles/overrides.css'])
   if (/transition-duration: 0\.\d+ms/.test(await Bun.file(join(root, path)).text())) errors.push(`${path}: with reduced motion write "transition: none"`);
