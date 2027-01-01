@@ -21,5 +21,11 @@ export const connections: Words["connections"] = {
   modes: { off: "Kikapcsolva", ask: "Előbb kérdezzen meg", read: "Csak olvas, ne kérdezzen" },
   reads: "A szolgáltató szerint ez csak olvas.",
   changed: "A szolgáltató ezen változtatott, ezért kikapcsoltuk. Olvasd el újra, mielőtt bekapcsolod.",
+  allowed: {
+    title: "Amiről most nem kérdez",
+    lead: "Ezeknél azt kérted, hogy ne kérdezzen. Ha bizalmas adat is kikerülhet, akkor is szól.",
+    until: (day) => `Eddig: ${day}`,
+    again: "Kérdezzen újra",
+  },
   failed: "Belépés nélkül jöttél vissza, így nem kapcsoltunk össze semmit.",
 };

@@ -42,7 +42,7 @@ export const operations = pgTable(
   (t) => [primaryKey({ columns: [t.runId, t.callId] })],
 );
 
-/** "Don't ask me about this tool any more." */
+/** "Don't ask me about this tool any more." For 90 days, and only as long as it is the tool that the person saw. */
 export const rules = pgTable(
   "rules",
   {
@@ -50,6 +50,8 @@ export const rules = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     tool: text().notNull(),
+    /** As in `operations`. */
+    shape: text(),
     createdAt: created,
   },
   (t) => [primaryKey({ columns: [t.userId, t.tool] })],

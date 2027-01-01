@@ -12,6 +12,9 @@ export interface Traits {
   repeatable?: boolean;
 }
 
+/** So many days "don't ask again" holds. */
+export const RULE_DAYS = 90;
+
 /** What a conversation has read so far. It never forgets. */
 export interface Seen {
   strangers: boolean;

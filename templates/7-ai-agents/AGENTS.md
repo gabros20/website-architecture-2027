@@ -202,7 +202,7 @@ Chart colors are `chart-1` to `chart-6` in `DESIGN.md`. Their order keeps neighb
 People connect services that speak MCP by their address, with the login of the service or with a key. What a service offers is a stranger's word, so:
 
 1. **Every tool starts switched off.** The person chooses for each one: off, ask first, or "it only reads". What the service claims about its tools is shown and decides nothing.
-2. **The model sees the description that the person saw.** It is saved, and only "Look for changes" loads a new one. A tool that changed goes off, and "don't ask me again" is forgotten.
+2. **The model sees the description that the person saw.** It is saved, and only "Look for changes" loads a new one. A tool that changed goes off, and "don't ask me again" is forgotten. That permission also ends after 90 days (`RULE_DAYS`), and the page of the connections takes it back.
 3. **The result of a connected tool counts as private and as a stranger's text.** So after one of them, everything that sends asks first. That includes a tool that "only reads", as soon as it is to open an address that neither the person wrote nor belongs to the service.
 4. **Only services with a web address.** One that starts a program would run a stranger's command on your server.
 5. **Keys and logins are sealed with `BETTER_AUTH_SECRET`** and never go to the browser, the model or the log. With a new secret everybody has to sign in to their services again.

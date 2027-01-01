@@ -41,9 +41,9 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 
 ## The board
 
-| Next (30) | Doing (0) | Waiting for a person (1) | Built, not on main (97) | Done (1 of 130) |
+| Next (29) | Doing (0) | Waiting for a person (1) | Built, not on main (98) | Done (1 of 130) |
 | --- | --- | --- | --- | --- |
-| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.11** An action outside that must not happen twice<br><br>**4.12** Bringing data in and out<br><br>and 25 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 89 more | **7.1** Split the largest blocks into smaller files |
+| **2.7** An old copy can be updated<br><br>**3.7** Corrections as data<br><br>**4.10** Which messages somebody wants, and addresses that bounce<br><br>**4.11** An action outside that must not happen twice<br><br>**4.12** Bringing data in and out<br><br>and 24 more |   | **9.1** Try what is not proven | **1.1** The clock on Vercel stops when there is nothing to do<br><br>**1.2** Suspended means everywhere<br><br>**1.3** A team is never left without an owner<br><br>**1.4** A caller of the agent service may only do what is meant for it<br><br>**1.5** A webhook without a secret is refused<br><br>**1.6** The portal of a guest's subscription asks who pays<br><br>**1.7** The example in `docs/blocks.md` is right when it is sent twice<br><br>**1.8** `spend` can't be overlooked<br><br>and 90 more | **7.1** Split the largest blocks into smaller files |
 
 | | Milestone | Done | Built |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ bun run tasks move 1.9 built "abc1234, both pools at once on Postgres"
 | 3 | A copy that stays healthy | 0 of 12 | 11 |
 | 4 | The parts that every product needs | 0 of 14 | 11 |
 | 5 | As easy on the screen as on the server | 0 of 12 |   |
-| 6 | Agents | 0 of 8 |   |
+| 6 | Agents | 0 of 8 | 1 |
 | 7 | Large files, when we are in them anyway | 1 of 7 | 6 |
 | 8 | Versions to look at | 0 of 2 |   |
 | 9 | Open from before | 0 of 5 |   |
@@ -209,7 +209,7 @@ In this order. The first two finish something that exists.
 - ☐ **6.1 Work that began with other code doesn't go on in silence.** A tool and a flow have a version. When it differs, the task stops and says why. (M, after 1.45)
 - ☐ **6.2 A step of a flow is known by more than its name,.** So an old answer isn't used for a new question. (M)
 - ☐ **6.3 Three numbers for money.** Sure, estimated, still allowed. On every page that shows costs. (M, after 1.52)
-- ☐ **6.4 "Always allow" has an end,.** Or counts only for this version of the tool. (S)
+- ◐ **6.4 "Always allow" has an end,.** Or counts only for this version of the tool. (S) *Built, 2027-01-01:* Both: 90 days, and only for the tool that the person saw. A page lists these permissions and takes them back. Before, nothing did
 - ☐ **6.5 The sandbox refuses an ordinary container in production,.** Unless somebody says that they know. And its network closes by itself after a time. (M)
 - ☐ **6.6 Selling for the AI templates.** A plan raises the limit, that is there. One credit for one answer, with a ceiling for its cost, is new. (M)
 - ☐ **6.7 Split what is on by default in `7-ai-agents`.** Factory, computer, memory, schedules and teams are switches. (M)

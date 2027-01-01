@@ -20,5 +20,11 @@ export const connections = {
   modes: { off: "Off", ask: "Ask me first", read: "Only reads, don't ask" },
   reads: "The service says it only reads.",
   changed: "The service has changed this one, so it's off. Read it again before you switch it on.",
+  allowed: {
+    title: "Done without asking",
+    lead: "You told the assistant not to ask about these. It still does when private data could get out.",
+    until: (day: string) => `Until ${day}`,
+    again: "Ask me again",
+  },
   failed: "You came back without signing in. Nothing was connected.",
 };

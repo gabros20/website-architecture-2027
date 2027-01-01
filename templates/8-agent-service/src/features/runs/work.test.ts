@@ -15,13 +15,16 @@ import { ask, readEntries, readPieces, readTurns, wordsOf } from "../chat/store.
 import { runs, threads } from "../chat/tables.server.ts";
 import { Later, tool, type Tool } from "../chat/tool.server.ts";
 import { askPart } from "../chat/view.ts";
+import { shapeOf } from "./operate.server.ts";
 import type { Traits } from "./policy.ts";
 import {
   answerCall,
   claim,
   decide,
+  dropRule,
   expire,
   fold,
+  listRules,
   readOperations,
   say,
   savePiece,
@@ -791,8 +794,36 @@ test("'don't ask again' is for this person and this tool", async () => {
   expect(second.act.ran).toHaveLength(1);
 });
 
+const asks = async (traits: Traits = { risk: "confirm" }) => (await wait(traits)).status === "waiting";
+test("'don't ask again' ends after 90 days, when the tool becomes another one, or when the person takes it back", async () => {
+  const allow = async () => {
+    await db.delete(rules);
+    seen = [];
+    const { run, call } = await wait({ risk: "confirm" });
+    await decide(db, "ada", { run: run.id, call, yes: true, always: true });
+    seen = [];
+  };
+  await allow();
+  expect(await asks({ risk: "confirm", sends: true })).toBe(true);
+  await allow();
+  await db.update(rules).set({ createdAt: new Date(Date.now() - 91 * 86_400_000) });
+  expect(await listRules(db, "ada")).toEqual([]);
+  expect(await asks()).toBe(true);
+  await allow();
+  const [rule] = await listRules(db, "ada");
+  expect(Math.round((rule!.until.getTime() - Date.now()) / 86_400_000)).toBe(90);
+  expect(await listRules(db, "bob")).toEqual([]);
+  await dropRule(db, "bob", "act");
+  expect(await asks()).toBe(false);
+  await dropRule(db, "ada", "act");
+  seen = [];
+  expect(await asks()).toBe(true);
+});
+
 test("a tool that asks each time does so whatever the person said before, and offers nothing else", async () => {
-  await db.insert(rules).values({ userId: "ada", tool: "act" });
+  await db
+    .insert(rules)
+    .values({ userId: "ada", tool: "act", shape: shapeOf(counter({ risk: "confirm_each" }).tools.act) });
   const { status, heard, run, call } = await wait({ risk: "confirm_each" });
   expect(status).toBe("waiting");
   expect(heard.find((p) => p.type === "ask")).toMatchObject({ each: true });
@@ -932,7 +963,7 @@ test("after a yes, while helpers are still at it, nobody hears any more that a y
 test("words of strangers and private data in one conversation: from then on nothing leaves without a yes", async () => {
   const sends = counter({ risk: "read", sends: true });
   const tools = { ...sends.tools, page: reads("strangers"), file: reads("private") };
-  await db.insert(rules).values({ userId: "ada", tool: "act" });
+  await db.insert(rules).values({ userId: "ada", tool: "act", shape: shapeOf(sends.tools.act) });
   const thread = crypto.randomUUID();
   const one = await talk(thread, "Go", model(calls("page", {}), calls("act", { to: "a" }), { say: "Ok." }), { tools });
   expect(one.status).toBe("done");

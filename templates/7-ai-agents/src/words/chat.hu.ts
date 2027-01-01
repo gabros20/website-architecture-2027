@@ -41,7 +41,7 @@ export const chat: Words["chat"] = {
     title: "Megtehetem?",
     yes: "Igen, mehet",
     no: "Nem",
-    always: "Többet ne kérdezz, csak ha bizalmas adat is kikerülhet",
+    always: (days) => `${days} napig ne kérdezz, csak ha bizalmas adat is kikerülhet`,
     decided: "A válaszodat elküldtük.",
   },
   refused: "Nem történt meg",

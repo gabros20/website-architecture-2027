@@ -98,7 +98,7 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
       await tx.insert(operations).values(
         checked.map(({ call, tool, input, problem }, i) => {
           const sends = typeof tool?.sends === "function" ? tool.sends(input, said) : tool?.sends;
-          const may = tool && policy({ ...tool, sends }, seen, always.has(call.toolName));
+          const may = tool && policy({ ...tool, sends }, seen, always.get(call.toolName) === shapeOf(tool));
           const how =
             may === "run"
               ? { status: "ready" as const }
@@ -129,7 +129,7 @@ const prepare = ({ db, run, tools }: Work, calls: ToolCallPart[]) =>
 
 /** What a person says yes to besides the input: what the tool says that it does, and what it may. New code under the
  * same words is not seen. */
-const shapeOf = ({ about, risk, sends, gives, input, schema }: Tool) =>
+export const shapeOf = ({ about, risk, sends, gives, input, schema }: Tool) =>
   (risk === "confirm_each" ? EACH : "") +
   createHash("sha256")
     .update(JSON.stringify([about, risk, typeof sends === "function" || sends, gives, schema ?? z.toJSONSchema(input)]))
@@ -147,7 +147,7 @@ async function askAgain({ db, run, tools, tell }: Work, op: Operation) {
   if (!tool) return op;
   const sends = typeof tool.sends === "function" ? tool.sends(input, await wordsOf(db, run.threadId)) : tool.sends;
   const rules = await rulesOf(db, run.userId);
-  const may = policy({ ...tool, sends }, await seenBy(db, run.threadId), rules.has(op.tool));
+  const may = policy({ ...tool, sends }, await seenBy(db, run.threadId), rules.get(op.tool) === shapeOf(tool));
   const no = (result: string) => mark(db, run, op.callId, { status: "refused", result });
   let now = op;
   if (may === "refuse") now = await no(OFF);

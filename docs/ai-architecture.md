@@ -136,6 +136,8 @@ Every tool, ours or from MCP, goes through one function, `policy()`, right befor
 | `confirm_each` | Asks every time, also after "don't ask again" | Pay, delete for good |
 | `deny` | Never | Read a secret |
 
+"Don't ask again" holds for 90 days and only for the tool that the person saw: its description, its risk, what it brings and sends, and its input. The page with the connections lists these permissions and takes them back. The agent service has none of them: its address for answers refuses the field.
+
 **Two of three.** A run may not do all three alone: read text from strangers, see private data, and change something outside. The run remembers the first two, its helpers inherit them, and the third then asks a person. What counts as the word of the person is only what they wrote themselves: every question says who wrote it, so a letter that an app passes on, or a correction that quotes a model, is neither. No filter finds instructions hidden in a text reliably. A paper by authors from OpenAI, Anthropic and DeepMind broke twelve published defences (reported). So the template removes the ability and does not promise detection.
 
 **An approval belongs to one exact call.** It covers the tool, its arguments, the person and an expiry, and it works once. The signature in AI SDK covers neither the person nor the time (read), so the row in our database decides. The text a person reads is made by our code from the arguments, never by the model.

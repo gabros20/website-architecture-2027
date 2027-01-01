@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { problem, useWords } from "../../words/index.ts";
 import { decideCall } from "../chat/functions.ts";
 import type { Part } from "../chat/part.ts";
+import { RULE_DAYS } from "./policy.ts";
 
 interface ApprovalProps {
   run: string;
@@ -56,7 +57,7 @@ export function Approval({ run, part, goOn }: ApprovalProps) {
           {!part.each && (
             <label className="cluster small">
               <input type="checkbox" checked={always} onChange={(event) => setAlways(event.target.checked)} />
-              {t.asks.always}
+              {t.asks.always(RULE_DAYS)}
             </label>
           )}
           <div className="cluster">

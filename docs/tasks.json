@@ -1362,7 +1362,9 @@
               "title": "\"Always allow\" has an end,",
               "text": "Or counts only for this version of the tool.",
               "size": "S",
-              "state": "todo"
+              "state": "built",
+              "changed": "2027-01-01",
+              "note": "Both: 90 days, and only for the tool that the person saw. A page lists these permissions and takes them back. Before, nothing did"
             },
             {
               "id": "6.5",

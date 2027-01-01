@@ -34,6 +34,30 @@ test("the assistant asks before it sends a mail, also after a reload, and goes o
   await expect(card).toBeHidden();
 });
 
+test("a yes for a while is listed, and can be taken back", async ({ page, person }) => {
+  test.slow();
+  await askForMail(page, person);
+  await page.getByLabel("Don't ask me for 90 days").check();
+  await page.getByRole("button", { name: "Yes, do it" }).click();
+  await expect(page.getByText("The email is on its way.")).toBeVisible();
+  const again = async () => {
+    await page.goto("/chat");
+    await page.waitForLoadState("networkidle");
+    await question(page).fill("Send me an email about paper");
+    await page.getByRole("button", { name: "Send" }).click();
+  };
+  await again();
+  await expect(status(page)).toHaveText("The answer is ready.");
+  await page.goto("/assistant/connections");
+  const allowed = page.getByRole("region", { name: "Done without asking" });
+  await expect(allowed.getByText(/^Until /)).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await allowed.getByRole("button", { name: "Ask me again" }).click();
+  await expect(allowed).toBeHidden();
+  await again();
+  await expect(status(page)).toHaveText("The assistant waits for your answer.");
+});
+
 test("after a no nothing happens, and the conversation goes on", async ({ page, person }) => {
   await askForMail(page, person);
   await page.getByRole("region", { name: "May I do this?" }).getByRole("button", { name: "No" }).click();

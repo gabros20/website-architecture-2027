@@ -3,7 +3,7 @@ import { and, asc, eq, getTableColumns, gt, inArray, isNull, lt, not, or, sql } 
 import { Expected } from "../../lib/expected.ts";
 import type { Db, Tx } from "../../server/db.server.ts";
 import { resultOf } from "../chat/calls.ts";
-import type { Seen } from "./policy.ts";
+import { RULE_DAYS, type Seen } from "./policy.ts";
 import { portable } from "../chat/ids.ts";
 import { addPart, type By, type Part, type Status } from "../chat/part.ts";
 import { append } from "../chat/store.server.ts";
@@ -220,10 +220,27 @@ export const readOperations = (db: Db, runIds: string[]) =>
 
 export const expiry = () => new Date(Date.now() + DAYS * 86_400_000);
 
+const holds = (userId: string) =>
+  and(eq(rules.userId, userId), gt(rules.createdAt, sql`now() - interval '1 day' * ${RULE_DAYS}`));
+
+/** The tools that run without a question, each with the shape that the person saw. */
 export async function rulesOf(db: Db, userId: string) {
-  const rows = await db.select({ tool: rules.tool }).from(rules).where(eq(rules.userId, userId));
-  return new Set(rows.map((r) => r.tool));
+  const rows = await db.select({ tool: rules.tool, shape: rules.shape }).from(rules).where(holds(userId));
+  return new Map(rows.map((r) => [r.tool, r.shape]));
 }
+
+/** What a person has allowed for a while, for them to read and take back. */
+export async function listRules(db: Db, userId: string) {
+  const rows = await db.select().from(rules).where(holds(userId)).orderBy(asc(rules.tool));
+  return rows.map(({ tool, shape, createdAt }) => ({
+    tool,
+    shape,
+    until: new Date(+createdAt + RULE_DAYS * 86_400_000),
+  }));
+}
+
+export const dropRule = (db: Db, userId: string, tool: string) =>
+  db.delete(rules).where(and(eq(rules.userId, userId), eq(rules.tool, tool)));
 
 export const seenBy = async (db: Db, threadId: string) => {
   const [thread] = await db
@@ -382,7 +399,7 @@ export interface Decision {
   run: string;
   call: string;
   yes: boolean;
-  /** Never ask about this tool again. */
+  /** Don't ask about this tool for a while. */
   always?: boolean | undefined;
 }
 
@@ -411,7 +428,10 @@ export const decide = (db: Db, userId: string, { run, call, yes, always }: Decis
     if (!op) throw new Expected("decided");
     // "Don't ask again" means nothing for a tool that asks each time, also when it becomes another one later.
     if (always && op.status === "ready" && !asksEach(op.shape))
-      await tx.insert(rules).values({ userId, tool: op.tool }).onConflictDoNothing();
+      await tx
+        .insert(rules)
+        .values({ userId, tool: op.tool, shape: op.shape })
+        .onConflictDoUpdate({ target: [rules.userId, rules.tool], set: { shape: op.shape, createdAt: new Date() } });
     return resume(tx, row);
   });
 
