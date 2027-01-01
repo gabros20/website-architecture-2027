@@ -27,6 +27,7 @@ The largest release so far. [Astra reviewed the concept](../docs/research/review
 - **How much one copy carries,** from `bun run load`, and where a template has really run: [hosts](../docs/hosts.md).
 - **A license.** The collection is [MIT](../LICENSE) now. `bun run new` puts the notice into `template.notice.txt`, and what you add to your project is yours.
 - **Newer packages.** Astro 7.5.4, Vite 8.4.6, AI SDK 7.1.22, Better Auth 1.7.32, TanStack Start 1.170.3, postgres 4.4.0 and PGlite 0.6.4. Astro escapes the attributes of its islands now, and postgres mends a transaction that waited forever after a cancel. Nothing in a template had to change for them. marked 18.4.5 reads markdown more exactly and is 5 KB larger, which the AI apps load after the page.
+- **The size limit of `7-ai-agents` is 130 KB now,** so that all 26 blocks fit together. They take about 6 KB, and the template alone has 121.4.
 - **The fonts of `2-astro-vanilla` carry their own license,** as the Open Font License asks.
 
 ### Safer
