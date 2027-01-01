@@ -35,6 +35,7 @@ pageOf(await db.select({ id: notes.id, createdAt: notes.createdAt, text: notes.t
 ## Build on it
 
 - **A list of yours:** copy `projectsOf` and `exportProjects` from [teams](../teams/README.md) and change the columns, the `where` and the index. All three belong together.
+- **The address of an export** is a route that answers with `csvAnswer("projects", exportProjects(…))`. It sends as fast as the visitor reads, and stops when they leave.
 - **Another order** is another index and another position in `older` and `pageOf`. Offer two or three, not every column.
 - **A total** is a query of its own, and slow in a large table. Say "more than 1,000" when that is enough.
 - **Keep:** `csvLine` puts a sign before text that a spreadsheet would calculate. Export through `csvOf`, never by joining strings.

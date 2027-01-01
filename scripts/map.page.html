@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code map</title>
+<style>/*styles*/
+  main { padding-block: var(--space-8) var(--space-12); }
+  .page { --measure-page: 100rem; }
+  .lay { display: grid; gap: var(--space-6); align-items: start; }
+  @media (min-width: 64rem) { .lay { grid-template-columns: minmax(0, 1fr) 25rem; } .about { position: sticky; top: var(--space-4); max-height: calc(100vh - 2rem); overflow: auto; } }
+  .tabs button, .node { border: 1px solid var(--color-border); background: var(--color-surface-raised); border-radius: var(--radius-full); padding: var(--space-2) var(--space-4); cursor: pointer; min-height: var(--measure-control); }
+  .tabs button[aria-pressed="true"] { background: var(--color-text); color: var(--color-surface); border-color: var(--color-text); }
+  .map { position: relative; background: var(--color-surface-sunken); border-radius: var(--radius-lg); padding: var(--space-8) var(--space-4); }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+  .row { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4) var(--space-6); margin-block-end: var(--space-section); }
+  .row:last-child { margin: 0; }
+  .node { border-radius: var(--radius-md); border-color: var(--color-border-strong); text-align: start; line-height: 1.25; transition: opacity var(--duration-sm); }
+  .node small { display: block; color: var(--color-text-muted); }
+  .node[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); }
+  .node[aria-pressed="true"] small { color: inherit; }
+  .node.needs { border: 2px solid var(--color-accent); }
+  .node.user { border: 2px dashed var(--color-focus); }
+  .picked .node:not(.needs, .user, [aria-pressed="true"]) { opacity: 0.35; }
+  path { fill: none; stroke: var(--color-border-strong); stroke-width: 1; opacity: 0.45; }
+  .picked path { opacity: 0.06; }
+  .picked path.needs { stroke: var(--color-accent); stroke-width: 2; opacity: 1; }
+  .picked path.user { stroke: var(--color-focus); stroke-width: 2; stroke-dasharray: 5 4; opacity: 1; }
+  .about { background: var(--color-surface-raised); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); }
+  .about h3 { margin-block: var(--space-6) var(--space-2); font-size: var(--step-0); }
+  .about ul { padding-inline-start: 1.1em; }
+  .about li, .ends li { margin-block-end: var(--space-2); }
+  .about code, .ends code { overflow-wrap: anywhere; }
+  summary { cursor: pointer; }
+  .ends ul { columns: 24rem; column-gap: var(--space-8); padding-inline-start: 1.1em; }
+  .ends li { break-inside: avoid; }
+</style>
+</head>
+<body>
+<main class="page stack" style="--gap: var(--space-6)">
+  <div class="stack" style="--gap: var(--space-3)">
+    <h1 style="font-size: var(--step-2)">Code map</h1>
+    <p class="muted">Each box is a part of the code. What a part needs stands below it. Choose one to see what it needs and who uses it.</p>
+  </div>
+  <div class="cluster tabs" id="tabs" role="group" aria-label="Project"></div>
+  <p id="sum" role="status"></p>
+  <div class="lay">
+    <div class="map" id="map"></div>
+    <section class="about" id="about" aria-live="polite"></section>
+  </div>
+  <section class="ends stack" id="ends"></section>
+</main>
+<script>
+const maps = /*maps*/[];
+const made = /*made*/"";
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const one = Object.assign(document.createElement(tag), props); one.append(...kids); return one; };
+const many = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
+let now = maps.find(({ parts }) => parts.some(({ kind }) => kind === "block")) ?? maps[0];
+let picked = null;
+
+/** Who stands below whom: a part is above everything it needs. Parts that need each other share a row. */
+function order({ parts, ties }) {
+  const ids = parts.map(({ id }) => id);
+  const needs = new Map(ids.map((id) => [id, new Set(ties.filter((tie) => tie.from === id).map(({ to }) => to))]));
+  const reach = new Map(ids.map((id) => { const all = new Set(); const walk = (at) => { for (const to of needs.get(at) ?? []) if (!all.has(to)) { all.add(to); walk(to); } }; walk(id); return [id, all]; }));
+  const same = (a, b) => reach.get(a).has(b) && reach.get(b).has(a);
+  const knots = ids.filter((id) => ids.find((one) => one === id || same(one, id)) === id).map((id) => ids.filter((one) => one === id || same(one, id))).filter((group) => group.length > 1);
+  const deep = new Map();
+  const depth = (id) => { if (deep.has(id)) return deep.get(id); deep.set(id, 0); const group = ids.filter((one) => one === id || same(one, id)); const below = group.flatMap((one) => [...needs.get(one)]).filter((to) => !group.includes(to)); const d = below.length ? 1 + Math.max(...below.map(depth)) : 0; for (const one of group) deep.set(one, d); return d; };
+  ids.forEach(depth);
+  const all = [];
+  for (const id of ids) (all[deep.get(id)] ??= []).push(id);
+  return { rows: all.filter(Boolean).toReversed(), knots };
+}
+
+function draw() {
+  const { parts, ties, ends } = now;
+  for (const tab of $("tabs").children) tab.ariaPressed = String(tab.dataset.id === now.id);
+  const broken = ends.filter(({ broken }) => broken);
+  $("sum").textContent = `${many(parts.length, "part")}, ${many(now.files, "file")}, ${many(ties.reduce((sum, { what }) => sum + what.length, 0), "connection")}. ${broken.length ? many(broken.length, "connection leads", "connections lead") + " nowhere, see below." : "No connection leads nowhere."} Read from the code on ${made}.`;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.ariaHidden = "true";
+  const places = new Map(parts.map((part) => [part.id, part]));
+  $("map").replaceChildren(svg, ...order(now).rows.map((row) => el("div", { className: "row" }, ...row.map((id) => {
+    const node = el("button", { type: "button", className: "node", onclick: () => { choose(id === picked ? null : id); if (picked && matchMedia("(max-width: 64rem)").matches) $("about").scrollIntoView({ block: "nearest" }); } }, id, el("small", {}, many(places.get(id).files, "file")));
+    node.dataset.id = id;
+    return node;
+  }))));
+  lines();
+  choose(picked && places.has(picked) ? picked : null);
+  const list = (title, text, some) => some.length ? [el("h2", {}, title), el("p", {}, text), el("ul", {}, ...some.map(({ what, part, says, at }) => el("li", {}, el("code", {}, what), ` in ${part} ${says}. `, el("small", { className: "muted" }, at))))] : [];
+  $("ends").replaceChildren(
+    ...list("Connections that lead nowhere", "Each of these is a fault, or the map doesn't know this way yet.", broken),
+    ...list("Offered, and not used in here", "Functions that wait for your code. Each stands in the README of its block. One that isn't for you can go.", ends.filter(({ broken }) => !broken)),
+  );
+}
+
+function lines() {
+  const box = $("map").getBoundingClientRect();
+  const at = new Map([...$("map").querySelectorAll(".node")].map((node) => { const r = node.getBoundingClientRect(); return [node.dataset.id, { x: r.x - box.x + r.width / 2, top: r.y - box.y, end: r.bottom - box.y }]; }));
+  $("map").querySelector("svg").replaceChildren(...now.ties.map(({ from, to }) => {
+    const [a, b] = [at.get(from), at.get(to)];
+    const way = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const [y1, y2] = b.top > a.end ? [a.end, b.top] : a.top > b.end ? [a.top, b.end] : [a.end, b.end];
+    const bend = y1 === a.end && y2 === b.end ? 28 : (y2 - y1) / 2;
+    way.setAttribute("d", `M${a.x},${y1} C${a.x},${y1 + bend} ${b.x},${y1 === a.end && y2 === b.end ? y2 + 28 : y2 - bend} ${b.x},${y2}`);
+    Object.assign(way.dataset, { from, to });
+    return way;
+  }));
+  mark();
+}
+
+function mark() {
+  const needs = new Set(now.ties.filter(({ from }) => from === picked).map(({ to }) => to));
+  const users = new Set(now.ties.filter(({ to }) => to === picked).map(({ from }) => from));
+  $("map").classList.toggle("picked", !!picked);
+  for (const node of $("map").querySelectorAll(".node")) {
+    const { id } = node.dataset;
+    node.ariaPressed = String(id === picked);
+    node.classList.toggle("needs", needs.has(id));
+    node.classList.toggle("user", users.has(id) && !needs.has(id));
+  }
+  for (const way of $("map").querySelectorAll("path")) { way.classList.toggle("needs", way.dataset.from === picked); way.classList.toggle("user", way.dataset.to === picked); }
+}
+
+function choose(id) {
+  picked = id;
+  mark();
+  const part = now.parts.find((one) => one.id === id);
+  const codes = (all) => all.flatMap((one, i) => [...(i ? [", "] : []), el("code", {}, one)]);
+  if (!part) {
+    const busy = now.parts.map(({ id }) => ({ id, users: now.ties.filter(({ to }) => to === id).length })).filter(({ users }) => users > 1).toSorted((a, b) => b.users - a.users).slice(0, 6);
+    const alone = now.parts.filter(({ id }) => !now.ties.some(({ from, to }) => from === id || to === id));
+    $("about").replaceChildren(el("h2", { style: "font-size: var(--step-1)" }, now.id), ...(busy.length ? [el("h3", {}, "Most others stand on these"), el("ul", {}, ...busy.map(({ id, users }) => el("li", {}, el("strong", {}, id), `, used by ${users}. A change here reaches them all.`)))] : []), ...order(now).knots.map((knot) => el("div", {}, el("h3", {}, `${knot.length} parts that can't be taken apart`), el("p", {}, `${knot.join(", ")}. Each needs the others, directly or around a corner. Whoever wants one of them gets all.`))), ...(alone.length ? [el("h3", {}, "Tied to nothing"), el("p", {}, alone.map(({ id }) => id).join(", "))] : []));
+    return;
+  }
+  const side = (title, ties, other, none) => [el("h3", {}, title), ties.length ? el("ul", {}, ...ties.map((tie) => el("li", {}, el("details", {}, el("summary", {}, el("strong", {}, tie[other]), ` ${many(tie.what.length, "connection")}`), el("ul", {}, ...tie.what.map(({ how, what, at }) => el("li", {}, { calls: "takes ", table: "uses the table ", job: "queues the job ", list: "adds itself to the list of " }[how], el("code", {}, what), el("small", { className: "muted", style: "display: block" }, at)))))))) : el("p", { className: "muted" }, none)];
+  const facts = [["Tables", part.tables], ["Jobs", part.jobs], ["Settings that it reads", part.settings], ["Only your code calls these", part.open]].filter(([, all]) => all.length);
+  $("about").replaceChildren(
+    el("h2", { style: "font-size: var(--step-1)" }, part.id),
+    el("p", {}, part.title || { base: "What the template has in every project", feature: "A feature of the template" }[part.kind]),
+    ...(part.kind === "block" ? [el("p", {}, el("a", { href: `shared/fullstack/blocks/${part.id}/README.md` }, "Its README"))] : []),
+    ...side("Needs", now.ties.filter(({ from }) => from === id), "to", "Nothing. It stands at the bottom."),
+    ...side("Used by", now.ties.filter(({ to }) => to === id), "from", "Nobody in here. A page or your code calls it."),
+    ...facts.flatMap(([title, all]) => [el("h3", {}, title), el("p", {}, ...codes(all))]),
+  );
+}
+
+$("tabs").append(...maps.map((map) => { const tab = el("button", { type: "button", onclick: () => { now = map; draw(); } }, map.id); tab.dataset.id = map.id; return tab; }));
+addEventListener("resize", lines);
+addEventListener("keydown", ({ key }) => { if (key === "Escape") choose(null); });
+draw();
+</script>
+</body>
+</html>

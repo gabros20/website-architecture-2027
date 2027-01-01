@@ -240,7 +240,7 @@ Read and compared on 24 December 2026.
 
 **Artifacts.** Text, tables, charts and pictures are drawn by our own components from checked data. HTML runs in a frame without network, cookies or access to the app, and every version is kept. Open WebUI had a critical hole in exactly this place on 17 December (read), so the preview may reach no address of ours. It can't read your session. We don't promise that nothing can ever leave it.
 
-**Sandbox.** One function, `openSandbox()`, with two ways to run:
+**Sandbox.** One function, `boxOf()`, decided here with two ways to run, and today with a third, E2B:
 
 | | Isolation | Runs on |
 | --- | --- | --- |

@@ -31,6 +31,7 @@ Needs a running [agent service](https://github.com/gabros20/website-architecture
 
 ## Build on it
 
+- **The button** is `<AskButton away={t.away}>{t.ask}</AskButton>` from `features/agents/AskButton.tsx`, wherever it fits. `away` is what it says while the service can't be reached.
 - **A tool for your data:** an address as in [public-api](../public-api/README.md), and in the service a file in the `tools/` of the agent. Begin with one that only reads.
 - **A second assistant** is a second route like `api/ai`, with another `agent` in `door.server.ts`.
 - **A window of your own** uses `src/client.ts` of the service. The door stays as it is.

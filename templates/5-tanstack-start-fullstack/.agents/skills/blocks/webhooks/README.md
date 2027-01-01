@@ -25,6 +25,7 @@ Another service tells you that something happened: a payment, a sent mail, a new
 
 ## Build on it
 
-- **Another service** is an address with its own name in `from`, its own secret and its own `work`. The secret is a line in `env.server.ts`. While it is missing, every event is refused and the log says why.
+- **Your first service** is an address that gives the request to `answerWebhook(request, { db, from, secret, work })`. `work` gets the transaction and the event.
+- **Another service** is another address with its own name in `from`, its own secret and its own `work`. The secret is a line in `env.server.ts`. While it is missing, every event is refused and the log says why.
 - **Another signature:** write your own `signed` beside it, read with `saidBy`, and call `once` with `<service>:<id>`. `fromStripe` in [selling](../selling/README.md) is an example.
 - **Keep:** no secret means no entry, the signature is checked over the text as it came, and the id is saved in the transaction of the work.

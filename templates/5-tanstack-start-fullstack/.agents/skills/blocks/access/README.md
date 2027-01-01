@@ -66,6 +66,7 @@ A typed code can be guessed, so count the tries of each visitor. And never `pass
 
 ## Build on it
 
+- **Lessons that open one after the other:** `since(db, me(userId), "course:astro")` says from when somebody may use it, or null. Count the days from there.
 - **Another right** is a name, such as `course:second`. Nothing has to be registered: `give` it, and ask with `may` in the `where` of the content.
 - **Another way to get one,** such as an invoice, an import or a contract, calls `give` with a source of its own. The other sources don't notice.
 - **"Why do I have this?"** comes from `rightsOf(db, me(user.id))`. `/mine` answers it. The source is a word for you, so the page only gets what stands before the colon, and `from` in `words/access.en.ts` has a word for it. `names` and `why` there are for your rights and your reasons. For support ask `isStaff` first, and then with the names of the customer.

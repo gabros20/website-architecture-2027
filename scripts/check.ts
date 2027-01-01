@@ -3,6 +3,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { look } from './blocks.ts';
 import { look as lookAtAudit } from './audit.ts';
+import { look as lookAtMap } from './map.ts';
 import { look as lookAtTasks } from './tasks.ts';
 import { blocksIn, coverList, inPicture } from './cover.ts';
 import { named, root, templates } from './lib.ts';
@@ -58,6 +59,9 @@ for (const { id } of templates) {
   errors.push(...wrong);
   for (const [path] of old) errors.push(`${path.slice(root.length + 1)} is older than the code of the blocks: bun scripts/blocks.ts`);
 }
+
+// What is tied together by a name only leads somewhere: jobs, settings, tables, addresses, and the code that documents name.
+errors.push(...lookAtMap().errors);
 
 // The board: its cards make sense, and the page says the same.
 {

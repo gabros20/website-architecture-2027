@@ -15,6 +15,7 @@ This repository is a collection of web templates, one per stepping stone from a 
 | Know how blocks fit together, change one or make a new one | [docs/blocks.md](docs/blocks.md), then `bun scripts/blocks.ts` and `bun run sync` |
 | Change a template | its own `templates/<id>/AGENTS.md`. Read it before touching its code |
 | Know what to do next | [docs/tasks.md](docs/tasks.md): the board. `bun run tasks` shows what can start, `bun run tasks move <number> <column>` moves a card |
+| See what hangs together with what | `bun run map --open`: every part of a project, what it needs and who uses it, read from the code. `bun run map <part>` says the same in the terminal. Ask it before you change something that others use |
 | Know whether something is good enough | [docs/foundation-audit.md](docs/foundation-audit.md): the standard, with a number for each check. `bun run audit` shows results and gaps from [docs/audits/foundation.md](docs/audits/foundation.md) |
 | Know why something is this way, or record research | [wiki/README.md](wiki/README.md) |
 | Pick a stack or migrate an existing project | [skills/web-templates/SKILL.md](skills/web-templates/SKILL.md) |

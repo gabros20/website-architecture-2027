@@ -38,5 +38,6 @@ const readers = await db.select({ email: user.email }).from(user)
 ## Build on it
 
 - **A newsletter** takes four pieces: a form from [forms](../forms/README.md), a first mail with `later` from [jobs](../jobs/README.md), `agree` when its link is opened, and `agrees` in the query that sends. Put a link to `takeBack` into every mail.
+- **A page that shows a person what they agreed to** is `agreedBy(db, who)`: the words, when, and whether they took it back.
 - **New terms** get a new name and a page that asks everybody who has no row for it.
 - **Keep:** save the words that the person saw, taken from the words file at that moment.

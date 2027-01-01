@@ -29,6 +29,7 @@ Needs [limits](../limits/README.md) and the credits of [access](../access/README
 
 ## Build on it
 
+- **The address** is a route that calls `answerQuestion(request, { db, userId, ask })`, with the id from the login. Its answer is text that grows.
 - **Another provider** is another function of the type `Ask`. Nothing else knows it.
 - **Free answers every month** are `give` from [access](../access/README.md) with a source for each month.
 - **A longer piece of work** is a job that writes its answer into a row, and the page reads the row.
