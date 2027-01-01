@@ -32,7 +32,7 @@ await spend(db, { id: idOf(`launch/${user.id}`), owner: ownerOf(typed), kind: "m
   give(tx, `${source}/${user.id}`, `user:${user.id}`, { access: ["plan:pro"], ends: inAMonth }));
 ```
 
-A typed code can be guessed, so count the tries of each visitor.
+A typed code can be guessed, so count the tries of each visitor. And never `pass` on what belongs to such a word: the first one would get all hundred. `isSecret` tells the two apart.
 
 **In the chat and the agents** (templates with `src/features/usage/limits.ts`) somebody with `plan:pro` may spend five times as much. The numbers are in that file, count from the next question on, and the page about usage shows them. When the plan ends, the small numbers count again.
 
@@ -45,7 +45,7 @@ A typed code can be guessed, so count the tries of each visitor.
 | Used by | [ai](../ai/README.md), [selling](../selling/README.md) |
 | Pages | none |
 | Tables | `access`, `credits`, `spent`, `taken` |
-| To call from your code | `end`, `give`, `giveBack`, `has`, `idOf`, `known`, `left`, `may`, `me`, `newCode`, `ownerOf`, `pass`, `since`, `spend`, `under` |
+| To call from your code | `end`, `give`, `giveBack`, `has`, `idOf`, `isSecret`, `known`, `left`, `may`, `me`, `newCode`, `ownerOf`, `pass`, `since`, `spend`, `under` |
 | Adds itself to | `server/keep.ts` |
 | Tests | `src/features/access/access.test.ts`, `src/features/access/race.test.ts`, `src/features/access/rights.test.ts`, `src/features/usage/plan.test.ts` |
 

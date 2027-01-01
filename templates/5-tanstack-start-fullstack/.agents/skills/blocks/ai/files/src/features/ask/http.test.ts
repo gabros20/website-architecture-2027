@@ -23,6 +23,11 @@ const broken: Ask = () => {
 };
 const down: Ask = () => ({ [Symbol.asyncIterator]: () => ({ next: () => Promise.reject(new Error("503")) }) });
 
+// oxlint-disable-next-line require-yield
+async function* silent() {
+  await Bun.sleep(1);
+}
+
 async function* because() {
   yield "Because ";
   await Bun.sleep(1);
@@ -36,10 +41,29 @@ test("the answer comes in pieces and costs one credit", async () => {
 
 test("a model that is down costs nothing", async () => {
   const quiet = spyOn(console, "error").mockImplementation(() => {});
-  for (const ask of [down, broken]) {
+  for (const ask of [down, broken, silent]) {
     expect((await send(ask)).status).toBe(502);
     expect(await left(db, "user:ada", "answer")).toBe(1);
   }
+  quiet.mockRestore();
+});
+
+test("whoever leaves before the first word has used their credit", async () => {
+  const quiet = spyOn(console, "error").mockImplementation(() => {});
+  const gone = new AbortController();
+  const ask: Ask = async function* (_, signal) {
+    gone.abort();
+    await Bun.sleep(1);
+    signal.throwIfAborted();
+    yield "Too late";
+  };
+  const request = new Request("https://site.example/api/ask", {
+    method: "POST",
+    body: '{"question":"Why?"}',
+    signal: gone.signal,
+  });
+  expect((await answerQuestion(request, { db, userId: "ada", ask })).status).toBe(502);
+  expect(await left(db, "user:ada", "answer")).toBe(0);
   quiet.mockRestore();
 });
 

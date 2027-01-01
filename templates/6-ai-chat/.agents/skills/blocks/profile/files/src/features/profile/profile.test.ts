@@ -6,7 +6,7 @@ import type { Db } from "../../server/db.server.ts";
 import type { Mail } from "../../server/mail.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import { user } from "../account/tables.server.ts";
-import { movable, rename } from "./profile.server.ts";
+import { freshLinks, movable, rename } from "./profile.server.ts";
 import { NewName } from "./profile.ts";
 
 const site = "https://site.example";
@@ -28,6 +28,7 @@ async function start() {
   const auth = betterAuth({
     ...options,
     user: { ...options.user, changeEmail: movable(send) },
+    plugins: [freshLinks()],
     rateLimit: { enabled: false },
     logger: { disabled: true },
   });
@@ -83,6 +84,32 @@ test("with another address the open sessions go on, and links to the old one are
   expect(await people()).toEqual(before);
   await call("reset-password", { token: decodeURIComponent(old), newPassword: "somebody else's words" });
   expect((await call("sign-in/email", { ...ada, email: "ada@new.example" })).status).toBe(200);
+});
+
+test("a new password ends a change of address that somebody else has begun, at either of its two links", async () => {
+  const { box, call, press, cookie } = await start();
+  const reset = async (newPassword: string) => {
+    await call("request-password-reset", { email: ada.email });
+    const token = decodeURIComponent(/token=(\S+)/.exec(box.at(-1)!.text)![1]!);
+    expect((await call("reset-password", { token, newPassword })).status).toBe(200);
+  };
+  const open = (text: string) => call(`verify-email?token=${/token=(\S+)/.exec(text)![1]!}`);
+  await call("change-email", { newEmail: "eve@example.com" }, cookie);
+  const first = box.at(-1)!;
+  await press();
+  const second = box.at(-1)!;
+  expect(second.to).toBe("eve@example.com");
+  await Bun.sleep(1000);
+  await reset("a new long password");
+  const mails = box.length;
+  for (const { text } of [first, second]) expect((await open(text)).status).toBe(401);
+  expect([(await people())[0]!.email, box.length]).toEqual([ada.email, mails]);
+  // With the new password it begins again, and works.
+  const again = (await call("sign-in/email", { ...ada, password: "a new long password" })).cookie;
+  await call("change-email", { newEmail: "ada@new.example" }, again);
+  await press();
+  await press();
+  expect((await people())[0]!.email).toBe("ada@new.example");
 });
 
 test("nobody learns whether an address has an account, and nobody without a session changes one", async () => {

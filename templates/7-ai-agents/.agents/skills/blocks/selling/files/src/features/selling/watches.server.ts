@@ -1,4 +1,4 @@
-import { and, eq, gt, inArray, isNull, lt, notExists, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, isNull, lt, notExists, or, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { under } from "../access/store.server.ts";
 import { access, credits } from "../access/tables.server.ts";
@@ -65,10 +65,7 @@ export const unanswered: Watch = {
         lt(withdrawals.createdAt, sql`now() - interval '7 days'`),
         inArray(
           withdrawals.number,
-          db
-            .select({ number: purchases.number })
-            .from(purchases)
-            .where(inArray(purchases.state, ["paid", "late"])),
+          db.select({ number: purchases.number }).from(purchases).where(isNotNull(purchases.paidAt)),
         ),
       ),
     ),

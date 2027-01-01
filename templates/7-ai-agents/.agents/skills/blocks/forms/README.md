@@ -54,7 +54,7 @@ A static website has nobody who could take a message. This app can do that for a
 
 - The page is not linked yet: put it where your visitors look for it. Whoever reads `/inbox` needs a row in `staff`, see [staff](../staff/README.md).
 - It takes text. For files add [uploads](../uploads/README.md).
-- `/inbox` shows the last 200, without a search, a status or an answer. You answer from your mailbox.
+- `/inbox` shows the last 200 that arrived and the last 200 on the shelf, without a search, a status or an answer. You answer from your mailbox.
 - Another website is a line in a file, so adding one is a release.
 - There is no puzzle against robots. When real spam gets through all of this, add a challenge that you host yourself, such as [ALTCHA](https://github.com/altcha-org/altcha): put its result into `suspicion`, so a wrong answer means the shelf and not a lost message.
 

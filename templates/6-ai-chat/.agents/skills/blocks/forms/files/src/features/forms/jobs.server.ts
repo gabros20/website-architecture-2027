@@ -1,4 +1,4 @@
-import { and, eq, gt, isNotNull, like, or, sql } from "drizzle-orm";
+import { and, eq, gte, isNotNull, like, or } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { sendMail } from "../../server/mail.server.ts";
@@ -34,14 +34,15 @@ export async function formMail({ id: key, data }: Job<{ id: string }>, db: Db) {
 }
 formMail.again = true;
 
-/** Once a day, when something landed on the shelf. */
-export async function shelfMail({ id: key, data }: Job<{ source: string; locale: string }>, db: Db) {
-  const { source, locale } = data;
+/** Once a day, when something landed on the shelf. It counts from the message that planned it, so a mail that goes out days
+ * late says the same. */
+export async function shelfMail({ id: key, data }: Job<{ source: string; locale: string; since: string }>, db: Db) {
+  const { source, locale, since } = data;
   const { to, inbox } = box();
   const waiting = and(
     or(eq(messages.form, source), like(messages.form, `${source.replaceAll("_", "\\_")}.%`)),
     isNotNull(messages.shelf),
-    gt(messages.createdAt, sql`now() - interval '25 hours'`),
+    gte(messages.createdAt, new Date(since)),
   );
   const count = await db.$count(messages, waiting);
   if (count > 0) await sendMail({ to, ...wordsIn(locale).shelf(count, nameOf(source), inbox(locale as Locale)), key });

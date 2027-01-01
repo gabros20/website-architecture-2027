@@ -23,6 +23,9 @@ export const me = (userId: string, ...more: string[]) => [`user:${userId}`, ...m
 const hash = (text: string) => createHash("sha256").update(text).digest();
 /** A secret for a link. Keep `ownerOf(code)`: whoever can read the database can't open it. */
 export const newCode = () => randomBytes(16).toString("base64url");
+/** Whether it can be one of these. Ask before you `pass` on what a visitor typed: "LAUNCH" owns something too, and that is
+ * for everybody who knows it. */
+export const isSecret = (code: string) => /^[\w-]{22}$/.test(code);
 export const ownerOf = (code: string) => `code:${hash(code).toString("base64url")}`;
 /** An id for `spend` that is the same for the same words. */
 export const idOf = (text: string) =>

@@ -40,11 +40,13 @@ export async function answerQuestion(
   try {
     const words = ask(input.data.question, request.signal)[Symbol.asyncIterator]();
     const first = await words.next();
+    if (first.done) throw new Error("The model said nothing");
     const headers = { "content-type": "text/plain; charset=utf-8", "cache-control": "private, no-store" };
     return new Response(streamed(from(first, words)), { headers });
   } catch (error) {
     console.error(error);
-    await giveBack(db, id);
+    // Whoever leaves before the first word has asked all the same, and the provider wants its money.
+    if (!request.signal.aborted) await giveBack(db, id);
     return no(502, "failed");
   }
 }

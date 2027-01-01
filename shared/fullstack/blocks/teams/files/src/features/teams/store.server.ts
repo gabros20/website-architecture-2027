@@ -55,6 +55,11 @@ export async function heldRole(tx: Tx, userId: string, teamId: string) {
   return row?.role ?? null;
 }
 
+/** One change of who is in a team after the other, or two owners leave at the same moment. Whoever only adds something that
+ * the team owns doesn't wait for this. */
+export const lock = (tx: Tx, teamId: string) =>
+  tx.select({ id: teams.id }).from(teams).where(eq(teams.id, teamId)).for("no key update");
+
 const WEEK = 7 * 24 * 3600_000;
 
 /** Only owners invite. Send the id with `sendMail`, in a link to a page with a button. The link before this one stops. */
@@ -82,6 +87,12 @@ export const join = (db: Db, userId: string, invitationId: string) =>
       .from(user)
       .where(and(eq(user.id, userId), user.emailVerified));
     if (!person) return null;
+    const [invited] = await tx
+      .select({ teamId: invitations.teamId })
+      .from(invitations)
+      .where(eq(invitations.id, invitationId));
+    // Its only member may be leaving now, and the team with them.
+    if (invited) await lock(tx, invited.teamId);
     const [used] = await tx
       .delete(invitations)
       .where(

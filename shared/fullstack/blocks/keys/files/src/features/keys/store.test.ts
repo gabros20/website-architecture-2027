@@ -4,6 +4,7 @@ import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
 import * as acting from "../account/acting.server.ts";
 import { user } from "../account/tables.server.ts";
+import { authOptions } from "../../server/auth-options.server.ts";
 import { createKey, deleteKey, keysOf, personOf } from "./store.server.ts";
 import { apiKeys } from "./tables.server.ts";
 
@@ -61,6 +62,14 @@ test("a key stops when its person has to, and works again with them", async () =
   expect(may).toHaveBeenCalledWith(db, "ada");
   may.mockRestore();
   expect(await who(`Bearer ${ada}`)).toBe("ada");
+});
+
+test("whoever gets their account back with a link ends every key in it, and nobody else's", async () => {
+  await db.insert(user).values({ id: "ben", name: "Ben", email: "ben@example.com" });
+  const key = await createKey(db, "ben", { name: "Of a thief", may: "write" });
+  const { emailAndPassword } = authOptions(db, { send: () => Promise.resolve() });
+  await emailAndPassword.onPasswordReset!({ user: { id: "ben" } } as never);
+  expect([await who(`Bearer ${key}`), await who(`Bearer ${ada}`)]).toEqual([null, "ada"]);
 });
 
 test("only its person sees and deletes it, and then it opens nothing", async () => {

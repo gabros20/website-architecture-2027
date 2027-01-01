@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, type SQL, sql } from "drizzle-orm";
 import type { Db } from "../../server/db.server.ts";
 import { later } from "../jobs/store.server.ts";
 import { allow } from "../limits/store.server.ts";
@@ -40,7 +40,7 @@ export const receive = (db: Db, { form, fields, locale, trap = "", isElsewhere =
       .insert(messages)
       .values({ form, fields, locale, shelf, once, until })
       .onConflictDoNothing()
-      .returning({ id: messages.id });
+      .returning({ id: messages.id, createdAt: messages.createdAt });
     if (!message) return;
     if (!shelf) {
       await later(tx, "formMail", { id: message.id });
@@ -49,27 +49,37 @@ export const receive = (db: Db, { form, fields, locale, trap = "", isElsewhere =
 
     // One mail a day about the shelf, however much lands there.
     if (await allow(tx, `shelf:${source}`, { most: 1, seconds: 24 * HOUR }))
-      await later(tx, "shelfMail", { source, locale }, { at: new Date(Date.now() + 24 * HOUR * 1000) });
+      await later(
+        tx,
+        "shelfMail",
+        { source, locale, since: message.createdAt.toISOString() },
+        { at: new Date(Date.now() + 24 * HOUR * 1000) },
+      );
     if (flood && (await allow(tx, `flood:${source}`, { most: 1, seconds: HOUR })))
       await later(tx, "tell", {
         text: `More than ${MOST} messages in an hour from "${source}". The rest waits in /inbox.`,
       });
   });
 
-/** The newest messages, or the shelf. Empty for everybody who isn't staff. */
-export const inbox = (db: Db, staffId: string) =>
-  db
-    .select({
-      id: messages.id,
-      form: messages.form,
-      fields: messages.fields,
-      shelf: messages.shelf,
-      createdAt: messages.createdAt,
-    })
-    .from(messages)
-    .where(asStaff(db, staffId))
-    .orderBy(desc(messages.createdAt), desc(messages.id))
-    .limit(200);
+/** The newest 200 on the shelf and the newest 200 that arrived. Each for itself, or many of one would hide the other.
+ * Empty for everybody who isn't staff. */
+export async function inbox(db: Db, staffId: string) {
+  const newest = (where: SQL) =>
+    db
+      .select({
+        id: messages.id,
+        form: messages.form,
+        fields: messages.fields,
+        shelf: messages.shelf,
+        createdAt: messages.createdAt,
+      })
+      .from(messages)
+      .where(and(where, asStaff(db, staffId)))
+      .orderBy(desc(messages.createdAt), desc(messages.id))
+      .limit(200);
+  const [shelf, arrived] = await Promise.all([newest(isNotNull(messages.shelf)), newest(isNull(messages.shelf))]);
+  return [...shelf, ...arrived];
+}
 
 /** Takes a message from the shelf and mails it. False when it wasn't there. */
 export const release = (db: Db, staffId: string, id: string) =>

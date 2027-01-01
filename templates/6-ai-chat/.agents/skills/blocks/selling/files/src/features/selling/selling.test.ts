@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { stripeStandIn } from "../../../scripts/stripe.ts";
 import type { Db } from "../../server/db.server.ts";
 import { openPglite } from "../../server/pglite.server.ts";
-import { give, has, left, me, spend } from "../access/store.server.ts";
+import { give, has, left, me, newCode, ownerOf, spend } from "../access/store.server.ts";
 import { access, credits } from "../access/tables.server.ts";
 import { user } from "../account/tables.server.ts";
 import { forget } from "../jobs/http.server.ts";
@@ -44,6 +44,7 @@ beforeAll(async () => {
   swap({
     course: { prices: ["course"], gives: ["course:first"] },
     pro: { prices: ["pro_monthly", "pro_yearly"], gives: ["plan:pro"], credits: { answer: 500 }, only: "plan" },
+    max: { prices: ["max_yearly"], gives: ["plan:max"], credits: { answer: 2000 }, only: "plan" },
     answers: { prices: ["answers"], credits: { answer: 500 } },
   });
   db = await openPglite("memory");
@@ -238,9 +239,11 @@ test("a plan goes on while it is paid, and three days more", async () => {
 test("a failed card gives no new month, and nobody gets a second plan because of it", async () => {
   const { number, subscription } = await bought("pro", "pro_monthly");
   const [period] = subscription.items.data;
+  const paid = bank.invoices.at(-1)!.lines.data[0]!.period;
   const move = (days: number) => {
     period!.current_period_start -= days * DAY;
     period!.current_period_end -= days * DAY;
+    if (days > 0) paid.end -= days * DAY;
   };
   // Two days into a month that isn't paid.
   Object.assign(period!, {
@@ -249,14 +252,12 @@ test("a failed card gives no new month, and nobody gets a second plan because of
   });
   move(32);
   subscription.status = "past_due";
-  await db.update(purchases).set({ until: new Date(period!.current_period_start * 1000) });
   await refresh(db, number);
   expect([await may("plan:pro"), (await purchaseOf(db, number))!.state]).toEqual([true, "late"]);
   expect(await db.$count(credits)).toBe(1);
   await expect(buy(db, ada, wants("pro", "pro_yearly"))).rejects.toThrow("bought");
   // Four days: over. And another month that begins without money gives no days either.
   move(2);
-  await db.update(purchases).set({ until: new Date(period!.current_period_start * 1000) });
   await refresh(db, number);
   expect(await may("plan:pro")).toBe(false);
   move(-30);
@@ -276,6 +277,8 @@ test("Stripe calls a new month active for an hour before it tries the card, and 
   });
   await refresh(db, number);
   bank.renew(subscription);
+  const unpaid = bank.invoices.pop()!;
+  for (const { period: paid } of bank.invoices.at(-1)!.lines.data) paid.end -= 31 * DAY;
   await refresh(db, number);
   expect(await answersOf()).toBe(500);
   await spend(db, { id: crypto.randomUUID(), owner: "user:ada", kind: "answer", amount: 100 }, null);
@@ -283,6 +286,7 @@ test("Stripe calls a new month active for an hour before it tries the card, and 
   await refresh(db, number);
   expect([await may("plan:pro"), await answersOf()]).toEqual([true, 0]);
   // The second try works, and what was used stays used.
+  bank.invoices.push(unpaid);
   subscription.status = "active";
   await refresh(db, number);
   expect(await answersOf()).toBe(400);
@@ -305,11 +309,81 @@ test("a new month brings new credits, what was left is gone, and asking again ad
   await spend(db, { id: crypto.randomUUID(), owner: "user:ada", kind: "answer", amount: 100 }, null);
   await refresh(db, number);
   expect(await answersOf()).toBe(400);
+  // A month goes by.
   const [period] = subscription.items.data;
-  period!.current_period_start -= 2 * DAY;
-  period!.current_period_end += 28 * DAY;
+  const before = await db.select().from(credits);
+  for (const { source } of before)
+    await db
+      .update(credits)
+      .set({
+        source: `bought:${number}/2026-01-01`,
+        starts: sql`${credits.starts} - interval '30 days'`,
+        ends: sql`now()`,
+      })
+      .where(eq(credits.source, source));
+  period!.current_period_end += 1 * DAY;
   await refresh(db, number);
   expect(await answersOf()).toBe(500);
+});
+
+/** As if everything of this purchase had happened so many days earlier. */
+async function daysPass(number: string, subscription: { items: { data: object[] } }, days: number) {
+  const [period] = subscription.items.data as [{ current_period_start: number; current_period_end: number }];
+  period.current_period_start -= days * DAY;
+  period.current_period_end -= days * DAY;
+  for (const { lines } of bank.invoices)
+    for (const line of lines.data) {
+      line.period.start -= days * DAY;
+      line.period.end -= days * DAY;
+    }
+  const before = (column: typeof credits.starts | typeof credits.ends) => sql`${column} - interval '1 day' * ${days}`;
+  const day = sql`to_char(split_part(${credits.source}, '/', 2)::date - ${days}::int, 'YYYY-MM-DD')`;
+  await db.update(credits).set({
+    source: sql`split_part(${credits.source}, '/', 1) || '/' || ${day}`,
+    starts: before(credits.starts),
+    ends: before(credits.ends),
+  });
+  await refresh(db, number);
+}
+
+test("another plan in the middle of a month isn't a second month: what was used too early comes along", async () => {
+  const { number, subscription } = await bought("pro", "pro_monthly");
+  await daysPass(number, subscription, 3);
+  await spend(db, { id: crypto.randomUUID(), owner: "user:ada", kind: "answer", amount: 500 }, null);
+  // A tenth of the month has gone by, so 50 were due, and 450 were used ahead of their time.
+  bank.change(subscription, "pro_yearly");
+  await refresh(db, number);
+  expect(await answersOf()).toBe(50);
+  for (let i = 0; i < 2; i++) await refresh(db, number);
+  expect(await answersOf()).toBe(50);
+  // A larger plan has more, and the same are missing.
+  await spend(db, { id: crypto.randomUUID(), owner: "user:ada", kind: "answer", amount: 50 }, null);
+  bank.change(subscription, "max_yearly");
+  await refresh(db, number);
+  expect(await answersOf()).toBe(1500);
+});
+
+test("whoever used no more than their days gets a whole new month with another plan", async () => {
+  const { number, subscription } = await bought("pro", "pro_monthly");
+  await daysPass(number, subscription, 15);
+  await spend(db, { id: crypto.randomUUID(), owner: "user:ada", kind: "answer", amount: 200 }, null);
+  bank.change(subscription, "pro_yearly");
+  await refresh(db, number);
+  expect(await answersOf()).toBe(500);
+});
+
+test("a larger plan that the card doesn't pay takes nothing from the year that is paid, and isn't given", async () => {
+  const { number, subscription } = await bought("pro", "pro_yearly");
+  await daysPass(number, subscription, 100);
+  const paidTo = subscription.items.data[0]!.current_period_end;
+  bank.change(subscription, "max_yearly", { isPaid: false });
+  await refresh(db, number);
+  expect([await may("plan:pro"), await may("plan:max"), await answersOf()]).toEqual([true, false, 500]);
+  const row = (await purchaseOf(db, number))!;
+  expect([row.state, Number(row.until) / 1000]).toEqual(["late", paidTo]);
+  subscription.status = "active";
+  await refresh(db, number);
+  expect([await may("plan:pro"), await may("plan:max")]).toEqual([false, true]);
 });
 
 test("the clock asks by itself when a month is over, without any event", async () => {
@@ -467,6 +541,17 @@ test("a guest gets a link that works once, for one account", async () => {
   expect(dump).not.toContain(code);
 });
 
+test("a word that many people know opens nothing, whatever it owns", async () => {
+  await give(db, "campaign:launch", ownerOf("LAUNCH"), { credits: { month: 100 } });
+  await expect(openCode(db, "ada", "LAUNCH")).rejects.toThrow("opened");
+  expect([await left(db, ownerOf("LAUNCH"), "month"), await left(db, "user:ada", "month")]).toEqual([100, 0]);
+  // What you hand out yourself has a secret of its own, and opens without a purchase.
+  const code = newCode();
+  await give(db, "gift:1", ownerOf(code), { access: ["course:first"] });
+  await openCode(db, "ada", code);
+  expect(await may("course:first")).toBe(true);
+});
+
 test("whoever opened a link may use it, and the card of the guest stays out of reach", async () => {
   await db.insert(user).values({ id: "ben", name: "Ben", email: "buyer@example.com" });
   const opened = async (by: string) => {
@@ -590,6 +675,31 @@ test("somebody hears when a withdrawal has no answer for a week", async () => {
   expect(await unanswered.ask(db)).toBe(1);
   await stop(db, { number, refund: true });
   expect(await unanswered.ask(db)).toBe(0);
+});
+
+test("somebody hears when the money for a subscription never went back, although it is over", async () => {
+  const { number } = await bought("pro", "pro_monthly");
+  expect(await withdraw(db, wish(number))).toBe(true);
+  bank.hooks.before = (call) => (call === "POST refunds" ? 402 : undefined);
+  await expect(stop(db, { number, refund: true })).rejects.toThrow("402");
+  await refresh(db, number);
+  expect((await purchaseOf(db, number))!.state).toBe("over");
+  await db.update(withdrawals).set({ createdAt: sql`now() - interval '8 days'` });
+  expect(await unanswered.ask(db)).toBe(1);
+  // A person mends it and starts the job again.
+  bank.hooks.before = () => undefined;
+  await stop(db, { number, refund: true });
+  expect(await unanswered.ask(db)).toBe(0);
+});
+
+test("a withdrawal that waits for a person still waits when the buyer cancels in the portal", async () => {
+  const { number, subscription } = await bought("pro", "pro_monthly");
+  await spend(db, { id: crypto.randomUUID(), owner: "user:ada", kind: "answer" }, null);
+  expect(await withdraw(db, wish(number))).toBe(false);
+  subscription.status = "canceled";
+  await refresh(db, number);
+  await db.update(withdrawals).set({ createdAt: sql`now() - interval '8 days'` });
+  expect(await unanswered.ask(db)).toBe(1);
 });
 
 test("nobody can send a link to a stranger in the name of the shop", async () => {

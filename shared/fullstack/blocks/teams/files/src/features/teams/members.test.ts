@@ -68,6 +68,14 @@ test("leaving and being taken out end it at once, also what the person had open"
   expect(await roles()).toEqual({ ada: "owner" });
 });
 
+test("whoever was taken out doesn't come back with an invitation that was still open", async () => {
+  const old = await invite(db, "ada", team, "Ben@example.com");
+  const other = await invite(db, "ada", team, "somebody@example.com");
+  expect(await takeOut(db, "ada", of("ben"))).toBe(true);
+  expect(await join(db, "ben", old!)).toBeNull();
+  expect((await db.select().from(invitations)).map(({ id }) => id)).toEqual([other!]);
+});
+
 test("a team is handed over, and it never stands without an owner", async () => {
   await expect(takeOut(db, "ada", of("ada"))).rejects.toThrow("lastOwner");
   await expect(setRole(db, "ada", of("ada"), "member")).rejects.toThrow("lastOwner");

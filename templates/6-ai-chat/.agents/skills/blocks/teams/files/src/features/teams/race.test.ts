@@ -10,7 +10,7 @@ import { user } from "../account/tables.server.ts";
 import { leaveTeams } from "./leaving.server.ts";
 import { membersOf, setRole } from "./members.server.ts";
 import { createProject, renameProject } from "./projects.server.ts";
-import { createTeam, invite } from "./store.server.ts";
+import { createTeam, invite, join } from "./store.server.ts";
 import { invitations, teamMembers, teamProjects, teams } from "./tables.server.ts";
 
 const url = process.env.RACE_URL;
@@ -49,6 +49,30 @@ test.skipIf(!url)("of two owners who leave together one stays, and the team keep
   await out;
   expect(await late).toEqual([null, null]);
   expect([await db.$count(teamProjects), await db.$count(invitations)]).toEqual([0, 0]);
+
+  // The only one in a team deletes their account and has just seen that nobody else is in it. Now somebody joins.
+  const [ann, bob] = ["ann", "bob"].map((name) => `${name}-${crypto.randomUUID()}`) as [string, string];
+  await db
+    .insert(user)
+    .values([ann, bob].map((id) => ({ id, name: id, email: `${id}@example.com`, emailVerified: true })));
+  const small = await createTeam(db, ann, "Small");
+  const link = await invite(db, ann, small.id, `${bob}@example.com`);
+  const go = Promise.withResolvers<void>();
+  const isHeld = Promise.withResolvers<void>();
+  const held = db.transaction(async (tx) => {
+    await tx.select().from(teamMembers).where(eq(teamMembers.userId, ann)).for("share");
+    isHeld.resolve();
+    await go.promise;
+  });
+  await isHeld.promise;
+  const leaving = leaveTeams(db, ann); // stops where it deletes
+  await Bun.sleep(200);
+  const joining = join(db, bob, link!);
+  await Bun.sleep(200);
+  go.resolve();
+  await Promise.all([held, leaving]);
+  expect(await joining).toBeNull();
+  expect(await db.$count(teams, eq(teams.id, small.id))).toBe(0);
 
   // Two owners make each other a member. One of them is too late, and there is still an owner.
   for (let round = 0; round < 20; round++) {

@@ -6,7 +6,7 @@ import type { Db, Tx } from "../../server/db.server.ts";
 import { env } from "../../server/env.server.ts";
 import { type Locale, localize } from "../../words/locales.ts";
 import { sellingMails } from "../../words/selling-mails.ts";
-import { end, give, newCode, ownerOf, pass, under } from "../access/store.server.ts";
+import { end, give, isSecret, newCode, ownerOf, pass, under } from "../access/store.server.ts";
 import { credits } from "../access/tables.server.ts";
 import { user } from "../account/tables.server.ts";
 import { later } from "../jobs/store.server.ts";
@@ -160,20 +160,41 @@ export async function buy(db: Db, buyer: Buyer | null, wanted: Omit<Buy, "act">)
 }
 
 /** The credits of a subscription, month by month. Another plan can begin a new month in the middle of an old one, and
- * only one of them counts. */
+ * only one of them counts. What somebody has used of the old one ahead of its days is used in the new one too, or
+ * changing plans would fill it up again. */
 async function giveMonths(tx: Tx, source: string, row: Purchase, months: NonNullable<Facts["months"]>) {
   const all = months.map((month) => ({ ...month, mine: `${source}/${month.from.toISOString().slice(0, 10)}` }));
   const kept = [source, ...all.map(({ mine }) => mine)];
   const isOther = and(under(credits.source, source), notInArray(credits.source, kept));
   const old = await tx
-    .selectDistinct({ source: credits.source })
+    .select({
+      source: credits.source,
+      kind: credits.kind,
+      due: sql<number>`greatest(0, ${credits.amount} * extract(epoch from now() - ${credits.starts}) / extract(epoch from ${credits.ends} - ${credits.starts}))::float`,
+    })
     .from(credits)
     .where(and(isOther, gt(credits.ends, sql`now()`)));
-  for (const { source: before } of old) await end(tx, before, "Another month");
+  for (const before of new Set(old.map((month) => month.source))) await end(tx, before, "Another month");
+  // Read after the end: now nobody spends from them any more.
+  const ahead = new Map<string, number>();
+  for (const { source: before, kind, due } of old) {
+    const [now] = await tx
+      .select({ used: credits.used })
+      .from(credits)
+      .where(and(eq(credits.source, before), eq(credits.kind, kind)));
+    ahead.set(kind, (ahead.get(kind) ?? 0) + Math.max(0, Math.round((now?.used ?? 0) - due)));
+  }
   const { credits: counted = {} } = productOf(row.product as ProductName);
   // This month counts from now on, the next one from its first day.
-  for (const [at, { mine, from, to }] of all.entries())
+  for (const [at, { mine, from, to }] of all.entries()) {
     await give(tx, mine, row.owner!, { credits: counted, ends: to, ...(at > 0 && { starts: from }) });
+    if (at > 0) continue;
+    for (const [kind, used] of ahead)
+      await tx
+        .update(credits)
+        .set({ used: sql`least(${credits.amount}, ${credits.used} + ${used}::int)` })
+        .where(and(eq(credits.source, mine), eq(credits.kind, kind)));
+  }
 }
 
 /** Gives what is paid, and ends what isn't. */
@@ -200,6 +221,9 @@ function nextLook({ state, until, months }: Facts) {
   // At once when it turns. And when Stripe is a bit slower than the calendar, every hour.
   return new Date(next.getTime() > Date.now() ? next.getTime() + MINUTE : Date.now() + HOUR);
 }
+
+const answered = (db: Db, number: string) =>
+  db.update(withdrawals).set({ state: "done" }).where(eq(withdrawals.number, number));
 
 /** Asks Stripe how one purchase is now, and sets what it gives. As often as you like, and several at once. */
 export async function refresh(db: Db, number: string) {
@@ -235,8 +259,8 @@ export async function refresh(db: Db, number: string) {
       .where(eq(purchases.number, number))
       .returning();
     await settle(tx, now!, facts);
-    if (facts.state === "over")
-      await tx.update(withdrawals).set({ state: "done" }).where(eq(withdrawals.number, number));
+    // Over alone isn't enough: a subscription is cancelled first, and its money may still be here.
+    if (facts.why === "refunded") await answered(tx, number);
     if (!isNew || !email) return;
     const mails = sellingMails[now!.locale as Locale] ?? sellingMails.en;
     const mail = mails.bought({
@@ -254,6 +278,8 @@ export async function refresh(db: Db, number: string) {
 /** Whoever has the link of a guest or a gift, and an account, gets what it stands for. */
 export const openCode = (db: Db, userId: string, code: string) =>
   db.transaction(async (tx) => {
+    // A word that many people know, like that of a campaign, owns what is for all of them.
+    if (!isSecret(code)) throw new Expected("opened");
     const [from, to] = [ownerOf(code), `user:${userId}`];
     // This row first, like `refresh` does it, or the two could wait for each other.
     const [row] = await tx.select().from(purchases).where(eq(purchases.owner, from)).for("update");
@@ -296,7 +322,10 @@ const isFresh = ({ paidAt }: Purchase) =>
 export const withdraw = (db: Db, { number, name, email, locale }: Extract<Act, { act: "withdraw" }>) =>
   db.transaction(async (tx) => {
     const [row] = await tx.select().from(purchases).where(eq(purchases.number, number)).for("update");
-    await tx.insert(withdrawals).values({ number, name, email });
+    // Once more, after the money went back.
+    const isAnswered = and(eq(withdrawals.number, number), eq(withdrawals.state, "done"));
+    const isBack = row?.state === "over" && (await tx.$count(withdrawals, isAnswered)) > 0;
+    await tx.insert(withdrawals).values({ number, name, email, ...(isBack && { state: "done" }) });
     const isPaid = row?.state === "paid" || row?.state === "late";
     // Locked: nobody spends one between this look and the end below.
     const isUsed = (
@@ -329,7 +358,8 @@ export const withdraw = (db: Db, { number, name, email, locale }: Extract<Act, {
     return byItself;
   });
 
-/** Ends a purchase at Stripe, and gives the money back if wanted. Works again after a crash in the middle. */
+/** Ends a purchase at Stripe, and gives the money back if wanted. First the end: when the money can't go back, at least no
+ * more is taken. Works again after a crash in the middle. */
 export async function stop(db: Db, { number, refund }: { number: string; refund: boolean }) {
   const row = await one(db, number);
   if (!row) return;
@@ -341,6 +371,7 @@ export async function stop(db: Db, { number, refund }: { number: string; refund:
         "charge_already_refunded",
       );
   await refresh(db, number);
+  if (refund) await answered(db, number);
 }
 
 const shown = (row: Purchase) => ({

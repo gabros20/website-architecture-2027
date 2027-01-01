@@ -46,6 +46,9 @@ export async function deleteKey(db: Db, userId: string, id: string) {
   return gone.length === 1;
 }
 
+/** Somebody gets their account back with a link from their mailbox. Whoever was in it may have made a key. */
+export const dropKeys = (db: Db, userId: string) => db.delete(apiKeys).where(eq(apiKeys.userId, userId));
+
 /** Whose key came with this request, or null: no key, one that is over, one that may not do this, or somebody who may
  * not act right now. `needs` is what the address is about to do. */
 export async function personOf(db: Db, request: Request, needs: "read" | "write") {

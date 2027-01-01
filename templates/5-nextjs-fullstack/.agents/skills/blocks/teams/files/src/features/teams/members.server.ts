@@ -1,8 +1,8 @@
-import { and, asc, eq, gt } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, sql } from "drizzle-orm";
 import { Expected } from "../../lib/expected.ts";
 import type { Db, Tx } from "../../server/db.server.ts";
 import { user } from "../account/tables.server.ts";
-import { inTeam, roleIn } from "./store.server.ts";
+import { inTeam, lock, roleIn } from "./store.server.ts";
 import { invitations, teamMembers, teams } from "./tables.server.ts";
 
 // Who is in a team, and how that changes. Everything here gives false or nothing to somebody who may not.
@@ -29,11 +29,6 @@ interface Member {
 /** The one that it is about, who isn't the one who asks. */
 const is = (member: Member) => and(eq(teamMembers.teamId, member.teamId), eq(teamMembers.userId, member.userId));
 
-/** One change of a team after the other, or two owners leave at the same moment. Whoever only adds something that the
- * team owns doesn't wait for this. */
-const lock = (tx: Tx, teamId: string) =>
-  tx.select({ id: teams.id }).from(teams).where(eq(teams.id, teamId)).for("no key update");
-
 /** Takes everything back when nobody owns the team any more. */
 async function needsOwner(tx: Tx, teamId: string) {
   const owners = and(eq(teamMembers.teamId, teamId), eq(teamMembers.role, "owner"));
@@ -59,6 +54,12 @@ export const takeOut = (db: Db, byId: string, member: Member) =>
     const gone = await tx.delete(teamMembers).where(is(member)).returning({ id: teamMembers.userId });
     if (!gone.length) return false;
     await needsOwner(tx, member.teamId);
+    // An invitation that is still on its way would bring them back.
+    const address = tx
+      .select({ email: sql`lower(${user.email})` })
+      .from(user)
+      .where(eq(user.id, member.userId));
+    await tx.delete(invitations).where(and(eq(invitations.teamId, member.teamId), inArray(invitations.email, address)));
     return true;
   });
 

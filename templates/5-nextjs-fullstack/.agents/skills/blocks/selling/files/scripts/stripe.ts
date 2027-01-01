@@ -80,7 +80,18 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
   const sessions = new Map<string, Session>();
   const subscriptions = new Map<string, Subscription>();
   const payments = new Map<string, Payment>();
-  const invoices: { id: string; subscription: string; amount_paid: number; payment?: string }[] = [];
+  const invoices: {
+    id: string;
+    subscription: string;
+    amount_paid: number;
+    payment?: string;
+    /** What it was for. */
+    lines: { data: { period: { start: number; end: number } }[] };
+  }[] = [];
+  const linesOf = ({ items }: Subscription) => {
+    const [{ current_period_start: start, current_period_end: end }] = items.data as [Subscription["items"]["data"][0]];
+    return { data: [{ period: { start, end } }] };
+  };
   const disputes: { id: string; charge: string; status: string }[] = [];
   const events: { id: string; type: string; created: number; data: { object: unknown } }[] = [];
   const answers = new Map<string, unknown>();
@@ -118,7 +129,13 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
       subscriptions.set(subscription.id, subscription);
       session.subscription = subscription.id;
       const paid = amount_paid ? { payment: payment.id } : {};
-      invoices.push({ id: id("in"), subscription: subscription.id, amount_paid, ...paid });
+      invoices.push({
+        id: id("in"),
+        subscription: subscription.id,
+        amount_paid,
+        ...paid,
+        lines: linesOf(subscription),
+      });
     } else if (amount_paid) session.payment_intent = payment.id;
     await send("checkout.session.completed", session);
   }
@@ -131,7 +148,22 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
     period!.current_period_end += long;
     const payment = newPayment();
     payments.set(payment.id, payment);
-    invoices.push({ id: id("in"), subscription: subscription.id, amount_paid: 900, payment: payment.id });
+    const lines = linesOf(subscription);
+    invoices.push({ id: id("in"), subscription: subscription.id, amount_paid: 900, payment: payment.id, lines });
+  }
+
+  /** Another plan. With another interval a new period begins at once, as at Stripe. `isPaid`: whether the card worked. */
+  function change(subscription: Subscription, key: string, { isPaid = true } = {}) {
+    const [item] = subscription.items.data;
+    const price = priceOf(key)!;
+    const isOther = item!.price.recurring?.interval !== price.recurring?.interval;
+    subscription.items = isOther ? newSubscription(key, "", "").items : { data: [{ ...item!, price }] };
+    subscription.status = isPaid ? "active" : "past_due";
+    if (!isPaid) return;
+    const payment = newPayment();
+    payments.set(payment.id, payment);
+    const lines = linesOf(subscription);
+    invoices.push({ id: id("in"), subscription: subscription.id, amount_paid: 900, payment: payment.id, lines });
   }
 
   function refund(payment: Payment) {
@@ -302,6 +334,7 @@ export function stripeStandIn({ port = 0, site, secret }: { port?: number; site:
     send,
     pay,
     renew,
+    change,
     refund,
     dispute,
     newSubscription,

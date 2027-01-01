@@ -48,6 +48,9 @@ const Session = z.object({
     }),
   ),
 });
+const Invoices = z.array(
+  z.object({ lines: z.object({ data: z.array(z.object({ period: z.object({ end: time }) })) }) }),
+);
 const listOf = <T extends z.core.$ZodType>(one: T) => z.object({ data: z.array(one) });
 
 /** How a purchase is right now. */
@@ -68,7 +71,18 @@ export interface Facts {
   email?: string | null;
 }
 
-function ofSubscription(row: Purchase, { id, status, customer, ...all }: z.infer<typeof Subscription>): Facts {
+/** The end of the last period that was paid. Another plan can fail in the middle of a year that is paid, and Stripe
+ * calls all of it late then. */
+async function paidTo(subscription: string) {
+  const all = Invoices.parse(await pages("invoices", { subscription, status: "paid" }));
+  const ends = all.flatMap(({ lines }) => lines.data.map(({ period }) => Number(period.end)));
+  return ends.length ? new Date(Math.max(...ends)) : null;
+}
+
+async function ofSubscription(
+  row: Purchase,
+  { id, status, customer, ...all }: z.infer<typeof Subscription>,
+): Promise<Facts> {
   const { current_period_start: from, current_period_end: to, price } = all.items.data[0]!;
   if (!isProduct(price.product)) throw new Error(`Stripe sells ${price.product}, and products.ts doesn't know it`);
   const known = { product: price.product, customer, subscription: id };
@@ -87,9 +101,21 @@ function ofSubscription(row: Purchase, { id, status, customer, ...all }: z.infer
   }
   // The period that has begun isn't paid, and maybe not the one before either.
   if (["past_due", "unpaid", "paused"].includes(status)) {
-    const until = row.until && row.until < from ? row.until : from;
-    // Stripe calls a new month active for an hour before it tries the card, so its credits may be here already.
-    return { ...known, state: "late", until, renews: false, ends: new Date(until.getTime() + GRACE), months: [] };
+    const until = (await paidTo(id)) ?? from;
+    // Stripe calls a new month active for an hour before it tries the card, so its credits may be here already, and go.
+    // Those of a month that is paid stay as they are.
+    const months = until.getTime() > Date.now() ? undefined : [];
+    // What they have is what they paid for, and not the larger plan that the card didn't pay.
+    const product = row.paidAt ? (row.product as ProductName) : known.product;
+    return {
+      ...known,
+      product,
+      state: "late",
+      until,
+      renews: false,
+      ends: new Date(until.getTime() + GRACE),
+      ...(months && { months }),
+    };
   }
   return { ...known, state: "over", why: "cancelled", renews: false };
 }
@@ -114,7 +140,7 @@ export async function ask(row: Purchase): Promise<Facts | null> {
   const email = session.customer_details?.email ?? null;
   if (session.status === "open") return {};
   if (session.status !== "complete") return null;
-  if (subscription) return { ...ofSubscription(row, subscription), email };
+  if (subscription) return { ...(await ofSubscription(row, subscription)), email };
   const known = { product: row.product as ProductName, customer, payment: payment?.id ?? null, email };
   if (session.payment_status === "unpaid")
     // The bank works on it, or they have a voucher and pay it in the next days.

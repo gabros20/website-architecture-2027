@@ -47,6 +47,23 @@ test("a suspended person is out at once and can't come back, until somebody rest
   expect(await mayAct(db, ids.ben)).toBe(true);
 });
 
+test("a login that was asked before somebody is suspended, and written after it, opens nothing", async () => {
+  const options = authOptions(db);
+  const between = {
+    ...options.databaseHooks.session.create,
+    async before() {
+      await suspend(db, ids.ada, ids.ben, "Spam");
+    },
+  };
+  const auth = betterAuth({
+    ...options,
+    databaseHooks: { ...options.databaseHooks, session: { create: between } },
+    plugins: [noSuspended()],
+  });
+  await auth.api.signInEmail({ body: { email: "ben@example.com", password } });
+  expect(await db.$count(session, eq(session.userId, ids.ben))).toBe(0);
+});
+
 test("nobody else can suspend or restore, and staff can't be suspended", async () => {
   expect(await suspend(db, ids.eve, ids.ben, "Envy")).toBe(false);
   await suspend(db, ids.ada, ids.ben, "Spam");

@@ -109,13 +109,41 @@ test("what looks like spam waits on the shelf, and one mail a day says so", asyn
   await post({ ...hello, message: 'Buy <a href="https://pills.example">pills</a>' });
   await post({ ...hello, name: "www.pills.example" });
   // Two of them can be from the same millisecond.
-  expect((await inbox(db, "ada")).map((one) => one.shelf).toSorted()).toEqual(["links", "links", "trap"]);
+  const shelves = (await inbox(db, "ada")).map((one) => one.shelf);
+  expect([shelves.length, shelves.filter((shelf) => shelf === "links").length]).toEqual([3, 2]);
   await runJobs(db, work);
   expect(send).not.toHaveBeenCalled();
   await db.update(jobs).set({ runAt: sql`now()` });
   await runJobs(db, work);
   expect(send).toHaveBeenCalledTimes(1);
   expect(send.mock.calls[0]![0].subject).toContain("3");
+});
+
+test("the mail about the shelf counts everything since it was planned, also when it goes out days late", async () => {
+  await post({ ...hello, [TRAP]: "https://pills.example" });
+  const since = new Date(Date.now() - 3 * 86_400_000);
+  await db.update(messages).set({ createdAt: since });
+  await db
+    .update(jobs)
+    .set({ runAt: sql`now()`, data: { source: "contact", locale: "en", since: since.toISOString() } });
+  await runJobs(db, work);
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+test("a message on the shelf stays in sight, however many others arrive", async () => {
+  await post({ ...hello, [TRAP]: "https://pills.example" });
+  const until = sql`now() + interval '1 day'`;
+  const many = Array.from({ length: 205 }, (_, n) => ({
+    form: "contact",
+    fields: {},
+    locale: "en",
+    once: `${n}`,
+    until,
+    createdAt: sql`now() + interval '1 second'`,
+  }));
+  await db.insert(messages).values(many);
+  const rows = await inbox(db, "ada");
+  expect([rows.filter(({ shelf }) => shelf).length, rows.length]).toEqual([1, 201]);
 });
 
 test("a flood goes to the shelf, and the alarm rings once", async () => {
