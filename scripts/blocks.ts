@@ -33,7 +33,8 @@ export function factsOf(blocks: Map<string, Block>): Facts[] {
       name, title, needs: unique(asked.flatMap((path) => all.find((other) => other.files.some((file) => file.path === path))?.name ?? [])),
       pages: unique(routes.filter((path) => path.endsWith('.tsx')).map((path) => address(path) + (path.includes('/_signed-in/') ? ' (signed in)' : ''))),
       addresses: unique(routes.filter((path) => path.endsWith('.ts')).map(address)),
-      tables: found(files, /pgTable\(\s*"(\w+)"/g),
+      // A test may bring a table of its own.
+      tables: found(files.filter(({ path }) => !/\.(test|spec)\.ts$/.test(path)), /pgTable\(\s*"(\w+)"/g),
       settings: found(pieces.filter(({ into }) => into === '.env.example'), /^(?:# )?([A-Z][A-Z\d_]+)=/gm),
       calls: found(files.filter(({ path }) => /\/(store|http|page|projects)\.server\.ts$|\/csv\.ts$|^src\/server\/|wake\.server\.ts$/.test(path) && !/\.test\.ts$/.test(path)), /^export (?:async )?(?:const|function\*?) ([a-z]\w*)/gm),
       lists: LISTS.filter((kind) => paths.some((path) => path.startsWith('src/features/') && path.endsWith(`/${kind}.server.ts`))),

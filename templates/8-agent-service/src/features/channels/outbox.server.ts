@@ -166,7 +166,12 @@ export async function deliver(
         typeof sent === "object" && !isLost
           ? { after: sql`now() + interval '1 second' * ${Math.min(sent.again, SELDOM)}` }
           : { state: isLost ? ("failed" as const) : ("done" as const) };
-      await db.update(channelPosts).set(change).where(eq(channelPosts.n, post.n));
+      // Somebody else has it when this took too long. That it arrived is true all the same. That it didn't is theirs to say.
+      const isOurs = and(eq(channelPosts.tries, post.tries), eq(channelPosts.state, "todo"));
+      await db
+        .update(channelPosts)
+        .set(change)
+        .where(and(eq(channelPosts.n, post.n), sent === "done" ? undefined : isOurs));
     }),
   );
   return held.length;

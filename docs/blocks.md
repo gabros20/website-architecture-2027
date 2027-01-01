@@ -154,7 +154,7 @@ So an agent reads one page to decide, and opens the code only for what it change
 | [`holds`](../shared/fullstack/blocks/holds/README.md) | While it is yours, nobody else gets it |   |   | `claims`, `things` |
 | [`jobs`](../shared/fullstack/blocks/jobs/README.md) | Work after the answer |   |   | `jobs` |
 | [`limits`](../shared/fullstack/blocks/limits/README.md) | Limits for visitors and people |   |   | `limits` |
-| [`lists`](../shared/fullstack/blocks/lists/README.md) | Long lists, search and export |   |   | `listed` |
+| [`lists`](../shared/fullstack/blocks/lists/README.md) | Long lists, search and export |   |   |   |
 | [`ops`](../shared/fullstack/blocks/ops/README.md) | Alarms that an agent looks into first | [faults](../shared/fullstack/blocks/faults/README.md), [jobs](../shared/fullstack/blocks/jobs/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [watch](../shared/fullstack/blocks/watch/README.md) |   |   |
 | [`public-api`](../shared/fullstack/blocks/public-api/README.md) | A public API | [keys](../shared/fullstack/blocks/keys/README.md), [limits](../shared/fullstack/blocks/limits/README.md), [lists](../shared/fullstack/blocks/lists/README.md), [teams](../shared/fullstack/blocks/teams/README.md) |   |   |
 | [`smtp`](../shared/fullstack/blocks/smtp/README.md) | Mail through any server |   |   |   |
@@ -181,4 +181,4 @@ Build one when a second project needs the same thing, or when the first version 
 - [ ] It has a sentence in `site/words/en.ts` and `hu.ts`, and `bun run cover` has put it into the picture of the README.
 - [ ] The number of things it can do is as small as the promise allows. Everything else is a line under "Build on it".
 
-`bun run check` refuses a README without these sections, and blocks that need each other in a circle.
+`bun run check` refuses a README without these sections, and blocks that need each other in a circle. It also refuses a job that nobody does, a setting that nobody reads, a table that nobody fills and an address that nobody answers. `bun run map --open` shows all of these ties, and `bun run map <block>` those of one block. Look there before you change what others use.

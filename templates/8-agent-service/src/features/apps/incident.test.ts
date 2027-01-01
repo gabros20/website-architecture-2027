@@ -1,8 +1,9 @@
 import { afterAll, beforeEach, expect, test } from "bun:test";
 import incident from "../../../agents/incident/flow.ts";
-import { ask, begin, db, parts, until } from "../../app.fake.ts";
+import { all, ask, begin, db, keyOf, parts, until } from "../../app.fake.ts";
 import { readAgents } from "../agents/read.server.ts";
-import { changeKey } from "../callers/store.server.ts";
+import { changeKey, setKey } from "../callers/store.server.ts";
+import type { Right } from "../callers/tables.server.ts";
 import { env } from "../../server/env.server.ts";
 import { flow } from "../flows/flow.ts";
 import { appOf } from "./app.server.ts";
@@ -180,4 +181,27 @@ test("one app can't start a repair in another one, not even by way of an agent t
   expect((await until(id, "refused", as)).result).toContain(host);
   parts.agents.delete("detour");
   expect([app.repaired, heard]).toEqual([0, []]);
+});
+
+test("with the key that the README tells an app to make, it reads the report", async () => {
+  const readme = await Bun.file(`${import.meta.dirname}/../../../README.md`).text();
+  const may = /bun run key add shop --may (\S+) .*--agents incident/.exec(readme)![1]!.split(",") as Right[];
+  await setKey(db, "web", keyOf("web"), may, 5, { agents: ["incident"], apps: [host] });
+  says = [found("retryJobs")];
+  const body = {
+    id: crypto.randomUUID(),
+    agent: "incident",
+    text: JSON.stringify({ app: host, alarm: "Mails are late" }),
+  };
+  // The app asks with the same id again, until it is done.
+  const look = async () =>
+    (await (await ask("POST", "/v1/tasks", { body })).json()) as { state: string; result?: string };
+  let told = await look();
+  for (let i = 0; i < 200 && told.state !== "done"; i++) {
+    await Bun.sleep(20);
+    told = await look();
+  }
+  const report = JSON.parse(told.result ?? "{}") as { solved?: unknown; words?: unknown };
+  expect([typeof report.solved, typeof report.words]).toEqual(["boolean", "string"]);
+  await setKey(db, "web", keyOf("web"), all, 5, { agents: null, apps: null });
 });

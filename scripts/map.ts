@@ -207,7 +207,7 @@ function page(maps: Code[]) {
       from: some[0]!.from, to: some[0]!.to, what: [...new Map(some.map(({ how, what, at }) => [`${how} ${what}`, { how, what, at }])).values()],
     })),
   }));
-  const fill = { styles, maps: JSON.stringify(small).replaceAll('<', '\\u003c'), made: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ')) };
+  const fill = { styles, maps: JSON.stringify(small).replaceAll('<', '\\u003c'), made: JSON.stringify(new Date().toLocaleString('sv').slice(0, 16)) };
   return readFileSync(join(import.meta.dirname, 'map.page.html'), 'utf8').replace('/*styles*/', () => fill.styles).replace('/*maps*/[]', () => fill.maps).replace('/*made*/""', () => fill.made);
 }
 

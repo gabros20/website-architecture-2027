@@ -28,6 +28,8 @@ This repository is a collection of web templates, one per stepping stone from a 
 | Add a contact form, uploads or video to a client site | [docs/forms-and-media.md](docs/forms-and-media.md): the form is built, also as one app for many static sites. Files with an owner are built too, pictures in several sizes and video are proposed |
 | Add booking for meetings, tools, rooms or homes | [docs/booking.md](docs/booking.md): one core and what engines get wrong. `bun run add booking` is built, and `holds` for everything else that only one can have. Calendar connections are proposed |
 | Sell a course, a subscription or credits, or hear when something breaks | [docs/selling.md](docs/selling.md): who may use what is an atom of its own, payment is one way to get it. `bun run add selling` is built, and `access`, `faults`, `watch`, `history` and `agreed` alone. Tried with a test account at Stripe |
+| Build for companies: organisations, members, projects, who may do what | [docs/organisations.md](docs/organisations.md): an organisation owns everything, a team only gives access. Proposed, cards 10.5 to 10.10 |
+| Do heavy work, run several services, search in documents, or know that all of it runs | [docs/services.md](docs/services.md): what runs where, what one result means, who notices when something stands still. Partly built |
 | Work on agents that run without a web app, or on teams of them | [docs/agent-architecture.md](docs/agent-architecture.md): the folder, the nine addresses, the order of work |
 
 ## Rules

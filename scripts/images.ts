@@ -6,6 +6,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { $ } from "bun";
 import catalog from "../templates.json" with { type: "json" };
+import { startsAgain } from "./hang.ts";
 import { races } from "./races.ts";
 
 const wanted = process.argv.slice(2);
@@ -38,6 +39,7 @@ for (const { id } of catalog.templates) {
   if (build.exitCode === 0) console.log(`✔ ${id} ${time}`);
   else console.error(`${build.stderr.toString()}✖ ${id} ${time}`);
   failed ||= build.exitCode !== 0;
+  if (build.exitCode === 0 && (await Bun.file(join(folder, file)).text()).includes("healthy.mjs")) failed = !(await startsAgain(id, tag, folder, file)) || failed;
   await $`docker image rm ${tag}`.quiet().nothrow();
 }
 

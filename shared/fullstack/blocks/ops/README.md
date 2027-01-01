@@ -15,7 +15,7 @@ The agent is the flow `incident` of the template `8-agent-service`. One service 
 
 | Where | Setting |
 | --- | --- |
-| In this app | `OPS_KEY`, made with `openssl rand -hex 32`. `OPS_AGENT_URL`, the address of the service. `OPS_AGENT_KEY`, which `bun run key add <this app> --may work --dollars 1 --agents incident --apps <its host>` shows there once. The key reaches only this app |
+| In this app | `OPS_KEY`, made with `openssl rand -hex 32`. `OPS_AGENT_URL`, the address of the service. `OPS_AGENT_KEY`, which `bun run key add <this app> --may read,work --dollars 1 --agents incident --apps <its host>` shows there once. The key reaches only this app |
 | In the service | `OPS_KEYS=https://<this app>=<its OPS_KEY>`, with commas between several |
 
 Without the two settings of the agent everything is as before. The door alone is useful too. The first line says how things are. The second tries again what was given up, after you have set the right key or mended the code:

@@ -11,9 +11,10 @@ RUN bun run build
 FROM node:24-alpine
 WORKDIR /app
 COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/deploy/healthy.mjs .
 USER node
 # HOSTNAME is where Next.js listens. Docker fills it with the name of the container, so it has to be set.
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 EXPOSE 3000
-HEALTHCHECK --interval=30s --start-period=10s CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+HEALTHCHECK --interval=30s --start-period=10s CMD ["node", "healthy.mjs", "http://127.0.0.1:3000/api/health"]
 CMD ["node", "server.js"]

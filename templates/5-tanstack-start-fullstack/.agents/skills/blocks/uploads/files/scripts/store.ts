@@ -5,8 +5,8 @@ const mark = (body: ArrayBuffer) => `"${Bun.hash(body)}"`;
  * own example for that. Everything is in memory. */
 export function storeStandIn({ port = 0, site = "" } = {}) {
   const kept = new Map<string, { body: ArrayBuffer; type: string }>();
-  /** A test may set these: the store is away, or a copy breaks off. */
-  const is = { down: false, broken: false };
+  /** A test may set these: the store is away, a copy breaks off, or it is slow to say what it has. */
+  const is = { down: false, broken: false, slow: async () => {} };
   const cors = {
     "access-control-allow-origin": site,
     "access-control-allow-methods": "PUT",
@@ -23,8 +23,8 @@ export function storeStandIn({ port = 0, site = "" } = {}) {
       if (request.method === "OPTIONS") return say(204);
       if (!searchParams.get("X-Amz-Signature")) return say(403);
       const from = request.headers.get("x-amz-copy-source");
-      const file = kept.get(from ?? pathname);
       if (request.method === "PUT" && from) {
+        const file = kept.get(from);
         if (!file) return say(404);
         if (request.headers.get("x-amz-copy-source-if-match") !== mark(file.body)) return say(412);
         if (is.broken) return say(200, "<Error><Code>InternalError</Code></Error>");
@@ -36,6 +36,8 @@ export function storeStandIn({ port = 0, site = "" } = {}) {
         return say(200);
       }
       if (request.method === "DELETE") return say(kept.delete(pathname) ? 204 : 404);
+      if (request.method === "HEAD") await is.slow();
+      const file = kept.get(from ?? pathname);
       if (!file) return say(404);
       const how = searchParams.get("response-content-disposition");
       return say(200, file.body, {

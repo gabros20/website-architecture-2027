@@ -1645,6 +1645,208 @@
           ]
         }
       ]
+    },
+    {
+      "id": "10",
+      "title": "Companies, heavy work, and several services",
+      "about": "Designed in docs/organisations.md and docs/services.md. In this order: first what is wrong, then who owns what, then whether it runs, then new parts.",
+      "groups": [
+        {
+          "title": "10a. Mend and prove",
+          "tasks": [
+            {
+              "id": "10.1",
+              "title": "What the second opinion found",
+              "text": "The key for the incident agent couldn't read the report. Two confirmations of one upload could exchange the file. A late sender overruled the one after it. A look of the clock that never came back stopped it for good. A server that hangs never started again. The list of blocks named a table of a test, and `blocks uses` missed async jobs.",
+              "proof": "each has a test that failed before, and the last one runs on the real images.",
+              "sure": "seen",
+              "size": "M",
+              "state": "built",
+              "changed": "2027-01-01",
+              "note": "Six faults, each seen failing and mended: incident.test.ts and outbox.test.ts in 8, store.test.ts of uploads, clock.test.ts of jobs, blocks.test.ts. scripts/hang.ts stops the server in all five images, and each came back"
+            },
+            {
+              "id": "10.2",
+              "title": "Old jobs meet new code",
+              "text": "`bun scripts/updates.ts` compares only the names of jobs. It should put jobs of the last release into the table and let today's code do them. And compare the rules of row level security too, before 10.8.",
+              "proof": "a job whose data changed its shape makes the update fail.",
+              "sure": "read",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "10.3",
+              "title": "A passage and its file have one owner",
+              "text": "A foreign key with both columns in `6-ai-chat` and `7-ai-agents`, as a new migration.",
+              "proof": "by hand in SQL, a passage of one person can't be put into the file of another.",
+              "sure": "read",
+              "size": "S",
+              "state": "todo"
+            },
+            {
+              "id": "10.4",
+              "title": "A command that started is written down first",
+              "text": "`runFor` in `shared/engine` starts a command in the sandbox and writes its row after that. The call of the tool is saved before, as something that may have happened, and the sandbox ends each command after ten minutes. Try a crash in between.",
+              "proof": "a server that dies between the two leaves no command that nobody knows of.",
+              "sure": "not checked",
+              "size": "M",
+              "state": "todo"
+            }
+          ]
+        },
+        {
+          "title": "10b. Who owns what",
+          "tasks": [
+            {
+              "id": "10.5",
+              "title": "`teams` becomes `orgs`, with an end",
+              "text": "The new name, the roles owner, admin, member and guest, an id that is never used again, and closing in steps. Whoever pays can't be left without an owner.",
+              "proof": "the last owner of an organisation with a subscription can't delete their account before handing over, and a closed id can't be made again.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "10.6",
+              "title": "Block `projects`",
+              "text": "Projects of an organisation, and which member may read, edit or manage. Keys with both columns.",
+              "proof": "a right for a member of another organisation is refused by the database itself. Whoever leaves loses all projects at once, also in a race.",
+              "size": "M",
+              "after": [
+                "10.5"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "10.7",
+              "title": "Money, limits and keys for an organisation",
+              "text": "`selling` and `access` tell apart who pays, who gets it and who sees invoices. `keys` has keys of an organisation. A limit for all of them together.",
+              "proof": "whoever bought it and made the key leaves, and both go on. The last seat is given once.",
+              "size": "L",
+              "after": [
+                "10.5"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "10.8",
+              "title": "A second lock in the database",
+              "text": "Row level security as a choice: `within(db, org, work)` and the rules for the tables.",
+              "proof": "one connection serves two organisations in turn, with an error in between, and a query without a condition shows nothing of the other.",
+              "size": "M",
+              "after": [
+                "10.2",
+                "10.6"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "10.9",
+              "title": "Work that waits asks again whether it may",
+              "text": "Jobs, runs of agents and uploads carry the organisation and the person, and ask before they do something.",
+              "proof": "somebody loses access while a job, an agent and an upload wait, and none of the three does it.",
+              "size": "M",
+              "after": [
+                "10.6"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "10.10",
+              "title": "A product for companies, put together",
+              "text": "A test that installs `orgs`, `projects`, `selling`, `keys` and `uploads` together and walks through one company from its first day to its last. The guide for it in the skill.",
+              "proof": "the walk passes in both full-stack templates.",
+              "size": "M",
+              "after": [
+                "10.7",
+                "10.9"
+              ],
+              "state": "todo"
+            }
+          ]
+        },
+        {
+          "title": "10c. Whether it runs",
+          "tasks": [
+            {
+              "id": "10.11",
+              "title": "Alive is not the same as working",
+              "text": "`8-agent-service` and `jobs` say how old the oldest waiting work is, and when something last went on. A try of the alarm with one command, and a server in production without an address for alarms says so. The guide for a look from another machine.",
+              "proof": "all workers stop while the address still answers, and one alarm comes.",
+              "sure": "read",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "10.12",
+              "title": "One number through all services",
+              "text": "The number of a request goes along to the agent service and comes back with its message.",
+              "proof": "from one number somebody finds the request, its job, the task and the answer.",
+              "size": "M",
+              "after": [
+                "10.11"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "10.13",
+              "title": "Several projects on one server",
+              "text": "One Caddy in front, one Postgres with a database and a user for each.",
+              "proof": "two projects run beside each other on one server, and neither can read the database of the other.",
+              "size": "M",
+              "state": "todo"
+            }
+          ]
+        },
+        {
+          "title": "10d. New parts",
+          "tasks": [
+            {
+              "id": "10.14",
+              "title": "Block `outgoing`",
+              "text": "Signed messages to an address of a customer, after Standard Webhooks: tries, a list of what was sent, sending again, a new secret beside the old one. The other side is `webhooks`.",
+              "proof": "the receiver took it and the answer got lost: it comes again with the same id, and counts once. An address inside of our own network is refused.",
+              "size": "M",
+              "state": "todo"
+            },
+            {
+              "id": "10.15",
+              "title": "Block `work`, with a second process",
+              "text": "The promise and the addresses of docs/services.md, and one processor.",
+              "proof": "the worker dies before, during and after the work, and there is one result. A try that comes back late saves nothing.",
+              "size": "L",
+              "after": [
+                "10.4"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "10.16",
+              "title": "Documents of a project",
+              "text": "Versions, where they come from, rights before choosing, a conversation that closes with its project.",
+              "proof": "a document changes, is taken away and is deleted while somebody searches, computes meanings and chats. Nothing forbidden comes back.",
+              "size": "L",
+              "after": [
+                "10.3",
+                "10.6"
+              ],
+              "state": "todo"
+            },
+            {
+              "id": "10.17",
+              "title": "`9-work-service`",
+              "text": "`work` as a service of its own, for files of strangers, other hardware or several apps.",
+              "proof": "app, service and processor are each ended at every handover, and there is one result. A file made to do harm uses up only its own share.",
+              "size": "L",
+              "after": [
+                "10.15"
+              ],
+              "state": "waiting",
+              "changed": "2027-01-01",
+              "note": "Starts when a project needs it: a file of strangers that may not be opened in the app, other hardware, or a second app. Reading scans needs a yes for downloading the programs"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

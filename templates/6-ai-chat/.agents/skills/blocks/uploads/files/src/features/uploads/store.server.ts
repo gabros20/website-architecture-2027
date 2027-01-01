@@ -44,22 +44,26 @@ export async function begin(db: Db, owner: string, file: z.infer<typeof Upload>)
 /** Whether the file has arrived and is what was announced. From then on nobody can change it: it gets another name, and
  * the address of the upload doesn't open that one. */
 export async function confirm(db: Db, owner: string, id: string) {
-  const [row] = await db
-    .select()
-    .from(uploads)
-    .where(and(its(owner, id), ne(uploads.state, "gone")));
-  if (!row) return false;
-  if (row.state === "kept") return true;
   const store = fileStore();
-  const found = await lookAt(store, `new/${id}`);
-  if (!found || found.size !== row.size || found.type !== row.type) return false;
-  if (!(await copy(store, `new/${id}`, `kept/${id}`, found.mark))) return false;
-  const done = await db
-    .update(uploads)
-    .set({ state: "kept", due: sql`greatest(now(), ${uploads.createdAt} + ${OPEN})` })
-    .where(and(its(owner, id), eq(uploads.state, "new")))
-    .returning({ id: uploads.id });
-  return done.length === 1;
+  return db.transaction(async (tx) => {
+    // One after the other for each file, also while the store is asked. Or a slow second one copies what was sent after
+    // the first had confirmed.
+    const [row] = await tx
+      .select()
+      .from(uploads)
+      .where(and(its(owner, id), ne(uploads.state, "gone")))
+      .for("update");
+    if (!row) return false;
+    if (row.state === "kept") return true;
+    const found = await lookAt(store, `new/${id}`);
+    if (!found || found.size !== row.size || found.type !== row.type) return false;
+    if (!(await copy(store, `new/${id}`, `kept/${id}`, found.mark))) return false;
+    await tx
+      .update(uploads)
+      .set({ state: "kept", due: sql`greatest(now(), ${uploads.createdAt} + ${OPEN})` })
+      .where(eq(uploads.id, id));
+    return true;
+  });
 }
 
 const theirs = (owner: string) => and(eq(uploads.owner, owner), eq(uploads.state, "kept"));

@@ -29,7 +29,7 @@ What wakes it up when nobody visits:
 | Settings | `ALARM_TO`, `ALARM_URL`, `CRON_SECRET` |
 | To call from your code | `alarm`, `answerClock`, `forget`, `hasSecret`, `lateJobs`, `later`, `runJobs`, `shout`, `tellLate`, `wake` |
 | Adds itself to | `server/jobs.ts`, `server/keep.ts`, `server/rounds.ts` |
-| Tests | `src/features/jobs/http.test.ts`, `src/features/jobs/store.test.ts`, `src/server/alarm.test.ts` |
+| Tests | `src/features/jobs/clock.test.ts`, `src/features/jobs/http.test.ts`, `src/features/jobs/store.test.ts`, `src/server/alarm.test.ts` |
 
 ## Where it stops
 

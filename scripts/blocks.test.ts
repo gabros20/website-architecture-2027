@@ -1,8 +1,10 @@
 // bun test scripts: the facts about a block come from its code, and a block without its limits doesn't pass.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from 'bun:test';
 import { root } from './lib.ts';
 import { circle, factsOf, gaps, saysWhatChanges, twice } from './blocks.ts';
-import { type Block, piecesOf } from '../shared/fullstack/scripts/blocks.ts';
+import { type Block, piecesOf, tablesIn } from '../shared/fullstack/scripts/blocks.ts';
 
 const whole = `# Mugs\n\nWhy.\n\n## What is in it\n\n## Where it stops\n\n- No saucers.\n\n## Build on it\n\n- **A cup** is a mug.\n- **Keep:** the handle.\n\n## In your files\n\n\`\`\`ts into="src/a.ts" after="b"\nexport const a = 1;\n\`\`\`\n`;
 
@@ -22,6 +24,7 @@ test('what a block brings is read from its code', () => {
   const block = (name: string, files: Record<string, string>, readme = ''): [string, Block] => [name, { name, title: name, readme, files: Object.entries(files).map(([path, body]) => ({ path, body })), pieces: piecesOf(readme), sql: [], mark: '' }];
   const [mugs, shelf] = factsOf(new Map([
     block('mugs', {
+      'src/features/mugs/mugs.test.ts': 'const only = pgTable("only_here", {});\n',
       'src/features/mugs/store.server.ts': 'import { hang } from "../shelf/store.server.ts";\nexport async function fill() {}\nexport const MOST = 3;\n',
       'src/features/mugs/tables.server.ts': 'export const mugs = pgTable(\n  "mugs", {});\n',
       'src/routes/_signed-in/mug.$id.tsx': '', 'src/routes/api/mugs.ts': '', 'src/features/mugs/jobs.server.ts': '',
@@ -59,4 +62,14 @@ test('no two files of a folder differ only in big and small letters', () => {
     seen.set(key, path);
   }
   expect(twice).toEqual([]);
+});
+
+test('a job counts as one also when it is an async function', () => {
+  expect(tablesIn('export async function mail() {}\nexport const tell = () => {};').names).toEqual(['mail', 'tell']);
+});
+
+test('the key for the agent at an alarm is the same in the block and in the service', () => {
+  const key = (path: string) => /--may \S+ --dollars \S+ --agents incident/.exec(readFileSync(join(root, path), 'utf8'))?.[0];
+  expect(key('shared/fullstack/blocks/ops/README.md')).toBeDefined();
+  expect(key('shared/fullstack/blocks/ops/README.md')).toBe(key('templates/8-agent-service/README.md'));
 });

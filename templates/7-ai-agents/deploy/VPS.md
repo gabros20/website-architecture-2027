@@ -38,7 +38,13 @@ Docker builds on the server and Caddy gets the certificate. The same command upd
 - Turn on the provider's snapshots.
 - Point an uptime check at the domain.
 
-## 4. When there is a database
+## 4. When the server hangs
+
+Docker starts a server again that ended, and leaves one alone that hangs: it only calls it `unhealthy`. So the health check of templates with a server, `deploy/healthy.mjs`, ends it after three times without any answer, which takes about two minutes. It needs `init: true` in `deploy/compose.yml`. While only the database is away the server stays up, because a restart wouldn't help.
+
+**Nobody on this machine can tell you that the whole machine is gone.** Let a service somewhere else ask `https://<your domain>/api/health` every minute, and call you when nothing comes back.
+
+## 5. When there is a database
 
 `deploy/database.yml` brings Postgres, and `deploy/compose.yml` includes it. It has two users. The **owner** makes and changes tables, and only `migrate` and the backup know its password. The **app** reads and writes rows. A hole in the app can still read and delete what is in the tables, but it can't drop one, leave a trigger behind or run a program.
 

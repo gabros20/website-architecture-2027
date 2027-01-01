@@ -21,7 +21,6 @@ pageOf(await db.select({ id: notes.id, createdAt: notes.createdAt, text: notes.t
 | --- | --- |
 | Used by | [public-api](../public-api/README.md), [teams](../teams/README.md) |
 | Pages | none |
-| Tables | `listed` |
 | To call from your code | `contains`, `csvAnswer`, `csvLine`, `csvOf`, `newest`, `older`, `pageOf` |
 | Tests | `src/features/lists/lists.test.ts` |
 

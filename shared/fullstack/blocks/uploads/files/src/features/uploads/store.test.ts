@@ -156,3 +156,25 @@ test("the address on our site leads only its owner to the file", async () => {
   ]);
   expect(said.map(({ status }) => status)).toEqual([401, 404, 404]);
 });
+
+test("what was confirmed once stays as it is, also when a second confirming is still at work", async () => {
+  const { id, url } = await begin(db, ada, { ...png, size: 5 });
+  await send(url, "first");
+  // The first look at the store hangs, until the second confirming is through or has to wait for the first.
+  const [looked, held] = [Promise.withResolvers<void>(), Promise.withResolvers<void>()];
+  let looks = 0;
+  is.slow = () => {
+    looked.resolve();
+    return looks++ ? Promise.resolve() : Promise.race([held.promise, Bun.sleep(300)]);
+  };
+  const slow = confirm(db, ada, id);
+  await looked.promise;
+  const replaced = confirm(db, ada, id).then(async (done) => {
+    await send(url, "other");
+    held.resolve();
+    return done;
+  });
+  expect(await Promise.all([slow, replaced])).toEqual([true, true]);
+  is.slow = () => Promise.resolve();
+  expect(await (await fetch((await addressOf(db, ada, id))!)).text()).toBe("first");
+});

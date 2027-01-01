@@ -126,7 +126,7 @@ The full-stack templates bring the other half with `bun run add ops`. Here you n
 
 ```bash
 OPS_KEYS=https://shop.example=<OPS_KEY of the shop>     # .env, with commas between several apps
-bun run key add shop --may work --dollars 1 --agents incident --apps shop.example   # OPS_AGENT_KEY for the shop, shown once
+bun run key add shop --may read,work --dollars 1 --agents incident --apps shop.example   # OPS_AGENT_KEY for the shop, shown once
 ```
 
 A key reaches only the apps in `--apps`, also by way of other agents, so one shop can't start a repair in another. `bun run key change shop --apps shop.example` gives an older key its app, and the key stays.

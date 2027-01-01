@@ -128,7 +128,9 @@ export function forProject(block: Block, is: Project): Block {
 /** What a file with tables brings into the project: the tables, and the names under which code finds them. */
 export const tablesIn = (body: string) => ({
   tables: [...body.matchAll(/pgTable\(\s*"([^"]+)"/g)].map(([, name]) => name!),
-  names: [...body.matchAll(/^export (?:const|function|type|interface|class) (\w+)/gm)].map(([, name]) => name!),
+  names: [...body.matchAll(/^export (?:async )?(?:const|function\*?|type|interface|class) (\w+)/gm)].map(
+    ([, name]) => name!,
+  ),
 });
 
 const flat = (text: string) => text.replace(/\s+/g, "");

@@ -7,6 +7,21 @@ updated: 2027-01-01
 
 **In short:** newest first. Each entry has what changed, the research behind it, and the numbers. `git checkout <template>@<version>` brings any of them back.
 
+## 2027-01-01, what the second opinion found
+
+`5-tanstack-start-fullstack` **1.15.1**, `5-nextjs-fullstack` **1.10.1**, `6-ai-chat` **1.10.1**, `7-ai-agents` **1.12.1** and `8-agent-service` **1.11.1**
+
+[Astra read everything again](../docs/research/second-opinion-2027-01-01.md), and a [map of the code](../docs/services.md#5-seeing-how-it-hangs-together) shows now how each project hangs together. No page changed, so the numbers of the release below still hold. There is no migration.
+
+### Mended
+
+- **A server that hangs starts again** (all five). Docker left it alone and only wrote `unhealthy`. Now `deploy/healthy.mjs` ends it after three times without any answer. **In your copy:** take over that file, the two lines with `healthy.mjs` in the Dockerfile, and `init: true` for `app` in `deploy/compose.yml`.
+- **The agent for alarms can report** (block `ops`). The guide made a key that couldn't read the answer, so people always heard "can't be reached". **In your service:** `bun run key change <app> --may read,work`. The key stays.
+- **A confirmed file stays what it was** (block `uploads`), also when two confirmations come at once.
+- **The clock goes on** (block `jobs`) when one look at the jobs never comes back.
+- **A chat message that arrived counts as sent** (`8-agent-service`), also when its sender comes back late.
+- `bun run blocks uses` names all jobs of a block. Those written as `async function` were missing.
+
 ## 2027-01-01, the foundation is audited, and the pages explain themselves
 
 `0-single-html` **1.5.0**, `1-vite-vanilla` **1.5.0**, `2-astro-vanilla` **1.4.0**, `3-astro-react-islands` **1.5.0**, `4-react-spa` **1.7.0**, `5-tanstack-start-fullstack` **1.15.0**, `5-nextjs-fullstack` **1.10.0**, `6-ai-chat` **1.10.0**, `7-ai-agents` **1.12.0** and `8-agent-service` **1.11.0**
