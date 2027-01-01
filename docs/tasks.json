@@ -17,7 +17,7 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "clock.test.ts in 7-ai-agents: seen failing, passes now"
             },
@@ -31,7 +31,7 @@
               ],
               "sure": "seen",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "staff, public-api and the apps and schedules of 7-ai-agents ask mayAct. Tests in all three. What had begun before is finished"
             },
@@ -45,7 +45,7 @@
               ],
               "sure": "seen",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "leaveTeams with a lock, on Postgres 20 rounds of two owners at once; without the lock the test fails"
             },
@@ -60,7 +60,7 @@
               "sure": "read",
               "size": "M",
               "decision": "D-2",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "app.test.ts and incident.test.ts, also by way of a helper. Migration 0007 tried on an old database"
             },
@@ -74,7 +74,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "http.test.ts, seen failing first. Both frameworks"
             },
@@ -89,7 +89,7 @@
               "sure": "read",
               "size": "M",
               "decision": "D-1",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "selling.test.ts, both frameworks. Also the card of a guest in the next checkout"
             }
@@ -107,7 +107,7 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "docs/blocks.md. A test that runs the example comes with 2.6"
             },
@@ -119,7 +119,7 @@
                 2
               ],
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "The work stands inside spend and runs once, so nobody has to look at the answer. The type asks for it, null says that there is none"
             },
@@ -133,7 +133,7 @@
               ],
               "sure": "seen",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "access/race.test.ts on Postgres 17: one id at once for two kinds and two owners, 20 rounds"
             },
@@ -147,7 +147,7 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "giveBack(id, { used }) twice, the same result"
             },
@@ -161,7 +161,7 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "access.test.ts: after 365 days, and what can't come back is deleted"
             },
@@ -174,7 +174,7 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "access.test.ts: tomorrow's credits, today and in two days"
             },
@@ -187,7 +187,7 @@
               ],
               "sure": "not checked",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "race.test.ts, 20 rounds. With the other order of locks it fails"
             }
@@ -206,7 +206,7 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "booking.test.ts: another time under the same id is refused, also after a move and after cancelling"
             },
@@ -220,7 +220,7 @@
               ],
               "sure": "seen",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "booking.test.ts: the deadline passes, no job runs, the time is free, accepting is refused, and the late job takes nothing from the next guest"
             },
@@ -234,7 +234,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "booking.test.ts: a guest moves it, the old page can neither accept nor cancel"
             },
@@ -248,7 +248,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "booking.spec.ts in Chrome"
             },
@@ -262,7 +262,7 @@
               ],
               "sure": "seen",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "booking.test.ts: a loan of the same thing survives. Closings are a table of their own"
             },
@@ -275,7 +275,7 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "holds/race.test.ts on Postgres, 20 rounds of two wishes at once"
             },
@@ -289,7 +289,7 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "store.test.ts and booking.test.ts"
             },
@@ -302,7 +302,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "booking.test.ts: five at once for twelve hours, a normal guest still books"
             }
@@ -322,7 +322,7 @@
               ],
               "sure": "not checked",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "selling.test.ts: paid in one tab while the other begins, closing fails once, and a payment in the very last moment. Race on Postgres with 20 people. Not by a wider unique rule: that would refuse money that has arrived. With either order broken a test fails"
             },
@@ -339,7 +339,7 @@
               "after": [
                 "1.12"
               ],
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "selling.test.ts: 500 credits in each of the 181 minutes around the turn of a yearly plan"
             },
@@ -353,7 +353,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "selling.test.ts: twelve payments over four pages all go back"
             },
@@ -367,7 +367,7 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "selling.test.ts: four days without clock and events, more than 30 days, and Stripe down in between"
             },
@@ -381,7 +381,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "selling.test.ts: a missing right, credits that are over, and used up isn't over"
             },
@@ -396,7 +396,7 @@
               "sure": "read",
               "size": "M",
               "decision": "D-1",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "selling.test.ts: the row is there without SELLING_TO, a week without an answer is told, no link of a stranger goes into a mail"
             },
@@ -411,7 +411,7 @@
               "after": [
                 "1.33"
               ],
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "selling.test.ts: stripe:… goes, shop:… stays"
             },
@@ -424,7 +424,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "selling.md, Where it stops. And a new month whose card fails takes its credits back, in selling.test.ts"
             },
@@ -434,7 +434,7 @@
               "text": "In the AI templates `answers` can be bought and the chat doesn't use it. Leave it out there.",
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "A fresh 6-ai-chat with selling: whole check green, no answers for sale. The tests have products of their own"
             }
@@ -453,7 +453,7 @@
               ],
               "sure": "seen",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "jobs/store.test.ts: 'try again' while it runs starts nothing. Without the hold the test fails"
             },
@@ -468,7 +468,7 @@
               "after": [
                 "1.31"
               ],
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "ops.test.ts: a refund stays for a person and is named. A kind has to say again = true"
             },
@@ -482,7 +482,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "http.test.ts: two services, one id. No new column, the name is in front of the id"
             },
@@ -496,7 +496,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "watch.test.ts: a new one is asked at once, one that can't be told stops nobody, a slow old answer changes nothing"
             },
@@ -508,7 +508,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "jobs/store.test.ts: a job that another server took over isn't counted"
             },
@@ -521,7 +521,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "jobs.server.ts says when two mails can arrive"
             },
@@ -535,7 +535,7 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "faults.test.ts and ops.test.ts: Ada Kern without quotes gets out neither to the chat nor to the door"
             },
@@ -548,7 +548,7 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "teams/store.test.ts: the first link stops, old ones are gone. Unique in the database"
             },
@@ -561,7 +561,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "teams/race.test.ts on Postgres: whoever is being taken out makes nothing any more. Without the lock it fails"
             },
@@ -574,7 +574,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "teams/store.test.ts: an address that isn't confirmed doesn't get in, and the invitation isn't used up"
             },
@@ -586,7 +586,7 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "lists: four strange addresses, among them a year that Postgres can't read"
             },
@@ -599,7 +599,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "ask/http.test.ts: a model that fails before it starts costs nothing"
             },
@@ -612,7 +612,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "files/store.test.ts: uploadAddress refuses a page by itself"
             },
@@ -622,7 +622,7 @@
               "text": "`forVisitors` lets everything through that isn't an `Error`.",
               "sure": "not checked",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "expected.test.ts: a text, an object with a query, null and a number become 'internal'"
             }
@@ -641,7 +641,7 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "operate.server.ts looks again before a call that waited, column shape, work.test.ts"
             },
@@ -655,7 +655,7 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "run.server.ts: unknown when it threw, flow.test.ts"
             },
@@ -668,7 +668,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "only failed or unknown leaves the service, flow.test.ts"
             },
@@ -682,7 +682,7 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "task_groups.hours, front.test.ts"
             },
@@ -695,7 +695,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "everybody is refused and a colon in an owner is written as %3A, app.test.ts"
             },
@@ -708,7 +708,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "a key without read hears id and state, app.test.ts"
             },
@@ -721,7 +721,7 @@
               ],
               "sure": "not checked",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "the clean-up locks and looks again, tasks/race.test.ts on Postgres 17"
             },
@@ -735,7 +735,7 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "mayHaveCost and doubt, store.test.ts and work.test.ts"
             },
@@ -745,7 +745,7 @@
               "text": "More helpers than allowed at once, the network of a box after a crash, and money that arrives after its group was deleted.",
               "sure": "not checked",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "helpers: the comment says a few more than 50 are possible. Network after a crash: ends with the box, rest in 6.5. Money after its limit was deleted: tested"
             }
@@ -759,7 +759,7 @@
               "title": "Say what is pinned and what isn't",
               "text": "`docs/agent-architecture.md` and `docs/ai-architecture.md`: \"versions are pinned\". Names and instructions are, the code of the tools isn't. Say so until 6.1 is done.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "both documents say what stays and what doesn't"
             },
@@ -768,7 +768,7 @@
               "title": "Say which blocks fit into which templates",
               "text": "`docs/building-blocks.md` and `docs/blocks.md`: which blocks fit into which templates. \"Nothing is written\" is only true for files that are in the way.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "tried in fresh projects of 6 and 7, with the whole check"
             },
@@ -777,7 +777,7 @@
               "title": "Correct the comparison with Vercel Workflow",
               "text": "`docs/ai-architecture.md`: Vercel Workflow no longer waits four hours for a killed step in every case. Look it up and correct the comparison.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "issue 6250 and the docs read on 31 Dec 2026"
             },
@@ -789,7 +789,7 @@
               "after": [
                 "1.23"
               ],
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "two sentences in docs/selling.md"
             },
@@ -798,7 +798,7 @@
               "title": "Correct how long a mail is tried again",
               "text": "`docs/forms-and-media.md`: jobs try for three days now, not eight times.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "docs/forms-and-media.md"
             },
@@ -807,7 +807,7 @@
               "title": "One order of questions in the README and the skill",
               "text": "`README.md` and the skill ask in a different order, the chat before the agents or after them. One order, and both name the alternatives, see 5.12.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "README has the order of the skill"
             }
@@ -831,7 +831,7 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "scripts/races.ts, in the gate and in images. 4, 4, 5, 8 and 3 files pass"
             },
@@ -844,7 +844,7 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "every block fits into all four, so there is no list to keep. add.test.ts and the gate hold it"
             },
@@ -857,7 +857,7 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "features/uploads, tried in 6 and 7"
             },
@@ -866,7 +866,7 @@
               "title": "Blocks together",
               "text": "Three small projects of tests: teams, staff and API. Access, selling and jobs. Agents and ops. Each asks what one block does to the others: suspended, deleted, refunded.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "shared/fullstack/together/together.test.ts in all four templates. agents deletes what somebody said when their account goes, staff says that a plan goes on"
             },
@@ -875,7 +875,7 @@
               "title": "A test for \"whose is it\" that every block uses",
               "text": "Two people, two teams, two keys, one of staff, and every way in: page, API, job, tool.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "together/whose.test.ts: a stranger tries 26 functions with the ids of somebody else, then the right person does. A new function that takes a person and isn't in it stops the test. API keys, agents and jobs: together.test.ts"
             },
@@ -884,7 +884,7 @@
               "title": "Every example in the documents runs",
               "text": "It comes out of a test, or it is marked as a sketch.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "scripts/examples.ts: 8 examples are compiled in every project with all blocks, the other 70 are lines that the installer puts in. Two were wrong: agreed and holds"
             },
@@ -893,7 +893,7 @@
               "title": "An old copy can be updated",
               "text": "A project with blocks that has people, purchases, jobs and bookings gets the blocks and migrations of a newer version, and jobs that the old version planned still run. The five templates alone are done: every push gives a database of the last release, with rows in every table, today's migrations.",
               "size": "L",
-              "state": "built",
+              "state": "done",
               "note": "scripts/updates.ts --blocks in the gate: a project with every block from the last release, rows in every table, today's tables and jobs. docs/blocks.md says how to take over a newer block. Agent service and template 7 were updated with work in the middle",
               "changed": "2027-01-01"
             },
@@ -903,7 +903,7 @@
               "text": "One page for each of 5 to 8: every door, who may come in, what they could want, what stops them, and who notices. With it, what happens when a secret is changed: `BETTER_AUTH_SECRET`, the key of the service, the links in mails.",
               "proof": "a test fails when a door is missing from the page, and one changes each secret and says what has to be done again.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "docs/doors.md with 42 addresses, and a check that finds them in the code. A new secret: auth-options.test.ts, connections.test.ts, apps.test.ts. It found that in 7 no app could have logged in any more",
               "changed": "2027-01-01"
             },
@@ -916,7 +916,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "remade() in scripts/lib.ts, lib.test.ts"
             },
@@ -925,7 +925,7 @@
               "title": "The gate finds what we break on purpose",
               "text": "Take out a `where` for the owner, the rule `one_at_a_time`, an anchor, and see that it fails. Like the fixtures of `2-astro-vanilla`.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "scripts/broken.ts takes out 27 guards one by one and whose.test.ts misses each. The gate runs it. The rule one_at_a_time: the test of holds. A place that is gone: add.test.ts"
             },
@@ -935,7 +935,7 @@
               "text": "Builds, tested, ran in production, with a date. Also how late a clock can be there.",
               "size": "S",
               "decision": "D-4",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "docs/hosts.md: runs, builds or never tried, with a date, and how late a clock can be. The guide said that Coolify and Dokploy run it as it is, and nobody had tried"
             },
@@ -944,7 +944,7 @@
               "title": "Measure the database",
               "text": "Queries for each important action, queries of an idle server in an hour, rows that one clearing deletes. Only measure, mend what is bad.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "scripts/plans.ts in the gate: every query of every unit test explained, 19 missing indexes added. Idle servers measured, clearing up once an hour"
             }
@@ -969,7 +969,7 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "scripts/blocks.ts plans everything first: files, tables, exports, places that are gone, half written migrations, other versions of a package. add.test.ts"
             },
@@ -982,7 +982,7 @@
               ],
               "sure": "read",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "template.json has adding until the end. Stopped at the migration, the next run finished it, with types and tests. all-blocks.ts rehearses a stop after all 23"
             },
@@ -995,7 +995,7 @@
               ],
               "sure": "seen",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "known by its SQL. An empty one with the right name doesn't count: add.test.ts. The test of holds asks the database"
             },
@@ -1004,7 +1004,7 @@
               "title": "`template.json` says exactly what was put in",
               "text": "Block, its version, the whole commit, the variant, and a hash for each file. Each block gets a version of its own.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "template.json has version, a mark over the whole block and a hash for each file. The mark takes the place of a version for each block"
             },
@@ -1016,7 +1016,7 @@
               "after": [
                 "3.4"
               ],
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "bun run blocks. Corrections wait for 3.7"
             },
@@ -1028,7 +1028,7 @@
               "after": [
                 "3.4"
               ],
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "bun run blocks diff: yours, the block's, or both, with the lines"
             },
@@ -1051,7 +1051,7 @@
               ],
               "sure": "read",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "bringUp in scripts/migrate.ts. src/server/race.test.ts on Postgres 17: readers wait 0.3 s at most, and without the limit they hang"
             },
@@ -1060,7 +1060,7 @@
               "title": "`bun run blocks remove <block> --plan`",
               "text": "Who needs it, what still runs, which data stays. It deletes nothing.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "bun run blocks uses: who calls it, and the files, lines, tables, jobs and settings that go with it"
             },
@@ -1069,7 +1069,7 @@
               "title": "A list of names that can be there only once",
               "text": "Tables, settings, routes, keys. Two blocks that want the same one fail the check. `agents` and `ops` both use `AGENT_URL` and `AGENT_KEY` with different rights.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "scripts/blocks.ts: tables, settings and addresses that two blocks have stop the check. ops has OPS_AGENT_URL and OPS_AGENT_KEY"
             },
@@ -1078,7 +1078,7 @@
               "title": "`blocks show` and `blocks impact`",
               "text": "For agents, also as JSON: what it promises, which test proves it, who calls it.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "the same command. What a block promises stands in its README"
             },
@@ -1087,7 +1087,7 @@
               "title": "Tell an agent in every project how to extend a block,",
               "text": "In eight steps: who owns the data, what is promised, who calls it, a failing test, the smallest change, the tests of its neighbours, the migration, a note. Goes into `shared/yours.md`.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "SKILL.md of the blocks: When a block has to do more. There and not in yours.md, because only these projects have blocks"
             }
@@ -1109,7 +1109,7 @@
               "after": [
                 "1.3"
               ],
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "server/leaving.ts, with files, teams, agents and reservations. Subscriptions end by the clock"
             },
@@ -1118,7 +1118,7 @@
               "title": "Teams, complete",
               "text": "Leave, remove, hand over, take back an invitation, delete the team.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "members.server.ts: leave, take out, roles, hand over, invitations, rename, delete. Raced on Postgres"
             },
@@ -1127,7 +1127,7 @@
               "title": "Files with an owner",
               "text": "`begin`, `confirm`, `address`, `remove`, and clearing up what was never finished. The name in the store can't be replaced afterwards. Then images and video as [planned](forms-and-media.md).",
               "size": "L",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "uploads with a table, an owner, confirming by copy, and a clock that deletes. Not asked yet: a real store. Pictures and video stay as planned in forms-and-media"
             },
@@ -1136,7 +1136,7 @@
               "title": "What we keep about people, and how long",
               "text": "Each block says it in one place, the page about it is written from that, and the clearing up tells when it hasn't run.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "bun run blocks data reads it from the tables and server/keep.ts. kept.test.ts: a table without an end needs a reason. Expired sessions and invitations now go"
             },
@@ -1145,7 +1145,7 @@
               "title": "The data of a job has a type and a version",
               "text": "`later` and the job share one schema, and old jobs are still understood after a release.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "Job<Data>: later takes only what the job says, wrong words are type errors"
             },
@@ -1154,7 +1154,7 @@
               "title": "Two people change the same thing",
               "text": "A version in the row, one small function, and a sentence that says what to do. As a pattern in `AGENTS.md`, not as a block.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2027-01-01",
               "note": "renameProject is the example: the page sends the version it showed, whoever comes second gets changed. A rule in AGENTS.md, the sentence in the words of every template, a race with ten at once"
             },
@@ -1163,7 +1163,7 @@
               "title": "API keys",
               "text": "Rights, an end, last used, exchange. When two rights are really different.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "keys can read or write, end after a year and say when they were used last. Exchange is createKey, then deleteKey"
             },
@@ -1175,7 +1175,7 @@
               "after": [
                 "1.31"
               ],
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "the block mend: staff sees what is stuck and whether twice does harm, tries again or lets go, once for each look at the page"
             },
@@ -1184,7 +1184,7 @@
               "title": "Why do I have this?",
               "text": "Where a right or a credit came from and where it went, for the person and for support.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2027-01-01",
               "note": "rightsOf, creditsOf and spentOf in access: source, end, reason and what credits went on. What was over keeps its end and reason"
             },
@@ -1204,7 +1204,7 @@
               "after": [
                 "1.46"
               ],
-              "state": "built",
+              "state": "done",
               "note": "It was there: selling sends Stripe a key and asks again, flows ask a person about a step that nobody knows the end of, mend says what may run twice. jobs/README.md has the rule for the next one. No block",
               "changed": "2027-01-01"
             },
@@ -1222,7 +1222,7 @@
               "title": "A second factor, first for staff",
               "text": "Staff can close any account with a password alone. A code from an app or a passkey, with codes for a lost phone, from the plugin of Better Auth. Decide who must have one, try losing it, and who lets somebody back in.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "Block second-step: a code from an app after the password, ten codes for a lost phone, and nobody is staff without it. Every other way in is refused. Somebody with the database lets a person back in who lost both",
               "changed": "2027-01-01"
             },
@@ -1231,7 +1231,7 @@
               "title": "A backup is only one when it came back",
               "text": "Copy to another place, put it into an empty database, check people and purchases, and nothing outside happens again. A script that does it.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "every backup has to come back into an empty database before it counts, scripts/restores.ts in the gate, what is different after a restore in deploy/VPS.md. Fetched from another machine, nothing sends it"
             },
@@ -1240,7 +1240,7 @@
               "title": "The app doesn't own its database",
               "text": "One user for migrations, one with fewer rights for the app.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "deploy/database.yml: owner for migrations and backups, app for rows only"
             }
@@ -1260,7 +1260,7 @@
               "title": "The parts that every form repeats",
               "text": "A button that waits, the list of what is wrong, \"are you sure\", empty, state, copy once, older and newer. Taken out of what two blocks do already. No new library.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "Form, useChange, Sure, focus and useCall stand in src/lib of all four full-stack templates. The demo, the account pages and the blocks teams, forms, booking and profile use them. Copy once and older/newer come with the page that needs them first (5.6).",
               "changed": "2027-01-01"
             },
@@ -1269,7 +1269,7 @@
               "title": "Money, date and time",
               "text": "With currency, zone and language, one way for all blocks.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "note": "useTime writes dates in the language of the page and the hours of the reader, in all blocks and the AI templates. Money has two users with their own currency: priceOf in selling and the dollars of the models. A third one may make a part of it.",
               "changed": "2027-01-01"
             },
@@ -1281,7 +1281,7 @@
               "after": [
                 "4.2"
               ],
-              "state": "built",
+              "state": "done",
               "note": "Three pages and a mail, one code for both frameworks. Tried in the browser with two people: invited, wrong account, already in, handing over, the last owner. Places that cost money are four lines in the guide, tried with access.",
               "changed": "2027-01-01"
             },
@@ -1290,7 +1290,7 @@
               "title": "Pages for `profile`,",
               "text": "And the wiring that is left to the reader today.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "Name and address on the account page, a page for the link to the old address, both languages. The login settings became one plugin, so nothing is left to write by hand.",
               "changed": "2027-01-01"
             },
@@ -1299,7 +1299,7 @@
               "title": "Pages for `staff`",
               "text": "Find, suspend, restore, history.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "/people with a search, and a page for each person: suspend with one of five reasons, let in again, and what happened before. The reason stays in the history.",
               "changed": "2027-01-01"
             },
@@ -1307,7 +1307,7 @@
               "id": "5.6",
               "title": "Pages for API keys, notices with a bell, and credits",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "/keys makes a key within five minutes of a login and shows it once; the bell asks a small address each half minute and /notices says what happened; /mine says what somebody may use, what is left and why something is over. Browser tests get what no page can make from tests/e2e/seeds/.",
               "changed": "2027-01-01"
             },
@@ -1319,7 +1319,7 @@
               "after": [
                 "4.3"
               ],
-              "state": "built",
+              "state": "done",
               "note": "A page and an address for uploads in both frameworks: progress, stop, again, and no second file when only an answer got lost. Browser tests against a store that stands in, 64 of 64",
               "changed": "2027-01-01"
             },
@@ -1336,7 +1336,7 @@
               "title": "A page that shows every state of every block,",
               "text": "Without an account anywhere, in both languages, light and dark. The browser tests use the same data.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "bun run states: every state of the kit and of the ten blocks with pages, from the components that ship, without an account, a database or a framework. One browser test reads them all",
               "changed": "2027-01-01"
             },
@@ -1348,7 +1348,7 @@
               "after": [
                 "5.1"
               ],
-              "state": "built",
+              "state": "done",
               "note": "Two things were missing and are in the kit: progress, and rows that keep their buttons at the end. The pages needed no new value in DESIGN.md",
               "changed": "2027-01-01"
             },
@@ -1357,7 +1357,7 @@
               "title": "Each block says what happens when the world changes while a page is open",
               "text": "The time is gone, the right was taken, the answer got lost.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "note": "Every block with pages says what happens while one is open, and the check wants it. A new test: an address that somebody else took in the meantime",
               "changed": "2027-01-01"
             },
@@ -1366,7 +1366,7 @@
               "title": "The ladder shows its branches",
               "text": "A chat isn't above a shop, it is beside it. README, skill and index page, in both languages.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "Four branches instead of one ladder in the skill climb, the README, the big skill and the index page",
               "changed": "2027-01-01"
             }
@@ -1388,7 +1388,7 @@
               "after": [
                 "1.45"
               ],
-              "state": "built",
+              "state": "done",
               "changed": "2027-01-01",
               "note": "Built otherwise than planned. A tool is known by what it says about itself, and a yes counts for that alone. A flow has no number as a whole: a mended word would kill every flow that sleeps for a month. What counts is whether each finished step still fits the code, see 6.2. New code of a tool under the same words reaches running tasks on purpose, and the guide says so"
             },
@@ -1397,7 +1397,7 @@
               "title": "A step of a flow is known by more than its name,",
               "text": "So an old answer isn't used for a new question.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2027-01-01",
               "note": "A step that asks something else, or another agent, than what stands written down stops the flow and names the step. The flow's own code can't catch that. The same words sent again ask anew"
             },
@@ -1409,7 +1409,7 @@
               "after": [
                 "1.52"
               ],
-              "state": "built",
+              "state": "done",
               "note": "usage and usage_windows have guessed, left() gives sure, guessed, running and left, one page for 6 and 7, a task of 8 says spent, guessed, held and most. store.test.ts",
               "changed": "2027-01-01"
             },
@@ -1418,7 +1418,7 @@
               "title": "\"Always allow\" has an end,",
               "text": "Or counts only for this version of the tool.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2027-01-01",
               "note": "Both: 90 days, and only for the tool that the person saw. A page lists these permissions and takes them back. Before, nothing did"
             },
@@ -1427,7 +1427,7 @@
               "title": "The sandbox refuses an ordinary container in production,",
               "text": "Unless somebody says that they know. And its network closes by itself after a time.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2027-01-01",
               "note": "Without gVisor the runner already refused to start, unless the settings name plain Docker. Now it also says so at each start. The network closes when the command ends, also when a program goes on behind it: a test with real Docker shows that it has no way out any more, so no clock was needed"
             },
@@ -1436,7 +1436,7 @@
               "title": "Selling for the AI templates",
               "text": "A plan raises the limit, that is there. One credit for one answer, with a ceiling for its cost, is new.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "The limit asks for more when it is full, and the block access answers with credits of the kind answers, a quarter of a dollar each. What a call doesn't use stays. credit.test.ts and credits/race.test.ts",
               "changed": "2027-01-01"
             },
@@ -1445,7 +1445,7 @@
               "title": "Split what is on by default in `7-ai-agents`",
               "text": "Factory, computer, memory, schedules and teams are switches.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "features/parts.ts in 7: artifacts, memory, skills, schedules, team, connections. parts.test.ts, and a build with all of them off opened in the browser",
               "changed": "2027-01-01"
             },
@@ -1463,7 +1463,7 @@
               "title": "The agent service stops the work of somebody who was suspended in the app",
               "text": "The app no longer asks it for anything, but what it has begun goes on until the budget is gone. In 7-ai-agents it stops before the next step.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "note": "A new list, server/halts.ts, and a job. together.test.ts: with the service away it waits, a restored person keeps their work, somebody else's goes on. The same calls against the real service ended two tasks that waited for a yes",
               "changed": "2027-01-01"
             },
@@ -1472,7 +1472,7 @@
               "title": "What a model provider hears and keeps, and how good the answers are",
               "text": "For each provider that 6, 7 and 8 can use: what they get, how long they keep it, whether they train on it, and the setting that changes that. What an answer has quoted stays in the conversation after its file was deleted: say so beside the button. And 20 questions with good answers for 6, asked by hand after a change of model.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "PROVIDERS.md in 6, 7 and 8 with what each provider keeps, a request that leaves out hosts that train, and bun run questions in 6 with twenty questions that code checks. A run with a real model waits for a yes",
               "changed": "2027-01-01"
             }
@@ -1500,7 +1500,7 @@
               "title": "Lists belong to teams",
               "text": "`lists` belongs to `teams` as its example. Only the cursor and the export stay.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "the other way round: lists needs nothing, teams uses it. teams/projects.server.ts is the example to copy"
             },
@@ -1509,7 +1509,7 @@
               "title": "API keys apart from the example",
               "text": "`public-api`: the keys apart from the example.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "block keys. public-api is the example, and now it has its route: before, nothing asked it"
             },
@@ -1518,7 +1518,7 @@
               "title": "Better names when a function changes anyway",
               "text": "Better names when a function changes anyway: `spend` with an object, `end` without a boolean, `look`, `open`. Never only for the name.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "spend takes names, refresh and openCode in selling, stateOf in ops, contains in lists. end had options already"
             },
@@ -1527,7 +1527,7 @@
               "title": "One way to say no",
               "text": "One way to say no: nothing found, a code, or an error that turns back the transaction. Written into `docs/blocks.md`, then block by block.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "docs/blocks.md: Three ways to say no. deleteKey was the only delete that didn't say whether it did"
             },
@@ -1536,7 +1536,7 @@
               "title": "A type for \"this needs a transaction\"",
               "text": "A type for \"this needs a transaction\", where a normal connection would be a mistake: `later`, `note`.",
               "size": "S",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "type Tx in db.server.ts of all five. 65 files, and the two callers without one needed none"
             },
@@ -1545,7 +1545,7 @@
               "title": "The code of large blocks as real files",
               "text": "Keep the code of the largest blocks as real files and write the Markdown from them. When the next large change hurts.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "changed": "2026-12-31",
               "note": "All blocks, not only the large ones. shared/fullstack/blocks/<name>/. The Markdown is only the guide"
             }
@@ -1574,7 +1574,7 @@
               "title": "A stable Nitro",
               "text": "Nitro is a release candidate. Look for a stable one, and try it on every host.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "Nitro is stable since 3.0.26122300. Built and tested with Bun in three templates, whole CI. Vercel builds it with the next push",
               "changed": "2027-01-01"
             },
@@ -1584,7 +1584,7 @@
               "text": "Each answer of the server writes one line with a number, the address without what stands behind the question mark, and the time it took. An error, a job and a mail that come from it have the same number. No new service and no library.",
               "proof": "from the line of a slow or broken request somebody finds its job, and no line has an address of a person in it.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "Caddy and Vercel give each request a number. Caddy writes one line with it and the time, the app the same number beside an error (requestForLog). A job has its own id: it isn't tied to the request that planned it, because its error says what it was about",
               "changed": "2027-01-01"
             }
@@ -1638,7 +1638,7 @@
               "title": "Blocks on the index page",
               "text": "Blocks on the index page, in both languages.",
               "size": "M",
-              "state": "built",
+              "state": "done",
               "note": "26 blocks in seven groups, one sentence each in both languages. scripts/page.ts stops when a block has none or a name doesn't exist, the numbers are counted",
               "changed": "2027-01-01"
             }
