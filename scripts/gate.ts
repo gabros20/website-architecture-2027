@@ -97,7 +97,7 @@ let ok = light.every(Boolean);
 for (const t of todo.filter(quiet)) ok = (await ci(t)) && ok;
 
 // A database of the last release gets today's migrations.
-const withData = todo.filter((t) => existsSync(join(at, 'templates', t.id, 'drizzle')));
+const withData = (files.includes('scripts/updates.ts') ? templates : todo).filter((t) => existsSync(join(at, 'templates', t.id, 'drizzle')));
 if (withData.length) ok = (await run('update from the last release', `bun scripts/updates.ts ${withData.map((t) => `templates/${t.id}`).join(' ')}`, at)) && ok;
 
 // The index shows names and figures of the templates, so it is tested when any of them changes too.

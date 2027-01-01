@@ -14,7 +14,7 @@ test('a template is tested when its files change, or what its blank project is m
 
 test('what makes a project is tested with the projects that it makes', () => {
   for (const file of ['scripts/new.ts', 'scripts/lib.ts', 'scripts/gate.ts']) expect(ids(remade([file]))).toEqual(all);
-  for (const file of ['scripts/all-blocks.ts', 'scripts/races.ts']) expect(ids(remade([file]))).toEqual(ids(templates.filter(takesBlocks)));
+  for (const file of ['all-blocks', 'broken', 'plans', 'races', 'restores'].map((one) => `scripts/${one}.ts`)) expect(ids(remade([file]))).toEqual(ids(templates.filter(takesBlocks)));
   expect(remade(['scripts/tasks.ts', 'scripts/add.test.ts'])).toEqual([]);
 });
 

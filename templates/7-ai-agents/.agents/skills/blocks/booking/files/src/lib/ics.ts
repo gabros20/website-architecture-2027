@@ -14,7 +14,7 @@ export interface CalendarEvent {
 }
 
 const stamp = (moment: Date) => moment.toISOString().replace(/[-:]|\.\d+/g, "");
-const literal = (text: string) => text.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+const literal = (text: string) => text.replace(/[\\;,]/g, "\\$&").replace(/\r\n?|\n/g, "\\n");
 // An address is a mark in this format, so nothing of it may end the line or the mark.
 const address = (email: string) => `mailto:${email.replace(/[\s"<>]/g, "")}`;
 

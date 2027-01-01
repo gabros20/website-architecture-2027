@@ -67,6 +67,13 @@ export async function restores(folder: string): Promise<boolean> {
     const now = await backup('now');
     if (!now.ok) throw new Error(`No backup: ${now.said}`);
     const [dump] = (await run(['backup', 'sh', '-c', 'ls /backups/*.dump'])).said.split('\n');
+    // A server that starts again in the evening must not put a new backup in the place of today's good one.
+    const written = () => run(['backup', 'stat', '-c', '%Y %s', dump!]);
+    const before = (await written()).said;
+    await Bun.sleep(1100);
+    await $`docker ${compose} restart --timeout 1 backup`.env(env).quiet().nothrow();
+    await Bun.sleep(4000);
+    expect('a restart leaves the backup of today alone', (await written()).said === before);
     await owner("delete from made_up_rows; create table newer (id int primary key); alter table made_up_rows add column more text");
 
     await run(['backup', 'sh', '-c', `head -c $(($(stat -c %s ${dump}) / 2)) ${dump} > /backups/half`]);

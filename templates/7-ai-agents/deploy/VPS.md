@@ -57,6 +57,7 @@ Fetching is better than sending: whoever takes over the server can't delete what
 - Whoever deleted their account since then is back. Delete them again. Whoever was suspended since then is in again.
 - Everybody's password and sessions are the ones of that day. When you restore because somebody broke in, delete all rows of `session`.
 - Jobs that were waiting may have been done since. They don't run by themselves, and `/api/jobs` names them. Look before you start one.
+- What was booked, lent or reserved since then is missing here, and its times look free. The guests still have their mails and their calendar entries, and you have yours: enter them again before you open the pages.
 - What was paid since then is missing here and not at Stripe. The block `selling` asks for the events of the last days, older ones you look up yourself.
 
 Prefer a dashboard? Coolify and Dokploy take a `compose.yml` too. We haven't tried this one there: they bring a proxy of their own, so its ports may be in the way.

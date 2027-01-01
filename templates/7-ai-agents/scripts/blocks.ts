@@ -343,7 +343,15 @@ export function planFor(root: string, blocks: Map<string, Block>, wanted: string
   const migrations = migrationsIn(root);
   problems.push(...migrations.problems);
   const isThere = (sql: string) => migrations.texts.some((text) => text.includes(sql.trim()));
-  const sql = parts.flatMap((part) => part.sql).filter(({ body }) => !isThere(body));
+  const sql = parts.flatMap((part) =>
+    part.sql.filter(({ name, body }) => {
+      if (isThere(body)) return false;
+      if (!isTheirs(part.name)) return true;
+      // The old rule is in the database under the same names, so this one can't go in beside it.
+      notes.push(`sql/${name}.sql of "${part.name}" has changed since it came. bun run blocks diff ${part.name} shows it.`);
+      return false;
+    }),
+  );
   return { chosen, files, sql, problems: [...new Set(problems)], byHand, notes };
 }
 

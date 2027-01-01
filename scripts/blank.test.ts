@@ -63,6 +63,20 @@ for (const { id } of finished)
     });
   });
 
+test('a project is called after its folder, also with accents, and on a server it stays apart from others', async () => {
+  const to = join(made, 'names', 'Kávé & Műhely');
+  start('5-tanstack-start-fullstack', to, '--blank');
+  const { name, config } = await Bun.file(join(to, 'package.json')).json();
+  expect([name, config.share.brand]).toEqual(['kave-muhely', 'Kávé műhely']);
+  expect((await Bun.file(join(to, 'deploy/compose.yml')).text()).match(/^name: .*$/gm)).toEqual(['name: kave-muhely']);
+});
+
+test('a flag that does not exist makes no project', () => {
+  const to = join(made, 'names', 'typo');
+  const { exitCode, stderr } = Bun.spawnSync([process.execPath, 'scripts/new.ts', '4-react-spa', to, '--blnak'], { cwd: root });
+  expect([exitCode, stderr.toString().includes('--blnak'), existsSync(to)]).toEqual([1, true, false]);
+});
+
 test('a link in the README of a new project leads somewhere', async () => {
   for (const { id } of templates) {
     const to = join(made, 'links', id);

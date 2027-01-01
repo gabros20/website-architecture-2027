@@ -28,10 +28,13 @@ async function add(args: string[]) {
   const blocks = readBlocks(folder);
   const about = aboutOf(root);
   const asked = args.includes("--all") ? [...blocks.keys()] : args.filter((arg) => !arg.startsWith("--"));
-  const unknown = asked.filter((name) => !blocks.has(name));
+  const unknown = [
+    ...asked.filter((name) => !blocks.has(name)),
+    ...args.filter((arg) => arg.startsWith("--") && !["--all", "--dry-run", "--by-hand"].includes(arg)),
+  ];
   if (!asked.length || unknown.length) {
-    if (unknown.length) console.error(`There is no block "${unknown.join('", "')}".\n`);
-    console.info("bun run add <block …> [--dry-run]\n");
+    if (unknown.length) console.error(`There is no block or option "${unknown.join('", "')}".\n`);
+    console.info("bun run add <block …> [--dry-run] [--by-hand]\n");
     for (const { name, title } of blocks.values())
       console.info(`  ${about.blocks?.[name] ? "✔" : " "} ${name.padEnd(12)} ${title}`);
     return unknown.length ? 1 : 0;

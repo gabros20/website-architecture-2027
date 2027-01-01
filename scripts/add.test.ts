@@ -35,7 +35,9 @@ test('a file that says something else stops everything before anything is writte
   const { exitCode, said } = run(to, 'scripts/add.ts', 'forms');
   expect([exitCode, said.includes('✖ src/features/jobs/clock.ts')]).toEqual([1, true]);
   expect([...new Bun.Glob('**/*').scanSync({ cwd: to })]).toHaveLength(before);
-  expect(run(to, 'scripts/add.ts', 'nothing').said).toContain('There is no block "nothing"');
+  expect(run(to, 'scripts/add.ts', 'nothing').said).toContain('There is no block or option "nothing"');
+  // Mistyped, this would have written everything.
+  expect(run(to, 'scripts/add.ts', 'forms', '--dryrun')).toMatchObject({ exitCode: 1, said: expect.stringContaining('"--dryrun"') });
 });
 
 test('a table that has the name already stops everything too, and says where it is', async () => {
@@ -79,6 +81,15 @@ test('SQL that Drizzle cannot write becomes a migration of its own, once', async
   expect(run(to, 'scripts/add.ts', 'booking', '--dry-run').said).not.toContain(line);
   rmSync(join(to, 'drizzle/0009_one_at_a_time.sql'));
   expect(run(to, 'scripts/add.ts', 'booking', '--dry-run')).toMatchObject({ exitCode: 1, said: expect.stringContaining('only half written: 0009_one_at_a_time.sql') });
+});
+
+test('SQL that has changed in a block that is here is said, and never put in beside the old one', async () => {
+  const to = start('5-tanstack-start-fullstack', '--blank');
+  const about = await Bun.file(join(to, 'template.json')).json();
+  await Bun.write(join(to, 'template.json'), JSON.stringify({ ...about, blocks: { holds: { version: '1.0.0', mark: 'old', files: {} } } }));
+  const { said } = run(to, 'scripts/add.ts', 'booking', '--dry-run');
+  expect(said).not.toContain('_one_at_a_time.sql');
+  expect(said).toContain('! sql/one_at_a_time.sql of "holds" has changed since it came');
 });
 
 test('a place that is gone from your file stops everything, unless you do it by hand', async () => {

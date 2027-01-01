@@ -28,6 +28,10 @@ test("a file has the entry, its version and who it is for", () => {
 });
 
 test("nothing that somebody typed can add a line of its own", () => {
+  // Some programs end a line with \r alone.
+  expect(lines(ics("REQUEST", [{ ...event, title: "x\rURL:https://evil.example" }]))).toContain(
+    "SUMMARY:x\\nURL:https://evil.example",
+  );
   const evil = "x\r\nATTENDEE:mailto:eve@example.com";
   const file = lines(
     ics("REQUEST", [{ ...event, title: evil, text: `a;b,c\\d\n${evil}`, attendee: `ada@example.com${evil}` }]),

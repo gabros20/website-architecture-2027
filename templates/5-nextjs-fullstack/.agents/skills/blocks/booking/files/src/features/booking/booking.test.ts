@@ -14,7 +14,7 @@ import { staff } from "../staff/tables.server.ts";
 import { answerBooking, answerGuest } from "./answer.server.ts";
 import { TRAP } from "./booking.ts";
 import { keptIn, type Offer, offers } from "./offers.ts";
-import { asGuest, changeAsGuest, decide, expire, keyOf, MOST, plan } from "./store.server.ts";
+import { asGuest, changeAsGuest, decide, expire, keyOf, MOST, MOVES, plan } from "./store.server.ts";
 import { bookings, closings } from "./tables.server.ts";
 import { freeTimes } from "./times.server.ts";
 
@@ -158,6 +158,21 @@ test("what looks like spam keeps few times, and not for long", async () => {
   expect(said).toEqual([200, 200, 200, 200, 200, 409]);
   expect((await only()).until!.getTime() - Date.now()).toBeLessThan(12 * 3_600_000 + 1);
   expect((await post(times[12]!)).status).toBe(200);
+});
+
+test("moving doesn't keep a doubtful time longer, and it ends after a few in a day", async () => {
+  const times = (await freeTimes(db, offer)).filter((_, i) => i % 3 === 0);
+  await post(times[6]!, { [TRAP]: "x" });
+  const { id, until } = await only();
+  const move = (i: number) => changeAsGuest(db, keyOf(id), { act: "move", starts: times[i]! });
+  for (let i = 0; i < MOVES; i++) await move(7 + i);
+  expect((await only()).until).toEqual(until);
+  await expect(move(20)).rejects.toThrow("tooMany");
+  expect(await only()).toMatchObject({ starts: times[6 + MOVES]!, state: "asked" });
+  // Its time has run out, and the job that says so is late.
+  await db.delete(limits);
+  await db.update(bookings).set({ until: new Date(Date.now() - 1000) });
+  await expect(move(20)).rejects.toThrow("over");
 });
 
 test("without a script the visitor comes back to their page", async () => {

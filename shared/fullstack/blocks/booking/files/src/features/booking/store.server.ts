@@ -18,6 +18,8 @@ const HOUR = 3_600_000;
 export const MOST = 30;
 /** Hours for your answer to what looks like spam. In this time no more than DOUBTS of them keep a time of an offer. */
 const DOUBT = 12;
+/** So often a guest can move one booking in a day. */
+export const MOVES = 5;
 const DOUBTS = 5;
 const plus = (moment: Date, minutes: number) => new Date(moment.getTime() + minutes * 60_000);
 
@@ -141,12 +143,16 @@ const accept = (db: Db, id: string, seen: number) =>
   );
 
 const move = (db: Db, id: string, starts: Date) =>
-  change(db, id, async (tx, { offer: name, state }) => {
-    if (!isOffer(name)) throw new Expected("over");
+  change(db, id, async (tx, { offer: name, state, until: open }) => {
+    if (!isOffer(name) || (open && open.getTime() <= Date.now())) throw new Expected("over");
+    // Each move is a mail to two people.
+    if (!(await allow(tx, `move:${id}`, { most: MOVES, seconds: 24 * 3600 }))) throw new Expected("tooMany");
     const offer = offerOf(name);
     // You said yes to another time.
     const now = offer.asks ? "asked" : state;
-    const until = now === "asked" ? answerBy(starts) : null;
+    // A question that is open keeps its end, or whoever moves it again and again keeps a time for ever.
+    const end = open ?? answerBy(starts);
+    const until = now === "asked" ? (end < starts ? end : starts) : null;
     await take(tx, offer, id, starts, until);
     return { starts, ends: plus(starts, offer.minutes), state: now, until };
   });

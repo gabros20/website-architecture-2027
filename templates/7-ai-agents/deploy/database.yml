@@ -90,9 +90,11 @@ configs:
       }
       case "$${1:-}" in
         daily) while :; do
+            # After a restart there may be one from today. A new one would take its place, and what somebody has deleted by
+            # mistake since then would be gone from both.
+            while find /backups -name '*.dump' -mmin -1430 | grep -q .; do sleep 600; done
             # A process of its own, because in here an error wouldn't stop it.
             until backup now; do echo "The backup failed. The next try is in ten minutes." >&2; sleep 600; done
-            sleep 86400
           done ;;
         now) now ;;
         try) try "$${2:?Which one?}" ;;

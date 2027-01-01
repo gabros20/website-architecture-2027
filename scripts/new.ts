@@ -3,14 +3,17 @@
 // --blank leaves out the example: its files (`demo` in templates.json), its addresses, and what is marked `example` inside
 // other files. An empty first page comes from shared/blank/.
 // --english is --blank without the second language: no Hungarian files, addresses, or lines marked `hungarian`.
-import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
+import { cpSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
 import { named, root, templates } from './lib.ts';
 
 const args = process.argv.slice(2);
 const [id, dest] = args.filter((a) => !a.startsWith('--'));
 const t = named(id);
-if (!t || !dest) {
+// A mistyped --blank would bring the whole example along without a word.
+const unknown = args.filter((a) => a.startsWith('--') && !['--blank', '--english'].includes(a));
+if (unknown.length) console.error(`✖ There is no ${unknown.join(' ')}\n`);
+if (!t || !dest || unknown.length) {
   console.error(`usage: bun run new <template> <folder> [--blank | --english]\n\n${templates.map((t) => `  ${t.id.padEnd(14)}${t.for}`).join('\n')}`);
   process.exit(1);
 }
@@ -23,14 +26,20 @@ const target = resolve(process.env.INIT_CWD ?? process.cwd(), dest);
 if (existsSync(target) && readdirSync(target).length) { console.error(`✖ ${target} is not empty`); process.exit(1); }
 
 const from = `templates/${t.id}/`;
-const files = Bun.spawnSync(['git', 'ls-files', '--cached', '--others', '--exclude-standard', from], { cwd: root }).stdout.toString().split('\n').filter(Boolean);
+const git = (...command: string[]) => {
+  const { exitCode, stdout, stderr } = Bun.spawnSync(['git', ...command], { cwd: root });
+  if (exitCode !== 0) { console.error(`✖ git ${command[0]}: ${stderr.toString().trim()}`); process.exit(1); }
+  return stdout.toString().trim();
+};
+// Whatever git doesn't know about stays here: an .env, a build. So without git there is no copy.
+const files = git('ls-files', '-z', '--cached', '--others', '--exclude-standard', from).split('\0').filter(Boolean);
+if (!files.length) { console.error(`✖ git knows no file of ${from}`); process.exit(1); }
 for (const f of files) {
   const src = join(root, f);
   if (!existsSync(src)) continue;
   if (blank && t.demo!.some((d) => f === from + d || f.startsWith(`${from}${d}/`))) continue;
   const to = join(target, f.slice(from.length));
-  mkdirSync(dirname(to), { recursive: true });
-  Bun.spawnSync(['cp', '-P', src, to]);
+  cpSync(src, to, { verbatimSymlinks: true });
 }
 if (blank) {
   // Both full-stack templates start with the same words and the same first migration.
@@ -76,15 +85,20 @@ const pkgFile = join(target, 'package.json');
 if (existsSync(pkgFile)) {
   const pkg = await Bun.file(pkgFile).json();
   // The project is called after its folder, also on the hosts that read the name.
-  const words = basename(target).toLowerCase().match(/[a-z0-9]+/g) ?? [t.id];
+  const called = basename(target).normalize('NFC');
+  const words = called.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().match(/[a-z0-9]+/g) ?? [t.id];
   const name = pkg.name = words.join('-').slice(0, 60);
+  // Docker calls a project after the folder of its compose.yml, and that is "deploy" in each of them: a second one on the
+  // same server would take the place of the first, and its database.
+  const compose = Bun.file(join(target, 'deploy/compose.yml'));
+  if (await compose.exists()) await Bun.write(compose, `# One server can hold several projects. This name keeps them and their data apart, so don't change it later.\nname: ${name}\n\n${await compose.text()}`);
   for (const f of ['bun.lock', 'wrangler.jsonc']) {
     const file = Bun.file(join(target, f));
     // The first name in either file is the project's own.
     if (await file.exists()) await Bun.write(file, (await file.text()).replace(/"name": "[^"]*"/, `"name": "${name}"`));
   }
   if (blank) {
-    if (pkg.config?.share) pkg.config.share = { brand: words.join(' ').replace(/^./, (c) => c.toUpperCase()), headline: 'Say what it does.' };
+    if (pkg.config?.share) pkg.config.share = { brand: (called.match(/[\p{L}\p{N}]+/gu) ?? words).join(' ').toLowerCase().replace(/^./, (c) => c.toUpperCase()), headline: 'Say what it does.' };
     // A script that runs a file of the demo has nothing left to run, and no check opens a page of the demo.
     for (const [k, script] of Object.entries<string>(pkg.scripts ?? {}))
       if (t.demo!.some((d) => `${script} `.includes(` ${d}/`) || `${script} `.includes(` ${d} `))) delete pkg.scripts[k];
@@ -95,7 +109,8 @@ if (existsSync(pkgFile)) {
   // The security policy of a single-file page allows its script by hash, so it follows the new script.
   if (blank && existsSync(join(target, 'scripts/hosting.ts'))) Bun.spawnSync([process.execPath, 'scripts/hosting.ts'], { cwd: target });
 }
-const commit = Bun.spawnSync(['git', 'rev-parse', '--short', 'HEAD'], { cwd: root }).stdout.toString().trim();
+// What isn't committed yet came along too, so the commit alone doesn't say what this was made of.
+const commit = git('rev-parse', '--short', 'HEAD') + (git('status', '--porcelain', from, 'shared/blank', 'scripts/new.ts') && '-dirty');
 // The template's README links back to this repo with relative paths, which a copy no longer has.
 const readme = Bun.file(join(target, 'README.md'));
 const home = '](https://github.com/gabros20/website-architecture-2027';
@@ -103,3 +118,4 @@ if (await readme.exists()) await Bun.write(readme, (await readme.text()).replace
 await Bun.write(join(target, 'template.json'), `${JSON.stringify({ template: t.id, version: t.version, commit }, null, 2)}\n`);
 Bun.spawnSync(['git', 'init', '-q', '-b', 'main'], { cwd: target });
 console.log(`✔ ${t.name} ${t.version} → ${target} (${files.length} files)\n  next: cd ${target} && ${t.setup}\n  then read AGENTS.md`);
+if (t.setup.startsWith('bun')) console.log('  it needs Bun 1.5 (bun --version). An older one can\'t read bun.lock: bun upgrade');
