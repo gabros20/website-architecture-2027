@@ -290,16 +290,27 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 /* This page */
 h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacing: -0.045em; }
 
-.first { padding-block: clamp(2rem, 7vw, 6rem) var(--space-section); }
+/* The colour goes from edge to edge, and what stands on it keeps to the width of the page. */
+.first, .part { width: auto; margin-inline: 0; padding-inline: max(var(--space-gutter), calc((100% - var(--measure-page)) / 2)); }
+.first { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-6) var(--space-12); padding-block: clamp(2rem, 6vw, 5rem) clamp(2rem, 4vw, 3.5rem); background: var(--color-accent); color: var(--color-on-accent); }
+.first a, .first a:hover { color: inherit; text-decoration-color: currentColor; }
+.first :focus-visible { outline-color: currentColor; }
+.first ::selection { color: var(--color-text); }
 .first h1 { margin-inline-start: -0.05em; font-size: clamp(3.25rem, 12.6vw, 10.4rem); line-height: 0.86; letter-spacing: -0.065em; text-wrap: balance; }
-.first .lead { max-width: 34ch; margin-top: var(--space-8); font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-6) var(--space-8); margin: var(--space-12) 0 0; }
-.facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--color-text); }
+.first .lead { max-width: 34ch; font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; }
+/* Ten columns, one for each template, and the one you are looking at. */
+.stones { --dim: color-mix(in oklab, var(--color-on-accent) 30%, var(--color-accent)); display: grid; gap: var(--space-3); align-self: end; width: min(100%, 17rem); font-size: var(--step--1); }
+.stones::before { content: ""; height: 6.5rem; background: linear-gradient(var(--color-on-accent) 0 0) 0 100% / 8.5% 22%, linear-gradient(var(--dim) 0 0) 11.1% 100% / 8.5% 30%, linear-gradient(var(--dim) 0 0) 22.2% 100% / 8.5% 38%, linear-gradient(var(--dim) 0 0) 33.3% 100% / 8.5% 46%, linear-gradient(var(--dim) 0 0) 44.4% 100% / 8.5% 54%, linear-gradient(var(--dim) 0 0) 55.5% 100% / 8.5% 64%, linear-gradient(var(--dim) 0 0) 66.6% 100% / 8.5% 64%, linear-gradient(var(--dim) 0 0) 77.7% 100% / 8.5% 76%, linear-gradient(var(--dim) 0 0) 88.8% 100% / 8.5% 88%, linear-gradient(var(--dim) 0 0) 100% 100% / 8.5% 100%; background-repeat: no-repeat; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-6) var(--space-8); margin: var(--space-4) 0 0; }
+.facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid currentColor; }
 .facts dd { margin: 0; font: var(--weight-figure) clamp(2.5rem, 1.8rem + 2.6vw, 4rem) / 1 var(--font-figure); }
-.facts dt { color: var(--color-text-muted); font-size: var(--step--1); }
+.facts dt { font-size: var(--step--1); }
 
-.part { padding-block: var(--space-section); }
-.part > header { display: grid; align-items: start; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-text); }
+.part { padding-block: 0 var(--space-section); }
+/* Where two things are weighed against each other the page changes its colour. */
+.part:has(> .compare, > .choice) { background: var(--color-accent-soft); }
+.first + .part, .part:has(> .compare, > .choice), .part:has(> .compare, > .choice) + .part { padding-top: var(--space-section); }
+.part > header { display: grid; align-items: start; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-12); padding-top: var(--space-6); border-top: 0.25rem solid var(--color-accent); }
 .part > header p { font-size: var(--step-1); line-height: 1.4; }
 
 .editor { display: grid; gap: var(--space-8); }
@@ -351,10 +362,13 @@ h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacin
 .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-4) var(--space-6); }
 
 .proofs { display: grid; gap: 0 var(--space-12); }
-.proofs article { display: grid; gap: var(--space-2); align-content: start; padding-block: var(--space-6); border-top: 1px solid var(--color-border-strong); }
+.proofs article { position: relative; display: grid; gap: var(--space-2); align-content: start; padding-block: var(--space-6); padding-inline-start: 2.75rem; border-top: 1px solid var(--color-border-strong); }
+.proofs article::before { content: "✓" / ""; position: absolute; inset: var(--space-6) auto auto 0; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); font-weight: 700; line-height: 1; }
 .choice { display: grid; gap: var(--space-8); }
 .choice ul { display: grid; padding: 0; list-style: none; }
-.choice li { padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+.choice li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); padding-block: var(--space-3); border-top: 1px solid var(--color-border-strong); }
+.choice li::before { content: "✓" / ""; font-weight: 700; }
+.choice > :last-child li::before { content: "→" / ""; }
 .command { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-12); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-text); color: var(--color-surface); }
 .command code { font-size: var(--step-1); }
 
@@ -366,6 +380,8 @@ h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacin
   .compare .figure { font-size: var(--step-1); }
 }
 @media (width >= 60rem) {
+  .first { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-8); }
+  .first > :not(.lead, .stones) { grid-column: 1 / -1; }
   .part > header { grid-template-columns: 6fr 5fr; }
   .editor { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .stage { position: sticky; top: var(--space-4); align-self: start; min-height: min(48rem, calc(100vh - 2rem)); }
@@ -402,6 +418,7 @@ h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacin
   <section class="page first">
     <h1 data-t="brand">Single HTML file</h1>
     <p class="lead" data-t="lead">It's one file and there's nothing to build. The whole page you're reading is that file, invitation editor included.</p>
+    <a class="stones" href="https://website-architecture-2027.vercel.app" data-t="all">See all the templates</a>
     <dl class="facts" id="facts"></dl>
   </section>
 
@@ -764,7 +781,7 @@ function translate() {
     $(`meta[${meta}]`)?.setAttribute("content", t[key]);
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t[el.dataset.t];
   for (const el of document.querySelectorAll("[data-t-label]")) el.setAttribute("aria-label", t[el.dataset.tLabel]);
-  $("#all").setAttribute("href", t.allUrl);
+  for (const el of document.querySelectorAll("#all, .stones")) el.setAttribute("href", t.allUrl);
   const next = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length], to = $("#lang");
   Object.assign(to, { textContent: WORDS[next].name, lang: next, hreflang: next, hidden: false });
   to.setAttribute("href", `?lang=${next}`);

@@ -72,6 +72,9 @@ function Home() {
         <section className="page poster">
           <h1>{words.brand}</h1>
           <p className="lead">{words.lead}</p>
+          <a className="stones" data-step="4" href={use.allAt}>
+            {use.all}
+          </a>
           <Figures />
         </section>
 

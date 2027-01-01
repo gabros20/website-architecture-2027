@@ -11,7 +11,6 @@ export const service: ServiceWords = {
   theme: "Téma",
   nav: { label: "Az oldal részei", try: "Próba", why: "Miért", how: "Hogyan", safe: "Biztonság" },
   hero: "Kis szerver, amely agenteket futtat. Kaphat feladatot egy weboldaltól, a terminálból vagy egy másik agenttől, és addig dolgozik rajta, amíg el nem készül.",
-  step: "8. fok",
   weight: "Ez az oldal {kb} KB",
   try: {
     title: "Mit tud?",

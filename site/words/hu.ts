@@ -8,10 +8,38 @@ export const hu: Words = {
   },
   skip: "Ugrás a tartalomhoz",
   brand: "Websablonok",
-  nav: { label: "Az oldal részei", choose: "Választó", demos: "Demók", compare: "Összevetés" },
+  nav: { label: "Az oldal részei", choose: "Választó", demos: "Demók", blocks: "Blokkok", compare: "Összevetés" },
   theme: "Téma",
   hero: "Tízféleképpen vághatsz bele egy weboldalba, egy alkalmazásba vagy valamibe, amiben AI is van. Válaszd a legkisebbet, amelyik még elbírja a feladatot.",
   stair: "A tíz sablon",
+  fit: {
+    title: "Hogyan áll össze?",
+    intro: "Legalul van a sablon. Erre jönnek a blokkok, és mindegyik hozza magával azokat a kisebbeket, amelyekre épül. A tetejét már te rakod fel, attól lesz a te terméked. Válassz egy példát, és nézd meg, miből áll.",
+    examples: "Példák",
+    key: { template: "Sablon", added: "A blokkok, amiket hozzáadsz", along: "Amit ezek magukkal hoznak", mine: "Amit te építesz" },
+    recipes: {
+      salon: {
+        title: "Fodrászat időpontfoglalással",
+        text: "A vendég kiválaszt egy szabad időpontot, és az e-mailben kapott linkkel át is teheti vagy lemondhatja. A munkatársaid belépés után látják a foglalásokat.",
+        mine: ["A szolgáltatásaid", "Az áraid", "Az arculatod"],
+      },
+      course: {
+        title: "Fizetős kurzus",
+        text: "Egyszer fizetnek vagy havonta, a leckék pedig annak nyílnak meg, aki fizetett.",
+        mine: ["A leckék", "A lejátszó"],
+      },
+      teams: {
+        title: "SaaS csapatoknak",
+        text: "A csapatok közösen dolgoznak benne, te előfizetést adsz el nekik, a saját szkriptjeik pedig az API-don át is elérik.",
+        mine: ["Amit a terméked tud", "A csomagjaid"],
+      },
+      desk: {
+        title: "Ügyfélszolgálat, ami olvasta a kézikönyvet",
+        text: "A chat a dokumentumaidból válaszol. Minden másra ott a kapcsolati oldal, és amit oda írnak, azt a munkatársaid olvassák.",
+        mine: ["A dokumentumaid", "A hangnemed"],
+      },
+    },
+  },
   choose: {
     title: "Neked melyik kell?",
     intro: "Kapcsold be, amire ma szükséged van. Ami talán jövőre jön elő, az ráér: egy weboldallal bármikor továbbléphetsz a következő sablonra, egy alkalmazáshoz pedig blokkonként jönnek az új funkciók. A chat egyébként nem a webshop fölött áll, hanem mellette.",
@@ -50,6 +78,12 @@ export const hu: Words = {
     button: "Nyisd meg a demót",
     js: "JavaScript",
     note: "Ennyi JavaScript van a demók első oldalán, tömörítve. Böngészőben mértük, a mérés napja {date} Az egyetlen HTML-fájl szkriptjében mindkét nyelv szövege benne van. Az Astro-oldal egy üveghatást rajzol WebGL-ben. A React-alkalmazás a saját mintaszerverét is magával hozza.",
+  },
+  branches: {
+    website: { title: "Weboldal", text: "Ide olvasni és nézelődni jönnek. Minden fokkal több kód megy a böngészőbe, úgyhogy szállj ki minél hamarabb." },
+    app: { title: "Alkalmazás", text: "Ide belépnek, és elintéznek valamit. A két full-stack sablon ugyanaz az alkalmazás, két frameworkben." },
+    model: { title: "Alkalmazás egy modell köré", text: "Ide a modell miatt jönnek. A fiókok és a költési keret az első naptól benne vannak." },
+    service: { title: "Szolgáltatás", text: "Saját oldalai nincsenek, úgyhogy bármelyik másik mellé odateheted." },
   },
   templates: {
     "0-single-html": {
@@ -195,9 +229,25 @@ export const hu: Words = {
     },
     note: "Ezek tömörített JavaScript-méretek, kivéve az első párt, ott a teljes oldalt mértük. A demók oldalain azt is megírjuk, miben jobb a másik.",
   },
+  every: {
+    title: "Mi van minden mappában?",
+    intro: "A tíz sablon nagyon különbözik, ezek viszont mindegyikben ugyanúgy megvannak. Ha egyet kiismertél, a többiben is otthon leszel.",
+    list: [
+      { code: "check", title: "Tesztek, amelyek nemet mondanak", text: "Minden fontos szabályt ellenőrzés véd, és ha valaki megszegi, az ellenőrzés elbukik. Mindez a saját gépeden fut." },
+      { code: "AGENTS.md", title: "Útmutató a coding agentednek", text: "Megírja, mi hova való, mihez ne nyúljon, és melyik paranccsal derül ki, hogy jó lett-e, amit csinált." },
+      { code: "DESIGN.md", title: "Az egész arculat egy helyen", text: "Itt vannak a színek, a betűk és a térközök. Átírsz egy értéket, lefuttatsz egy parancsot, és az egész projekt követi." },
+      { code: "deploy/", title: "Saját szerver vagy Vercel", text: "Mindkettőhöz készen vannak a beállítások, a biztonsági fejlécekkel együtt. Azt is leírjuk, mit futtattunk tényleg, és mit nem próbált még senki." },
+      { code: "--english", title: "Két nyelv vagy csak egy", text: "Az oldalak angolul és magyarul is megvannak, mindkettő külön megírva. Ha elég az angol, a másik nélkül is indulhatsz." },
+      { code: "cp -R", title: "Semmi sem köt hozzánk", text: "A másolatnak saját csomagjai és saját lockfile-ja van, innen semmi sem kell hozzá. Nevezd át, szabdald fel, dobd ki a felét." },
+    ],
+  },
   start: {
     title: "Hogyan vágj bele?",
-    intro: "Egyetlen paranccsal átmásolod a sablont egy új mappába. Onnantól megáll a saját lábán, és jönnek vele a tesztek, a hostingfájlok meg a coding agenteknek szóló útmutató.",
+    intro: "Négy lépés a terminálban, és az utolsó csak alkalmazásokhoz kell. A harmadik ahhoz igazodik, amit feljebb bekapcsoltál.",
+    clone: "Töltsd le a gyűjteményt.",
+    install: "Ezt elég egyszer. Azt a Bun-verziót hozza, amelyikkel mi is tesztelünk.",
+    copy: "Ez egy új mappába másolja a sablont, és git-repót csinál belőle.",
+    add: "Lépj be az új mappába. Ha a négy adatbázisos alkalmazás egyikét választottad, itt adhatsz hozzá blokkokat.",
   },
   footer: "A demók nyomdaműhelye kitalált, a mérések viszont a mieink.",
 };

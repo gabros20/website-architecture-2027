@@ -1,7 +1,31 @@
-/* The page that explains a template: poster title, figures, ruled sections, proofs. Sample content, like the page.
+/* The page that explains a template: a poster in its colour, figures, sections, proofs. Sample content, like the page.
    Delete this file together with the page. */
+
+/* The colour goes from edge to edge, and what stands on it keeps to the width of the page. */
+.poster,
+.part {
+  width: auto;
+  margin-inline: 0;
+  padding-inline: max(var(--space-gutter), calc((100% - var(--measure-page)) / 2));
+}
 .poster {
-  padding-block: clamp(2rem, 7vw, 6rem) var(--space-section);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long word breaks and doesn't push the page wider */
+  align-content: start;
+  gap: var(--space-6) var(--space-12);
+  padding-block: clamp(2rem, 6vw, 5rem) clamp(2rem, 4vw, 3.5rem);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.poster :is(a, a:hover) {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+.poster :focus-visible {
+  outline-color: currentColor;
+}
+.poster ::selection {
+  color: var(--color-text);
 }
 .poster h1 {
   margin-inline-start: -0.05em;
@@ -11,16 +35,72 @@
 }
 .poster .lead {
   max-width: 36ch;
-  margin-top: var(--space-8);
   font-size: var(--step-2);
   line-height: 1.2;
   letter-spacing: -0.02em;
+}
+/* Ten columns, one for each template, and the one you are looking at. It leads to all of them. */
+.stones {
+  --dim: color-mix(in oklab, var(--color-on-accent) 30%, var(--color-accent));
+  --bar: linear-gradient(var(--dim) 0 0);
+  --here: linear-gradient(var(--color-on-accent) 0 0);
+  display: grid;
+  gap: var(--space-3);
+  align-self: end;
+  width: min(100%, 17rem);
+  font-size: var(--step--1);
+}
+.stones::before {
+  content: "";
+  height: 6.5rem;
+  background:
+    var(--b0, var(--bar)) 0 100% / 8.5% 22%,
+    var(--b1, var(--bar)) 11.1% 100% / 8.5% 30%,
+    var(--b2, var(--bar)) 22.2% 100% / 8.5% 38%,
+    var(--b3, var(--bar)) 33.3% 100% / 8.5% 46%,
+    var(--b4, var(--bar)) 44.4% 100% / 8.5% 54%,
+    var(--b5, var(--bar)) 55.5% 100% / 8.5% 64%,
+    var(--b5b, var(--bar)) 66.6% 100% / 8.5% 64%,
+    var(--b6, var(--bar)) 77.7% 100% / 8.5% 76%,
+    var(--b7, var(--bar)) 88.8% 100% / 8.5% 88%,
+    var(--b8, var(--bar)) 100% 100% / 8.5% 100%;
+  background-repeat: no-repeat;
+}
+.stones[data-step="0"]::before {
+  --b0: var(--here);
+}
+.stones[data-step="1"]::before {
+  --b1: var(--here);
+}
+.stones[data-step="2"]::before {
+  --b2: var(--here);
+}
+.stones[data-step="3"]::before {
+  --b3: var(--here);
+}
+.stones[data-step="4"]::before {
+  --b4: var(--here);
+}
+.stones[data-step="5"]::before {
+  --b5: var(--here);
+}
+.stones[data-step="5b"]::before {
+  --b5b: var(--here);
+}
+.stones[data-step="6"]::before {
+  --b6: var(--here);
+}
+.stones[data-step="7"]::before {
+  --b7: var(--here);
+}
+.stones[data-step="8"]::before {
+  --b8: var(--here);
 }
 .figures {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: var(--space-6) var(--space-8);
-  margin: var(--space-12) 0 0;
+  margin: var(--space-4) 0 0;
 }
 .figures > div {
   display: flex;
@@ -28,7 +108,7 @@
   justify-content: flex-end;
   gap: var(--space-2);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--color-text);
+  border-top: 1px solid currentColor;
 }
 .figures dd {
   margin: 0;
@@ -37,11 +117,21 @@
   white-space: nowrap;
 }
 .figures dt {
-  color: var(--color-text-muted);
   font-size: var(--step--1);
 }
 .part {
-  padding-block: var(--space-section);
+  padding-block: 0 var(--space-section);
+}
+.poster + .part {
+  padding-top: var(--space-section);
+}
+/* Where two things are weighed against each other the page changes its colour. */
+.part:has(> .versus, > .choice) {
+  padding-top: var(--space-section);
+  background: var(--color-accent-soft);
+}
+.part:has(> .versus, > .choice) + .part {
+  padding-top: var(--space-section);
 }
 .part > header {
   display: grid;
@@ -49,7 +139,7 @@
   align-items: start;
   margin-bottom: var(--space-12);
   padding-top: var(--space-6);
-  border-top: 1px solid var(--color-text);
+  border-top: 0.25rem solid var(--color-accent);
 }
 .part h2 {
   font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem);
@@ -70,11 +160,30 @@
   row-gap: 0;
 }
 .proofs article {
+  position: relative;
   display: grid;
   gap: var(--space-2);
   align-content: start;
   padding-block: var(--space-6);
   border-top: 1px solid var(--color-border-strong);
+}
+/* A promise with a test behind it. */
+#safe .proofs article {
+  padding-inline-start: 2.75rem;
+}
+#safe .proofs article::before {
+  content: "✓" / "";
+  position: absolute;
+  inset: var(--space-6) auto auto 0;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  line-height: 1;
 }
 .choice ul {
   display: grid;
@@ -82,13 +191,26 @@
   list-style: none;
 }
 .choice li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
   padding-block: var(--space-3);
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-border-strong);
+}
+.choice li::before {
+  content: "✓" / "";
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.choice > :last-child li::before {
+  content: "→" / "";
 }
 .versus {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8) var(--space-12);
+}
+.versus td.figure:not(.muted) {
+  color: var(--color-accent);
 }
 .versus .figure {
   font-size: clamp(1.25rem, 0.7rem + 2.4vw, 2.25rem);
@@ -146,13 +268,20 @@
   margin-top: var(--space-12);
   padding: var(--space-6);
   border-radius: var(--radius-lg);
-  background: var(--color-text);
-  color: var(--color-surface);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 .command code {
   font-size: var(--step-1);
 }
 @media (min-width: 60rem) {
+  .poster {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-8);
+  }
+  .poster > :not(.lead, .stones) {
+    grid-column: 1 / -1;
+  }
   .part > header {
     grid-template-columns: 6fr 5fr;
   }

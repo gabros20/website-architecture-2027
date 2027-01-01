@@ -56,6 +56,9 @@ export default async function Home() {
       <section className="page poster">
         <h1>Full-stack Next.js</h1>
         <p className="lead">{t.lead}</p>
+        <a className="stones" data-step="5b" href={t.use.index}>
+          {t.use.all}
+        </a>
         <Figures t={t.figures} machines={facts.machines} booked={facts.booked} />
       </section>
 

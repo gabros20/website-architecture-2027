@@ -289,9 +289,15 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 /* kit:end */
 
 /* This page */
-.tint { --tint: var(--light); --on-tint: #fff; }
-:root[data-theme="dark"] .tint { --tint: var(--dark); --on-tint: #121110; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tint { --tint: var(--dark); --on-tint: #121110; } }
+/* Each template has one colour, and whatever belongs to it wears it. Vermilion is what you build yourself. */
+.tint { --tint: var(--light); --soft: var(--light-soft); --on-tint: #fff; }
+.mine { --tint: #bc2408; --on-tint: #fff; }
+:root[data-theme="dark"] .tint { --tint: var(--dark); --soft: var(--dark-soft); --on-tint: #121110; }
+:root[data-theme="dark"] .mine { --tint: #ff947b; --on-tint: #1a0d09; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tint { --tint: var(--dark); --soft: var(--dark-soft); --on-tint: #121110; }
+  :root:not([data-theme="light"]) .mine { --tint: #ff947b; --on-tint: #1a0d09; }
+}
 .poster { padding-block: clamp(1.5rem, 5vw, 4rem) var(--space-section); }
 .poster h1 { margin-inline-start: -0.05em; font-size: clamp(3.25rem, 12.6vw, 10.4rem); line-height: 0.86; letter-spacing: -0.065em; }
 .poster p { max-width: 36ch; margin-top: var(--space-8); font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; }
@@ -299,64 +305,117 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .stair { display: grid; gap: var(--space-1); margin-top: var(--space-12); }
 .stair a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: calc(60% + var(--step) * 5%); min-height: 3.5rem; padding: var(--space-3) var(--space-4); background: var(--tint); color: var(--on-tint); font-weight: 600; line-height: 1.15; text-decoration: none; }
 .stair b { order: 1; font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); }
-.part { padding-block: var(--space-section); }
-.part > header { display: grid; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-text); }
+/* A section goes from edge to edge, so that it can have a colour. What stands in it keeps to the width of the page. */
+.part { width: auto; margin-inline: 0; padding: var(--space-section) max(var(--space-gutter), calc((100% - var(--measure-page)) / 2)); }
+.part > header { display: grid; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-12); }
 .part h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacing: -0.045em; }
 .part > header p { font-size: var(--step-1); line-height: 1.4; }
-/* The chooser */
+.part + .plain { padding-top: 0; }
+.soft { background: var(--color-surface-sunken); }
+.soft + .plain { padding-top: var(--space-section); }
+/* Bricks. The last one in the source lies on top. */
+.brick { position: relative; padding: var(--space-3) var(--space-4); background: var(--color-surface-raised); box-shadow: inset 0 0 0 1px var(--color-border-strong); font-weight: 600; line-height: 1.2; text-align: center; }
+.brick::before { content: ""; position: absolute; inset: -0.375rem 0.375rem auto; height: 0.375rem; --stud: var(--color-border-strong); background: linear-gradient(90deg, transparent 22%, var(--stud) 22% 78%, transparent 78%) 0 0 / 1.375rem 100% round; }
+.brick.along { background: var(--color-surface-sunken); color: var(--color-text-muted); font-weight: 450; }
+.brick.base, .brick.mine { background: var(--tint); box-shadow: none; color: var(--on-tint); }
+.brick.mine { box-shadow: inset 1px 1px 0 color-mix(in oklab, var(--on-tint) 35%, var(--tint)); }
+.brick.base::before, .brick.mine::before { --stud: var(--tint); }
+/* What would you build? */
 .need { min-height: 3.25rem; padding-inline: var(--space-6); border-radius: var(--radius-full); }
 .need[aria-pressed="true"] { border-color: var(--color-text); background: var(--color-text); color: var(--color-surface); }
-.answer { margin-top: var(--space-8); padding: var(--space-8); border-radius: var(--radius-lg); background: var(--color-surface-sunken); }
-.answer h3 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem); line-height: 1.05; letter-spacing: -0.04em; }
+.recipes { display: grid; gap: var(--space-12); margin-top: var(--space-8); }
+.recipe { display: grid; gap: var(--space-8) var(--space-12); align-items: end; }
+.recipe[hidden] { display: none; }
+.recipe > * { min-width: 0; }
+.recipe h3, .answer h3 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem); line-height: 1.05; letter-spacing: -0.04em; text-wrap: balance; }
+.recipe p { font-size: var(--step-1); line-height: 1.4; }
+.recipe pre { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; font: 0.9375rem / 1.7 var(--font-mono); }
+.wall { display: flex; flex-wrap: wrap-reverse; margin: 0.375rem 0 0; padding: 0; list-style: none; }
+.wall li { flex: 1 0 auto; max-width: 100%; padding: var(--space-4) var(--space-6); font-size: var(--step-1); }
+.wall .base { flex-basis: 100%; padding-block: var(--space-8); font-size: var(--step-2); letter-spacing: -0.02em; text-align: start; }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin-top: var(--space-8); font-size: var(--step--1); }
+.key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.key i { width: 1.75rem; height: 1rem; padding: 0; }
+.key i::before { inset-inline: 0.25rem; }
+.key .base { --tint: var(--color-text); }
+/* The chooser */
+.answer { display: grid; gap: var(--space-6); margin-top: var(--space-12); }
+.picks { display: grid; gap: var(--space-4); }
+.pick { display: grid; gap: var(--space-6); align-content: space-between; padding: clamp(1.25rem, 3vw, 2.5rem); border-radius: var(--radius-lg); background: var(--tint); color: var(--on-tint); font-size: var(--step-1); line-height: 1.4; }
+.pick .button { justify-self: start; border-color: var(--on-tint); background: var(--on-tint); color: var(--tint); }
+.pick :focus-visible { outline-color: currentColor; }
 .command code { overflow-wrap: anywhere; white-space: pre-wrap; }
-/* The templates */
-.demos { display: grid; gap: var(--space-section); }
-.demo { display: grid; gap: var(--space-6) var(--space-12); align-items: center; scroll-margin-top: var(--space-8); }
-.shot { overflow: hidden; border: 1px solid var(--color-border); border-top: 0.5rem solid var(--tint); border-radius: var(--radius-lg); background: #f9f8f4; }
+/* The templates, in their four branches */
+.branches, .demos { display: grid; gap: var(--space-8) var(--space-6); }
+.branches { gap: var(--space-section); }
+.branch > header { display: grid; gap: var(--space-2) var(--space-8); margin-bottom: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--color-text); }
+.branch > header h3 { font-size: var(--step-2); letter-spacing: -0.03em; }
+.demo { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-lg); background: var(--soft); scroll-margin-top: var(--space-8); }
+.shot { display: block; overflow: hidden; margin: var(--space-4) var(--space-4) 0; border-radius: var(--radius-md); background: #f9f8f4; }
 .shot img { width: 100%; transition: scale var(--duration-lg) var(--ease-out-expo); }
 .shot:hover img { scale: 1.03; }
-.demo h3 { font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem); line-height: 1; letter-spacing: -0.04em; }
-.demo h3 b { color: var(--tint); font: var(--weight-figure) 1em / 1 var(--font-figure); }
+.about { display: grid; flex: 1; grid-template-rows: auto auto 1fr auto; gap: var(--space-4); padding: clamp(1.25rem, 2.5vw, 2rem); }
+.demo h4 { display: flex; gap: 0.35em; font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.25rem); line-height: 1; letter-spacing: -0.035em; }
+.demo h4 b { color: var(--tint); font: var(--weight-figure) 1em / 1 var(--font-figure); }
 .demo .lead { font-size: var(--step-1); line-height: 1.35; }
 .demo .button.main { border-color: var(--tint); background: var(--tint); color: var(--on-tint); }
-.demo.fits .shot { outline: 3px solid var(--tint); outline-offset: 4px; }
+.demo.fits { outline: 3px solid var(--tint); outline-offset: 4px; }
 /* The blocks */
-.blocks { display: grid; gap: var(--space-8); }
-.blocks > section { display: grid; gap: var(--space-4) var(--space-8); }
-.blocks dl { display: grid; gap: var(--space-4) var(--space-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); margin: 0; }
-.blocks dt { font-weight: 650; }
-.blocks dd { margin: 0; color: var(--color-text-muted); }
+.blocks { columns: 28rem; column-gap: var(--space-12); }
+.blocks > section { break-inside: avoid; padding-bottom: var(--space-12); }
+.blocks h3 { margin-bottom: var(--space-4); }
+.blocks dl { display: grid; margin: 0; }
+.blocks dl > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-4); align-items: center; padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+.blocks dt { margin-top: 0.375rem; padding: var(--space-2) var(--space-1); }
+.blocks dd { margin: 0; }
 /* Built twice */
 .twice { display: grid; gap: var(--space-8) var(--space-12); }
 .twice h3 { margin-bottom: var(--space-3); }
 .bar-row { display: grid; grid-template-columns: 9.5rem 1fr 5.5rem; gap: var(--space-3); align-items: center; padding-block: var(--space-1); }
-.bar-row i { height: 0.75rem; width: max(3px, var(--w)); background: var(--color-border-strong); }
+.bar-row i { height: 1.25rem; width: max(3px, var(--w)); background: var(--color-border-strong); }
 .bar-row b { font: var(--weight-figure) var(--step-1) / 1 var(--font-figure); text-align: end; white-space: nowrap; }
-.bar-row.ours i { background: var(--color-text); }
-.command { padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-text); color: var(--color-surface); font-size: var(--step-1); }
+.bar-row.ours i { background: var(--tint); }
+/* In every folder */
+.every { display: grid; gap: var(--space-8) var(--space-12); }
+.every article { display: grid; gap: var(--space-2); align-content: start; padding-top: var(--space-4); border-top: 1px solid var(--color-border-strong); }
+.every code { justify-self: start; margin-bottom: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); background: var(--color-text); color: var(--color-surface); font-size: 0.875rem; }
+/* The first steps */
+.begin { background: var(--color-text); color: var(--color-surface); }
+.begin ::selection { background: var(--color-surface); color: var(--color-text); }
+.begin ol { display: grid; max-width: none; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.begin li { position: relative; display: grid; max-width: none; padding-inline-start: 3.5rem; gap: var(--space-2) var(--space-8); padding-block: var(--space-6); border-top: 1px solid var(--color-text-muted); counter-increment: step; }
+.begin li::before { content: counter(step); position: absolute; inset: var(--space-6) auto auto 0; font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); }
+.command { font-size: var(--step-1); }
+@media (min-width: 40rem) {
+  .demos, .picks:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .every { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (min-width: 60rem) {
   .stair { grid-template-columns: repeat(10, 1fr); align-items: end; }
   .stair a { flex-direction: column; align-items: start; width: auto; min-height: calc(6.5rem + var(--step) * 2.25rem); transition: translate var(--duration-md) var(--ease-out); }
   .stair b { order: 0; }
   .stair a:hover { translate: 0 -0.5rem; }
-  .part > header { grid-template-columns: 6fr 5fr; }
-  .blocks > section { grid-template-columns: 14rem 1fr; padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
-  .demo { grid-template-columns: 7fr 5fr; }
-  .demo:nth-child(even) .shot { order: 1; }
-  .demo:nth-child(even) { grid-template-columns: 5fr 7fr; }
+  .part > header, .branch > header { grid-template-columns: 6fr 5fr; }
+  .recipe { grid-template-columns: 5fr 7fr; }
+  /* One that stands alone in its row lies down. */
+  .demo:first-child:nth-last-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: 7fr 5fr; }
+  .demo:first-child:nth-last-child(odd) .shot { margin-bottom: var(--space-4); margin-inline-end: 0; }
   .twice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .every { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .begin li { grid-template-columns: 5fr 7fr; align-items: baseline; }
 }
 /* Two languages make the header longer: on a phone the page links get their own row, under the name and the buttons. */
 @media (max-width: 30rem) { .bar-row { grid-template-columns: 7.5rem 1fr 5rem; } }
 </style>
 </head>
 <body>
-<a class="skip" href="#choose">{{skip}}</a>
+<a class="skip" href="#fit">{{skip}}</a>
 <header class="page bar">
   <a class="brand" href="#top"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path id="ray" d="M22 0h8l-5 18h-4z"/><use href="#ray" transform="rotate(30 24 24)"/><use href="#ray" transform="rotate(60 24 24)"/><use href="#ray" transform="rotate(90 24 24)"/><use href="#ray" transform="rotate(120 24 24)"/><use href="#ray" transform="rotate(150 24 24)"/><use href="#ray" transform="rotate(180 24 24)"/><use href="#ray" transform="rotate(210 24 24)"/><use href="#ray" transform="rotate(240 24 24)"/><use href="#ray" transform="rotate(270 24 24)"/><use href="#ray" transform="rotate(300 24 24)"/><use href="#ray" transform="rotate(330 24 24)"/></svg>{{brand}}</a>
   <nav aria-label="{{nav.label}}">
     <a href="#choose">{{nav.choose}}</a>
     <a href="#demos">{{nav.demos}}</a>
+    <a href="#blocks">{{nav.blocks}}</a>
     <a href="#twice">{{nav.compare}}</a>
   </nav>
   {{switch}}
@@ -370,27 +429,39 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     {{stair}}
   </section>
 
+  <section class="page part soft" id="fit">
+    <header>
+      <h2>{{fit.title}}</h2>
+      <p>{{fit.intro}}</p>
+    </header>
+    <div class="cluster" id="examples" role="group" aria-label="{{fit.examples}}" hidden>{{examples}}</div>
+    <div class="recipes">
+    {{recipes}}
+    </div>
+    <p class="key"><span><i class="brick base"></i>{{fit.key.template}}</span> <span><i class="brick"></i>{{fit.key.added}}</span> <span><i class="brick along"></i>{{fit.key.along}}</span> <span><i class="brick mine"></i>{{fit.key.mine}}</span></p>
+  </section>
+
   <section class="page part" id="choose">
     <header>
       <h2>{{choose.title}}</h2>
       <p>{{choose.intro}}</p>
     </header>
     <div class="cluster" id="needs"></div>
-    <div class="answer stack" id="answer" aria-live="polite"><p>{{choose.noScript}}</p></div>
+    <div class="answer" id="answer" aria-live="polite"><p>{{choose.noScript}}</p></div>
   </section>
 
-  <section class="page part" id="demos">
+  <section class="page part plain" id="demos">
     <header>
       <h2>{{demos.title}}</h2>
       <p>{{demos.intro}}</p>
     </header>
-    <div class="demos">
+    <div class="branches">
     {{demos}}
     </div>
     <p class="small muted" style="margin-top: var(--space-12)">{{demos.note}}</p>
   </section>
 
-  <section class="page part" id="blocks">
+  <section class="page part soft" id="blocks">
     <header>
       <h2>{{blocks.title}}</h2>
       <p>{{blocks.intro}}</p>
@@ -398,8 +469,7 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     <div class="blocks">
     {{blocks}}
     </div>
-    <div class="command" style="margin-top: var(--space-12)"><code>bun run add booking</code></div>
-    <p class="small muted" style="margin-top: var(--space-4)">{{blocks.note}}</p>
+    <p class="small muted">{{blocks.note}}</p>
   </section>
 
   <section class="page part" id="twice">
@@ -413,12 +483,28 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     <p class="small muted" style="margin-top: var(--space-8)">{{twice.note}}</p>
   </section>
 
-  <section class="page part" id="start">
+  <section class="page part plain" id="every">
+    <header>
+      <h2>{{every.title}}</h2>
+      <p>{{every.intro}}</p>
+    </header>
+    <div class="every">
+    {{every}}
+    </div>
+  </section>
+
+  <section class="page part begin" id="start">
     <header>
       <h2>{{start.title}}</h2>
       <p>{{start.intro}}</p>
     </header>
-    <div class="command"><code id="command">bun run new single-html my-project --blank</code></div>
+    <ol>
+      <li><p>{{start.clone}}</p><div class="command"><code>git clone --depth 1 https://github.com/gabros20/website-architecture-2027 web-templates
+cd web-templates</code></div></li>
+      <li><p>{{start.install}}</p><div class="command"><code>npx bun@1.5.0 install</code></div></li>
+      <li><p>{{start.copy}}</p><div class="command"><code id="command">bun run new single-html my-project --blank</code></div></li>
+      <li><p>{{start.add}}</p><div class="command"><code>bun run add booking</code></div></li>
+    </ol>
   </section>
 </main>
 
@@ -488,14 +574,20 @@ function render() {
   draw($("#needs"), html`${NEEDS.map(([id, label]) => html`<button class="button need" data-do="need" data-id="${id}" data-key="${id}" aria-pressed="${needs.includes(id)}">${label}</button>`)}`);
   draw($("#answer"), html`<h3>${found.map((el) => el.dataset.name).join(T.and)}</h3>
     ${steps.length > 1 ? html`<p>${T.both}</p>` : ""}
-    ${steps.map((step, i) => html`<p>${steps.length > 1 ? html`<strong>${found[i].dataset.name}.</strong> ` : ""}${T.why[step]}</p>`)}
-    <div class="cluster">${found.map((el) => html`<a class="button main" href="${T.base}/${el.id}">${T.open.replace("{name}", el.dataset.name)}</a>`)}</div>`);
+    <div class="picks">${steps.map((step, i) => html`<div class="pick tint" style="${found[i].getAttribute("style")}"><p>${T.why[step]}</p><a class="button" href="${T.base}/${found[i].id}">${T.open.replace("{name}", found[i].dataset.name)}</a></div>`)}</div>`);
   for (const el of document.querySelectorAll(".demo")) el.classList.toggle("fits", needs.length > 0 && found.includes(el));
   draw($("#command"), html`${found.map((el) => el.dataset.command).join("\n")}`);
 }
 
+/* The examples all stand on the page. With a script one shows at a time. */
+function example(id) {
+  for (const el of document.querySelectorAll(".recipe")) el.hidden = el.id !== id;
+  for (const el of document.querySelectorAll('[data-do="example"]')) el.setAttribute("aria-pressed", el.dataset.id === id);
+}
+
 /* ── Actions: every button names one with data-do ── */
 const actions = {
+  example,
   need(id) {
     const { needs } = state.get();
     state.set({ needs: needs.includes(id) ? needs.filter((n) => n !== id) : [...needs, id] });
@@ -511,6 +603,8 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-do]");
   if (el) actions[el.dataset.do]?.(el.dataset.id);
 });
+$("#examples").hidden = false;
+example($(".recipe").id);
 render();
 </script>
 </body>

@@ -295,13 +295,309 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 :root[data-theme="dark"] { --color-accent: #9cc3da; --color-accent-soft: #1b2b35; --color-on-accent: #08131a; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --color-accent: #9cc3da; --color-accent-soft: #1b2b35; --color-on-accent: #08131a; } }
 /* This page. The tokens, the kit and the icon above come from src/page.html. */
-.poster { padding-block: clamp(1.5rem, 5vw, 4rem) var(--space-section); }
-.poster h1 { margin-inline-start: -0.05em; font-size: clamp(3rem, 11vw, 9rem); line-height: 0.88; letter-spacing: -0.06em; overflow-wrap: anywhere; }
-.poster .lead { max-width: 36ch; margin-block: var(--space-8); font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; }
-.part { padding-block: var(--space-section); }
-.part > header { display: grid; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-text); }
-.part h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacing: -0.045em; }
-.part > header p { font-size: var(--step-1); line-height: 1.4; }
+/* The page that explains a template: a poster in its colour, figures, sections, proofs. Sample content, like the page.
+   Delete this file together with the page. */
+
+/* The colour goes from edge to edge, and what stands on it keeps to the width of the page. */
+.poster,
+.part {
+  width: auto;
+  margin-inline: 0;
+  padding-inline: max(var(--space-gutter), calc((100% - var(--measure-page)) / 2));
+}
+.poster {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a long word breaks and doesn't push the page wider */
+  align-content: start;
+  gap: var(--space-6) var(--space-12);
+  padding-block: clamp(2rem, 6vw, 5rem) clamp(2rem, 4vw, 3.5rem);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.poster :is(a, a:hover) {
+  color: inherit;
+  text-decoration-color: currentColor;
+}
+.poster :focus-visible {
+  outline-color: currentColor;
+}
+.poster ::selection {
+  color: var(--color-text);
+}
+.poster h1 {
+  margin-inline-start: -0.05em;
+  font-size: clamp(3.25rem, 12.6vw, 10.4rem);
+  line-height: 0.86;
+  letter-spacing: -0.065em;
+}
+.poster .lead {
+  max-width: 36ch;
+  font-size: var(--step-2);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+/* Ten columns, one for each template, and the one you are looking at. It leads to all of them. */
+.stones {
+  --dim: color-mix(in oklab, var(--color-on-accent) 30%, var(--color-accent));
+  --bar: linear-gradient(var(--dim) 0 0);
+  --here: linear-gradient(var(--color-on-accent) 0 0);
+  display: grid;
+  gap: var(--space-3);
+  align-self: end;
+  width: min(100%, 17rem);
+  font-size: var(--step--1);
+}
+.stones::before {
+  content: "";
+  height: 6.5rem;
+  background:
+    var(--b0, var(--bar)) 0 100% / 8.5% 22%,
+    var(--b1, var(--bar)) 11.1% 100% / 8.5% 30%,
+    var(--b2, var(--bar)) 22.2% 100% / 8.5% 38%,
+    var(--b3, var(--bar)) 33.3% 100% / 8.5% 46%,
+    var(--b4, var(--bar)) 44.4% 100% / 8.5% 54%,
+    var(--b5, var(--bar)) 55.5% 100% / 8.5% 64%,
+    var(--b5b, var(--bar)) 66.6% 100% / 8.5% 64%,
+    var(--b6, var(--bar)) 77.7% 100% / 8.5% 76%,
+    var(--b7, var(--bar)) 88.8% 100% / 8.5% 88%,
+    var(--b8, var(--bar)) 100% 100% / 8.5% 100%;
+  background-repeat: no-repeat;
+}
+.stones[data-step="0"]::before {
+  --b0: var(--here);
+}
+.stones[data-step="1"]::before {
+  --b1: var(--here);
+}
+.stones[data-step="2"]::before {
+  --b2: var(--here);
+}
+.stones[data-step="3"]::before {
+  --b3: var(--here);
+}
+.stones[data-step="4"]::before {
+  --b4: var(--here);
+}
+.stones[data-step="5"]::before {
+  --b5: var(--here);
+}
+.stones[data-step="5b"]::before {
+  --b5b: var(--here);
+}
+.stones[data-step="6"]::before {
+  --b6: var(--here);
+}
+.stones[data-step="7"]::before {
+  --b7: var(--here);
+}
+.stones[data-step="8"]::before {
+  --b8: var(--here);
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-6) var(--space-8);
+  margin: var(--space-4) 0 0;
+}
+.figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid currentColor;
+}
+.figures dd {
+  margin: 0;
+  font: var(--weight-figure) clamp(2.25rem, 1.5rem + 2.8vw, 4rem) / 1 var(--font-figure);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.figures dt {
+  font-size: var(--step--1);
+}
+.part {
+  padding-block: 0 var(--space-section);
+}
+.poster + .part {
+  padding-top: var(--space-section);
+}
+/* Where two things are weighed against each other the page changes its colour. */
+.part:has(> .versus, > .choice) {
+  padding-top: var(--space-section);
+  background: var(--color-accent-soft);
+}
+.part:has(> .versus, > .choice) + .part {
+  padding-top: var(--space-section);
+}
+.part > header {
+  display: grid;
+  gap: var(--space-4) var(--space-8);
+  align-items: start;
+  margin-bottom: var(--space-12);
+  padding-top: var(--space-6);
+  border-top: 0.25rem solid var(--color-accent);
+}
+.part h2 {
+  font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.part > header p {
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+.two-columns,
+.proofs,
+.choice {
+  display: grid;
+  gap: var(--space-8) var(--space-12);
+}
+.proofs {
+  row-gap: 0;
+}
+.proofs article {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding-block: var(--space-6);
+  border-top: 1px solid var(--color-border-strong);
+}
+/* A promise with a test behind it. */
+#safe .proofs article {
+  padding-inline-start: 2.75rem;
+}
+#safe .proofs article::before {
+  content: "✓" / "";
+  position: absolute;
+  inset: var(--space-6) auto auto 0;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  line-height: 1;
+}
+.choice ul {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+.choice li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border-strong);
+}
+.choice li::before {
+  content: "✓" / "";
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.choice > :last-child li::before {
+  content: "→" / "";
+}
+.versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8) var(--space-12);
+}
+.versus td.figure:not(.muted) {
+  color: var(--color-accent);
+}
+.versus .figure {
+  font-size: clamp(1.25rem, 0.7rem + 2.4vw, 2.25rem);
+  white-space: nowrap;
+}
+.versus .scroll + p {
+  margin-top: var(--space-4);
+}
+.code {
+  margin: 0;
+  padding: var(--space-6);
+  overflow: auto;
+  border-radius: var(--radius-lg);
+  background: var(--color-text);
+  color: var(--color-surface);
+  font: 0.8125rem / 1.6 var(--font-mono);
+  tab-size: 2;
+  white-space: pre;
+}
+.code .key {
+  color: var(--color-code-key);
+}
+.code .string {
+  color: var(--color-code-string);
+}
+.code .call {
+  color: var(--color-code-call);
+}
+.code .tag {
+  color: var(--color-code-tag);
+}
+.code .value {
+  color: var(--color-code-value);
+}
+.code .comment {
+  color: var(--color-code-comment);
+}
+.steps {
+  display: grid;
+  gap: var(--space-12);
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  display: grid;
+  gap: var(--space-4) var(--space-12);
+  max-width: none;
+}
+.command {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-12);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+.command code {
+  font-size: var(--step-1);
+}
+@media (min-width: 60rem) {
+  .poster {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--space-8);
+  }
+  .poster > :not(.lead, .stones) {
+    grid-column: 1 / -1;
+  }
+  .part > header {
+    grid-template-columns: 6fr 5fr;
+  }
+  .two-columns,
+  .proofs,
+  .choice {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .versus {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .steps li {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  }
+}
+
+/* These two weigh something against something else. */
+#why, #fits { padding-top: var(--space-section); background: var(--color-accent-soft); }
+#why + .part { padding-top: var(--space-section); }
 .rows { display: grid; gap: var(--space-12); }
 .two { display: grid; gap: var(--space-8) var(--space-12); }
 .two > * { min-width: 0; }
@@ -342,11 +638,11 @@ pre { overflow-x: auto; padding: var(--space-4) var(--space-6); border-radius: v
 .points { display: grid; gap: var(--space-6) var(--space-12); padding: 0; list-style: none; }
 .points li { display: grid; gap: var(--space-2); align-content: start; padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
 .points .small { overflow-wrap: anywhere; }
-.steps { display: grid; list-style: decimal; gap: var(--space-4); padding-inline-start: 1.5em; }
-.steps ::marker { color: var(--color-accent); font-weight: 650; }
-.plain { display: grid; list-style: disc; gap: var(--space-2); padding-inline-start: 1.25em; }
+#safe .points li { position: relative; padding-inline-start: 2.5rem; }
+#safe .points li::before { content: "✓" / ""; position: absolute; inset: var(--space-4) auto auto 0; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--color-accent); color: var(--color-on-accent); font-weight: 700; line-height: 1; }
+.order { display: grid; list-style: decimal; gap: var(--space-4); padding-inline-start: 1.5em; }
+.order ::marker { color: var(--color-accent); font-weight: 650; }
 @media (min-width: 60rem) {
-  .part > header { grid-template-columns: 6fr 5fr; }
   .two, .codes, .points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 30rem) {
@@ -376,7 +672,8 @@ pre { overflow-x: auto; padding: var(--space-4) var(--space-6); border-radius: v
   <section class="page poster">
     <h1>Agent service</h1>
     <p class="lead">A small server that runs agents. Give it a task from a website, a terminal or another agent, and it keeps at it until the task is done.</p>
-    <p class="cluster muted"><span class="badge">Step 8</span> <span id="weight"></span> <a href="/">See all the templates</a></p>
+    <a class="stones" data-step="8" href="/">See all the templates</a>
+    <p id="weight"></p>
   </section>
 
   <section class="page part" id="try">
@@ -464,7 +761,7 @@ the total. Ask when one of them is missing.</code></pre>
         <h3>One real change</h3>
         <p>You'd like an agent that sorts incoming invoices. Make a folder, write down what it's for, what it may use and what it may spend, and restart. You haven't touched any code.</p>
       </div>
-      <div class="stack"><h3>The way of a task</h3><ol class="steps"><li>The task is a row in Postgres before the client hears that it was accepted.</li>
+      <div class="stack"><h3>The way of a task</h3><ol class="order"><li>The task is a row in Postgres before the client hears that it was accepted.</li>
 <li>A server with a free place takes it for half a minute, and keeps renewing that while it works.</li>
 <li>Before every call to a model it puts the money for it aside. When the budget is used up, the task stops there.</li>
 <li>After every step it saves what happened, so any other server could take the next one.</li>
@@ -492,7 +789,7 @@ bun run together ~/work/shop tasks.txt \
         <p>With a list, every task is built on its own, so no agent can step on another's work. The program then joins them one by one and runs your check after each. One that doesn't fit is built again on top of the rest.</p>
         <p class="small muted">What we saw with Claude Sonnet 5.6: on ten small tasks one agent alone was right every time, for about 7 cents each, and the second one found nothing to improve. On four harder ones it passed all our hidden tests too, but in two of them the second one found a real fault that no test had noticed. The whole factory costs up to 3.5 times as much as one agent, so use it where a mistake would be expensive.</p>
       </div>
-      <ol class="steps"><li>Your check runs on the untouched project first. If that fails, nothing has cost you anything yet.</li>
+      <ol class="order"><li>Your check runs on the untouched project first. If that fails, nothing has cost you anything yet.</li>
 <li>One agent builds in a sandbox that holds none of your keys.</li>
 <li>The program carries the changed files into a fresh sandbox and runs your check there. New tests also run on the old code, because a test that passes there proves nothing.</li>
 <li>A second agent reads the change with the whole project beside it, and doesn't get to hear what the first one says about it.</li>
@@ -533,15 +830,15 @@ bun run together ~/work/shop tasks.txt \
   <section class="page part" id="fits">
     <header><h2>Is it right for you?</h2></header>
     <div class="rows">
-      <div class="two">
-        <div class="stack"><h3>A good fit for</h3><ul class="plain"><li>work that goes on while nobody is looking</li>
+      <div class="choice">
+        <div class="stack"><h3>A good fit for</h3><ul><li>work that goes on while nobody is looking</li>
 <li>one set of agents for a website, a terminal and a desktop app</li>
 <li>many agents at once, on servers of your own</li></ul></div>
-        <div class="stack"><h3>Look elsewhere for</h3><ul class="plain"><li>an assistant that people open in the browser</li>
+        <div class="stack"><h3>Look elsewhere for</h3><ul><li>an assistant that people open in the browser</li>
 <li>a chat that answers questions from your documents</li>
 <li>a single model call inside another product</li></ul></div>
       </div>
-      <div class="stack"><h3>Start with</h3><pre tabindex="0"><code>bun run new agent-service my-agents</code></pre><p><a href="/">See all the templates</a></p></div>
+      <div><h3>Start with</h3><div class="command"><code>bun run new agent-service my-agents</code></div><p class="small" style="margin-top: var(--space-4)"><a href="/">See all the templates</a></p></div>
     </div>
   </section>
 </main>

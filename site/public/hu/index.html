@@ -292,9 +292,15 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 /* kit:end */
 
 /* This page */
-.tint { --tint: var(--light); --on-tint: #fff; }
-:root[data-theme="dark"] .tint { --tint: var(--dark); --on-tint: #121110; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tint { --tint: var(--dark); --on-tint: #121110; } }
+/* Each template has one colour, and whatever belongs to it wears it. Vermilion is what you build yourself. */
+.tint { --tint: var(--light); --soft: var(--light-soft); --on-tint: #fff; }
+.mine { --tint: #bc2408; --on-tint: #fff; }
+:root[data-theme="dark"] .tint { --tint: var(--dark); --soft: var(--dark-soft); --on-tint: #121110; }
+:root[data-theme="dark"] .mine { --tint: #ff947b; --on-tint: #1a0d09; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tint { --tint: var(--dark); --soft: var(--dark-soft); --on-tint: #121110; }
+  :root:not([data-theme="light"]) .mine { --tint: #ff947b; --on-tint: #1a0d09; }
+}
 .poster { padding-block: clamp(1.5rem, 5vw, 4rem) var(--space-section); }
 .poster h1 { margin-inline-start: -0.05em; font-size: clamp(3.25rem, 12.6vw, 10.4rem); line-height: 0.86; letter-spacing: -0.065em; }
 .poster p { max-width: 36ch; margin-top: var(--space-8); font-size: var(--step-2); line-height: 1.2; letter-spacing: -0.02em; }
@@ -302,64 +308,117 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
 .stair { display: grid; gap: var(--space-1); margin-top: var(--space-12); }
 .stair a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: calc(60% + var(--step) * 5%); min-height: 3.5rem; padding: var(--space-3) var(--space-4); background: var(--tint); color: var(--on-tint); font-weight: 600; line-height: 1.15; text-decoration: none; }
 .stair b { order: 1; font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); }
-.part { padding-block: var(--space-section); }
-.part > header { display: grid; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--color-text); }
+/* A section goes from edge to edge, so that it can have a colour. What stands in it keeps to the width of the page. */
+.part { width: auto; margin-inline: 0; padding: var(--space-section) max(var(--space-gutter), calc((100% - var(--measure-page)) / 2)); }
+.part > header { display: grid; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-12); }
 .part h2 { font-size: clamp(2rem, 1.2rem + 3.2vw, 4rem); line-height: 1; letter-spacing: -0.045em; }
 .part > header p { font-size: var(--step-1); line-height: 1.4; }
-/* The chooser */
+.part + .plain { padding-top: 0; }
+.soft { background: var(--color-surface-sunken); }
+.soft + .plain { padding-top: var(--space-section); }
+/* Bricks. The last one in the source lies on top. */
+.brick { position: relative; padding: var(--space-3) var(--space-4); background: var(--color-surface-raised); box-shadow: inset 0 0 0 1px var(--color-border-strong); font-weight: 600; line-height: 1.2; text-align: center; }
+.brick::before { content: ""; position: absolute; inset: -0.375rem 0.375rem auto; height: 0.375rem; --stud: var(--color-border-strong); background: linear-gradient(90deg, transparent 22%, var(--stud) 22% 78%, transparent 78%) 0 0 / 1.375rem 100% round; }
+.brick.along { background: var(--color-surface-sunken); color: var(--color-text-muted); font-weight: 450; }
+.brick.base, .brick.mine { background: var(--tint); box-shadow: none; color: var(--on-tint); }
+.brick.mine { box-shadow: inset 1px 1px 0 color-mix(in oklab, var(--on-tint) 35%, var(--tint)); }
+.brick.base::before, .brick.mine::before { --stud: var(--tint); }
+/* What would you build? */
 .need { min-height: 3.25rem; padding-inline: var(--space-6); border-radius: var(--radius-full); }
 .need[aria-pressed="true"] { border-color: var(--color-text); background: var(--color-text); color: var(--color-surface); }
-.answer { margin-top: var(--space-8); padding: var(--space-8); border-radius: var(--radius-lg); background: var(--color-surface-sunken); }
-.answer h3 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem); line-height: 1.05; letter-spacing: -0.04em; }
+.recipes { display: grid; gap: var(--space-12); margin-top: var(--space-8); }
+.recipe { display: grid; gap: var(--space-8) var(--space-12); align-items: end; }
+.recipe[hidden] { display: none; }
+.recipe > * { min-width: 0; }
+.recipe h3, .answer h3 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem); line-height: 1.05; letter-spacing: -0.04em; text-wrap: balance; }
+.recipe p { font-size: var(--step-1); line-height: 1.4; }
+.recipe pre { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; font: 0.9375rem / 1.7 var(--font-mono); }
+.wall { display: flex; flex-wrap: wrap-reverse; margin: 0.375rem 0 0; padding: 0; list-style: none; }
+.wall li { flex: 1 0 auto; max-width: 100%; padding: var(--space-4) var(--space-6); font-size: var(--step-1); }
+.wall .base { flex-basis: 100%; padding-block: var(--space-8); font-size: var(--step-2); letter-spacing: -0.02em; text-align: start; }
+.key { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin-top: var(--space-8); font-size: var(--step--1); }
+.key span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.key i { width: 1.75rem; height: 1rem; padding: 0; }
+.key i::before { inset-inline: 0.25rem; }
+.key .base { --tint: var(--color-text); }
+/* The chooser */
+.answer { display: grid; gap: var(--space-6); margin-top: var(--space-12); }
+.picks { display: grid; gap: var(--space-4); }
+.pick { display: grid; gap: var(--space-6); align-content: space-between; padding: clamp(1.25rem, 3vw, 2.5rem); border-radius: var(--radius-lg); background: var(--tint); color: var(--on-tint); font-size: var(--step-1); line-height: 1.4; }
+.pick .button { justify-self: start; border-color: var(--on-tint); background: var(--on-tint); color: var(--tint); }
+.pick :focus-visible { outline-color: currentColor; }
 .command code { overflow-wrap: anywhere; white-space: pre-wrap; }
-/* The templates */
-.demos { display: grid; gap: var(--space-section); }
-.demo { display: grid; gap: var(--space-6) var(--space-12); align-items: center; scroll-margin-top: var(--space-8); }
-.shot { overflow: hidden; border: 1px solid var(--color-border); border-top: 0.5rem solid var(--tint); border-radius: var(--radius-lg); background: #f9f8f4; }
+/* The templates, in their four branches */
+.branches, .demos { display: grid; gap: var(--space-8) var(--space-6); }
+.branches { gap: var(--space-section); }
+.branch > header { display: grid; gap: var(--space-2) var(--space-8); margin-bottom: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--color-text); }
+.branch > header h3 { font-size: var(--step-2); letter-spacing: -0.03em; }
+.demo { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-lg); background: var(--soft); scroll-margin-top: var(--space-8); }
+.shot { display: block; overflow: hidden; margin: var(--space-4) var(--space-4) 0; border-radius: var(--radius-md); background: #f9f8f4; }
 .shot img { width: 100%; transition: scale var(--duration-lg) var(--ease-out-expo); }
 .shot:hover img { scale: 1.03; }
-.demo h3 { font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem); line-height: 1; letter-spacing: -0.04em; }
-.demo h3 b { color: var(--tint); font: var(--weight-figure) 1em / 1 var(--font-figure); }
+.about { display: grid; flex: 1; grid-template-rows: auto auto 1fr auto; gap: var(--space-4); padding: clamp(1.25rem, 2.5vw, 2rem); }
+.demo h4 { display: flex; gap: 0.35em; font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.25rem); line-height: 1; letter-spacing: -0.035em; }
+.demo h4 b { color: var(--tint); font: var(--weight-figure) 1em / 1 var(--font-figure); }
 .demo .lead { font-size: var(--step-1); line-height: 1.35; }
 .demo .button.main { border-color: var(--tint); background: var(--tint); color: var(--on-tint); }
-.demo.fits .shot { outline: 3px solid var(--tint); outline-offset: 4px; }
+.demo.fits { outline: 3px solid var(--tint); outline-offset: 4px; }
 /* The blocks */
-.blocks { display: grid; gap: var(--space-8); }
-.blocks > section { display: grid; gap: var(--space-4) var(--space-8); }
-.blocks dl { display: grid; gap: var(--space-4) var(--space-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); margin: 0; }
-.blocks dt { font-weight: 650; }
-.blocks dd { margin: 0; color: var(--color-text-muted); }
+.blocks { columns: 28rem; column-gap: var(--space-12); }
+.blocks > section { break-inside: avoid; padding-bottom: var(--space-12); }
+.blocks h3 { margin-bottom: var(--space-4); }
+.blocks dl { display: grid; margin: 0; }
+.blocks dl > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-4); align-items: center; padding-block: var(--space-3); border-top: 1px solid var(--color-border); }
+.blocks dt { margin-top: 0.375rem; padding: var(--space-2) var(--space-1); }
+.blocks dd { margin: 0; }
 /* Built twice */
 .twice { display: grid; gap: var(--space-8) var(--space-12); }
 .twice h3 { margin-bottom: var(--space-3); }
 .bar-row { display: grid; grid-template-columns: 9.5rem 1fr 5.5rem; gap: var(--space-3); align-items: center; padding-block: var(--space-1); }
-.bar-row i { height: 0.75rem; width: max(3px, var(--w)); background: var(--color-border-strong); }
+.bar-row i { height: 1.25rem; width: max(3px, var(--w)); background: var(--color-border-strong); }
 .bar-row b { font: var(--weight-figure) var(--step-1) / 1 var(--font-figure); text-align: end; white-space: nowrap; }
-.bar-row.ours i { background: var(--color-text); }
-.command { padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-text); color: var(--color-surface); font-size: var(--step-1); }
+.bar-row.ours i { background: var(--tint); }
+/* In every folder */
+.every { display: grid; gap: var(--space-8) var(--space-12); }
+.every article { display: grid; gap: var(--space-2); align-content: start; padding-top: var(--space-4); border-top: 1px solid var(--color-border-strong); }
+.every code { justify-self: start; margin-bottom: var(--space-2); padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); background: var(--color-text); color: var(--color-surface); font-size: 0.875rem; }
+/* The first steps */
+.begin { background: var(--color-text); color: var(--color-surface); }
+.begin ::selection { background: var(--color-surface); color: var(--color-text); }
+.begin ol { display: grid; max-width: none; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.begin li { position: relative; display: grid; max-width: none; padding-inline-start: 3.5rem; gap: var(--space-2) var(--space-8); padding-block: var(--space-6); border-top: 1px solid var(--color-text-muted); counter-increment: step; }
+.begin li::before { content: counter(step); position: absolute; inset: var(--space-6) auto auto 0; font: var(--weight-figure) var(--step-2) / 1 var(--font-figure); }
+.command { font-size: var(--step-1); }
+@media (min-width: 40rem) {
+  .demos, .picks:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .every { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (min-width: 60rem) {
   .stair { grid-template-columns: repeat(10, 1fr); align-items: end; }
   .stair a { flex-direction: column; align-items: start; width: auto; min-height: calc(6.5rem + var(--step) * 2.25rem); transition: translate var(--duration-md) var(--ease-out); }
   .stair b { order: 0; }
   .stair a:hover { translate: 0 -0.5rem; }
-  .part > header { grid-template-columns: 6fr 5fr; }
-  .blocks > section { grid-template-columns: 14rem 1fr; padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
-  .demo { grid-template-columns: 7fr 5fr; }
-  .demo:nth-child(even) .shot { order: 1; }
-  .demo:nth-child(even) { grid-template-columns: 5fr 7fr; }
+  .part > header, .branch > header { grid-template-columns: 6fr 5fr; }
+  .recipe { grid-template-columns: 5fr 7fr; }
+  /* One that stands alone in its row lies down. */
+  .demo:first-child:nth-last-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: 7fr 5fr; }
+  .demo:first-child:nth-last-child(odd) .shot { margin-bottom: var(--space-4); margin-inline-end: 0; }
   .twice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .every { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .begin li { grid-template-columns: 5fr 7fr; align-items: baseline; }
 }
 /* Two languages make the header longer: on a phone the page links get their own row, under the name and the buttons. */
 @media (max-width: 30rem) { .bar-row { grid-template-columns: 7.5rem 1fr 5rem; } }
 </style>
 </head>
 <body>
-<a class="skip" href="#choose">Ugrás a tartalomhoz</a>
+<a class="skip" href="#fit">Ugrás a tartalomhoz</a>
 <header class="page bar">
   <a class="brand" href="#top"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path id="ray" d="M22 0h8l-5 18h-4z"/><use href="#ray" transform="rotate(30 24 24)"/><use href="#ray" transform="rotate(60 24 24)"/><use href="#ray" transform="rotate(90 24 24)"/><use href="#ray" transform="rotate(120 24 24)"/><use href="#ray" transform="rotate(150 24 24)"/><use href="#ray" transform="rotate(180 24 24)"/><use href="#ray" transform="rotate(210 24 24)"/><use href="#ray" transform="rotate(240 24 24)"/><use href="#ray" transform="rotate(270 24 24)"/><use href="#ray" transform="rotate(300 24 24)"/><use href="#ray" transform="rotate(330 24 24)"/></svg>Websablonok</a>
   <nav aria-label="Az oldal részei">
     <a href="#choose">Választó</a>
     <a href="#demos">Demók</a>
+    <a href="#blocks">Blokkok</a>
     <a href="#twice">Összevetés</a>
   </nav>
   <a class="button quiet" href="/" hreflang="en" lang="en">English</a>
@@ -371,17 +430,117 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     <h1>Websablonok</h1>
     <p>Tízféleképpen vághatsz bele egy weboldalba, egy alkalmazásba vagy valamibe, amiben AI is van. Válaszd a legkisebbet, amelyik még elbírja a feladatot.</p>
     <nav class="stair" aria-label="A tíz sablon">
-  <a href="#single-html" class="tint" style="--light: #181715; --dark: #ecebe6; --step: 0"><b>0</b><span>Egyetlen HTML-fájl</span></a>
-  <a href="#vite" class="tint" style="--light: #6838a8; --dark: #c3a4f0; --step: 1"><b>1</b><span>Vite + vanilla TypeScript</span></a>
-  <a href="#astro" class="tint" style="--light: #bc2408; --dark: #ff7a5c; --step: 2"><b>2</b><span>Astro + vanilla JS</span></a>
-  <a href="#astro-react" class="tint" style="--light: #204abe; --dark: #93b1ff; --step: 3"><b>3</b><span>Astro + React-szigetek</span></a>
-  <a href="#react-app" class="tint" style="--light: #006761; --dark: #5cc9c0; --step: 4"><b>4</b><span>React-alkalmazás</span></a>
-  <a href="#full-stack" class="tint" style="--light: #9c2363; --dark: #f59ac4; --step: 5"><b>5</b><span>Full-stack TanStack</span></a>
-  <a href="#nextjs" class="tint" style="--light: #8a4b00; --dark: #f2ae5e; --step: 5"><b>5</b><span>Full-stack Next.js</span></a>
-  <a href="#ai-chat" class="tint" style="--light: #3f6212; --dark: #b9d982; --step: 6"><b>6</b><span>AI-chat</span></a>
-  <a href="#ai-agents" class="tint" style="--light: #6b3f14; --dark: #e2b27c; --step: 7"><b>7</b><span>AI-agentek</span></a>
-  <a href="#agent-service" class="tint" style="--light: #33566b; --dark: #9cc3da; --step: 8"><b>8</b><span>Agentszerver</span></a>
+  <a href="#single-html" class="tint" style="--light: #181715; --light-soft: #e4e1d8; --dark: #ecebe6; --dark-soft: #34322f; --step: 0"><b>0</b><span>Egyetlen HTML-fájl</span></a>
+  <a href="#vite" class="tint" style="--light: #6838a8; --light-soft: #ece4f6; --dark: #c3a4f0; --dark-soft: #2b2038; --step: 1"><b>1</b><span>Vite + vanilla TypeScript</span></a>
+  <a href="#astro" class="tint" style="--light: #bc2408; --light-soft: #fbe3dc; --dark: #ff947b; --dark-soft: #4a1a10; --step: 2"><b>2</b><span>Astro + vanilla JS</span></a>
+  <a href="#astro-react" class="tint" style="--light: #204abe; --light-soft: #e0e7fa; --dark: #93b1ff; --dark-soft: #1a2443; --step: 3"><b>3</b><span>Astro + React-szigetek</span></a>
+  <a href="#react-app" class="tint" style="--light: #006761; --light-soft: #d9ecea; --dark: #5cc9c0; --dark-soft: #0f2f2d; --step: 4"><b>4</b><span>React-alkalmazás</span></a>
+  <a href="#full-stack" class="tint" style="--light: #9c2363; --light-soft: #f7e1ec; --dark: #f59ac4; --dark-soft: #3a1628; --step: 5"><b>5</b><span>Full-stack TanStack</span></a>
+  <a href="#nextjs" class="tint" style="--light: #8a4b00; --light-soft: #f8e8d4; --dark: #f2ae5e; --dark-soft: #3a240e; --step: 5"><b>5</b><span>Full-stack Next.js</span></a>
+  <a href="#ai-chat" class="tint" style="--light: #3f6212; --light-soft: #e9f0db; --dark: #b9d982; --dark-soft: #28331a; --step: 6"><b>6</b><span>AI-chat</span></a>
+  <a href="#ai-agents" class="tint" style="--light: #6b3f14; --light-soft: #f3e6d8; --dark: #e2b27c; --dark-soft: #3a2814; --step: 7"><b>7</b><span>AI-agentek</span></a>
+  <a href="#agent-service" class="tint" style="--light: #33566b; --light-soft: #dfe9ef; --dark: #9cc3da; --dark-soft: #1b2b35; --step: 8"><b>8</b><span>Agentszerver</span></a>
 </nav>
+  </section>
+
+  <section class="page part soft" id="fit">
+    <header>
+      <h2>Hogyan áll össze?</h2>
+      <p>Legalul van a sablon. Erre jönnek a blokkok, és mindegyik hozza magával azokat a kisebbeket, amelyekre épül. A tetejét már te rakod fel, attól lesz a te terméked. Válassz egy példát, és nézd meg, miből áll.</p>
+    </header>
+    <div class="cluster" id="examples" role="group" aria-label="Példák" hidden><button class="button need" data-do="example" data-id="salon" aria-pressed="false">Fodrászat időpontfoglalással</button><button class="button need" data-do="example" data-id="course" aria-pressed="false">Fizetős kurzus</button><button class="button need" data-do="example" data-id="teams" aria-pressed="false">SaaS csapatoknak</button><button class="button need" data-do="example" data-id="desk" aria-pressed="false">Ügyfélszolgálat, ami olvasta a kézikönyvet</button></div>
+    <div class="recipes">
+    <article class="recipe" id="salon">
+  <div class="stack">
+    <h3>Fodrászat időpontfoglalással</h3>
+    <p>A vendég kiválaszt egy szabad időpontot, és az e-mailben kapott linkkel át is teheti vagy lemondhatja. A munkatársaid belépés után látják a foglalásokat.</p>
+    <pre><code>bun run new tanstack salon
+bun run add booking
+bun run add forms</code></pre>
+  </div>
+  <ul class="wall">
+    <li class="brick base tint" style="--light: #9c2363; --light-soft: #f7e1ec; --dark: #f59ac4; --dark-soft: #3a1628">Full-stack TanStack</li>
+    <li class="brick along" lang="en">holds</li>
+    <li class="brick along" lang="en">jobs</li>
+    <li class="brick along" lang="en">limits</li>
+    <li class="brick along" lang="en">history</li>
+    <li class="brick along" lang="en">second-step</li>
+    <li class="brick along" lang="en">staff</li>
+    <li class="brick" lang="en">booking</li>
+    <li class="brick" lang="en">forms</li>
+    <li class="brick mine">A szolgáltatásaid</li>
+    <li class="brick mine">Az áraid</li>
+    <li class="brick mine">Az arculatod</li>
+  </ul>
+</article>
+<article class="recipe" id="course">
+  <div class="stack">
+    <h3>Fizetős kurzus</h3>
+    <p>Egyszer fizetnek vagy havonta, a leckék pedig annak nyílnak meg, aki fizetett.</p>
+    <pre><code>bun run new tanstack course
+bun run add selling
+bun run add uploads</code></pre>
+  </div>
+  <ul class="wall">
+    <li class="brick base tint" style="--light: #9c2363; --light-soft: #f7e1ec; --dark: #f59ac4; --dark-soft: #3a1628">Full-stack TanStack</li>
+    <li class="brick along" lang="en">access</li>
+    <li class="brick along" lang="en">jobs</li>
+    <li class="brick along" lang="en">limits</li>
+    <li class="brick along" lang="en">watch</li>
+    <li class="brick along" lang="en">webhooks</li>
+    <li class="brick" lang="en">selling</li>
+    <li class="brick" lang="en">uploads</li>
+    <li class="brick mine">A leckék</li>
+    <li class="brick mine">A lejátszó</li>
+  </ul>
+</article>
+<article class="recipe" id="teams">
+  <div class="stack">
+    <h3>SaaS csapatoknak</h3>
+    <p>A csapatok közösen dolgoznak benne, te előfizetést adsz el nekik, a saját szkriptjeik pedig az API-don át is elérik.</p>
+    <pre><code>bun run new tanstack product
+bun run add public-api
+bun run add selling</code></pre>
+  </div>
+  <ul class="wall">
+    <li class="brick base tint" style="--light: #9c2363; --light-soft: #f7e1ec; --dark: #f59ac4; --dark-soft: #3a1628">Full-stack TanStack</li>
+    <li class="brick along" lang="en">keys</li>
+    <li class="brick along" lang="en">limits</li>
+    <li class="brick along" lang="en">lists</li>
+    <li class="brick along" lang="en">teams</li>
+    <li class="brick along" lang="en">access</li>
+    <li class="brick along" lang="en">jobs</li>
+    <li class="brick along" lang="en">watch</li>
+    <li class="brick along" lang="en">webhooks</li>
+    <li class="brick" lang="en">public-api</li>
+    <li class="brick" lang="en">selling</li>
+    <li class="brick mine">Amit a terméked tud</li>
+    <li class="brick mine">A csomagjaid</li>
+  </ul>
+</article>
+<article class="recipe" id="desk">
+  <div class="stack">
+    <h3>Ügyfélszolgálat, ami olvasta a kézikönyvet</h3>
+    <p>A chat a dokumentumaidból válaszol. Minden másra ott a kapcsolati oldal, és amit oda írnak, azt a munkatársaid olvassák.</p>
+    <pre><code>bun run new ai-chat help-desk
+bun run add forms
+bun run add notices</code></pre>
+  </div>
+  <ul class="wall">
+    <li class="brick base tint" style="--light: #3f6212; --light-soft: #e9f0db; --dark: #b9d982; --dark-soft: #28331a">AI-chat</li>
+    <li class="brick along" lang="en">jobs</li>
+    <li class="brick along" lang="en">limits</li>
+    <li class="brick along" lang="en">history</li>
+    <li class="brick along" lang="en">second-step</li>
+    <li class="brick along" lang="en">staff</li>
+    <li class="brick" lang="en">forms</li>
+    <li class="brick" lang="en">notices</li>
+    <li class="brick mine">A dokumentumaid</li>
+    <li class="brick mine">A hangnemed</li>
+  </ul>
+</article>
+    </div>
+    <p class="key"><span><i class="brick base"></i>Sablon</span> <span><i class="brick"></i>A blokkok, amiket hozzáadsz</span> <span><i class="brick along"></i>Amit ezek magukkal hoznak</span> <span><i class="brick mine"></i>Amit te építesz</span></p>
   </section>
 
   <section class="page part" id="choose">
@@ -390,120 +549,140 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
       <p>Kapcsold be, amire ma szükséged van. Ami talán jövőre jön elő, az ráér: egy weboldallal bármikor továbbléphetsz a következő sablonra, egy alkalmazáshoz pedig blokkonként jönnek az új funkciók. A chat egyébként nem a webshop fölött áll, hanem mellette.</p>
     </header>
     <div class="cluster" id="needs"></div>
-    <div class="answer stack" id="answer" aria-live="polite"><p>Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a tíz demónál ott van, mire való.</p></div>
+    <div class="answer" id="answer" aria-live="polite"><p>Ez a választó JavaScript nélkül nem működik. Lejjebb viszont mind a tíz demónál ott van, mire való.</p></div>
   </section>
 
-  <section class="page part" id="demos">
+  <section class="page part plain" id="demos">
     <header>
       <h2>Mit tudnak?</h2>
       <p>Minden sablon a saját oldalán mutatja be magát. Kipróbálhatod, elolvashatod a kódot, ami éppen fut, és megnézheted, mivel vetettük össze.</p>
     </header>
-    <div class="demos">
-    <article class="demo tint" id="single-html" style="--light: #181715; --dark: #ecebe6" data-step="0" data-name="Egyetlen HTML-fájl" data-command="bun run new single-html my-project --blank">
+    <div class="branches">
+    <section class="branch">
+<header><h3>Weboldal</h3><p>Ide olvasni és nézelődni jönnek. Minden fokkal több kód megy a böngészőbe, úgyhogy szállj ki minél hamarabb.</p></header>
+<div class="demos">
+<article class="demo tint" id="single-html" style="--light: #181715; --light-soft: #e4e1d8; --dark: #ecebe6; --dark-soft: #34322f" data-step="0" data-name="Egyetlen HTML-fájl" data-command="bun run new single-html my-project --blank">
   <a class="shot" href="/hu/single-html" tabindex="-1" aria-hidden="true"><img src="/shots/0-single-html.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
-  <div class="stack">
-    <h3><b>0</b> Egyetlen HTML-fájl</h3>
+  <div class="about">
+    <h4><b>0</b> Egyetlen HTML-fájl</h4>
     <p class="lead">Egy fájl, build nélkül, akár egy Claude Artifact.</p>
-    <p><strong>Neked való, ha</strong> egy oldal vagy egy kis eszköz kell, ami elfér egyetlen fájlban, például landing page, kalkulátor, riport vagy artifact.</p>
-    <p><strong>A demóban</strong> Készíts meghívót, fordítsd meg a lapot, aztán nyomtasd ki vagy küldd el linkben.</p>
+    <div class="stack"><p><strong>Neked való, ha</strong> egy oldal vagy egy kis eszköz kell, ami elfér egyetlen fájlban, például landing page, kalkulátor, riport vagy artifact.</p>
+    <p><strong>A demóban</strong> Készíts meghívót, fordítsd meg a lapot, aztán nyomtasd ki vagy küldd el linkben.</p></div>
     <div class="cluster between"><a class="button main" href="/hu/single-html">Nyisd meg a demót</a><p class="small muted"><span class="figure">10,8 KB</span> JavaScript</p></div>
   </div>
 </article>
-<article class="demo tint" id="vite" style="--light: #6838a8; --dark: #c3a4f0" data-step="1" data-name="Vite + vanilla TypeScript" data-command="bun run new vite-vanilla my-project --blank">
+<article class="demo tint" id="vite" style="--light: #6838a8; --light-soft: #ece4f6; --dark: #c3a4f0; --dark-soft: #2b2038" data-step="1" data-name="Vite + vanilla TypeScript" data-command="bun run new vite-vanilla my-project --blank">
   <a class="shot" href="/hu/vite" tabindex="-1" aria-hidden="true"><img src="/shots/1-vite-vanilla.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
-  <div class="stack">
-    <h3><b>1</b> Vite + vanilla TypeScript</h3>
+  <div class="about">
+    <h4><b>1</b> Vite + vanilla TypeScript</h4>
     <p class="lead">Néhány oldal, framework nélkül.</p>
-    <p><strong>Neked való, ha</strong> néhány HTML-ben írt oldalad lesz, és kell hozzájuk TypeScript, npm-csomag vagy WebGL.</p>
-    <p><strong>A demóban</strong> Tervezz füzetet, lapozz bele, és nyomtasd ki az íveket a jó sorrendben.</p>
+    <div class="stack"><p><strong>Neked való, ha</strong> néhány HTML-ben írt oldalad lesz, és kell hozzájuk TypeScript, npm-csomag vagy WebGL.</p>
+    <p><strong>A demóban</strong> Tervezz füzetet, lapozz bele, és nyomtasd ki az íveket a jó sorrendben.</p></div>
     <div class="cluster between"><a class="button main" href="/hu/vite">Nyisd meg a demót</a><p class="small muted"><span class="figure">3 KB</span> JavaScript</p></div>
   </div>
 </article>
-<article class="demo tint" id="astro" style="--light: #bc2408; --dark: #ff7a5c" data-step="2" data-name="Astro + vanilla JS" data-command="bun run new astro-vanilla my-project --blank">
+<article class="demo tint" id="astro" style="--light: #bc2408; --light-soft: #fbe3dc; --dark: #ff947b; --dark-soft: #4a1a10" data-step="2" data-name="Astro + vanilla JS" data-command="bun run new astro-vanilla my-project --blank">
   <a class="shot" href="/hu/astro" tabindex="-1" aria-hidden="true"><img src="/shots/2-astro-vanilla.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
-  <div class="stack">
-    <h3><b>2</b> Astro + vanilla JS</h3>
+  <div class="about">
+    <h4><b>2</b> Astro + vanilla JS</h4>
     <p class="lead">Tartalmi oldalakhoz, sok aloldallal és több nyelven.</p>
-    <p><strong>Neked való, ha</strong> sok oldalból álló, többnyelvű weboldalt építesz, amelynek a tartalmát agentek szerkesztik.</p>
-    <p><strong>A demóban</strong> Piszkáld meg a shadereket, nézz meg egy széket 3D-ben, görgess végig egy rögzített jelenetet, és figyeld a grafikont, amely minden képkockát mutat.</p>
+    <div class="stack"><p><strong>Neked való, ha</strong> sok oldalból álló, többnyelvű weboldalt építesz, amelynek a tartalmát agentek szerkesztik.</p>
+    <p><strong>A demóban</strong> Piszkáld meg a shadereket, nézz meg egy széket 3D-ben, görgess végig egy rögzített jelenetet, és figyeld a grafikont, amely minden képkockát mutat.</p></div>
     <div class="cluster between"><a class="button main" href="/hu/astro">Nyisd meg a demót</a><p class="small muted"><span class="figure">48,4 KB</span> JavaScript</p></div>
   </div>
 </article>
-<article class="demo tint" id="astro-react" style="--light: #204abe; --dark: #93b1ff" data-step="3" data-name="Astro + React-szigetek" data-command="bun run new react-islands my-project --blank">
+<article class="demo tint" id="astro-react" style="--light: #204abe; --light-soft: #e0e7fa; --dark: #93b1ff; --dark-soft: #1a2443" data-step="3" data-name="Astro + React-szigetek" data-command="bun run new react-islands my-project --blank">
   <a class="shot" href="/hu/astro-react" tabindex="-1" aria-hidden="true"><img src="/shots/3-astro-react-islands.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
-  <div class="stack">
-    <h3><b>3</b> Astro + React-szigetek</h3>
+  <div class="about">
+    <h4><b>3</b> Astro + React-szigetek</h4>
     <p class="lead">Statikus oldal néhány React-résszel.</p>
-    <p><strong>Neked való, ha</strong> tartalmi oldalt csinálsz, amelyen néhány rész alkalmazásként viselkedik, mondjuk egy konfigurátor, egy foglalási űrlap vagy egy kisebb dashboard.</p>
-    <p><strong>A demóban</strong> Tervezz meg egy napot a nyomdaműhelyben. Egy kijelző megmutatja, melyik pillanatban érkezik meg a React.</p>
-    <div class="cluster between"><a class="button main" href="/hu/astro-react">Nyisd meg a demót</a><p class="small muted"><span class="figure">2,7 KB</span> JavaScript</p></div>
+    <div class="stack"><p><strong>Neked való, ha</strong> tartalmi oldalt csinálsz, amelyen néhány rész alkalmazásként viselkedik, mondjuk egy konfigurátor, egy foglalási űrlap vagy egy kisebb dashboard.</p>
+    <p><strong>A demóban</strong> Tervezz meg egy napot a nyomdaműhelyben. Egy kijelző megmutatja, melyik pillanatban érkezik meg a React.</p></div>
+    <div class="cluster between"><a class="button main" href="/hu/astro-react">Nyisd meg a demót</a><p class="small muted"><span class="figure">2,8 KB</span> JavaScript</p></div>
   </div>
 </article>
-<article class="demo tint" id="react-app" style="--light: #006761; --dark: #5cc9c0" data-step="4" data-name="React-alkalmazás" data-command="bun run new react-spa my-project --blank">
+</div>
+</section>
+<section class="branch">
+<header><h3>Alkalmazás</h3><p>Ide belépnek, és elintéznek valamit. A két full-stack sablon ugyanaz az alkalmazás, két frameworkben.</p></header>
+<div class="demos">
+<article class="demo tint" id="react-app" style="--light: #006761; --light-soft: #d9ecea; --dark: #5cc9c0; --dark-soft: #0f2f2d" data-step="4" data-name="React-alkalmazás" data-command="bun run new react-spa my-project --blank">
   <a class="shot" href="/hu/react-app" tabindex="-1" aria-hidden="true"><img src="/shots/4-react-spa.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
-  <div class="stack">
-    <h3><b>4</b> React-alkalmazás</h3>
+  <div class="about">
+    <h4><b>4</b> React-alkalmazás</h4>
     <p class="lead">A böngészőben fut, bejelentkezés mögött, a meglévő API-dra építve.</p>
-    <p><strong>Neked való, ha</strong> egy meglévő API-hoz kell bejelentkezés mögötti alkalmazás, például dashboard, adminfelület vagy belső eszköz.</p>
-    <p><strong>A demóban</strong> Vedd vissza a gépeket a pultnál. Aztán rontsd el a szervert, és nézd meg, hogyan vonja vissza magát a kattintásod.</p>
-    <div class="cluster between"><a class="button main" href="/hu/react-app">Nyisd meg a demót</a><p class="small muted"><span class="figure">111,1 KB</span> JavaScript</p></div>
+    <div class="stack"><p><strong>Neked való, ha</strong> egy meglévő API-hoz kell bejelentkezés mögötti alkalmazás, például dashboard, adminfelület vagy belső eszköz.</p>
+    <p><strong>A demóban</strong> Vedd vissza a gépeket a pultnál. Aztán rontsd el a szervert, és nézd meg, hogyan vonja vissza magát a kattintásod.</p></div>
+    <div class="cluster between"><a class="button main" href="/hu/react-app">Nyisd meg a demót</a><p class="small muted"><span class="figure">111,5 KB</span> JavaScript</p></div>
   </div>
 </article>
-<article class="demo tint" id="full-stack" style="--light: #9c2363; --dark: #f59ac4" data-step="5" data-name="Full-stack TanStack" data-command="bun run new tanstack my-project --blank">
+<article class="demo tint" id="full-stack" style="--light: #9c2363; --light-soft: #f7e1ec; --dark: #f59ac4; --dark-soft: #3a1628" data-step="5" data-name="Full-stack TanStack" data-command="bun run new tanstack my-project --blank">
   <a class="shot" href="/hu/full-stack" tabindex="-1" aria-hidden="true"><img src="/shots/5-tanstack-start-fullstack.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
-  <div class="stack">
-    <h3><b>5</b> Full-stack TanStack</h3>
+  <div class="about">
+    <h4><b>5</b> Full-stack TanStack</h4>
     <p class="lead">TanStack Start, fiókokkal és Postgres-adatbázissal.</p>
-    <p><strong>Neked való, ha</strong> nyilvános oldalak, fiókok és saját adatok kellenek egy projektben, például foglalási oldalhoz, tagi felülethez vagy SaaS-hoz.</p>
-    <p><strong>A demóban</strong> Regisztrálj, és foglalj le egy gépet. Utána engedj rá 50 embert ugyanarra a napra.</p>
-    <div class="cluster between"><a class="button main" href="/hu/full-stack">Nyisd meg a demót</a><p class="small muted"><span class="figure">110,5 KB</span> JavaScript</p></div>
+    <div class="stack"><p><strong>Neked való, ha</strong> nyilvános oldalak, fiókok és saját adatok kellenek egy projektben, például foglalási oldalhoz, tagi felülethez vagy SaaS-hoz.</p>
+    <p><strong>A demóban</strong> Regisztrálj, és foglalj le egy gépet. Utána engedj rá 50 embert ugyanarra a napra.</p></div>
+    <div class="cluster between"><a class="button main" href="/hu/full-stack">Nyisd meg a demót</a><p class="small muted"><span class="figure">111 KB</span> JavaScript</p></div>
   </div>
 </article>
-<article class="demo tint" id="nextjs" style="--light: #8a4b00; --dark: #f2ae5e" data-step="5" data-name="Full-stack Next.js" data-command="bun run new nextjs my-project --blank">
+<article class="demo tint" id="nextjs" style="--light: #8a4b00; --light-soft: #f8e8d4; --dark: #f2ae5e; --dark-soft: #3a240e" data-step="5" data-name="Full-stack Next.js" data-command="bun run new nextjs my-project --blank">
   <a class="shot" href="/hu/nextjs" tabindex="-1" aria-hidden="true"><img src="/shots/5-nextjs-fullstack.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
-  <div class="stack">
-    <h3><b>5</b> Full-stack Next.js</h3>
+  <div class="about">
+    <h4><b>5</b> Full-stack Next.js</h4>
     <p class="lead">Ugyanaz az alkalmazás Next.js-szel, ugyanazzal az adatbázissal és tesztekkel.</p>
-    <p><strong>Neked való, ha</strong> ugyanaz kell, mint a TanStackes változatnál, de a csapatod a Next.js-t ismeri, vagy a tárhelyedet ahhoz szabták.</p>
-    <p><strong>A demóban</strong> Foglalj le egy gépet, aztán nézd meg, mit kapsz a több JavaScriptért.</p>
-    <div class="cluster between"><a class="button main" href="/hu/nextjs">Nyisd meg a demót</a><p class="small muted"><span class="figure">194,6 KB</span> JavaScript</p></div>
+    <div class="stack"><p><strong>Neked való, ha</strong> ugyanaz kell, mint a TanStackes változatnál, de a csapatod a Next.js-t ismeri, vagy a tárhelyedet ahhoz szabták.</p>
+    <p><strong>A demóban</strong> Foglalj le egy gépet, aztán nézd meg, mit kapsz a több JavaScriptért.</p></div>
+    <div class="cluster between"><a class="button main" href="/hu/nextjs">Nyisd meg a demót</a><p class="small muted"><span class="figure">195,3 KB</span> JavaScript</p></div>
   </div>
 </article>
-<article class="demo tint" id="ai-chat" style="--light: #3f6212; --dark: #b9d982" data-step="6" data-name="AI-chat" data-command="bun run new ai-chat my-project --blank">
+</div>
+</section>
+<section class="branch">
+<header><h3>Alkalmazás egy modell köré</h3><p>Ide a modell miatt jönnek. A fiókok és a költési keret az első naptól benne vannak.</p></header>
+<div class="demos">
+<article class="demo tint" id="ai-chat" style="--light: #3f6212; --light-soft: #e9f0db; --dark: #b9d982; --dark-soft: #28331a" data-step="6" data-name="AI-chat" data-command="bun run new ai-chat my-project --blank">
   <a class="shot" href="/hu/ai-chat" tabindex="-1" aria-hidden="true"><img src="/shots/6-ai-chat.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
-  <div class="stack">
-    <h3><b>6</b> AI-chat</h3>
+  <div class="about">
+    <h4><b>6</b> AI-chat</h4>
     <p class="lead">Chat, amelyik olvassa a fájljaidat, és tartja a keretet.</p>
-    <p><strong>Neked való, ha</strong> bejelentkezett embereknek kell chat egy nyelvi modellel, például ügyfélszolgálat, korrepetitor vagy a dokumentumaidat ismerő asszisztens.</p>
-    <p><strong>A demóban</strong> Húzd el a csúszkát, és nézd meg, mennyibe kerül egy hosszú beszélgetés. Aztán lépj be, és kérdezz. A modellt egy szkript játssza, úgyhogy ingyen van.</p>
-    <div class="cluster between"><a class="button main" href="/hu/ai-chat">Nyisd meg a demót</a><p class="small muted"><span class="figure">113,5 KB</span> JavaScript</p></div>
+    <div class="stack"><p><strong>Neked való, ha</strong> bejelentkezett embereknek kell chat egy nyelvi modellel, például ügyfélszolgálat, korrepetitor vagy a dokumentumaidat ismerő asszisztens.</p>
+    <p><strong>A demóban</strong> Húzd el a csúszkát, és nézd meg, mennyibe kerül egy hosszú beszélgetés. Aztán lépj be, és kérdezz. A modellt egy szkript játssza, úgyhogy ingyen van.</p></div>
+    <div class="cluster between"><a class="button main" href="/hu/ai-chat">Nyisd meg a demót</a><p class="small muted"><span class="figure">113,8 KB</span> JavaScript</p></div>
   </div>
 </article>
-<article class="demo tint" id="ai-agents" style="--light: #6b3f14; --dark: #e2b27c" data-step="7" data-name="AI-agentek" data-command="bun run new ai-agents my-project --blank">
+<article class="demo tint" id="ai-agents" style="--light: #6b3f14; --light-soft: #f3e6d8; --dark: #e2b27c; --dark-soft: #3a2814" data-step="7" data-name="AI-agentek" data-command="bun run new ai-agents my-project --blank">
   <a class="shot" href="/hu/ai-agents" tabindex="-1" aria-hidden="true"><img src="/shots/7-ai-agents.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
-  <div class="stack">
-    <h3><b>7</b> AI-agentek</h3>
+  <div class="about">
+    <h4><b>7</b> AI-agentek</h4>
     <p class="lead">Asszisztens, amelyik el is intézi, de előbb megkérdez.</p>
-    <p><strong>Neked való, ha</strong> olyan asszisztens kell, amelyik utánanéz, ír, elküld, időzítve dolgozik vagy kódot módosít, egyedül vagy segítőkkel.</p>
-    <p><strong>A demóban</strong> Húzd ki a szervert, miközben az asszisztens papírt rendel, és nézd meg, melyik program rendel kétszer.</p>
-    <div class="cluster between"><a class="button main" href="/hu/ai-agents">Nyisd meg a demót</a><p class="small muted"><span class="figure">120,8 KB</span> JavaScript</p></div>
+    <div class="stack"><p><strong>Neked való, ha</strong> olyan asszisztens kell, amelyik utánanéz, ír, elküld, időzítve dolgozik vagy kódot módosít, egyedül vagy segítőkkel.</p>
+    <p><strong>A demóban</strong> Húzd ki a szervert, miközben az asszisztens papírt rendel, és nézd meg, melyik program rendel kétszer.</p></div>
+    <div class="cluster between"><a class="button main" href="/hu/ai-agents">Nyisd meg a demót</a><p class="small muted"><span class="figure">121,5 KB</span> JavaScript</p></div>
   </div>
 </article>
-<article class="demo tint" id="agent-service" style="--light: #33566b; --dark: #9cc3da" data-step="8" data-name="Agentszerver" data-command="bun run new agent-service my-project">
+</div>
+</section>
+<section class="branch">
+<header><h3>Szolgáltatás</h3><p>Saját oldalai nincsenek, úgyhogy bármelyik másik mellé odateheted.</p></header>
+<div class="demos">
+<article class="demo tint" id="agent-service" style="--light: #33566b; --light-soft: #dfe9ef; --dark: #9cc3da; --dark-soft: #1b2b35" data-step="8" data-name="Agentszerver" data-command="bun run new agent-service my-project">
   <a class="shot" href="/hu/agent-service" tabindex="-1" aria-hidden="true"><img src="/shots/8-agent-service.hu.webp" width="960" height="720" alt="" loading="lazy"></a>
-  <div class="stack">
-    <h3><b>8</b> Agentszerver</h3>
+  <div class="about">
+    <h4><b>8</b> Agentszerver</h4>
     <p class="lead">Kis szerver agenteknek, weboldal nélkül.</p>
-    <p><strong>Neked való, ha</strong> olyan agentek kellenek, amelyek akkor is dolgoznak, amikor senki sem figyel, akár egy weboldalnak, akár a terminálnak, akár egymásnak.</p>
-    <p><strong>A demóban</strong> Adj tizenkét feladatot két szervernek, kapcsold le az egyiket, és nézd meg, hogyan fejez be mindent a másik.</p>
+    <div class="stack"><p><strong>Neked való, ha</strong> olyan agentek kellenek, amelyek akkor is dolgoznak, amikor senki sem figyel, akár egy weboldalnak, akár a terminálnak, akár egymásnak.</p>
+    <p><strong>A demóban</strong> Adj tizenkét feladatot két szervernek, kapcsold le az egyiket, és nézd meg, hogyan fejez be mindent a másik.</p></div>
     <div class="cluster between"><a class="button main" href="/hu/agent-service">Nyisd meg a demót</a><p class="small muted"><span class="figure">2,8 KB</span> JavaScript</p></div>
   </div>
 </article>
+</div>
+</section>
     </div>
-    <p class="small muted" style="margin-top: var(--space-12)">Ennyi JavaScript van a demók első oldalán, tömörítve. Böngészőben mértük, a mérés napja 2026. december 24. Az egyetlen HTML-fájl szkriptjében mindkét nyelv szövege benne van. Az Astro-oldal egy üveghatást rajzol WebGL-ben. A React-alkalmazás a saját mintaszerverét is magával hozza.</p>
+    <p class="small muted" style="margin-top: var(--space-12)">Ennyi JavaScript van a demók első oldalán, tömörítve. Böngészőben mértük, a mérés napja 2027. január 1. Az egyetlen HTML-fájl szkriptjében mindkét nyelv szövege benne van. Az Astro-oldal egy üveghatást rajzol WebGL-ben. A React-alkalmazás a saját mintaszerverét is magával hozza.</p>
   </section>
 
-  <section class="page part" id="blocks">
+  <section class="page part soft" id="blocks">
     <header>
       <h2>Mit tehetsz hozzá később?</h2>
       <p>A full-stack alkalmazásokba, az AI-chatbe és az asszisztensbe 26 blokk illik. Egyetlen parancs beteszi, amelyik kell, a tábláival és a tesztjeivel együtt. Közülük 12 kész oldalakat is hoz. Onnantól a kód a tiéd, és mindegyik blokk leírja, meddig tart, és hogyan építhetsz rá.</p>
@@ -512,67 +691,66 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     <section>
   <h3>Emberek</h3>
   <dl>
-    <div><dt lang="en">teams</dt><dd>Többen dolgoznak ugyanazokkal az adatokkal, és a tulajdonos dönti el, kit enged be.</dd></div>
-    <div><dt lang="en">staff</dt><dd>A saját embereid megkeresnek egy fiókot, és ha kell, felfüggesztik.</dd></div>
-    <div><dt lang="en">profile</dt><dd>Mindenki maga írja át a nevét, ha változott.</dd></div>
-    <div><dt lang="en">second-step</dt><dd>A jelszó után hat számjegy is kell egy appból.</dd></div>
-    <div><dt lang="en">keys</dt><dd>Egy szkript vagy egy másik szolgáltatás valakinek a nevében dolgozik.</dd></div>
+    <div><dt class="brick" lang="en">teams</dt><dd>Többen dolgoznak ugyanazokkal az adatokkal, és a tulajdonos dönti el, kit enged be.</dd></div>
+    <div><dt class="brick" lang="en">staff</dt><dd>A saját embereid megkeresnek egy fiókot, és ha kell, felfüggesztik.</dd></div>
+    <div><dt class="brick" lang="en">profile</dt><dd>Mindenki maga írja át a nevét, ha változott.</dd></div>
+    <div><dt class="brick" lang="en">second-step</dt><dd>A jelszó után hat számjegy is kell egy appból.</dd></div>
+    <div><dt class="brick" lang="en">keys</dt><dd>Egy szkript vagy egy másik szolgáltatás valakinek a nevében dolgozik.</dd></div>
   </dl>
 </section>
 <section>
   <h3>Űrlapok és fájlok</h3>
   <dl>
-    <div><dt lang="en">forms</dt><dd>Kapcsolati oldal, és hozzá egy postaláda, ahol a munkatársaid elolvassák, ami érkezett.</dd></div>
-    <div><dt lang="en">uploads</dt><dd>A nagy fájlok a böngészőből egyenesen a tárhelyedre mennek.</dd></div>
-    <div><dt lang="en">agreed</dt><dd>Ki, mikor és pontosan milyen szövegre mondott igent.</dd></div>
-    <div><dt lang="en">lists</dt><dd>Hosszú listák, amelyek az utolsó oldalon is gyorsak.</dd></div>
+    <div><dt class="brick" lang="en">forms</dt><dd>Kapcsolati oldal, és hozzá egy postaláda, ahol a munkatársaid elolvassák, ami érkezett.</dd></div>
+    <div><dt class="brick" lang="en">uploads</dt><dd>A nagy fájlok a böngészőből egyenesen a tárhelyedre mennek.</dd></div>
+    <div><dt class="brick" lang="en">agreed</dt><dd>Ki, mikor és pontosan milyen szövegre mondott igent.</dd></div>
+    <div><dt class="brick" lang="en">lists</dt><dd>Hosszú listák, amelyek az utolsó oldalon is gyorsak.</dd></div>
   </dl>
 </section>
 <section>
   <h3>Foglalás</h3>
   <dl>
-    <div><dt lang="en">booking</dt><dd>A látogató kiválaszt egy szabad időpontot, és mindketten megkapjátok e-mailben, naptárba tehető formában.</dd></div>
-    <div><dt lang="en">holds</dt><dd>Amit egyszerre csak egyvalaki használhat, például egy szoba vagy egy autó.</dd></div>
+    <div><dt class="brick" lang="en">booking</dt><dd>A látogató kiválaszt egy szabad időpontot, és mindketten megkapjátok e-mailben, naptárba tehető formában.</dd></div>
+    <div><dt class="brick" lang="en">holds</dt><dd>Amit egyszerre csak egyvalaki használhat, például egy szoba vagy egy autó.</dd></div>
   </dl>
 </section>
 <section>
   <h3>Pénz</h3>
   <dl>
-    <div><dt lang="en">selling</dt><dd>Kurzusok, előfizetések és kreditek, Stripe-os fizetéssel.</dd></div>
-    <div><dt lang="en">access</dt><dd>Ki mit használhat, meddig és hányszor.</dd></div>
+    <div><dt class="brick" lang="en">selling</dt><dd>Kurzusok, előfizetések és kreditek, Stripe-os fizetéssel.</dd></div>
+    <div><dt class="brick" lang="en">access</dt><dd>Ki mit használhat, meddig és hányszor.</dd></div>
   </dl>
 </section>
 <section>
   <h3>AI</h3>
   <dl>
-    <div><dt lang="en">ai</dt><dd>Egy modell szöveget ír az oldaladra, amíg bele nem fut a keretbe, amit megadtál.</dd></div>
-    <div><dt lang="en">agents</dt><dd>Az oldalaid munkát adhatnak a saját szervereden futó agenteknek.</dd></div>
+    <div><dt class="brick" lang="en">ai</dt><dd>Egy modell szöveget ír az oldaladra, amíg bele nem fut a keretbe, amit megadtál.</dd></div>
+    <div><dt class="brick" lang="en">agents</dt><dd>Az oldalaid munkát adhatnak a saját szervereden futó agenteknek.</dd></div>
   </dl>
 </section>
 <section>
   <h3>Üzenetek és más programok</h3>
   <dl>
-    <div><dt lang="en">notices</dt><dd>Csengő a fejlécben, ami szól, ha történt valami.</dd></div>
-    <div><dt lang="en">smtp</dt><dd>Levélküldés bármelyik szolgáltatóval vagy a saját szerveredről.</dd></div>
-    <div><dt lang="en">webhooks</dt><dd>Más szolgáltatások jelzik, ha történt valami, a hamis jelzések pedig kint maradnak.</dd></div>
-    <div><dt lang="en">public-api</dt><dd>Címek, amelyeket az ügyfeleid programjai hívhatnak.</dd></div>
+    <div><dt class="brick" lang="en">notices</dt><dd>Csengő a fejlécben, ami szól, ha történt valami.</dd></div>
+    <div><dt class="brick" lang="en">smtp</dt><dd>Levélküldés bármelyik szolgáltatóval vagy a saját szerveredről.</dd></div>
+    <div><dt class="brick" lang="en">webhooks</dt><dd>Más szolgáltatások jelzik, ha történt valami, a hamis jelzések pedig kint maradnak.</dd></div>
+    <div><dt class="brick" lang="en">public-api</dt><dd>Címek, amelyeket az ügyfeleid programjai hívhatnak.</dd></div>
   </dl>
 </section>
 <section>
   <h3>Üzemeltetés</h3>
   <dl>
-    <div><dt lang="en">jobs</dt><dd>Ami ráér, később fut le, és ha nem sikerül, újra próbálja.</dd></div>
-    <div><dt lang="en">limits</dt><dd>Senki sem küldheti el az űrlapodat percenként ötszázszor.</dd></div>
-    <div><dt lang="en">faults</dt><dd>Minden újfajta hibáról üzenetet kapsz, de csak egyet.</dd></div>
-    <div><dt lang="en">watch</dt><dd>Ötpercenként megnézi, hogy minden úgy van-e, ahogy lennie kell.</dd></div>
-    <div><dt lang="en">mend</dt><dd>Ha valami végleg elakadt, a munkatársaid döntik el, kapjon-e még egy esélyt.</dd></div>
-    <div><dt lang="en">history</dt><dd>Hónapok múlva is látod, ki mit változtatott meg.</dd></div>
-    <div><dt lang="en">ops</dt><dd>Éjszaka egy agent nézi meg a riasztást, és szól, ha nem boldogul vele.</dd></div>
+    <div><dt class="brick" lang="en">jobs</dt><dd>Ami ráér, később fut le, és ha nem sikerül, újra próbálja.</dd></div>
+    <div><dt class="brick" lang="en">limits</dt><dd>Senki sem küldheti el az űrlapodat percenként ötszázszor.</dd></div>
+    <div><dt class="brick" lang="en">faults</dt><dd>Minden újfajta hibáról üzenetet kapsz, de csak egyet.</dd></div>
+    <div><dt class="brick" lang="en">watch</dt><dd>Ötpercenként megnézi, hogy minden úgy van-e, ahogy lennie kell.</dd></div>
+    <div><dt class="brick" lang="en">mend</dt><dd>Ha valami végleg elakadt, a munkatársaid döntik el, kapjon-e még egy esélyt.</dd></div>
+    <div><dt class="brick" lang="en">history</dt><dd>Hónapok múlva is látod, ki mit változtatott meg.</dd></div>
+    <div><dt class="brick" lang="en">ops</dt><dd>Éjszaka egy agent nézi meg a riasztást, és szól, ha nem boldogul vele.</dd></div>
   </dl>
 </section>
     </div>
-    <div class="command" style="margin-top: var(--space-12)"><code>bun run add booking</code></div>
-    <p class="small muted" style="margin-top: var(--space-4)">Van, amelyik másikat is hoz magával. A foglaláshoz például kell az a szabály, ami szabadon tartja az időpontot, ezért az is vele érkezik.</p>
+    <p class="small muted">Van, amelyik másikat is hoz magával. A foglaláshoz például kell az a szabály, ami szabadon tartja az időpontot, ezért az is vele érkezik.</p>
   </section>
 
   <section class="page part" id="twice">
@@ -581,32 +759,32 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
       <p>Ugyanazt kétszer is megépítettük, ellenőriztük, hogy a két változat ugyanúgy viselkedik, aztán lemértük, mennyit kell letöltenie a böngésződnek.</p>
     </header>
     <div class="twice">
-    <article>
+    <article class="tint" style="--light: #181715; --light-soft: #e4e1d8; --dark: #ecebe6; --dark-soft: #34322f">
   <h3>Meghívószerkesztő, a teljes oldal</h3>
   <div class="bar-row ours"><span>Egyetlen HTML-fájl</span><i style="--w: 8.8%"></i><b>16,3 KB</b></div>
   <div class="bar-row"><span>React</span><i style="--w: 36.9%"></i><b>68,5 KB</b></div>
 </article>
-<article>
+<article class="tint" style="--light: #6838a8; --light-soft: #ece4f6; --dark: #c3a4f0; --dark-soft: #2b2038">
   <h3>Füzettervező</h3>
   <div class="bar-row ours"><span>Vite + TypeScript</span><i style="--w: 0.8%"></i><b>1,4 KB</b></div>
   <div class="bar-row"><span>React</span><i style="--w: 31.1%"></i><b>57,6 KB</b></div>
 </article>
-<article>
+<article class="tint" style="--light: #bc2408; --light-soft: #fbe3dc; --dark: #ff947b; --dark-soft: #4a1a10">
   <h3>Egy oldal olvasnivalóval</h3>
   <div class="bar-row ours"><span>Astro</span><i style="--w: 0.1%"></i><b>0,1 KB</b></div>
   <div class="bar-row"><span>Next.js</span><i style="--w: 63.4%"></i><b>117,6 KB</b></div>
 </article>
-<article>
+<article class="tint" style="--light: #204abe; --light-soft: #e0e7fa; --dark: #93b1ff; --dark-soft: #1a2443">
   <h3>Egy oldal tervezővel</h3>
   <div class="bar-row ours"><span>Astro + React</span><i style="--w: 32.1%"></i><b>59,6 KB</b></div>
   <div class="bar-row"><span>Next.js</span><i style="--w: 63.4%"></i><b>117,6 KB</b></div>
 </article>
-<article>
+<article class="tint" style="--light: #9c2363; --light-soft: #f7e1ec; --dark: #f59ac4; --dark-soft: #3a1628">
   <h3>Lista adatbázisból</h3>
   <div class="bar-row ours"><span>Full-stack TanStack</span><i style="--w: 57.3%"></i><b>106,2 KB</b></div>
   <div class="bar-row"><span>Next.js</span><i style="--w: 100.0%"></i><b>185,5 KB</b></div>
 </article>
-<article>
+<article class="tint" style="--light: #3f6212; --light-soft: #e9f0db; --dark: #b9d982; --dark-soft: #28331a">
   <h3>Chatablak, a React nélkül számolva</h3>
   <div class="bar-row ours"><span>AI-chat</span><i style="--w: 10.1%"></i><b>18,8 KB</b></div>
   <div class="bar-row"><span>useChat</span><i style="--w: 36.0%"></i><b>66,7 KB</b></div>
@@ -615,12 +793,33 @@ try { const t = localStorage.getItem("theme"); if (t) document.documentElement.d
     <p class="small muted" style="margin-top: var(--space-8)">Ezek tömörített JavaScript-méretek, kivéve az első párt, ott a teljes oldalt mértük. A demók oldalain azt is megírjuk, miben jobb a másik.</p>
   </section>
 
-  <section class="page part" id="start">
+  <section class="page part plain" id="every">
+    <header>
+      <h2>Mi van minden mappában?</h2>
+      <p>A tíz sablon nagyon különbözik, ezek viszont mindegyikben ugyanúgy megvannak. Ha egyet kiismertél, a többiben is otthon leszel.</p>
+    </header>
+    <div class="every">
+    <article><code lang="en">check</code><h3>Tesztek, amelyek nemet mondanak</h3><p>Minden fontos szabályt ellenőrzés véd, és ha valaki megszegi, az ellenőrzés elbukik. Mindez a saját gépeden fut.</p></article>
+<article><code lang="en">AGENTS.md</code><h3>Útmutató a coding agentednek</h3><p>Megírja, mi hova való, mihez ne nyúljon, és melyik paranccsal derül ki, hogy jó lett-e, amit csinált.</p></article>
+<article><code lang="en">DESIGN.md</code><h3>Az egész arculat egy helyen</h3><p>Itt vannak a színek, a betűk és a térközök. Átírsz egy értéket, lefuttatsz egy parancsot, és az egész projekt követi.</p></article>
+<article><code lang="en">deploy/</code><h3>Saját szerver vagy Vercel</h3><p>Mindkettőhöz készen vannak a beállítások, a biztonsági fejlécekkel együtt. Azt is leírjuk, mit futtattunk tényleg, és mit nem próbált még senki.</p></article>
+<article><code lang="en">--english</code><h3>Két nyelv vagy csak egy</h3><p>Az oldalak angolul és magyarul is megvannak, mindkettő külön megírva. Ha elég az angol, a másik nélkül is indulhatsz.</p></article>
+<article><code lang="en">cp -R</code><h3>Semmi sem köt hozzánk</h3><p>A másolatnak saját csomagjai és saját lockfile-ja van, innen semmi sem kell hozzá. Nevezd át, szabdald fel, dobd ki a felét.</p></article>
+    </div>
+  </section>
+
+  <section class="page part begin" id="start">
     <header>
       <h2>Hogyan vágj bele?</h2>
-      <p>Egyetlen paranccsal átmásolod a sablont egy új mappába. Onnantól megáll a saját lábán, és jönnek vele a tesztek, a hostingfájlok meg a coding agenteknek szóló útmutató.</p>
+      <p>Négy lépés a terminálban, és az utolsó csak alkalmazásokhoz kell. A harmadik ahhoz igazodik, amit feljebb bekapcsoltál.</p>
     </header>
-    <div class="command"><code id="command">bun run new single-html my-project --blank</code></div>
+    <ol>
+      <li><p>Töltsd le a gyűjteményt.</p><div class="command"><code>git clone --depth 1 https://github.com/gabros20/website-architecture-2027 web-templates
+cd web-templates</code></div></li>
+      <li><p>Ezt elég egyszer. Azt a Bun-verziót hozza, amelyikkel mi is tesztelünk.</p><div class="command"><code>npx bun@1.5.0 install</code></div></li>
+      <li><p>Ez egy új mappába másolja a sablont, és git-repót csinál belőle.</p><div class="command"><code id="command">bun run new single-html my-project --blank</code></div></li>
+      <li><p>Lépj be az új mappába. Ha a négy adatbázisos alkalmazás egyikét választottad, itt adhatsz hozzá blokkokat.</p><div class="command"><code>bun run add booking</code></div></li>
+    </ol>
   </section>
 </main>
 
@@ -690,14 +889,20 @@ function render() {
   draw($("#needs"), html`${NEEDS.map(([id, label]) => html`<button class="button need" data-do="need" data-id="${id}" data-key="${id}" aria-pressed="${needs.includes(id)}">${label}</button>`)}`);
   draw($("#answer"), html`<h3>${found.map((el) => el.dataset.name).join(T.and)}</h3>
     ${steps.length > 1 ? html`<p>${T.both}</p>` : ""}
-    ${steps.map((step, i) => html`<p>${steps.length > 1 ? html`<strong>${found[i].dataset.name}.</strong> ` : ""}${T.why[step]}</p>`)}
-    <div class="cluster">${found.map((el) => html`<a class="button main" href="${T.base}/${el.id}">${T.open.replace("{name}", el.dataset.name)}</a>`)}</div>`);
+    <div class="picks">${steps.map((step, i) => html`<div class="pick tint" style="${found[i].getAttribute("style")}"><p>${T.why[step]}</p><a class="button" href="${T.base}/${found[i].id}">${T.open.replace("{name}", found[i].dataset.name)}</a></div>`)}</div>`);
   for (const el of document.querySelectorAll(".demo")) el.classList.toggle("fits", needs.length > 0 && found.includes(el));
   draw($("#command"), html`${found.map((el) => el.dataset.command).join("\n")}`);
 }
 
+/* The examples all stand on the page. With a script one shows at a time. */
+function example(id) {
+  for (const el of document.querySelectorAll(".recipe")) el.hidden = el.id !== id;
+  for (const el of document.querySelectorAll('[data-do="example"]')) el.setAttribute("aria-pressed", el.dataset.id === id);
+}
+
 /* ── Actions: every button names one with data-do ── */
 const actions = {
+  example,
   need(id) {
     const { needs } = state.get();
     state.set({ needs: needs.includes(id) ? needs.filter((n) => n !== id) : [...needs, id] });
@@ -713,6 +918,8 @@ document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-do]");
   if (el) actions[el.dataset.do]?.(el.dataset.id);
 });
+$("#examples").hidden = false;
+example($(".recipe").id);
 render();
 </script>
 </body>

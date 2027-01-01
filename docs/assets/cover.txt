@@ -1,0 +1,1 @@
+0-single-html 1-vite-vanilla 2-astro-vanilla 3-astro-react-islands 4-react-spa 5-tanstack-start-fullstack 5-nextjs-fullstack 6-ai-chat 7-ai-agents 8-agent-service access booking forms keys mend notices profile second-step selling staff teams uploads agents agreed ai faults history holds jobs limits lists ops public-api smtp watch webhooks

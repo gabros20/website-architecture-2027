@@ -56,6 +56,9 @@ function Home() {
       <section className="page poster">
         <h1>{t.name}</h1>
         <p className="lead">{t.lead}</p>
+        <a className="stones" data-step="7" href={t.use.index}>
+          {t.use.all}
+        </a>
         <Figures
           facts={[
             [t.figures.over, `${over} s`],

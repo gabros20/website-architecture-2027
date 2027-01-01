@@ -47,11 +47,24 @@ If this repository is already on the machine, use that copy. Then, in the new fo
 2. Install, and run its `ci` once before changing anything. It must pass, so later failures are yours.
 3. Brand it with its `brand` skill: values go into `DESIGN.md` and nowhere else.
 4. Replace the sample content. Search for "Paperweight" until nothing is left.
-5. **Look for a block before you write a feature.** Projects from 5, 6 and 7 have `bun run add`: booking, selling a course, a plan or credits through Stripe, a contact form (one app can take the forms of many static sites), who may use what, teams, a staff area, jobs with an alarm, limits, notices, webhooks, lists, proof of consent, errors and broken promises that somebody hears of, alarms that an agent looks into, mail over SMTP, an API, uploads and AI answers.
-   - `bun run add` lists them, `--dry-run` shows what would change. Each brings its tables, settings and tests, and the blocks it is made of.
+5. **Look for a block before you write a feature.** Projects from 5, 6 and 7 have `bun run add`: 26 of them, 12 with finished pages.
+
+   | For | Blocks |
+   | --- | --- |
+   | People | `teams`, `staff`, `profile`, `second-step` (six digits from an app), `keys` (API keys) |
+   | Forms and files | `forms` (one app can take the forms of many static sites), `uploads`, `agreed` (proof of consent), `lists` |
+   | Time and things | `booking`, `holds` (only one person can have it) |
+   | Money | `selling` (once, monthly, credits, through Stripe), `access` (who may use what) |
+   | AI | `ai` (answers inside another product), `agents` (the door to an `8-agent-service`) |
+   | Messages and programs | `notices`, `smtp`, `webhooks`, `public-api` |
+   | Operations | `jobs`, `limits`, `faults`, `watch`, `mend` (jobs that got stuck), `history`, `ops` (an agent looks at the alarm first) |
+
+   - `bun run add` lists them, `--dry-run` shows what would change. `bun run blocks` compares your copies with the originals later. Each brings its tables, settings and tests, and the blocks it is made of.
    - Read "Where it stops" and "Build on it" in its block, add it, run `check`, commit. Then write the test for your own case and change the copy. What stands after "Keep" stays, or its test changes first.
    - Blocks take the database first, so several of them fit into one transaction. Build your own features the same way. `docs/blocks.md` in the repository has the rules.
 6. Commit, then build the first real page or task, test first. An AI project answers from a script until a model has a key or an address in `.env`, so everything can be built and tested for free.
+
+**Before it goes online:** a server of 5, 6 or 7 wants `SITE_URL` with https, and 6 and 7 want a model, or `SCRIPT=on` for a demo that only plays one. `SIGN_UP` decides who may make an account. Where there is a `staff` block, `bun run staff <email>` makes the first one. Every setting is in `.env.example`.
 
 `template.json` records the template and version, so later improvements can be compared with it.
 

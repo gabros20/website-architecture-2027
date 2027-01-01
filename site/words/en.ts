@@ -6,10 +6,38 @@ export const en = {
   },
   skip: "Skip to the content",
   brand: "Web templates",
-  nav: { label: "Page", choose: "Choose", demos: "Demos", compare: "Compare" },
+  nav: { label: "Page", choose: "Choose", demos: "Demos", blocks: "Blocks", compare: "Compare" },
   theme: "Theme",
   hero: "Ten ways to start a website, an app or something with AI in it. Take the smallest one that does the job.",
   stair: "The ten templates",
+  fit: {
+    title: "How do the pieces fit?",
+    intro: "The template is at the bottom. Blocks go on top of it, and each one brings the smaller blocks it stands on. The last part is yours, and that's what makes it your product. Pick an example to see what it's made of.",
+    examples: "Examples",
+    key: { template: "Template", added: "Blocks you add", along: "What they bring along", mine: "What you build" },
+    recipes: {
+      salon: {
+        title: "A salon that takes bookings",
+        text: "Clients pick a free time, and a link in the mail lets them move it or cancel. Your staff see the bookings once they sign in.",
+        mine: ["Your services", "Your prices", "Your look"],
+      },
+      course: {
+        title: "A course people pay for",
+        text: "They pay once or every month, and the lessons open for those who paid.",
+        mine: ["The lessons", "The player"],
+      },
+      teams: {
+        title: "A SaaS for teams",
+        text: "Teams share their work, you sell them a plan, and their own scripts can use your API.",
+        mine: ["What your product does", "Your plans"],
+      },
+      desk: {
+        title: "A help desk that has read the manual",
+        text: "The chat answers from your documents. For everything else there's a contact page, and your staff read what comes in.",
+        mine: ["Your documents", "Your tone of voice"],
+      },
+    },
+  },
   choose: {
     title: "Which one do you need?",
     intro: "Switch on what you need today. Whatever you might need next year can wait. A website can move up to the next template, and an app gets new features as blocks. A chat isn't above a shop, by the way. It stands beside it.",
@@ -49,6 +77,13 @@ export const en = {
     js: "of JavaScript",
     /** {date} is when the weights were measured. */
     note: "This is the JavaScript on the first page of each demo, compressed and measured in a browser on {date}. The single HTML file carries the words of both languages in its script. The Astro page draws a glass effect in WebGL. The React app carries its own sample server.",
+  },
+  /** The four branches of the staircase. */
+  branches: {
+    website: { title: "A website", text: "People come to read and look around. Each step sends the browser more code than the one before, so get off early." },
+    app: { title: "An app", text: "People sign in and get something done. The two full-stack ones are the same app in two frameworks." },
+    model: { title: "An app around a model", text: "The model is the reason people come. Accounts and spending limits are there from the start." },
+    service: { title: "A service", text: "It has no pages of its own, so it goes beside any of the others." },
   },
   templates: {
     "0-single-html": {
@@ -194,9 +229,25 @@ export const en = {
     },
     note: "These are compressed JavaScript, except the first pair, which weighs the whole page. The demo pages also tell you where the other one wins.",
   },
+  every: {
+    title: "What's in every folder?",
+    intro: "The ten templates are very different, but these things are the same in all of them. Learn one and you know your way around the rest.",
+    list: [
+      { code: "check", title: "Tests that say no", text: "A rule that matters has a check behind it, and the check fails when somebody breaks the rule. It all runs on your own computer." },
+      { code: "AGENTS.md", title: "A guide for your coding agent", text: "It says where things go, what to leave alone and which command proves that a change works." },
+      { code: "DESIGN.md", title: "One place for the look", text: "Colours, type and spacing are listed there. Change a value, run one command, and the whole project follows." },
+      { code: "deploy/", title: "Your own server, or Vercel", text: "The settings for both are ready, security headers included. We also write down what we've really run, and what nobody has tried yet." },
+      { code: "--english", title: "Two languages, or one", text: "Pages come in English and Hungarian, and each is written on its own. If English is enough, you can start without the Hungarian." },
+      { code: "cp -R", title: "Nothing ties it to us", text: "A copy has its own packages and its own lockfile, and it needs nothing from here. Rename it, cut it up, throw half of it away." },
+    ],
+  },
   start: {
     title: "How do you start?",
-    intro: "One command copies a template into a new folder. From then on it stands on its own, and it comes with tests, hosting files and instructions for your coding agents.",
+    intro: "Four steps in a terminal, and the last one is only for apps. The third follows what you switched on further up.",
+    clone: "Get the collection.",
+    install: "Do this once. It brings the version of Bun we test with.",
+    copy: "This copies the template into a new folder and makes it a git repository.",
+    add: "Go into the new folder. If it's one of the four apps with a database, you can add blocks there.",
   },
   footer: "The print studio in the demos is made up. The measurements are ours.",
 };

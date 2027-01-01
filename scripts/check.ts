@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { look } from './blocks.ts';
 import { look as lookAtAudit } from './audit.ts';
 import { look as lookAtTasks } from './tasks.ts';
+import { blocksIn, coverList, inPicture } from './cover.ts';
 import { named, root, templates } from './lib.ts';
 
 const errors: string[] = [];
@@ -173,6 +174,14 @@ for (const [page, line] of claims) {
   }));
   if (readme !== skill) errors.push(`README.md and the skill ask in a different order:\n    ${readme}\n    ${skill}`);
   for (const { id } of templates) if (!readme!.split(', ').includes(id)) errors.push(`README.md doesn't help to choose ${id}`);
+}
+
+// The picture at the top of the README shows every template and every block, and the small staircase on the demo pages every template.
+{
+  const blocks = blocksIn(await Bun.file(join(root, 'docs/blocks.md')).text()).map(({ name }) => name);
+  if ((await Bun.file(coverList).text()).trim() !== inPicture(blocks)) errors.push('docs/assets/cover-*.png shows other templates or blocks than there are: bun run cover');
+  const columns = (await Bun.file(join(root, 'shared/explain.css')).text()).match(/var\(--b\w+, var\(--bar\)\)/g)?.length;
+  if (columns !== templates.length) errors.push(`shared/explain.css draws ${columns} columns for ${templates.length} templates, and so does templates/0-single-html`);
 }
 
 // The door for browsers is written once, in the agent service. Full-stack projects get it with a block.

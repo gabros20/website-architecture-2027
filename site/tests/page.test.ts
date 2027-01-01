@@ -176,6 +176,18 @@ for (const { lang, words, path, other, otherPath } of LANGUAGES)
       await js("state.set({ needs: [] })");
     });
 
+    test(`${lang}: shows one example at a time, built from the bottom up, and all of them without a script`, async () => {
+      const shown = () => js<string>("[...document.querySelectorAll('.recipe')].filter((el) => !el.hidden).map((el) => el.id).join()");
+      expect(await shown()).toBe("salon");
+      await js(`document.querySelector('[data-do="example"][data-id="desk"]').click()`);
+      expect(await shown()).toBe("desk");
+      expect(await js("[...document.querySelectorAll('[data-do=example][aria-pressed=true]')].map((el) => el.dataset.id).join()")).toBe("desk");
+      expect(sources[lang]).not.toMatch(/class="recipe"[^>]*hidden/);
+      // The template lies at the bottom, what a block stands on comes before the block, and yours is on top.
+      const walls = await js<string[][]>("[...document.querySelectorAll('.wall')].map((wall) => [...wall.children].map((el) => el.className.replace(/^brick ?| tint$/g, '') || 'added'))");
+      for (const wall of walls) expect(wall.join(" ")).toMatch(/^base( along)+( added)+( mine)+$/);
+    });
+
     test(`${lang}: keeps the choice after a reload, and the focus on the button`, async () => {
       await js(`document.querySelector('[data-key="login"]').focus()`);
       await click("login");

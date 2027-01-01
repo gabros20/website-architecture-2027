@@ -6,6 +6,7 @@
   "scripts": {
     "check": "bun scripts/check.ts",
     "measure": "bun scripts/measure.ts",
+    "cover": "bun scripts/cover.ts",
     "images": "bun scripts/images.ts",
     "advisories": "bun scripts/advisories.ts",
     "licenses": "bun scripts/licenses.ts",

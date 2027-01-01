@@ -2,7 +2,7 @@
 
 **In short:** every template is its own demo. It says what it is, shows what it can do, and proves why this stack was picked. All ten use one look, one page order and one set of measurements. An index links them.
 
-Status: 24 December 2026. All ten and the index are in English and Hungarian, each written on its own ([voice](voice.md)). Done: `0-single-html`, `1-vite-vanilla`, `2-astro-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack`, `5-nextjs-fullstack`, `6-ai-chat`, `7-ai-agents`, `8-agent-service`. The last one has no pages, so its demo is a page of the index: `site/src/agent-service.html`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
+Status: 1 January 2027. All ten and the index are in English and Hungarian, each written on its own ([voice](voice.md)). Done: `0-single-html`, `1-vite-vanilla`, `2-astro-vanilla`, `3-astro-react-islands`, `4-react-spa`, `5-tanstack-start-fullstack`, `5-nextjs-fullstack`, `6-ai-chat`, `7-ai-agents`, `8-agent-service`. The last one has no pages, so its demo is a page of the index: `site/src/agent-service.html`. Agreed with the owner: names, one shared look, tell and show, benchmarks for every choice.
 
 ## The seven sections
 
@@ -10,7 +10,7 @@ Each answers one question a visitor has. The order is the same everywhere, so tw
 
 | # | Question | What is on the page |
 | --- | --- | --- |
-| 1 | **What is this?** | Name of the stack, one sentence, the step on the ladder, weight of this page as measured in your browser |
+| 1 | **What is this?** | Name of the stack, one sentence, ten small columns that show where it stands and lead to the others, weight of this page as measured in your browser |
 | 2 | **What can it do?** | The showcase. Live and usable, different in every template (below) |
 | 3 | **Why this one?** | Against the obvious alternative, with our own benchmark, the date and a link to the raw result. Also says where the alternative wins |
 | 4 | **How does it work?** | The path of one request or one build, the folder tree, and one real change followed from file to screen |
@@ -70,6 +70,10 @@ The code that uses the data must not change between them. A test runs the same c
 ## The look
 
 - Paperweight's paper colours, type, grid and logo, for all ten. One accent each: ink `#181715`, violet `#6838A8`, vermilion `#BC2408`, cobalt `#204ABE`, teal `#006761`, raspberry `#9C2363`, amber `#8A4B00`, moss `#3F6212`, umber `#6B3F14`, slate `#33566B`. All pass 4.5:1 on the paper colour.
+- **The colour explains.** A template has one colour, and the same one on the index, in the cover of the README and on its own page. There it fills the first screen and the start command, and its soft version lies behind the two sections that weigh something: "Why this one?" and "Is it right for you?". Everything else stays paper.
+- On the index a wall of bricks says how the pieces fit: the template at the bottom, blocks over it, and vermilion for what you build yourself. What a block brings along is read from `docs/blocks.md`. The examples stand in `RECIPES` in `site/scripts/page.ts`.
+- The styles of all these pages are in `shared/explain.css`. `0-single-html` has them in its one file, and the page of `8-agent-service` takes them from there.
+- A tick stands only where a test is named.
 - Titles name the stack. The print studio is only sample content.
 - Photos and 3D objects belong to the Astro demo. The others use drawings, type and a few photos within their weight limit.
 - `bun run new <template> <folder> --blank` starts without the demo content. A full-stack project then has accounts, mail and an empty database schema. Lines that belong to the example end with `example`, `scripts/new.ts` takes them out, and the gate builds and tests every blank copy.

@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/assets/banner.jpg" alt="The Paperweight home page: the word Paperweight set large over a vermilion paper sculpture seen through fluted glass." width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.png">
+    <img src="docs/assets/cover-light.png" alt="Ten coloured columns, one for each template, from a single HTML file to an agent service. Over the four apps with a database lies a wall of bricks, one for each block, and a red brick on top says: yours." width="100%">
+  </picture>
 </p>
 
 # Web templates
@@ -30,7 +33,8 @@ Ask from the top. The first yes decides. The number says how much comes with a t
 ## Start a project
 
 ```bash
-npx bun@1.5.0 install                            # once, in this repo. It needs Bun 1.5: `bun --version`, `bun upgrade`
+git clone --depth 1 https://github.com/gabros20/website-architecture-2027 web-templates && cd web-templates
+npx bun@1.5.0 install                            # once. It brings the Bun we test with
 bun run new 2-astro-vanilla ~/Projects/my-site   # copies the template into an empty git repository. Commit first thing
 # --blank starts without the example, full-stack projects keep their accounts
 # --english is --blank in one language, without the Hungarian pages
@@ -47,7 +51,7 @@ bun run add booking            # brings its pages, tables, settings, mails, word
 bun run check                  # passes before you change anything
 ```
 
-Blocks share one database transaction, one kind of owner and one place for jobs, so they work together without knowing each other. Each has a page with what is in it, where it stops and how to build on it. [All blocks](docs/blocks.md#the-blocks).
+26 blocks, 12 of them with finished pages: teams, staff, a second step at the login, bookings, payments, forms, uploads, notices, API keys, jobs that are tried again and more. They share one database transaction, one kind of owner and one place for jobs, so they work together without knowing each other. Each has a page with what is in it, where it stops and how to build on it. [All blocks](docs/blocks.md#the-blocks).
 
 ## What is where
 
@@ -56,7 +60,8 @@ Blocks share one database transaction, one kind of owner and one place for jobs,
 | [`templates/`](templates/) | The templates. Nothing in one folder needs another |
 | [`templates.json`](templates.json) | The list: version, purpose and commands of each template |
 | [`shared/`](shared/) | The files several templates carry: `DESIGN.md`, the CSS kit, tooling, hosting. Edit here, then `bun run sync` |
-| [`scripts/`](scripts/) | `check`, `sync`, `gate` (what a push must pass) and `new` |
+| [`scripts/`](scripts/) | `check`, `sync`, `gate` (what a push must pass), `new` and `cover` (the picture above) |
+| [`site/`](site/AGENTS.md) | The index page of the demos |
 | [`docs/blocks.md`](docs/blocks.md) | What this project is for, the rules that make the pieces fit, every block, and when a new one is finished |
 | [`wiki/`](wiki/README.md) | Research, decisions, sources and release notes, with dates and numbers |
 | [`skills/web-templates`](skills/web-templates/SKILL.md) | The skill that picks a template, starts a project, and migrates an old one |

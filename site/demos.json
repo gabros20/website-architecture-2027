@@ -1,5 +1,5 @@
 {
-  "measured": "2026-12-24",
+  "measured": "2027-01-01",
   "demos": {
     "0-single-html": {
       "js": 10.8,
@@ -14,27 +14,27 @@
       "requests": 23
     },
     "3-astro-react-islands": {
-      "js": 2.7,
+      "js": 2.8,
       "requests": 12
     },
     "4-react-spa": {
-      "js": 111.1,
-      "requests": 8
+      "js": 111.5,
+      "requests": 9
     },
     "5-nextjs-fullstack": {
-      "js": 194.6,
+      "js": 195.3,
       "requests": 24
     },
     "5-tanstack-start-fullstack": {
-      "js": 110.5,
-      "requests": 13
+      "js": 111,
+      "requests": 12
     },
     "6-ai-chat": {
-      "js": 113.5,
+      "js": 113.8,
       "requests": 8
     },
     "7-ai-agents": {
-      "js": 120.8,
+      "js": 121.5,
       "requests": 6
     },
     "8-agent-service": {

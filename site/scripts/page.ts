@@ -4,6 +4,7 @@
 // names of the blocks from shared/fullstack/blocks/. With --check it fails when a page is behind.
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
+import { blocksIn } from "../../scripts/cover.ts";
 import pkg from "../package.json";
 import { en, type Words } from "../words/en.ts";
 import { hu } from "../words/hu.ts";
@@ -32,6 +33,17 @@ const OWN: Record<string, { go: string; start: string }> = {
   "7-ai-agents": { go: "ai-agents", start: "ai-agents" },
   "8-agent-service": { go: "agent-service", start: "agent-service" },
 };
+
+/** Examples of a product: its template, and the blocks somebody asks for. What those bring along is looked up. */
+const RECIPES: Record<keyof Words["fit"]["recipes"], { on: string; folder: string; add: string[] }> = {
+  salon: { on: "5-tanstack-start-fullstack", folder: "salon", add: ["booking", "forms"] },
+  course: { on: "5-tanstack-start-fullstack", folder: "course", add: ["selling", "uploads"] },
+  teams: { on: "5-tanstack-start-fullstack", folder: "product", add: ["public-api", "selling"] },
+  desk: { on: "6-ai-chat", folder: "help-desk", add: ["forms", "notices"] },
+};
+
+/** The four branches, and the last step of each. */
+const BRANCHES: [keyof Words["branches"], number][] = [["website", 3], ["app", 5], ["model", 7], ["service", 8]];
 
 /** Every language: its words, its address, where its short links start and how it writes numbers. */
 const LANGUAGES = [
@@ -70,7 +82,12 @@ const put = (word: string, figures: Record<string, string>) => word.replace(/\{(
 /** The blocks there are. Each has to stand on the page, and nothing else may. */
 const blocks = readdirSync(join(root, "shared/fullstack/blocks"), { withFileTypes: true }).filter((one) => one.isDirectory()).map((one) => one.name);
 
-const withPages = (await Bun.file(join(root, "docs/blocks.md")).text()).split("### With pages")[1]!.split("###")[0]!.match(/^\| \[`/gm)!.length;
+const guide = await Bun.file(join(root, "docs/blocks.md")).text();
+const brings = new Map(blocksIn(guide).map(({ name, on }) => [name, on]));
+/** What a block brings along, and what that brings: the one that carries the most comes first. */
+const under = (block: string): string[] => (brings.get(block) ?? []).flatMap((one) => [...under(one), one]);
+
+const withPages = guide.split("### With pages")[1]!.split("###")[0]!.match(/^\| \[`/gm)!.length;
 
 const start = ["TanStack Start", "Next.js"].map((app) => next.weight[app]["/tools"].js);
 
@@ -78,46 +95,69 @@ function render(source: string, { lang, words, path, base, locale, other }: (typ
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
   const rows = templates.map((t: any) => {
     const own = OWN[t.id]!;
-    const [light, dark] = [t.accent?.light[0] ?? "#bc2408", t.accent?.dark[0] ?? "#ff7a5c"];
+    const { light, dark } = t.accent ?? { light: ["#bc2408", "#fbe3dc"], dark: ["#ff947b", "#4a1a10"] };
     const text = words.templates[t.id as keyof Words["templates"]];
-    return { ...own, ...text, id: t.id, step: t.stone, js: demos[t.id].js, colors: `--light: ${light}; --dark: ${dark}`, command: `bun run new ${own.start} my-project${t.demo ? " --blank" : ""}` };
+    return { ...own, ...text, id: t.id, step: t.stone, js: demos[t.id].js, colors: `--light: ${light[0]}; --light-soft: ${light[1]}; --dark: ${dark[0]}; --dark-soft: ${dark[1]}`, command: `bun run new ${own.start} my-project${t.demo ? " --blank" : ""}` };
   });
 
   const stair = `<nav class="stair" aria-label="${e(words.stair)}">
 ${rows.map((r: any) => `  <a href="#${r.go}" class="tint" style="${r.colors}; --step: ${r.step}"><b>${r.step}</b><span>${e(r.name)}</span></a>`).join("\n")}
 </nav>`;
 
-  const list = rows.map((r: any) => `<article class="demo tint" id="${r.go}" style="${r.colors}" data-step="${r.step}" data-name="${e(r.name)}" data-command="${r.command}">
+  const demo = (r: any) => `<article class="demo tint" id="${r.go}" style="${r.colors}" data-step="${r.step}" data-name="${e(r.name)}" data-command="${r.command}">
   <a class="shot" href="${base}/${r.go}" tabindex="-1" aria-hidden="true"><img src="/shots/${r.id}.${lang}.webp" width="960" height="720" alt="" loading="lazy"></a>
-  <div class="stack">
-    <h3><b>${r.step}</b> ${e(r.name)}</h3>
+  <div class="about">
+    <h4><b>${r.step}</b> ${e(r.name)}</h4>
     <p class="lead">${e(r.line)}</p>
-    <p><strong>${e(words.demos.for)}</strong> ${e(r.for)}</p>
-    <p><strong>${e(words.demos.inDemo)}</strong> ${e(r.show)}</p>
+    <div class="stack"><p><strong>${e(words.demos.for)}</strong> ${e(r.for)}</p>
+    <p><strong>${e(words.demos.inDemo)}</strong> ${e(r.show)}</p></div>
     <div class="cluster between"><a class="button main" href="${base}/${r.go}">${e(words.demos.button)}</a><p class="small muted"><span class="figure">${number.format(r.js)} KB</span> ${e(words.demos.js)}</p></div>
   </div>
-</article>`).join("\n");
+</article>`;
+  const list = BRANCHES.map(([id, to], i) => {
+    const here = rows.filter((r: any) => r.step <= to && r.step > (BRANCHES[i - 1]?.[1] ?? -1));
+    const { title, text } = words.branches[id];
+    return `<section class="branch">\n<header><h3>${e(title)}</h3><p>${e(text)}</p></header>\n<div class="demos">\n${here.map(demo).join("\n")}\n</div>\n</section>`;
+  }).join("\n");
+
+  const recipes = Object.entries(words.fit.recipes).map(([id, { title, text, mine }]) => {
+    const { on, folder, add } = RECIPES[id as keyof typeof RECIPES];
+    const base = rows.find((r: any) => r.id === on)!;
+    const along = [...new Set(add.flatMap(under))].filter((one) => !add.includes(one));
+    const brick = (kind: string, label: string, lang = "") => `<li class="brick${kind}"${lang}>${e(label)}</li>`;
+    return `<article class="recipe" id="${id}">
+  <div class="stack">
+    <h3>${e(title)}</h3>
+    <p>${e(text)}</p>
+    <pre><code>${[`bun run new ${base.start} ${folder}`, ...add.map((one) => `bun run add ${one}`)].join("\n")}</code></pre>
+  </div>
+  <ul class="wall">
+    ${[`<li class="brick base tint" style="${base.colors}">${e(base.name)}</li>`, ...along.map((one) => brick(" along", one, ' lang="en"')), ...add.map((one) => brick("", one, ' lang="en"')), ...mine.map((one) => brick(" mine", one))].join("\n    ")}
+  </ul>
+</article>`;
+  }).join("\n");
 
   const name = (id: keyof Words["templates"]) => words.templates[id].name;
   const p = words.twice.pairs;
-  const twice: [string, string, number, string, number][] = [
-    [p.editor, name("0-single-html"), single.page.plain.brotli, "React", single.page.react.brotli],
-    [p.planner, "Vite + TypeScript", vite.js.plain, "React", vite.js.react],
-    [p.read, "Astro", islands.weight.Astro["/how-lending-works"].js, "Next.js", islands.weight["Next.js"]["/how-lending-works"].js],
-    [p.plan, "Astro + React", islands.weight.Astro["/plan"].js, "Next.js", islands.weight["Next.js"]["/plan"].js],
-    [p.list, name("5-tanstack-start-fullstack"), start[0], "Next.js", start[1]],
-    [p.chat, name("6-ai-chat"), chat.kb.own.brotli, "useChat", chat.kb.sdk.brotli],
+  const color = (id: string) => rows.find((r: any) => r.id === id)!.colors;
+  const twice: [string, string, number, string, number, string][] = [
+    [p.editor, name("0-single-html"), single.page.plain.brotli, "React", single.page.react.brotli, "0-single-html"],
+    [p.planner, "Vite + TypeScript", vite.js.plain, "React", vite.js.react, "1-vite-vanilla"],
+    [p.read, "Astro", islands.weight.Astro["/how-lending-works"].js, "Next.js", islands.weight["Next.js"]["/how-lending-works"].js, "2-astro-vanilla"],
+    [p.plan, "Astro + React", islands.weight.Astro["/plan"].js, "Next.js", islands.weight["Next.js"]["/plan"].js, "3-astro-react-islands"],
+    [p.list, name("5-tanstack-start-fullstack"), start[0], "Next.js", start[1], "5-tanstack-start-fullstack"],
+    [p.chat, name("6-ai-chat"), chat.kb.own.brotli, "useChat", chat.kb.sdk.brotli, "6-ai-chat"],
   ];
   const most = Math.max(...twice.map((t) => t[4]));
   const bar = (label: string, kb: number, ours: boolean) =>
     `<div class="bar-row${ours ? " ours" : ""}"><span>${e(label)}</span><i style="--w: ${((kb / most) * 100).toFixed(1)}%"></i><b>${number.format(kb)} KB</b></div>`;
-  const pairs = twice.map(([what, a, x, b, y]) => `<article>\n  <h3>${e(what)}</h3>\n  ${bar(a, x, true)}\n  ${bar(b, y, false)}\n</article>`).join("\n");
+  const pairs = twice.map(([what, a, x, b, y, id]) => `<article class="tint" style="${color(id)}">\n  <h3>${e(what)}</h3>\n  ${bar(a, x, true)}\n  ${bar(b, y, false)}\n</article>`).join("\n");
 
   const { groups } = words.blocks;
   const named = groups.flatMap(({ list }) => Object.keys(list));
   const wrong = [...blocks.filter((one) => !named.includes(one)), ...named.filter((one) => !blocks.includes(one))];
   if (wrong.length) throw new Error(`words/${lang}.ts: these blocks are missing, or don't exist: ${wrong.join(", ")}`);
-  const added = groups.map(({ title, list }) => `<section>\n  <h3>${e(title)}</h3>\n  <dl>\n${Object.entries(list).map(([block, line]) => `    <div><dt lang="en">${block}</dt><dd>${e(line)}</dd></div>`).join("\n")}\n  </dl>\n</section>`).join("\n");
+  const added = groups.map(({ title, list }) => `<section>\n  <h3>${e(title)}</h3>\n  <dl>\n${Object.entries(list).map(([block, line]) => `    <div><dt class="brick" lang="en">${block}</dt><dd>${e(line)}</dd></div>`).join("\n")}\n  </dl>\n</section>`).join("\n");
 
   const to = LANGUAGES.find((l) => l.lang === other)!;
   const { needs, why, both, and, open } = words.choose;
@@ -126,6 +166,9 @@ ${rows.map((r: any) => `  <a href="#${r.go}" class="tint" style="${r.colors}; --
     lang,
     stair,
     demos: list,
+    examples: Object.entries(words.fit.recipes).map(([id, { title }]) => `<button class="button need" data-do="example" data-id="${id}" aria-pressed="false">${e(title)}</button>`).join(""),
+    recipes,
+    every: words.every.list.map(({ code, title, text }) => `<article><code lang="en">${code}</code><h3>${e(title)}</h3><p>${e(text)}</p></article>`).join("\n"),
     blocks: added,
     twice: pairs,
     alternates: alternatesOf((at) => at || "/", path),
@@ -165,6 +208,7 @@ function renderService(source: string, index: string, { lang, path, base, locale
     switch: switchTo(other, (other === "hu" ? "/hu" : "") + go),
     head: cut(icon, "/* kit:end */"),
     mark: cut('<svg class="mark"', "</svg>"),
+    explain: explain!,
     accent: `:root { ${colors(accent.light)} }\n:root[data-theme="dark"] { ${colors(accent.dark)} }\n@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ${colors(accent.dark)} } }`,
     runs: Object.entries(words.try.runs).map(([name, label]) => `<button class="button" data-do="run" data-run="${name}" aria-pressed="${name === "plug"}">${e(label)}</button>`).join(""),
     server1: e(put(words.try.server, { n: "1" })),
@@ -185,7 +229,7 @@ function renderService(source: string, index: string, { lang, path, base, locale
 }
 
 const site = join(import.meta.dirname, "..");
-const [source, service] = await Promise.all(["src/page.html", "src/agent-service.html"].map((f) => Bun.file(join(site, f)).text()));
+const [source, service, explain] = await Promise.all(["src/page.html", "src/agent-service.html", "../shared/explain.css"].map((f) => Bun.file(join(site, f)).text()));
 const stale: string[] = [];
 for (const language of LANGUAGES)
   for (const [path, page] of [

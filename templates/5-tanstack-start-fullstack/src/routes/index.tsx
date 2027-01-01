@@ -62,6 +62,9 @@ function Home() {
       <section className="page poster">
         <h1>Full-stack TanStack</h1>
         <p className="lead">{t.lead}</p>
+        <a className="stones" data-step="5" href={t.use.index}>
+          {t.use.all}
+        </a>
         <Figures machines={facts.machines} booked={facts.booked} />
       </section>
 

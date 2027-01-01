@@ -8,17 +8,23 @@ export function Figures() {
   const words = useDemo().figures;
 
   useEffect(() => {
-    const measure = () => {
+    const weigh = () => {
       const files = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
       const bytes = files.filter((f) => f.name.endsWith(".js")).reduce((sum, f) => sum + f.encodedBodySize, 0);
-      const paint = performance.getEntriesByName("first-contentful-paint")[0];
-      setVisit({ bytes, ...(paint && { paint: Math.round(paint.startTime) }) });
+      setVisit((now) => ({ ...now, bytes }));
     };
-    // The first paint is recorded a moment after the load event.
-    const later = () => setTimeout(measure, 300);
-    if (document.readyState === "complete") later();
-    else addEventListener("load", later, { once: true });
-    return () => removeEventListener("load", later);
+    if (document.readyState === "complete") weigh();
+    else addEventListener("load", weigh, { once: true });
+    // The first paint is recorded when the browser has time for it, and on a busy computer that is after the load event.
+    const paints = new PerformanceObserver((list) => {
+      const paint = list.getEntriesByName("first-contentful-paint")[0];
+      if (paint) setVisit((now) => ({ ...now, paint: Math.round(paint.startTime) }));
+    });
+    paints.observe({ type: "paint", buffered: true });
+    return () => {
+      removeEventListener("load", weigh);
+      paints.disconnect();
+    };
   }, []);
 
   return (

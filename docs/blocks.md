@@ -178,6 +178,7 @@ Build one when a second project needs the same thing, or when the first version 
 - [ ] It runs without an account at any service, and it was tried once with the real one. If not, that stands under "Where it stops".
 - [ ] `bun run add` puts it in, together with its settings, migration, jobs and words.
 - [ ] Its `README.md` has the reasons on top, and then the sections `What is in it` (written from the code), `Where it stops` and `Build on it` with a line `Keep`. What it changes in files that exist stands last, under `In your files`.
+- [ ] It has a sentence in `site/words/en.ts` and `hu.ts`, and `bun run cover` has put it into the picture of the README.
 - [ ] The number of things it can do is as small as the promise allows. Everything else is a line under "Build on it".
 
 `bun run check` refuses a README without these sections, and blocks that need each other in a circle.

@@ -48,7 +48,12 @@ const demos: Demo[] = [
       hu: "/hu/plan",
       at: "main h1",
       before: async (page) => {
-        for (const n of [1, 2, 4]) await page.locator(".tool button").nth(n).click();
+        // A part wakes up when it comes into view, and its button can't be pressed before.
+        for (const n of [1, 2, 4]) {
+          const button = page.locator(".tool button").nth(n);
+          await button.scrollIntoViewIfNeeded();
+          await button.click();
+        }
       },
     } },
   { id: "4-react-spa", build: "VITE_SAMPLE_DATA=true bun run build", dist: "dist", shot: { en: "/", hu: "/?lang=hu", at: below } },

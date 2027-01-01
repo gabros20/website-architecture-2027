@@ -10,7 +10,6 @@ export const service = {
   theme: "Theme",
   nav: { label: "Page", try: "Try it", why: "Why", how: "How", safe: "Safety" },
   hero: "A small server that runs agents. Give it a task from a website, a terminal or another agent, and it keeps at it until the task is done.",
-  step: "Step 8",
   weight: "This page weighs {kb} KB",
   try: {
     title: "What can it do?",
